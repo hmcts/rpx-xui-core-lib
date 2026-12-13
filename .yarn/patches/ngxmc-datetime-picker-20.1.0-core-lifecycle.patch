@@ -1,0 +1,27 @@
+diff --git a/index.d.ts b/index.d.ts
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -1846,8 +1846,8 @@
+     set max(value: D | null);
+     private readonly _max;
+     /** Function that can be used to filter out dates within the datepicker. */
+-    get dateFilter(): (date: D) => boolean;
+-    set dateFilter(value: (date: D) => boolean);
++    get dateFilter(): NgxDateFilterFn<D>;
++    set dateFilter(value: NgxDateFilterFn<D>);
+     private readonly _dateFilter;
+     /** Whether the datepicker-input is disabled. */
+     get disabled(): boolean;
+diff --git a/fesm2022/ngxmc-datetime-picker.mjs b/fesm2022/ngxmc-datetime-picker.mjs
+index 53ffdc7479b765210be5371d28a7567530fb11d3..41c9d71ecb1e884ac75af6c68b63fb4415d002f9 100644
+--- a/fesm2022/ngxmc-datetime-picker.mjs
++++ b/fesm2022/ngxmc-datetime-picker.mjs
+@@ -3420,7 +3420,7 @@ class NgxMatTimepickerComponent {
+         if (!this._dateAdapter) {
+             throw createMissingDateImplError('DateAdapter');
+         }
+-        this.form.valueChanges.pipe(takeUntilDestroyed(), debounceTime(300)).subscribe(() => {
++        this.form.valueChanges.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
+             this._updateModel();
+         });
+         effect(() => {

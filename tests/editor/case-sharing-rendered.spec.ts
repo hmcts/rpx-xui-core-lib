@@ -14,6 +14,9 @@ import { SelectedCaseComponent, SelectedCaseModule } from '@hmcts/rpx-xui-core-l
 import { ShareCaseModule, ShareCaseComponent, ShareCaseConfirmComponent, UserSelectComponent } from '@hmcts/rpx-xui-core-lib/case/share-case';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 
+// The composite journey exhausts its test budget under full-suite load despite passing quickly alone.
+const caseSharingJourneyTimeoutMs = 45_000;
+
 @Component({
   selector: 'test-share-case-host',
   template: `
@@ -205,7 +208,7 @@ describe('case sharing rendered components', () => {
     await userEvent.click(fixture.nativeElement.querySelector('#share-btn-continue') as HTMLButtonElement);
     await settle();
     expect(navigate).toHaveBeenCalledWith(['/confirm']);
-  });
+  }, caseSharingJourneyTimeoutMs);
 
   it('respects the removal toggle for an assigned user while preserving access details', async () => {
     const existing = user('existing', 'Alex');

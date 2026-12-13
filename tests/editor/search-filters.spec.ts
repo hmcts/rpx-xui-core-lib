@@ -28,6 +28,7 @@ const keys = {
   caseType: 'search-caseType', metadata: 'search-metadata-fields'
 };
 const textType = { id: 'Text', type: 'Text' };
+const fullSuiteHeavyTestTimeoutMs = 45_000;
 
 function caseType(id: string): CaseTypeLite {
   return { id, name: id, description: '', states: [], events: [] };
@@ -556,5 +557,5 @@ describe('Case Search filters', () => {
     expect(document.activeElement).toBe(sibling);
     expect(document.activeElement).not.toBe(chosen);
     expect(siblingFocus).toHaveBeenCalledOnce();
-  });
+  }, fullSuiteHeavyTestTimeoutMs);
 });

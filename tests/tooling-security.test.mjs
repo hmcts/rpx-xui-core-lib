@@ -39,7 +39,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'cross-spawn': '7.1.2',
     'engine.io-client@npm:6.6.8/ws': '8.23.2',
     '@hmcts/media-viewer@npm:4.2.49': 'patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch',
-    '@ngxmc/datetime-picker@npm:20.1.0': 'patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch',
+    '@ngxmc/datetime-picker@npm:20.1.0': 'patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-core-lifecycle.patch',
     'ng-packagr@npm:20.3.2': 'patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch',
     'eslint@npm:10.16.0/minimatch': '11.0.12',
     '@eslint/config-array@npm:0.23.7/minimatch': '11.0.12',

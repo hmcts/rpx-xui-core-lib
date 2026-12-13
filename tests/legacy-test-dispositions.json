@@ -3638,7 +3638,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "disposition": "mapped"
+          "disposition": "partial",
+          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "caseInventory": {
+            "active": 140,
+            "skipped": 0
+          },
+          "rationale": "The current pinned source file contains 140 active scenarios and no skipped cases. Core now directly covers selected Word normalization, heading, and empty-paragraph behaviors; the remaining source scenarios still require individual mapping or explicit disposition."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/read-staff-user-field.component.spec.ts",
@@ -48510,7 +48516,7 @@
     {
       "id": "toolkit-datetime-picker-rendered-parity",
       "family": "toolkit",
-      "contract": "Core renders the DateTime overlay with Monday-first headers, changes and saves seconds with a selected date, and normalizes a valid focusOut value; other pinned source cases remain gaps.",
+      "contract": "Core renders DateTime and Date overlays, supports multi-year navigation and date/seconds selection, and normalizes valid focusOut values; other pinned source cases remain partial or gaps.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
@@ -48623,9 +48629,11 @@
             },
             {
               "sourceScenario": "should be able to confirm datepicker concurs with formatting for field_type Date",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+              "coreIds": [
+                "DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format"
+              ],
+              "status": "mapped",
+              "note": "The real Core overlay opens for a Date field, confirms a selected calendar date and verifies the configured display format and owning form value."
             },
             {
               "sourceScenario": "should be able to change the selected time (seconds)",
@@ -48637,9 +48645,11 @@
             },
             {
               "sourceScenario": "should be able to change the selected year, month and date",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+              "coreIds": [
+                "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form"
+              ],
+              "status": "mapped",
+              "note": "The real Core overlay navigates the multi-year view through year and month selection, confirms the day and verifies the displayed value plus owning form control."
             },
             {
               "sourceScenario": "should set the correct maximum and minimum",
@@ -48680,7 +48690,7 @@
               "note": "The pinned Toolkit source case is xit and is not counted among the 18 active scenarios."
             }
           ],
-          "rationale": "Two required rendered Core contracts now cover initial DateTime value, toggle-open overlay, Monday-first weekday labels, date and seconds selection with form save, and valid focusOut normalization. Other source cases, the weak empty-focusOut assertion, owner acceptance and consumer acceptance remain open."
+          "rationale": "Five Core contract references cover Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, a Date-only format, multi-year navigation and valid focusOut normalization. Other source cases, the weak empty-focusOut assertion, owner acceptance and consumer acceptance remain open."
         }
       ],
       "core": [
@@ -48695,13 +48705,21 @@
         {
           "lane": "editorUnit",
           "id": "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reference",
-      "rationale": "Two required rendered Core contracts now cover initial DateTime value, toggle-open overlay, Monday-first weekday labels, date and seconds selection with form save, and valid focusOut normalization. Other source cases, the weak empty-focusOut assertion, owner acceptance and consumer acceptance remain open.",
+      "rationale": "Core now has focused rendered contracts for Date and DateTime overlays, year/month/day navigation, Monday-first headings, seconds selection, configured date formatting, owner-form updates and valid focusOut normalization.",
       "evidence": [
         "tests/editor/datetime-editor.spec.ts",
         "tests/contracts.json",
@@ -48715,8 +48733,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "No direct retained Core contract covers constructor-only creation, explicit open() separate from toggle, or setDateTimeFormat calls on focus/open.",
-        "The source changes formats through multiple CaseField instances and includes a separate Date-field format case; those transitions are not asserted by the new contract.",
-        "Year/month navigation and configured min/max bound behavior remain unproven in Core.",
         "The malformed-format source case checks a locally computed value and does not prove component behavior.",
         "The duplicate empty-input focusOut source case only checks a local Moment result; Core empty focusOut behavior remains unproven."
       ]
@@ -49286,6 +49302,248 @@
         "The complete search-input Accept, Content-Type and experimental headers, plus the source preferredDQPilotCourt literal, remain partial.",
         "Six disabled Toolkit cases for query criteria serialization and direct result data remain skipped and unclaimed.",
         "Consumer endpoint/auth integration, package adoption and owner acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-rich-text-word-normalisation-parity",
+      "family": "toolkit",
+      "contract": "Core normalizes pasted Word list markers, supported formatting and layout while preserving the source content contract.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "caseInventory": {
+            "active": 140,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should retain supported formatting when normalising Word list HTML",
+            "should remove duplicate Word indentation between bullet markers and list text",
+            "should remove spacing contained in a nested Word list marker",
+            "should retain supported Word formatting and remove Word layout styling",
+            "should render existing legacy semantic formatting correctly"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should retain supported formatting when normalising Word list HTML",
+              "coreIds": [
+                "Rich text Word paste normalization parity retains supported formatting in Word list HTML"
+              ],
+              "status": "mapped",
+              "note": "The registered Core contract directly exercises this pinned source behavior."
+            },
+            {
+              "sourceScenario": "should remove duplicate Word indentation between bullet markers and list text",
+              "coreIds": [
+                "Rich text Word paste normalization parity removes duplicate Word indentation between bullet markers and list text"
+              ],
+              "status": "mapped",
+              "note": "The registered Core contract directly exercises this pinned source behavior."
+            },
+            {
+              "sourceScenario": "should remove spacing contained in a nested Word list marker",
+              "coreIds": [
+                "Rich text Word paste normalization parity removes spacing contained in nested Word list markers"
+              ],
+              "status": "mapped",
+              "note": "The registered Core contract directly exercises this pinned source behavior."
+            },
+            {
+              "sourceScenario": "should retain supported Word formatting and remove Word layout styling",
+              "coreIds": [
+                "Rich text Word paste normalization parity retains supported Word formatting and removes Word layout styling"
+              ],
+              "status": "mapped",
+              "note": "The registered Core contract directly exercises this pinned source behavior."
+            },
+            {
+              "sourceScenario": "should render existing legacy semantic formatting correctly",
+              "coreIds": [
+                "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
+              ],
+              "status": "partial",
+              "note": "Core verifies saved semantic markup and supported content, but does not assert the computed rendered bold and italic styles that this source scenario checks."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Rich text Word paste normalization parity retains supported formatting in Word list HTML"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text Word paste normalization parity removes duplicate Word indentation between bullet markers and list text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text Word paste normalization parity removes spacing contained in nested Word list markers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text Word paste normalization parity retains supported Word formatting and removes Word layout styling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Existing Core content assertions for legacy semantic formatting are partial because they do not verify computed rendered bold and italic styles.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit rich-text capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source rendered legacy semantic-formatting case remains partial until Core asserts computed bold and italic styles.",
+        "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
+      ]
+    },
+    {
+      "id": "toolkit-rich-text-word-heading-parity",
+      "family": "toolkit",
+      "contract": "Core preserves Word title and heading semantics, explicit bold, divider output and heading toolbar state.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "caseInventory": {
+            "active": 140,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should retain Word title and section-heading semantics",
+            "should convert a Word heading style without exposing implicit heading bold as an explicit mark",
+            "should convert a Word clipboard heading while retaining its explicit bold formatting"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should retain Word title and section-heading semantics",
+              "coreIds": [
+                "Rich text Word heading parity converts an Objective paragraph with a bottom border into a bold section label and divider"
+              ],
+              "status": "mapped",
+              "note": "The registered Core contract directly exercises this pinned source behavior."
+            },
+            {
+              "sourceScenario": "should convert a Word heading style without exposing implicit heading bold as an explicit mark",
+              "coreIds": [
+                "Rich text Word heading parity converts implicit Word heading styles without bold and exposes heading toolbar state"
+              ],
+              "status": "mapped",
+              "note": "The registered Core contract directly exercises this pinned source behavior."
+            },
+            {
+              "sourceScenario": "should convert a Word clipboard heading while retaining its explicit bold formatting",
+              "coreIds": [
+                "Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings"
+              ],
+              "status": "mapped",
+              "note": "The registered Core contract directly exercises this pinned source behavior."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Rich text Word heading parity converts an Objective paragraph with a bottom border into a bold section label and divider"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text Word heading parity converts implicit Word heading styles without bold and exposes heading toolbar state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core uses the real Toolkit-derived editor normalization and form contracts while preserving the pinned source scenarios as the behavior authority.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit rich-text capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Other Word title, outline-level, font-size and empty-divider scenarios remain outside this batch.",
+        "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
+      ]
+    },
+    {
+      "id": "toolkit-rich-text-empty-paragraph-parity",
+      "family": "toolkit",
+      "contract": "Core keeps a source-shaped empty rich-text paragraph editable and persists text entered into it.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "caseInventory": {
+            "active": 140,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should keep an empty rich-text paragraph editable"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should keep an empty rich-text paragraph editable",
+              "coreIds": [
+                "Rich text empty paragraph parity keeps an empty rich-text paragraph editable"
+              ],
+              "status": "mapped",
+              "note": "The registered Core contract directly exercises this pinned source behavior."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Rich text empty paragraph parity keeps an empty rich-text paragraph editable"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core uses the real Toolkit-derived editor normalization and form contracts while preserving the pinned source scenarios as the behavior authority.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit rich-text capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps one of 140 active pinned RichText source cases; the remaining source scenarios require individual reconciliation."
       ]
     }
   ]

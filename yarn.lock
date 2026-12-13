@@ -3322,9 +3322,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ngxmc/datetime-picker@patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch":
+"@ngxmc/datetime-picker@patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-core-lifecycle.patch":
   version: 20.1.0
-  resolution: "@ngxmc/datetime-picker@patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch::version=20.1.0&hash=ac4deb"
+  resolution: "@ngxmc/datetime-picker@patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-core-lifecycle.patch::version=20.1.0&hash=9ae356"
   dependencies:
     tslib: "npm:^2.3.0"
   peerDependencies:
@@ -3334,7 +3334,7 @@ __metadata:
     "@angular/forms": ^20.0.0
     "@angular/material": ^20.0.0
     "@angular/platform-browser": ^20.0.0
-  checksum: 10c0/87055cfc1ae47ebc834bffc43c9655d64b9c612d09fd6f1c68310f60347154baf137aed6340afed06b81600e1b1192b4eb8671ec5e879b05d46a2c1f541b512b
+  checksum: 10c0/a0dacd36937110170b072e351a3a752679ab6c4092182188e3edcc31871c462a474aae56d8cd3ede2757bf187d690efca65b3f596a16b8c7660666a8b5fcc8ba
   languageName: node
   linkType: hard
 

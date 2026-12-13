@@ -7534,7 +7534,17 @@
       "Case filter intake keeps a placeholder-only event selector and Start disabled when no create ACL matches the user",
       "Case filter intake shows only create events for the eligible role and submits the selected permitted event",
       "Invitation form forwards exact input configuration, validation messages and form group to each child input",
-      "Invitation form forwards the roles form and role error to the permission child"
+      "Invitation form forwards the roles form and role error to the permission child",
+      "Rich text Word paste normalization parity retains supported formatting in Word list HTML",
+      "Rich text Word paste normalization parity removes duplicate Word indentation between bullet markers and list text",
+      "Rich text Word paste normalization parity removes spacing contained in nested Word list markers",
+      "Rich text Word paste normalization parity retains supported Word formatting and removes Word layout styling",
+      "Rich text Word heading parity converts an Objective paragraph with a bottom border into a bold section label and divider",
+      "Rich text Word heading parity converts implicit Word heading styles without bold and exposes heading toolbar state",
+      "Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings",
+      "Rich text empty paragraph parity keeps an empty rich-text paragraph editable",
+      "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form",
+      "DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format"
     ]
   },
   "cookieBannerUnit": {

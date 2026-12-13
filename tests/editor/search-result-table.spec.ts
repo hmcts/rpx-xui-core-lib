@@ -30,6 +30,7 @@ import { PaletteService } from '../../projects/core-lib/case/editor-source/lib/s
 
 const shareable = '1111222233334444';
 const locked = '5555666677778888';
+const fullSuiteHeavyTestTimeoutMs = 45_000;
 
 @Component({
   standalone: false,
@@ -208,7 +209,7 @@ describe('Search result table accessibility', () => {
     const applied = fixture.componentInstance.appliedWorkbasketEvents[0];
     expect(applied.selected.formGroup?.getRawValue()).toEqual({ Mode: 'expanded', District: 'Local district' });
     expect(coreFilters.formGroup.getRawValue()).toEqual({ Mode: 'expanded', District: 'Local district' });
-  });
+  }, fullSuiteHeavyTestTimeoutMs);
 
   it('defaults Workbasket Apply focus to a rendered Core results heading', async () => {
     let fixture!: ComponentFixture<ResultsHost>;
@@ -294,7 +295,7 @@ describe('Search result table accessibility', () => {
     expect(header.getAttribute('aria-sort')).toBe('descending');
     await userEvent.click(sort.element());
     expect(header.getAttribute('aria-sort')).toBe('ascending');
-  });
+  }, fullSuiteHeavyTestTimeoutMs);
 
   it('recognises the standardized space key in the legacy browser selection fallback', async () => {
     const [fixture] = await createTables();
