@@ -40,6 +40,18 @@ test('fieldset exposes its legend, hint and projected content', async ({page})=>
  await expect(group.getByRole('heading',{name:'Synthetic group'})).toHaveCount(0);
 });
 
+test('fieldsets render plain and page-heading legends with their own projected content', async ({page})=>{
+ await page.goto('/gov-date');
+ const plain = page.getByRole('group',{name:'Synthetic group'});
+ const heading = page.getByRole('group',{name:'Heading group'});
+ await expect(plain).toHaveAccessibleDescription('Group hint');
+ await expect(plain.getByRole('heading',{name:'Synthetic group'})).toHaveCount(0);
+ await expect(plain.getByText('Projected content')).toBeVisible();
+ await expect(heading).toHaveAccessibleDescription('Heading hint');
+ await expect(heading.getByRole('heading',{level:1,name:'Heading group'})).toBeVisible();
+ await expect(heading.getByText('Second projected content')).toBeVisible();
+});
+
 test('optional date accepts all empty parts but rejects an incomplete date', async ({page})=>{
  await page.goto('/gov-date'); await page.getByRole('button',{name:'Toggle optional'}).click();
  const fields = [['Day','date_day','1'],['Month','date_month','2'],['Year','date_year','2024']];

@@ -7871,6 +7871,55 @@
           }
         ]
       }
+    },
+    {
+      "feature": "commonlib-primitives-parity",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "fieldsets render plain and page-heading legends with their own projected content",
+            "feature": "gov-date",
+            "file": "tests/browser/gov-date/gov-date.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "GOV.UK table toggles first-cell row headers while preserving links and formatted dates",
+            "feature": "commonlib-primitives",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "event-only back and configured wrapper action count each pointer activation once",
+            "feature": "hmcts-main-wrapper",
+            "file": "tests/browser/hmcts-main-wrapper/hmcts-main-wrapper.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "HMCTS contract pagination renders the records for the selected page",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "parent radio and checkbox values remain intact while the whole form is disabled",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "GOV.UK checkbox options preserve insertion order and remove only the unchecked value",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "service selection restores matching suggestions after a no-match search",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        ]
+      }
     }
   ],
   "suiteGroups": [

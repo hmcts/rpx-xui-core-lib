@@ -33,6 +33,40 @@ test('unknown contract fails closed', () => { const m = copy(mapping); Object.va
 test('a newly required contract fails closed until reviewed', () => { const value = copy(inventory); value.unit.required.push('new contract'); assert.throws(() => validateMapping(value, mapping), /Missing/); });
 test('unavailable evidence makes no passing or coverage claim', () => { const html = renderMatrix('unavailable', mapping, {}, inventory); assert.match(html, /not coverage or a complete feature inventory/); assert.match(html, /unclassified/); assert.match(html, /unavailable|incomplete/i); assert.doesNotMatch(html, /required cases passed/); });
 
+test('Node userTimeout crosswalk accounts for all eight pinned active source cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'src/common/util/userTimeout.spec.ts';
+  const sourceHash = '1a7beec1c0757ba321e2a456fe1dd811be7530cec97e9cd7253cede4e868da91';
+  const group = ledger.groups.find(item => item.id === 'node-timeout-precedence');
+  const sourceInventory = ledger.sources.node.testFiles.find(item => item.path === sourcePath);
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const orderedMatchId = 'getUserSessionTimeout matches configuration order and sorts roles in place';
+  const fallbackId = 'getUserSessionTimeout returns the same mutable fallback for unmatched and empty roles';
+  const expectedMappings = [
+    ["should return the FIRST matching Session Timeout, if one of a User's Roles matches that Session Timeout's pattern.", 'mapped', [orderedMatchId]],
+    ["should return the LAST MATCHING Session Timeout, if there are NO User Role's that match the previous reg ex patterns ie.", 'mapped', [orderedMatchId]],
+    ['should return the SECOND matching Session Timeout, if the Session Timeout reg ex pattern DOES NOT matchthe FIRST Session Timeout pattern.', 'mapped', [orderedMatchId]],
+    ['should return the DEFAULT_SESSION_TIMEOUT if the XUI team accidentally sets an incorrect default reg ex pattern.', 'mapped', [fallbackId]],
+    ['should return the DEFAULT_SESSION_TIMEOUT if the XUI team accidentally does not set a DEFAULT Session Timeout via theconfiguration.', 'mapped', [fallbackId]],
+    ['should return the DEFAULT_SESSION_TIMEOUT if there are no User Roles.', 'mapped', [fallbackId]],
+    ['should give preference to Session Timeout patterns in a PRIORITY ORDER. A pattern nearer to the top of the list is higher priority.', 'mapped', [orderedMatchId]],
+    ["should sort the User's Roles alphabetically, so that a priority order can be given to the Session Timeoutconfiguration list.", 'mapped', [orderedMatchId]]
+  ];
+
+  assert.equal(sourceInventory?.disposition, 'mapped');
+  assert.equal(sourceInventory?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(sourceInventory?.caseInventory, { active: 8, skipped: 0 });
+  assert.match(source?.runner ?? '', /ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/);
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 8, skipped: 0 });
+  assert.deepEqual(source?.caseMappings.map(({ sourceScenario, status, coreIds }) => [sourceScenario, status, coreIds]), expectedMappings);
+  assert.deepEqual(source?.scenarios, expectedMappings.map(([scenario]) => scenario));
+  assert.deepEqual(group?.core.map(item => item.id), [orderedMatchId, fallbackId]);
+  for (const id of [orderedMatchId, fallbackId]) assert.ok(inventory.nodeUnit.required.includes(id), `required Core contract exists: ${id}`);
+  assert.equal(source?.caseMappings.filter(item => item.status === 'mapped').length, 8);
+  assert.equal(source?.caseMappings.filter(item => item.status === 'partial').length, 0);
+});
+
 test('CommonLib feature-toggle lifecycle maps only the two pinned L2 view journeys', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const source = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/lifecycle.spec.ts');
@@ -110,6 +144,37 @@ test('CommonLib address source crosswalk maps only observed public journeys and 
   assert.ok(group?.gaps.some(gap => /capitalization assertion is defective/.test(gap)));
   assert.ok(group?.gaps.some(gap => /errorsPresent/.test(gap)));
   assert.ok(group?.gaps.some(gap => /source file is only partially mapped/.test(gap)));
+});
+
+test('CommonLib primitive component source scenarios retain pinned per-case Core dispositions', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'commonlib-primitives-rendered-parity');
+  /** @type {[string, string, number][]} */
+  const expected = [
+    ['e2e/src/primitives.spec.ts', '487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124', 10],
+    ['e2e/src/extended-coverage.spec.ts', '1d9f7f88f746c0beffcc9732a6ebd09b148178bc7ac728d9a45930160e9cfefb', 5],
+    ['e2e/src/remaining-component-contracts.spec.ts', 'd12af9a4fdecba535c619f9aeaf04de32a455386271d738e8a71b59b7e91ef66', 4],
+  ];
+
+  for (const [path, hash, active] of expected) {
+    const source = ledger.sources.common.testFiles.find(item => item.path === path);
+    const legacy = group?.legacy.find(item => item.path === path);
+    assert.equal(source?.sourceSpecSha256, hash, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(legacy?.sourceSpecSha256, hash, path);
+    assert.equal(legacy?.caseMappings.length, active, path);
+    assert.deepEqual(legacy.caseMappings.map(item => item.sourceScenario), legacy.scenarios, path);
+  }
+
+  const mappings = group.legacy.flatMap(source => source.caseMappings);
+  assert.equal(mappings.length, 19);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 7);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 10);
+  assert.equal(mappings.filter(item => item.status === 'unmapped').length, 2);
+  assert.ok(mappings.filter(item => item.status === 'unmapped').every(item => item.coreIds.length === 0));
+  assert.ok(mappings.filter(item => item.status !== 'unmapped').every(item => item.coreIds.length > 0));
+  assert.equal(group.consumerAcceptance, 'pending');
+  assert.ok(group.gaps.some(gap => /terms display scenarios have no equivalent public Core display API/i.test(gap)));
 });
 
 test('CommonLib user-management e2e crosswalk retains exact cases and owner-gates redesign gaps', () => {
@@ -1005,6 +1070,55 @@ test('the pinned Node-lib test-file inventory is mapped or explicitly retired', 
   for (const group of nodeGroups) {
     for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
   }
+});
+
+test('Node OIDC disabled source cases remain skipped in the pinned crosswalk', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const sourcePath = 'src/auth/oidc/models/openid.class.spec.ts';
+  const sourceHash = '26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7';
+  const sourceRevision = 'ebcdb88c8d8fdb819d035d1942d380ea0b647ec9';
+  const scenarios = [
+    'OIDC authenticate when authenticated but session and client initialised',
+    'OIDC initialiseStrategy',
+    'test createNewStrategy',
+    'Should return an object from getClientFromIssuer()',
+    'makeAuthorization() Should make an authorisation string',
+    'urlFromToken ',
+    'getAuthorization',
+    'getEvents ',
+    'emitIfListenersExist with no listeners',
+    'emitIfListenersExist with listeners',
+    'configure with useRoutes',
+    'configure without useRoutes',
+    'getClient',
+    'getUrlFromOptions',
+    'getRequestBody',
+    'getUrlFromOptions without routeCredential',
+    'getRequestBody without routeCredential',
+    'generateToken',
+    'isRouteCredentialNeeded true',
+    'isRouteCredentialNeeded false'
+  ];
+  const source = ledger.sources.node.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'node-oidc-disabled-source-case-crosswalk');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const required = new Set(contracts.nodeServerUnit.required);
+
+  assert.equal(ledger.sources.node.revision, sourceRevision);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [sourceHash, { active: 20, skipped: 29 }, 'mapped']);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [sourceHash, { active: 0, skipped: 20 }]);
+  assert.deepEqual(legacy?.scenarios, scenarios);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
+  assert.ok(legacy?.caseMappings.every(item => item.status === 'partial' && item.coreIds.length === 1));
+  assert.match(legacy?.caseMappings[0].note ?? '', /source case is not executed/);
+  assert.match(group?.rationale ?? '', /cross-reference evidence only/i);
+  assert.ok(group?.gaps.some(gap => /remain skipped/i.test(gap)));
+  for (const mapping of legacy?.caseMappings ?? []) {
+    assert.ok(required.has(mapping.coreIds[0]), mapping.sourceScenario + ': counterpart must already be required in Core');
+  }
+  assert.deepEqual(group?.core.map(item => item.id).sort(), legacy?.caseMappings.flatMap(item => item.coreIds).sort());
+  assert.equal(new Set(legacy?.caseMappings.flatMap(item => item.coreIds)).size, scenarios.length);
 });
 
 test('the pinned Translation test-file inventory is mapped to Core scenarios', () => {
@@ -3258,4 +3372,117 @@ test('Toolkit DatePipe parity maps all pinned formatting cases and retains timez
   assert.ok(group?.entryPoints.includes('@hmcts/rpx-xui-core-lib/case/notifier'));
   assert.ok(group?.gaps.some(gap => /host timezone/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /Date\.parse.*toLocaleDateString/i.test(gap)));
+});
+
+test('Toolkit case flag read inventory records per-case mappings and the disabled source case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sources = ledger.sources.toolkit.testFiles;
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flags-read-workflow');
+  /** @type {[string, string, number, number][]} */
+  const sourceSpecs = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts', '5d22c46f724b957564eb7100f8a951ea10184891dc63a64ca62839e145e86685', 17, 1],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts', '241c72645ca2a50d9d0f97bafdd2dfd736235ef0ac411dd9e5cf2f1cf6180ee7', 12, 0]
+  ];
+  const disabled = 'should map a Flags case field to a Flags object even if it has no flag details';
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  for (const [path, hash, active, skipped] of sourceSpecs) {
+    const source = sources.find(item => item.path === path);
+    const legacy = group?.legacy.find(item => item.path === path);
+    assert.equal(source?.disposition, 'partial', path);
+    assert.equal(source?.sourceSpecSha256, hash, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped }, path);
+    assert.ok(group?.evidence.includes(path), `${path}: read-workflow crosswalk evidence`);
+    assert.deepEqual(legacy?.caseInventory, { active, skipped }, `${path}: crosswalk case count`);
+    assert.equal(legacy?.sourceSpecSha256, hash, `${path}: crosswalk source identity`);
+    assert.equal(legacy?.scenarios.length, active, `${path}: active scenario inventory`);
+    assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), legacy?.scenarios, `${path}: scenario mapping order`);
+    assert.equal(legacy?.caseMappings.length, active, `${path}: every active case mapped`);
+    assert.ok(legacy?.caseMappings.every(item => ['mapped', 'partial'].includes(item.status) &&
+      Array.isArray(item.coreIds) && Array.isArray(item.coreDrivers)), `${path}: each mapping has a disposition and explicit references`);
+    for (const item of legacy?.caseMappings ?? []) {
+      for (const id of item.coreIds) {
+        assert.ok(inventory.editorUnit.required.includes(id), `${path}: unknown required Core ID ${id}`);
+        assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${path}: mapping ID absent from crosswalk core inventory`);
+      }
+      for (const title of item.coreDrivers) {
+        assert.ok(inventory.editorDrivers.required.some(required => required.title === title), `${path}: unknown required Core driver ${title}`);
+        assert.ok(group?.core.some(core => core.lane === 'editorDrivers' && core.id.title === title), `${path}: driver absent from crosswalk core inventory`);
+      }
+      assert.ok(item.status !== 'mapped' || item.coreIds.length + item.coreDrivers.length > 0,
+        `${path}: mapped cases must cite a required Core assertion`);
+    }
+  }
+  const readPath = sourceSpecs[0][0];
+  const source = sources.find(item => item.path === readPath);
+  const legacy = group?.legacy.find(item => item.path === readPath);
+  assert.deepEqual(source?.skippedScenarios, [disabled]);
+  assert.deepEqual(legacy?.skippedScenarios, [disabled]);
+  assert.ok(group?.gaps.some(gap => /no-groupId grouping.*null flags\.details.*falsy Flags/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /blank-column omission.*empty-comment omission/i.test(gap)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit QueryManagementUtils source cases map to required Core contracts with the disabled case retained', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/utils/query-management.utils.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-management-native-state-crosswalk');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const scenarios = [
+    'should return a FormDocument',
+    'should return case message data for new query',
+    'should return case message data for respond or followup query',
+    'should return "Yes" for isClosed when closeQuery is true',
+    'should fallback to "id" if uid is not present',
+    'should fallback to forename + surname if name is not provided',
+    'should return value for Complex type field when id matches caseLevelCaseFieldId',
+    'should return value for Complex type field when value is a non-empty object',
+    'should return null for Collection type field',
+    'should return true for non-empty object',
+    'should return false for empty object',
+    'should return false for non-object types',
+    'should use uid and name if available',
+    'should fallback to id and forename + surname',
+    'should set isClosed to Yes when closeQuery is true',
+    'should set isClosed to No when closeQuery is false',
+    'should fallback to forename + surname when name is missing',
+    'should set messageType as RESPOND if passed as RESPOND',
+    'should set messageType as FOLLOWUP if passed as FOLLOWUP',
+    'should set messageType as undefined if invalid type is passed'
+  ];
+  const disabled = ['should return case message data for new query for HMCTS staff'];
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(source?.disposition, 'partial');
+  assert.equal(source?.sourceSpecSha256, '7ef0f3e08dd5636ef51bb2470a5e7c923b455bc5d258a9e62bbd0c79e2db024a');
+  assert.deepEqual(source?.caseInventory, { active: 20, skipped: 1 });
+  assert.deepEqual(source?.skippedScenarios, disabled);
+  assert.equal(legacy?.sourceSpecSha256, source.sourceSpecSha256);
+  assert.match(legacy?.runner ?? '', /64356ad3baa57f6dbb5b40bd946eda80317e2f8a/);
+  assert.deepEqual(legacy?.caseInventory, { active: 20, skipped: 1 });
+  assert.deepEqual(legacy?.scenarios, scenarios);
+  assert.deepEqual(legacy?.skippedScenarios, disabled);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
+  assert.equal(legacy?.caseMappings.length, 20);
+  for (const item of legacy?.caseMappings ?? []) {
+    assert.ok(['mapped', 'partial', 'gap'].includes(item.status), item.sourceScenario);
+    assert.ok(Array.isArray(item.coreIds) && Array.isArray(item.coreDrivers), item.sourceScenario);
+    for (const id of item.coreIds) {
+      assert.ok(inventory.editorUnit.required.includes(id), `${item.sourceScenario}: required Core ID`);
+      assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${item.sourceScenario}: crosswalk Core ID`);
+    }
+    assert.ok(item.status !== 'mapped' || item.coreIds.length + item.coreDrivers.length > 0,
+      `${item.sourceScenario}: mapped case has direct Core evidence`);
+    if (item.status === 'gap') assert.deepEqual([item.coreIds, item.coreDrivers], [[], []], item.sourceScenario);
+  }
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[16])?.status === 'mapped',
+    'response author fallback is covered by the focused required Core payload assertion');
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[19])?.status === 'gap',
+    'unsupported messageType remains an explicit gap');
+  assert.ok(group?.gaps.some(gap => /UID preference.*follow-up name fallback.*response name fallback is asserted/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /test names do not match.*Complex\/null fixtures/i.test(gap)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });

@@ -97,3 +97,14 @@ test('GOV.UK table preserves custom classes and renders data cells when row head
   const stringDateRow = table.getByRole('row', { name: /SYN-223/ });
   await expect(stringDateRow.getByRole('cell').nth(1)).toHaveText('05/03/2026');
 });
+
+test('GOV.UK table toggles first-cell row headers while preserving links and formatted dates', async ({ page }) => {
+  const table = page.locator('xuilib-gov-uk-table table').first();
+  const caseLink = table.getByRole('link', { name: 'Open case', exact: true }).first();
+  await expect(table.getByRole('rowheader')).toHaveText(['SYN-123', 'SYN-124']);
+  await expect(caseLink).toHaveAttribute('href', '/cases/SYN-123');
+  await page.getByRole('button', { name: 'Toggle table row headers' }).click();
+  await expect(table.getByRole('rowheader')).toHaveCount(0);
+  await expect(table.getByRole('cell')).toHaveText(['SYN-123', '02/01/2026', 'Open case', 'SYN-124', '03/02/2026', 'No link']);
+  await expect(caseLink).toHaveAttribute('href', '/cases/SYN-123');
+});

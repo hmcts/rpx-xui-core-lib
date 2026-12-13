@@ -4,6 +4,7 @@ import { FormArray, FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
 import { FindServiceModule } from '@hmcts/rpx-xui-core-lib/ui/find-service';
+import { SearchServiceModule } from '@hmcts/rpx-xui-core-lib/ui/search-service';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { type FilterConfigOption, type FilterFieldConfig } from '@hmcts/rpx-xui-core-lib/ui/search-location';
 
@@ -16,10 +17,15 @@ const serviceOptions: FilterConfigOption[] = [
 
 @Component({
   selector: 'core-test-host',
-  imports: [JsonPipe, FindServiceModule],
+  imports: [JsonPipe, FindServiceModule, SearchServiceModule],
   template: `
     <main>
       <h1>Service selection</h1>
+      @if (directSearchMode) {
+        <label for="core-direct-service-search">Search service</label>
+        <exui-search-service inputId="core-direct-service-search" [options]="serviceOptions"
+          [selectedOptions]="noSelectedServices" [showAutocomplete]="true" [(searchTerm)]="directSearchTerm" />
+      } @else {
       <form (submit)="submit($event)">
         <xuilib-find-service [field]="field" [form]="form" serviceTitle="Choose services"
           [disabled]="disabled" [formSubmissionEvent$]="formSubmissionEvent$"
@@ -30,12 +36,17 @@ const serviceOptions: FilterConfigOption[] = [
       </form>
       <pre data-testid="services-value">{{ form.get('services')?.value | json }}</pre>
       <output data-testid="services-changes">{{ changes }}</output>
+      }
     </main>
   `,
 })
 class ServiceSelectionGallery {
   readonly form = new FormGroup({ services: new FormArray([]) });
   readonly formSubmissionEvent$ = new Subject<void>();
+  readonly serviceOptions = serviceOptions;
+  readonly noSelectedServices: FilterConfigOption[] = [];
+  readonly directSearchMode = new URLSearchParams(window.location.search).has('directSearch');
+  directSearchTerm = '';
   readonly field: FilterFieldConfig;
   disabled: boolean | null;
   changes = 0;

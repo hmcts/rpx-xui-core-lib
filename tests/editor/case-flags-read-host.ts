@@ -35,6 +35,17 @@ function flagsField(id: string, value: Record<string, unknown>): CaseField {
 
 const internalFields = [
   launcher,
+  flagsField('applicantFlags', {
+    partyName: 'Applicant One', roleOnCase: 'Applicant', groupId: 'applicant-one',
+    details: [
+      flag('VU1', 'Active non-PVP flag', 'Applicant note', 'Active', '2025-01-05T10:00:00.000'),
+      flag('PF0021', 'Inactive PVP flag', 'Inactive applicant note', 'Inactive', '2025-01-06T10:00:00.000')
+    ]
+  }),
+  flagsField('respondentFlags', {
+    partyName: 'Respondent One', roleOnCase: 'Respondent', groupId: 'respondent-one',
+    details: [flag('PF0021', 'Potentially violent person', 'Use secure waiting room', 'Active', '2025-01-03T10:00:00.000')]
+  }),
   flagsField('witnessInternalFlags', {
     partyName: 'Witness One', roleOnCase: 'Witness', groupId: 'witness-one',
     details: [flag('PF0021', 'Potentially violent person', 'Use secure waiting room', 'Active', '2025-01-03T10:00:00.000')]

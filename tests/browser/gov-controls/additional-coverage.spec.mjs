@@ -76,3 +76,15 @@ test('disabled checkbox and radio values persist and controls remain editable af
   await expect(secondRoute).not.toBeChecked();
   await expect.poll(async () => JSON.parse(await formValue.innerText())).toEqual({ choice: 'first', consent: false });
 });
+
+test('parent radio and checkbox values remain intact while the whole form is disabled', async ({ page }) => {
+  await page.goto('/gov-controls-parity');
+  const formValue = page.getByTestId('standalone-form-value');
+  await page.getByRole('checkbox', { name: /Email updates/ }).check();
+  await page.getByRole('radio', { name: 'Second route', exact: true }).check();
+  await expect.poll(async () => JSON.parse(await formValue.innerText())).toEqual({ choice: 'second', consent: true });
+  await page.getByRole('button', { name: 'Disable standalone controls', exact: true }).click();
+  await expect.poll(async () => JSON.parse(await formValue.innerText())).toEqual({ choice: 'second', consent: true });
+  await expect(page.getByRole('checkbox', { name: /Email updates/ })).toBeDisabled();
+  await expect(page.getByRole('radio', { name: 'Second route', exact: true })).toBeDisabled();
+});
