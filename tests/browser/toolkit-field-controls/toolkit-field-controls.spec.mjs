@@ -1,0 +1,144 @@
+import { expect, test } from '@playwright/test';
+
+async function openControls(page) {
+  await page.goto('/toolkit-field-controls');
+  await expect(page.getByRole('heading', { name: 'Toolkit field controls', exact: true })).toBeVisible();
+}
+
+async function fillRequiredControls(page, omit) {
+  const textFields = [
+    ['Text field', '  Alice  '],
+    ['Number field', '12.50'],
+    ['Email field', 'alice@example.test'],
+    ['Phone field', '020 7946 0000'],
+    ['Text area field', 'A longer explanation']
+  ];
+  for (const [name, value] of textFields) {
+    if (name !== omit) await page.getByRole('textbox', { name, exact: true }).fill(value);
+  }
+  if (omit !== 'Yes or no field') await page.getByRole('group', { name: 'Yes or no field', exact: true }).getByRole('radio', { name: 'No', exact: true }).check();
+  if (omit !== 'Fixed list field') await page.getByRole('combobox', { name: 'Fixed list field', exact: true }).selectOption({ label: 'Two' });
+  if (omit !== 'Fixed radio field') await page.getByRole('group', { name: 'Fixed radio field', exact: true }).getByRole('radio', { name: 'Alpha', exact: true }).check();
+  if (omit !== 'Multi select field') await page.getByRole('group', { name: 'Multi select field', exact: true }).getByRole('checkbox', { name: 'Blue', exact: true }).check();
+  if (omit !== 'Money amount') {
+    const money = page.getByRole('textbox', { name: 'Money amount', exact: true });
+    await money.fill('1.00');
+    await money.blur();
+  }
+}
+
+async function values(page) {
+  return JSON.parse(await page.getByTestId('field-values').innerText());
+}
+
+test('Core field writers bind mandatory Toolkit control values and keep optional and read-only states distinct', async ({ page }) => {
+  await openControls(page);
+  await expect(page.getByRole('textbox', { name: 'Read-only note', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Read-only value', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('field-status')).toHaveText('INVALID');
+
+  await fillRequiredControls(page);
+  const email = page.getByRole('textbox', { name: 'Email field', exact: true });
+  await expect(email).toHaveAttribute('type', 'email');
+  await page.getByRole('textbox', { name: 'Money amount', exact: true }).fill('1250.50');
+  await expect(page.getByRole('textbox', { name: 'Money amount', exact: true })).toHaveValue('1250.50');
+  await page.getByRole('textbox', { name: 'Optional note (Optional)', exact: true }).fill('Optional value');
+
+  await expect(page.getByTestId('field-status')).toHaveText('VALID');
+  await expect.poll(() => values(page)).toMatchObject({
+    'mandatory-text': 'Alice',
+    'mandatory-number': '12.50',
+    'mandatory-email': 'alice@example.test',
+    'mandatory-phone': '020 7946 0000',
+    'mandatory-text-area': 'A longer explanation',
+    'mandatory-yes-no': 'No',
+    'mandatory-fixed-list': 'two',
+    'mandatory-fixed-radio': 'alpha',
+    'mandatory-multi-select': ['blue'],
+    'money-amount': '125050',
+    'optional-note': 'Optional value'
+  });
+});
+
+test('Core required writer controls show field errors when cleared and recover after correction', async ({ page }) => {
+  await openControls(page);
+  await fillRequiredControls(page);
+  const controls = [
+    ['Text field', 'Corrected text'],
+    ['Number field', '5'],
+    ['Email field', 'corrected@example.test'],
+    ['Phone field', '020 7946 0000'],
+    ['Text area field', 'Corrected explanation']
+  ];
+
+  for (const [name, correction] of controls) {
+    const input = page.getByRole('textbox', { name, exact: true });
+    await input.fill('temporary');
+    await input.fill('');
+    await input.blur();
+    await expect(page.getByTestId('field-status')).toHaveText('INVALID');
+    await expect(input.locator('..')).toHaveClass(/form-group-error/);
+    await input.fill(correction);
+    await expect(page.getByTestId('field-status')).toHaveText('VALID');
+    await expect(input.locator('..')).not.toHaveClass(/form-group-error/);
+  }
+});
+
+test('Core text field trims both the visible and bound values on blur', async ({ page }) => {
+  await openControls(page);
+  const input = page.getByRole('textbox', { name: 'Text field', exact: true });
+  await input.fill('  Alice  ');
+  await input.blur();
+
+  await expect(input).toHaveValue('Alice');
+  await expect.poll(() => values(page)).toMatchObject({ 'mandatory-text': 'Alice' });
+});
+
+test('Core MoneyGBP writer rejects malformed and empty mandatory amounts then accepts valid pence', async ({ page }) => {
+  await openControls(page);
+  await fillRequiredControls(page);
+  const input = page.getByRole('textbox', { name: 'Money amount', exact: true });
+  await input.fill('12.345');
+  await input.blur();
+  await expect(page.getByTestId('field-status')).toHaveText('INVALID');
+  await expect(input.locator('..').locator('..').locator('..')).toHaveClass(/form-group-error/);
+
+  await input.fill('12.34');
+  await input.blur();
+  await expect(page.getByTestId('field-status')).toHaveText('VALID');
+  await expect(input).toHaveValue('12.34');
+  await expect.poll(() => values(page)).toMatchObject({ 'money-amount': '1234' });
+
+  await input.fill('');
+  await input.blur();
+  await expect(page.getByTestId('field-status')).toHaveText('INVALID');
+});
+
+/** @type {Array<[string, (page: import('@playwright/test').Page) => Promise<unknown>]>} */
+const requiredChoiceCorrections = [
+  ['Yes or no field', async page => page.getByRole('group', { name: 'Yes or no field', exact: true }).getByRole('radio', { name: 'No', exact: true }).check()],
+  ['Fixed list field', async page => page.getByRole('combobox', { name: 'Fixed list field', exact: true }).selectOption({ label: 'Two' })],
+  ['Fixed radio field', async page => page.getByRole('group', { name: 'Fixed radio field', exact: true }).getByRole('radio', { name: 'Alpha', exact: true }).check()],
+  ['Multi select field', async page => page.getByRole('group', { name: 'Multi select field', exact: true }).getByRole('checkbox', { name: 'Blue', exact: true }).check()]
+];
+
+for (const [name, correct] of requiredChoiceCorrections) {
+  test(`Core mandatory ${name} remains invalid until a choice is selected`, async ({ page }) => {
+    await openControls(page);
+    await fillRequiredControls(page, name);
+    await expect(page.getByTestId('field-status')).toHaveText('INVALID');
+    await correct(page);
+    await expect(page.getByTestId('field-status')).toHaveText('VALID');
+  });
+}
+
+test('Core mandatory multi select becomes invalid when its selection is removed and recovers when restored', async ({ page }) => {
+  await openControls(page);
+  await fillRequiredControls(page);
+  const blue = page.getByRole('group', { name: 'Multi select field', exact: true }).getByRole('checkbox', { name: 'Blue', exact: true });
+  await blue.uncheck();
+  await expect(page.getByTestId('field-status')).toHaveText('INVALID');
+  await blue.check();
+  await expect(page.getByTestId('field-status')).toHaveText('VALID');
+  await expect.poll(() => values(page)).toMatchObject({ 'mandatory-multi-select': ['blue'] });
+});

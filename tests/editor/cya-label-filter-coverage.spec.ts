@@ -31,4 +31,14 @@ describe('CYA label filtering', () => {
       ordinary, emptyComplex, emptyCollection
     ]);
   });
+
+  it('keeps a root Label field while filtering Label children from complex values', () => {
+    const rootLabel = field('Label');
+    const nestedLabel = field('Label');
+    const text = field('Text');
+    const complex = field('Complex', [nestedLabel, text]);
+
+    expect(new CcdCYAPageLabelFilterPipe().transform([rootLabel, complex])).toEqual([rootLabel, complex]);
+    expect(complex.field_type.complex_fields).toEqual([text]);
+  });
 });
