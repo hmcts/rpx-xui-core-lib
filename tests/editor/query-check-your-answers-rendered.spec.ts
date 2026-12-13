@@ -113,6 +113,29 @@ describe('QueryCheckYourAnswers rendered migration contracts', () => {
     expect(root.textContent).not.toContain('Submitted query');
   });
 
+  it('renders the NEW_QUERY caption, heading and five summary columns', async () => {
+    const form = queryForm({
+      attachments: [{
+        originalDocumentName: 'notice.pdf',
+        _links: { self: { href: '/documents/1' }, binary: { href: '/documents/1/binary' } }
+      }]
+    });
+    form.get('isHearingRelated')?.setValue(true);
+    const current = await mount(QueryCreateContext.NEW_QUERY, form);
+    const root = current.nativeElement as HTMLElement;
+
+    expect(root.querySelector('.govuk-caption-l')?.textContent?.trim()).toBe('Raise a query');
+    expect(root.querySelector('h1')?.textContent?.trim()).toBe('Review query details');
+    expect(Array.from(root.querySelectorAll('.govuk-summary-list__key'), row => row.textContent?.trim()))
+      .toEqual([
+        'Query subject',
+        'Query detail',
+        'Is the query hearing related?',
+        'What is the date of the hearing?',
+        'Upload a file to the query'
+      ]);
+  });
+
   it('keeps an empty query form invalid and accepts the required name and body when filled', async () => {
     const form = queryForm({ name: '', body: '' });
     const current = await mount(QueryCreateContext.RESPOND, form);

@@ -368,7 +368,7 @@
             "uses an empty object when errorMessages is undefined",
             "emits submitForm without adding an event payload"
           ],
-          "rationale": "Pinned inventory of all six active source cases. Button submission, undefined-error fallback and no-payload notification have direct Core evidence; exact child input configuration and roles form/error forwarding remain unproven because Core uses a different composition."
+          "rationale": "Pinned at CommonLib eb3300b6, all six active cases now have source-linked Core evidence. Child forwarding assertions use shallow test stubs and a Core-shaped role-error value; real consuming-app composition remains separate."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
@@ -2145,7 +2145,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/create-case-filters/create-case-filters.component.spec.ts",
           "disposition": "partial",
-          "rationale": "Nineteen active source assertions have a scenario cross-reference. Six remain partial for independent cardinality, mock interactions, an access variant or an exact fixture transition.",
+          "rationale": "Pinned Toolkit source at 64356ad3 has 19 active cases. Core directly closes the independent jurisdiction/case-type cardinality and both role-based create-ACL selection gaps. Toolkit-specific mocked ordering calls and returned array identity remain partial; consumer wiring and acceptance remain open.",
           "sourceSpecSha256": "fda612504761384875f1159ff0c59c40b956268d5131e6d5f92d80957d752663",
           "caseInventory": {
             "active": 19,
@@ -2495,7 +2495,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
           "disposition": "partial",
-          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 12 active cases have scenario-level mappings. Core proves statuses/dates, Welsh name/subtype/comment values, update-reason visibility and inactive PF0021 behavior; source-specific residuals, including Welsh Other-description selection, remain partial.",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 12 active cases have scenario-level mappings. Core directly asserts whole-table absence, all five named headers without a blank column, empty update-reason omission, complete English values and Welsh Other-description selection. The language-interpreter-specific subtype and exact active PF0021 label markup/capitalization remain partial.",
           "sourceSpecSha256": "241c72645ca2a50d9d0f97bafdd2dfd736235ef0ac411dd9e5cf2f1cf6180ee7",
           "caseInventory": {
             "active": 12,
@@ -2739,7 +2739,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
           "disposition": "partial",
-          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 17 active cases and one disabled case have scenario-level mappings. Core provides partial evidence for grouping, active-PVP order, launcher instance selection and flag selection; exact residual source behaviors remain partial.",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 17 active cases and one disabled case have scenario-level mappings. Core directly asserts null-details merging, falsy-value omission and external no-groupId separation. Full grouped merge/date-ordering matrices, multiple launcher selection, journey-version variants and the no-value CaseField behavior remain partial.",
           "sourceSpecSha256": "5d22c46f724b957564eb7100f8a951ea10184891dc63a64ca62839e145e86685",
           "caseInventory": {
             "active": 17,
@@ -3492,7 +3492,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
           "disposition": "partial",
-          "rationale": "All 31 active assertions are cross-referenced. Core now has same-context rendered RESPOND/FOLLOWUP summary checks and required-name/body form-validity checks; new-query summary parity and several field-resolution assertions remain partial.",
+          "rationale": "All 31 active assertions are cross-referenced at Toolkit pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a. Core now has rendered NEW_QUERY, RESPOND and FOLLOWUP summaries plus required-name/body form-validity checks; several field-resolution assertions remain partial or map through related query components.",
           "sourceSpecSha256": "0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621",
           "caseInventory": {
             "active": 31,
@@ -4383,8 +4383,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/search/search.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Pinned at Toolkit 64356ad3; the Core GET/POST contracts now cover optional views, search-input result shape and loading lifecycle. Complete search-input header parity and one source-only pilot-court fixture remain partial; six disabled cases remain skipped.",
+          "sourceSpecSha256": "918aed0eb88e2363f6c427e675467282590e3de8084ce81a3d2a1e9c96a60c15",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 6
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage-service.spec.ts",
@@ -18367,10 +18372,12 @@
             },
             {
               "sourceScenario": "should extract all flags-related data from the CaseView object in the snapshot data, not grouping flags by groupId",
-              "coreIds": [],
+              "coreIds": [
+                "Case flag summary migration contract keeps external party groups separate and marks the external read context"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "No Core test covers the Toolkit no-groupId branch directly."
+              "status": "mapped",
+              "note": "Direct unit assertions keep same-group Flags fields separate for external reads while preserving external context."
             },
             {
               "sourceScenario": "should order parties by active PVP first, and not prioritise inactive PVP-only parties",
@@ -18383,10 +18390,12 @@
             },
             {
               "sourceScenario": "should extract all flags-related data from the CaseView object, grouping flags by groupId, where flags.details is null",
-              "coreIds": [],
+              "coreIds": [
+                "Case flag summary migration contract merges grouped flags when one member has null details"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Null flags.details merge behavior is not directly asserted in Core."
+              "status": "mapped",
+              "note": "The unit contract proves a valid peer detail survives a grouped member whose details are null."
             },
             {
               "sourceScenario": "should extract the correct flags-related data for a given FlagLauncher field instance",
@@ -18399,10 +18408,12 @@
             },
             {
               "sourceScenario": "should not map a Flags case field to a Flags object when the case field value is falsy",
-              "coreIds": [],
+              "coreIds": [
+                "Case flag summary migration contract omits Flags fields with null or undefined values"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Falsy Flags-field values are not directly asserted in Core."
+              "status": "mapped",
+              "note": "The unit contract proves null and undefined Flags values are omitted while valid flag data remains."
             },
             {
               "sourceScenario": "should select the correct (i.e. new) flag to display on the summary page, as part of the Create Case Flag journey v1",
@@ -18526,17 +18537,21 @@
             },
             {
               "sourceScenario": "should not display case flag table if there is no case flag data",
-              "coreIds": [],
+              "coreIds": [
+                "Case flag table rendered contracts does not render a table when flag data is absent"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The Core table contract renders a None row for absent details; it does not verify omission of the table when flagData itself is null."
+              "status": "mapped",
+              "note": "The rendered contract proves the entire table is omitted when flagData is absent."
             },
             {
               "sourceScenario": "should not display the blank column when displaying case flags",
-              "coreIds": [],
+              "coreIds": [
+                "Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "No Core assertion verifies omission of the blank field-label column."
+              "status": "mapped",
+              "note": "The existing rendered contract asserts the five named headers and absence of the legacy blank column."
             },
             {
               "sourceScenario": "should display the sub-type value (i.e. language name) when displaying a \"language interpreter\" case flag type",
@@ -18567,17 +18582,21 @@
             },
             {
               "sourceScenario": "should not display \"Update Reason: \" for internal users if no flag update comment for \"Not approved\" or \"Inactive\" flag",
-              "coreIds": [],
+              "coreIds": [
+                "Case flag table rendered contracts omits empty update reasons for Inactive and Not approved flags"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "No Core assertion checks omission of the Update Reason label when its comment is empty."
+              "status": "mapped",
+              "note": "The rendered contract proves no Update Reason label is emitted for either status when its comment is empty."
             },
             {
               "sourceScenario": "should display English values for flag name, \"Other\" description, sub-type value, and comments if in default language",
-              "coreIds": [],
+              "coreIds": [
+                "Case flag table rendered contracts renders the complete English flag name, Other description, subtype, and comment"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core checks Welsh values and English fallback fields, but not all four English fields in default-language mode."
+              "status": "mapped",
+              "note": "The rendered contract checks all four English values in their default-language cells."
             },
             {
               "sourceScenario": "should display Welsh values for flag name, \"Other\" description, sub-type value, and comments if in Welsh language mode",
@@ -18585,8 +18604,8 @@
                 "Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core verifies Welsh flag name, subtype and comment values and English fallback when Welsh text is absent; it does not verify a Welsh Other description value."
+              "status": "mapped",
+              "note": "The rendered contract now proves the Welsh Other description alongside Welsh name, subtype, comment and English fallback."
             },
             {
               "sourceScenario": "should render active PF0021 with icon and uppercase & bold PVP prefix label",
@@ -18667,6 +18686,26 @@
         {
           "lane": "editorUnit",
           "id": "Case flag table rendered contracts uses the PVP override only for active PF0021 and retains its ordinary name when inactive"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract merges grouped flags when one member has null details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract omits Flags fields with null or undefined values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag table rendered contracts does not render a table when flag data is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag table rendered contracts omits empty update reasons for Inactive and Not approved flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag table rendered contracts renders the complete English flag name, Other description, subtype, and comment"
         }
       ],
       "entryPoints": [
@@ -18690,8 +18729,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Read-field source cases for no-groupId grouping, null flags.details merging and falsy Flags-field values have no exact Core assertion; v1 and legal-representative selection variants remain partial.",
-        "Table source cases for whole-table absence, blank-column omission, empty-comment omission, complete default-English values, Welsh Other-description selection and the specific language-interpreter row remain partial."
+        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, multiple FlagLauncher instance selection, Create Case Flag v1/v2.1 selection, legal-representative Request Support and Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
+        "Table partials remain for the language-interpreter-specific subtype row and exact active PF0021 label markup/capitalization. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions."
       ]
     },
     {
@@ -28014,6 +28053,73 @@
               "note": "Core checks the exact first file metadata, clears it and verifies replacement metadata."
             }
           ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/components/invite-user-form/invite-user-form.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma source at eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+          "sourceSpecSha256": "ab63fbc6166e154b2beed2c27231f4e14af682eb1394259297fa5cef1a5ac138",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should call on submit when the button clicked",
+            "passes the exact input configurations and validation messages to the child inputs",
+            "passes the roles form and role error to the permission child",
+            "uses an empty object when errorMessages is undefined",
+            "emits submitForm without adding an event payload"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "Invitation form forwards exact input configuration, validation messages and form group to each child input"
+              ],
+              "status": "mapped",
+              "note": "The public Core form is compiled and instantiated before the child input forwarding assertions."
+            },
+            {
+              "sourceScenario": "should call on submit when the button clicked",
+              "coreIds": [
+                "invitation emits submit and displays parent validation"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core journey clicks the submit control and observes the parent validation behavior."
+            },
+            {
+              "sourceScenario": "passes the exact input configurations and validation messages to the child inputs",
+              "coreIds": [
+                "Invitation form forwards exact input configuration, validation messages and form group to each child input"
+              ],
+              "status": "mapped",
+              "note": "The Core test asserts all three input configurations, exact validation messages and shared FormGroup identity."
+            },
+            {
+              "sourceScenario": "passes the roles form and role error to the permission child",
+              "coreIds": [
+                "Invitation form forwards the roles form and role error to the permission child"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the permission child receives the original form and role-error references; its fixture uses Core ErrorMessagesModel shape while the source fixture uses a string."
+            },
+            {
+              "sourceScenario": "uses an empty object when errorMessages is undefined",
+              "coreIds": [
+                "invitation form defaults missing errors and emits a submit event"
+              ],
+              "status": "mapped",
+              "note": "The Core unit contract verifies undefined and null error defaults are empty maps."
+            },
+            {
+              "sourceScenario": "emits submitForm without adding an event payload",
+              "coreIds": [
+                "invitation form defaults missing errors and emits a submit event"
+              ],
+              "status": "mapped",
+              "note": "The Core unit contract observes exactly one emission with no arguments and undefined subscriber value."
+            }
+          ]
         }
       ],
       "core": [
@@ -28128,6 +28234,26 @@
             "title": "file upload supports metadata, clear and reselect",
             "feature": "form-controls"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Invitation form forwards exact input configuration, validation messages and form group to each child input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Invitation form forwards the roles form and role error to the permission child"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation emits submit and displays parent validation",
+            "feature": "invitation"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "invitation form defaults missing errors and emits a submit event"
         }
       ],
       "entryPoints": [
@@ -28155,7 +28281,9 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Core browser contracts assert the source textarea hint states and date transitions with separate parent values.",
-        "The invitation fixture models parent-selected permission policy. Consumer authorization and live invitation routing are outside this browser evidence."
+        "The invitation fixture models parent-selected permission policy. Consumer authorization and live invitation routing are outside this browser evidence.",
+        "The Core permission-child identity case uses the Core ErrorMessagesModel shape; source string-error content parity remains partial.",
+        "Real consumer wiring, provider behavior and human acceptance remain pending."
       ]
     },
     {
@@ -41234,18 +41362,18 @@
             {
               "sourceScenario": "should select the jurisdiction if there is only one jurisdiction",
               "coreIds": [
-                "Case filter intake auto-selects a single eligible path and announces it before the exact Start output"
+                "Case filter intake auto-selects the only jurisdiction without choosing among its multiple case types"
               ],
-              "status": "partial",
-              "note": "Core verifies automatic selection for a single eligible full path. The source uses one driving selection and two eligible events, leaving independent cardinality unproven here."
+              "status": "mapped",
+              "note": "The component selects the sole jurisdiction while preserving the user choice among its multiple case types."
             },
             {
               "sourceScenario": "should select the caseType if there is only one caseType",
               "coreIds": [
-                "Case filter intake auto-selects a single eligible path and announces it before the exact Start output"
+                "Case filter intake auto-selects a case type only after jurisdiction is chosen from multiple jurisdictions"
               ],
-              "status": "partial",
-              "note": "Core verifies automatic selection for a single eligible full path. The source uses one driving selection and two eligible events, leaving independent cardinality unproven here."
+              "status": "mapped",
+              "note": "Core shows the sole case type is selected only after the user chooses a jurisdiction from multiple choices."
             },
             {
               "sourceScenario": "should select the event if there is only one event",
@@ -41266,18 +41394,18 @@
             {
               "sourceScenario": "should return blank list of events when user doesnt have create access",
               "coreIds": [
-                "Create Case gallery loads real definitions and resets ineligible selections"
+                "Case filter intake keeps a placeholder-only event selector and Start disabled when no create ACL matches the user"
               ],
-              "status": "partial",
-              "note": "Case type Unavailable shows the placeholder only and disables Start when the current role has no eligible create event. This fixture denies create for the matching role, while Toolkit uses a different role with no matching ACL."
+              "status": "mapped",
+              "note": "Core verifies no matching create ACL leaves only the placeholder and Start disabled, with no emitted selection."
             },
             {
               "sourceScenario": "should return events list based on the create access to user",
               "coreIds": [
-                "Case filter intake filters to eligible events, sorts them and resets dependent choices on upstream changes"
+                "Case filter intake shows only create events for the eligible role and submits the selected permitted event"
               ],
-              "status": "partial",
-              "note": "The visible list includes matching create events and excludes events requiring a pre-state, events with denied create access and events for a different role. Toolkit asserts internals of its mocked order service as well."
+              "status": "mapped",
+              "note": "Core filters to the exact permitted role events and emits the chosen permitted event IDs."
             },
             {
               "sourceScenario": "should initialise jurisdiction selector with given jurisdictions and no selection",
@@ -41422,6 +41550,22 @@
             "feature": "create-case-filters",
             "file": "tests/browser/create-case-filters/create-case-filters.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake auto-selects the only jurisdiction without choosing among its multiple case types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake auto-selects a case type only after jurisdiction is chosen from multiple jurisdictions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake keeps a placeholder-only event selector and Start disabled when no create ACL matches the user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake shows only create events for the eligible role and submits the selected permitted event"
         }
       ],
       "entryPoints": [
@@ -41436,8 +41580,8 @@
         "tests/contracts.json"
       ],
       "gaps": [
-        "The independent-cardinality fixture, mocked ordering and identity assertions, exact fixture transitions and user-role access variant remain partial.",
-        "The Core gallery uses synthetic definitions. Manage Cases provider wiring and adoption require consumer acceptance."
+        "Toolkit-specific mocked ordering calls and returned array identity remain partial; Core asserts the rendered event order through the real selection controls.",
+        "Manage Cases provider wiring, package adoption and owner/human acceptance remain separate gates."
       ],
       "owner": {
         "role": "Core and Toolkit maintainers",
@@ -44898,11 +45042,12 @@
             },
             {
               "sourceScenario": "should display correct columns for raise a query",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
+                "QueryCheckYourAnswers rendered migration contracts renders the NEW_QUERY caption, heading and five summary columns"
               ],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "note": "The rendered NEW_QUERY contract checks its caption, heading and five source summary columns.",
+              "coreDrivers": []
             },
             {
               "sourceScenario": "should display correct columns for respond to a query",
@@ -45234,6 +45379,10 @@
         {
           "lane": "editorUnit",
           "id": "Query-management service boundary coverage rejects payload generation when no field was resolved and routes to service down"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "QueryCheckYourAnswers rendered migration contracts renders the NEW_QUERY caption, heading and five summary columns"
         }
       ],
       "entryPoints": [
@@ -45258,7 +45407,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "No rendered Core comparison for NEW_QUERY summary columns; source caption absence and summary rows for RESPOND/FOLLOWUP are covered.",
         "Some field-resolution cases map through the QueryManagementService or QueryWriteRespondToQuery contracts, not through QueryCheckYourAnswers itself."
       ]
     },
@@ -48943,6 +49091,201 @@
         "The two Radio source fixtures wrap `formatted_value.code` or `value.code` in an object, then overwrite `caseField.value` with `F` before the assertion. This mapping proves list_items restoration only; it does not claim support for those wrapped code values.",
         "MultiSelect formatted fallback is exercised only with a truthy formatted value; an empty formatted array fallback is not established.",
         "Consumer readonly field rendering, package release and human acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-search-service-transport-parity",
+      "family": "toolkit",
+      "contract": "Search transport forwards criteria and optional views, returns configured search inputs, and releases its own loading token across successful and failed requests.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/search/search.service.spec.ts",
+          "runner": "Pinned Toolkit unit source at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "918aed0eb88e2363f6c427e675467282590e3de8084ce81a3d2a1e9c96a60c15",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 6
+          },
+          "scenarios": [
+            "should call httpService with right URL, authorization, meta and case criteria and http method for search",
+            "should call requestOptionsBuilder with right meta, case criteria and no view arguments",
+            "should set `view` param if required",
+            "should call requestOptionsBuilder with right meta, case criteria and view arguments",
+            "should call backend with right URL, authorization and method for search input",
+            "should return search input results",
+            "should register loading token when called",
+            "should unregister loading token when finished",
+            "should call httpService with right URL, authorization, meta and case criteria and http method for search",
+            "should call requestOptionsBuilder with right meta, case criteria and no view arguments",
+            "should set `view` param if required",
+            "should call requestOptionsBuilder with right meta, case criteria and view arguments",
+            "should call requestOptionsBuilder with right meta, case criteria and view arguments",
+            "should register loading token when called",
+            "should unregister loading token when finished"
+          ],
+          "skippedScenarios": [
+            "should set criteria params if passed",
+            "should set criteria params with case field data when passed",
+            "should set criteria params with case field data when passed with spaces stripped",
+            "should not set criteria params with case field data when passed as empty",
+            "should not set criteria params with case field data when passed with spaces",
+            "should return search results"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should call httpService with right URL, authorization, meta and case criteria and http method for search",
+              "coreIds": [
+                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should call requestOptionsBuilder with right meta, case criteria and no view arguments",
+              "coreIds": [
+                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should set `view` param if required",
+              "coreIds": [
+                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should call requestOptionsBuilder with right meta, case criteria and view arguments",
+              "coreIds": [
+                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should call backend with right URL, authorization and method for search input",
+              "coreIds": [
+                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+              ],
+              "status": "partial",
+              "note": "Core verifies the endpoint and returned field ID, but not the complete source Accept/Content-Type/experimental header set."
+            },
+            {
+              "sourceScenario": "should return search input results",
+              "coreIds": [
+                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should register loading token when called",
+              "coreIds": [
+                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should unregister loading token when finished",
+              "coreIds": [
+                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should call httpService with right URL, authorization, meta and case criteria and http method for search",
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should call requestOptionsBuilder with right meta, case criteria and no view arguments",
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should set `view` param if required",
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should call requestOptionsBuilder with right meta, case criteria and view arguments",
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should call requestOptionsBuilder with right meta, case criteria and view arguments",
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "partial",
+              "note": "Core forwards metadata and case filters to the POST options builder, but does not repeat the source preferredDQPilotCourt fixture literal."
+            },
+            {
+              "sourceScenario": "should register loading token when called",
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            },
+            {
+              "sourceScenario": "should unregister loading token when finished",
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "mapped",
+              "note": "The expanded Core transport contract verifies the corresponding URL, criteria/view delegation, response or loading lifecycle behavior."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search result data transport keeps classic search GET filters and releases its loading token on response"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/search-data"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core extends the existing GET/POST transport tests to directly exercise the pinned active source boundaries for optional view arguments, search-input results and token lifecycle. One source search-input header assertion and the source-only preferredDQPilotCourt literal remain partial; all six Toolkit xit cases remain skipped and unclaimed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/search/search.service.spec.ts",
+        "tests/editor/search-result-data.spec.ts",
+        "projects/core-lib/case/search-data/search.service.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core and Toolkit maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The complete search-input Accept, Content-Type and experimental headers, plus the source preferredDQPilotCourt literal, remain partial.",
+        "Six disabled Toolkit cases for query criteria serialization and direct result data remain skipped and unclaimed.",
+        "Consumer endpoint/auth integration, package adoption and owner acceptance remain separate gates."
       ]
     }
   ]

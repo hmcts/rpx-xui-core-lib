@@ -2903,5 +2903,17 @@
   "Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild",
   "Complex field form binding renders populated parent-owned raw children and omits a child with no parent value",
   "DateFormatter Toolkit timezone portability renders local timestamps using the active timezone and its seasonal offset",
-  "ReadDateField Toolkit timezone portability keeps the rendered UTC wall time stable across browser timezones"
+  "ReadDateField Toolkit timezone portability keeps the rendered UTC wall time stable across browser timezones",
+  "Case flag summary migration contract merges grouped flags when one member has null details",
+  "Case flag summary migration contract omits Flags fields with null or undefined values",
+  "Case flag table rendered contracts does not render a table when flag data is absent",
+  "Case flag table rendered contracts renders the complete English flag name, Other description, subtype, and comment",
+  "Case flag table rendered contracts omits empty update reasons for Inactive and Not approved flags",
+  "QueryCheckYourAnswers rendered migration contracts renders the NEW_QUERY caption, heading and five summary columns",
+  "Case filter intake auto-selects the only jurisdiction without choosing among its multiple case types",
+  "Case filter intake auto-selects a case type only after jurisdiction is chosen from multiple jurisdictions",
+  "Case filter intake keeps a placeholder-only event selector and Start disabled when no create ACL matches the user",
+  "Case filter intake shows only create events for the eligible role and submits the selected permitted event",
+  "Invitation form forwards exact input configuration, validation messages and form group to each child input",
+  "Invitation form forwards the roles form and role error to the permission child"
 ]

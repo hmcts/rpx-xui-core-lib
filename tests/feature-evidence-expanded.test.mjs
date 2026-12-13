@@ -2639,10 +2639,10 @@ test('Toolkit profile server response mapping covers channels and jurisdictions'
 test('CommonLib form and invitation crosswalk covers source journeys and preserves consumer gates', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'common-form-composition-and-invitation-submission-parity');
-  const declared = new Set(group.core.map(({ id }) => id.title));
+  const declared = new Set(group.core.map(({ id }) => typeof id === 'string' ? id : id.title));
 
   assert.deepEqual(group.legacy.map(item => item.caseInventory), [
-    { active: 3, skipped: 0 }, { active: 20, skipped: 0 }
+    { active: 3, skipped: 0 }, { active: 20, skipped: 0 }, { active: 6, skipped: 0 }
   ]);
   for (const source of group.legacy) {
     const row = ledger.sources.common.testFiles.find(item => item.path === source.path);
@@ -2651,12 +2651,69 @@ test('CommonLib form and invitation crosswalk covers source journeys and preserv
     assert.equal(source.caseMappings.length, source.caseInventory.active);
     for (const mapping of source.caseMappings) {
       assert.ok(mapping.coreIds.length > 0);
-      assert.ok(mapping.coreIds.every(id => declared.has(id) && inventory.browser.required.some(item => item.title === id)));
+      assert.ok(mapping.coreIds.every(id => declared.has(id) && (
+        inventory.editorUnit.required.includes(id) || inventory.unit.required.includes(id) || inventory.browser.required.some(item => item.title === id)
+      )));
     }
   }
   assert.equal(group.legacy[1].caseMappings.filter(item => item.status !== 'mapped').length, 0);
+  assert.deepEqual(group.legacy[2].caseMappings.slice(2, 4).map(item => item.coreIds), [
+    ['Invitation form forwards exact input configuration, validation messages and form group to each child input'],
+    ['Invitation form forwards the roles form and role error to the permission child']
+  ]);
+  assert.ok(group.legacy[2].caseMappings.slice(2, 4).every(item => item.status === 'mapped'));
   assert.ok(group.gaps.some(gap => /consumer authorization and live invitation routing/i.test(gap)));
   assert.ok(group.gaps.every(gap => !/textarea-hint and date-edit sequences are partial/i.test(gap)));
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit Create Case filters map the four direct selection and ACL contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/create-case-filters/create-case-filters.component.spec.ts';
+  const group = ledger.groups.find(item => item.id === 'toolkit-create-case-filters-parity');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const expected = [
+    ['should select the jurisdiction if there is only one jurisdiction', 'Case filter intake auto-selects the only jurisdiction without choosing among its multiple case types'],
+    ['should select the caseType if there is only one caseType', 'Case filter intake auto-selects a case type only after jurisdiction is chosen from multiple jurisdictions'],
+    ['should return blank list of events when user doesnt have create access', 'Case filter intake keeps a placeholder-only event selector and Start disabled when no create ACL matches the user'],
+    ['should return events list based on the create access to user', 'Case filter intake shows only create events for the eligible role and submits the selected permitted event']
+  ];
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(source?.sourceSpecSha256, 'fda612504761384875f1159ff0c59c40b956268d5131e6d5f92d80957d752663');
+  for (const [scenario, id] of expected) {
+    const mapping = source?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.equal(mapping?.status, 'mapped', scenario);
+    assert.deepEqual(mapping?.coreIds, [id], scenario);
+    assert.ok(inventory.editorUnit.required.includes(id), `${scenario}: required Core contract`);
+    assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === id), `${scenario}: source crosswalk`);
+  }
+  assert.ok(group.gaps.some(gap => /mocked ordering calls and returned array identity remain partial/i.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit SearchService maps active transport cases and retains the six disabled cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/search/search.service.spec.ts';
+  const group = ledger.groups.find(item => item.id === 'toolkit-search-service-transport-parity');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const sourceInventory = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.deepEqual(source?.caseInventory, { active: 15, skipped: 6 });
+  assert.equal(source?.sourceSpecSha256, '918aed0eb88e2363f6c427e675467282590e3de8084ce81a3d2a1e9c96a60c15');
+  assert.equal(source?.caseMappings.length, 15);
+  assert.equal(source?.skippedScenarios.length, 6);
+  assert.deepEqual(sourceInventory?.caseInventory, { active: 15, skipped: 6 });
+  assert.equal(sourceInventory?.disposition, 'partial');
+  for (const item of source?.caseMappings ?? []) {
+    assert.ok(item.coreIds.length > 0, item.sourceScenario);
+    assert.ok(item.coreIds.every(id => group.core.some(core => core.id === id)), item.sourceScenario);
+    assert.ok(item.coreIds.every(id => inventory.editorUnit.required.includes(id)), item.sourceScenario);
+  }
+  assert.equal(source?.caseMappings.filter(item => item.status === 'partial').length, 2);
+  assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
@@ -3579,6 +3636,16 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts', '241c72645ca2a50d9d0f97bafdd2dfd736235ef0ac411dd9e5cf2f1cf6180ee7', 12, 0]
   ];
   const disabled = 'should map a Flags case field to a Flags object even if it has no flag details';
+  const expectedMappings = [
+    [sourceSpecs[0][0], 'should extract all flags-related data from the CaseView object in the snapshot data, not grouping flags by groupId', 'Case flag summary migration contract keeps external party groups separate and marks the external read context'],
+    [sourceSpecs[0][0], 'should extract all flags-related data from the CaseView object, grouping flags by groupId, where flags.details is null', 'Case flag summary migration contract merges grouped flags when one member has null details'],
+    [sourceSpecs[0][0], 'should not map a Flags case field to a Flags object when the case field value is falsy', 'Case flag summary migration contract omits Flags fields with null or undefined values'],
+    [sourceSpecs[1][0], 'should not display case flag table if there is no case flag data', 'Case flag table rendered contracts does not render a table when flag data is absent'],
+    [sourceSpecs[1][0], 'should not display the blank column when displaying case flags', 'Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates'],
+    [sourceSpecs[1][0], 'should not display "Update Reason: " for internal users if no flag update comment for "Not approved" or "Inactive" flag', 'Case flag table rendered contracts omits empty update reasons for Inactive and Not approved flags'],
+    [sourceSpecs[1][0], 'should display English values for flag name, "Other" description, sub-type value, and comments if in default language', 'Case flag table rendered contracts renders the complete English flag name, Other description, subtype, and comment'],
+    [sourceSpecs[1][0], 'should display Welsh values for flag name, "Other" description, sub-type value, and comments if in Welsh language mode', 'Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent']
+  ];
 
   assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
   for (const [path, hash, active, skipped] of sourceSpecs) {
@@ -3608,13 +3675,21 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
         `${path}: mapped cases must cite a required Core assertion`);
     }
   }
+  for (const [path, scenario, id] of expectedMappings) {
+    const legacy = group?.legacy.find(item => item.path === path);
+    const item = legacy?.caseMappings.find(candidate => candidate.sourceScenario === scenario);
+    assert.equal(item?.status, 'mapped', scenario);
+    assert.deepEqual(item?.coreIds, [id], scenario);
+    assert.ok(inventory.editorUnit.required.includes(id), `${scenario}: required Core contract`);
+    assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${scenario}: crosswalk Core contract`);
+  }
   const readPath = sourceSpecs[0][0];
   const source = sources.find(item => item.path === readPath);
   const legacy = group?.legacy.find(item => item.path === readPath);
   assert.deepEqual(source?.skippedScenarios, [disabled]);
   assert.deepEqual(legacy?.skippedScenarios, [disabled]);
-  assert.ok(group?.gaps.some(gap => /no-groupId grouping.*null flags\.details.*falsy Flags/i.test(gap)));
-  assert.ok(group?.gaps.some(gap => /blank-column omission.*empty-comment omission/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*multiple FlagLauncher instance selection.*Create Case Flag v1\/v2\.1.*legal-representative Request Support and Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /language-interpreter-specific subtype row.*exact active PF0021 label markup\/capitalization/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -3719,7 +3794,9 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   const respondId = 'QueryCheckYourAnswers rendered migration contracts renders the RESPOND heading and submitted-query, response, attachment and close rows';
   const followupId = 'QueryCheckYourAnswers rendered migration contracts renders the FOLLOWUP heading and query-detail and attachment rows';
   const validityId = 'QueryCheckYourAnswers rendered migration contracts keeps an empty query form invalid and accepts the required name and body when filled';
+  const newQueryId = 'QueryCheckYourAnswers rendered migration contracts renders the NEW_QUERY caption, heading and five summary columns';
   const expected = [
+    ['should display correct columns for raise a query', newQueryId],
     ['should display correct columns for respond to a query', respondId],
     ['should display correct columns for following up a query', followupId],
     ['should be invalid when form controls are empty', validityId],
@@ -3742,8 +3819,7 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   }
   assert.equal((renderedSpec.match(/root\.querySelector\('\.govuk-caption-l'\)\)\.toBeNull\(\)/g) ?? []).length, 2,
     'RESPOND and FOLLOWUP contracts both assert the source caption absence');
-  assert.equal(legacy?.caseMappings.find(item => item.sourceScenario === 'should display correct columns for raise a query')?.status, 'partial');
-  assert.ok(group?.gaps.some(gap => /NEW_QUERY summary columns/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /Some field-resolution cases map through/.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

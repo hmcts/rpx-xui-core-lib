@@ -3703,7 +3703,12 @@
           "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden",
           "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries",
           "Case flag interpreter parity renders an error when no interpreter language is selected",
-          "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
+          "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary",
+          "Case flag summary migration contract merges grouped flags when one member has null details",
+          "Case flag summary migration contract omits Flags fields with null or undefined values",
+          "Case flag table rendered contracts does not render a table when flag data is absent",
+          "Case flag table rendered contracts renders the complete English flag name, Other description, subtype, and comment",
+          "Case flag table rendered contracts omits empty update reasons for Inactive and Not approved flags"
         ]
       }
     },
@@ -4641,6 +4646,10 @@
         "package": [
           "package.invitation-behavior",
           "package.invitation-graph"
+        ],
+        "editorUnit": [
+          "Invitation form forwards exact input configuration, validation messages and form group to each child input",
+          "Invitation form forwards the roles form and role error to the permission child"
         ]
       }
     },
@@ -6052,7 +6061,11 @@
           "Case filter intake handles string profile in stored user details without throwing or changing ACL results",
           "Case filter intake handles non-string role entries in stored user details without throwing or changing ACL results",
           "Case filter intake handles mixed non-string and valid role entries in stored user details without throwing or changing ACL results",
-          "Case filter intake does not grant an empty-string session role when the definition ACL is also empty"
+          "Case filter intake does not grant an empty-string session role when the definition ACL is also empty",
+          "Case filter intake auto-selects the only jurisdiction without choosing among its multiple case types",
+          "Case filter intake auto-selects a case type only after jurisdiction is chosen from multiple jurisdictions",
+          "Case filter intake keeps a placeholder-only event selector and Start disabled when no create ACL matches the user",
+          "Case filter intake shows only create events for the eligible role and submits the selected permitted event"
         ],
         "package": [
           "package.case-intake-installed"
@@ -6207,7 +6220,8 @@
           "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists",
           "Query check-your-answers contracts loads the response trigger, filters matching tasks and emits back navigation",
           "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors",
-          "Query check-your-answers contracts retries task completion after a saved response without creating the response again"
+          "Query check-your-answers contracts retries task completion after a saved response without creating the response again",
+          "QueryCheckYourAnswers rendered migration contracts renders the NEW_QUERY caption, heading and five summary columns"
         ],
         "browser": [
           {
