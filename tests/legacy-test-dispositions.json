@@ -17,8 +17,13 @@
         },
         {
           "path": "e2e/accessibility/demo.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Two UserSelect scenarios have a Core browser cross-reference.",
+          "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 0
+          }
         },
         {
           "path": "e2e/accessibility/feature-states.spec.ts",
@@ -2130,8 +2135,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/create-case-filters/create-case-filters.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Nineteen active source assertions have a scenario cross-reference. Six remain partial for independent cardinality, mock interactions, an access variant or an exact fixture transition.",
+          "sourceSpecSha256": "fda612504761384875f1159ff0c59c40b956268d5131e6d5f92d80957d752663",
+          "caseInventory": {
+            "active": 19,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/delete-or-cancel-dialog/delete-or-cancel-dialog.component.spec.ts",
@@ -6692,7 +6702,7 @@
     {
       "id": "node-file-store-factory",
       "family": "node",
-      "contract": "Configured file session store can be constructed.",
+      "contract": "A configured file session store persists, reloads and deletes a synthetic session in the configured directory.",
       "legacy": [
         {
           "path": "src/session/models/fileSessionStore.class.spec.ts",
@@ -6712,7 +6722,7 @@
         "@hmcts/rpx-xui-core-lib/node/server/session"
       ],
       "disposition": "reuse",
-      "rationale": "Same actual session-file-store factory call returns a defined Store; this narrow inherited smoke assertion does not prove file persistence, cleanup, concurrency or cookie lifecycle. Separate in-memory signed-session integration evidence must not be relabelled file-backed.",
+      "rationale": "Core retains the actual session-file-store factory and extends the inherited construction smoke check with persisted JSON, reload through a fresh store instance, and file deletion after destroy.",
       "evidence": [
         "projects/core-lib/node/server/session/models/fileSessionStore.class.spec.ts"
       ],
@@ -6722,7 +6732,9 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "The local file-store proof covers a single session. Concurrent writers, expiry, cookie lifecycle and deployment acceptance have separate contracts."
+      ]
     },
     {
       "id": "common-session-storage-controls",
@@ -8650,7 +8662,7 @@
     {
       "id": "translation-browser-persistence-and-expiry",
       "family": "translation",
-      "contract": "Preferred language and valid translations survive reload; expired persisted translations are refreshed.",
+      "contract": "Welsh preference and valid translations survive reload. Returning to English saves the English preference for the next reload. Expired persisted translations are refreshed.",
       "legacy": [
         {
           "path": "playwright_tests/smoke/translation-demo.spec.ts",
@@ -17665,6 +17677,86 @@
         "An exploratory full-page Axe scan while the SearchWorkType CDK option popup remains open reports a moderate region violation because the overlay is attached outside the synthetic host's main landmark. The pinned source scan runs after keyboard selection closes the popup; this additional open-popup state remains a separate finding for consumer review.",
         "Core routes use synthetic test hosts. Consumer wiring, assistive-technology acceptance and owner sign-off remain pending."
       ]
+    },
+    {
+      "id": "common-user-select-accessibility-states",
+      "family": "common",
+      "contract": "UserSelect exposes its host label and hint, presents suggestions and retains the keyboard-selected user.",
+      "legacy": [
+        {
+          "path": "e2e/accessibility/demo.spec.ts",
+          "runner": "Pinned CommonLib Playwright accessibility suite",
+          "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 0
+          },
+          "scenarios": [
+            "users — suggestions expanded",
+            "users — selected user"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "users — suggestions expanded",
+              "coreIds": [
+                "CommonLib user selection exposes its hint and expanded suggestions"
+              ],
+              "status": "partial",
+              "note": "The real Core combobox describes its visible host hint, focuses through its label, and exposes a correctly linked live listbox and expected visible option. Default full-page Axe is diagnostic for the open state. It reports region and color-contrast needs review on the CDK popup text."
+            },
+            {
+              "sourceScenario": "users — selected user",
+              "coreIds": [
+                "CommonLib user selection displays the keyboard-selected user and closes the suggestions"
+              ],
+              "status": "partial",
+              "note": "The Chrome test confirms focused keyboard selection, a closed listbox, the selected email and the continuing description. Default full-page Axe passes with zero violations and zero incomplete rules. The source also runs WAVE-like and screen-reader-like heuristics."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib user selection exposes its hint and expanded suggestions",
+            "feature": "user-select",
+            "file": "tests/browser/user-select/user-select.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib user selection displays the keyboard-selected user and closes the suggestions",
+            "feature": "user-select",
+            "file": "tests/browser/user-select/user-select.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/share-case"
+      ],
+      "disposition": "redesign",
+      "rationale": "The synthetic gallery supplies the label and hint used by the Share Case host. Chromium verifies suggestion interaction and selected-state accessibility.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/accessibility/demo.spec.ts",
+        "apps/test-host/user-select-parity.ts",
+        "tests/browser/user-select/user-select.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "gaps": [
+        "The open option overlay reports a moderate region finding and incomplete color contrast.",
+        "The WAVE-like and screen-reader-like diagnostics and thirteen other source demo cases remain unassessed here.",
+        "Consumer assistive-technology acceptance remains pending."
+      ],
+      "owner": {
+        "role": "Core UI and CommonLib accessibility maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending"
     },
     {
       "id": "commonlib-additional-coverage-controls",
@@ -35933,7 +36025,7 @@
                   }
                 }
               ],
-              "boundary": "Core verifies persisted Welsh, real IndexedDB content and one request across reload. Its diagnostic page is distinct from the legacy demo."
+              "boundary": "Core verifies the Welsh cookie and real IndexedDB content across reload, then English text and preference across a second reload with one Welsh request. The Core diagnostic page differs from the source demo."
             },
             {
               "sourceScenario": "S4 falls back to test-mode text when the translation API fails",
@@ -40846,6 +40938,256 @@
         "Roles FormGroup and role-error identity forwarding is not asserted in Core; preserve this as an explicit composition/configuration gap.",
         "Real consumer wiring, provider behavior and human acceptance remain pending."
       ]
+    },
+    {
+      "id": "toolkit-create-case-filters-parity",
+      "family": "toolkit",
+      "contract": "Create Case filters show eligible ordered selections, clear dependent choices when the user clears a driving selection, and gate Start on a complete selection.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/create-case-filters/create-case-filters.component.spec.ts",
+          "runner": "Pinned Toolkit unit suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "fda612504761384875f1159ff0c59c40b956268d5131e6d5f92d80957d752663",
+          "caseInventory": {
+            "active": 19,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should select the jurisdiction if there is only one jurisdiction",
+            "should select the caseType if there is only one caseType",
+            "should select the event if there is only one event",
+            "should sort events",
+            "should return blank list of events when user doesnt have create access",
+            "should return events list based on the create access to user",
+            "should initialise jurisdiction selector with given jurisdictions and no selection",
+            "should update selected jurisdiction",
+            "should initialise case type selector with types from selected jurisdiction but no events",
+            "should update selected case type",
+            "should disable case type and event if jurisdiction not selected",
+            "should initialise event selector from case type with no pre states",
+            "should reset case type back to empty disabled if set before and jurisdiction changed to empty",
+            "should reset event back to default if set before and case type changed",
+            "should reset event back to default if set before and jurisdiction changed",
+            "should disable event if case type not selected",
+            "should have an Go button disabled when event is not set",
+            "should have an Go button enabled when event is set",
+            "should return selected object when form fields selected and Go button clicked"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should select the jurisdiction if there is only one jurisdiction",
+              "coreIds": [
+                "Case filter intake auto-selects a single eligible path and announces it before the exact Start output"
+              ],
+              "status": "partial",
+              "note": "Core verifies automatic selection for a single eligible full path. The source uses one driving selection and two eligible events, leaving independent cardinality unproven here."
+            },
+            {
+              "sourceScenario": "should select the caseType if there is only one caseType",
+              "coreIds": [
+                "Case filter intake auto-selects a single eligible path and announces it before the exact Start output"
+              ],
+              "status": "partial",
+              "note": "Core verifies automatic selection for a single eligible full path. The source uses one driving selection and two eligible events, leaving independent cardinality unproven here."
+            },
+            {
+              "sourceScenario": "should select the event if there is only one event",
+              "coreIds": [
+                "Case filter intake auto-selects a single eligible path and announces it before the exact Start output"
+              ],
+              "status": "mapped",
+              "note": "The only eligible event is selected along with its case type and jurisdiction."
+            },
+            {
+              "sourceScenario": "should sort events",
+              "coreIds": [
+                "Case filter intake filters to eligible events, sorts them and resets dependent choices on upstream changes"
+              ],
+              "status": "partial",
+              "note": "Real sorting renders First, Later, then Unordered for the eligible events. The exact arguments to the old mock and returned array identity are outside this assertion."
+            },
+            {
+              "sourceScenario": "should return blank list of events when user doesnt have create access",
+              "coreIds": [
+                "Create Case gallery loads real definitions and resets ineligible selections"
+              ],
+              "status": "partial",
+              "note": "Case type Unavailable shows the placeholder only and disables Start when the current role has no eligible create event. This fixture denies create for the matching role, while Toolkit uses a different role with no matching ACL."
+            },
+            {
+              "sourceScenario": "should return events list based on the create access to user",
+              "coreIds": [
+                "Case filter intake filters to eligible events, sorts them and resets dependent choices on upstream changes"
+              ],
+              "status": "partial",
+              "note": "The visible list includes matching create events and excludes events requiring a pre-state, events with denied create access and events for a different role. Toolkit asserts internals of its mocked order service as well."
+            },
+            {
+              "sourceScenario": "should initialise jurisdiction selector with given jurisdictions and no selection",
+              "coreIds": [
+                "Create Case gallery clears dependent choices when the jurisdiction is cleared"
+              ],
+              "status": "mapped",
+              "note": "On load both configured jurisdictions and the placeholder render, with blank jurisdiction selected."
+            },
+            {
+              "sourceScenario": "should update selected jurisdiction",
+              "coreIds": [
+                "Create Case gallery clears a selected event when the case type is cleared"
+              ],
+              "status": "partial",
+              "note": "User selection enables the case type options belonging to Family. The gallery does not independently observe the internal selected.jurisdiction object or native selectedIndex."
+            },
+            {
+              "sourceScenario": "should initialise case type selector with types from selected jurisdiction but no events",
+              "coreIds": [
+                "Create Case gallery clears a selected event when the case type is cleared"
+              ],
+              "status": "mapped",
+              "note": "Core checks the exact case-type options and the single disabled blank event placeholder after selecting the jurisdiction."
+            },
+            {
+              "sourceScenario": "should update selected case type",
+              "coreIds": [
+                "Create Case gallery clears a selected event when the case type is cleared"
+              ],
+              "status": "mapped",
+              "note": "Selecting Applications exposes the eligible options from that case type."
+            },
+            {
+              "sourceScenario": "should disable case type and event if jurisdiction not selected",
+              "coreIds": [
+                "Create Case gallery clears dependent choices when the jurisdiction is cleared"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the exact initial placeholder, blank values and disabled state for both dependent controls."
+            },
+            {
+              "sourceScenario": "should initialise event selector from case type with no pre states",
+              "coreIds": [
+                "Create Case gallery loads real definitions and resets ineligible selections",
+                "Case filter intake filters to eligible events, sorts them and resets dependent choices on upstream changes"
+              ],
+              "status": "mapped",
+              "note": "The browser verifies rendered ordered labels and selection. The registered component test asserts the complete ordered value array for eligible events."
+            },
+            {
+              "sourceScenario": "should reset case type back to empty disabled if set before and jurisdiction changed to empty",
+              "coreIds": [
+                "Create Case gallery clears dependent choices when the jurisdiction is cleared"
+              ],
+              "status": "mapped",
+              "note": "Clearing a populated jurisdiction returns Case type and Event to disabled blank placeholders."
+            },
+            {
+              "sourceScenario": "should reset event back to default if set before and case type changed",
+              "coreIds": [
+                "Create Case gallery clears a selected event when the case type is cleared"
+              ],
+              "status": "mapped",
+              "note": "Clearing a populated case type removes the selected event and leaves only a disabled placeholder."
+            },
+            {
+              "sourceScenario": "should reset event back to default if set before and jurisdiction changed",
+              "coreIds": [
+                "Create Case gallery clears dependent choices when the jurisdiction is cleared"
+              ],
+              "status": "mapped",
+              "note": "Clearing a populated jurisdiction removes the selected event and leaves only a disabled placeholder."
+            },
+            {
+              "sourceScenario": "should disable event if case type not selected",
+              "coreIds": [
+                "Create Case gallery clears a selected event when the case type is cleared"
+              ],
+              "status": "mapped",
+              "note": "A cleared case type leaves Event disabled."
+            },
+            {
+              "sourceScenario": "should have an Go button disabled when event is not set",
+              "coreIds": [
+                "Create Case gallery loads real definitions and resets ineligible selections"
+              ],
+              "status": "mapped",
+              "note": "Start is disabled before selection and with no eligible event."
+            },
+            {
+              "sourceScenario": "should have an Go button enabled when event is set",
+              "coreIds": [
+                "Create Case gallery clears a selected event when the case type is cleared"
+              ],
+              "status": "mapped",
+              "note": "Choosing a real eligible event enables Start."
+            },
+            {
+              "sourceScenario": "should return selected object when form fields selected and Go button clicked",
+              "coreIds": [
+                "Case filter intake auto-selects a single eligible path and announces it before the exact Start output"
+              ],
+              "status": "mapped",
+              "note": "The real form emits exactly the selected jurisdiction, case-type and event IDs after the host jurisdiction service receives the selection."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake auto-selects a single eligible path and announces it before the exact Start output"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake filters to eligible events, sorts them and resets dependent choices on upstream changes"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Create Case gallery loads real definitions and resets ineligible selections",
+            "feature": "create-case-filters",
+            "file": "tests/browser/create-case-filters/create-case-filters.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Create Case gallery clears dependent choices when the jurisdiction is cleared",
+            "feature": "create-case-filters",
+            "file": "tests/browser/create-case-filters/create-case-filters.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Create Case gallery clears a selected event when the case type is cleared",
+            "feature": "create-case-filters",
+            "file": "tests/browser/create-case-filters/create-case-filters.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/create-case-filters"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core browser and Angular component tests assert rendered selector behaviour and emitted IDs with real form controls and synthetic definitions.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/create-case-filters/create-case-filters.component.spec.ts",
+        "tests/browser/create-case-filters/create-case-filters.spec.mjs",
+        "tests/editor/case-filter-intake.spec.ts",
+        "tests/contracts.json"
+      ],
+      "gaps": [
+        "The independent-cardinality fixture, mocked ordering and identity assertions, exact fixture transitions and user-role access variant remain partial.",
+        "The Core gallery uses synthetic definitions. Manage Cases provider wiring and adoption require consumer acceptance."
+      ],
+      "owner": {
+        "role": "Core and Toolkit maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending"
     },
     {
       "id": "toolkit-linked-cases-editor-parity",

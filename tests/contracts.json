@@ -1579,6 +1579,18 @@
       },
       {
         "projectName": "chromium",
+        "title": "CommonLib user selection exposes its hint and expanded suggestions",
+        "feature": "user-select",
+        "file": "tests/browser/user-select/user-select.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib user selection displays the keyboard-selected user and closes the suggestions",
+        "feature": "user-select",
+        "file": "tests/browser/user-select/user-select.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "user details shows roles and emits a suspend action",
         "feature": "user-details",
         "file": "tests/browser/user-details/user-details.spec.mjs"
@@ -2540,6 +2552,18 @@
       {
         "projectName": "chromium",
         "title": "Create Case gallery submits the single eligible selection and shows shared jurisdiction state",
+        "feature": "create-case-filters",
+        "file": "tests/browser/create-case-filters/create-case-filters.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Create Case gallery clears a selected event when the case type is cleared",
+        "feature": "create-case-filters",
+        "file": "tests/browser/create-case-filters/create-case-filters.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Create Case gallery clears dependent choices when the jurisdiction is cleared",
         "feature": "create-case-filters",
         "file": "tests/browser/create-case-filters/create-case-filters.spec.mjs"
       },
