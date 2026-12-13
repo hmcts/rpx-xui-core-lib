@@ -52,11 +52,41 @@ test('reference data shares duplicate codes, retains input order and reuses succ
  assert.deepEqual(await firstValueFrom(service.getLocationsByServiceCodes(['A'])),[{epimms_id:'1'}]);http.expectNone('/api/ref-data/locations-by-service-code?service_code=A');
 });
 
-test('reference data service-code errors return an empty fallback and retry on next use', async t=>{
+test('reference data location cache resets for a new service instance', async t => {
+  const { http, access, service } = setup(t);
+  const first = firstValueFrom(service.getLocationsByServiceCodes(['IA']));
+  http.expectOne('/api/ref-data/locations-by-service-code?service_code=IA')
+    .flush({ court_venues: [{ epimms_id: 'first-instance' }] });
+  assert.deepEqual(await first, [{ epimms_id: 'first-instance' }]);
+
+  const nextService = new RefDataService(access);
+  const second = firstValueFrom(nextService.getLocationsByServiceCodes(['IA']));
+  http.expectOne('/api/ref-data/locations-by-service-code?service_code=IA')
+    .flush({ court_venues: [{ epimms_id: 'new-instance' }] });
+  assert.deepEqual(await second, [{ epimms_id: 'new-instance' }]);
+});
+
+test('reference data service-code errors cache the empty fallback for the service instance', async t=>{
  const {http,service}=setup(t);const pending=firstValueFrom(service.getLocationsByServiceCodes(['A']));
  http.expectOne('/api/ref-data/locations-by-service-code?service_code=A').flush('offline',{status:503,statusText:'Unavailable'});assert.deepEqual(await pending,[]);
- const retry=firstValueFrom(service.getLocationsByServiceCodes(['A']));http.expectOne('/api/ref-data/locations-by-service-code?service_code=A').flush({court_venues:[{epimms_id:'recovered'}]});
- assert.deepEqual(await retry,[{epimms_id:'recovered'}]);
+ assert.deepEqual(await firstValueFrom(service.getLocationsByServiceCodes(['A'])),[]);
+ http.expectNone('/api/ref-data/locations-by-service-code?service_code=A');
+});
+
+test('reference data caches a failed-code fallback and keeps successful locations when another code returns 4xx', async t => {
+  const { http, service } = setup(t);
+  const serviceCodes = ['IA', 'UNKNOWN'];
+  const first = firstValueFrom(service.getLocationsByServiceCodes(serviceCodes));
+  http.expectOne('/api/ref-data/locations-by-service-code?service_code=IA')
+    .flush({ court_venues: [{ epimms_id: 'successful-location' }] });
+  http.expectOne('/api/ref-data/locations-by-service-code?service_code=UNKNOWN')
+    .flush({ message: 'Unknown service code' }, { status: 404, statusText: 'Not Found' });
+  assert.deepEqual(await first, [{ epimms_id: 'successful-location' }]);
+
+  const retry = firstValueFrom(service.getLocationsByServiceCodes(serviceCodes));
+  http.expectNone('/api/ref-data/locations-by-service-code?service_code=IA');
+  assert.deepEqual(await retry, [{ epimms_id: 'successful-location' }]);
+  http.expectNone('/api/ref-data/locations-by-service-code?service_code=UNKNOWN');
 });
 
 test('reference data direct region stream propagates errors and retries on a later subscription', async t=>{

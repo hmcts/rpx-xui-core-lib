@@ -224,12 +224,17 @@
             "active": 7,
             "skipped": 0
           },
-          "rationale": "Two of seven active service journeys map to existing native session-warning and timeout-notification contracts. Role, storage, analytics, tag-manager and LaunchDarkly journeys remain unmapped."
+          "rationale": "All seven active service journeys map to registered Core contracts for roles, session storage and lifecycle, analytics, Tag Manager, and LaunchDarkly. These are library-level contract mappings and do not establish consumer application wiring or real external-provider behavior."
         },
         {
           "path": "e2e/src/service-contract-b.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "sourceSpecSha256": "2d05e33f729a95753994ee591164cf9ae2494fbe60bc0b489fc0c501d73c2f66",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "rationale": "Two source scenarios have partial Core reference-data service contracts for per-instance cache reset and preserving successful results across a per-code 4xx. The Core unit tests do not cover the source demo's rendered states; the other eight active scenarios remain unassessed."
         },
         {
           "path": "e2e/src/service-selection.spec.ts",
@@ -6920,7 +6925,7 @@
     {
       "id": "common-session-service-event-lifecycle",
       "family": "common",
-      "contract": "Session warning services preserve visible countdown, keepalive, signout and close-event ordering.",
+      "contract": "CommonLib session storage, warning services and Tag Manager preserve browser lifecycle and event ordering.",
       "legacy": [
         {
           "path": "e2e/src/service-contract-a.spec.ts",
@@ -6941,6 +6946,26 @@
           ],
           "caseMappings": [
             {
+              "sourceScenario": "service-contract-a role service and guard expose allow, all-role, and redirect outcomes",
+              "coreIds": [
+                "role state stores assigned roles and exposes them through the observable",
+                "role guard preserves the legacy creation, literal matching and denial contracts",
+                "role guard preserves ALL and default ANY matching and redirects denied routes",
+                "role guard waits for initialized roles and redirects routes without a match",
+                "role guard ALL mode requires every configured role"
+              ],
+              "status": "mapped",
+              "note": "Core role-unit contracts cover initial state, ANY and ALL allow outcomes, and denial redirects; registered browser contracts exercise initialized-role navigation and ALL matching. Consumer route/provider wiring remains a separate acceptance gate."
+            },
+            {
+              "sourceScenario": "service-contract-a session storage persists, removes after read, and clears synthetic state",
+              "coreIds": [
+                "session storage isolates tabs, persists across reload, supports remove-after-read, and clears synthetic state"
+              ],
+              "status": "mapped",
+              "note": "The browser contract uses the public SessionStorageService to prove tab isolation, value persistence across reload, remove-after-read persistence, and clearing only synthetic values."
+            },
+            {
               "sourceScenario": "service-contract-a session management maps warnings and preserves event order across failure signals",
               "coreIds": [
                 "Manage Session emits existing modal, signout and keepalive state values"
@@ -6955,11 +6980,97 @@
               ],
               "status": "mapped",
               "note": "The native service contract checks minute-boundary countdowns, keepalive/signout events, duplicate suppression and no events after close."
+            },
+            {
+              "sourceScenario": "service-contract-a analytics uses a synthetic gtag and reports unavailable telemetry without throwing",
+              "coreIds": [
+                "Google Analytics shim queues Arguments objects for initialization, events and navigation",
+                "Google Analytics reports unavailable telemetry without throwing"
+              ],
+              "status": "mapped",
+              "note": "Core unit contracts verify a synthetic gtag shim queues the event and the no-stub path reports a warning without throwing. External script loading and consumer wiring remain separate."
+            },
+            {
+              "sourceScenario": "service-contract-a tag manager emits page and event payloads and safely no-ops after its layer is cleared",
+              "coreIds": [
+                "Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script",
+                "Google Tag Manager does not recreate a cleared data layer when sending events or virtual page views"
+              ],
+              "status": "mapped",
+              "note": "Core contracts verify the emitted page/event payloads and confirm event and virtual-page calls remain no-ops when the host clears the data layer."
+            },
+            {
+              "sourceScenario": "service-contract-a LaunchDarkly exposes defaults, synthetic variation, and change notifications",
+              "coreIds": [
+                "LaunchDarklyService supplies boolean and array defaults through the public convenience methods"
+              ],
+              "status": "mapped",
+              "note": "The Core contract checks boolean and array defaults, ready values, and change notifications using a synthetic SDK; the source’s synthetic values differ, and this does not prove real SDK or consumer UI integration."
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "roleUnit",
+          "id": "role state stores assigned roles and exposes them through the observable"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role guard preserves the legacy creation, literal matching and denial contracts"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role guard preserves ALL and default ANY matching and redirects denied routes"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "role guard waits for initialized roles and redirects routes without a match",
+            "file": "tests/browser/role-guard/role-guard.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "role guard ALL mode requires every configured role",
+            "file": "tests/browser/role-guard/role-guard.spec.mjs"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "Google Analytics shim queues Arguments objects for initialization, events and navigation"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Analytics events and navigation use the injected window and do not duplicate listeners on repeated init"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Analytics reports unavailable telemetry without throwing"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session storage isolates tabs, persists across reload, supports remove-after-read, and clears synthetic state",
+            "file": "tests/browser/session-storage/session-storage.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService supplies boolean and array defaults through the public convenience methods"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Tag Manager does not recreate a cleared data layer when sending events or virtual page views"
+        },
         {
           "lane": "unit",
           "id": "Manage Session emits existing modal, signout and keepalive state values"
@@ -6970,14 +7081,24 @@
         }
       ],
       "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/role-state",
+        "@hmcts/rpx-xui-core-lib/ui/role-guard",
+        "@hmcts/rpx-xui-core-lib/browser/session-storage",
+        "@hmcts/rpx-xui-core-lib/ui/google-analytics",
+        "@hmcts/rpx-xui-core-lib/ui/google-tag-manager",
         "@hmcts/rpx-xui-core-lib/ui/manage-session",
-        "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"
+        "@hmcts/rpx-xui-core-lib/ui/timeout-notifications",
+        "@hmcts/rpx-xui-core-lib/ui/launch-darkly"
       ],
       "disposition": "reuse",
-      "rationale": "Two stateful service journeys have direct native Core mappings. The other service-contract-a assertions are explicitly outside this tranche.",
+      "rationale": "All seven pinned service-contract-a scenarios map to registered Core unit or browser contracts for roles, storage, session lifecycle, Analytics, Tag Manager and LaunchDarkly. Mappings establish library contract coverage only; consumer application wiring and real external-provider behavior remain open.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-contract-a.spec.ts",
+        "tests/roles/role-guard.test.mjs",
+        "tests/analytics/analytics.test.mjs",
+        "tests/editor/feature-toggle/launch-darkly.spec.ts",
         "tests/session/session.test.mjs",
+        "tests/browser/session-storage/session-storage.spec.mjs",
         "tests/contracts.json"
       ],
       "owner": {
@@ -6987,8 +7108,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Five of seven source cases remain unmapped: role/guard, session-storage browser persistence, analytics, tag-manager and LaunchDarkly behavior.",
-        "Native Core unit contracts do not establish consumer-level wiring or browser-host acceptance."
+        "Consumer application provider, route and UI wiring has not been accepted by consuming teams.",
+        "Synthetic SDK and browser-host contracts do not establish real Google Analytics or LaunchDarkly provider behavior.",
+        "Human acceptance of CommonLib service-contract parity remains pending."
       ]
     },
     {
@@ -7373,7 +7495,7 @@
         },
         {
           "lane": "refDataUnit",
-          "id": "reference data service-code errors return an empty fallback and retry on next use"
+          "id": "reference data service-code errors cache the empty fallback for the service instance"
         },
         {
           "lane": "refDataUnit",
@@ -7401,6 +7523,82 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "common-service-contract-b-reference-data-cache",
+      "family": "common",
+      "contract": "Reference-data location cache resets with a new service instance, and per-code 4xx failures cache an empty fallback without discarding another code's successful locations.",
+      "legacy": [
+        {
+          "path": "e2e/src/service-contract-b.spec.ts",
+          "runner": "Pinned CommonLib Playwright browser suite at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "2d05e33f729a95753994ee591164cf9ae2494fbe60bc0b489fc0c501d73c2f66",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "reference-data location cache is reused and resets for a new service instance",
+            "reference-data location fallback preserves successful results when one service code returns 4xx"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "reference-data location cache is reused and resets for a new service instance",
+              "coreIds": [
+                "reference data shares duplicate codes, retains input order and reuses successful cache",
+                "reference data location cache resets for a new service instance"
+              ],
+              "status": "partial",
+              "note": "Core directly verifies cache reuse and new-instance reset through its public service API; the pinned source also exercises the demo browser across page reload, which these unit tests do not cover."
+            },
+            {
+              "sourceScenario": "reference-data location fallback preserves successful results when one service code returns 4xx",
+              "coreIds": [
+                "reference data caches a failed-code fallback and keeps successful locations when another code returns 4xx"
+              ],
+              "status": "partial",
+              "note": "Core verifies the cached per-code fallback and successful result through the public service API; the pinned browser scenario's rendered ready state is not covered."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "refDataUnit",
+          "id": "reference data location cache resets for a new service instance"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "reference data shares duplicate codes, retains input order and reuses successful cache"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "reference data caches a failed-code fallback and keeps successful locations when another code returns 4xx"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "reference data service-code errors cache the empty fallback for the service instance"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/reference/ref-data"
+      ],
+      "disposition": "redesign",
+      "rationale": "These focused Core service tests establish per-instance cache scope, cached empty fallbacks on per-code 4xx responses, and preservation of successful results from other codes, matching the pinned service semantics. They are partial evidence for the source browser journeys because they do not exercise the demo UI's loading, ready, error, or page-reload wiring; the remaining eight service-contract-b scenarios are not covered by this row.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-contract-b.spec.ts",
+        "tests/ref-data/ref-data.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Rendered demo state and page-reload lifecycle are not exercised by the Core unit contracts."
+      ]
     },
     {
       "id": "common-find-person-constructor-smoke",
