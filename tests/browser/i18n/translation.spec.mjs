@@ -77,6 +77,20 @@ test('locale switches reuse persisted translations across English and page reloa
   await expect(page.getByTestId('translation')).toHaveText('Helo byd');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'cy');
   expect(requests).toHaveLength(1);
+
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(page.getByTestId('language')).toHaveText('en');
+  await expect(page.getByTestId('translation')).toHaveText('Hello world');
+  await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('button', { name: 'Cymraeg' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'English', exact: true })).toHaveCount(0);
+  await expect.poll(async () => (await context.cookies()).find(cookie => cookie.name === 'exui-preferred-language')?.value).toBe('en');
+
+  await page.reload();
+  await expect(page.getByTestId('language')).toHaveText('en');
+  await expect(page.getByTestId('translation')).toHaveText('Hello world');
+  await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
+  expect(requests).toEqual([{ phrases: ['Hello world'] }]);
 });
 
 test('a translation HTTP failure returns the source fallback without caching and retries successfully', async ({ page }) => {
