@@ -3397,8 +3397,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "All 40 active source cases have an individual Core crosswalk. Most map to registered Core editor contracts; three cases remain partial where timing or source setup differs. Core uses synthetic providers, so real consumer identity and service integration remain open.",
+          "sourceSpecSha256": "13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3",
+          "caseInventory": {
+            "active": 40,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/read-text-area-field.component.spec.ts",
@@ -35336,19 +35341,25 @@
           "caseMappings": [
             {
               "sourceScenario": "should edit case with sanitised data when form submitted",
-              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "coreIds": [
+                "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"
+              ],
               "status": "mapped",
               "note": "Maps DTO forwarding to createEvent. The source and Core contracts do not prove sanitization itself."
             },
             {
               "sourceScenario": "should edit case with sanitised data when form validated",
-              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "coreIds": [
+                "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"
+              ],
               "status": "mapped",
               "note": "Maps DTO forwarding and the page ID to validateCase. The source and Core contracts do not prove sanitization itself."
             },
             {
               "sourceScenario": "should navigate to case view upon successful event creation",
-              "coreIds": ["Case event lifecycle navigates to the parent case after a successful event submission"],
+              "coreIds": [
+                "Case event lifecycle navigates to the parent case after a successful event submission"
+              ],
               "status": "mapped"
             },
             {
@@ -35362,43 +35373,59 @@
             },
             {
               "sourceScenario": "should alert success message after navigation upon successful event creation and call back",
-              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "coreIds": [
+                "Case event lifecycle reports task-completion, incomplete callback and successful outcomes"
+              ],
               "status": "mapped",
               "note": "The Core outcome contract exercises the same non-incomplete branch with status happy; the source test does not invoke its createEvent spy or a callback."
             },
             {
               "sourceScenario": "should alert warning message after task completion error available and set to true in session storage",
-              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "coreIds": [
+                "Case event lifecycle reports task-completion, incomplete callback and successful outcomes"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should alert warning message after navigation upon successful event creation but incomplete call back",
-              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "coreIds": [
+                "Case event lifecycle reports task-completion, incomplete callback and successful outcomes"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should verify cancel navigate to the correct url",
-              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "coreIds": [
+                "Case event lifecycle preserves prior query parameters and fragments when cancelling an event"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should bypass validation if the eventTrigger case fields contain a FlagLauncher field",
-              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "coreIds": [
+                "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should not bypass validation if the eventTrigger case fields do not contain a FlagLauncher field",
-              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "coreIds": [
+                "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should not bypass validation if the eventTrigger has no case fields",
-              "coreIds": ["Case event lifecycle validates the case when the event trigger has no case fields"],
+              "coreIds": [
+                "Case event lifecycle validates the case when the event trigger has no case fields"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should not bypass validation if the eventTrigger is falsy",
-              "coreIds": ["Case event lifecycle validates the case when the event trigger is absent"],
+              "coreIds": [
+                "Case event lifecycle validates the case when the event trigger is absent"
+              ],
               "status": "mapped"
             },
             {
@@ -35415,13 +35442,17 @@
             },
             {
               "sourceScenario": "cancel should navigate to url with fragment if previousUrl contains #",
-              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "coreIds": [
+                "Case event lifecycle preserves prior query parameters and fragments when cancelling an event"
+              ],
               "status": "mapped",
               "note": "Maps the same previous-URL fragment behavior already asserted by the ordinary cancel scenario; no additional behavior is counted."
             },
             {
               "sourceScenario": "getNavigationUrl should transform url if it matches /case-details/:id",
-              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "coreIds": [
+                "Case event lifecycle preserves prior query parameters and fragments when cancelling an event"
+              ],
               "status": "mapped",
               "note": "The public cancel path proves route normalization from /case-details/:id without testing the private helper directly."
             }
@@ -41564,6 +41595,499 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Synthetic host evidence does not prove consumer routing, package adoption, release, deployment or human acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-staff-user-writer-parity",
+      "family": "toolkit",
+      "contract": "StaffUser writer registration, validation, saved identity hydration, staff/judicial search, selection, blur and teardown preserve the pinned Toolkit contracts in Core.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3",
+          "caseInventory": {
+            "active": 40,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should register the StaffUser control and its case-field references",
+            "should use selected jurisdiction context until an open case is announced",
+            "should retain existing context when case notifier contains missing values",
+            "should clear the idamId validator",
+            "should apply required validation when the field is mandatory",
+            "should not apply required validation when the field is optional",
+            "should load an existing caseworker by idamId",
+            "should load a judicial user when no caseworker is found",
+            "should fall back to judicial lookup when caseworker lookup fails",
+            "should use knownAs when a judicial user has no fullName",
+            "should not perform a lookup when idamId is empty",
+            "should resolve the first service code using the base case type",
+            "should return the first service detail",
+            "should fall back to service-name lookup when case-type lookup fails",
+            "should strip the suffix from the case type",
+            "should wait for more than two characters and 300ms before searching",
+            "should ignore StaffUser object values emitted by the control",
+            "should update the search term",
+            "should show autocomplete after a successful search",
+            "should show no results for a successful empty search",
+            "should not show noResults when the search is invalid",
+            "should search staff users for staff categories",
+            "should search the judicial source for CATEGORY-JUDICIAL",
+            "should merge source results by idamId without duplicates",
+            "should map judicial users without an email address",
+            "should show an invalid search state for invalid configuration and skip requests",
+            "should show an invalid search state when the staff source fails",
+            "should show an invalid search state when the judicial source fails",
+            "should use display context parameter from caseFields when absent from caseField",
+            "should return the display name",
+            "should return undefined when there is no staff user",
+            "should store the selected user idamId in the case field and complex group",
+            "should clear an unselected value on blur",
+            "should not clear the control when focus moves to an autocomplete option",
+            "should preserve a selected user on blur",
+            "should clear persisted values when the control has no value",
+            "should unsubscribe from the jurisdiction subscription",
+            "should stop responding to jurisdiction changes after destroy",
+            "should stop responding to case notifier changes after destroy"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload"
+              ],
+              "note": "The Core contract mounts the public writer and asserts its registered auxiliary control; it covers the source smoke case through a stronger direct assertion."
+            },
+            {
+              "sourceScenario": "should register the StaffUser control and its case-field references",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload"
+              ],
+              "note": "Core asserts the real registered auxiliary control, saved nested identity and serialized case-field payload."
+            },
+            {
+              "sourceScenario": "should use selected jurisdiction context until an open case is announced",
+              "status": "partial",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails",
+                "Staff-user writer constructor boundary coverage retains the selected context when case-view details omit jurisdiction and case-type IDs"
+              ],
+              "note": "Core verifies context resolution from case-view data and retention when notifier values are missing, but does not replay the complete initial-jurisdiction-to-open-case sequence from the source case."
+            },
+            {
+              "sourceScenario": "should retain existing context when case notifier contains missing values",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer constructor boundary coverage retains the selected context when case-view details omit jurisdiction and case-type IDs"
+              ],
+              "note": "The Core boundary contract sends a case view without jurisdiction or case-type IDs and asserts the selected context is retained."
+            },
+            {
+              "sourceScenario": "should clear the idamId validator",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling"
+              ],
+              "note": "The Core mandatory-field contract directly asserts that the nested idamId control has no validator."
+            },
+            {
+              "sourceScenario": "should apply required validation when the field is mandatory",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling"
+              ],
+              "note": "The Core contract asserts the missing mandatory StaffUser is invalid before and after unmatched text is cleared."
+            },
+            {
+              "sourceScenario": "should not apply required validation when the field is optional",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys does not require an empty optional StaffUser value"
+              ],
+              "note": "The new Core contract asserts an empty optional StaffUser remains valid and has no required error."
+            },
+            {
+              "sourceScenario": "should load an existing caseworker by idamId",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys hydrates a saved staff identity for display while keeping the submitted id and sibling unchanged"
+              ],
+              "note": "Core hydrates the saved staff identity, asserts the displayed identity and confirms the serialized case payload remains the original idamId."
+            },
+            {
+              "sourceScenario": "should load a judicial user when no caseworker is found",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys falls back to judicial hydration when the caseworker lookup returns no user"
+              ],
+              "note": "The new Core contract returns null from the caseworker lookup and asserts the judicial identity fallback, display and serialized id."
+            },
+            {
+              "sourceScenario": "should fall back to judicial lookup when caseworker lookup fails",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys recovers failed staff hydration through the judicial known-as name without changing its persisted identity"
+              ],
+              "note": "Core makes the caseworker lookup fail, then asserts judicial fallback by ID and the known-as display value."
+            },
+            {
+              "sourceScenario": "should use knownAs when a judicial user has no fullName",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys recovers failed staff hydration through the judicial known-as name without changing its persisted identity"
+              ],
+              "note": "The Core hydration contract asserts knownAs is used when the judicial fullName is empty."
+            },
+            {
+              "sourceScenario": "should not perform a lookup when idamId is empty",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys does not look up an identity when the saved idamId is empty"
+              ],
+              "note": "The new Core contract mounts a field with an empty persisted idamId and asserts neither identity provider is called."
+            },
+            {
+              "sourceScenario": "should resolve the first service code using the base case type",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys resolves the base case type and uses the first matching service detail"
+              ],
+              "note": "The new Core contract sets a suffixed case type and asserts lookup uses only its base type."
+            },
+            {
+              "sourceScenario": "should return the first service detail",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys resolves the base case type and uses the first matching service detail"
+              ],
+              "note": "The new Core contract returns two service details and asserts the first detail supplies the staff service name and judicial service code."
+            },
+            {
+              "sourceScenario": "should fall back to service-name lookup when case-type lookup fails",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails"
+              ],
+              "note": "Core forces case-type lookup failure and asserts the service-name lookup is used for the configured jurisdiction."
+            },
+            {
+              "sourceScenario": "should strip the suffix from the case type",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys resolves the base case type and uses the first matching service detail"
+              ],
+              "note": "The Core contract directly asserts CIVIL-CASE is resolved through the CIVIL case-type lookup."
+            },
+            {
+              "sourceScenario": "should wait for more than two characters and 300ms before searching",
+              "status": "partial",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+              ],
+              "note": "Core proves two characters do not trigger a request after 330ms and a longer query eventually searches after the debounce; the exact 300ms threshold is not asserted."
+            },
+            {
+              "sourceScenario": "should ignore StaffUser object values emitted by the control",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys ignores StaffUser object values emitted by the search control"
+              ],
+              "note": "The new Core contract sets the selected StaffUser object on the real control and asserts no staff or judicial search request is made."
+            },
+            {
+              "sourceScenario": "should update the search term",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+              ],
+              "note": "Core uses the real input helper, which waits for and asserts the component searchTerm equals the typed value."
+            },
+            {
+              "sourceScenario": "should show autocomplete after a successful search",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values"
+              ],
+              "note": "Core resolves real Material options after a successful search and selects the returned option."
+            },
+            {
+              "sourceScenario": "should show no results for a successful empty search",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+              ],
+              "note": "Core asserts the empty-result state, noResults flag and rendered no-results option after a successful empty response."
+            },
+            {
+              "sourceScenario": "should not show noResults when the search is invalid",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings",
+                "Staff-user writer ownership and reference journeys rejects an invalid role configuration without requesting reference data or clearing saved form values"
+              ],
+              "note": "Core asserts failed and invalid configuration states set invalidSearchTerm without setting noResults."
+            },
+            {
+              "sourceScenario": "should search staff users for staff categories",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity"
+              ],
+              "note": "Core asserts the configured ADMIN role and service name are passed to staff search."
+            },
+            {
+              "sourceScenario": "should search the judicial source for CATEGORY-JUDICIAL",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails",
+                "Staff-user writer ownership and reference journeys resolves the base case type and uses the first matching service detail"
+              ],
+              "note": "Core configures the judicial category, verifies the judicial request and confirms no staff request is sent."
+            },
+            {
+              "sourceScenario": "should merge source results by idamId without duplicates",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity"
+              ],
+              "note": "Core asserts duplicate staff/judicial IDs are emitted once and preserves the first source result."
+            },
+            {
+              "sourceScenario": "should map judicial users without an email address",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity"
+              ],
+              "note": "The expected merged result includes a judicial user with no email field, proving no undefined email property is added."
+            },
+            {
+              "sourceScenario": "should show an invalid search state for invalid configuration and skip requests",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys rejects an invalid role configuration without requesting reference data or clearing saved form values"
+              ],
+              "note": "Core asserts invalidSearchTerm and verifies the reference-data, staff and judicial providers are not called."
+            },
+            {
+              "sourceScenario": "should show an invalid search state when the staff source fails",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings"
+              ],
+              "note": "Core rejects the first staff request, asserts invalid state, and then accepts a later successful request."
+            },
+            {
+              "sourceScenario": "should show an invalid search state when the judicial source fails",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys shows an invalid search state when the judicial source fails"
+              ],
+              "note": "The new Core contract makes the judicial search fail and asserts empty results, invalid state and no-results=false."
+            },
+            {
+              "sourceScenario": "should use display context parameter from caseFields when absent from caseField",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails"
+              ],
+              "note": "Core sets the child field without a parameter and asserts the matching context field supplies the judicial role configuration."
+            },
+            {
+              "sourceScenario": "should return the display name",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys returns the display name for a user and undefined when the user is absent"
+              ],
+              "note": "The new Core contract directly asserts displayStaffUser returns the staff display name."
+            },
+            {
+              "sourceScenario": "should return undefined when there is no staff user",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys returns the display name for a user and undefined when the user is absent"
+              ],
+              "note": "The new Core contract directly asserts displayStaffUser returns undefined when the user is absent."
+            },
+            {
+              "sourceScenario": "should store the selected user idamId in the case field and complex group",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values",
+                "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload"
+              ],
+              "note": "Core selects a real Material option and asserts the selected id is written into nested case data while preserving sibling values."
+            },
+            {
+              "sourceScenario": "should clear an unselected value on blur",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys clears a selected identity when later text is not selected from the autocomplete"
+              ],
+              "note": "Core selects a persisted identity, replaces its text without selecting a result, blurs the input, and asserts that the submitted identity is cleared."
+            },
+            {
+              "sourceScenario": "should not clear the control when focus moves to an autocomplete option",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer constructor boundary coverage preserves the selected value when focus moves into an autocomplete option"
+              ],
+              "note": "The Core boundary contract moves focus into a real autocomplete option and asserts the selected identity remains intact."
+            },
+            {
+              "sourceScenario": "should preserve a selected user on blur",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values"
+              ],
+              "note": "Core selects a real option, dispatches the input blur, and asserts the selected identity remains in serialized case data."
+            },
+            {
+              "sourceScenario": "should clear persisted values when the control has no value",
+              "status": "partial",
+              "coreIds": [],
+              "note": "The source case starts with an already-empty control and checks persisted-value cleanup; Core has no direct contract for that starting state yet."
+            },
+            {
+              "sourceScenario": "should unsubscribe from the jurisdiction subscription",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values"
+              ],
+              "note": "Core destroys the writer and asserts later selected-jurisdiction changes do not alter its context."
+            },
+            {
+              "sourceScenario": "should stop responding to jurisdiction changes after destroy",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values"
+              ],
+              "note": "Core destroys the writer, publishes a new jurisdiction and asserts the component retains its prior context."
+            },
+            {
+              "sourceScenario": "should stop responding to case notifier changes after destroy",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values"
+              ],
+              "note": "Core destroys the writer and asserts a later case-notifier event cannot change its case context."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer constructor boundary coverage retains the selected context when case-view details omit jurisdiction and case-type IDs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys does not require an empty optional StaffUser value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys hydrates a saved staff identity for display while keeping the submitted id and sibling unchanged"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys falls back to judicial hydration when the caseworker lookup returns no user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys recovers failed staff hydration through the judicial known-as name without changing its persisted identity"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys does not look up an identity when the saved idamId is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys resolves the base case type and uses the first matching service detail"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys ignores StaffUser object values emitted by the search control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys shows an invalid search state when the judicial source fails"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys clears a selected identity when later text is not selected from the autocomplete"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys rejects an invalid role configuration without requesting reference data or clearing saved form values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys returns the display name for a user and undefined when the user is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys reports unselected nested StaffUser text through its containing Complex form group"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer constructor boundary coverage preserves the selected value when focus moves into an autocomplete option"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "This is a source-to-Core behavior crosswalk for the pinned writer spec. It includes direct Core assertions for empty saved identity, null/error hydration fallback, optional validation, first service detail, failed search and display behavior. Three source scenarios retain explicit partial status because Core does not reproduce the exact context sequence, debounce boundary or already-empty starting state. Synthetic provider evidence does not establish live consumer wiring.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
+        "tests/editor/staff-user-writer.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Three source scenarios remain partial: initial-to-case-view context sequence, exact 300ms debounce boundary, and clearing an already-empty control.",
+        "Real IDAM/judicial provider integration, consumer route/form wiring, package adoption and human acceptance are not established by synthetic Core fixtures."
       ]
     }
   ]

@@ -150,6 +150,10 @@ describe('Staff-user writer ownership and reference journeys', () => {
     option.click();
     fixture.detectChanges();
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'first-id' }, Sibling: 'preserve sibling' });
+    const input = (fixture.nativeElement as HTMLElement).querySelector('input')!;
+    input.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
+    fixture.detectChanges();
+    expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'first-id' }, Sibling: 'preserve sibling' });
     await type(fixture, 'person again');
     const second = Array.from(document.querySelectorAll<HTMLElement>('mat-option')).find(item => item.textContent.includes('Second person'))!;
     expect(second).toBeDefined();
@@ -207,6 +211,22 @@ describe('Staff-user writer ownership and reference journeys', () => {
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
   });
 
+  it('resolves the base case type and uses the first matching service detail', async () => {
+    const refs = references();
+    refs.refdata.getHmctsServiceDetailsByCaseType.mockReturnValue(of([
+      { service_code: 'FIRST', ccd_service_name: 'First service' },
+      { service_code: 'SECOND', ccd_service_name: 'Second service' }
+    ]));
+    const { component } = await mount(definition(), refs);
+    component.caseType = 'CIVIL-CASE';
+
+    await firstValueFrom(component.filterStaffUsers('alex'));
+
+    expect(refs.refdata.getHmctsServiceDetailsByCaseType).toHaveBeenCalledWith('CIVIL');
+    expect(refs.staff.searchStaffUsers).toHaveBeenCalledWith(['First service'], 'alex', ['ADMIN']);
+    expect(refs.judicial.searchJudicialUsers).toHaveBeenCalledWith('alex', 'FIRST');
+  });
+
   it('rejects an invalid role configuration without requesting reference data or clearing saved form values', async () => {
     const { component, refs, field, form } = await mount(definition('AssignedStaff', '#ARGUMENT(CATEGORY-NOT-A-ROLE)', { idamId: 'saved-id' }));
     expect(await firstValueFrom(component.filterStaffUsers('alex'))).toEqual([]);
@@ -226,6 +246,33 @@ describe('Staff-user writer ownership and reference journeys', () => {
     expect(component.staffUserSelected).toBe(true);
     expect(refs.judicial.getJudicialUserByIdamId).not.toHaveBeenCalled();
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'staff-id' }, Sibling: 'preserve sibling' });
+  });
+
+  it('does not look up an identity when the saved idamId is empty', async () => {
+    const refs = references();
+    const { refs: mountedRefs } = await mount(
+      definition('AssignedStaff', '#ARGUMENT(CATEGORY-ADMIN)', { idamId: '' }), refs);
+
+    expect(mountedRefs.staff.getUserByIdamId).not.toHaveBeenCalled();
+    expect(mountedRefs.judicial.getJudicialUserByIdamId).not.toHaveBeenCalled();
+  });
+
+  it('falls back to judicial hydration when the caseworker lookup returns no user', async () => {
+    const refs = references();
+    refs.staff.getUserByIdamId.mockReturnValue(of(null));
+    refs.judicial.getJudicialUserByIdamId.mockReturnValue(of({
+      idamId: 'judge-id', fullName: 'Judge Example', emailId: 'judge@example.invalid'
+    }));
+    const { fixture, component, form, field } = await mount(
+      definition('AssignedStaff', '#ARGUMENT(CATEGORY-JUDICIAL)', { idamId: 'judge-id' }), refs);
+
+    expect(refs.staff.getUserByIdamId).toHaveBeenCalledWith('judge-id');
+    expect(refs.judicial.getJudicialUserByIdamId).toHaveBeenCalledWith('judge-id');
+    expect(component.staffUserControl.value).toEqual({
+      idamId: 'judge-id', displayName: 'Judge Example', emailId: 'judge@example.invalid'
+    });
+    expect((fixture.nativeElement as HTMLElement).querySelector('input')?.value).toBe('Judge Example');
+    expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'judge-id' }, Sibling: 'preserve sibling' });
   });
 
   it('recovers failed staff hydration through the judicial known-as name without changing its persisted identity', async () => {
@@ -272,6 +319,32 @@ describe('Staff-user writer ownership and reference journeys', () => {
     option.click();
     fixture.detectChanges();
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'recovered-id' }, Sibling: 'preserve sibling' });
+  });
+
+  it('shows an invalid search state when the judicial source fails', async () => {
+    const refs = references();
+    refs.judicial.searchJudicialUsers.mockReturnValue(throwError(() => new Error('synthetic judicial search failure')));
+    const { component } = await mount(definition('AssignedStaff', '#ARGUMENT(CATEGORY-JUDICIAL)'), refs);
+
+    expect(await firstValueFrom(component.filterStaffUsers('judge'))).toEqual([]);
+    expect(refs.judicial.searchJudicialUsers).toHaveBeenCalledWith('judge', 'AAA');
+    expect(component.invalidSearchTerm).toBe(true);
+    expect(component.noResults).toBe(false);
+  });
+
+  it('ignores StaffUser object values emitted by the search control', async () => {
+    const { component, refs } = await mount();
+
+    vi.useFakeTimers();
+    try {
+      component.staffUserControl.setValue({ idamId: 'selected-id', displayName: 'Selected person' });
+      await vi.advanceTimersByTimeAsync(350);
+
+      expect(refs.staff.searchStaffUsers).not.toHaveBeenCalled();
+      expect(refs.judicial.searchJudicialUsers).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('cancels an older search before accepting the newer selected identity', async () => {
@@ -326,5 +399,21 @@ describe('Staff-user writer ownership and reference journeys', () => {
     expect(component.staffUserControl.hasError('required')).toBe(true);
     expect(field.value).toBeNull();
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
+  });
+
+  it('does not require an empty optional StaffUser value', async () => {
+    const { component, field } = await mount();
+
+    expect(field.display_context).toBe('OPTIONAL');
+    expect(component.staffUserControl.value).toBeNull();
+    expect(component.staffUserControl.hasError('required')).toBe(false);
+    expect(component.staffUserControl.valid).toBe(true);
+  });
+
+  it('returns the display name for a user and undefined when the user is absent', async () => {
+    const { component } = await mount();
+
+    expect(component.displayStaffUser({ idamId: 'staff-id', displayName: 'Alex Admin' })).toBe('Alex Admin');
+    expect(component.displayStaffUser(undefined)).toBeUndefined();
   });
 });
