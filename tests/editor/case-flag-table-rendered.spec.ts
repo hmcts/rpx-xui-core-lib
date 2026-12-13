@@ -72,7 +72,10 @@ describe('Case flag table rendered contracts', () => {
     const tableRows = rows();
 
     expect(root.querySelector('caption')?.textContent?.trim()).toBe('Case level flags');
-    expect(root.querySelector('thead th')?.textContent?.trim()).toBe('Case flags');
+    expect(Array.from(root.querySelectorAll('thead th'), header => header.textContent?.trim())).toEqual([
+      'Case flags', 'Comments', 'Creation date', 'Last modified', 'Flag status'
+    ]);
+    expect(root.querySelector('#case-viewer-field-label')).toBeNull();
     expect(tableRows).toHaveLength(4);
     expect(tableRows.map(row => row.querySelector('.cell-flag-status strong')?.textContent?.trim()))
       .toEqual(['Active', 'Inactive', 'Requested', 'Not approved']);
@@ -86,21 +89,50 @@ describe('Case flag table rendered contracts', () => {
 
   it('renders Welsh flag values and falls back to supplied English fields when Welsh text is absent', async () => {
     language$.next('cy');
-    await render([flag({
-      name: '', name_cy: 'Enw Cymraeg',
-      otherDescription: 'English fallback', otherDescription_cy: '',
-      subTypeValue: 'English subtype', subTypeValue_cy: 'Isdeip Cymraeg',
-      flagComment: 'English comment', flagComment_cy: 'Sylw Cymraeg'
-    })]);
+    await render([
+      flag({
+        name: '', name_cy: 'Enw Cymraeg',
+        otherDescription: 'English fallback', otherDescription_cy: '',
+        subTypeValue: 'English subtype', subTypeValue_cy: 'Isdeip Cymraeg',
+        flagComment: 'English comment', flagComment_cy: 'Sylw Cymraeg'
+      }),
+      flag({
+        id: 'welsh-other', name: 'Sign Language Interpreter', name_cy: 'Dehonglydd Iaith Arwyddion',
+        otherDescription: 'English description for Other',
+        otherDescription_cy: 'Disgrifiad Cymraeg ar gyfer Arall',
+        subTypeValue: 'British Sign Language (BSL)',
+        subTypeValue_cy: 'Iaith Arwyddion Prydain (BSL)',
+        flagComment: 'An English comment', flagComment_cy: 'Sylw Cymreig', flagCode: ''
+      })
+    ]);
     const root = fixture!.nativeElement as HTMLElement;
     const nameCell = rows()[0].querySelectorAll('td')[0];
     const commentCell = rows()[0].querySelectorAll('td')[1];
+    const welshNameCell = rows()[1].querySelectorAll('td')[0];
+    const welshCommentCell = rows()[1].querySelectorAll('td')[1];
 
     expect(nameCell.textContent).toContain('Enw Cymraeg');
     expect(nameCell.textContent).toContain('English fallback');
     expect(nameCell.textContent).toContain('Isdeip Cymraeg');
     expect(commentCell.textContent).toContain('Sylw Cymraeg');
     expect(root.textContent).not.toContain('English comment');
+    expect(welshNameCell.textContent).toContain('Dehonglydd Iaith Arwyddion');
+    expect(welshNameCell.textContent).toContain('Disgrifiad Cymraeg ar gyfer Arall');
+    expect(welshNameCell.textContent).toContain('Iaith Arwyddion Prydain (BSL)');
+    expect(welshCommentCell.textContent).toContain('Sylw Cymreig');
+  });
+
+  it('renders the complete English flag name, Other description, subtype, and comment', async () => {
+    await render([flag({
+      name: 'Sign Language Interpreter', otherDescription: 'English description for Other',
+      subTypeValue: 'British Sign Language (BSL)', flagComment: 'An English comment', flagCode: ''
+    })]);
+    const cells = rows()[0].querySelectorAll('td');
+
+    expect(cells[0].textContent).toContain('Sign Language Interpreter');
+    expect(cells[0].textContent).toContain('English description for Other');
+    expect(cells[0].textContent).toContain('British Sign Language (BSL)');
+    expect(cells[1].textContent).toContain('An English comment');
   });
 
   it('shows update reasons to internal users for Inactive and Not approved flags but hides them externally', async () => {
@@ -119,6 +151,29 @@ describe('Case flag table rendered contracts', () => {
     ], true);
     expect((fixture!.nativeElement as HTMLElement).textContent).not.toContain('Update Reason: Inactive reason');
     expect((fixture!.nativeElement as HTMLElement).textContent).not.toContain('Update Reason: Approval reason');
+  });
+
+  it('omits empty update reasons for Inactive and Not approved flags', async () => {
+    await render([
+      flag({ id: 'inactive-no-reason', status: CaseFlagStatus.INACTIVE, flagUpdateComment: null }),
+      flag({ id: 'not-approved-no-reason', status: CaseFlagStatus.NOT_APPROVED, flagUpdateComment: undefined })
+    ]);
+    const root = fixture!.nativeElement as HTMLElement;
+
+    expect(rows()).toHaveLength(2);
+    expect(root.textContent).not.toContain('Update Reason: ');
+  });
+
+  it('does not render a table when flag data is absent', async () => {
+    await prepareTestBed();
+    fixture = TestBed.createComponent(CaseFlagTableComponent);
+    fixture.componentInstance.tableCaption = 'Case level flags';
+    fixture.componentInstance.firstColumnHeader = 'Case flags';
+    fixture.componentInstance.flagData = null as unknown as FlagsWithFormGroupPath;
+    fixture.componentInstance.caseFlagsExternalUser = false;
+    fixture.detectChanges();
+
+    expect((fixture!.nativeElement as HTMLElement).querySelector('table.govuk-table')).toBeNull();
   });
 
   it('uses the PVP override only for active PF0021 and retains its ordinary name when inactive', async () => {

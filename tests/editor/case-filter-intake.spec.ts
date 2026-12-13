@@ -374,4 +374,106 @@ describe('Case filter intake', () => {
     expect(announce).toHaveBeenCalledExactlyOnceWith(selected);
     subscription.unsubscribe();
   });
+
+  it('auto-selects the only jurisdiction without choosing among its multiple case types', () => {
+    const fixture = renderIntake();
+    const fields = controls(fixture);
+    const family = jurisdiction('Family', [
+      type('Application', [event('Create application')]),
+      type('Appeal', [event('Create appeal')])
+    ]);
+
+    http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([family]);
+    fixture.detectChanges();
+
+    expect(fields.jurisdiction.value).toBe('Family');
+    expect(fields.type.value).toBe('');
+    expect(fields.type.disabled).toBe(false);
+    expect(Array.from(fields.event.options, option => option.value)).toEqual(['']);
+    expect(fields.event.disabled).toBe(true);
+    expect(fields.start.disabled).toBe(true);
+    fields.start.click();
+    expect(fixture.componentInstance.submissions).toEqual([]);
+  });
+
+  it('auto-selects a case type only after jurisdiction is chosen from multiple jurisdictions', async () => {
+    const fixture = renderIntake();
+    const fields = controls(fixture);
+    const family = jurisdiction('Family', [type('Application', [event('Create one'), event('Create two')])]);
+    const tribunal = jurisdiction('Tribunal', [type('Appeal', [event('Create appeal'), event('Create review')])]);
+
+    http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([family, tribunal]);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fields.jurisdiction.value).toBe('');
+    expect(fields.type.value).toBe('');
+    expect(fields.type.disabled).toBe(true);
+
+    const previousChanges = fixture.componentInstance.changes.length;
+    select(fixture, fields.jurisdiction, 'Family');
+    await vi.waitFor(() => expect(fixture.componentInstance.changes.length).toBeGreaterThan(previousChanges));
+    expect(fixture.componentInstance.changes.slice(previousChanges).every(value => value === undefined)).toBe(true);
+
+    expect(fields.type.value).toBe('Application');
+    expect(fields.type.disabled).toBe(false);
+    expect(fields.event.value).toBe('');
+    expect(fields.event.disabled).toBe(false);
+    expect(Array.from(fields.event.options, option => option.value)).toEqual(['', 'Create one', 'Create two']);
+    expect(fields.start.disabled).toBe(true);
+  });
+
+  it('keeps a placeholder-only event selector and Start disabled when no create ACL matches the user', () => {
+    const fixture = renderIntake();
+    const fields = controls(fixture);
+    const forbidden = event('Forbidden', {
+      acls: [{ role: `${CREATE_ROLE}-other`, create: true, read: false, update: false, delete: false }]
+    });
+    const denied = event('Denied', {
+      acls: [{ role: CREATE_ROLE, create: false, read: false, update: false, delete: false }]
+    });
+    const family = jurisdiction('Family', [type('Application', [forbidden, denied])]);
+
+    http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([family]);
+    fixture.detectChanges();
+
+    expect(fields.jurisdiction.value).toBe('Family');
+    expect(fields.type.value).toBe('Application');
+    expect(Array.from(fields.event.options, option => option.value)).toEqual(['']);
+    expect(fields.event.value).toBe('');
+    expect(fields.start.disabled).toBe(true);
+    fields.start.click();
+    expect(fixture.componentInstance.submissions).toEqual([]);
+    expect(TestBed.inject(JurisdictionService).getSelectedJurisdiction().getValue()).toBeNull();
+  });
+
+  it('shows only create events for the eligible role and submits the selected permitted event', async () => {
+    const fixture = renderIntake();
+    const fields = controls(fixture);
+    const permittedFirst = event('Permitted first', { order: 1 });
+    const permittedSecond = event('Permitted second', { order: 2 });
+    const denied = event('Denied', { acls: [{ ...permittedFirst.acls![0], create: false }] });
+    const anotherRole = event('Other role', {
+      acls: [{ ...permittedFirst.acls![0], role: `${CREATE_ROLE}-other` }]
+    });
+    const family = jurisdiction('Family', [type('Application', [denied, anotherRole, permittedFirst, permittedSecond])]);
+
+    http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([family]);
+    fixture.detectChanges();
+
+    expect(fields.jurisdiction.value).toBe('Family');
+    expect(fields.type.value).toBe('Application');
+    expect(Array.from(fields.event.options, option => option.value)).toEqual(['', 'Permitted first', 'Permitted second']);
+    expect(fields.start.disabled).toBe(true);
+
+    await vi.waitFor(() => expect(fixture.componentInstance.changes.length).toBeGreaterThan(0));
+    const previousChanges = fixture.componentInstance.changes.length;
+    select(fixture, fields.event, 'Permitted second');
+    await vi.waitFor(() => expect(fixture.componentInstance.changes.length).toBeGreaterThan(previousChanges));
+    expect(fixture.componentInstance.changes.slice(previousChanges).every(value => value === undefined)).toBe(true);
+    expect(fields.start.disabled).toBe(false);
+    fields.start.click();
+    expect(fixture.componentInstance.submissions).toEqual([
+      { jurisdictionId: 'Family', caseTypeId: 'Application', eventId: 'Permitted second' }
+    ]);
+  });
 });

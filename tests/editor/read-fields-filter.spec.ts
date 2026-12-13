@@ -38,6 +38,15 @@ describe('Read field filtering migration contract', () => {
     expect(pipe.transform(parent, true).map(item => item.id)).toEqual(['empty']);
   });
 
+  it('Core read field pipe returns no fields for an explicitly empty child metadata list', () => {
+    const parent = Object.assign(new CaseField(), {
+      id: 'test', label: 'Claimants details', display_context: 'COMPLEX', value: 'test1',
+      field_type: Object.assign(new FieldType(), { id: 'Party', type: 'Text', complex_fields: [] })
+    });
+
+    expect(new CoreReadFieldsFilterPipe().transform(parent)).toEqual([]);
+  });
+
   it('Core read field pipe omits a nested complex parent when its visible children are empty', () => {
     const nested = Object.assign(new CaseField(), {
       id: 'factorsParenting',
@@ -104,6 +113,44 @@ describe('Read field filtering migration contract', () => {
 
     expect(pipe.transform(parent, true).map(item => item.id)).toEqual(['heading', 'payments']);
     expect(pipe.transform(parent).map(item => item.id)).toEqual(['payments']);
+  });
+
+  it('Core read field pipe retains a labelled empty Label child when keepEmpty is requested', () => {
+    const heading = Object.assign(new CaseField(), {
+      id: 'heading', label: 'Applicant details', value: null,
+      field_type: Object.assign(new FieldType(), { id: 'Label', type: 'Label' })
+    });
+    const parent = Object.assign(new CaseField(), {
+      id: 'parent', value: {}, field_type: Object.assign(new FieldType(), {
+        id: 'Complex', type: 'Complex', complex_fields: [heading]
+      })
+    });
+
+    expect(new CoreReadFieldsFilterPipe().transform(parent, true).map(item => item.id)).toEqual(['heading']);
+  });
+
+  it('Editor field filter retains a Complex with an externally populated great-grandchild', () => {
+    const leaf = Object.assign(new CaseField(), {
+      id: 'FirstName', field_type: Object.assign(new FieldType(), { id: 'Text', type: 'Text' })
+    });
+    const container = Object.assign(new CaseField(), {
+      id: 'FirstNameContainer', field_type: Object.assign(new FieldType(), {
+        id: 'Complex', type: 'Complex', complex_fields: [leaf]
+      })
+    });
+    const containerContainer = Object.assign(new CaseField(), {
+      id: 'FirstNameContainerContainer', field_type: Object.assign(new FieldType(), {
+        id: 'Complex', type: 'Complex', complex_fields: [container]
+      })
+    });
+    const person = Object.assign(new CaseField(), {
+      id: 'Person', value: { FirstNameContainerContainer: { FirstNameContainer: { FirstName: 'Doe' } } },
+      field_type: Object.assign(new FieldType(), {
+        id: 'Person', type: 'Complex', complex_fields: [containerContainer]
+      })
+    });
+
+    expect(new FieldsFilterPipe().transform(person).map(item => item.id)).toEqual(['FirstNameContainerContainer']);
   });
 
   it('Core read field pipe selects values from the requested collection row', () => {

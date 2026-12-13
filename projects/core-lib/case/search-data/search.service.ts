@@ -29,7 +29,9 @@ export class SearchService {
                 view?: SearchView): Observable<SearchResultView> {
     const url = `${this.appConfig.getApiUrl()}/caseworkers/:uid/jurisdictions/${jurisdictionId}/case-types/${caseTypeId}/cases`;
 
-    const options: OptionsType  = this.requestOptionsBuilder.buildOptions(metaCriteria, caseCriteria, view);
+    const options: OptionsType = view === undefined
+      ? this.requestOptionsBuilder.buildOptions(metaCriteria, caseCriteria)
+      : this.requestOptionsBuilder.buildOptions(metaCriteria, caseCriteria, view);
     const loadingToken = this.loadingService.register();
     return this.httpService
       .get(url, options)
@@ -71,7 +73,9 @@ export class SearchService {
                      sort?: {column: string, order: number}): Observable<{}> {
     const url = `${this.appConfig.getCaseDataUrl()}/internal/searchCases?ctid=${caseTypeId}&use_case=${view}`;
 
-    const options: OptionsType = this.requestOptionsBuilder.buildOptions(metaCriteria, caseCriteria, view);
+    const options: OptionsType = view === undefined
+      ? this.requestOptionsBuilder.buildOptions(metaCriteria, caseCriteria)
+      : this.requestOptionsBuilder.buildOptions(metaCriteria, caseCriteria, view);
     const body = {
       sort,
       size: this.appConfig.getPaginationPageSize()

@@ -7,6 +7,9 @@
       "vitest/globals"
     ],
     "paths": {
+      "@hmcts/rpx-xui-core-lib/ui/gov-checkbox": [
+        "../../projects/core-lib/ui/gov-checkbox/public-api.ts"
+      ],
       "@hmcts/rpx-xui-core-lib/i18n": [
         "../../projects/core-lib/i18n/public-api.ts"
       ],

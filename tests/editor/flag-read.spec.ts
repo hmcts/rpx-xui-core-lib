@@ -58,6 +58,38 @@ describe('Case flag summary migration contract', () => {
     expect(component.caseField).toBe(launcherField);
   });
 
+  it('merges grouped flags when one member has null details', () => {
+    const { component, route } = makeComponent(PaletteContext.DEFAULT, CaseFlagDisplayContextParameter.UPDATE);
+    const noDetails = makeField('internalFlags', { type: 'Complex', id: 'Flags' }, {
+      groupId: 'person-1', partyName: 'Alex', details: null
+    });
+    const populated = makeField('externalFlags', { type: 'Complex', id: 'Flags' }, {
+      groupId: 'person-1', partyName: 'Alex', details: [{ id: 'surviving', value: { flagCode: 'OTHER' } }]
+    });
+    route.snapshot.data.case.tabs = [{ fields: [makeField('launcher', { type: 'FlagLauncher' }), noDetails, populated] }] as never;
+
+    component.ngOnInit();
+
+    expect(component.partyLevelCaseFlagData).toHaveLength(1);
+    expect(component.partyLevelCaseFlagData[0].flags.details.map(({ id }) => id)).toEqual(['surviving']);
+  });
+
+  it('omits Flags fields with null or undefined values', () => {
+    const { component, route } = makeComponent(PaletteContext.DEFAULT, CaseFlagDisplayContextParameter.UPDATE);
+    const populated = makeField('populatedFlags', { type: 'Complex', id: 'Flags' }, {
+      details: [{ id: 'surviving', value: { flagCode: 'OTHER' } }]
+    });
+    const nullValue = makeField('nullFlags', { type: 'Complex', id: 'Flags' }, null);
+    const undefinedValue = makeField('undefinedFlags', { type: 'Complex', id: 'Flags' }, undefined);
+    route.snapshot.data.case.tabs = [{
+      fields: [makeField('launcher', { type: 'FlagLauncher' }), populated, nullValue, undefinedValue]
+    }] as never;
+
+    component.ngOnInit();
+
+    expect(component.flagsData.map(({ flags }) => flags.flagsCaseFieldId)).toEqual(['populatedFlags']);
+  });
+
   it('keeps external party groups separate and marks the external read context', () => {
     const { component, route } = makeComponent(PaletteContext.DEFAULT, CaseFlagDisplayContextParameter.READ_EXTERNAL);
     const flags = (id: string) => makeField(id, { type: 'Complex', id: 'Flags' }, {

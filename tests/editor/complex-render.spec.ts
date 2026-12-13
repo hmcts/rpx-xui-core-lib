@@ -81,6 +81,31 @@ describe('Complex field form binding', () => {
     ]);
   });
 
+  it('renders populated parent-owned raw children and omits a child with no parent value', async () => {
+    await configureComplexFieldTest();
+    const fixture = TestBed.createComponent(ReadComplexFieldRawComponent);
+    const child = (id: string, label: string) => Object.assign(new CaseField(), {
+      id, label, value: null, field_type: { id: 'Text', type: 'Text' }
+    });
+    const parent = Object.assign(new CaseField(), {
+      id: 'parent', label: 'Complex Field',
+      value: { AddressLine1: 'Flat 9', AddressLine3: 'Poplar' },
+      field_type: { id: 'Complex', type: 'Complex', complex_fields: [
+        child('AddressLine1', 'Line 1'), child('AddressLine2', 'Line 2'), child('AddressLine3', 'Line 3')
+      ] }
+    });
+    fixture.componentRef.setInput('caseField', parent);
+    fixture.componentRef.setInput('topLevelFormGroup', new FormGroup({ data: new FormGroup({}) }).controls.data);
+    fixture.detectChanges();
+
+    const list = (fixture.nativeElement as HTMLElement).querySelector('dl');
+    expect(list).not.toBeNull();
+    expect(Array.from(list!.querySelectorAll('dt'), label => label.textContent?.trim())).toEqual(['Line 1', 'Line 3']);
+    expect(fixture.debugElement.queryAll(By.directive(FieldStub)).map(element => {
+      return ((element.componentInstance as FieldStub).caseField as CaseField).value;
+    })).toEqual(['Flat 9', 'Poplar']);
+  });
+
   it('renders populated table rows in source order, omits empty rows, and passes context to child fields', async () => {
     await configureComplexFieldTest();
     const fixture = TestBed.createComponent(ReadComplexFieldTableComponent);
