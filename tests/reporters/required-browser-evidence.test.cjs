@@ -544,7 +544,7 @@ reviewedContracts.push(...[
   ['chromium', 'Core mandatory Fixed radio field remains invalid until a choice is selected', 'toolkit-field-controls'],
   ['chromium', 'Core mandatory Multi select field remains invalid until a choice is selected', 'toolkit-field-controls'],
   ['chromium', 'Core text field trims both the visible and bound values on blur', 'toolkit-field-controls'],
-  ['chromium', 'Core mandatory multi select becomes invalid when its selection is removed and recovers when restored', 'toolkit-field-controls']
+  ['chromium', 'Core mandatory multi select becomes invalid when its selection is removed and recovers when restored', 'toolkit-field-controls'],
 ]);
 
 test('all required browser contracts are independently mapped', () => {

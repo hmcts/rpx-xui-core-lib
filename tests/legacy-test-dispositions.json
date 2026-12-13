@@ -10201,6 +10201,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Query-management case-isolation contract chooses the earliest eligible collection on a civil new-query journey"
         },
         {
@@ -33016,11 +33020,11 @@
             {
               "sourceScenario": "should set isClosed to No when closeQuery is false",
               "coreIds": [
-                "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker"
+                "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker"
               ],
               "coreDrivers": [],
               "status": "mapped",
-              "note": "The follow-up payload contract asserts closeQuery false produces isClosed No."
+              "note": "The Core response payload contract asserts closeQuery false produces isClosed No while retaining RESPOND messageType."
             },
             {
               "sourceScenario": "should fallback to forename + surname when name is missing",
@@ -33171,6 +33175,10 @@
         {
           "lane": "editorUnit",
           "id": "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker"
         },
         {
           "lane": "editorUnit",

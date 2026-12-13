@@ -3490,6 +3490,14 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   }
   assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[16])?.status === 'mapped',
     'response author fallback is covered by the focused required Core payload assertion');
+  const respondCloseFalseId = "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker";
+  assert.deepEqual(
+    legacy?.caseMappings.find(item => item.sourceScenario === scenarios[15]),
+    { sourceScenario: scenarios[15], coreIds: [respondCloseFalseId], coreDrivers: [], status: 'mapped', note: 'The Core response payload contract asserts closeQuery false produces isClosed No while retaining RESPOND messageType.' },
+    'RESPOND with closeQuery false has its own required Core assertion'
+  );
+  assert.ok(inventory.editorUnit.required.includes(respondCloseFalseId), 'RESPOND close-false assertion is required');
+  assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === respondCloseFalseId), 'RESPOND close-false assertion is in the crosswalk');
   assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[19])?.status === 'gap',
     'unsupported messageType remains an explicit gap');
   assert.ok(group?.gaps.some(gap => /UID preference.*follow-up name fallback.*response name fallback is asserted/i.test(gap)));

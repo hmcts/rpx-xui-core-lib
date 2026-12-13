@@ -5900,7 +5900,8 @@
         "editorUnit": [
           "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker",
           "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker",
-          "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+          "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker",
+          "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker"
         ]
       }
     },
