@@ -2865,8 +2865,20 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/read-date-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All five active source scenarios map directly to rendered Core ReadDateFieldComponent contracts in toolkit-read-date-field-parity.",
+          "sourceSpecSha256": "0e1e19da5c7991646a335d14a2a0edb09aae9c0561079d699a024d7b347e6c66",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render output with date pipe formatting",
+            "should render empty string value as empty string",
+            "should render undefined value as empty string",
+            "should render null value as empty string",
+            "should register readonly case field value with form group"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/write-date-container-field.component.spec.ts",
@@ -47839,6 +47851,109 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Synthetic Core component tests do not replace consumer application integration, package release approval, or owner acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-read-date-field-parity",
+      "family": "toolkit",
+      "contract": "Core ReadDateFieldComponent renders formatted dates, safely renders empty and nullish values, and registers its readonly value with the form group.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/read-date-field.component.spec.ts",
+          "runner": "Jasmine TestBed component spec at pinned Toolkit revision",
+          "sourceSpecSha256": "0e1e19da5c7991646a335d14a2a0edb09aae9c0561079d699a024d7b347e6c66",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render output with date pipe formatting",
+            "should render empty string value as empty string",
+            "should render undefined value as empty string",
+            "should render null value as empty string",
+            "should register readonly case field value with form group"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render output with date pipe formatting",
+              "coreIds": [
+                "Toolkit ReadDateFieldComponent parity should render output with date pipe formatting"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render empty string value as empty string",
+              "coreIds": [
+                "Toolkit ReadDateFieldComponent parity should render empty string value as empty string"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render undefined value as empty string",
+              "coreIds": [
+                "Toolkit ReadDateFieldComponent parity should render undefined value as empty string"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render null value as empty string",
+              "coreIds": [
+                "Toolkit ReadDateFieldComponent parity should render null value as empty string"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should register readonly case field value with form group",
+              "coreIds": [
+                "Toolkit ReadDateFieldComponent parity should register readonly case field value with form group"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadDateFieldComponent parity should render output with date pipe formatting"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadDateFieldComponent parity should render empty string value as empty string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadDateFieldComponent parity should render undefined value as empty string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadDateFieldComponent parity should render null value as empty string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadDateFieldComponent parity should register readonly case field value with form group"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core already contains the date reader and DatePipe; required Editor tests exercise the rendered reader and map each active Toolkit scenario directly.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/read-date-field.component.spec.ts",
+        "tests/editor/toolkit-read-date-field-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core component tests do not establish full date/timezone parity, consumer application integration, package release approval, or owner acceptance."
       ]
     }
   ]

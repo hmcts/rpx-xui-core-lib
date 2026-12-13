@@ -1921,6 +1921,42 @@ test('Toolkit CaseLink reader crosswalk maps all four pinned source scenarios to
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit Date reader crosswalk maps all five pinned source scenarios to Core component contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/read-date-field.component.spec.ts';
+  const sourceHash = '0e1e19da5c7991646a335d14a2a0edb09aae9c0561079d699a024d7b347e6c66';
+  const scenarios = [
+    "should render output with date pipe formatting",
+    "should render empty string value as empty string",
+    "should render undefined value as empty string",
+    "should render null value as empty string",
+    "should register readonly case field value with form group"
+  ];
+  const coreIds = scenarios.map(scenario => `Toolkit ReadDateFieldComponent parity ${scenario}`);
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-read-date-field-parity');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 5, skipped: 0 });
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(legacy?.caseInventory, { active: 5, skipped: 0 });
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
+  assert.ok(legacy?.caseMappings.every((item, index) => item.status === 'mapped' && item.coreIds.length === 1 && item.coreIds[0] === coreIds[index]));
+  assert.deepEqual(group?.core.map(item => item.id), coreIds);
+  assert.ok(coreIds.every(id => contracts.editorUnit.required.includes(id) && requiredSpecs.includes(id)));
+  const feature = featureMap.features.find(item => item.feature === 'Toolkit Date reader');
+  assert.deepEqual(feature?.contracts.editorUnit, coreIds);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit CasesService and CaseNotifier inventories pin every source title, skip and direct Core mapping', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));

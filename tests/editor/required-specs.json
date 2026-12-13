@@ -2860,5 +2860,10 @@
   "Toolkit ReadCaseLinkFieldComponent parity render provided reference as link",
   "Toolkit ReadCaseLinkFieldComponent parity render undefined value as empty string",
   "Toolkit ReadCaseLinkFieldComponent parity render null value as empty string",
-  "Toolkit ReadCaseLinkFieldComponent parity should register readonly case field value with form group"
+  "Toolkit ReadCaseLinkFieldComponent parity should register readonly case field value with form group",
+  "Toolkit ReadDateFieldComponent parity should render output with date pipe formatting",
+  "Toolkit ReadDateFieldComponent parity should render empty string value as empty string",
+  "Toolkit ReadDateFieldComponent parity should render undefined value as empty string",
+  "Toolkit ReadDateFieldComponent parity should render null value as empty string",
+  "Toolkit ReadDateFieldComponent parity should register readonly case field value with form group"
 ]
