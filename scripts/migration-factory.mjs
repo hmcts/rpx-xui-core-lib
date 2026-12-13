@@ -59,39 +59,57 @@ export function compareSource(checkout, from, to) {
   return changes;
 }
 
-/** @param {string} output */
-export function parseRemoteMaster(output) {
-  const commit = output.slice(0, 40);
-  assert.ok(sha.test(commit) && output === `${commit}\t${masterRef}\n`, 'Expected exactly one remote master ref');
+/** @param {Response} response */
+export async function readRemoteMaster(response) {
+  if (response.status !== 200 || !response.body) {
+    await response.body?.cancel();
+    throw new Error('Could not read public master ref');
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.byteLength;
+    if (bytes > 16 * 1024) {
+      await reader.cancel();
+      throw new Error('Remote master ref response exceeds 16 KiB');
+    }
+    chunks.push(value);
+  }
+  const result = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
+  const commit = result?.object?.sha;
+  assert.ok(result?.ref === masterRef && result.object?.type === 'commit' &&
+    typeof commit === 'string' && commit.length === 40 && sha.test(commit), 'Expected the remote master commit');
   return commit;
 }
 
 /** @param {string} sourceRoot */
-function discover(sourceRoot) {
+async function discover(sourceRoot) {
   const ledgerPath = resolve(core, 'tests/legacy-test-dispositions.json');
   const ledgerBytes = readFileSync(ledgerPath);
   const ledger = JSON.parse(ledgerBytes.toString('utf8'));
-  const sources = Object.entries(repositories).map(([key, name]) => {
+  const sources = await Promise.all(Object.entries(repositories).map(async ([key, name]) => {
     const repository = `hmcts/${name}`;
     const baseline = ledger.sources?.[key]?.revision;
     let head;
     try {
       assert.equal(ledger.sources?.[key]?.repository, `https://github.com/${repository}`, 'Ledger source repository differs');
       assert.ok(sha.test(baseline), 'Missing source baseline');
-      // Query the public source without inheriting local Git configuration or credentials.
-      const remoteHead = execFileSync('/usr/bin/git', ['ls-remote', '--exit-code', '--refs', `https://github.com/${repository}`, masterRef], {
-        cwd: '/',
-        encoding: 'utf8',
-        env: { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' },
-        timeout: 30000,
+      const response = await fetch(`https://api.github.com/repos/${repository}/git/ref/heads/master`, {
+        credentials: 'omit',
+        redirect: 'error',
+        headers: { 'User-Agent': 'rpx-xui-core-lib-migration-factory', Accept: 'application/vnd.github+json' },
+        signal: AbortSignal.timeout(30_000),
       });
-      head = parseRemoteMaster(remoteHead);
+      head = await readRemoteMaster(response);
       const changes = compareSource(resolve(sourceRoot, name), baseline, head);
       return { repository, branch: 'master', baseline, head, status: head === baseline ? 'unchanged' : 'review-required', changes };
     } catch {
       return { repository, branch: 'master', baseline, head, status: 'blocked', reason: 'Could not verify remote head and complete local commit ancestry and diff' };
     }
-  });
+  }));
   return {
     status: sources.some(source => source.status === 'blocked') ? 'blocked' : 'observed',
     coreHead: git(core, 'rev-parse', 'HEAD').trim(),
@@ -142,7 +160,7 @@ function verifyCore(reportRoot, input) {
 }
 
 /** @param {string[]} args */
-function run([action, directory, third, fourth, ...extra]) {
+async function run([action, directory, third, fourth, ...extra]) {
   const valid = !extra.length && directory && third &&
     (action === 'discover' && !fourth || action === 'verify-core' && fourth);
   if (!valid) {
@@ -157,7 +175,7 @@ function run([action, directory, third, fourth, ...extra]) {
   const header = { schemaVersion: 1, mode: 'shadow', action, startedAt: new Date().toISOString() };
   let result;
   try {
-    result = action === 'discover' ? discover(realpathSync(directory)) : verifyCore(realpathSync(directory), json(third));
+    result = action === 'discover' ? await discover(realpathSync(directory)) : verifyCore(realpathSync(directory), json(third));
   } catch (error) {
     result = { status: 'blocked', reason: error.message };
   }
@@ -178,6 +196,6 @@ function lstatExists(path) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { run(process.argv.slice(2)); }
+  try { await run(process.argv.slice(2)); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

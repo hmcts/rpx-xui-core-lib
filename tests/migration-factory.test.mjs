@@ -4,7 +4,7 @@ import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { compareSource, parseRemoteMaster, requireExpectedIdentity } from '../scripts/migration-factory.mjs';
+import { compareSource, readRemoteMaster, requireExpectedIdentity } from '../scripts/migration-factory.mjs';
 
 test('source discovery compares exact commits, preserving unusual names and renames', context => {
   const root = mkdtempSync(join(tmpdir(), 'core-factory-source-'));
@@ -36,25 +36,31 @@ test('source discovery compares exact commits, preserving unusual names and rena
   assert.throws(() => compareSource(root, baseline, 'HEAD'));
 });
 
-test('remote discovery requires one full commit for the exact master ref', () => {
-  const head = 'a'.repeat(40);
-  const record = `${head}\trefs/heads/master\n`;
-  assert.equal(parseRemoteMaster(record), head);
+test('remote discovery binds a full commit to the exact master ref', async () => {
+  const master = { ref: 'refs/heads/master', object: { type: 'commit', sha: 'a'.repeat(40) } };
+  const response = (record) => new Response(JSON.stringify(record));
+  assert.equal(await readRemoteMaster(response(master)), master.object.sha);
 
   for (const invalid of [
-    '',
-    head,
-    record.trimEnd(),
-    record + record,
-    record + '\n',
-    record.replace('master', 'master-preview'),
-    record.replace('heads', 'tags'),
-    record.replace('\t', ' '),
-    record.replace(head, head.slice(1)),
-    record.replace(head, head.toUpperCase()),
+    null,
+    {},
+    { ...master, ref: 'refs/heads/master-preview' },
+    { ...master, ref: 'refs/tags/master' },
+    { ...master, object: { ...master.object, type: 'tag' } },
+    { ...master, object: { ...master.object, sha: 'a'.repeat(39) } },
+    { ...master, object: { ...master.object, sha: master.object.sha + '\n' } },
+    { ...master, object: { ...master.object, sha: 'A'.repeat(40) } },
+    { ...master, object: { ...master.object, sha: [master.object.sha] } },
   ]) {
-    assert.throws(() => parseRemoteMaster(invalid), /Expected exactly one remote master ref/);
+    await assert.rejects(readRemoteMaster(response(invalid)), /Expected the remote master commit/);
   }
+  await assert.rejects(readRemoteMaster(new Response('{"ref":')), SyntaxError);
+});
+
+test('remote discovery rejects HTTP errors, redirects and overlarge bodies', async () => {
+  await assert.rejects(readRemoteMaster(new Response('Unavailable', { status: 503 })), /Could not read public master ref/);
+  await assert.rejects(readRemoteMaster(Response.redirect('https://example.invalid/')), /Could not read public master ref/);
+  await assert.rejects(readRemoteMaster(new Response('a'.repeat(16 * 1024 + 1))), /exceeds 16 KiB/);
 });
 
 test('verification requires a complete independently captured attempt identity', () => {
