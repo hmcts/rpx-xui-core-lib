@@ -8,6 +8,10 @@ export async function openCollectionPermissions(page, mode = '') {
     .toBeVisible({ timeout: COLLECTION_PERMISSIONS_GALLERY_READY_TIMEOUT_MS });
 }
 
+export async function showCollectionValues(page) {
+  await page.getByRole('button', { name: 'Show current values', exact: true }).click();
+}
+
 export async function collectionValues(page) {
   return JSON.parse(await page.getByTestId('collection-values').innerText());
 }

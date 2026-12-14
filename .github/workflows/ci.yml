@@ -41,6 +41,11 @@ jobs:
           node .yarn/releases/yarn-4.19.0.cjs install --immutable --mode=skip-build
           node scripts/native-dependency-integrity.mjs
           node .yarn/releases/yarn-4.19.0.cjs rebuild
+      - name: Install Python for reporter contracts
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3
+          python3 --version
       - name: Build and verify required contracts
         id: validation
         if: ${{ github.event_name != 'schedule' }}

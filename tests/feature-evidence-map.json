@@ -1444,6 +1444,7 @@
         "unit": [
           "case sharing projects public fields and preserves legacy nested references",
           "case sharing updates current state eagerly and does not require a host echo",
+          "case sharing deduplicates repeated pending recipients and requests removal for existing access",
           "case sharing unshares and cancels only the selected case",
           "case sharing removes a case only when more than one exists",
           "case sharing DI supports one instance with a synthetic alias",
@@ -2128,6 +2129,7 @@
       "contracts": {
         "unit": [
           "let directive exposes and updates both template context aliases",
+          "let directive retains one context while its value becomes null and is restored",
           "task-name selection preserves the source control and event contract",
           "task-name cancels earlier response when input changes",
           "work-type cancels earlier response when input changes",
@@ -3729,6 +3731,8 @@
           "Case flag selection parity renders the no-selection error on the flag-type screen",
           "Case flag selection parity renders the required Other-description error on invalid continuation",
           "Case flag selection parity resolves party flag types using the case-type service code",
+          "FlagType Toolkit source parity returns a matching nested flag and its parent path",
+          "FlagType Toolkit source parity returns false and an empty path when the flag cannot be found",
           "Case flag interpreter parity filters languages in source order and falls back between locales",
           "Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters",
           "Case flag interpreter parity accepts 80 manual characters and rejects 81",

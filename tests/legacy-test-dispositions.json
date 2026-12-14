@@ -188,13 +188,13 @@
         },
         {
           "path": "e2e/src/remaining-coverage.spec.ts",
-          "disposition": "mapped",
+          "disposition": "partial",
           "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
           "caseInventory": {
             "active": 11,
             "skipped": 0
           },
-          "rationale": "Only the loading-token lifetime assertions inside one combined cookie/loading/case-sharing journey are linked to the existing Core package contract. The other ten journeys and the cookie/case-sharing assertions in that combined case remain unmapped; see common-loading-token-ownership."
+          "rationale": "One combined LetDirective/Capitalize journey is linked to focused Core contracts, with rendered view-connectivity through null still partial. Another combined cookie/loading/case-sharing journey has selected subscenarios mapped to Core contracts, but nine active journeys remain unassessed and separate contracts do not reproduce the source consumer page as one rendered flow; see common-let-directive-null-restoration, common-loading-token-ownership and common-cookie-case-sharing-state-transitions."
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -826,13 +826,24 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/address/address.service.spec.ts",
-          "disposition": "mapped",
+          "disposition": "partial",
           "sourceSpecSha256": "a47660f8808a8fe5cc5d1ff951fbbb3482a55f53754e92a72782c9bf47f02fa9",
           "caseInventory": {
             "active": 9,
             "skipped": 0
           },
-          "rationale": "Partial mapping: Core's public host verifies selected normalized output from controlled DPA results. The full service-fixture assertions are not represented by this browser journey."
+          "scenarios": [
+            "should be created with all the dependencies",
+            "should return least one addresses from a given postcode",
+            "should return all addresses from a given postcode location",
+            "should return addresses with either addressLine1 or addressLine2 populated",
+            "should return addresses without null or undefined values ",
+            "should return addresses with postcode value",
+            "should shift address lines above when there is no address line 1",
+            "should expect both addressLine1 and addressLine2 populated",
+            "should expect addressLine1 and addressLine2 to be in capital case"
+          ],
+          "rationale": "Six of nine active assertions map to required Core AddressService/AddressParser contracts for multiple ordered results, populated normalized lines and postcodes, null/empty cleanup, and line shifting; service construction and exact source-fixture cardinality remain partial, and the capitalization helper is defective and unclaimed. A supplementary Core contract checks Welsh output even though the source AddressService file does not assert it."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/case-sharing-state/case-sharing-state.service.spec.ts",
@@ -4399,8 +4410,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-flag/flag-type.model.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "883027f43165416f043bc730e540d73840c3b8fe087220a863ff14596de38f04",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "rationale": "Both active nested flag lookup assertions are linked to required Core editor-unit contracts. The second source title says undefined, while its assertion expects false."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/definition/case-field-model.spec.ts",
@@ -6928,7 +6944,7 @@
       "disposition": "reuse",
       "rationale": "Both selected upstream tests are disabled there, but their Core counterparts are active and require concrete callback arguments. Other disabled OIDC intents are not declared covered by this record.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/1e404174151e4c341f527a71d13b61c705cfe039/src/auth/oidc/models/openid.class.spec.ts",
         "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts"
       ],
       "owner": {
@@ -7631,7 +7647,7 @@
         },
         {
           "path": "e2e/src/remaining-coverage.spec.ts",
-          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Pinned CommonLib Playwright source at eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
           "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
           "caseInventory": {
             "active": 11,
@@ -7676,6 +7692,82 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The source Playwright case also exercises cookie and case-sharing transitions; those assertions are not covered by the loading-only mapping."
+      ]
+    },
+    {
+      "id": "common-cookie-case-sharing-state-transitions",
+      "family": "common",
+      "contract": "The pinned combined CommonLib state journey can write and remove its cookie, deduplicate repeated pending case-share requests, and mark existing case access for unshare through public Core services.",
+      "legacy": [
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright browser suite at eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "cookie, loading and case-sharing state preserve their transitions"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "cookie, loading and case-sharing state preserve their transitions",
+              "coreIds": [
+                "cookie service writes a strict cookie with the current default path and expiry",
+                "cookie deletion requires the matching real browser path and domain",
+                "case sharing deduplicates repeated pending recipients and requests removal for existing access"
+              ],
+              "status": "partial-subscenario",
+              "note": "Separate Core browser contracts verify cookie write and deletion in a real browser, while the Core CaseSharingStateService contract verifies one pending recipient after duplicate requests and an unshare request for existing access. Loading remains mapped separately, and this evidence does not claim the combined consumer page or its rendered state-output wiring."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "cookie service writes a strict cookie with the current default path and expiry",
+            "feature": "cookie",
+            "file": "tests/browser/cookie/cookie.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "cookie deletion requires the matching real browser path and domain",
+            "feature": "cookie",
+            "file": "tests/browser/cookie/cookie.spec.mjs"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "case sharing deduplicates repeated pending recipients and requests removal for existing access"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/cookie",
+        "@hmcts/rpx-xui-core-lib/case/sharing-state"
+      ],
+      "disposition": "redesign",
+      "rationale": "Reuse the public cookie browser checks and add a focused public case-sharing state contract. Keep the combined source case partial because its whole consumer page is not reproduced by a single Core journey.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/e2e/src/remaining-coverage.spec.ts",
+        "tests/browser/cookie/cookie.spec.mjs",
+        "tests/case-sharing/state.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source test combines cookie, loading and case-sharing behavior in one rendered CommonLib component; Core maps the selected service subscenarios across separate direct contracts."
       ]
     },
     {
@@ -9448,7 +9540,7 @@
     {
       "id": "node-login-state-persistence-boundary",
       "family": "node",
-      "contract": "OAuth2 and OIDC login persist state before starting Passport and preserve single-string login_hint behavior; failed state persistence stops authentication, while the upstream no-sessionKey case remains a weak Passport-call smoke check.",
+      "contract": "OAuth2 and OIDC login persist state before starting Passport, pass single-string login_hint values and omit non-string values; failed state persistence stops authentication, while the upstream no-sessionKey case remains a weak Passport-call smoke check.",
       "legacy": [
         {
           "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
@@ -9467,7 +9559,7 @@
         },
         {
           "path": "src/auth/oidc/models/openid.class.spec.ts",
-          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9; listed cases active (20 active, 29 skipped in source spec)",
+          "runner": "Jest --env node at Node Lib 1e404174151e4c341f527a71d13b61c705cfe039; listed cases active (20 active, 29 skipped in source spec)",
           "sourceSpecSha256": "26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7",
           "caseInventory": {
             "active": 20,
@@ -9539,10 +9631,10 @@
         "@hmcts/rpx-xui-core-lib/node/server/auth"
       ],
       "disposition": "redesign",
-      "rationale": "The pinned active source cases map to their existing Core assertions. Upstream OAuth2 “loginHandler with session and no sessionKey” actually sets sessionKey to test and only asserts Passport was called; it does not prove the no-key branch. Core keeps that case identity but repairs the fixture with sessionKey undefined and asserts no nested state is created while root session data is preserved. Delayed-save cases prove Passport waits for saved state. Non-string login_hint values are deliberately omitted. Core-only failure-path tests prove Passport does not start when state persistence fails and OAuth and OIDC forward only a generic error; these are additional security regression checks, not upstream parity evidence. The pinned Node implementation ignores save-callback errors, so Core's generic failure handling is a deliberate safety improvement rather than full Node parity. Live IdAM and real session-store acceptance remain open.",
+      "rationale": "The pinned active source cases map to their existing Core assertions. Upstream OAuth2 “loginHandler with session and no sessionKey” actually sets sessionKey to test and only asserts Passport was called; it does not prove the no-key branch. Core keeps that case identity but repairs the fixture with sessionKey undefined and asserts no nested state is created while root session data is preserved. Delayed-save cases prove Passport waits for saved state. Both OAuth2 and OIDC source tests also assert that non-string login_hint values are omitted from Passport options. Core-only failure-path tests prove Passport does not start when state persistence fails and OAuth and OIDC forward only a generic error; these are additional security regression checks, not upstream parity evidence. The pinned Node implementation ignores save-callback errors, so Core's generic failure handling is a deliberate safety improvement rather than full Node parity. Live IdAM and real session-store acceptance remain open.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oauth2/models/oauth2.class.spec.ts",
-        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/1e404174151e4c341f527a71d13b61c705cfe039/src/auth/oidc/models/openid.class.spec.ts",
         "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts",
         "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts",
         "tests/contracts.json"
@@ -9687,11 +9779,11 @@
     {
       "id": "node-oidc-active-configuration-and-verification",
       "family": "node",
-      "contract": "Active pinned OIDC source assertions cover public setup, option mapping/validation, token expiry, verification outcomes, discovery entry points and the pre-initialized authenticate guard.",
+      "contract": "The 16 active pinned OIDC configuration and verification assertions map to Core contracts for public setup, option mapping and validation, token expiry, verification outcomes, discovery entry points and the pre-initialized authenticate guard; loginHandler cases are mapped in the login-state group.",
       "legacy": [
         {
           "path": "src/auth/oidc/models/openid.class.spec.ts",
-          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9; listed cases active (20 active, 29 skipped in source spec)",
+          "runner": "Jest --env node at Node Lib 1e404174151e4c341f527a71d13b61c705cfe039; listed cases active (20 active, 29 skipped in source spec)",
           "sourceSpecSha256": "26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7",
           "caseInventory": {
             "active": 20,
@@ -9787,9 +9879,9 @@
         "@hmcts/rpx-xui-core-lib/node/server/auth"
       ],
       "disposition": "reuse",
-      "rationale": "These are the active source cases before the file’s xtest block. Definition/strategy setup stays smoke-level; other claims follow their direct assertions. Core’s extra authenticated-session, callback-isolation, bounded-retry and secret-redaction cases are additional safeguards, not source parity. Mocked unit assertions do not establish live provider discovery or deployment behavior.",
+      "rationale": "This group maps the 16 active OIDC configuration and verification cases. The four active loginHandler assertions from this source file map once in node-login-state-persistence-boundary. Definition/strategy setup stays smoke-level; other claims follow their direct assertions. Core’s extra authenticated-session, callback-isolation, bounded-retry and secret-redaction cases are additional safeguards, not source parity. Mocked unit assertions do not establish live provider discovery or deployment behavior.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/1e404174151e4c341f527a71d13b61c705cfe039/src/auth/oidc/models/openid.class.spec.ts",
         "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts",
         "tests/contracts.json"
       ],
@@ -19371,16 +19463,94 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/address/address.service.spec.ts",
-          "runner": "Jasmine at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Jasmine at CommonLib revision eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
           "sourceSpecSha256": "a47660f8808a8fe5cc5d1ff951fbbb3482a55f53754e92a72782c9bf47f02fa9",
           "caseInventory": {
             "active": 9,
             "skipped": 0
           },
           "scenarios": [
+            "should be created with all the dependencies",
             "should return least one addresses from a given postcode",
+            "should return all addresses from a given postcode location",
+            "should return addresses with either addressLine1 or addressLine2 populated",
+            "should return addresses without null or undefined values ",
             "should return addresses with postcode value",
-            "should return addresses without null or undefined values"
+            "should shift address lines above when there is no address line 1",
+            "should expect both addressLine1 and addressLine2 populated",
+            "should expect addressLine1 and addressLine2 to be in capital case"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should be created with all the dependencies",
+              "coreIds": [
+                "Address lookup migration contract uses the postcode lookup and formats returned address lines"
+              ],
+              "status": "partial",
+              "note": "The Core test constructs AddressesService with HTTP and configuration dependencies and verifies a real service response; it does not exercise TestBed injector registration as the source construction smoke does."
+            },
+            {
+              "sourceScenario": "should return least one addresses from a given postcode",
+              "coreIds": [
+                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+              ],
+              "status": "mapped",
+              "note": "The Core service returns and asserts three ordered postcode results, proving multiple results are retained."
+            },
+            {
+              "sourceScenario": "should return all addresses from a given postcode location",
+              "coreIds": [
+                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+              ],
+              "status": "partial",
+              "note": "Core asserts the order and cardinality of a controlled three-record response; it does not reproduce the source fixture's literal 20-result count."
+            },
+            {
+              "sourceScenario": "should return addresses with either addressLine1 or addressLine2 populated",
+              "coreIds": [
+                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+              ],
+              "status": "mapped",
+              "note": "The Core assertions verify populated normalized line values across the returned records."
+            },
+            {
+              "sourceScenario": "should return addresses without null or undefined values ",
+              "coreIds": [
+                "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+              ],
+              "status": "mapped",
+              "note": "The Core test supplies null, undefined and empty DPA fields and verifies the normalized public address contains no null or undefined values."
+            },
+            {
+              "sourceScenario": "should return addresses with postcode value",
+              "coreIds": [
+                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+              ],
+              "status": "mapped",
+              "note": "The Core test asserts the normalized postcode for each controlled result."
+            },
+            {
+              "sourceScenario": "should shift address lines above when there is no address line 1",
+              "coreIds": [
+                "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+              ],
+              "status": "mapped",
+              "note": "With preceding DPA fields null or empty, Core shifts the dependent locality into AddressLine1 and asserts the remaining line fields."
+            },
+            {
+              "sourceScenario": "should expect both addressLine1 and addressLine2 populated",
+              "coreIds": [
+                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+              ],
+              "status": "mapped",
+              "note": "The first Core result explicitly asserts non-empty normalized AddressLine1 and AddressLine2 values."
+            },
+            {
+              "sourceScenario": "should expect addressLine1 and addressLine2 to be in capital case",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "The source helper returns a function instead of invoking its capitalization predicate, so the assertion only checks function truthiness and proves no casing behavior."
+            }
           ]
         }
       ],
@@ -19413,13 +19583,30 @@
         {
           "lane": "unit",
           "id": "postcode parser ignores null and missing source fields without leaking sentinel text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract uses the postcode lookup and formats returned address lines"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract preserves RD06 address lines and the Welsh country name"
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/ui/address"
+        "@hmcts/rpx-xui-core-lib/ui/address",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. This is a partial scenario crosswalk over the listed source files. The pinned CommonLib helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
+      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. For the pinned CommonLib AddressService suite, Core's direct service tests cover multiple ordered results, normalized address lines and postcodes, null/empty cleanup, and line shifting. Constructor wiring is partial because the Core test constructs the service directly rather than through TestBed. A separate Core parser test also verifies Welsh country output, but the AddressService source file does not assert Welsh output. The source's literal 20-result count remains partial, and its capitalization helper is defective. The pinned CommonLib component helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
       "owner": {
         "role": "CommonLib address capability maintainer and SDET",
         "acceptance": "pending",
@@ -19429,8 +19616,9 @@
       "gaps": [
         "The source service's exact 20-result fixture count is not asserted by the three-result browser fixture.",
         "The source service capitalization assertion is defective: its helper returns a function and the test checks that function's truthiness; no legacy capitalization parity is claimed.",
+        "The Core service construction test bypasses Angular TestBed injector registration.",
         "The source write-address-inputs errorsPresent property is internal-only and is not asserted through the public host.",
-        "Each listed source file is only partially mapped; remaining active assertions, line-shifting behavior and full service-fixture behavior are not claimed by this group.",
+        "The three-result Core service fixture does not reproduce the source service fixture's 20-result cardinality.",
         "Synthetic provider responses do not establish live provider behavior, consuming-application integration or production Welsh content."
       ]
     },
@@ -48205,7 +48393,7 @@
       "legacy": [
         {
           "path": "src/auth/oidc/models/openid.class.spec.ts",
-          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9; these selected cases are disabled xtest declarations (0 active, 20 skipped in this selection)",
+          "runner": "Jest --env node at Node Lib 1e404174151e4c341f527a71d13b61c705cfe039; these selected cases are disabled xtest declarations (0 active, 20 skipped in this selection)",
           "sourceSpecSha256": "26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7",
           "caseInventory": {
             "active": 0,
@@ -48485,7 +48673,7 @@
       "disposition": "reference",
       "rationale": "This is inventory and cross-reference evidence only. The 20 selected Node-lib declarations remain skipped at the pinned source revision. Existing Core assertions are already active and required; no duplicate tests or active source parity claim is introduced.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/1e404174151e4c341f527a71d13b61c705cfe039/src/auth/oidc/models/openid.class.spec.ts",
         "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts"
       ],
       "owner": {
@@ -53942,6 +54130,140 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Unknown and empty reason-code fallback assertions remain unimplemented in Core."
+      ]
+    },
+    {
+      "id": "toolkit-flag-type-model-nested-search",
+      "family": "toolkit",
+      "contract": "FlagType lookup returns the matching nested flag and parent path, and reports no match with an empty path.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-flag/flag-type.model.spec.ts",
+          "runner": "Toolkit Angular Karma/Jasmine model unit suite (source runner; not executed in this discovery)",
+          "sourceSpecSha256": "883027f43165416f043bc730e540d73840c3b8fe087220a863ff14596de38f04",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "searchPathByFlagTypeObject should return the matching FlagType object and the path to it",
+            "searchPathByFlagTypeObject should return undefined and an empty path if no matching FlagType object is found"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "searchPathByFlagTypeObject should return the matching FlagType object and the path to it",
+              "coreIds": [
+                "FlagType Toolkit source parity returns a matching nested flag and its parent path"
+              ],
+              "status": "mapped",
+              "note": "Core calls the real FlagType model with a value-equal cloned request and checks the complete matching record and parent path."
+            },
+            {
+              "sourceScenario": "searchPathByFlagTypeObject should return undefined and an empty path if no matching FlagType object is found",
+              "coreIds": [
+                "FlagType Toolkit source parity returns false and an empty path when the flag cannot be found"
+              ],
+              "status": "mapped",
+              "note": "The source title says undefined, but its assertion expects false; Core verifies false and an empty path when the requested flag code and path do not exist in the tree."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FlagType Toolkit source parity returns a matching nested flag and its parent path"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FlagType Toolkit source parity returns false and an empty path when the flag cannot be found"
+        }
+      ],
+      "entryPoints": [
+        "projects/core-lib/case/read-fields/lib/shared/domain/case-flag/flag-type.model.ts"
+      ],
+      "disposition": "reuse",
+      "rationale": "Both pinned model assertions are covered by direct tests of the Core FlagType model; application adoption remains unverified.",
+      "evidence": [
+        "tests/editor/flag-type-model-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "Toolkit case-flag capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-let-directive-null-restoration",
+      "family": "common",
+      "contract": "LetDirective updates both template context aliases through null and restored values while retaining one context object.",
+      "legacy": [
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "LetDirective retains its view through null and restored context, and CapitalizePipe normalises case"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "LetDirective retains its view through null and restored context, and CapitalizePipe normalises case",
+              "coreIds": [
+                "let directive retains one context while its value becomes null and is restored",
+                "let directive updates both template variables without recreating its view",
+                "Capitalize lowers the input and capitalizes only the first character"
+              ],
+              "status": "partial",
+              "note": "Core directly tests both LetDirective aliases through initial, null and restored values with one context object; its existing browser contract proves view retention across ordinary updates and its Capitalize contract covers casing. The pinned combined source assertion that the rendered view remains connected during the null transition is not independently reproduced, so this remains partial."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "let directive retains one context while its value becomes null and is restored"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "let directive updates both template variables without recreating its view",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "Capitalize lowers the input and capitalizes only the first character"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/let",
+        "@hmcts/rpx-xui-core-lib/ui/capitalize"
+      ],
+      "disposition": "reuse",
+      "rationale": "The new native contract covers null-and-restore context values. Existing browser and capitalization checks cover adjacent parts of the combined source scenario, but the rendered view-connectivity assertion through null remains open.",
+      "evidence": [
+        "tests/generic-filter/generic-filter.test.mjs",
+        "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "A real rendered view connectivity assertion through the null transition remains unproven."
       ]
     }
   ]

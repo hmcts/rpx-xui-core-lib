@@ -43,8 +43,9 @@ function createCollection(id: string, label: string, displayContextParameter: st
         <h2 id="restricted-collection-heading">Restricted collection</h2>
         <ccd-field-write data-testid="restricted-collection" [caseField]="restricted" [formGroup]="form" />
       </section>
-      <output data-testid="restricted-value">{{ form.get(restricted.id)?.value | json }}</output>
-      <output data-testid="collection-values">{{ form.value | json }}</output>
+      <button type="button" (click)="showCurrentValues()">Show current values</button>
+      <output data-testid="restricted-value">{{ currentRestrictedValue | json }}</output>
+      <output data-testid="collection-values">{{ currentFormValue | json }}</output>
     </form>
   </main>`
 })
@@ -52,9 +53,16 @@ class CollectionPermissionsGallery {
   readonly form = new FormGroup({ safe: new FormControl('Keep this note') });
   readonly editable = createCollection('names', 'Names', '#COLLECTION(allowInsert,allowDelete)');
   readonly restricted = createCollection('restrictedNames', 'Restricted names', this.permissionParameter());
+  currentFormValue: Record<string, unknown> | null = null;
+  currentRestrictedValue: unknown = null;
 
   constructor(profile: ProfileNotifier) {
     profile.announceProfile(Object.assign(new Profile(), { user: { idam: { roles: ['editor'] } } }));
+  }
+
+  showCurrentValues(): void {
+    this.currentFormValue = this.form.value;
+    this.currentRestrictedValue = this.form.get(this.restricted.id)?.value;
   }
 
   private permissionParameter(): string {
