@@ -4517,13 +4517,35 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "sourceSpecSha256": "712e32e3678b2ffedac6441076b9727083aac3ebcf94bce837c0c41e29002ee3",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should transform correct reason value when valid reason code is being passsed",
+            "should transform correct reason value when valid reason code and other description is being passsed",
+            "should transform as undefined when invalid reason code is being passsed",
+            "should transform as undefined when no reason code is being passsed"
+          ],
+          "rationale": "This source file has an assertion-level crosswalk in toolkit-linked-case-reason-labels; only exact CLR002 label parity is complete."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-reason-code/ccd-link-cases-reason-code.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "sourceSpecSha256": "9e097addd0f4ee570d061d749c54ab82233fbde0e94254f9740824143c5d9490",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should transform correct reason value when valid reason code is being passsed",
+            "should transform correct reason value when valid reason code and other description is being passsed",
+            "should transform as undefined when invalid reason code is being passsed",
+            "should transform as undefined when no reason code is being passsed"
+          ],
+          "rationale": "This source file has an assertion-level crosswalk in toolkit-linked-case-reason-labels; only exact CLR002 label parity is complete."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
@@ -52990,7 +53012,7 @@
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
-      "disposition": "partial",
+      "disposition": "redesign",
       "rationale": "Four exact source assertions are covered by the new required Core contracts. Existing nested multi-select and hidden-option evidence is linked only as partial; remaining source boundaries are not claimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
@@ -53695,6 +53717,146 @@
         "The Welsh-required source case uses PARTY and external-only=N; Core currently asserts the Y value with different additional filters.",
         "The source external-only=Y plus Welsh-disabled combination is not asserted together.",
         "The constructor smoke case is not a distinct behavior contract."
+      ]
+    },
+    {
+      "id": "toolkit-linked-case-reason-labels",
+      "family": "toolkit",
+      "contract": "Public linked-case reason pipes render refdata labels for incoming and outgoing case links.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-reason-code/ccd-link-cases-reason-code.pipe.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "9e097addd0f4ee570d061d749c54ab82233fbde0e94254f9740824143c5d9490",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should transform correct reason value when valid reason code is being passsed",
+            "should transform correct reason value when valid reason code and other description is being passsed",
+            "should transform as undefined when invalid reason code is being passsed",
+            "should transform as undefined when no reason code is being passsed"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should transform correct reason value when valid reason code is being passsed",
+              "sourceLine": 73,
+              "coreIds": [
+                "Linked case reason label rendering migration contract renders the CLR002 outgoing reason as Bail"
+              ],
+              "status": "mapped",
+              "note": "A rendered host applies the public outgoing-reason pipe and asserts CLR002 resolves to Bail."
+            },
+            {
+              "sourceScenario": "should transform correct reason value when valid reason code and other description is being passsed",
+              "sourceLine": 77,
+              "coreIds": [
+                "Advanced search readers shows the host linked-case reason in both existing table directions"
+              ],
+              "status": "partial",
+              "note": "Core asserts Other-description interpolation but uses a different description literal than the pinned source case."
+            },
+            {
+              "sourceScenario": "should transform as undefined when invalid reason code is being passsed",
+              "sourceLine": 81,
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No focused Core assertion covers unknown outgoing reason codes."
+            },
+            {
+              "sourceScenario": "should transform as undefined when no reason code is being passsed",
+              "sourceLine": 85,
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No focused Core assertion covers an empty outgoing reason code."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "712e32e3678b2ffedac6441076b9727083aac3ebcf94bce837c0c41e29002ee3",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should transform correct reason value when valid reason code is being passsed",
+            "should transform correct reason value when valid reason code and other description is being passsed",
+            "should transform as undefined when invalid reason code is being passsed",
+            "should transform as undefined when no reason code is being passsed"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should transform correct reason value when valid reason code is being passsed",
+              "sourceLine": 73,
+              "coreIds": [
+                "Linked case reason label rendering migration contract renders the CLR002 incoming reason as Bail"
+              ],
+              "status": "mapped",
+              "note": "A rendered host applies the public incoming-reason pipe and asserts CLR002 resolves to Bail."
+            },
+            {
+              "sourceScenario": "should transform correct reason value when valid reason code and other description is being passsed",
+              "sourceLine": 77,
+              "coreIds": [
+                "Advanced search readers shows the host linked-case reason in both existing table directions"
+              ],
+              "status": "partial",
+              "note": "Core asserts Other-description interpolation but uses a different description literal than the pinned source case."
+            },
+            {
+              "sourceScenario": "should transform as undefined when invalid reason code is being passsed",
+              "sourceLine": 81,
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No focused Core assertion covers unknown incoming reason codes."
+            },
+            {
+              "sourceScenario": "should transform as undefined when no reason code is being passsed",
+              "sourceLine": 85,
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No focused Core assertion covers an empty incoming reason code."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reason label rendering migration contract renders the CLR002 outgoing reason as Bail"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reason label rendering migration contract renders the CLR002 incoming reason as Bail"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Advanced search readers shows the host linked-case reason in both existing table directions"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/linked-cases-read"
+      ],
+      "disposition": "reuse",
+      "rationale": "Both pinned CLR002-to-Bail cases now have rendered Core contracts over the exported pipes. Other interpolation remains partial because the exact source description literal differs; invalid and empty-code source cases remain unmapped.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-reason-code/ccd-link-cases-reason-code.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe.spec.ts",
+        "tests/editor/linked-case-reason-labels.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Unknown and empty reason-code fallback assertions remain unimplemented in Core."
       ]
     }
   ]
