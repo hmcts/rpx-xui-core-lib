@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import {
-  CaseFlagFormFields, SearchLanguageInterpreterErrorMessage
+  CaseFlagFormFields, SearchLanguageInterpreterErrorMessage, SelectFlagTypeErrorMessage
 } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
 import { RefdataCaseFlagType } from '../../projects/core-lib/case/editor-source/lib/shared/services/case-flag/refdata-case-flag-type.enum';
-import { createFlagSelectionHost, createInterpreterHost, typeInterpreterSearch } from './flag-selection-parity-host';
+import { createFlagSelectionEventHost, createFlagSelectionHost, createInterpreterHost, typeInterpreterSearch } from './flag-selection-parity-host';
 
 describe('Case flag selection parity', () => {
   it('emits parent state and optional-comment decisions for eligible selected flags', async () => {
@@ -47,6 +48,9 @@ describe('Case flag selection parity', () => {
   it('filters Other and enforces party visibility checkbox rules', async () => {
     const externalHost = await createFlagSelectionHost({ external: true, visibilityFeature: true });
     expect(externalHost.fixture.nativeElement.querySelectorAll('input[type="radio"]')).toHaveLength(2);
+    expect(Array.from(externalHost.fixture.nativeElement.querySelectorAll('label.govuk-radios__label'))
+      .map((label: Element) => label.textContent?.trim()))
+      .toEqual(['Reasonable adjustment', 'Potentially suicidal']);
     expect(externalHost.fixture.nativeElement.querySelector('#is-visible-externally')).toBeNull();
     externalHost.fixture.destroy();
 
@@ -73,6 +77,38 @@ describe('Case flag selection parity', () => {
     expect(caseLevel.fixture.nativeElement.querySelector('#is-visible-externally')).toBeNull();
     expect(caseLevel.component.isCaseLevelFlag).toBe(true);
     caseLevel.fixture.destroy();
+  });
+
+  it('renders the no-selection error on the flag-type screen', async () => {
+    const host = await createFlagSelectionEventHost();
+    try {
+      await userEvent.click(host.fixture.nativeElement.querySelector('#continue-flag-selection'));
+      host.fixture.detectChanges();
+
+      const error = host.fixture.nativeElement.querySelector('#flag-type-not-selected-error-message') as HTMLElement;
+      expect(error).not.toBeNull();
+      expect(error.textContent).toContain(SelectFlagTypeErrorMessage.FLAG_TYPE_NOT_SELECTED);
+    } finally {
+      host.fixture.destroy();
+    }
+  });
+
+  it('renders the required Other-description error on invalid continuation', async () => {
+    const host = await createFlagSelectionEventHost();
+    try {
+      const otherOption = host.fixture.nativeElement.querySelector('#flag-type-2') as HTMLInputElement;
+      await userEvent.click(otherOption);
+      host.fixture.detectChanges();
+
+      await userEvent.click(host.fixture.nativeElement.querySelector('#continue-flag-selection'));
+      host.fixture.detectChanges();
+
+      const error = host.fixture.nativeElement.querySelector('#flag-type-error-message') as HTMLElement;
+      expect(error).not.toBeNull();
+      expect(error.textContent).toContain(SelectFlagTypeErrorMessage.FLAG_TYPE_NOT_ENTERED);
+    } finally {
+      host.fixture.destroy();
+    }
   });
 
   it('resolves party flag types using the case-type service code', async () => {

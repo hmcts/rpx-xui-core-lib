@@ -26599,9 +26599,11 @@
             },
             {
               "sourceScenario": "should not display \"Other\" flag type if user is external",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core option labels exclude Other while retaining the ordinary flag types."
             },
             {
               "sourceScenario": "should emit to parent if the validation succeeds and a parent flag type is selected",
@@ -26640,9 +26642,11 @@
             },
             {
               "sourceScenario": "should fail validation if no flag type is selected",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity renders the no-selection error on the flag-type screen"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core flag-type page displays the required selection error and retains its field association."
             },
             {
               "sourceScenario": "should fail if a flag type with children is selected and then no option is selected on next screen",
@@ -26653,9 +26657,11 @@
             },
             {
               "sourceScenario": "should fail validation if \"Other\" flag type selected and description not entered",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity renders the required Other-description error on invalid continuation"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core flag-type page displays the required description error and retains its field association."
             },
             {
               "sourceScenario": "should fail validation if \"Other\" flag type selected and description entered is more than 80 characters",
@@ -27158,6 +27164,14 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag selection parity renders the no-selection error on the flag-type screen"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag selection parity renders the required Other-description error on invalid continuation"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag type selection contracts distinguishes a missing external support type from a missing child option"
         },
         {
@@ -27228,7 +27242,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining 57 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
+        "Additional active source assertions remain unmapped or partial; current Core tests provide neighboring coverage that is not counted as exact parity. Component smoke and method-dispatch assertions are not treated as user-facing behavior gaps.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open.",
         "The parent wizard is not rendered by this unit contract, so the source Next-button absence assertion remains unproven."
@@ -33387,6 +33401,14 @@
         {
           "lane": "editorUnit",
           "id": "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag selection parity renders the no-selection error on the flag-type screen"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag selection parity renders the required Other-description error on invalid continuation"
         }
       ],
       "entryPoints": [
@@ -33412,7 +33434,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "SelectFlagType: 31 of 39 active pinned source cases map directly to Core contracts, one is partial, and seven remain unmapped; two Toolkit xit cases are skipped. Service/provider and consumer acceptance remain external.",
+        "SelectFlagType: 34 of 39 active pinned source cases map directly to Core contracts, one is partial, and four remain unmapped; two Toolkit xit cases are skipped. Service/provider and consumer acceptance remain external.",
         "SearchLanguageInterpreter: rendered Core contracts verify bilingual autocomplete options and fallback, disabled no-results options, the three-character panel threshold, locale-selected page titles with missing-translation fallbacks, no-selection and manual-entry errors, and clearing manual values. Remaining gaps cover sign-language-specific title/hint. The one disabled title/hint source case remains skipped.",
         "Core unit evidence does not establish consuming-app module/provider identity, reference-data service wiring, route-level flag journey, translations, live CCD persistence or owner acceptance."
       ],
@@ -33438,8 +33460,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not display \"Other\" flag type if user is external",
-          "status": "unmapped",
-          "coreId": null
+          "status": "mapped",
+          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -33474,8 +33496,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should fail validation if no flag type is selected",
-          "status": "unmapped",
-          "coreId": null
+          "status": "mapped",
+          "coreId": "Case flag selection parity renders the no-selection error on the flag-type screen"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -33486,8 +33508,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should fail validation if \"Other\" flag type selected and description not entered",
-          "status": "unmapped",
-          "coreId": null
+          "status": "mapped",
+          "coreId": "Case flag selection parity renders the required Other-description error on invalid continuation"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -49874,9 +49896,11 @@
             },
             {
               "sourceScenario": "should be able to confirm datepicker concurs with formatting",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+              "coreIds": [
+                "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators"
+              ],
+              "status": "mapped",
+              "note": "Core opens the real DateTime overlay, selects a calendar date and verifies the custom date/time separators plus normalized parent form value."
             },
             {
               "sourceScenario": "should be able to confirm datepicker concurs with formatting for field_type Date",
@@ -49941,7 +49965,7 @@
               "note": "The pinned Toolkit source case is xit and is not counted among the 18 active scenarios."
             }
           ],
-          "rationale": "Five Core contract references cover Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, a Date-only format, multi-year navigation and valid focusOut normalization. Other source cases, the weak empty-focusOut assertion, owner acceptance and consumer acceptance remain open."
+          "rationale": "Six Core contract references cover Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, custom format separators, a Date-only format, multi-year navigation and valid focusOut normalization. Other source cases, the weak empty-focusOut assertion, owner acceptance and consumer acceptance remain open."
         }
       ],
       "core": [
@@ -49964,13 +49988,17 @@
         {
           "lane": "editorUnit",
           "id": "DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reference",
-      "rationale": "Core now has focused rendered contracts for Date and DateTime overlays, year/month/day navigation, Monday-first headings, seconds selection, configured date formatting, owner-form updates and valid focusOut normalization.",
+      "rationale": "Core now has focused rendered contracts for Date and DateTime overlays, year/month/day navigation, Monday-first headings, seconds selection, custom format separators, owner-form updates and valid focusOut normalization.",
       "evidence": [
         "tests/editor/datetime-editor.spec.ts",
         "tests/contracts.json",
