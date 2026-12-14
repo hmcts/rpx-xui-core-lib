@@ -2987,5 +2987,6 @@
   "Toolkit FocusService parity looks up the configured target and does nothing when it is absent",
   "Toolkit FocusService parity looks up the configured target and focuses it when present",
   "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
-  "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener"
+  "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener",
+  "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
 ]

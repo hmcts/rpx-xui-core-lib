@@ -52882,6 +52882,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
+      "disposition": "partial",
       "rationale": "Four exact source assertions are covered by the new required Core contracts. Existing nested multi-select and hidden-option evidence is linked only as partial; remaining source boundaries are not claimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
