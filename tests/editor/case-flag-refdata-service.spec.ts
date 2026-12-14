@@ -36,6 +36,21 @@ describe('Case flag reference data migration contract', () => {
     );
   });
 
+  it('requests flags without Welsh translations when explicitly disabled', async () => {
+    const flagDetails = [{ flagCode: 'F3' }];
+    const get = vi.fn(() => of({ flags: [{ FlagDetails: flagDetails }] }));
+    const service = new CaseFlagRefdataService(
+      { get } as never,
+      { getCaseFlagsRefdataApiUrl: () => 'https://refdata.test/flags/:sid' } as never
+    );
+
+    await expect(firstValueFrom(service.getCaseFlagsRefdata('BBA3', null, false))).resolves.toBe(flagDetails);
+    expect(get).toHaveBeenCalledExactlyOnceWith(
+      'https://refdata.test/flags/BBA3?welsh-required=N&available-external-flag=N',
+      { observe: 'body' }
+    );
+  });
+
   it('rejects empty or malformed flag responses through the observable error channel', async () => {
     for (const body of [null, {}, { flags: [] }, { flags: [null] }, { flags: [{}] }, { flags: [{ FlagDetails: [] }] }]) {
       const service = new CaseFlagRefdataService(

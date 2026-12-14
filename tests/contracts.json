@@ -5708,6 +5708,7 @@
       "Case flag reference data migration contract looks up service names and case types using their established query keys",
       "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters",
       "Case flag reference data migration contract requests party flags without Welsh requirement or external-only filtering when omitted",
+      "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
       "Case flag reference data migration contract returns null when reference-data endpoints are not configured",
       "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context",
       "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
