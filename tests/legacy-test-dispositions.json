@@ -52990,7 +52990,6 @@
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
-      "disposition": "reuse",
       "disposition": "partial",
       "rationale": "Four exact source assertions are covered by the new required Core contracts. Existing nested multi-select and hidden-option evidence is linked only as partial; remaining source boundaries are not claimed.",
       "evidence": [
