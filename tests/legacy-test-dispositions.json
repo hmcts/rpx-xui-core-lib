@@ -3292,8 +3292,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/fixed-radio-list.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Crosswalked in toolkit-fixed-radio-list-parity; case-level partials and setup-only assertions are retained in the legacy disposition record."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/read-fixed-radio-list-field.component.spec.ts",
@@ -3301,8 +3301,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/write-fixed-radio-list-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Crosswalked in toolkit-fixed-radio-list-parity; case-level partials and setup-only assertions are retained in the legacy disposition record."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/case-history-viewer-field.component.spec.ts",
@@ -3360,8 +3360,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Crosswalked in toolkit-label-field-rendering-parity; case-level partials and setup-only assertions are retained in the legacy disposition record."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/before-you-start/before-you-start.component.spec.ts",
@@ -3694,8 +3694,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/read-phone-uk-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Crosswalked in toolkit-phone-uk-read-field-parity; case-level partials and setup-only assertions are retained in the legacy disposition record."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/write-phone-uk-field.component.spec.ts",
@@ -3825,8 +3825,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-date-input/query-write-date-input.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Crosswalked in toolkit-query-write-date-input-boundaries; case-level partials and setup-only assertions are retained in the legacy disposition record."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-raise-query/query-write-raise-query.component.spec.ts",
@@ -52143,6 +52143,422 @@
         "Acknowledgement and retry contracts are tested through Media Viewer ownership and do not prove WindowService.openOnNewTabWithMessage parity.",
         "The source alert case spies on the WindowService method itself and is not a behavior contract.",
         "The skipped confirm case remains excluded."
+      ]
+    },
+    {
+      "id": "toolkit-fixed-radio-list-parity",
+      "family": "toolkit",
+      "contract": "FixedRadioList writer initialization, form ownership and options, plus code-to-label behavior for known and absent values, are covered by existing Core contracts.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/write-fixed-radio-list-field.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "56582e0d3153a1a5c2e017d1209e0e6464c5bb345cd90afe2bf34df4ac6a6f36",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render all options"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreIds": [
+                "Fixed-choice writer editing contracts binds real fixed-radio choices and label identities only to their own form even when option codes overlap"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should initialise formControl with provided value",
+              "coreIds": [
+                "Fixed-choice writer editing contracts binds real fixed-radio choices and label identities only to their own form even when option codes overlap"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render all options",
+              "coreIds": [
+                "Fixed-choice writer editing contracts binds real fixed-radio choices and label identities only to their own form even when option codes overlap"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/fixed-radio-list.pipe.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "2fef43d386f7ebffa9178cf4f7d9a7353293bd052b1899f67fd791944bb15919",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the associated label",
+            "should return an empty string for unknown value",
+            "should return an empty string for undefined value",
+            "should return an empty string for null value"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the associated label",
+              "coreIds": [
+                "Palette utility migration contracts maps the fixed radio label for first code",
+                "Palette utility migration contracts maps the fixed radio label for second code",
+                "Palette utility migration contracts maps the fixed radio label for third code"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for unknown value",
+              "coreIds": [
+                "Palette utility migration contracts maps the fixed radio label for unknown code"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for undefined value",
+              "coreIds": [
+                "Palette utility migration contracts maps the fixed radio label for undefined code"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for null value",
+              "coreIds": [
+                "Palette utility migration contracts maps the fixed radio label for null code"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Fixed-choice writer editing contracts binds real fixed-radio choices and label identities only to their own form even when option codes overlap"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for first code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for second code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for third code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for unknown code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for undefined code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for null code"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "The existing rendered fixed-choice writer contracts cover the registered control, values and per-form choices; utility contracts map each known/empty FixedRadioListPipe result. These are inventory crosswalks to existing Core assertions, not new tests.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/write-fixed-radio-list-field.component.spec.ts",
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/fixed-radio-list.pipe.spec.ts",
+        "tests/editor/fixed-choice-writers.spec.ts",
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/write-fixed-radio-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/fixed-radio-list.pipe.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core editor maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-phone-uk-read-field-parity",
+      "family": "toolkit",
+      "contract": "ReadPhoneUK renders the saved phone value, empty nullish values, and registers its readonly value with the supplied form group.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/read-phone-uk-field.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "ab2b45bed13b1d1830f607b08399c6f5ad0dd1cf4fa307f1cc6b23935575c50c",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "render provided phone number as string",
+            "render undefined value as empty string",
+            "render null value as empty string",
+            "should register readonly case field value with form group"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "render provided phone number as string",
+              "coreIds": [
+                "PhoneUK migration contracts renders the supplied read-only phone value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render undefined value as empty string",
+              "coreIds": [
+                "PhoneUK migration contracts renders an empty read-only value for undefined"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render null value as empty string",
+              "coreIds": [
+                "PhoneUK migration contracts renders an empty read-only value for null"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should register readonly case field value with form group",
+              "coreIds": [
+                "PhoneUK migration contracts registers a read-only value in the supplied form group"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts renders the supplied read-only phone value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts renders an empty read-only value for undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts renders an empty read-only value for null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts registers a read-only value in the supplied form group"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "All four active readonly source cases map to the existing Core real-component contracts; writer contracts are outside this source file.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/read-phone-uk-field.component.spec.ts",
+        "tests/editor/phone-uk-parity.spec.ts",
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/read-phone-uk-field.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core field maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-label-field-rendering-parity",
+      "family": "toolkit",
+      "contract": "LabelField source rendering and placeholder substitution are crosswalked to the Core rendered label contracts with the plain markdown-label assertion retained as partial.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b85556d8ed936a812395d4235bc1be6ea6dbbcc41a8e181ff91a0dc2c6540192",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "Should render a table with the field label in the markdown tag in the header",
+            "Should render label after substitution of fields in label"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "Should render a table with the field label in the markdown tag in the header",
+              "coreIds": [
+                "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
+              ],
+              "status": "partial",
+              "note": "Core renders and sanitizes an actual substituted label; it does not isolate the plain, non-substituted label content assertion."
+            },
+            {
+              "sourceScenario": "Should render label after substitution of fields in label",
+              "coreIds": [
+                "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
+              ],
+              "status": "mapped",
+              "note": "The Core rendered LabelField test replaces a context-field placeholder in the real label; its content differs but exercises the same substitution path."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "The source placeholder case maps to an actual Core LabelField rendering test. Plain label-only output is kept partial because current rendered assertions combine substitution and Markdown.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
+        "tests/editor/markdown-rendered-probe.spec.ts",
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core label maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Plain non-substituted LabelField output is not isolated in the current Core rendered contract."
+      ]
+    },
+    {
+      "id": "toolkit-query-write-date-input-boundaries",
+      "family": "toolkit",
+      "contract": "QueryWriteDateInput public value-accessor behavior accepts valid dates and rejects invalid source boundary values through updateDate().",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-date-input/query-write-date-input.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "6528fa6427172e193b17585ac2a9a3ff9f204d71f57741b8521b6396c9bbfe5f",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should reset values to null when writeValue is called with an invalid date",
+            "should set day, month, and year for a valid date",
+            "should invoke onChange and onTouched when updateDate is called with a valid date input",
+            "should invoke onChange with null when updateDate is called with an invalid date input",
+            "should return true for isValidDateInput when day, month, and year are valid",
+            "should return false for isValidDateInput when day is invalid",
+            "should return false for isValidDateInput when month is invalid",
+            "should return false for isValidDateInput when year is invalid"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [],
+              "status": "partial",
+              "note": "Dependency-construction smoke test; no distinct user-visible behavior."
+            },
+            {
+              "sourceScenario": "should reset values to null when writeValue is called with an invalid date",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set day, month, and year for a valid date",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should invoke onChange and onTouched when updateDate is called with a valid date input",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should invoke onChange with null when updateDate is called with an invalid date input",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "mapped",
+              "note": "Core public updateDate contract now includes day 35, month 15, year -1 and 1969 in addition to existing invalid leap/date boundaries."
+            },
+            {
+              "sourceScenario": "should return true for isValidDateInput when day, month, and year are valid",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "partial",
+              "note": "Core verifies valid public updateDate behavior, not the private helper return value."
+            },
+            {
+              "sourceScenario": "should return false for isValidDateInput when day is invalid",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "partial",
+              "note": "Core verifies day 35 is rejected through public updateDate, not the private helper return value."
+            },
+            {
+              "sourceScenario": "should return false for isValidDateInput when month is invalid",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "partial",
+              "note": "Core verifies month 15 is rejected through public updateDate, not the private helper return value."
+            },
+            {
+              "sourceScenario": "should return false for isValidDateInput when year is invalid",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "partial",
+              "note": "Core verifies years -1 and 1969 are rejected through public updateDate, not the private helper return value."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core extends its existing public CVA contract with the four source invalid boundaries while intentionally not cloning tests of the private validator helper.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-date-input/query-write-date-input.component.spec.ts",
+        "tests/editor/editor-low-coverage.spec.ts",
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-date-input/query-write-date-input.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit QueryManagement and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source-only private isValidDateInput helper tests remain partial; Core validates the public updateDate behavior instead."
       ]
     }
   ]
