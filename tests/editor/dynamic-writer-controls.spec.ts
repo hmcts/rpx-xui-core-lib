@@ -227,6 +227,24 @@ describe('Dynamic writer real control contracts', () => {
     expect(host.form.controls.direction.value).toBe('b');
   });
 
+  it.each([
+    ['null', null],
+    ['non-array object', options()[0]]
+  ])('normalizes a %s multiselect value to no selection and supports choosing an option', async (_label, initialValue) => {
+    const fixture = await mount(host => { host.multi.value = initialValue; });
+    const host = fixture.componentInstance;
+    const element = fixture.nativeElement as HTMLElement;
+    const checkboxes = Array.from(element.querySelectorAll<HTMLInputElement>('[id^="primary_choices_"]'));
+
+    expect(checkboxes).toHaveLength(options().length);
+    expect(checkboxes.every(checkbox => !checkbox.checked)).toBe(true);
+    expect(host.form.controls.choices.value).toEqual([]);
+
+    element.querySelector<HTMLInputElement>('#primary_choices_a')!.click();
+    fixture.detectChanges();
+    expect(host.form.controls.choices.value).toEqual([options()[0]]);
+  });
+
   it('keeps same-key controls in separate host groups independent during dropdown and radio changes', async () => {
     const fixture = await mount();
     const host = fixture.componentInstance;

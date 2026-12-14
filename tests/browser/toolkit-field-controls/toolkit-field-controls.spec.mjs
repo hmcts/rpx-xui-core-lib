@@ -1,8 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+const controlsReadyTimeoutMs = 10_000;
+
 async function openControls(page) {
   await page.goto('/toolkit-field-controls');
-  await expect(page.getByRole('heading', { name: 'Toolkit field controls', exact: true })).toBeVisible();
+  // Hosted CI trace shows lazy Angular bootstrap can render this heading just after the default 5s deadline.
+  await expect(page.getByRole('heading', { name: 'Toolkit field controls', exact: true })).toBeVisible({ timeout: controlsReadyTimeoutMs });
 }
 
 async function fillRequiredControls(page, omit) {
