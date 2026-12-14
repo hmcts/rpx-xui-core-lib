@@ -2991,5 +2991,6 @@
   "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList",
   "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href",
   "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option",
-  "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+  "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
+  "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener"
 ]
