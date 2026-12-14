@@ -702,6 +702,57 @@ test('CommonLib ShareCase source inventory maps exact behavior contracts and ret
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit FocusService maps both pinned source behaviors to registered Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/window/focus.service.spec.ts';
+  const hash = '71de219dc49c75a352045c27069ee417a651ec55658d35b5e3a0030e34639d0d';
+  const scenarios = ['does nothing when no element found', 'focuses on the found element'];
+  const ids = [
+    'Toolkit FocusService parity looks up the configured target and does nothing when it is absent',
+    'Toolkit FocusService parity looks up the configured target and focuses it when present'
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-focus-service-parity');
+  const inventorySource = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const source = group?.legacy.find(item => item.path === path);
+  const feature = featureEvidence.features.find(item => item.feature === 'Toolkit FocusService behavior parity');
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.deepEqual([inventorySource?.disposition, inventorySource?.sourceSpecSha256, inventorySource?.caseInventory],
+    ['mapped', hash, { active: 2, skipped: 0 }]);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios, source?.caseMappings.length],
+    [hash, { active: 2, skipped: 0 }, scenarios, 2]);
+  assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), scenarios);
+  assert.deepEqual(source?.caseMappings.map(item => item.coreIds[0]), ids);
+  assert.ok(source?.caseMappings.every(item => item.status === 'mapped' && item.coreIds.length === 1));
+  assert.deepEqual(group?.core.map(item => item.id), ids);
+  assert.deepEqual(feature?.contracts.editorUnit, ids);
+  for (const id of ids) {
+    assert.ok(contracts.editorUnit.required.includes(id), `missing contract: ${id}`);
+    assert.ok(requiredSpecs.includes(id), `missing required spec: ${id}`);
+  }
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit OrganisationService self-spy smoke case stays unmapped consistently in both ledger views', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/organisation/organisation.service.spec.ts';
+  const scenario = 'should call getActiveOrganisations() ';
+  const inventory = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const groupSource = ledger.groups.find(item => item.id === 'toolkit-organisation-service-source-projection-parity')
+    ?.legacy.find(item => item.path === path);
+  const inventoryMapping = inventory?.caseMappings.find(item => item.sourceScenario === scenario);
+  const groupMapping = groupSource?.caseMappings.find(item => item.sourceScenario === scenario);
+
+  assert.equal(inventoryMapping?.status, 'unmapped');
+  assert.deepEqual(inventoryMapping?.coreIds, []);
+  assert.equal(groupMapping?.status, inventoryMapping?.status);
+  assert.deepEqual(groupMapping?.coreIds, inventoryMapping?.coreIds);
+});
+
 test('CommonLib negative search and selected-case mappings retain exact source inventories and evidence limits', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [
@@ -1252,7 +1303,11 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
           .filter(legacy => legacy.path === record.path)
           .flatMap(legacy => legacy.caseMappings ?? []));
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain partial coverage`);
-        assert.ok(partialMappings.some(mapping => mapping.status === 'partial'), `${family}/${record.path}: partial file needs an explicitly partial scenario mapping`);
+        const hasExplicitPartial = partialMappings.some(mapping => mapping.status === 'partial');
+        const hasMappedAndUnmapped = partialMappings.some(mapping => mapping.status === 'mapped')
+          && partialMappings.some(mapping => mapping.status === 'unmapped');
+        assert.ok(hasExplicitPartial || hasMappedAndUnmapped,
+          `${family}/${record.path}: partial file needs an explicitly partial scenario or both mapped and unmapped scenarios`);
       } else {
         assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
         assert.equal(record.disposition, 'supporting', `${family}/${record.path}: unsupported inventory disposition`);
