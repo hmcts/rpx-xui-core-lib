@@ -24,4 +24,53 @@ describe('Address lookup migration contract', () => {
     expect(result[0].PostTown).toBe('London');
     expect(result[0].PostCode).toBe('SW1A 2AA');
   });
+
+  it('preserves every postcode result in service order while normalizing each record', async () => {
+    const http = { get: vi.fn().mockReturnValue(of({ results: [
+      { DPA: { ORGANISATION_NAME: 'FIRST OFFICE', BUILDING_NUMBER: '1', THOROUGHFARE_NAME: 'MAIN ROAD', POST_TOWN: 'LEEDS', POSTCODE: 'LS1 1AA' } },
+      { DPA: { SUB_BUILDING_NAME: 'FLAT 2', BUILDING_NUMBER: '8', THOROUGHFARE_NAME: 'HIGH STREET', POST_TOWN: 'CARDIFF', POSTCODE: 'CF1 2BB' } },
+      { DPA: { BUILDING_NAME: 'OLD HALL', THOROUGHFARE_NAME: 'CHURCH LANE', POST_TOWN: 'YORK', POSTCODE: 'YO1 3CC' } },
+    ] })) };
+    type Dependencies = ConstructorParameters<typeof AddressesService>;
+    const config = { getPostcodeLookupUrl: () => '/lookup/${postcode}' };
+    const service = new AddressesService(http as unknown as Dependencies[0], config as unknown as Dependencies[1]);
+
+    const result = await firstValueFrom(service.getAddressesForPostcode('LS1 1AA'));
+
+    expect(http.get).toHaveBeenCalledWith('/lookup/LS1 1AA', undefined, false);
+    expect(result).toHaveLength(3);
+    expect(result.map(address => address.AddressLine1)).toEqual(['First Office', 'Flat 2 8 High Street', 'Old Hall']);
+    expect(result.map(address => address.AddressLine2)).toEqual(['1 Main Road', '', 'Church Lane']);
+    expect(result.map(address => address.PostCode)).toEqual(['LS1 1AA', 'CF1 2BB', 'YO1 3CC']);
+  });
+
+  it('shifts remaining lines upward and removes null or empty source fields', async () => {
+    const record: Record<string, string | null | undefined> = {
+      ORGANISATION_NAME: null,
+      BUILDING_NAME: '',
+      DEPARTMENT_NAME: undefined,
+      PO_BOX_NUMBER: null,
+      SUB_BUILDING_NAME: '',
+      BUILDING_NUMBER: null,
+      THOROUGHFARE_NAME: '',
+      DEPENDENT_LOCALITY: 'NORTH DISTRICT',
+      DOUBLE_DEPENDENT_LOCALITY: null,
+      DEPENDENT_THOROUGHFARE_NAME: '',
+      POST_TOWN: 'LEEDS',
+      POSTCODE: 'LS1 1AA',
+    };
+    const http = { get: vi.fn().mockReturnValue(of({ results: [{ DPA: record }] })) };
+    type Dependencies = ConstructorParameters<typeof AddressesService>;
+    const config = { getPostcodeLookupUrl: () => '/lookup/${postcode}' };
+    const service = new AddressesService(http as unknown as Dependencies[0], config as unknown as Dependencies[1]);
+
+    const [address] = await firstValueFrom(service.getAddressesForPostcode('LS1 1AA'));
+
+    expect(address.AddressLine1).toBe('North District');
+    expect(address.AddressLine2).toBe('');
+    expect(address.AddressLine3).toBe('');
+    expect(address.PostTown).toBe('Leeds');
+    expect(address.PostCode).toBe('LS1 1AA');
+    expect(JSON.stringify(address)).not.toMatch(/null|undefined/);
+  });
 });

@@ -1,10 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component, EnvironmentInjector, NgModule, createNgModule } from '@angular/core';
+import { Component, EnvironmentInjector, NgModule, ViewChild, createNgModule } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
 import { AbstractAppConfig, CaseEventTrigger, CaseField, CaseNotifier, CaseView, CasesService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
@@ -46,16 +46,22 @@ const [bilingual, englishOnly] = questions.Synthetic;
     <ccd-qualifying-question-options [qualifyingQuestionsControl]="control" [qualifyingQuestions$]="options"
       (questionSelected)="selected.push($event)">
     </ccd-qualifying-question-options>
+    <button type="button" data-testid="open-queries-tab" (click)="openQueriesTab()">Open Queries tab</button>
     @if (detail) {
       <ccd-qualifying-question-detail [qualifyingQuestion]="detail"></ccd-qualifying-question-detail>
     }
   `
 })
 class QualificationHost {
+  @ViewChild(QualifyingQuestionOptionsComponent) private optionsComponent?: QualifyingQuestionOptionsComponent;
   readonly control = new FormControl<QualifyingQuestion>(null, Validators.required);
   readonly options = of(questions.Synthetic);
   readonly selected: QualifyingQuestion[] = [];
   detail?: QualifyingQuestion;
+
+  openQueriesTab(): void {
+    this.optionsComponent?.click();
+  }
 }
 
 @NgModule({ imports: [QueryQualificationModule], declarations: [QualificationHost] })
@@ -125,6 +131,30 @@ afterEach(() => {
 });
 
 describe('Query qualification', () => {
+  it('renders the host action and routes to the Queries tab with the current case identity', async () => {
+    TestBed.configureTestingModule({
+      imports: [QualificationHostModule],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { params: { cid: '12345', jurisdiction: 'TestJurisdiction', caseType: 'TestCaseType' } } }
+        },
+        ...translationProviders(new BehaviorSubject<'en' | 'cy'>('en'))
+      ]
+    });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(QualificationHost);
+    await renderChanges(fixture);
+
+    root(fixture).querySelector<HTMLButtonElement>('[data-testid="open-queries-tab"]')?.click();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      ['cases', 'case-details', 'TestJurisdiction', 'TestCaseType', '12345'],
+      { fragment: 'Queries' }
+    );
+  });
+
   it('renders the required option error and emits the selected radio option', async () => {
     TestBed.configureTestingModule({
       imports: [QualificationHostModule],
