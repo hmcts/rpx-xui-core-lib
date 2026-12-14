@@ -334,6 +334,20 @@ describe('Editor low-coverage behavior contracts', () => {
     component.updateDate();
     expect(changed).toHaveBeenLastCalledWith(null);
 
+    const sourceInvalidBoundaries = [
+      { day: 35, month: 6, year: 2023 },
+      { day: 7, month: 15, year: 2023 },
+      { day: 7, month: 6, year: -1 },
+      { day: 7, month: 6, year: 1969 }
+    ];
+    for (const boundary of sourceInvalidBoundaries) {
+      component.day = boundary.day;
+      component.month = boundary.month;
+      component.year = boundary.year;
+      component.updateDate();
+      expect(changed).toHaveBeenLastCalledWith(null);
+    }
+
     component.setDisabledState(true);
     expect(component.disabled).toBe(true);
     component.setDisabledState(false);
