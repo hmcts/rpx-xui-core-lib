@@ -3469,8 +3469,48 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The absolute same-origin Markdown link assertion maps to a rendered Core contract. Three other source scenarios remain unmapped pending their own exact rendered or lifecycle crosswalk.",
+          "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render href as link when text matches href and url is allowed",
+            "should render href as plain text when text matches href and url is not allowed",
+            "should render markdown link text as anchor when markdown links are detected in content",
+            "should render markdown link text without anchor when markdown links are not detected in content"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render href as link when text matches href and url is allowed",
+              "coreIds": [
+                "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core component receives the same absolute same-origin URL as both Markdown label and destination; its resulting anchor href and text are asserted."
+            },
+            {
+              "sourceScenario": "should render href as plain text when text matches href and url is not allowed",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+            },
+            {
+              "sourceScenario": "should render markdown link text as anchor when markdown links are detected in content",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+            },
+            {
+              "sourceScenario": "should render markdown link text without anchor when markdown links are not detected in content",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/money-gbp-input.component.spec.ts",
@@ -3516,8 +3556,72 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All six active source cases map to required Core tests. The new initial-state contract asserts the FormArray value order, all declared option codes, and initial checked vector; existing real-checkbox contracts cover add and remove.",
+          "sourceSpecSha256": "3587b748939e05b6e3bbc6ba3fcd98cdebb4198ce81cb2e209f8e5155af9e294",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should register a FormArray",
+            "should initialise FormArray with initial values",
+            "should render a checkbox for each available option",
+            "should mark as selected the initially selected checkboxes",
+            "should remove option from values when unselected",
+            "should add option to values when selected"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should register a FormArray",
+              "coreIds": [
+                "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+            },
+            {
+              "sourceScenario": "should initialise FormArray with initial values",
+              "coreIds": [
+                "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+            },
+            {
+              "sourceScenario": "should render a checkbox for each available option",
+              "coreIds": [
+                "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+            },
+            {
+              "sourceScenario": "should mark as selected the initially selected checkboxes",
+              "coreIds": [
+                "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+            },
+            {
+              "sourceScenario": "should remove option from values when unselected",
+              "coreIds": [
+                "Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner."
+            },
+            {
+              "sourceScenario": "should add option to values when selected",
+              "coreIds": [
+                "Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/number/read-number-field.component.spec.ts",
@@ -53226,6 +53330,187 @@
       ],
       "owner": {
         "role": "Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-markdown-same-origin-link-parity",
+      "family": "toolkit",
+      "contract": "Core Markdown rendering preserves an absolute same-origin link when its label matches its URL; the other pinned Markdown scenarios remain explicit gaps.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
+          "runner": "Jasmine/TestBed at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render href as link when text matches href and url is allowed",
+            "should render href as plain text when text matches href and url is not allowed",
+            "should render markdown link text as anchor when markdown links are detected in content",
+            "should render markdown link text without anchor when markdown links are not detected in content"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render href as link when text matches href and url is allowed",
+              "coreIds": [
+                "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core component receives the same absolute same-origin URL as both Markdown label and destination; its resulting anchor href and text are asserted."
+            },
+            {
+              "sourceScenario": "should render href as plain text when text matches href and url is not allowed",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+            },
+            {
+              "sourceScenario": "should render markdown link text as anchor when markdown links are detected in content",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+            },
+            {
+              "sourceScenario": "should render markdown link text without anchor when markdown links are not detected in content",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "The single new rendered contract matches Toolkit’s equal-label, allowed same-origin URL branch. Blocked equal-label URLs, named Markdown links, and Markdown-without-link detection are not claimed by this test.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
+        "tests/editor/markdown-same-origin-link-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The other three active Toolkit Markdown component scenarios remain unmapped in this crosswalk.",
+        "Consumer-level Markdown configuration and adoption remain outside this Core contract."
+      ]
+    },
+    {
+      "id": "toolkit-multi-select-list-writer-parity",
+      "family": "toolkit",
+      "contract": "MultiSelectList writer initializes its ordered selected FormArray, renders every declared option, and reflects saved selections; add/remove behavior remains covered by existing Core checkbox journeys.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component.spec.ts",
+          "runner": "Jasmine/TestBed at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "3587b748939e05b6e3bbc6ba3fcd98cdebb4198ce81cb2e209f8e5155af9e294",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should register a FormArray",
+            "should initialise FormArray with initial values",
+            "should render a checkbox for each available option",
+            "should mark as selected the initially selected checkboxes",
+            "should remove option from values when unselected",
+            "should add option to values when selected"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should register a FormArray",
+              "coreIds": [
+                "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+            },
+            {
+              "sourceScenario": "should initialise FormArray with initial values",
+              "coreIds": [
+                "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+            },
+            {
+              "sourceScenario": "should render a checkbox for each available option",
+              "coreIds": [
+                "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+            },
+            {
+              "sourceScenario": "should mark as selected the initially selected checkboxes",
+              "coreIds": [
+                "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+            },
+            {
+              "sourceScenario": "should remove option from values when unselected",
+              "coreIds": [
+                "Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner."
+            },
+            {
+              "sourceScenario": "should add option to values when selected",
+              "coreIds": [
+                "Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "All six pinned source assertions are linked to required Core Editor contracts; the new initial-state test proves selected values, option inventory and checkbox state while existing user-action tests cover add/remove.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component.spec.ts",
+        "tests/editor/fixed-choice-writers.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit and Core maintainers",
         "acceptance": "pending",
         "reference": null
       },
