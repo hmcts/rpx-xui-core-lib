@@ -76,7 +76,7 @@ describe('Migrated Toolkit component parity', () => {
       ],
       providers: [
         OrganisationConverter,
-        { provide: OrganisationService, useValue: { getActiveOrganisations: vi.fn(() => of([organisation])) } }
+        { provide: OrganisationService, useValue: { getActiveOrganisations: vi.fn(() => of([decoyOrganisation, organisation])) } }
       ]
     }).compileComponents();
   });
@@ -251,6 +251,14 @@ const organisation = {
   postCode: 'SW1A 1AA'
 };
 
+const decoyOrganisation = {
+  ...organisation,
+  organisationIdentifier: 'ORG-DECOY',
+  name: 'Decoy Chambers',
+  addressLine1: '99 Wrong Road',
+  postCode: 'ZZ1 1ZZ'
+};
+
 async function expectOrganisationReader(componentType: Type<object>): Promise<void> {
   const fixture = TestBed.createComponent(componentType);
   const field = new CaseField();
@@ -266,6 +274,8 @@ async function expectOrganisationReader(componentType: Type<object>): Promise<vo
   fixture.detectChanges();
 
   expect(fixture.nativeElement.textContent).toContain('Example Chambers');
+  expect(fixture.nativeElement.textContent).not.toContain('Decoy Chambers');
   expect(fixture.nativeElement.textContent).toContain('1 Court Road');
+  expect(fixture.nativeElement.textContent).not.toContain('99 Wrong Road');
   expect(fixture.nativeElement.querySelector('[data-test="organisation-address"]')?.textContent).toContain('SW1A 1AA');
 }

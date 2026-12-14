@@ -156,8 +156,11 @@ describe('Fixed-choice writer editing contracts', () => {
 
   it('binds real fixed-radio choices and label identities only to their own form even when option codes overlap', async () => {
     const fixture = await mount();
+    const host = fixture.componentInstance;
     const root = fixture.nativeElement as HTMLElement;
     const radios = Array.from(root.querySelectorAll<HTMLInputElement>('#primary_decision input, #other_decision input'));
+    expect(host.form.controls.decision.value).toBe('a');
+    expect(input(fixture, 'primary_decision-a').checked).toBe(true);
     expect(new Set(radios.map(element => element.id)).size).toBe(6);
     for (const radio of radios) expect(root.querySelectorAll(`label[for="${radio.id}"]`)).toHaveLength(1);
     await click(fixture, 'primary_decision-0');

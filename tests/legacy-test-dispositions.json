@@ -3292,8 +3292,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/fixed-radio-list.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Crosswalked in toolkit-fixed-radio-list-parity; case-level partials and setup-only assertions are retained in the legacy disposition record."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/read-fixed-radio-list-field.component.spec.ts",
@@ -3301,8 +3301,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/write-fixed-radio-list-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Crosswalked in toolkit-fixed-radio-list-parity; case-level partials and setup-only assertions are retained in the legacy disposition record."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/case-history-viewer-field.component.spec.ts",
@@ -3360,8 +3360,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Crosswalked in toolkit-label-field-rendering-parity; case-level partials and setup-only assertions are retained in the legacy disposition record."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/before-you-start/before-you-start.component.spec.ts",
@@ -3555,13 +3555,63 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The selected-organisation assertion is cross-referenced to rendered Core evidence; the empty component-creation smoke case and exact full address formatting remain unclaimed.",
+          "sourceSpecSha256": "831c7dfcbe77e32a0ee94b830ac6f3d722beb33e72456b93e2d31eb49385ae1b",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should read selected organisation"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+            },
+            {
+              "sourceScenario": "should read selected organisation",
+              "coreIds": [
+                "Migrated Toolkit component parity renders the selected organisation through the raw reader"
+              ],
+              "status": "partial",
+              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The selected-organisation assertion is cross-referenced to rendered Core evidence; the empty component-creation smoke case and exact full address formatting remain unclaimed.",
+          "sourceSpecSha256": "981b640add1de8001757f00ffa2748ab3740ab2d03c91115b5c0a99adcf36c2a",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should read selected organisation"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+            },
+            {
+              "sourceScenario": "should read selected organisation",
+              "coreIds": [
+                "Migrated Toolkit component parity renders the selected organisation through the table reader"
+              ],
+              "status": "partial",
+              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field.component.spec.ts",
@@ -3694,8 +3744,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/read-phone-uk-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Crosswalked in toolkit-phone-uk-read-field-parity; case-level partials and setup-only assertions are retained in the legacy disposition record."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/write-phone-uk-field.component.spec.ts",
@@ -3825,8 +3875,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-date-input/query-write-date-input.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Crosswalked in toolkit-query-write-date-input-boundaries; case-level partials and setup-only assertions are retained in the legacy disposition record."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-raise-query/query-write-raise-query.component.spec.ts",
@@ -4543,8 +4593,108 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Pinned source cases are mapped individually in toolkit-field-type-sanitiser-scalar-and-nested-parity; multi-select helper setup and four other source boundaries remain partial or unmapped.",
+          "sourceSpecSha256": "dbee5cc53ac993fba33922fbc1b7acb3e61dce93a7947be6eceac2d0cc629a59",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should enrich dynamiclist casefields values with correct format ",
+            "should populate list_items for DynamicMultiSelectList within complex fields",
+            "should update list_items with empty list_items in _value",
+            "should handle no DynamicMultiSelectList fields in object",
+            "should not ammend list items if display_context is HIDDEN",
+            "should only add list_items to type DynamicMultiSelectList",
+            "should replace list_items if list_items is null",
+            "should add list_items to type DynamicMultiSelectList in deeply nested field",
+            "should add list_items to type DynamicRadioButtonList in deeply nested field",
+            "should add list_items to type DynamicList in deeply nested field",
+            "should add list_items to type FixedList in deeply nested field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should enrich dynamiclist casefields values with correct format ",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts that a matching scalar code becomes the selected option and retains the complete options array."
+            },
+            {
+              "sourceScenario": "should populate list_items for DynamicMultiSelectList within complex fields",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+            },
+            {
+              "sourceScenario": "should update list_items with empty list_items in _value",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should handle no DynamicMultiSelectList fields in object",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should not ammend list items if display_context is HIDDEN",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core preserves hidden nested options during submission; it does not directly assert the source helper behavior that hidden options are not populated."
+            },
+            {
+              "sourceScenario": "should only add list_items to type DynamicMultiSelectList",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should replace list_items if list_items is null",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicMultiSelectList in deeply nested field",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicRadioButtonList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts parent-value list_items hydration for a deeply nested DynamicRadioList."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts parent-value list_items hydration for a deeply nested DynamicList."
+            },
+            {
+              "sourceScenario": "should add list_items to type FixedList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts that a deeply nested FixedList is excluded from dynamic list_items hydration."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-error.service.spec.ts",
@@ -4605,8 +4755,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/logging/structured-logger.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All five pinned public StructuredLoggerService assertions are mapped to direct Core logger calls and captured emitted entries in toolkit-structured-logger-redaction.",
+          "sourceSpecSha256": "d5e6cf984ad0f60e6c9e24f9d28c2a46c0e35ce2fa8c29edd9424fc28338f93b",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/navigation/navigation-notifier.service.spec.ts",
@@ -4620,8 +4775,33 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/organisation/organisation.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The source address-projection assertion maps to toolkit-organisation-service-source-projection-parity; the separate self-spy smoke case remains unclaimed.",
+          "sourceSpecSha256": "14eba9eb1218a91517534386220048e161bec9e457e718a9d100e66c538e49de",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should call getActiveOrganisations() ",
+            "should validate organisation data"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should call getActiveOrganisations() ",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source case spies on getActiveOrganisations itself and only calls the spy; it does not assert service behavior."
+            },
+            {
+              "sourceScenario": "should validate organisation data",
+              "coreIds": [
+                "OrganisationService Toolkit source parity maps every asserted contact field from the first organisation address"
+              ],
+              "status": "mapped",
+              "note": "The Core contract asserts the source-provided organisation identifier, name, addressLine1, addressLine2, addressLine3, townCity, and postCode after getActiveOrganisations maps the first contact address."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.resolver.spec.ts",
@@ -4695,8 +4875,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/focus.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both active scenarios exercise FocusService public behavior: lookup of its configured target, no-op when absent, and focus when present; each is mapped to a direct Core contract.",
+          "sourceSpecSha256": "71de219dc49c75a352045c27069ee417a651ec55658d35b5e3a0030e34639d0d",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts",
@@ -52144,6 +52329,907 @@
         "The source alert case spies on the WindowService method itself and is not a behavior contract.",
         "The skipped confirm case remains excluded."
       ]
+    },
+    {
+      "id": "toolkit-fixed-radio-list-parity",
+      "family": "toolkit",
+      "contract": "FixedRadioList writer initialization, form ownership and options, plus code-to-label behavior for known and absent values, are covered by existing Core contracts.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/write-fixed-radio-list-field.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "56582e0d3153a1a5c2e017d1209e0e6464c5bb345cd90afe2bf34df4ac6a6f36",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render all options"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreIds": [
+                "Fixed-choice writer editing contracts binds real fixed-radio choices and label identities only to their own form even when option codes overlap"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should initialise formControl with provided value",
+              "coreIds": [
+                "Fixed-choice writer editing contracts binds real fixed-radio choices and label identities only to their own form even when option codes overlap"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render all options",
+              "coreIds": [
+                "Fixed-choice writer editing contracts binds real fixed-radio choices and label identities only to their own form even when option codes overlap"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/fixed-radio-list.pipe.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "2fef43d386f7ebffa9178cf4f7d9a7353293bd052b1899f67fd791944bb15919",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the associated label",
+            "should return an empty string for unknown value",
+            "should return an empty string for undefined value",
+            "should return an empty string for null value"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the associated label",
+              "coreIds": [
+                "Palette utility migration contracts maps the fixed radio label for first code",
+                "Palette utility migration contracts maps the fixed radio label for second code",
+                "Palette utility migration contracts maps the fixed radio label for third code"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for unknown value",
+              "coreIds": [
+                "Palette utility migration contracts maps the fixed radio label for unknown code"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for undefined value",
+              "coreIds": [
+                "Palette utility migration contracts maps the fixed radio label for undefined code"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for null value",
+              "coreIds": [
+                "Palette utility migration contracts maps the fixed radio label for null code"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Fixed-choice writer editing contracts binds real fixed-radio choices and label identities only to their own form even when option codes overlap"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for first code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for second code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for third code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for unknown code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for undefined code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts maps the fixed radio label for null code"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "The existing rendered fixed-choice writer contracts cover the registered control, values and per-form choices; utility contracts map each known/empty FixedRadioListPipe result. These are inventory crosswalks to existing Core assertions, not new tests.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/write-fixed-radio-list-field.component.spec.ts",
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/fixed-radio-list.pipe.spec.ts",
+        "tests/editor/fixed-choice-writers.spec.ts",
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/write-fixed-radio-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/fixed-radio-list.pipe.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core editor maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-phone-uk-read-field-parity",
+      "family": "toolkit",
+      "contract": "ReadPhoneUK renders the saved phone value, empty nullish values, and registers its readonly value with the supplied form group.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/read-phone-uk-field.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "ab2b45bed13b1d1830f607b08399c6f5ad0dd1cf4fa307f1cc6b23935575c50c",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "render provided phone number as string",
+            "render undefined value as empty string",
+            "render null value as empty string",
+            "should register readonly case field value with form group"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "render provided phone number as string",
+              "coreIds": [
+                "PhoneUK migration contracts renders the supplied read-only phone value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render undefined value as empty string",
+              "coreIds": [
+                "PhoneUK migration contracts renders an empty read-only value for undefined"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render null value as empty string",
+              "coreIds": [
+                "PhoneUK migration contracts renders an empty read-only value for null"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should register readonly case field value with form group",
+              "coreIds": [
+                "PhoneUK migration contracts registers a read-only value in the supplied form group"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts renders the supplied read-only phone value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts renders an empty read-only value for undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts renders an empty read-only value for null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts registers a read-only value in the supplied form group"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "All four active readonly source cases map to the existing Core real-component contracts; writer contracts are outside this source file.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/read-phone-uk-field.component.spec.ts",
+        "tests/editor/phone-uk-parity.spec.ts",
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/read-phone-uk-field.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core field maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-label-field-rendering-parity",
+      "family": "toolkit",
+      "contract": "LabelField source rendering and placeholder substitution are crosswalked to the Core rendered label contracts with the plain markdown-label assertion retained as partial.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b85556d8ed936a812395d4235bc1be6ea6dbbcc41a8e181ff91a0dc2c6540192",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "Should render a table with the field label in the markdown tag in the header",
+            "Should render label after substitution of fields in label"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "Should render a table with the field label in the markdown tag in the header",
+              "coreIds": [
+                "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
+              ],
+              "status": "partial",
+              "note": "Core renders and sanitizes an actual substituted label; it does not isolate the plain, non-substituted label content assertion."
+            },
+            {
+              "sourceScenario": "Should render label after substitution of fields in label",
+              "coreIds": [
+                "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
+              ],
+              "status": "mapped",
+              "note": "The Core rendered LabelField test replaces a context-field placeholder in the real label; its content differs but exercises the same substitution path."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "The source placeholder case maps to an actual Core LabelField rendering test. Plain label-only output is kept partial because current rendered assertions combine substitution and Markdown.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
+        "tests/editor/markdown-rendered-probe.spec.ts",
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core label maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Plain non-substituted LabelField output is not isolated in the current Core rendered contract."
+      ]
+    },
+    {
+      "id": "toolkit-query-write-date-input-boundaries",
+      "family": "toolkit",
+      "contract": "QueryWriteDateInput public value-accessor behavior accepts valid dates and rejects invalid source boundary values through updateDate().",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-date-input/query-write-date-input.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "6528fa6427172e193b17585ac2a9a3ff9f204d71f57741b8521b6396c9bbfe5f",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should reset values to null when writeValue is called with an invalid date",
+            "should set day, month, and year for a valid date",
+            "should invoke onChange and onTouched when updateDate is called with a valid date input",
+            "should invoke onChange with null when updateDate is called with an invalid date input",
+            "should return true for isValidDateInput when day, month, and year are valid",
+            "should return false for isValidDateInput when day is invalid",
+            "should return false for isValidDateInput when month is invalid",
+            "should return false for isValidDateInput when year is invalid"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [],
+              "status": "partial",
+              "note": "Dependency-construction smoke test; no distinct user-visible behavior."
+            },
+            {
+              "sourceScenario": "should reset values to null when writeValue is called with an invalid date",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set day, month, and year for a valid date",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should invoke onChange and onTouched when updateDate is called with a valid date input",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should invoke onChange with null when updateDate is called with an invalid date input",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "mapped",
+              "note": "Core public updateDate contract now includes day 35, month 15, year -1 and 1969 in addition to existing invalid leap/date boundaries."
+            },
+            {
+              "sourceScenario": "should return true for isValidDateInput when day, month, and year are valid",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "partial",
+              "note": "Core verifies valid public updateDate behavior, not the private helper return value."
+            },
+            {
+              "sourceScenario": "should return false for isValidDateInput when day is invalid",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "partial",
+              "note": "Core verifies day 35 is rejected through public updateDate, not the private helper return value."
+            },
+            {
+              "sourceScenario": "should return false for isValidDateInput when month is invalid",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "partial",
+              "note": "Core verifies month 15 is rejected through public updateDate, not the private helper return value."
+            },
+            {
+              "sourceScenario": "should return false for isValidDateInput when year is invalid",
+              "coreIds": [
+                "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+              ],
+              "status": "partial",
+              "note": "Core verifies years -1 and 1969 are rejected through public updateDate, not the private helper return value."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core extends its existing public CVA contract with the four source invalid boundaries while intentionally not cloning tests of the private validator helper.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-date-input/query-write-date-input.component.spec.ts",
+        "tests/editor/editor-low-coverage.spec.ts",
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-date-input/query-write-date-input.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit QueryManagement and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source-only private isValidDateInput helper tests remain partial; Core validates the public updateDate behavior instead."
+      ]
+    },
+    {
+      "id": "toolkit-field-type-sanitiser-scalar-and-nested-parity",
+      "family": "toolkit",
+      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes to their selected option, hydrates deeply nested DynamicList and DynamicRadioList options from parent values, and excludes FixedList from dynamic hydration.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "dbee5cc53ac993fba33922fbc1b7acb3e61dce93a7947be6eceac2d0cc629a59",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should enrich dynamiclist casefields values with correct format ",
+            "should populate list_items for DynamicMultiSelectList within complex fields",
+            "should update list_items with empty list_items in _value",
+            "should handle no DynamicMultiSelectList fields in object",
+            "should not ammend list items if display_context is HIDDEN",
+            "should only add list_items to type DynamicMultiSelectList",
+            "should replace list_items if list_items is null",
+            "should add list_items to type DynamicMultiSelectList in deeply nested field",
+            "should add list_items to type DynamicRadioButtonList in deeply nested field",
+            "should add list_items to type DynamicList in deeply nested field",
+            "should add list_items to type FixedList in deeply nested field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should enrich dynamiclist casefields values with correct format ",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts that a matching scalar code becomes the selected option and retains the complete options array."
+            },
+            {
+              "sourceScenario": "should populate list_items for DynamicMultiSelectList within complex fields",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+            },
+            {
+              "sourceScenario": "should update list_items with empty list_items in _value",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should handle no DynamicMultiSelectList fields in object",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should not ammend list items if display_context is HIDDEN",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core preserves hidden nested options during submission; it does not directly assert the source helper behavior that hidden options are not populated."
+            },
+            {
+              "sourceScenario": "should only add list_items to type DynamicMultiSelectList",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should replace list_items if list_items is null",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicMultiSelectList in deeply nested field",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicRadioButtonList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts parent-value list_items hydration for a deeply nested DynamicRadioList."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts parent-value list_items hydration for a deeply nested DynamicList."
+            },
+            {
+              "sourceScenario": "should add list_items to type FixedList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
+              ],
+              "status": "mapped",
+              "note": "The source title says “add”, but its pinned assertion at lines 325–329 expects list_items to remain undefined. Core follows the executable assertion and verifies FixedList exclusion from dynamic hydration."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Four exact source assertions are covered by the new required Core contracts. Existing nested multi-select and hidden-option evidence is linked only as partial; remaining source boundaries are not claimed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
+        "tests/editor/field-type-sanitiser-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Four source cases remain unmapped: empty list_items propagation, no dynamic multi-select child, type-filter behavior for a non-dynamic multi-select type, and replacement of null list_items.",
+        "Two nested multi-select cases and the hidden-context case have only partial Core evidence; the exact source helper assertion is not reproduced."
+      ]
+    },
+    {
+      "id": "toolkit-structured-logger-redaction",
+      "family": "toolkit",
+      "contract": "The public Core StructuredLoggerService redacts sensitive structured context, error content, key-value strings and bearer values, and safely logs circular context.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/logging/structured-logger.service.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "d5e6cf984ad0f60e6c9e24f9d28c2a46c0e35ce2fa8c29edd9424fc28338f93b",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should write structured warning logs with redacted sensitive fields",
+            "should redact sensitive values inside error messages",
+            "should redact sensitive key value pairs inside strings",
+            "should redact standalone bearer tokens in string values",
+            "should handle circular context safely"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should write structured warning logs with redacted sensitive fields",
+              "coreIds": [
+                "StructuredLoggerService Toolkit source parity redacts sensitive structured context and preserves ordinary fields"
+              ],
+              "status": "mapped",
+              "note": "Captures the public warn entry and verifies nested sensitive fields, header values, timestamp and absence of all sentinel values."
+            },
+            {
+              "sourceScenario": "should redact sensitive values inside error messages",
+              "coreIds": [
+                "StructuredLoggerService Toolkit source parity redacts bearer credentials and sensitive properties in error details"
+              ],
+              "status": "mapped",
+              "note": "Calls the public error method and verifies bearer text in Error.message and a sensitive error property do not leak."
+            },
+            {
+              "sourceScenario": "should redact sensitive key value pairs inside strings",
+              "coreIds": [
+                "StructuredLoggerService Toolkit source parity redacts sensitive key-value text while retaining ordinary values"
+              ],
+              "status": "mapped",
+              "note": "Checks public logger context string redaction for password, auth-context and API-key assignments while retaining an ordinary case ID."
+            },
+            {
+              "sourceScenario": "should redact standalone bearer tokens in string values",
+              "coreIds": [
+                "StructuredLoggerService Toolkit source parity redacts standalone bearer values in string context"
+              ],
+              "status": "mapped",
+              "note": "Checks a standalone bearer value through the public logger context and confirms its sentinel is absent from the emitted entry."
+            },
+            {
+              "sourceScenario": "should handle circular context safely",
+              "coreIds": [
+                "StructuredLoggerService Toolkit source parity handles circular context without exposing or serializing the original cycle"
+              ],
+              "status": "mapped",
+              "note": "Passes a circular context to the public logger, then verifies safe captured output and no sensitive sentinel leakage."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "StructuredLoggerService Toolkit source parity redacts sensitive structured context and preserves ordinary fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "StructuredLoggerService Toolkit source parity redacts bearer credentials and sensitive properties in error details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "StructuredLoggerService Toolkit source parity redacts sensitive key-value text while retaining ordinary values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "StructuredLoggerService Toolkit source parity redacts standalone bearer values in string context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "StructuredLoggerService Toolkit source parity handles circular context without exposing or serializing the original cycle"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/logging"
+      ],
+      "disposition": "reuse",
+      "rationale": "All five pinned Toolkit logger assertions are represented by direct calls to the Core package public logging entry point. Assertions check sanitized emitted values and absence of synthetic secret sentinels without relying on private helpers.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/services/logging/structured-logger.service.spec.ts",
+        "tests/editor/structured-logger-source-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/logging/structured-logger.service.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-organisation-service-source-projection-parity",
+      "family": "toolkit",
+      "contract": "OrganisationService maps the first contact address into the OrganisationVm fields asserted by the Toolkit source test.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/organisation/organisation.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "14eba9eb1218a91517534386220048e161bec9e457e718a9d100e66c538e49de",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should call getActiveOrganisations() ",
+            "should validate organisation data"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should call getActiveOrganisations() ",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source case spies on getActiveOrganisations itself and only calls the spy; it does not assert service behavior."
+            },
+            {
+              "sourceScenario": "should validate organisation data",
+              "coreIds": [
+                "OrganisationService Toolkit source parity maps every asserted contact field from the first organisation address"
+              ],
+              "status": "mapped",
+              "note": "The Core contract asserts the source-provided organisation identifier, name, addressLine1, addressLine2, addressLine3, townCity, and postCode after getActiveOrganisations maps the first contact address."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "OrganisationService Toolkit source parity maps every asserted contact field from the first organisation address"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core directly maps every output field checked by the source data-projection scenario, including addressLine2 and addressLine3. The source method-spy smoke case is only partially linked to the real service call and is not claimed as an equivalent spy assertion.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/organisation/organisation.service.spec.ts",
+        "tests/editor/organisation-recovery.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "One source case remains unmapped because it is a self-spy smoke assertion, not a distinct service behavior contract.",
+        "The Core synthetic service test does not establish consumer runtime or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-organisation-readers-parity",
+      "family": "toolkit",
+      "contract": "Core raw and table organisation readers select the source identity and render the selected organisation; exact full address formatting remains partial.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "831c7dfcbe77e32a0ee94b830ac6f3d722beb33e72456b93e2d31eb49385ae1b",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should read selected organisation"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+            },
+            {
+              "sourceScenario": "should read selected organisation",
+              "coreIds": [
+                "Migrated Toolkit component parity renders the selected organisation through the raw reader"
+              ],
+              "status": "partial",
+              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "981b640add1de8001757f00ffa2748ab3740ab2d03c91115b5c0a99adcf36c2a",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should read selected organisation"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+            },
+            {
+              "sourceScenario": "should read selected organisation",
+              "coreIds": [
+                "Migrated Toolkit component parity renders the selected organisation through the table reader"
+              ],
+              "status": "partial",
+              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity renders the selected organisation through the raw reader"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity renders the selected organisation through the table reader"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Existing Core rendered reader contracts distinguish the requested organisation ID from a decoy and render the selected organisation name and address content. They do not assert every line of the exact formatted address string in Toolkit, and the source `should create` smoke assertions are not behavior contracts.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
+        "tests/editor/legacy-subject-parity-coverage.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source component-creation smoke cases remain unmapped.",
+        "Core rendered evidence does not assert the complete exact formatted address string.",
+        "Real consumer adoption and release acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-focus-service-parity",
+      "family": "toolkit",
+      "contract": "Core FocusService behavior matches the pinned Toolkit target lookup, absent-target no-op, and present-target focus contracts.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/focus.service.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "71de219dc49c75a352045c27069ee417a651ec55658d35b5e3a0030e34639d0d",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "does nothing when no element found",
+            "focuses on the found element"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "does nothing when no element found",
+              "coreIds": [
+                "Toolkit FocusService parity looks up the configured target and does nothing when it is absent"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "focuses on the found element",
+              "coreIds": [
+                "Toolkit FocusService parity looks up the configured target and focuses it when present"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit FocusService parity looks up the configured target and does nothing when it is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit FocusService parity looks up the configured target and focuses it when present"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/feedback/state"
+      ],
+      "disposition": "reuse",
+      "rationale": "Both active pinned Toolkit cases map one-to-one to direct Core contracts; consumer wiring and acceptance remain separate.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/focus.service.spec.ts",
+        "tests/editor/focus-service-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/window/focus.service.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
     }
   ]
 }
