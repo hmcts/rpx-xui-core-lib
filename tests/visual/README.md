@@ -22,10 +22,10 @@ To intentionally author a changed baseline locally, use `--update-snapshots`, in
 
 Snapshots include architecture, Playwright project and OS in their paths. `arm64/*-chromium-darwin.png` belongs to native Mac-arm64; `x64/*-chromium-linux.png` belongs to Linux-amd64. They are separate approvals. A Mac pass does not prove Linux pixels. Unsupported profiles fail clearly; use the supported native profile or the optional Linux environment rather than renaming another platform's PNG. No Firefox/WebKit acceptance matrix is introduced here.
 
-The Linux environment is optional for ordinary native Mac/unit/full development. It uses the CI Playwright1.65.1 Noble image by exact digest and the official Node24.22.2 amd64 binary. The final image runs as `pwuser`; its private `/work` volume must be writable without a root override. Build a separate image:
+The Linux environment is optional for ordinary native Mac/unit/full development. It uses the CI Playwright1.66.0 Noble image by exact digest and the official Node24.22.2 amd64 binary. The final image runs as `pwuser`; its private `/work` volume must be writable without a root override. Build a separate image:
 
 ```sh
-docker build --platform linux/amd64 -t rpx-xui-core-visual:pw1.65.1-node24.22.2-amd64-nonroot -f tests/visual/Dockerfile tests/visual
+docker build --platform linux/amd64 -t rpx-xui-core-visual:pw1.66.0-node24.22.2-amd64-nonroot -f tests/visual/Dockerfile tests/visual
 ```
 
 The following recipe supports a full Git clone or a linked worktree, including staged, unstaged and non-ignored untracked files. It first makes a self-contained temporary clone with no host object alternates, then applies the working changes. Ignored dependency/build directories are not copied. Source streams into a private volume as the image's non-root user, so no host UID mapping or writable source/report bind mount is needed. Reports are copied from the stopped owned container before cleanup. Run from the repository root:
@@ -57,7 +57,7 @@ The following recipe supports a full Git clone or a linked worktree, including s
 
   docker run -d --name "$visual_container" --platform linux/amd64 --cpus=2 --memory=8g --shm-size=1g \
     --mount "type=volume,source=$visual_volume,target=/work" \
-    rpx-xui-core-visual:pw1.65.1-node24.22.2-amd64-nonroot sleep infinity
+    rpx-xui-core-visual:pw1.66.0-node24.22.2-amd64-nonroot sleep infinity
   COPYFILE_DISABLE=1 tar --no-xattrs -C "$visual_source" -cf - . | docker exec -i "$visual_container" tar --no-same-owner -C /work -xf -
   docker exec "$visual_container" /bin/bash -lc '
     set -euo pipefail
