@@ -125,3 +125,35 @@ describe('Organisation list cache recovery', () => {
     expect(handle).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('OrganisationService Toolkit source parity', () => {
+  it('maps every asserted contact field from the first organisation address', async () => {
+    const { service, http } = httpService();
+    const result = firstValueFrom(service.getActiveOrganisations());
+    http.expectOne(url).flush([{
+      organisationIdentifier: 'org-source',
+      name: 'Source organisation',
+      contactInformation: [{
+        addressLine1: '12',
+        addressLine2: 'Nithdale Role',
+        addressLine3: '',
+        townCity: 'Liverpool',
+        county: 'Merseyside',
+        country: 'UK',
+        postCode: 'L15 5AX',
+        dxAddress: []
+      }]
+    }]);
+
+    await expect(result).resolves.toEqual([expect.objectContaining({
+      organisationIdentifier: 'org-source',
+      name: 'Source organisation',
+      addressLine1: '12',
+      addressLine2: 'Nithdale Role',
+      addressLine3: '',
+      townCity: 'Liverpool',
+      postCode: 'L15 5AX'
+    })]);
+    http.verify();
+  });
+});

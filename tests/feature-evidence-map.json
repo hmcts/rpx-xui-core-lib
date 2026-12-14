@@ -15,6 +15,18 @@
       }
     },
     {
+      "feature": "Toolkit structured logging redaction",
+      "contracts": {
+        "editorUnit": [
+          "StructuredLoggerService Toolkit source parity redacts sensitive structured context and preserves ordinary fields",
+          "StructuredLoggerService Toolkit source parity redacts bearer credentials and sensitive properties in error details",
+          "StructuredLoggerService Toolkit source parity redacts sensitive key-value text while retaining ordinary values",
+          "StructuredLoggerService Toolkit source parity redacts standalone bearer values in string context",
+          "StructuredLoggerService Toolkit source parity handles circular context without exposing or serializing the original cycle"
+        ]
+      }
+    },
+    {
       "feature": "Case editor: rich text",
       "contracts": {
         "editorDrivers": [
@@ -8235,6 +8247,23 @@
           "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value",
           "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value",
           "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit OrganisationService source projection parity",
+      "contracts": {
+        "editorUnit": [
+          "OrganisationService Toolkit source parity maps every asserted contact field from the first organisation address"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit FocusService behavior parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit FocusService parity looks up the configured target and does nothing when it is absent",
+          "Toolkit FocusService parity looks up the configured target and focuses it when present"
         ]
       }
     }
