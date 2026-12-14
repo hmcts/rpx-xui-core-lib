@@ -123,15 +123,17 @@ describe('Migrated Toolkit component parity', () => {
     };
     component.formGroup = new FormGroup({ attachments: new FormControl([document]) });
     const uploaded = { id: 'row-1', value: { document_filename: 'evidence.pdf', document_url: '/documents/doc-1', document_binary_url: '/documents/doc-1/binary' } };
+    const secondUploaded = { id: 'row-3', value: { document_filename: 'supporting.pdf', document_url: '/documents/doc-2', document_binary_url: '/documents/doc-2/binary' } };
     const pending: { id: string; value: { document_filename: string | null; document_url: string | null; document_binary_url: string | null } } = {
       id: 'row-2', value: { document_filename: null, document_url: null, document_binary_url: null }
     };
-    const collection = new FormArray<FormControl>([new FormControl(uploaded), new FormControl(pending)]);
+    const collection = new FormArray<FormControl>([new FormControl(uploaded), new FormControl(pending), new FormControl(secondUploaded)]);
     component.documentFormGroup.addControl(QueryWriteAddDocumentsComponent.DOCUMENTS_FORM_CONTROL_NAME, collection);
     const emitted: unknown[] = [];
     component.documentCollectionUpdate.subscribe(value => emitted.push(value));
     fixture.detectChanges();
 
+    expect(component.mockDocumentCaseField).toBeInstanceOf(CaseField);
     expect(component.mockDocumentCaseField.id).toBe('documentCollection');
     expect(component.mockDocumentCaseField.label).toBe('Attach a document');
     expect(component.mockDocumentCaseField.value).toEqual([{
@@ -145,12 +147,36 @@ describe('Migrated Toolkit component parity', () => {
     expect(fixture.debugElement.query(By.directive(WriteCollectionFieldStub)).componentInstance.caseField)
       .toBe(component.mockDocumentCaseField);
 
-    collection.setValue([uploaded, pending]);
-    expect(emitted).toEqual([[uploaded.value]]);
+    collection.setValue([uploaded, pending, secondUploaded]);
+    expect(emitted).toEqual([[uploaded.value, secondUploaded.value]]);
 
     fixture.destroy();
     collection.at(0).setValue(pending);
     expect(emitted).toHaveLength(1);
+  });
+
+  it('uses the default and caller-provided labels for the synthetic query document field', () => {
+    const fixture = TestBed.createComponent(QueryWriteAddDocumentsComponent);
+    const component = fixture.componentInstance;
+    component.formGroup = new FormGroup({ attachments: new FormControl([]) });
+    fixture.detectChanges();
+
+    expect(component.mockDocumentCaseField.label).toBe('Attach a document');
+
+    component.label = 'Supporting evidence';
+    component.ngOnInit();
+
+    expect(component.mockDocumentCaseField.label).toBe('Supporting evidence');
+  });
+
+  it('passes the caller-provided hint to the synthetic query document field', () => {
+    const fixture = TestBed.createComponent(QueryWriteAddDocumentsComponent);
+    const component = fixture.componentInstance;
+    component.formGroup = new FormGroup({ attachments: new FormControl([]) });
+    component.hintText = 'Upload evidence relevant to this query';
+    fixture.detectChanges();
+
+    expect(component.mockDocumentCaseField.hint_text).toBe('Upload evidence relevant to this query');
   });
 
   it('renders event details and substitutes a dash for empty summary and comment', () => {

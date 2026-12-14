@@ -6,10 +6,13 @@ import { RefDataService } from '@hmcts/rpx-xui-core-lib/reference/ref-data';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { SearchLocationComponent, SearchLocationModule } from '@hmcts/rpx-xui-core-lib/ui/search-location';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 describe('SearchLocation rendered input contract', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
 
   it('updates the control and emits both public search events from a real input event', async () => {
     await TestBed.configureTestingModule({
@@ -38,5 +41,40 @@ describe('SearchLocation rendered input contract', () => {
     expect(component.searchTermFormControl.value).toBe('MARCUS');
     expect(terms).toEqual(['MARCUS']);
     expect(changes).toBe(1);
+  });
+
+  it('waits 300ms before querying for a valid term', async () => {
+    const getAllLocations = vi.fn(() => of([]));
+    await TestBed.configureTestingModule({
+      imports: [NoopAnimationsModule, SearchLocationModule],
+      providers: [
+        { provide: LocationService, useValue: { getAllLocations } },
+        { provide: RefDataService, useValue: { getLocationsByServiceCodes: () => of([]) } },
+        { provide: SessionStorageService, useValue: { getItem: (): string | null => null } },
+        { provide: RpxTranslationService, useValue: { getTranslation$: (phrase: string) => of(phrase) } }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(SearchLocationComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    vi.useFakeTimers();
+
+    try {
+      component.searchTermFormControl.setValue('MARCUS');
+      expect(getAllLocations).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(299);
+      expect(getAllLocations).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1);
+      expect(getAllLocations).toHaveBeenCalledOnce();
+      expect(getAllLocations).toHaveBeenCalledWith(
+        'api/locations/getLocations', '', '', 'MARCUS', undefined
+      );
+    } finally {
+      fixture.destroy();
+      vi.useRealTimers();
+    }
   });
 });
