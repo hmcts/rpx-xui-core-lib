@@ -25,6 +25,27 @@ describe('Address lookup migration contract', () => {
     expect(result[0].PostCode).toBe('SW1A 2AA');
   });
 
+  it('should expect Country to be in welsh if Language and country code are welsh', async () => {
+    const http = { get: vi.fn().mockReturnValue(of({ results: [
+      { DPA: { BUILDING_NUMBER: '1', THOROUGHFARE_NAME: 'HIGH STREET', POST_TOWN: 'CARDIFF', POSTCODE: 'CF10 1AA' } },
+      { DPA: {
+        CLASSIFICATION_CODE: 'C',
+        LANGUAGE: 'CY',
+        COUNTRY_CODE: 'W',
+        POSTCODE: 'CF24 0RZ',
+        POST_TOWN: 'CAERDYDD'
+      } }
+    ] })) };
+    type Dependencies = ConstructorParameters<typeof AddressesService>;
+    const config = { getPostcodeLookupUrl: () => '/lookup/${postcode}' };
+    const service = new AddressesService(http as unknown as Dependencies[0], config as unknown as Dependencies[1]);
+
+    const result = await firstValueFrom(service.getAddressesForPostcode('CF24 0RZ'));
+
+    expect(http.get).toHaveBeenCalledWith('/lookup/CF24 0RZ', undefined, false);
+    expect(result[result.length - 1].Country).toBe('Deyrnas Unedig');
+  });
+
   it('preserves every postcode result in service order while normalizing each record', async () => {
     const http = { get: vi.fn().mockReturnValue(of({ results: [
       { DPA: { ORGANISATION_NAME: 'FIRST OFFICE', BUILDING_NUMBER: '1', THOROUGHFARE_NAME: 'MAIN ROAD', POST_TOWN: 'LEEDS', POSTCODE: 'LS1 1AA' } },

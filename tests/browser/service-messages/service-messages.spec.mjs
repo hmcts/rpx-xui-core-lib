@@ -136,7 +136,9 @@ test('L1 standalone messages retain safe bilingual HTML and sanitize scripts, ev
   await expect(message.locator('h2').nth(1).locator('em')).toHaveText('Hysbysiad Cymraeg');
   await expect(message.getByRole('link', { name: 'Read service details' })).toHaveAttribute('href', '/coverage');
   await expect(message.locator('script, [onclick]')).toHaveCount(0);
-  await expect(message.getByRole('link', { name: 'Unsafe link fixture' })).not.toHaveAttribute('href', /^javascript:/i);
+  const unsafeLink = message.locator('a').filter({ hasText: 'Unsafe link fixture' });
+  await expect(unsafeLink).toBeVisible();
+  expect(await unsafeLink.getAttribute('href')).toBeNull();
 });
 
 test('L1 standalone keyboard dismissal emits the complete supplied key exactly once', async ({ page }) => {

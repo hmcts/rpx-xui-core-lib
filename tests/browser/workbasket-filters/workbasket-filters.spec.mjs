@@ -21,9 +21,27 @@ test('Workbasket filters renders its selectors and host fields accessibly', asyn
   await expect(page.getByRole('heading', { name: 'Workbasket filters diagnostic' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Jurisdiction' }).locator('option:checked')).toHaveText('Probate');
   await expect(page.getByRole('combobox', { name: 'Case type' })).toBeEnabled();
-  await expect(page.getByRole('combobox', { name: 'State' })).toBeEnabled();
+  const state = page.getByRole('button', { name: 'State' });
+  await expect(state).toBeEnabled();
+  await expect(state).toHaveText('Open');
+  await expect(page.getByRole('group', { name: 'State selection actions' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Select All', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Unselect All', exact: true })).toBeEnabled();
   await expect(page.getByLabel('Case reference')).toBeVisible();
   await expect(page.locator('#dynamic-inputs')).toHaveAttribute('data-count', '1');
+
+  await state.click();
+  await expect(state).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('group', { name: 'State options' })).toBeVisible();
+  await state.press('Escape');
+  await expect(page.getByRole('group', { name: 'State options' })).toHaveCount(0);
+  await expect(state).toBeFocused();
+
+  await state.click();
+  await expect(page.getByRole('group', { name: 'State options' })).toBeVisible();
+  await page.getByRole('heading', { name: 'Workbasket filters diagnostic' }).click();
+  await expect(page.getByRole('group', { name: 'State options' })).toHaveCount(0);
+
   const jurisdiction = page.getByRole('combobox', { name: 'Jurisdiction' });
   for (const [width, expectedFontSize] of [[640, 14.67], [641, 16]]) {
     await page.setViewportSize({ width, height: 720 });
@@ -39,12 +57,18 @@ test('Workbasket filters applies the selected state with its query parameters an
   const errors = pageErrors(page);
   await page.goto('/workbasket-filters');
 
-  await page.getByRole('combobox', { name: 'State' }).selectOption({ label: 'Closed' });
+  const state = page.getByRole('button', { name: 'State' });
+  await state.click();
+  await expect(page.getByRole('checkbox', { name: 'Open' })).toBeChecked();
+  await page.getByRole('checkbox', { name: 'Closed' }).check();
+  await expect(page.getByRole('group', { name: 'State options' })).toBeVisible();
+  await expect(state).toHaveText('2 selected');
+  await expect(page.getByRole('button', { name: 'Select All', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: 'Apply filter' }).click();
   await expect.poll(() => fixture(page)).toMatchObject({
     applied: {
-      selected: { jurisdiction: { id: 'PROBATE' }, caseType: { id: 'Grant' }, caseState: { id: 'Closed' }, page: 1 },
-      queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Closed' }
+      selected: { jurisdiction: { id: 'PROBATE' }, caseType: { id: 'Grant' }, caseState: [{ id: 'Open' }, { id: 'Closed' }], page: 1 },
+      queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open,Closed' }
     },
     resets: 0
   });
@@ -61,7 +85,7 @@ test('Workbasket filters disables dependent controls when no case types or state
 
   const jurisdiction = page.getByRole('combobox', { name: 'Jurisdiction' });
   const caseType = page.getByRole('combobox', { name: 'Case type' });
-  const state = page.getByRole('combobox', { name: 'State' });
+  const state = page.getByRole('button', { name: 'State' });
   const apply = page.getByRole('button', { name: 'Apply filter' });
 
   await jurisdiction.selectOption({ label: 'No case types' });
@@ -73,12 +97,12 @@ test('Workbasket filters disables dependent controls when no case types or state
   await expect(caseType).toBeEnabled();
   await expect(caseType.locator('option:checked')).toHaveText('No states available');
   await expect(state).toBeDisabled();
-  await expect(state.locator('option:checked')).toHaveText('Any');
+  await expect(state).toHaveText('Any');
   await expect(apply).toBeEnabled();
   await apply.click();
   await expect.poll(() => fixture(page)).toMatchObject({
     applied: {
-      selected: { jurisdiction: { id: 'NO_STATES' }, caseType: { id: 'NO_STATES_TYPE' }, caseState: null },
+      selected: { jurisdiction: { id: 'NO_STATES' }, caseType: { id: 'NO_STATES_TYPE' }, caseState: [] },
       queryParams: { jurisdiction: 'NO_STATES', 'case-type': 'NO_STATES_TYPE' }
     }
   });

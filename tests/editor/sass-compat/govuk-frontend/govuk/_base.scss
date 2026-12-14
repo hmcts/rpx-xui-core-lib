@@ -1,0 +1,8 @@
+@forward 'govuk-frontend/dist/govuk/base';
+@use 'govuk-frontend/dist/govuk/base' as govuk;
+
+@mixin mq($from: null, $until: null, $and: null) {
+  @include govuk.govuk-media-query($from: $from, $until: $until, $and: $and) {
+    @content;
+  }
+}

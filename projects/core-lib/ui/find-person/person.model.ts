@@ -40,6 +40,7 @@ export enum PersonRole {
   LEGAL_OPERATIONS = 'Legal Ops',
   ADMIN = 'Admin',
   CTSC = 'CTSC',
+  ENFORCEMENT = 'Enforcement',
   ALL = 'All',
 }
 
@@ -51,5 +52,6 @@ export enum RoleCategory {
   CTSC = 'CTSC',
   PROFESSIONAL = 'PROFESSIONAL',
   CITIZEN = 'CITIZEN',
+  ENFORCEMENT = 'ENFORCEMENT',
   ALL = 'ALL'
 }

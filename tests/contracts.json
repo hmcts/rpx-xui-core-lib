@@ -343,7 +343,9 @@
       "terms display delegates HTML sanitization with the HTML security context",
       "selected case cannot remove a user with a pending unshare when removal is enabled",
       "selected case removal uses the requested case and IDAM identity and respects pending unshares",
-      "selected case cancellation requires the matching IDAM user in that case pending changes"
+      "selected case cancellation requires the matching IDAM user in that case pending changes",
+      "find-person Enforcement role filters categories and preserves source role precedence",
+      "ENFORCEMENT domain forwards its role to caseworker lookup"
     ]
   },
   "browser": {
@@ -3330,6 +3332,18 @@
         "title": "Core mandatory multi select becomes invalid when its selection is removed and recovers when restored",
         "feature": "toolkit-field-controls",
         "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Workbasket date range normalizes both selected days and survives a case-type change",
+        "feature": "workbasket-filters",
+        "file": "tests/browser/workbasket-filters/date-picker-range.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Workbasket date range reports an inverted range and does not persist invalid filters",
+        "feature": "workbasket-filters",
+        "file": "tests/browser/workbasket-filters/date-picker-range.spec.mjs"
       }
     ]
   },
@@ -4620,6 +4634,11 @@
         "projectName": "chromium",
         "title": "case edit submit hides event notes for a case-flag submission",
         "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "opens a selected PDF in the media viewer and exposes its document actions",
+        "file": "tests/editor/case-file-media.spec.mjs"
       }
     ]
   },
@@ -6600,6 +6619,8 @@
       "CaseworkerService migration contract trims display names and omits absent email values",
       "CaseworkerService migration contract returns no users when the role and name filters do not match",
       "CaseworkerService migration contract records and rethrows a failed staff search",
+      "CaseworkerService migration contract returns only ADMIN users for an ADMIN-only search, including users with multiple roles",
+      "CaseworkerService migration contract returns an empty list when the staff cache has no users",
       "JudicialworkerService migration contract posts the requested judicial users and service to Work Allocation",
       "JudicialworkerService migration contract records and rethrows a failed judicial-user request",
       "Case file document actions adds Change folder only when moving is permitted",
@@ -7096,6 +7117,8 @@
       "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup",
       "CommonLib service-message child parity renders sanitized rich text and emits the exact message object when hidden",
       "CommonLib service-message child parity normalizes nullish message content to an empty string",
+      "CommonLib service-message child parity retains the complete CommonLib SafeHtml tag allowlist",
+      "CommonLib service-message child parity sanitizes with a server document when the global Node constructor is unavailable",
       "Case service original assertion parity requests case history from its configured endpoint with event-view media headers",
       "Case service original assertion parity hydrates returned case history without losing nested event and tab values",
       "Case service original assertion parity classifies both incomplete event statuses while rejecting complete and unknown statuses",
@@ -7628,7 +7651,39 @@
       "Toolkit FocusService parity looks up the configured target and does nothing when it is absent",
       "Toolkit FocusService parity looks up the configured target and focuses it when present",
       "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href",
-      "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
+      "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option",
+      "CommonLib service-message error rendering parity renders configuration error messages as literal text instead of parsing markup",
+      "Address lookup migration contract should expect Country to be in welsh if Language and country code are welsh",
+      "DatePickerRangeComponent Toolkit source parity should set the range to the start and end of the selected days",
+      "DatePickerRangeComponent Toolkit source parity should reset both date controls",
+      "DatePickerRangeComponent Toolkit source parity should leave empty, missing and invalid controls unchanged when normalising",
+      "DatePickerRangeComponent Toolkit source parity should leave a malformed date unchanged and report it as invalid",
+      "DatePickerRangeComponent Toolkit source parity should identify its range controls",
+      "DatePickerRangeComponent Toolkit source parity should allow validation before the date controls are registered",
+      "DatePickerRangeComponent Toolkit source parity should flag and emit an error when Date To is older than Date From",
+      "DatePickerRangeComponent Toolkit source parity should allow Date To to be the same as Date From",
+      "DatePickerRangeComponent Toolkit source parity should clear only the range error when the range is corrected",
+      "DatePickerRangeComponent Toolkit source parity should report a non-empty invalid date even when the picker has not attached a parse error",
+      "DatePickerRangeComponent Toolkit source parity should report picker errors against the named date fields on the range",
+      "DatePickerRangeComponent Toolkit source parity should report a maximum date error against the named date field on the range",
+      "DatePickerRangeComponent Toolkit source parity should not add an inverted-range error when a date control already has a picker error",
+      "Workbasket Filters component contracts normalizes selected date bounds before applying Workbasket filters",
+      "Workbasket Filters component contracts emits invalid range errors and applies without persisting the filters",
+      "Workbasket Filters component contracts preserves date controls while clearing case-type-specific filters",
+      "CommonLib current-template parity renders the selected-case access table with its hidden accessible caption",
+      "CommonLib current-template parity renders the selected-case confirmation table with its hidden accessible caption",
+      "CommonLib current-template parity renders the GOV.UK table-head class on the user-list header",
+      "CommonLib current-template parity renders markup-like primary-navigation labels as literal text",
+      "Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=true",
+      "Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=false",
+      "Read field filtering migration contract isolated collection show-condition context parity evaluates SINGLE_DATE collection conditions with applicantFirst=true",
+      "Read field filtering migration contract isolated collection show-condition context parity evaluates SINGLE_DATE collection conditions with applicantFirst=false",
+      "Read field filtering migration contract isolated collection show-condition context parity evaluates an item before either sibling parent is rendered",
+      "Read field filtering migration contract isolated collection show-condition context parity keeps sibling collection items independent across repeated renders",
+      "Read field filtering migration contract isolated collection show-condition context parity hides date fields when the collection item has no date discriminator",
+      "Read field filtering migration contract isolated collection show-condition context parity keeps root conditions for a prefixed complex field outside a collection",
+      "Read field filtering migration contract isolated collection show-condition context parity does not mutate shared form data when sibling values include undefined",
+      "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value"
     ]
   },
   "cookieBannerUnit": {

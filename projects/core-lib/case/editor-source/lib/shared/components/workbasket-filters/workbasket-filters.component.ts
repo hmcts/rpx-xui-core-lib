@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CaseField } from '../../domain/definition/case-field.model';
 import { FieldsUtils } from '../../services/fields/fields.utils';
 import { WorkbasketInput } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
+import type { WorkbasketFilterValidationError } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 
 @Component({
   selector: 'ccd-workbasket-filters',
@@ -31,6 +32,9 @@ export class WorkbasketFiltersComponent {
   // Preserve the Toolkit public event contract until consumer migration.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public onReset: EventEmitter<any> = new EventEmitter();
+
+  @Output()
+  public validationErrors: EventEmitter<WorkbasketFilterValidationError[]> = new EventEmitter();
 
   private lastInputs: WorkbasketInput[];
   public caseFields: CaseField[] = [];

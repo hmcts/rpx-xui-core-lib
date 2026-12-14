@@ -1,4 +1,5 @@
 import { Component, importProvidersFrom } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { WorkbasketFiltersModule, WorkbasketApplyEvent, WorkbasketFilterStorage, WorkbasketInput, WorkbasketJurisdiction, WORKBASKET_ALERTS, WORKBASKET_FILTER_STORAGE, WORKBASKET_INPUT_SOURCE, WORKBASKET_JURISDICTION } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
@@ -8,7 +9,10 @@ import { of } from 'rxjs';
 const jurisdictions: WorkbasketJurisdiction[] = [{
   id: 'PROBATE',
   name: 'Probate',
-  caseTypes: [{ id: 'Grant', name: 'Grant', states: [{ id: 'Open', name: 'Open', order: 1 }, { id: 'Closed', name: 'Closed', order: 2 }] }]
+  caseTypes: [
+    { id: 'Grant', name: 'Grant', states: [{ id: 'Open', name: 'Open', order: 1 }, { id: 'Closed', name: 'Closed', order: 2 }] },
+    { id: 'Grant-Review', name: 'Grant review', states: [{ id: 'Review', name: 'Review', order: 1 }] }
+  ]
 }, {
   id: 'NO_TYPES',
   name: 'No case types',
@@ -61,7 +65,11 @@ const storage: WorkbasketFilterStorage = {
 
 declare global {
   interface Window {
-    workbasketFiltersFixture: () => { applied: WorkbasketApplyEvent | null; resets: number };
+    workbasketFiltersFixture: () => {
+      applied: WorkbasketApplyEvent | null;
+      formValues: Record<string, unknown> | null;
+      resets: number;
+    };
   }
 }
 
@@ -77,7 +85,13 @@ export function startWorkbasketFiltersGallery() {
     ]
   }).then(application => {
     const component = application.components[0].instance as WorkbasketFiltersGallery;
-    window.workbasketFiltersFixture = () => ({ applied: component.applied, resets: component.resets });
+    window.workbasketFiltersFixture = () => ({
+      applied: component.applied,
+      formValues: component.applied?.selected.formGroup instanceof FormGroup
+        ? component.applied.selected.formGroup.getRawValue()
+        : null,
+      resets: component.resets
+    });
     return application;
   });
 }

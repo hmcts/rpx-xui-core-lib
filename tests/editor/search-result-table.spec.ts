@@ -207,8 +207,12 @@ describe('Search result table accessibility', () => {
 
     expect(fixture.componentInstance.appliedWorkbasketEvents).toHaveLength(1);
     const applied = fixture.componentInstance.appliedWorkbasketEvents[0];
-    expect(applied.selected.formGroup?.getRawValue()).toEqual({ Mode: 'expanded', District: 'Local district' });
-    expect(coreFilters.formGroup.getRawValue()).toEqual({ Mode: 'expanded', District: 'Local district' });
+    expect(applied.selected.formGroup?.getRawValue()).toEqual({
+      Mode: 'expanded', District: 'Local district', dateFrom: null, dateTo: null
+    });
+    expect(coreFilters.formGroup.getRawValue()).toEqual({
+      Mode: 'expanded', District: 'Local district', dateFrom: null, dateTo: null
+    });
   }, fullSuiteHeavyTestTimeoutMs);
 
   it('defaults Workbasket Apply focus to a rendered Core results heading', async () => {

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { MatDialogModule } from '@angular/material/dialog';
@@ -12,10 +12,12 @@ import {
   CaseField,
   CaseNotifier,
   FormatTranslatorService,
+  HttpService,
   LoadingService,
   SessionStorageService
 } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseFileViewFieldComponent, FileViewReadModule } from '@hmcts/rpx-xui-core-lib/case/file-view-read';
+import { RpxTranslationModule as LegacyRpxTranslationModule } from 'rpx-xui-translation';
 import {
   CaseFileViewCategory,
   CaseFileViewDocument,
@@ -30,6 +32,15 @@ const DOCUMENTS_KEY = 'core-file-view-documents';
 const DOCUMENT_MOVES_KEY = 'core-file-view-moves';
 type FileViewWindowAction = { action: 'openOnNewTab'; url: string } |
   { action: 'openOnNewTabWithMessage'; url: string; message: string; token: string };
+
+@Component({
+  selector: 'xui-media-viewer-styles-host',
+  template: '',
+  styleUrls: ['./media-viewer.scss'],
+  encapsulation: ViewEncapsulation.None,
+  standalone: false
+})
+class MediaViewerStylesHost {}
 
 @Component({
   selector: 'xui-file-view-read-browser-host',
@@ -68,12 +79,12 @@ function category(id: string, name: string, order: number, documents: CaseFileVi
   });
 }
 
-function initialDocuments(caseFileSearchParity = false): CategoriesAndDocuments {
+function initialDocuments(caseFileSearchParity = false, caseFileMedia = false): CategoriesAndDocuments {
   return Object.assign(new CategoriesAndDocuments(), {
     case_version: 7,
     categories: [
       category('beers', 'Beers', 1, [
-        makeDocument('Lager encyclopedia.pdf', '/fixtures/lager.pdf', '2026-11-03T12:00:00.000Z'),
+        makeDocument('Lager encyclopedia.pdf', caseFileMedia ? '/fixtures/case-file-media.pdf' : '/fixtures/lager.pdf', '2026-11-03T12:00:00.000Z'),
         makeDocument(caseFileSearchParity ? 'Ale encyclopedia.pdf' : 'Ale guide.pdf', '/fixtures/ale.pdf', '2026-11-02T12:00:00.000Z'),
         makeDocument(caseFileSearchParity ? 'Stout encyclopedia.pdf' : 'Stout notes.pdf', '/fixtures/stout.pdf', '2026-11-01T12:00:00.000Z')
       ]),
@@ -124,10 +135,14 @@ function applyDocumentMove(attributePath: string, newCategory: string): void {
 
 export async function createFileViewReadHost(): Promise<void> {
   TestBed.resetTestingModule();
+  const rendersMediaViewer = new URLSearchParams(location.search).has('case-file-media');
   const windowActions: FileViewWindowAction[] = [];
   Object.assign(window, { __coreFileViewWindowActions: windowActions });
   if (!sessionStorage.getItem(DOCUMENTS_KEY)) {
-    persistDocuments(initialDocuments(new URLSearchParams(location.search).has('case-file-search-parity')));
+    persistDocuments(initialDocuments(
+      new URLSearchParams(location.search).has('case-file-search-parity'),
+      rendersMediaViewer
+    ));
   }
   sessionStorage.setItem('userDetails', JSON.stringify({ roles: ['caseworker'] }));
 
@@ -147,15 +162,41 @@ export async function createFileViewReadHost(): Promise<void> {
       return of(true);
     }
   };
-  const documentManagementService = {
+  const legacyDocumentManagementService = {
     isHtmlDocument: () => false,
     getDocumentBinaryUrl: (value: { document_binary_url?: string }) => value.document_binary_url ?? '',
     getMediaViewerInfo: (value: object) => JSON.stringify(value)
   };
+  const appConfig = {
+    getAnnotationApiUrl: (): string => '/em-anno',
+    getCdamExclusionList: (): string => '',
+    getDocumentManagementUrl: (): string => '',
+    getDocumentManagementUrlV2: (): string => '',
+    getHrsUrl: (): string => '',
+    getIcpJurisdictions: (): string[] => [],
+    getRemoteDocumentManagementUrl: (): string => '',
+    getRemoteHrsUrl: (): string => ''
+  };
+  const sessionStorageService = { getItem: (key: string) => sessionStorage.getItem(key) };
+  // This rendered integration uses the production Core URL/content-type rules. Its HTTP dependency is not called here.
+  const documentManagementService = rendersMediaViewer
+    ? new DocumentManagementService({} as HttpService, appConfig as AbstractAppConfig, sessionStorageService as SessionStorageService)
+    : legacyDocumentManagementService;
 
   await TestBed.configureTestingModule({
-    imports: [FileViewReadModule, MatDialogModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
-    declarations: [FileViewReadBrowserHost],
+    imports: [
+      FileViewReadModule,
+      MatDialogModule,
+      StoreModule.forRoot({}),
+      EffectsModule.forRoot([]),
+      ...(rendersMediaViewer ? [LegacyRpxTranslationModule.forRoot({
+        baseUrl: '/translations',
+        debounceTimeMs: 0,
+        validity: { days: 1 },
+        testMode: false
+      })] : [])
+    ],
+    declarations: [FileViewReadBrowserHost, MediaViewerStylesHost],
     providers: [
       provideRouter([]),
       provideNoopAnimations(),
@@ -163,7 +204,7 @@ export async function createFileViewReadHost(): Promise<void> {
       { provide: CaseFileViewService, useValue: caseFileViewService },
       { provide: DocumentManagementService, useValue: documentManagementService },
       { provide: LoadingService, useValue: { register: (): string => 'file-view-loading', unregister: (): void => undefined } },
-      { provide: SessionStorageService, useValue: { getItem: (key: string) => sessionStorage.getItem(key) } },
+      { provide: SessionStorageService, useValue: sessionStorageService },
       { provide: WindowService, useValue: {
         openOnNewTab: (url: string): void => { windowActions.push({ action: 'openOnNewTab', url }); },
         openOnNewTabWithMessage: (url: string, message: string, token: string): void => {
@@ -171,11 +212,17 @@ export async function createFileViewReadHost(): Promise<void> {
         }
       } },
       { provide: CaseNotifier, useValue: { cachedCaseView: { case_type: { jurisdiction: { id: 'PUBLIC' } } } } },
-      { provide: AbstractAppConfig, useValue: { getIcpJurisdictions: (): string[] => [] } },
+      { provide: AbstractAppConfig, useValue: appConfig },
       { provide: FormatTranslatorService, useClass: FormatTranslatorService },
       { provide: RpxTranslationService, useValue: { language: 'en', language$: of('en'), getTranslation$: (value: string) => of(value) } }
     ]
   }).compileComponents();
+
+  if (rendersMediaViewer) {
+    const mediaViewerStylesFixture = TestBed.createComponent(MediaViewerStylesHost);
+    document.body.appendChild(mediaViewerStylesFixture.nativeElement);
+    mediaViewerStylesFixture.detectChanges();
+  }
 
   const fixture = TestBed.createComponent(FileViewReadBrowserHost);
   document.body.appendChild(fixture.nativeElement);

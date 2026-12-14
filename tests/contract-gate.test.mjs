@@ -161,6 +161,10 @@ const unitNames = [
   "radio validator supports FormArray validity and empty containers",
 ];
 unitNames.push('judicial display name uses name and email when fullName is absent');
+unitNames.push(
+  'find-person Enforcement role filters categories and preserves source role precedence',
+  'ENFORCEMENT domain forwards its role to caseworker lookup',
+);
 unitNames.push('terms display delegates HTML sanitization with the HTML security context');
 unitNames.push('selected case stops listening to shared state when destroyed',
   'SelectedCaseListComponent stops listening to shared state when destroyed',
@@ -1174,6 +1178,8 @@ addedBrowserJourneys.push(...[
   "Workbasket filters renders its selectors and host fields accessibly",
   "Workbasket filters applies the selected state with its query parameters and resets",
   "Workbasket filters disables dependent controls when no case types or states are available",
+  "Workbasket date range normalizes both selected days and survives a case-type change",
+  "Workbasket date range reports an inverted range and does not persist invalid filters",
   "search results gallery renders synthetic cases and selects only shareable cases",
   "search results gallery sorts locally and changes pages",
   "search results gallery emits delegated sort and page changes",

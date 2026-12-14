@@ -1,7 +1,7 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import type { ActivatedRoute } from '@angular/router';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
-import { WorkbasketFiltersComponent } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
+import { DatePickerRangeComponent, WorkbasketFiltersComponent } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import type { WorkbasketApplyEvent, WorkbasketInput, WorkbasketInputSource } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -82,7 +82,7 @@ describe('Workbasket Filters component contracts', () => {
       queryParams: savedQuery,
       selected: {
         jurisdiction: component.jurisdictions[1], caseType: component.jurisdictions[1].caseTypes[0],
-        caseState: null, formGroup: savedValues, init: false, page: 1, metadataFields: ['party.surname']
+        caseState: [], formGroup: savedValues, init: false, page: 1, metadataFields: ['party.surname']
       }
     });
   });
@@ -96,7 +96,7 @@ describe('Workbasket Filters component contracts', () => {
 
     expect(source.getWorkbasketInputs).toHaveBeenCalledExactlyOnceWith('PROBATE', 'Grant');
     expect(applied.mock.lastCall?.[0].queryParams).toEqual({ jurisdiction: 'PROBATE', 'case-type': 'Grant' });
-    expect(component.selected.caseState).toBeNull();
+    expect(component.selected.caseState).toEqual([]);
     expect(component.isCaseStatesDropdownDisabled()).toBe(false);
   });
 
@@ -153,8 +153,8 @@ describe('Workbasket Filters component contracts', () => {
     expect(source.getWorkbasketInputs).toHaveBeenCalledExactlyOnceWith('PROBATE', 'Grant');
     expect(component.isApplyButtonDisabled()).toBe(true);
     expect(component.isCaseTypesDropdownDisabled()).toBe(true);
-    expect(component.selected.caseState).toBeNull();
-    expect(component.formGroup.getRawValue()).toEqual({});
+    expect(component.selected.caseState).toEqual([]);
+    expect(component.formGroup.getRawValue()).toEqual({ dateFrom: null, dateTo: null });
     expect(memory.has(formKey)).toBe(false);
   });
 
@@ -170,7 +170,7 @@ describe('Workbasket Filters component contracts', () => {
     expect(source.getWorkbasketInputs.mock.calls).toEqual([['PROBATE', 'Grant'], ['CIVIL', 'Claim']]);
     expect(jurisdiction.announceSelectedJurisdiction).toHaveBeenLastCalledWith(component.jurisdictions[1]);
     expect(component.selected.caseType).toBe(component.jurisdictions[1].caseTypes[0]);
-    expect(component.selected.caseState).toBeNull();
+    expect(component.selected.caseState).toEqual([]);
     expect(component.isApplyButtonDisabled()).toBe(false);
     expect(component.isCaseStatesDropdownDisabled()).toBe(true);
   });
@@ -197,7 +197,7 @@ describe('Workbasket Filters component contracts', () => {
     expect(source.getWorkbasketInputs).toHaveBeenCalledTimes(1);
     expect(component.isApplyButtonDisabled()).toBe(true);
     expect(component.isCaseStatesDropdownDisabled()).toBe(true);
-    expect(component.formGroup.getRawValue()).toEqual({});
+    expect(component.formGroup.getRawValue()).toEqual({ dateFrom: null, dateTo: null });
   });
 
   it('ignores failure from a stale request and recovers from failure in the current request', () => {
@@ -261,6 +261,65 @@ describe('Workbasket Filters component contracts', () => {
     expect(memory.get(queryKey)).toBe(ownedValue({ jurisdiction: 'PROBATE', 'case-type': 'Grant' }));
   });
 
+  it('normalizes selected date bounds before applying Workbasket filters', () => {
+    const { component, memory, applied } = setup();
+    const dateRange = new DatePickerRangeComponent();
+    dateRange.formGroup = component.formGroup;
+    component.datePickerRange = dateRange;
+    component.formGroup.get('dateFrom')?.setValue('2026-11-01');
+    component.formGroup.get('dateTo')?.setValue('2026-11-16');
+
+    component.apply(true);
+
+    expect(component.formGroup.getRawValue()).toEqual({
+      dateFrom: '2026-11-01T00:00:00.000',
+      dateTo: '2026-11-16T23:59:59.999'
+    });
+    expect(applied.mock.lastCall?.[0].selected.formGroup).toBe(component.formGroup);
+    expect(JSON.parse(JSON.parse(memory.get(formKey) ?? '{}').value)).toEqual(component.formGroup.getRawValue());
+  });
+
+  it('emits invalid range errors and applies without persisting the filters', () => {
+    const { component, memory, applied } = setup();
+    const dateRange = new DatePickerRangeComponent();
+    dateRange.formGroup = component.formGroup;
+    component.datePickerRange = dateRange;
+    component.formGroup.get('dateFrom')?.setValue('2026-11-16');
+    component.formGroup.get('dateTo')?.setValue('2026-11-01');
+    const emitted: unknown[] = [];
+    dateRange.validationErrors.subscribe(errors => component.onDateRangeValidationErrors(errors));
+    component.validationErrors.subscribe(errors => emitted.push(errors));
+
+    component.apply(true);
+
+    expect(emitted.at(-1)).toEqual([{
+      id: 'dateTo', message: DatePickerRangeComponent.DATE_RANGE_ERROR_MESSAGE
+    }]);
+    expect(emitted).toHaveLength(1);
+    expect(applied).toHaveBeenCalledOnce();
+    expect(memory.has(formKey)).toBe(false);
+    expect(memory.has(queryKey)).toBe(false);
+  });
+
+  it('preserves date controls while clearing case-type-specific filters', () => {
+    const { component, queryParams, snapshot, source } = setup();
+    snapshot.queryParams = { jurisdiction: 'PROBATE', 'case-type': 'Grant' };
+    component.ngOnInit();
+    queryParams.next(snapshot.queryParams);
+    component.formGroup = new FormGroup({
+      dateFrom: new FormControl('2026-11-01'),
+      dateTo: new FormControl('2026-11-16'),
+      dynamicField: new FormControl('value')
+    });
+    component.selected.jurisdiction = component.jurisdictions[1];
+    component.selected.caseType = component.jurisdictions[1].caseTypes[0];
+
+    component.onCaseTypeIdChange();
+
+    expect(source.getWorkbasketInputs).toHaveBeenCalledWith('CIVIL', 'Claim');
+    expect(component.formGroup.getRawValue()).toEqual({ dateFrom: '2026-11-01', dateTo: '2026-11-16' });
+  });
+
   it('retains active controls when the region is unchanged or the form has no region control', () => {
     const { component, memory } = setup();
     component.formGroup = new FormGroup({ regionList: new FormControl('North'), regionFilter: new FormControl('Current filter') });
@@ -302,7 +361,8 @@ describe('Workbasket Filters component contracts', () => {
     component.apply(true);
 
     expect(snapshot.queryParams).toEqual({});
-    expect(component.selected.formGroup).toBeNull();
+    expect(component.selected.formGroup).toBe(component.formGroup);
+    expect(component.formGroup.getRawValue()).toEqual({ dateFrom: null, dateTo: null });
     expect(memory.has(queryKey)).toBe(false);
     expect(memory.has(formKey)).toBe(false);
   });

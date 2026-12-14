@@ -43,6 +43,23 @@ test('unknown domain and short term return empty results', async t => {
   component.domain = /** @type {import('@hmcts/rpx-xui-core-lib/ui/find-person').PersonRole} */ (/** @type {unknown} */ ('not-a-domain')); assert.deepEqual(await firstValueFrom(component.filter('worker')), []);
   component.domain = PersonRole.ALL; assert.deepEqual(await firstValueFrom(component.filter('ab')), []);
 });
+
+test('ENFORCEMENT domain forwards its role to caseworker lookup', async t => {
+  const { component, calls, caseworkers } = setup(t);
+  component.domain = PersonRole.ENFORCEMENT;
+  component.services = 'IA';
+  component.userIncluded = true;
+  component.assignedUser = ['already-assigned'];
+
+  assert.deepEqual(await firstValueFrom(component.filter('worker')), caseworkers);
+  assert.deepEqual(calls.find(([kind]) => kind === 'caseworkers'), ['caseworkers', {
+    searchTerm: 'worker',
+    userRole: PersonRole.ENFORCEMENT,
+    services: ['IA'],
+    userIncluded: true,
+    assignedUser: ['already-assigned']
+  }]);
+});
 test('display names and field-change event preserve the component contract', t => {
   const { component } = setup(t); let changes = 0;
   component.personFieldChanged.subscribe(() => changes++); component.onInput();

@@ -96,7 +96,8 @@ export class FindPersonComponent implements OnInit, OnDestroy {
         }
         case PersonRole.CTSC:
         case PersonRole.LEGAL_OPERATIONS:
-        case PersonRole.ADMIN: {
+        case PersonRole.ADMIN:
+        case PersonRole.ENFORCEMENT: {
           return findCaseworkersOrAdminsOrCtsc;
         }
         default: {

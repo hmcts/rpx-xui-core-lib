@@ -15,7 +15,9 @@ test('primary navigation is login-gated, labelled, translated and route-aware', 
   await expect(navigation.getByRole('link', { name: 'Open applications' })).toHaveAttribute('aria-current', 'page');
   await expect(navigation.getByRole('link', { name: 'Closed applications' })).not.toHaveAttribute('aria-current');
   await expect(navigation.getByRole('link', { name: 'Open applications' })).toHaveAttribute('href', /\/open$/);
-  await expect(navigation.locator('strong')).toHaveText('Open applications');
+  const markupLikeLabel = navigation.getByRole('link', { name: '<strong>Open applications</strong>' });
+  await expect(markupLikeLabel).toBeVisible();
+  await expect(markupLikeLabel.locator('strong')).toHaveCount(0);
 
   const translated = page.waitForResponse('**/translations/cy');
   await page.getByRole('button', { name: 'Cymraeg' }).click();

@@ -1,0 +1,23 @@
+<fieldset class="date-range" [class.date-range--error]="dateRangeErrors.length > 0">
+  <legend class="date-range__legend">Last Modified Date:</legend>
+  <div class="date-range__fields">
+    <div class="form-group">
+      <label class="form-label" for="dateFrom">Date From</label>
+      <input id="dateFrom" class="form-control" type="date"
+        [value]="dateInputValue('dateFrom')"
+        [attr.aria-invalid]="errorMessage('dateFrom') ? 'true' : null"
+        [attr.aria-describedby]="errorMessage('dateFrom') ? 'dateFrom-error' : null"
+        (change)="setDateValue('dateFrom', $any($event.target).value)">
+      <span id="dateFrom-error" class="error-message" *ngIf="errorMessage('dateFrom')">{{errorMessage('dateFrom')}}</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="dateTo">Date To</label>
+      <input id="dateTo" class="form-control" type="date"
+        [value]="dateInputValue('dateTo')"
+        [attr.aria-invalid]="errorMessage('dateTo') ? 'true' : null"
+        [attr.aria-describedby]="errorMessage('dateTo') ? 'dateTo-error' : null"
+        (change)="setDateValue('dateTo', $any($event.target).value)">
+      <span id="dateTo-error" class="error-message" *ngIf="errorMessage('dateTo')">{{errorMessage('dateTo')}}</span>
+    </div>
+  </div>
+</fieldset>

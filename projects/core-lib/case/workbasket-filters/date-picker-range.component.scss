@@ -1,0 +1,28 @@
+.date-range {
+  border: 0;
+  margin: 0 0 1.875rem;
+  padding: 0;
+}
+
+.date-range__legend {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.date-range__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.date-range .form-group {
+  margin-bottom: 0;
+}
+
+.date-range .form-control {
+  max-width: 15rem;
+}
+
+.date-range--error input[aria-invalid='true'] {
+  border-color: #d4351c;
+}
