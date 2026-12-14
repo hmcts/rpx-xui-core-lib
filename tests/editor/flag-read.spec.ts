@@ -127,6 +127,32 @@ describe('Case flag summary migration contract', () => {
     expect(component.flagForSummaryDisplay).toEqual({ partyName: 'Jordan', flagDetail: { flagCode: 'NEW' } });
   });
 
+  it('displays the selected new flag in legal-representative Request Support context', () => {
+    const { component, launcher, launcherField } = makeComponent(
+      PaletteContext.CHECK_YOUR_ANSWER, CaseFlagDisplayContextParameter.CREATE_EXTERNAL
+    );
+    const selectedFlagsLocation = {
+      pathToFlagsFormGroup: 'partyFlags',
+      caseField: makeField('partyFlags', { type: 'Complex', id: 'Flags' }, {
+        partyName: 'Ann Peterson',
+        details: [
+          { id: 'persisted-flag', value: { name: 'Existing flag' } },
+          { value: { name: 'New flag', flagCode: 'NEW' } }
+        ]
+      })
+    };
+    (launcher.component as { selectedFlagsLocation?: unknown }).selectedFlagsLocation = selectedFlagsLocation;
+
+    component.ngOnInit();
+
+    expect(component.flagForSummaryDisplay).toEqual({
+      partyName: 'Ann Peterson', flagDetail: { name: 'New flag', flagCode: 'NEW' }
+    });
+    expect(component.pathToFlagsFormGroup).toBe('partyFlags');
+    expect(component.displayContextParameter).toBe(CaseFlagDisplayContextParameter.CREATE_EXTERNAL);
+    expect(launcherField.display_context_parameter).toBe(CaseFlagDisplayContextParameter.CREATE_EXTERNAL);
+  });
+
   it('uses the selected update flag and overlays the current status and form values', () => {
     const { component, launcher, stateService } = makeComponent(
       PaletteContext.CHECK_YOUR_ANSWER, CaseFlagDisplayContextParameter.UPDATE_2_POINT_1
