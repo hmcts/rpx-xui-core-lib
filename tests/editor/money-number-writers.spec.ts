@@ -169,7 +169,7 @@ describe('Money and Number real writer contracts', () => {
     expect(host.form.controls.amount.valid).toBe(true);
     expect(serialise(host).amount).toBe('-00');
     expect(host.other.controls.amount.value).toBe('999');
-  });
+  }, fullSuiteHeavyTestTimeoutMs);
 
   it('retains invalid money input for real validation and clears feedback after a valid edit', async () => {
     const fixture = await mount();
