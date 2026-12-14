@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { collectionValues, openCollectionPermissions } from './collection-permissions-gallery.mjs';
+import { collectionValues, openCollectionPermissions, showCollectionValues } from './collection-permissions-gallery.mjs';
 
 test('collection permissions without create or delete access disable both actions', async ({ page }) => {
   await openCollectionPermissions(page);
+  await showCollectionValues(page);
   const restricted = page.getByTestId('restricted-collection');
 
   await expect(restricted.getByRole('button', { name: 'Add new', exact: true }).first()).toBeDisabled();
@@ -13,6 +14,10 @@ test('collection permissions without create or delete access disable both action
 });
 
 test('collection permissions allow insertion independently and keep saved rows protected', async ({ page }) => {
+  const consoleErrors = [];
+  page.on('console', message => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
   await openCollectionPermissions(page, 'create');
   const restricted = page.getByTestId('restricted-collection');
   const removeButtons = restricted.getByRole('button', { name: /^Remove Restricted names/ });
@@ -25,11 +30,13 @@ test('collection permissions allow insertion independently and keep saved rows p
   await expect(removeButtons).toHaveCount(2);
   await expect(removeButtons.first()).toBeDisabled();
   await expect(removeButtons.nth(1)).toBeEnabled();
+  await showCollectionValues(page);
   await expect.poll(() => collectionValues(page)).toEqual({
     safe: 'Keep this note',
     names: [{ id: 'name-1', value: 'Alice' }],
     restrictedNames: [{ id: 'name-1', value: 'Alice' }, { id: null, value: null }]
   });
+  expect(consoleErrors.filter(message => message.includes('NG0100'))).toEqual([]);
 });
 
 test('collection permissions allow deletion independently and serialize the empty collection', async ({ page }) => {
@@ -43,6 +50,7 @@ test('collection permissions allow deletion independently and serialize the empt
   await dialog.getByRole('button', { name: 'Remove', exact: true }).click();
 
   await expect(dialog).toHaveCount(0);
+  await showCollectionValues(page);
   await expect(page.getByTestId('restricted-value')).toHaveText('[]');
   await expect.poll(() => collectionValues(page)).toEqual({
     safe: 'Keep this note',
@@ -59,6 +67,7 @@ test('collection editing adds and removes a draft without changing saved or rest
   await editable.getByRole('button', { name: 'Add new', exact: true }).first().click();
   await expect(editable.getByRole('button', { name: /^Remove Names/ })).toHaveCount(2);
   await expect(restricted.getByRole('button', { name: 'Remove Restricted names', exact: true })).toHaveCount(1);
+  await showCollectionValues(page);
   await expect.poll(() => collectionValues(page)).toEqual({
     safe: 'Keep this note',
     names: [{ id: 'name-1', value: 'Alice' }, { id: null, value: null }],
@@ -66,6 +75,7 @@ test('collection editing adds and removes a draft without changing saved or rest
   });
 
   await editable.getByRole('textbox').nth(1).fill('Bob');
+  await showCollectionValues(page);
   await expect.poll(() => collectionValues(page)).toMatchObject({
     names: [{ id: 'name-1', value: 'Alice' }, { id: null, value: 'Bob' }],
     restrictedNames: [{ id: 'name-1', value: 'Alice' }]
@@ -75,6 +85,7 @@ test('collection editing adds and removes a draft without changing saved or rest
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Remove', exact: true }).click();
 
+  await showCollectionValues(page);
   await expect.poll(() => collectionValues(page)).toEqual({
     safe: 'Keep this note',
     names: [{ id: 'name-1', value: 'Alice' }],

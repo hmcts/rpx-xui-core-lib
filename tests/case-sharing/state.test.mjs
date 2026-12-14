@@ -42,6 +42,21 @@ test('case sharing updates current state eagerly and does not require a host ech
   subscription.unsubscribe();
 });
 
+test('case sharing deduplicates repeated pending recipients and requests removal for existing access', () => {
+  const service = new CaseSharingStateService();
+  const existingUser = { ...person, email: 'follow-up@example.test' };
+  const addedUser = { ...person, idamId: 'follow-up-share-user', email: 'share-user@example.test' };
+  service.setCases([base('FOLLOW-001', { sharedWith: [existingUser], pendingShares: [], pendingUnshares: [] })]);
+
+  service.requestShare(addedUser);
+  service.requestShare(addedUser);
+
+  assert.deepEqual(service.getCases()[0].pendingShares, [addedUser]);
+  service.requestUnshare(existingUser);
+  assert.deepEqual(service.getCases()[0].pendingShares, [addedUser]);
+  assert.deepEqual(service.getCases()[0].pendingUnshares, [existingUser]);
+});
+
 test('case sharing unshares and cancels only the selected case', () => {
   const service = new CaseSharingStateService(); service.setCases([base('one',{sharedWith:[person]}),base('two',{sharedWith:[person]})]);
   const changed = service.requestUnshare(person,'one'); assert.deepEqual(changed[0].pendingUnshares,[person]); assert.equal(changed[1].pendingUnshares,undefined);

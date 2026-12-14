@@ -2733,6 +2733,8 @@
   "Case flag selection parity renders the no-selection error on the flag-type screen",
   "Case flag selection parity renders the required Other-description error on invalid continuation",
   "Case flag selection parity resolves party flag types using the case-type service code",
+  "FlagType Toolkit source parity returns a matching nested flag and its parent path",
+  "FlagType Toolkit source parity returns false and an empty path when the flag cannot be found",
   "Case flag interpreter parity filters languages in source order and falls back between locales",
   "Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters",
   "Case flag interpreter parity accepts 80 manual characters and rejects 81",

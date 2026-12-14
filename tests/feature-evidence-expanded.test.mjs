@@ -103,7 +103,7 @@ test('CommonLib spinner and loading lifecycle mappings preserve their partial so
   const remainingHash = 'd8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369';
 
   assert.deepEqual([app?.sourceSpecSha256, app?.caseInventory, app?.disposition], [appHash, { active: 39, skipped: 0 }, 'mapped']);
-  assert.deepEqual([remaining?.sourceSpecSha256, remaining?.caseInventory, remaining?.disposition], [remainingHash, { active: 11, skipped: 0 }, 'mapped']);
+  assert.deepEqual([remaining?.sourceSpecSha256, remaining?.caseInventory, remaining?.disposition], [remainingHash, { active: 11, skipped: 0 }, 'partial']);
   const spinnerLegacy = spinner?.legacy.find(item => item.path === 'e2e/src/app.spec.ts');
   assert.deepEqual(spinnerLegacy?.scenarios, [
     'should start and stop the loading spinner',
@@ -116,23 +116,43 @@ test('CommonLib spinner and loading lifecycle mappings preserve their partial so
   assert.deepEqual(loadingLegacy?.caseMappings?.[0]?.coreIds, ['package.loading-state-behavior']);
   assert.match(loadingLegacy?.caseMappings?.[0]?.note ?? '', /cookie and case-sharing assertions are not covered/i);
   assert.ok(loading?.gaps.some(gap => /cookie and case-sharing transitions/i.test(gap)));
+  const transitions = ledger.groups.find(item => item.id === 'common-cookie-case-sharing-state-transitions');
+  const transitionsLegacy = transitions?.legacy.find(item => item.path === 'e2e/src/remaining-coverage.spec.ts');
+  const transitionTitle = 'cookie, loading and case-sharing state preserve their transitions';
+  const transitionIds = [
+    'cookie service writes a strict cookie with the current default path and expiry',
+    'cookie deletion requires the matching real browser path and domain',
+    'case sharing deduplicates repeated pending recipients and requests removal for existing access'
+  ];
+  assert.deepEqual(transitionsLegacy?.sourceSpecSha256, remainingHash);
+  assert.deepEqual(transitionsLegacy?.caseInventory, { active: 11, skipped: 0 });
+  assert.deepEqual(transitionsLegacy?.scenarios, [transitionTitle]);
+  assert.deepEqual(transitionsLegacy?.caseMappings?.[0]?.coreIds, transitionIds);
+  assert.equal(transitionsLegacy?.caseMappings?.[0]?.status, 'partial-subscenario');
+  assert.match(transitionsLegacy?.caseMappings?.[0]?.note ?? '', /does not claim the combined consumer page/i);
+  assert.ok(transitions?.core.some(item => item.lane === 'browser' && item.id.title === transitionIds[0]));
+  assert.ok(transitions?.core.some(item => item.lane === 'browser' && item.id.title === transitionIds[1]));
+  assert.ok(transitions?.core.some(item => item.lane === 'unit' && item.id === transitionIds[2]));
+  assert.ok(transitionIds.every(id => inventory.unit.required.includes(id)
+    || inventory.cookieUnit.required.includes(id)
+    || inventory.browser.required.some(item => item.title === id)));
   assert.ok(inventory.browser.required.some(item => item.title === 'spinner start and stop controls track the mounted component state'));
 });
 
-test('CommonLib address source crosswalk maps only observed public journeys and retains fixture gaps', () => {
+test('CommonLib address crosswalk maps only observed service behavior and retains fixture gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'common-address-public-journey-partial');
   const expected = [
-    ['projects/exui-common-lib/src/lib/components/write-address/write-address.component.spec.ts', 'cc4818707669545514b0ffad38a0a60b407386039232a5f2eb75904769e51c8e', 11],
-    ['projects/exui-common-lib/src/lib/components/write-address-inputs/write-address-inputs.component.spec.ts', 'db127c4bf814f80ccb7a6a3623896c9f32ddee93ae8875e765dd06560db19fbf', 2],
-    ['projects/exui-common-lib/src/lib/services/address/address.service.spec.ts', 'a47660f8808a8fe5cc5d1ff951fbbb3482a55f53754e92a72782c9bf47f02fa9', 9],
+    ['projects/exui-common-lib/src/lib/components/write-address/write-address.component.spec.ts', 'cc4818707669545514b0ffad38a0a60b407386039232a5f2eb75904769e51c8e', 11, 'mapped'],
+    ['projects/exui-common-lib/src/lib/components/write-address-inputs/write-address-inputs.component.spec.ts', 'db127c4bf814f80ccb7a6a3623896c9f32ddee93ae8875e765dd06560db19fbf', 2, 'mapped'],
+    ['projects/exui-common-lib/src/lib/services/address/address.service.spec.ts', 'a47660f8808a8fe5cc5d1ff951fbbb3482a55f53754e92a72782c9bf47f02fa9', 9, 'partial'],
   ];
-  for (const [path, sha256, active] of expected) {
+  for (const [path, sha256, active, disposition] of expected) {
     const record = ledger.sources.common.testFiles.find(item => item.path === path);
     const legacy = group?.legacy.find(item => item.path === path);
     assert.equal(record?.sourceSpecSha256, sha256, String(path));
     assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, String(path));
-    assert.equal(record?.disposition, 'mapped', `${path}: partial mapping is explicit`);
+    assert.equal(record?.disposition, disposition, `${path}: aggregate disposition matches its per-case crosswalk`);
     assert.equal(legacy?.sourceSpecSha256, sha256, String(path));
     assert.equal(legacy?.caseInventory?.active, active, String(path));
   }
@@ -140,10 +160,58 @@ test('CommonLib address source crosswalk maps only observed public journeys and 
   assert.ok(coreHas('address lookup uses the external endpoint and writes the selected public model'));
   assert.ok(coreHas('blank postcode shows an error without issuing a lookup'));
   assert.ok(coreHas('manual international entry updates the form and switches country and postcode fields'));
+  const servicePath = 'projects/exui-common-lib/src/lib/services/address/address.service.spec.ts';
+  const sourceScenarios = [
+    'should be created with all the dependencies',
+    'should return least one addresses from a given postcode',
+    'should return all addresses from a given postcode location',
+    'should return addresses with either addressLine1 or addressLine2 populated',
+    'should return addresses without null or undefined values ',
+    'should return addresses with postcode value',
+    'should shift address lines above when there is no address line 1',
+    'should expect both addressLine1 and addressLine2 populated',
+    'should expect addressLine1 and addressLine2 to be in capital case'
+  ];
+  const serviceMappings = [
+    ['partial', 'Address lookup migration contract uses the postcode lookup and formats returned address lines'],
+    ['mapped', 'Address lookup migration contract preserves every postcode result in service order while normalizing each record'],
+    ['partial', 'Address lookup migration contract preserves every postcode result in service order while normalizing each record'],
+    ['mapped', 'Address lookup migration contract preserves every postcode result in service order while normalizing each record'],
+    ['mapped', 'Address lookup migration contract shifts remaining lines upward and removes null or empty source fields'],
+    ['mapped', 'Address lookup migration contract preserves every postcode result in service order while normalizing each record'],
+    ['mapped', 'Address lookup migration contract shifts remaining lines upward and removes null or empty source fields'],
+    ['mapped', 'Address lookup migration contract preserves every postcode result in service order while normalizing each record'],
+    ['unmapped', null]
+  ];
+  const serviceSource = ledger.sources.common.testFiles.find(item => item.path === servicePath);
+  const serviceLegacy = group?.legacy.find(item => item.path === servicePath);
+  assert.deepEqual(serviceSource?.scenarios, sourceScenarios);
+  assert.deepEqual(serviceLegacy?.scenarios, sourceScenarios);
+  assert.deepEqual(serviceLegacy?.caseMappings?.map(({ sourceScenario, status, coreIds }) => [sourceScenario, status, coreIds[0] ?? null]),
+    sourceScenarios.map((scenario, index) => [scenario, serviceMappings[index][0], serviceMappings[index][1]]));
+  assert.deepEqual(Object.fromEntries(['mapped', 'partial', 'unmapped'].map(status =>
+    [status, serviceLegacy?.caseMappings?.filter(item => item.status === status).length])),
+  { mapped: 6, partial: 2, unmapped: 1 });
+  for (const [, id] of serviceMappings) {
+    if (!id) continue;
+    assert.ok(inventory.editorUnit.required.includes(id), `required Core AddressService contract exists: ${id}`);
+    assert.ok(group?.core.some(ref => ref.lane === 'editorUnit' && ref.id === id), `crosswalk references Core contract: ${id}`);
+  }
+  assert.ok(serviceLegacy?.caseMappings?.at(-1)?.note.includes('returns a function'));
+  assert.ok(serviceLegacy?.caseMappings?.[0]?.note.includes('TestBed injector registration'));
+  assert.ok(serviceLegacy?.caseMappings?.[2]?.note.includes('literal 20-result count'));
+  const welshId = 'Address lookup migration contract preserves RD06 address lines and the Welsh country name';
+  assert.ok(inventory.editorUnit.required.includes(welshId));
+  assert.ok(group?.core.some(ref => ref.lane === 'editorUnit' && ref.id === welshId));
+  assert.ok(!serviceLegacy?.caseMappings?.some(item => item.coreIds.includes(welshId)), 'Welsh output is supplementary evidence, not a source AddressService scenario');
+  assert.ok(group?.entryPoints.includes('@hmcts/rpx-xui-core-lib/case/editor-source'));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
   assert.ok(group?.gaps.some(gap => /20-result fixture count/.test(gap)));
   assert.ok(group?.gaps.some(gap => /capitalization assertion is defective/.test(gap)));
   assert.ok(group?.gaps.some(gap => /errorsPresent/.test(gap)));
-  assert.ok(group?.gaps.some(gap => /source file is only partially mapped/.test(gap)));
+  assert.ok(!group?.gaps.some(gap => /line-shifting behavior.*not claimed/.test(gap)));
+  assert.equal(serviceLegacy?.caseMappings?.filter(item => item.status === 'mapped').length, 6);
 });
 
 test('CommonLib primitive component source scenarios retain pinned per-case Core dispositions', () => {
@@ -706,6 +774,57 @@ test('CommonLib ShareCase source inventory maps exact behavior contracts and ret
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit FlagType crosswalk maps both pinned nested lookup assertions', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-flag/flag-type.model.spec.ts';
+  const sourceHash = '883027f43165416f043bc730e540d73840c3b8fe087220a863ff14596de38f04';
+  const group = ledger.groups.find(item => item.id === 'toolkit-flag-type-model-nested-search');
+  const sourceInventory = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const ids = [
+    'FlagType Toolkit source parity returns a matching nested flag and its parent path',
+    'FlagType Toolkit source parity returns false and an empty path when the flag cannot be found'
+  ];
+  const feature = mapping.features.find(item => item.feature === 'Case editor: flags and language');
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.deepEqual([sourceInventory?.disposition, sourceInventory?.sourceSpecSha256, sourceInventory?.caseInventory],
+    ['mapped', sourceHash, { active: 2, skipped: 0 }]);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.caseMappings.length],
+    [sourceHash, { active: 2, skipped: 0 }, 2]);
+  assert.deepEqual(source?.caseMappings.map(item => item.coreIds), ids.map(id => [id]));
+  assert.ok(source?.caseMappings.every(item => item.status === 'mapped'));
+  assert.ok(ids.every(id => inventory.editorUnit.required.includes(id)));
+  assert.ok(ids.every(id => feature?.contracts.editorUnit.includes(id)));
+  assert.match(source?.caseMappings[1]?.note ?? '', /title says undefined, but its assertion expects false/i);
+});
+
+test('CommonLib LetDirective null restoration remains a partial rendered source mapping', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'e2e/src/remaining-coverage.spec.ts';
+  const sourceHash = 'd8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369';
+  const group = ledger.groups.find(item => item.id === 'common-let-directive-null-restoration');
+  const sourceInventory = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const id = 'let directive retains one context while its value becomes null and is restored';
+  const feature = mapping.features.find(item => item.feature === 'Task and work-type lookups');
+  const packageManifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+
+  assert.equal(ledger.sources.common.revision, 'eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e');
+  assert.deepEqual([sourceInventory?.sourceSpecSha256, sourceInventory?.caseInventory],
+    [sourceHash, { active: 11, skipped: 0 }]);
+  assert.equal(source?.caseMappings[0]?.status, 'partial');
+  assert.deepEqual(source?.caseMappings[0]?.coreIds, [
+    id,
+    'let directive updates both template variables without recreating its view',
+    'Capitalize lowers the input and capitalizes only the first character'
+  ]);
+  assert.ok(inventory.unit.required.includes(id));
+  assert.ok(feature?.contracts.unit.includes(id));
+  assert.ok(packageManifest.scripts.test.includes('tests/generic-filter/generic-filter.test.mjs'));
+  assert.match(source?.caseMappings[0]?.note ?? '', /rendered view remains connected during the null transition is not independently reproduced/i);
+});
+
 test('Toolkit FocusService maps both pinned source behaviors to registered Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
@@ -1122,6 +1241,84 @@ test('the pinned Node-lib test-file inventory is mapped or explicitly retired', 
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 29, 'all skipped pinned Node test cases are counted separately');
   for (const group of nodeGroups) {
     for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
+  }
+});
+
+test('Node OIDC active source cases map once to registered Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const sourcePath = 'src/auth/oidc/models/openid.class.spec.ts';
+  const sourceHash = '26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7';
+  const activeScenarios = [
+    'OIDC Auth',
+    'OIDC configure strategy',
+    'OIDC configure serializeUser',
+    'OIDC configure deserializeUser',
+    'OIDC jwTokenExpired',
+    'OIDC configure initializePassport',
+    'OIDC configure initializeSession',
+    'OIDC OptionsMapper',
+    'test validateOptions',
+    'OIDC verifyLogin error Path',
+    'OIDC verifyLogin happy Path with no subscription',
+    'OIDC verifyLogin happy Path with subscription',
+    'OIDC verifyLogin clears session and redirects to access denied when roles do not match',
+    'OIDC discoverIssuer',
+    'OIDC discover',
+    'OIDC authenticate when authenticated but session and client not initialised',
+  ];
+  const loginStateScenarios = [
+    'OIDC loginHandler',
+    'OIDC loginHandler with session',
+    'OIDC loginHandler passes single-string login_hint with generated state',
+    'OIDC loginHandler ignores non-string login_hint values',
+  ];
+  const source = ledger.sources.node.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'node-oidc-active-configuration-and-verification');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const loginStateGroup = ledger.groups.find(item => item.id === 'node-login-state-persistence-boundary');
+  const loginStateLegacy = loginStateGroup?.legacy.find(item => item.path === sourcePath);
+  const required = new Set(contracts.nodeServerUnit.required);
+  const expectedEvidenceUrl = `https://github.com/hmcts/rpx-xui-node-lib/blob/${ledger.sources.node.revision}/${sourcePath}`;
+  const oidcEvidenceUrls = ledger.groups.flatMap(item => item.evidence ?? []).filter(url => url.includes(`/${sourcePath}`));
+
+  assert.equal(ledger.sources.node.revision, '1e404174151e4c341f527a71d13b61c705cfe039');
+  assert.ok(oidcEvidenceUrls.length > 0);
+  assert.ok(oidcEvidenceUrls.every(url => url === expectedEvidenceUrl), 'OIDC source evidence URLs use the exact pinned Node revision');
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [sourceHash, { active: 20, skipped: 29 }, 'mapped']);
+  assert.equal(activeScenarios.length + loginStateScenarios.length, source?.caseInventory.active, 'all active source cases are assigned once across the two groups');
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [sourceHash, { active: 20, skipped: 29 }]);
+  assert.deepEqual(legacy?.scenarios, activeScenarios, 'the configuration group maps its 16 active OIDC source cases in order');
+  assert.match(group?.contract ?? '', /loginHandler cases are mapped in the login-state group/i);
+  assert.match(legacy?.runner ?? '', /Node Lib 1e404174151e4c341f527a71d13b61c705cfe039/);
+  assert.match(loginStateLegacy?.runner ?? '', /Node Lib 1e404174151e4c341f527a71d13b61c705cfe039/);
+
+  const expectedCoreIds = activeScenarios.map(title => `projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts ${title}`);
+  assert.deepEqual(group?.core.map(item => item.id), expectedCoreIds, 'each active source case has its exact Core counterpart');
+  assert.ok(group?.core.every(item => item.lane === 'nodeServerUnit'));
+  for (const coreId of expectedCoreIds) assert.ok(required.has(coreId), `${coreId}: Core contract is required`);
+
+  const loginStateCoreIds = loginStateScenarios.map(title => `projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts ${title}`);
+  assert.deepEqual(loginStateLegacy?.scenarios, loginStateScenarios, 'login-state group owns all four OIDC loginHandler source cases');
+  assert.ok(loginStateCoreIds.every(coreId => loginStateGroup.core.some(item => item.lane === 'nodeServerUnit' && item.id === coreId)));
+  for (const coreId of loginStateCoreIds) assert.ok(required.has(coreId), `${coreId}: Core contract is required`);
+});
+
+test('active Node source assertions have one canonical behavior mapping', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const mappedCases = new Map();
+  for (const group of ledger.groups.filter(item => item.family === 'node' && item.disposition !== 'retire')) {
+    for (const legacy of group.legacy) {
+      if (legacy.caseInventory?.active === 0) continue;
+      const scenarios = legacy.caseMappings
+        ? legacy.caseMappings.filter(mapping => mapping.status !== 'skipped').map(mapping => mapping.sourceScenario)
+        : legacy.scenarios ?? [];
+      for (const scenario of scenarios) {
+        const key = `${legacy.path} | ${scenario}`;
+        assert.ok(!mappedCases.has(key), `${key} is mapped by both ${mappedCases.get(key)} and ${group.id}`);
+        mappedCases.set(key, group.id);
+      }
+    }
   }
 });
 
