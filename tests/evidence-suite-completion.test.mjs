@@ -6,6 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { groupTerminalFromSnapshot } from '../scripts/evidence-run-lock.mjs';
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'core-suite-completion-'));
@@ -136,7 +137,9 @@ test('an unresponsive producer is terminated before cancellation releases its lo
     assert.equal(code, null);
     assert.equal(signal, 'SIGINT');
     assert.equal(existsSync(join(root, '.angular/evidence-run.lock')), false);
-    assert.throws(() => process.kill(producerPid, 0), { code: 'ESRCH' });
+    const { status, stdout } = spawnSync('/bin/ps', ['-axo', 'pid=,pgid=,stat='], { encoding: 'utf8' });
+    assert.equal(status, 0);
+    assert.equal(groupTerminalFromSnapshot(stdout, producerPid), true, 'the terminated producer group cannot write evidence');
   } finally {
     if (child.exitCode === null && child.signalCode === null) {
       if (producerPid) { try { process.kill(-producerPid, 'SIGKILL'); } catch {} }
