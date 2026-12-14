@@ -3812,7 +3812,7 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   assert.deepEqual(source?.caseInventory, { active: 20, skipped: 1 });
   assert.deepEqual(source?.skippedScenarios, disabled);
   assert.equal(legacy?.sourceSpecSha256, source.sourceSpecSha256);
-  assert.match(legacy?.runner ?? '', /64356ad3baa57f6dbb5b40bd946eda80317e2f8a/);
+  assert.match(legacy?.runner ?? '', /02e995e6f665fa61382b5eaf634972888a396561/);
   assert.deepEqual(legacy?.caseInventory, { active: 20, skipped: 1 });
   assert.deepEqual(legacy?.scenarios, scenarios);
   assert.deepEqual(legacy?.skippedScenarios, disabled);
@@ -3826,6 +3826,7 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
     [scenarios[13], 'mapped', 'Query management utility migration contract falls back to id when uid is missing and display name is unavailable'],
     [scenarios[5], 'mapped', 'Query management utility migration contract uses the forename and surname when display name is missing'],
     [scenarios[4], 'mapped', 'Query management utility migration contract falls back to id when uid is missing and display name is unavailable'],
+    [scenarios[19], 'mapped', 'Query management utility migration contract leaves messageType undefined when an unknown response type is supplied'],
   ];
   for (const [scenario, status, coreId] of utilityMappings) {
     const mapping = legacy?.caseMappings.find(item => item.sourceScenario === scenario);
@@ -3856,9 +3857,13 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   );
   assert.ok(inventory.editorUnit.required.includes(respondCloseFalseId), 'RESPOND close-false assertion is required');
   assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === respondCloseFalseId), 'RESPOND close-false assertion is in the crosswalk');
-  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[19])?.status === 'gap',
-    'unsupported messageType remains an explicit gap');
-  assert.ok(group?.gaps.some(gap => /fallback when both uid and id are absent.*follow-up name fallback.*invalid messageType/i.test(gap)));
+  const invalidMessageTypeId = 'Query management utility migration contract leaves messageType undefined when an unknown response type is supplied';
+  const invalidMessageType = legacy?.caseMappings.find(item => item.sourceScenario === scenarios[19]);
+  assert.equal(invalidMessageType?.status, 'mapped', 'invalid messageType has a direct required Core assertion');
+  assert.ok(invalidMessageType?.coreIds.includes(invalidMessageTypeId));
+  assert.ok(inventory.editorUnit.required.includes(invalidMessageTypeId));
+  assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === invalidMessageTypeId));
+  assert.ok(group?.gaps.some(gap => /fallback when both uid and id are absent.*follow-up name fallback/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /source Complex\/non-empty-object and Collection-type fixture mismatches/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');

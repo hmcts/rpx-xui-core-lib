@@ -33,9 +33,9 @@
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults; retained host telemetry/proxy runtime and production API webpack toolchain",
       "resolution_scope": "Exact pre-existing host-owned resolutions; applied graph is not unmodified and native peer errors remain blockers",
       "id": "rpx-xui-webapp",
-      "gitHead": "e4a726d1fdc044b3c389b2bdaae08e481fa18526",
+      "gitHead": "4201968d71fcd6130525ae5817c4aeb000c7dc98",
       "manager": "4.17.1",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/e4a726d1fdc044b3c389b2bdaae08e481fa18526/.yarn/releases/yarn-4.17.1.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/4201968d71fcd6130525ae5817c4aeb000c7dc98/.yarn/releases/yarn-4.17.1.cjs",
       "manager_sha256": "471ffb15e0523663865bbf46a69e7d157ecf532412eb436c48dfab6e3f2abe88",
       "manifest_packageManager": "yarn@4.17.1",
       "engine": {
@@ -209,8 +209,8 @@
         "mermaid/katex": "^0.18.2"
       },
       "source_contract": "source-contract.json",
-      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/e4a726d1fdc044b3c389b2bdaae08e481fa18526/yarn.lock",
-      "lock_sha256": "cbb71600fbbfc3f54302f97d3024bc40506ae6d2e54eac2e1f5d450b1e70e24c"
+      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/4201968d71fcd6130525ae5817c4aeb000c7dc98/yarn.lock",
+      "lock_sha256": "c7ff7fe5ea72d412e8e9ecb8905ac3b2fc27e0c3c45c3186bab12a0b0930a170"
     },
     "rpx-xui-manage-organisations": {
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults",
@@ -506,7 +506,7 @@
     },
     "mc-api-standalone": {
       "id": "mc-api-standalone",
-      "gitHead": "e4a726d1fdc044b3c389b2bdaae08e481fa18526",
+      "gitHead": "4201968d71fcd6130525ae5817c4aeb000c7dc98",
       "manager": "4.7.0",
       "manager_source_url": "https://repo.yarnpkg.com/4.7.0/packages/yarnpkg-cli/bin/yarn.js",
       "actual_requirements": {
@@ -545,10 +545,10 @@
     },
     "rpx-xui-webapp": {
       "repository": "hmcts/rpx-xui-webapp",
-      "gitHead": "e4a726d1fdc044b3c389b2bdaae08e481fa18526",
+      "gitHead": "4201968d71fcd6130525ae5817c4aeb000c7dc98",
       "files": {
         "package.json": "4bbe3c0edd4d14ed197bc94e7b86e693475dde02868415b067d3b22add57faba",
-        "yarn.lock": "cbb71600fbbfc3f54302f97d3024bc40506ae6d2e54eac2e1f5d450b1e70e24c",
+        "yarn.lock": "c7ff7fe5ea72d412e8e9ecb8905ac3b2fc27e0c3c45c3186bab12a0b0930a170",
         ".yarnrc.yml": "9ed710563177e88df1b732e08d846e251c8b93f4e51d6f09cdd55f97386b3e3b",
         "angular.json": "68d3530dc12d413e199cb8ca1c9c9875a5caca09669e5fedbb2dacf875b3f329",
         "api/package.json": "3c57344eebbd8c0024dd6819a98f20e51e4b89589644899c2d2a46db28c5dc26",

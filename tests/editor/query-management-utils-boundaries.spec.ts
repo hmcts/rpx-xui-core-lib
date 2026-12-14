@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FormControl, FormGroup } from '@angular/forms';
 import { QueryManagementUtils } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/utils/query-management.utils';
+import { QueryListItem } from '../../projects/core-lib/case/query-read/lib/query-management/models/query-list/query-list-item/query-list-item.model';
 
 export const registered = true;
 
@@ -38,6 +39,30 @@ describe('Query management utility migration contract', () => {
 
     expect(message.createdBy).toBe('fallback-id');
     expect(message.name).toBe('Morgan Lee');
+  });
+
+  it('leaves messageType undefined when an unknown response type is supplied', () => {
+    const queryItem = new QueryListItem();
+    queryItem.subject = 'Sub';
+    queryItem.id = 'q1';
+    queryItem.isHearingRelated = 'No';
+    queryItem.hearingDate = '';
+
+    const queryForm = new FormGroup({
+      body: new FormControl('Some body'),
+      attachments: new FormControl([]),
+      closeQuery: new FormControl(false),
+    });
+
+    const message = QueryManagementUtils.getRespondOrFollowupQueryData(
+      queryForm,
+      queryItem,
+      { uid: 'abc123', name: 'Test User' },
+      'INVALID_TYPE',
+      'No',
+    );
+
+    expect(message.messageType).toBeUndefined();
   });
 
   it('rejects empty objects and non-object values as non-empty query collections', () => {
