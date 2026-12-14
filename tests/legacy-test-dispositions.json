@@ -401,8 +401,37 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
-          "disposition": "mapped",
-          "rationale": "A scenario-level Core cross-reference now covers search thresholds and cancellation, service-code filtering, booking inputs, keyboard rules, selection identity and change events. The legacy assertions for exact BOOKING_AND_BASE/CIVIL augmentation and template wiring still need direct reconciliation."
+          "disposition": "partial",
+          "rationale": "The 22 pinned source cases are explicitly crosswalked in common-search-location-scenario-parity: 15 mapped, six partial and one unassessed. Core digit/Delete behavior differs from CommonLib and remains owner-gated.",
+          "sourceSpecSha256": "b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39",
+          "caseInventory": {
+            "active": 22,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should emit value from searchTermFormControl when touching the input",
+            "should emit locationTermSearchInputChanged when filteredList$ emits",
+            "should return null and should not call the api when input characters are less then three",
+            "should wait for the debounce before querying with a valid term",
+            "should exclude selected locations from the debounced API result",
+            "should call get locations with the correct parameters",
+            "should call getLocationsByServiceCodes as part of the switchMap with the service codes from the form",
+            "should return null and should not call the api when observable searchTerm valueChanges emits",
+            "should get an array when search term is not an empty string",
+            "should filter locations based off string value and propertyNameFilter",
+            "should filter out selected locations",
+            "should not display duplicates based off the propertyNameFilter",
+            "should call get locations with the correct parameters",
+            "should call RemoveInvalidString on change input",
+            "check for valid regex values",
+            "should accept letters, spaces, punctuation and navigation keys",
+            "should reject digits, symbols and unsupported navigation keys",
+            "should use keyCode when the keyboard event has no key",
+            "should prevent invalid input but leave valid input actionable",
+            "should set the selected location and emit the exact selected object",
+            "should emit when the location input changes"
+          ]
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/search-service/search-service.component.spec.ts",
@@ -2095,7 +2124,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-request/case-specific-access-request.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Pinned cases are crosswalked in toolkit-case-viewer-access-partial; per-scenario gaps remain explicit.",
+          "rationale": "All four active source cases map to direct Core rendered request validation, cancellation, and API-error feedback contracts.",
           "sourceSpecSha256": "bdd068cb51ef7e815c321e636ebba1ff177fe8902ed8f69d0b4b12a601f2c6ba",
           "caseInventory": {
             "active": 4,
@@ -2864,8 +2893,21 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "One of six active cases is mapped to a direct Core ReadComplexFieldComponent.ngOnInit contract; parent identity assertions are supplemental. Other source cases remain unassessed in this batch.",
+          "sourceSpecSha256": "e306281d3e23cadbe1d4c9b002aa450c71c05b460638a048bf39701880883fb1",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render complex field as table by default",
+            "should render complex field as table by default",
+            "should render complex field as table by default",
+            "should render complex field as table by default",
+            "should register readonly case field value with form group",
+            "should populate DynamicList field values"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/write-complex-field.component.spec.ts",
@@ -2949,8 +2991,22 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All seven active source cases map to rendered filename/click/null/undefined/form-registration contracts or existing Core direct HTML/Media Viewer payload contracts; this records behavior parity for the tested contracts only.",
+          "sourceSpecSha256": "cb71162fb519feaff19899db09f3fc9a92e87152cd84be45388a4bff97757c5a",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render provided value as a clickable URL",
+            "should call Media Viewer when the document link is clicked",
+            "should render undefined value as empty string",
+            "should render null value as empty string",
+            "should open HTML document directly in a new tab",
+            "should store media viewer payload and open media viewer with token",
+            "should register readonly case field value with form group"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/write-document-field.component.spec.ts",
@@ -2978,8 +3034,46 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/write-dynamic-list-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All three pinned dropdown writer behaviors map to required Core rendered control contracts: placeholder selection, current option rendering, and form value updates after selection.",
+          "sourceSpecSha256": "9b7974cdadc95e2575f2cf9a47f47d5051109d9c3e9fdfb83dbc3aafecc7cbba",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should select default value",
+            "should render all options",
+            "should link select element to formControl"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should select default value",
+              "coreIds": [
+                "Dynamic writer real control contracts retains the distinct empty dropdown and radio contracts without selecting an option or clearing siblings"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts retains the distinct empty dropdown and radio contracts without selecting an option or clearing siblings."
+            },
+            {
+              "sourceScenario": "should render all options",
+              "coreIds": [
+                "Dynamic writer real control contracts renders formatted dropdown choices when only formatted options and a saved selection are supplied",
+                "Dynamic writer real control contracts keeps the dropdown raw code and options ahead of conflicting formatted data"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contracts: Dynamic writer real control contracts renders formatted dropdown choices when only formatted options and a saved selection are supplied; Dynamic writer real control contracts keeps the dropdown raw code and options ahead of conflicting formatted data."
+            },
+            {
+              "sourceScenario": "should link select element to formControl",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps the dropdown raw code and options ahead of conflicting formatted data"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts keeps the dropdown raw code and options ahead of conflicting formatted data."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/read-dynamic-multi-select-list-field.component.spec.ts",
@@ -2993,8 +3087,91 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Seven observable selection scenarios map to required Core contracts; only Toolkit internal FormArray registration remains partial because Core uses a FormControl array value. The two previously uncovered null/object starting states now map to dedicated rendered selection contracts.",
+          "sourceSpecSha256": "240c7d3ed85288b51f1f2fca7094747ae72addd58f5f8bd34161767ec9b84298",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should register a FormArray",
+            "should initialise FormArray with initial values",
+            "should render a checkbox for each available option",
+            "should mark as selected the initially selected checkboxes",
+            "should set all checkboxes unselected when caseField is null",
+            "should add value to checkbox when selected",
+            "should set all checkboxes unselected when caseField is an object",
+            "should add value to checkbox when selected"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should register a FormArray",
+              "coreIds": [
+                "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
+              ],
+              "status": "partial",
+              "note": "Core represents the selection as a FormControl with an array value; do not claim parity for Toolkit internal FormArray type."
+            },
+            {
+              "sourceScenario": "should initialise FormArray with initial values",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps a populated raw multiselect ahead of formatted alternatives and can deselect every choice",
+                "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contracts: Dynamic writer real control contracts keeps a populated raw multiselect ahead of formatted alternatives and can deselect every choice; Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+            },
+            {
+              "sourceScenario": "should render a checkbox for each available option",
+              "coreIds": [
+                "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+            },
+            {
+              "sourceScenario": "should mark as selected the initially selected checkboxes",
+              "coreIds": [
+                "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+            },
+            {
+              "sourceScenario": "should set all checkboxes unselected when caseField is null",
+              "coreIds": [
+                "Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option"
+              ],
+              "status": "mapped",
+              "note": "Null Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option."
+            },
+            {
+              "sourceScenario": "should add value to checkbox when selected",
+              "coreIds": [
+                "Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option"
+              ],
+              "status": "mapped",
+              "note": "Null Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option."
+            },
+            {
+              "sourceScenario": "should set all checkboxes unselected when caseField is an object",
+              "coreIds": [
+                "Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option"
+              ],
+              "status": "mapped",
+              "note": "Object Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option."
+            },
+            {
+              "sourceScenario": "should add value to checkbox when selected",
+              "coreIds": [
+                "Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option"
+              ],
+              "status": "mapped",
+              "note": "Object Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/dynamic-radio-list.pipe.spec.ts",
@@ -3018,13 +3195,73 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/write-dynamic-radio-list-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Four source scenarios map to real Core radio control and option contracts. The parent-present source ID assertion remains partial because it expects duplicate IDs under an unexplained legacy rule.",
+          "sourceSpecSha256": "ec1bc00e2fc8f50ba311a900369eb1d803961f51c6df1f4dd821a58aedfd9ae7",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render all options",
+            "test parent value sets element ID",
+            "test parent value not present"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps the radio raw code and options ahead of conflicting formatted data"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts keeps the radio raw code and options ahead of conflicting formatted data."
+            },
+            {
+              "sourceScenario": "should initialise formControl with provided value",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps the radio raw code and options ahead of conflicting formatted data"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts keeps the radio raw code and options ahead of conflicting formatted data."
+            },
+            {
+              "sourceScenario": "should render all options",
+              "coreIds": [
+                "Dynamic writer real control contracts renders formatted radio choices when only formatted options and a saved selection are supplied"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts renders formatted radio choices when only formatted options and a saved selection are supplied."
+            },
+            {
+              "sourceScenario": "test parent value sets element ID",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes"
+              ],
+              "status": "partial",
+              "note": "Pinned source expects every option to receive the same parent-derived ID; retain as partial because the behavior is unexplained and produces duplicate option IDs."
+            },
+            {
+              "sourceScenario": "test parent value not present",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes"
+              ],
+              "status": "mapped",
+              "note": "Core uses its configured idPrefix and verifies addressable, distinct option IDs; its stable ID scheme differs from the source default string."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/read-email-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The Core read-email renderer now proves address mailto display and undefined/null empty rendering. Readonly form registration has existing shared-base PhoneUK evidence but remains partial for this concrete Email component.",
+          "sourceSpecSha256": "a67d86f6953dd038fabc26d15db14d79f9db9e8523c63d756b1cf0c81806ab82",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/write-email-field.component.spec.ts",
@@ -3298,13 +3535,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/order-summary/read-order-summary-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Cross-referenced in toolkit-order-summary-render-parity; direct reader rendering covers populated and empty table states.",
+          "sourceSpecSha256": "1257b12abc4425fb101a62ad39ab540d5d1f7313f9468f227353f143b4abf729",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/order-summary/write-order-summary-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Cross-referenced in toolkit-order-summary-render-parity; populated writer rendering is covered. The source empty-state cases instantiate the reader and are mapped to reader contracts.",
+          "sourceSpecSha256": "ac42536c6cee43004dc698528081cff3be3f6e15976f659a1935a186f7d6e3ee",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
@@ -3477,8 +3724,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-options/qualifying-question-options.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Inventoried at the pinned Toolkit revision. Core now asserts the Queries-tab route arguments from a rendered host action; other source assertions map to existing qualification contracts, with the error-class assertion remaining partial.",
+          "sourceSpecSha256": "d561d04541de9b40de32749f77d4ce17b9e284ee8780a14866a710c36a1b2e75",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-attachments-read/query-attachments-read.component.spec.ts",
@@ -3563,8 +3815,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All eight active component cases map to registered Core behavior: initialization and field identity, default and caller-overridden labels, hint propagation, Document-to-FormDocument mapping, unsubscribe on destroy, filtering incomplete uploads, and emitting every completed collection row. The Toolkit child writer is mocked, so no rendered upload editor or real file-selection behavior is claimed.",
+          "sourceSpecSha256": "7b03b6e1f8910997f444655fab169be3456c63a11a403aca5da7ee856ea69175",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-date-input/query-write-date-input.component.spec.ts",
@@ -4124,8 +4381,26 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Two new registered service contracts map result preservation and null/empty-field line shifting. Source zero-result and capitalization assertions are unreliable; fixture count 21 is not copied as a Core requirement.",
+          "sourceSpecSha256": "fb7390b9b7db4f7b0bd482be791b52a7c78ab58958f00b423c7f9bc57823417d",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created with all the dependencies",
+            "should return least one addresses from a given postcode",
+            "should return all addresses from a given postcode location",
+            "should return addresses with either addressLine1 or addressLine2 populated",
+            "should return addresses without null or undefined values",
+            "should return addresses with postcode value",
+            "should return subscriber error when postcode service returns zero",
+            "should shift address lines above when there is no address line 1",
+            "should expect both addressLine1 and addressLine2 populated",
+            "should expect addressLine1 and addressLine2 to be in capital case",
+            "should expect Country to be in welsh if Language and country code are welsh"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/alert/alert.service.spec.ts",
@@ -21959,28 +22234,223 @@
     {
       "id": "common-search-location-scenario-parity",
       "family": "common",
-      "contract": "SearchLocation covers minimum-term lookup behavior, service-code filtering, booking inputs, rendered keyboard interactions, selected-location identity and public search events.",
+      "contract": "SearchLocation covers minimum-term lookup behavior, a verified 300ms debounce boundary, service-code filtering, booking inputs, rendered keyboard interactions, selected-location identity and public search events.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
-          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Jasmine via ng test at CommonLib revision eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
           "sourceSpecSha256": "b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39",
           "scenarios": [
+            "should create",
             "should emit value from searchTermFormControl when touching the input",
             "should emit locationTermSearchInputChanged when filteredList$ emits",
             "should return null and should not call the api when input characters are less then three",
+            "should wait for the debounce before querying with a valid term",
+            "should exclude selected locations from the debounced API result",
+            "should call get locations with the correct parameters",
             "should call getLocationsByServiceCodes as part of the switchMap with the service codes from the form",
             "should return null and should not call the api when observable searchTerm valueChanges emits",
+            "should get an array when search term is not an empty string",
             "should filter locations based off string value and propertyNameFilter",
             "should filter out selected locations",
             "should not display duplicates based off the propertyNameFilter",
             "should call get locations with the correct parameters",
+            "should call RemoveInvalidString on change input",
+            "check for valid regex values",
             "should accept letters, spaces, punctuation and navigation keys",
             "should reject digits, symbols and unsupported navigation keys",
             "should use keyCode when the keyboard event has no key",
             "should prevent invalid input but leave valid input actionable",
             "should set the selected location and emit the exact selected object",
             "should emit when the location input changes"
+          ],
+          "revision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+          "caseInventory": {
+            "active": 22,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "constructor uses the supplied location and session instances without copying"
+              ],
+              "status": "mapped",
+              "note": "Core construction exercises the public location and session dependencies."
+            },
+            {
+              "sourceScenario": "should emit value from searchTermFormControl when touching the input",
+              "coreIds": [
+                "SearchLocation rendered input contract updates the control and emits both public search events from a real input event"
+              ],
+              "status": "mapped",
+              "note": "A real rendered input event updates the control and emits both public events."
+            },
+            {
+              "sourceScenario": "should emit locationTermSearchInputChanged when filteredList$ emits",
+              "coreIds": [
+                "input change emits both source events with the entered term"
+              ],
+              "status": "mapped",
+              "note": "The public event is asserted when filteredList$ emits after an input change."
+            },
+            {
+              "sourceScenario": "should return null and should not call the api when input characters are less then three",
+              "coreIds": [
+                "search requires three characters and cancels previous in-flight request"
+              ],
+              "status": "mapped",
+              "note": "Core verifies below-minimum terms do not trigger lookup and clears prior requests."
+            },
+            {
+              "sourceScenario": "should wait for the debounce before querying with a valid term",
+              "coreIds": [
+                "SearchLocation rendered input contract waits 300ms before querying for a valid term"
+              ],
+              "status": "mapped",
+              "note": "New fake-timer contract asserts no request at 299ms and exactly one at 300ms."
+            },
+            {
+              "sourceScenario": "should exclude selected locations from the debounced API result",
+              "coreIds": [
+                "lookup uses configured arguments and excludes previously selected locations"
+              ],
+              "status": "mapped",
+              "note": "Core filters a selected location from the debounced result set."
+            },
+            {
+              "sourceScenario": "should call get locations with the correct parameters",
+              "coreIds": [
+                "lookup uses configured arguments and excludes previously selected locations",
+                "reset and booking session inputs retain source behavior",
+                "BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup"
+              ],
+              "status": "mapped",
+              "note": "Core asserts configured lookup arguments and booking/session-derived values.",
+              "sourceLine": 333,
+              "occurrence": 1
+            },
+            {
+              "sourceScenario": "should call getLocationsByServiceCodes as part of the switchMap with the service codes from the form",
+              "coreIds": [
+                "service-code filtering excludes selected and duplicate locations"
+              ],
+              "status": "mapped",
+              "note": "Core forwards service codes and excludes selected/duplicate locations."
+            },
+            {
+              "sourceScenario": "should return null and should not call the api when observable searchTerm valueChanges emits",
+              "coreIds": [
+                "service lookup handles empty search and filters by configured property"
+              ],
+              "status": "mapped",
+              "note": "Core handles empty search without a service lookup."
+            },
+            {
+              "sourceScenario": "should get an array when search term is not an empty string",
+              "coreIds": [
+                "service lookup handles empty search and filters by configured property"
+              ],
+              "status": "mapped",
+              "note": "Core produces a result array for non-empty terms."
+            },
+            {
+              "sourceScenario": "should filter locations based off string value and propertyNameFilter",
+              "coreIds": [
+                "service lookup handles empty search and filters by configured property"
+              ],
+              "status": "mapped",
+              "note": "Core filters by the configured property."
+            },
+            {
+              "sourceScenario": "should filter out selected locations",
+              "coreIds": [
+                "service-code filtering excludes selected and duplicate locations"
+              ],
+              "status": "mapped",
+              "note": "Core excludes selected locations from the result set."
+            },
+            {
+              "sourceScenario": "should not display duplicates based off the propertyNameFilter",
+              "coreIds": [
+                "service-code filtering excludes selected and duplicate locations"
+              ],
+              "status": "mapped",
+              "note": "Core filters duplicate display values."
+            },
+            {
+              "sourceScenario": "should call get locations with the correct parameters",
+              "coreIds": [
+                "reset and booking session inputs retain source behavior"
+              ],
+              "status": "partial",
+              "note": "Core covers supported booking/session inputs, but not every source variant for empty or malformed stored values.",
+              "sourceLine": 466,
+              "occurrence": 2
+            },
+            {
+              "sourceScenario": "should call RemoveInvalidString on change input",
+              "coreIds": [
+                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+              ],
+              "status": "partial",
+              "note": "Rendered keyboard tests cover actionable editing behavior but not this exact private method invocation."
+            },
+            {
+              "sourceScenario": "check for valid regex values",
+              "coreIds": [
+                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+              ],
+              "status": "partial",
+              "note": "Core proves selected valid input paths; exact source regex helper coverage remains incomplete."
+            },
+            {
+              "sourceScenario": "should accept letters, spaces, punctuation and navigation keys",
+              "coreIds": [
+                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+              ],
+              "status": "partial",
+              "note": "Rendered keyboard coverage overlaps allowed keys but does not assert the full source key set."
+            },
+            {
+              "sourceScenario": "should reject digits, symbols and unsupported navigation keys",
+              "coreIds": [
+                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+              ],
+              "status": "partial",
+              "note": "Core intentionally accepts digits and uses Delete for editing, unlike this pinned source rule; keep owner acceptance open."
+            },
+            {
+              "sourceScenario": "should use keyCode when the keyboard event has no key",
+              "coreIds": [],
+              "status": "unassessed",
+              "note": "No direct Core keyCode fallback assertion was found."
+            },
+            {
+              "sourceScenario": "should prevent invalid input but leave valid input actionable",
+              "coreIds": [
+                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+              ],
+              "status": "partial",
+              "note": "Core does not assert preventDefault behavior and retains the source keyboard-rule divergence."
+            },
+            {
+              "sourceScenario": "should set the selected location and emit the exact selected object",
+              "coreIds": [
+                "lookup failure emits null and selection retains object identity"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the selected object identity and error recovery through the public service boundary."
+            },
+            {
+              "sourceScenario": "should emit when the location input changes",
+              "coreIds": [
+                "SearchLocation rendered input contract updates the control and emits both public search events from a real input event",
+                "input change emits both source events with the entered term"
+              ],
+              "status": "mapped",
+              "note": "Core rendered input and service unit contracts assert location change events."
+            }
           ]
         }
       ],
@@ -22040,6 +22510,10 @@
         {
           "lane": "editorUnit",
           "id": "SearchLocation rendered input contract updates the control and emits both public search events from a real input event"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SearchLocation rendered input contract waits 300ms before querying for a valid term"
         }
       ],
       "entryPoints": [
@@ -22047,9 +22521,9 @@
         "@hmcts/rpx-xui-core-lib/reference/locations"
       ],
       "disposition": "redesign",
-      "rationale": "Core unit contracts prove the public event values, and the registered TestBed contract dispatches a real DOM input event to verify the rendered template updates the control and emits both public outputs. This maps only the three named source scenarios, not the full 22-case source spec. Core intentionally permits digits while the pinned source rejects them, so keyboard parity remains an owner decision.",
+      "rationale": "The 22-case pinned source file is inventoried at CommonLib revision eb3300b6. Core has 15 mapped scenarios after adding the rendered 299/300ms boundary; six remain partial and keyCode fallback remains unassessed. Core intentionally allows digits while the source rejects them, so keyboard parity remains owner-gated.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
         "tests/search-location/search-location.test.mjs",
         "tests/browser/search-location/search-location.spec.mjs",
         "tests/contracts.json"
@@ -22061,9 +22535,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining source assertions are not all individually crosswalked; the three mapped event scenarios do not establish complete file parity.",
-        "The pinned legacy keyboard rules reject digits and several keys and exercise keyCode fallback; Core intentionally allows digits in its rendered browser contract, so the difference requires CommonLib owner acceptance before parity can be claimed.",
-        "This scenario cross-reference does not establish exact parity for every assertion in the source spec, real-consumer integration, backend behavior or human accessibility acceptance."
+        "Six source scenarios remain partial and one keyCode fallback scenario remains unassessed; do not claim full source-file parity.",
+        "Core intentionally accepts digits and uses Delete for editing while pinned CommonLib rejects digits and Delete; CommonLib owner acceptance is pending.",
+        "Tests use synthetic Core providers and do not prove real consumer endpoint, route wiring or human accessibility acceptance."
       ],
       "caseMappings": [
         {
@@ -22085,6 +22559,152 @@
           "coreIds": [
             "SearchLocation rendered input contract updates the control and emits both public search events from a real input event"
           ],
+          "status": "mapped"
+        }
+      ],
+      "sourceCaseCrosswalk": [
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should create",
+          "coreId": "constructor uses the supplied location and session instances without copying",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should emit value from searchTermFormControl when touching the input",
+          "coreId": "SearchLocation rendered input contract updates the control and emits both public search events from a real input event",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should emit locationTermSearchInputChanged when filteredList$ emits",
+          "coreId": "input change emits both source events with the entered term",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should return null and should not call the api when input characters are less then three",
+          "coreId": "search requires three characters and cancels previous in-flight request",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should wait for the debounce before querying with a valid term",
+          "coreId": "SearchLocation rendered input contract waits 300ms before querying for a valid term",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should exclude selected locations from the debounced API result",
+          "coreId": "lookup uses configured arguments and excludes previously selected locations",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should call get locations with the correct parameters",
+          "coreId": "lookup uses configured arguments and excludes previously selected locations",
+          "status": "mapped",
+          "sourceLine": 333,
+          "occurrence": 1
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should call get locations with the correct parameters",
+          "coreId": "reset and booking session inputs retain source behavior",
+          "status": "mapped",
+          "sourceLine": 333,
+          "occurrence": 1
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should call get locations with the correct parameters",
+          "coreId": "BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup",
+          "status": "partial",
+          "sourceLine": 466,
+          "occurrence": 2
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should call getLocationsByServiceCodes as part of the switchMap with the service codes from the form",
+          "coreId": "service-code filtering excludes selected and duplicate locations",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should return null and should not call the api when observable searchTerm valueChanges emits",
+          "coreId": "service lookup handles empty search and filters by configured property",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should get an array when search term is not an empty string",
+          "coreId": "service lookup handles empty search and filters by configured property",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should filter locations based off string value and propertyNameFilter",
+          "coreId": "service lookup handles empty search and filters by configured property",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should filter out selected locations",
+          "coreId": "service-code filtering excludes selected and duplicate locations",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should not display duplicates based off the propertyNameFilter",
+          "coreId": "service-code filtering excludes selected and duplicate locations",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should call RemoveInvalidString on change input",
+          "coreId": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
+          "status": "partial"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "check for valid regex values",
+          "coreId": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
+          "status": "partial"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should accept letters, spaces, punctuation and navigation keys",
+          "coreId": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
+          "status": "partial"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should reject digits, symbols and unsupported navigation keys",
+          "coreId": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
+          "status": "partial"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should prevent invalid input but leave valid input actionable",
+          "coreId": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
+          "status": "partial"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should set the selected location and emit the exact selected object",
+          "coreId": "lookup failure emits null and selection retains object identity",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should emit when the location input changes",
+          "coreId": "SearchLocation rendered input contract updates the control and emits both public search events from a real input event",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should emit when the location input changes",
+          "coreId": "input change emits both source events with the entered term",
           "status": "mapped"
         }
       ]
@@ -26889,8 +27509,11 @@
             },
             {
               "sourceScenario": "should return error when API call fails",
-              "coreIds": [],
-              "status": "partial"
+              "coreIds": [
+                "Case viewer access request source parity Specific access request keeps the valid reason and renders safe feedback when the API errors"
+              ],
+              "status": "mapped",
+              "note": "The Core contract preserves the valid reason and renders sanitized error feedback after the request fails."
             },
             {
               "sourceScenario": "should go back to the page before previous one when the \"Cancel\" link is clicked",
@@ -27116,6 +27739,10 @@
         {
           "lane": "editorUnit",
           "id": "Case viewer migration contract selects restricted access for challenged users until access is granted"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Specific access request keeps the valid reason and renders safe feedback when the API errors"
         }
       ],
       "entryPoints": [
@@ -27140,6 +27767,14 @@
         "Toolkit CaseView error assertions surface raw error text. Core uses a generic safe alert phrase; only no-announcement safety behavior maps.",
         "Toolkit CaseViewer feature-toggle titles use a fixture whose active flag stays false; those assertions do not prove the enabled-flag branch.",
         "Consumer integration, package adoption, release approval and human acceptance remain open."
+      ],
+      "sourceCaseCrosswalk": [
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-request/case-specific-access-request.component.spec.ts",
+          "sourceScenario": "should return error when API call fails",
+          "coreId": "Case viewer access request source parity Specific access request keeps the valid reason and renders safe feedback when the API errors",
+          "status": "mapped"
+        }
       ]
     },
     {
@@ -33524,6 +34159,203 @@
               "note": "An invalid internal messageType has no supported public query journey or required Core contract; keep the source case visible without claiming parity."
             }
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "sourceSpecSha256": "7b03b6e1f8910997f444655fab169be3456c63a11a403aca5da7ee856ea69175",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should add the mock case field",
+            "should validate label",
+            "should validate the hint text",
+            "should set the mockDocumentCaseField value (type FormDocument) off the formGroup's attachments value (type Document)",
+            "should unsubscribe from documentFormControlSubscription",
+            "should emit but filter the entries where the value is null (i.e. not file has been uploaded)",
+            "should emit the value of each document entry on the formControl valueChanges"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "Query attachment migration contract preserves document links and filename in the CCD collection format"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The registered Core contract initializes the component and asserts its generated CaseField identity and default label."
+            },
+            {
+              "sourceScenario": "should add the mock case field",
+              "coreIds": [
+                "Query attachment migration contract preserves document links and filename in the CCD collection format"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The registered Core contract asserts the synthetic CaseField id and passes the same field to the child boundary."
+            },
+            {
+              "sourceScenario": "should validate label",
+              "coreIds": [
+                "Migrated Toolkit component parity uses the default and caller-provided labels for the synthetic query document field"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The focused Core contract asserts both the default label and its caller-provided override."
+            },
+            {
+              "sourceScenario": "should validate the hint text",
+              "coreIds": [
+                "Migrated Toolkit component parity passes the caller-provided hint to the synthetic query document field"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The focused Core contract asserts the caller-provided hint on the synthetic CaseField."
+            },
+            {
+              "sourceScenario": "should set the mockDocumentCaseField value (type FormDocument) off the formGroup's attachments value (type Document)",
+              "coreIds": [
+                "Query attachment migration contract preserves document links and filename in the CCD collection format"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The registered Core contract maps the attachment document name and both links into a FormDocument collection entry."
+            },
+            {
+              "sourceScenario": "should unsubscribe from documentFormControlSubscription",
+              "coreIds": [
+                "Query attachment migration contract preserves document links and filename in the CCD collection format"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The registered Core contract destroys the fixture, changes the collection afterward, and proves no further output is emitted."
+            },
+            {
+              "sourceScenario": "should emit but filter the entries where the value is null (i.e. not file has been uploaded)",
+              "coreIds": [
+                "Query attachment migration contract preserves document links and filename in the CCD collection format"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The registered Core contract includes one incomplete row and verifies it is omitted from the emitted collection."
+            },
+            {
+              "sourceScenario": "should emit the value of each document entry on the formControl valueChanges",
+              "coreIds": [
+                "Query attachment migration contract preserves document links and filename in the CCD collection format"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The registered Core contract verifies both completed rows are emitted in order while the incomplete row is filtered."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-options/qualifying-question-options.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (source-pinned evidence; not executed in this Core check)",
+          "sourceSpecSha256": "d561d04541de9b40de32749f77d4ce17b9e284ee8780a14866a710c36a1b2e75",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should have the link to case details queries tab",
+            "should return true when qualifyingQuestionsControl is touched and has required error",
+            "should return false when qualifyingQuestionsControl is not touched",
+            "should return false when qualifyingQuestionsControl is touched and does not have required error",
+            "should have the govuk-form-group-error class",
+            "should display govuk-error-message",
+            "should initialize qualifyingQuestionsControl with saved selection if available",
+            "should emit questionSelected event with the correct qualifyingQuestion"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "coreIds": [
+                "Query qualification renders the required option error and emits the selected radio option"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The Core rendered host creates the same options component and exercises its public behavior."
+            },
+            {
+              "sourceScenario": "should have the link to case details queries tab",
+              "coreIds": [
+                "Query qualification renders the host action and routes to the Queries tab with the current case identity"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The Core rendered host action invokes the options component and asserts the exact Router.navigate path and Queries fragment. The pinned source itself calls component.click() directly; no consumer template-link claim is made."
+            },
+            {
+              "sourceScenario": "should return true when qualifyingQuestionsControl is touched and has required error",
+              "coreIds": [
+                "Query qualification renders the required option error and emits the selected radio option"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The Core contract marks the required control touched and asserts the required-option error is rendered."
+            },
+            {
+              "sourceScenario": "should return false when qualifyingQuestionsControl is not touched",
+              "coreIds": [
+                "Query qualification renders the required option error and emits the selected radio option"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The Core contract asserts no error before the control is touched."
+            },
+            {
+              "sourceScenario": "should return false when qualifyingQuestionsControl is touched and does not have required error",
+              "coreIds": [
+                "Query qualification renders the required option error and emits the selected radio option"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The Core contract selects a valid option and asserts the error is cleared."
+            },
+            {
+              "sourceScenario": "should have the govuk-form-group-error class",
+              "coreIds": [
+                "Query qualification renders the required option error and emits the selected radio option"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core proves the visible error state but does not assert the source-specific form-group CSS class."
+            },
+            {
+              "sourceScenario": "should display govuk-error-message",
+              "coreIds": [
+                "Query qualification renders the required option error and emits the selected radio option"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core asserts the required-option error text is present; it does not assert the source-specific Error prefix and exact full string."
+            },
+            {
+              "sourceScenario": "should initialize qualifyingQuestionsControl with saved selection if available",
+              "coreIds": [
+                "Query qualification renders the required option error and emits the selected radio option"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "Core selects an option, destroys the fixture, and confirms a new rendered component restores the saved selection."
+            },
+            {
+              "sourceScenario": "should emit questionSelected event with the correct qualifyingQuestion",
+              "coreIds": [
+                "Query qualification renders the required option error and emits the selected radio option"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "Core selects the rendered radio and asserts the exact selected question emission."
+            }
+          ]
         }
       ],
       "core": [
@@ -33678,6 +34510,18 @@
         {
           "lane": "editorUnit",
           "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity uses the default and caller-provided labels for the synthetic query document field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity passes the caller-provided hint to the synthetic query document field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query qualification renders the host action and routes to the Queries tab with the current case identity"
         }
       ],
       "entryPoints": [
@@ -33709,7 +34553,9 @@
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
         "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open.",
         "QueryManagementUtils fallback when both uid and id are absent, follow-up name fallback, and invalid messageType remain only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
-        "The disabled HMCTS-staff marker test remains skipped; session/provider identity, consumer migration and owner acceptance are separate gates."
+        "The disabled HMCTS-staff marker test remains skipped; session/provider identity, consumer migration and owner acceptance are separate gates.",
+        "The source spec mocks ccd-write-collection-field and does not exercise rendered collection-editor controls, file selection, upload requests or real upload completion. Core parity here is limited to component inputs, mapping and output behavior.",
+        "The new Core host test proves the qualifying-question action routes with current case identity and the Queries fragment. It does not prove a consumer template exposes a production link to this method; Toolkit source line 75 directly calls component.click(). The source error-class CSS assertion remains partial."
       ],
       "sourceCaseCrosswalk": [
         {
@@ -33860,6 +34706,54 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/services/qualifying-question.service.spec.ts",
           "sourceScenario": "module-scoped independent selection state",
           "coreId": "Query qualification keeps independent qualification module selections",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
+          "sourceScenario": "should create",
+          "coreId": "Query attachment migration contract preserves document links and filename in the CCD collection format",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
+          "sourceScenario": "should add the mock case field",
+          "coreId": "Query attachment migration contract preserves document links and filename in the CCD collection format",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
+          "sourceScenario": "should validate label",
+          "coreId": "Migrated Toolkit component parity uses the default and caller-provided labels for the synthetic query document field",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
+          "sourceScenario": "should validate the hint text",
+          "coreId": "Migrated Toolkit component parity passes the caller-provided hint to the synthetic query document field",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
+          "sourceScenario": "should set the mockDocumentCaseField value (type FormDocument) off the formGroup's attachments value (type Document)",
+          "coreId": "Query attachment migration contract preserves document links and filename in the CCD collection format",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
+          "sourceScenario": "should unsubscribe from documentFormControlSubscription",
+          "coreId": "Query attachment migration contract preserves document links and filename in the CCD collection format",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
+          "sourceScenario": "should emit but filter the entries where the value is null (i.e. not file has been uploaded)",
+          "coreId": "Query attachment migration contract preserves document links and filename in the CCD collection format",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
+          "sourceScenario": "should emit the value of each document entry on the formControl valueChanges",
+          "coreId": "Query attachment migration contract preserves document links and filename in the CCD collection format",
           "status": "mapped"
         }
       ]
@@ -49544,6 +50438,1014 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This maps one of 140 active pinned RichText source cases; the remaining source scenarios require individual reconciliation."
+      ]
+    },
+    {
+      "id": "toolkit-dynamic-choice-write-parity",
+      "family": "toolkit",
+      "contract": "DynamicList and DynamicRadioList controls render options and propagate selected codes, while DynamicMultiSelectList preserves the selected array and safely initializes null or non-array input.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/write-dynamic-list-field.component.spec.ts",
+          "runner": "Jasmine TestBed specs at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "9b7974cdadc95e2575f2cf9a47f47d5051109d9c3e9fdfb83dbc3aafecc7cbba",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should select default value",
+            "should render all options",
+            "should link select element to formControl"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should select default value",
+              "coreIds": [
+                "Dynamic writer real control contracts retains the distinct empty dropdown and radio contracts without selecting an option or clearing siblings"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts retains the distinct empty dropdown and radio contracts without selecting an option or clearing siblings."
+            },
+            {
+              "sourceScenario": "should render all options",
+              "coreIds": [
+                "Dynamic writer real control contracts renders formatted dropdown choices when only formatted options and a saved selection are supplied",
+                "Dynamic writer real control contracts keeps the dropdown raw code and options ahead of conflicting formatted data"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contracts: Dynamic writer real control contracts renders formatted dropdown choices when only formatted options and a saved selection are supplied; Dynamic writer real control contracts keeps the dropdown raw code and options ahead of conflicting formatted data."
+            },
+            {
+              "sourceScenario": "should link select element to formControl",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps the dropdown raw code and options ahead of conflicting formatted data"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts keeps the dropdown raw code and options ahead of conflicting formatted data."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/write-dynamic-radio-list-field.component.spec.ts",
+          "runner": "Jasmine TestBed specs at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "ec1bc00e2fc8f50ba311a900369eb1d803961f51c6df1f4dd821a58aedfd9ae7",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render all options",
+            "test parent value sets element ID",
+            "test parent value not present"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps the radio raw code and options ahead of conflicting formatted data"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts keeps the radio raw code and options ahead of conflicting formatted data."
+            },
+            {
+              "sourceScenario": "should initialise formControl with provided value",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps the radio raw code and options ahead of conflicting formatted data"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts keeps the radio raw code and options ahead of conflicting formatted data."
+            },
+            {
+              "sourceScenario": "should render all options",
+              "coreIds": [
+                "Dynamic writer real control contracts renders formatted radio choices when only formatted options and a saved selection are supplied"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts renders formatted radio choices when only formatted options and a saved selection are supplied."
+            },
+            {
+              "sourceScenario": "test parent value sets element ID",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes"
+              ],
+              "status": "partial",
+              "note": "Pinned source expects every option to receive the same parent-derived ID; retain as partial because the behavior is unexplained and produces duplicate option IDs."
+            },
+            {
+              "sourceScenario": "test parent value not present",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes"
+              ],
+              "status": "mapped",
+              "note": "Core uses its configured idPrefix and verifies addressable, distinct option IDs; its stable ID scheme differs from the source default string."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts",
+          "runner": "Jasmine TestBed specs at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "240c7d3ed85288b51f1f2fca7094747ae72addd58f5f8bd34161767ec9b84298",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should register a FormArray",
+            "should initialise FormArray with initial values",
+            "should render a checkbox for each available option",
+            "should mark as selected the initially selected checkboxes",
+            "should set all checkboxes unselected when caseField is null",
+            "should add value to checkbox when selected",
+            "should set all checkboxes unselected when caseField is an object",
+            "should add value to checkbox when selected"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should register a FormArray",
+              "coreIds": [
+                "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
+              ],
+              "status": "partial",
+              "note": "Core represents the selection as a FormControl with an array value; do not claim parity for Toolkit internal FormArray type."
+            },
+            {
+              "sourceScenario": "should initialise FormArray with initial values",
+              "coreIds": [
+                "Dynamic writer real control contracts keeps a populated raw multiselect ahead of formatted alternatives and can deselect every choice",
+                "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contracts: Dynamic writer real control contracts keeps a populated raw multiselect ahead of formatted alternatives and can deselect every choice; Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+            },
+            {
+              "sourceScenario": "should render a checkbox for each available option",
+              "coreIds": [
+                "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+            },
+            {
+              "sourceScenario": "should mark as selected the initially selected checkboxes",
+              "coreIds": [
+                "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
+              ],
+              "status": "mapped",
+              "note": "Mapped to required Core contract: Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+            },
+            {
+              "sourceScenario": "should set all checkboxes unselected when caseField is null",
+              "coreIds": [
+                "Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option"
+              ],
+              "status": "mapped",
+              "note": "Null Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option."
+            },
+            {
+              "sourceScenario": "should add value to checkbox when selected",
+              "coreIds": [
+                "Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option"
+              ],
+              "status": "mapped",
+              "note": "Null Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option."
+            },
+            {
+              "sourceScenario": "should set all checkboxes unselected when caseField is an object",
+              "coreIds": [
+                "Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option"
+              ],
+              "status": "mapped",
+              "note": "Object Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option."
+            },
+            {
+              "sourceScenario": "should add value to checkbox when selected",
+              "coreIds": [
+                "Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option"
+              ],
+              "status": "mapped",
+              "note": "Object Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts retains the distinct empty dropdown and radio contracts without selecting an option or clearing siblings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts renders formatted dropdown choices when only formatted options and a saved selection are supplied"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts keeps the dropdown raw code and options ahead of conflicting formatted data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts keeps the radio raw code and options ahead of conflicting formatted data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts renders formatted radio choices when only formatted options and a saved selection are supplied"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts keeps a populated raw multiselect ahead of formatted alternatives and can deselect every choice"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The three pinned Toolkit writer specs map to registered Core dynamic control contracts. Core preserves user-visible values and selection behavior; its multiselect uses a FormControl array rather than Toolkit FormArray. The source parent-present radio ID assertion remains partial because it expects duplicate IDs.",
+      "evidence": [
+        "tests/editor/dynamic-writer-controls.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json",
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/write-dynamic-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/write-dynamic-radio-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts"
+      ],
+      "owner": {
+        "role": "CCD Toolkit dynamic-field capability maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Toolkit parent-present DynamicRadioList source expects every radio option to share one parent-derived ID; the assertion is unexplained and remains partial pending owner clarification.",
+        "Toolkit asserts internal FormArray registration; Core uses a FormControl whose value is an array, so implementation-type parity remains partial.",
+        "Consumer form wiring, package adoption, release and human acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-document-reader-rendered",
+      "family": "toolkit",
+      "contract": "Read-only document field renders the supplied filename as a button, delegates clicks to the Media Viewer, omits absent values, registers the readonly field value, and preserves HTML and Media Viewer payload handling.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "cb71162fb519feaff19899db09f3fc9a92e87152cd84be45388a4bff97757c5a",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render provided value as a clickable URL",
+            "should call Media Viewer when the document link is clicked",
+            "should render undefined value as empty string",
+            "should render null value as empty string",
+            "should open HTML document directly in a new tab",
+            "should store media viewer payload and open media viewer with token",
+            "should register readonly case field value with form group"
+          ],
+          "disposition": "partial",
+          "rationale": "Four relevant rendered cases are covered by the new reader test; existing Core tests cover direct HTML and payload handling. Keep URL/token integration partial.",
+          "caseMappings": [
+            {
+              "sourceScenario": "should render provided value as a clickable URL",
+              "coreIds": [
+                "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click"
+              ],
+              "status": "partial",
+              "note": "The Core button is actionable, but the test does not assert the source URL value or href."
+            },
+            {
+              "sourceScenario": "should call Media Viewer when the document link is clicked",
+              "coreIds": [
+                "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click"
+              ],
+              "status": "mapped",
+              "note": "The rendered click dispatches the public Media Viewer intent; URL/token integration is not claimed."
+            },
+            {
+              "sourceScenario": "should render undefined value as empty string",
+              "coreIds": [
+                "Document reader rendered parity renders no button or text for an undefined document value"
+              ],
+              "status": "mapped",
+              "note": "Core renders no text or button for undefined."
+            },
+            {
+              "sourceScenario": "should render null value as empty string",
+              "coreIds": [
+                "Document reader rendered parity renders no button or text for a null document value"
+              ],
+              "status": "mapped",
+              "note": "Core renders no text or button for null."
+            },
+            {
+              "sourceScenario": "should open HTML document directly in a new tab",
+              "coreIds": [
+                "Document viewer migration contract opens allowlisted HTML documents directly and does not send them to Media Viewer"
+              ],
+              "status": "mapped",
+              "note": "Existing Core viewer contract asserts direct allowlisted HTML handling."
+            },
+            {
+              "sourceScenario": "should store media viewer payload and open media viewer with token",
+              "coreIds": [
+                "Document viewer migration contract hands non-HTML documents to Media Viewer with the generated token and payload"
+              ],
+              "status": "mapped",
+              "note": "Existing Core viewer contract asserts the non-HTML payload and generated token."
+            },
+            {
+              "sourceScenario": "should register readonly case field value with form group",
+              "coreIds": [
+                "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click"
+              ],
+              "status": "mapped",
+              "note": "The rendered reader contract asserts registration of the supplied readonly field value."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document reader rendered parity renders no button or text for a null document value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document reader rendered parity renders no button or text for an undefined document value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document viewer migration contract opens allowlisted HTML documents directly and does not send them to Media Viewer"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document viewer migration contract hands non-HTML documents to Media Viewer with the generated token and payload"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core renders the filename as an actionable button, delegates click intent, handles null/undefined values, and registers the field. Existing Core contracts cover direct HTML and Media Viewer payload behavior; this does not prove the Toolkit URL/token integration or consumer route.",
+      "caseMappings": [
+        {
+          "sourceScenario": "should render provided value as a clickable URL",
+          "coreIds": [
+            "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click"
+          ],
+          "status": "partial"
+        },
+        {
+          "sourceScenario": "should call Media Viewer when the document link is clicked",
+          "coreIds": [
+            "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click"
+          ],
+          "status": "mapped"
+        },
+        {
+          "sourceScenario": "should render undefined value as empty string",
+          "coreIds": [
+            "Document reader rendered parity renders no button or text for an undefined document value"
+          ],
+          "status": "mapped"
+        },
+        {
+          "sourceScenario": "should render null value as empty string",
+          "coreIds": [
+            "Document reader rendered parity renders no button or text for a null document value"
+          ],
+          "status": "mapped"
+        },
+        {
+          "sourceScenario": "should open HTML document directly in a new tab",
+          "coreIds": [
+            "Document viewer migration contract opens allowlisted HTML documents directly and does not send them to Media Viewer"
+          ],
+          "status": "mapped"
+        },
+        {
+          "sourceScenario": "should store media viewer payload and open media viewer with token",
+          "coreIds": [
+            "Document viewer migration contract hands non-HTML documents to Media Viewer with the generated token and payload"
+          ],
+          "status": "mapped"
+        },
+        {
+          "sourceScenario": "should register readonly case field value with form group",
+          "coreIds": [
+            "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click"
+          ],
+          "status": "mapped"
+        }
+      ],
+      "gaps": [
+        "The filename is rendered as a Core button; it does not assert the Toolkit URL value or demonstrate end-to-end media navigation.",
+        "Synthetic providers do not establish consuming-application URL/token configuration."
+      ],
+      "sourceCaseCrosswalk": [
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
+          "sourceScenario": "should render provided value as a clickable URL",
+          "coreId": "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click",
+          "status": "partial"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
+          "sourceScenario": "should call Media Viewer when the document link is clicked",
+          "coreId": "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
+          "sourceScenario": "should render undefined value as empty string",
+          "coreId": "Document reader rendered parity renders no button or text for an undefined document value",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
+          "sourceScenario": "should render null value as empty string",
+          "coreId": "Document reader rendered parity renders no button or text for a null document value",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
+          "sourceScenario": "should open HTML document directly in a new tab",
+          "coreId": "Document viewer migration contract opens allowlisted HTML documents directly and does not send them to Media Viewer",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
+          "sourceScenario": "should store media viewer payload and open media viewer with token",
+          "coreId": "Document viewer migration contract hands non-HTML documents to Media Viewer with the generated token and payload",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
+          "sourceScenario": "should register readonly case field value with form group",
+          "coreId": "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click",
+          "status": "mapped"
+        }
+      ],
+      "consumerAcceptance": "pending",
+      "owner": {
+        "role": "Toolkit read-fields and Core document-viewer maintainers",
+        "acceptance": "pending",
+        "reference": null
+      }
+    },
+    {
+      "id": "toolkit-email-readonly-renderer-parity",
+      "family": "toolkit",
+      "contract": "The pinned Toolkit Email readonly field scenarios render the address, omit empty values and register the readonly control.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/read-email-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (source-pinned evidence; not executed in this Core check)",
+          "sourceSpecSha256": "a67d86f6953dd038fabc26d15db14d79f9db9e8523c63d756b1cf0c81806ab82",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "render provided email as string",
+            "render undefined value as empty string",
+            "render null value as empty string",
+            "should register readonly case field value with form group"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "render provided email as string",
+              "coreIds": [
+                "Email read-only field migration contracts renders the supplied address as a mailto link"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "Core renders the concrete read-email component and asserts both the visible value and mailto destination."
+            },
+            {
+              "sourceScenario": "render undefined value as empty string",
+              "coreIds": [
+                "Email read-only field migration contracts renders an empty value for undefined"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "Core asserts undefined renders no text and no mailto anchor."
+            },
+            {
+              "sourceScenario": "render null value as empty string",
+              "coreIds": [
+                "Email read-only field migration contracts renders an empty value for null"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "Core asserts null renders no text and no mailto anchor."
+            },
+            {
+              "sourceScenario": "should register readonly case field value with form group",
+              "coreIds": [
+                "PhoneUK migration contracts registers a read-only value in the supplied form group"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The existing PhoneUK concrete reader proves the shared AbstractFieldReadComponent registration behavior. Core does not instantiate ReadEmailFieldComponent with a form group, so this per-component source assertion remains partial."
+            }
+          ],
+          "disposition": "partial"
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Email read-only field migration contracts renders the supplied address as a mailto link"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Email read-only field migration contracts renders an empty value for undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Email read-only field migration contracts renders an empty value for null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts registers a read-only value in the supplied form group"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Email text, mailto href, null and undefined empty states are covered. The Email-specific readonly FormGroup registration remains partial.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/read-email-field.component.spec.ts",
+        "tests/editor/read-email-field-parity.spec.ts",
+        "tests/editor/phone-uk-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit read-fields capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Email-specific readonly form registration is not directly asserted; shared PhoneUK base evidence is not promoted to Email parity."
+      ]
+    },
+    {
+      "id": "toolkit-order-summary-render-parity",
+      "family": "toolkit",
+      "contract": "OrderSummary read and write views render the fee table, convert pence values to GBP, show the payment total, and keep a stable empty table for null or undefined reader values.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/order-summary/read-order-summary-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "disposition": "mapped",
+          "sourceSpecSha256": "1257b12abc4425fb101a62ad39ab540d5d1f7313f9468f227353f143b4abf729",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "render provided order summary as a table",
+            "render undefined case field value as empty table with column headers and Total rows only",
+            "render null case field value as empty table with column headers and Total rows only"
+          ],
+          "rationale": "All three active assertions are covered by direct rendered Core contracts for the fee table, GBP values and total, and empty states.",
+          "caseMappings": [
+            {
+              "sourceScenario": "render provided order summary as a table",
+              "coreIds": [
+                "OrderSummary rendered Toolkit parity reader renders fee rows, GBP amounts and the payment total"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render undefined case field value as empty table with column headers and Total rows only",
+              "coreIds": [
+                "OrderSummary rendered Toolkit parity reader renders an empty table for an undefined value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render null case field value as empty table with column headers and Total rows only",
+              "coreIds": [
+                "OrderSummary rendered Toolkit parity reader renders an empty table for a null value"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/order-summary/write-order-summary-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "disposition": "mapped",
+          "sourceSpecSha256": "ac42536c6cee43004dc698528081cff3be3f6e15976f659a1935a186f7d6e3ee",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "render provided order summary as a table",
+            "render undefined case field value as empty table with column headers and Total rows only",
+            "render null case field value as empty table with column headers and Total rows only"
+          ],
+          "rationale": "The populated writer assertion is covered by a direct rendered writer contract. The two empty-state tests in this source spec instantiate ReadOrderSummaryFieldComponent; those assertions map to the corresponding reader contracts and do not establish writer empty-state behavior.",
+          "caseMappings": [
+            {
+              "sourceScenario": "render provided order summary as a table",
+              "coreIds": [
+                "OrderSummary rendered Toolkit parity writer renders its saved fee rows, GBP amounts and payment total"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render undefined case field value as empty table with column headers and Total rows only",
+              "coreIds": [
+                "OrderSummary rendered Toolkit parity reader renders an empty table for an undefined value"
+              ],
+              "status": "mapped",
+              "note": "The pinned Toolkit writer spec constructs ReadOrderSummaryFieldComponent for this scenario, so this Core reader contract maps the executed source assertion; it does not claim writer empty-state coverage."
+            },
+            {
+              "sourceScenario": "render null case field value as empty table with column headers and Total rows only",
+              "coreIds": [
+                "OrderSummary rendered Toolkit parity reader renders an empty table for a null value"
+              ],
+              "status": "mapped",
+              "note": "The pinned Toolkit writer spec constructs ReadOrderSummaryFieldComponent for this scenario, so this Core reader contract maps the executed source assertion; it does not claim writer empty-state coverage."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "OrderSummary rendered Toolkit parity reader renders fee rows, GBP amounts and the payment total"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "OrderSummary rendered Toolkit parity reader renders an empty table for an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "OrderSummary rendered Toolkit parity reader renders an empty table for a null value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "OrderSummary rendered Toolkit parity writer renders its saved fee rows, GBP amounts and payment total"
+        }
+      ],
+      "scenarioMappings": [
+        {
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/order-summary/read-order-summary-field.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "legacy": "render provided order summary as a table",
+          "status": "mapped",
+          "core": {
+            "lane": "editorUnit",
+            "id": "OrderSummary rendered Toolkit parity reader renders fee rows, GBP amounts and the payment total"
+          }
+        },
+        {
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/order-summary/read-order-summary-field.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "legacy": "render undefined case field value as empty table with column headers and Total rows only",
+          "status": "mapped",
+          "core": {
+            "lane": "editorUnit",
+            "id": "OrderSummary rendered Toolkit parity reader renders an empty table for an undefined value"
+          }
+        },
+        {
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/order-summary/read-order-summary-field.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "legacy": "render null case field value as empty table with column headers and Total rows only",
+          "status": "mapped",
+          "core": {
+            "lane": "editorUnit",
+            "id": "OrderSummary rendered Toolkit parity reader renders an empty table for a null value"
+          }
+        },
+        {
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/order-summary/write-order-summary-field.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "legacy": "render provided order summary as a table",
+          "status": "mapped",
+          "core": {
+            "lane": "editorUnit",
+            "id": "OrderSummary rendered Toolkit parity writer renders its saved fee rows, GBP amounts and payment total"
+          }
+        },
+        {
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/order-summary/write-order-summary-field.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "legacy": "render undefined case field value as empty table with column headers and Total rows only",
+          "status": "mapped",
+          "core": {
+            "lane": "editorUnit",
+            "id": "OrderSummary rendered Toolkit parity reader renders an empty table for an undefined value"
+          },
+          "note": "The pinned Toolkit writer spec constructs ReadOrderSummaryFieldComponent for this scenario, so this Core reader contract maps the executed source assertion; it does not claim writer empty-state coverage."
+        },
+        {
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/order-summary/write-order-summary-field.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "legacy": "render null case field value as empty table with column headers and Total rows only",
+          "status": "mapped",
+          "core": {
+            "lane": "editorUnit",
+            "id": "OrderSummary rendered Toolkit parity reader renders an empty table for a null value"
+          },
+          "note": "The pinned Toolkit writer spec constructs ReadOrderSummaryFieldComponent for this scenario, so this Core reader contract maps the executed source assertion; it does not claim writer empty-state coverage."
+        }
+      ],
+      "owner": {
+        "role": "Core and Toolkit maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The pinned writer spec uses ReadOrderSummaryFieldComponent for its null and undefined scenarios; there is no source writer empty-state assertion to map.",
+        "Consumer adoption, package release/version/peer compatibility, rollback and human acceptance remain open."
+      ],
+      "disposition": "reuse",
+      "rationale": "Direct Core reader and writer components render populated fee rows and totals; reader null and undefined empty states are checked. The source writer spec’s empty cases instantiate the reader, so this group does not claim writer empty-state parity.",
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ]
+    },
+    {
+      "id": "toolkit-addresses-service-parity",
+      "family": "toolkit",
+      "contract": "Core AddressesService preserves postcode lookup result order and count, formats each DPA result, and shifts lines when earlier source fields are null or empty.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "fb7390b9b7db4f7b0bd482be791b52a7c78ab58958f00b423c7f9bc57823417d",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created with all the dependencies",
+            "should return least one addresses from a given postcode",
+            "should return all addresses from a given postcode location",
+            "should return addresses with either addressLine1 or addressLine2 populated",
+            "should return addresses without null or undefined values",
+            "should return addresses with postcode value",
+            "should return subscriber error when postcode service returns zero",
+            "should shift address lines above when there is no address line 1",
+            "should expect both addressLine1 and addressLine2 populated",
+            "should expect addressLine1 and addressLine2 to be in capital case",
+            "should expect Country to be in welsh if Language and country code are welsh"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should be created with all the dependencies",
+              "coreIds": [
+                "Address lookup migration contract uses the postcode lookup and formats returned address lines"
+              ],
+              "status": "partial",
+              "note": "The service contract uses the supplied dependencies; it does not make an isolated creation assertion."
+            },
+            {
+              "sourceScenario": "should return least one addresses from a given postcode",
+              "coreIds": [
+                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+              ],
+              "status": "mapped",
+              "note": "Three controlled results prove that valid postcode lookup returns more than one address."
+            },
+            {
+              "sourceScenario": "should return all addresses from a given postcode location",
+              "coreIds": [
+                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+              ],
+              "status": "partial",
+              "note": "The Core contract preserves its supplied result count and order, but does not validate the Toolkit fixture literal 21-result count."
+            },
+            {
+              "sourceScenario": "should return addresses with either addressLine1 or addressLine2 populated",
+              "coreIds": [
+                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+              ],
+              "status": "mapped",
+              "note": "The three records each retain a populated first or second address line."
+            },
+            {
+              "sourceScenario": "should return addresses without null or undefined values",
+              "coreIds": [
+                "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+              ],
+              "status": "mapped",
+              "note": "Null, undefined and empty DPA fields do not leak into the serialized Core address output."
+            },
+            {
+              "sourceScenario": "should return addresses with postcode value",
+              "coreIds": [
+                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+              ],
+              "status": "mapped",
+              "note": "The Core contract preserves the postcode values across all supplied service results."
+            },
+            {
+              "sourceScenario": "should return subscriber error when postcode service returns zero",
+              "coreIds": [],
+              "status": "unassessed",
+              "note": "The source mock returns an empty array but expects one result; the assertion is not treated as a valid requirement."
+            },
+            {
+              "sourceScenario": "should shift address lines above when there is no address line 1",
+              "coreIds": [
+                "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+              ],
+              "status": "mapped",
+              "note": "Empty earlier lines shift the populated dependent locality upward in the public service output."
+            },
+            {
+              "sourceScenario": "should expect both addressLine1 and addressLine2 populated",
+              "coreIds": [
+                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+              ],
+              "status": "mapped",
+              "note": "Populated records assert line one and line two values together."
+            },
+            {
+              "sourceScenario": "should expect addressLine1 and addressLine2 to be in capital case",
+              "coreIds": [],
+              "status": "partial",
+              "note": "Toolkit helper always returns true; do not claim parity from that source assertion."
+            },
+            {
+              "sourceScenario": "should expect Country to be in welsh if Language and country code are welsh",
+              "coreIds": [
+                "Address lookup migration contract preserves RD06 address lines and the Welsh country name"
+              ],
+              "status": "partial",
+              "note": "The existing Core Welsh assertion exercises AddressParser directly, not the AddressesService endpoint path."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract uses the postcode lookup and formats returned address lines"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract preserves RD06 address lines and the Welsh country name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Source-level behavior is crosswalked case by case; the Core tests exercise a deterministic local service response and do not validate the live Toolkit endpoint. The source zero-result assertion is malformed, capitalization helper is broken, and literal fixture count 21 is not claimed.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
+        "tests/editor/address-service.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit AddressesService and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Live postcode endpoint configuration and consuming-application wiring are not exercised.",
+        "The source zero-result test expects one item from an empty-array response.",
+        "The source capitalization helper returns true unconditionally; no parity claim is based on it.",
+        "The Core candidate uses three controlled records and does not prove the fixture-specific 21-result count."
+      ]
+    },
+    {
+      "id": "toolkit-read-complex-dynamic-hydration",
+      "family": "toolkit",
+      "contract": "ReadComplexFieldComponent hydrates dynamic children with parent list items and selected values.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "e306281d3e23cadbe1d4c9b002aa450c71c05b460638a048bf39701880883fb1",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render complex field as table by default",
+            "should render complex field as table by default",
+            "should render complex field as table by default",
+            "should render complex field as table by default",
+            "should register readonly case field value with form group",
+            "should populate DynamicList field values"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render complex field as table by default",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+            },
+            {
+              "sourceScenario": "should render complex field as table by default",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+            },
+            {
+              "sourceScenario": "should render complex field as table by default",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+            },
+            {
+              "sourceScenario": "should render complex field as table by default",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+            },
+            {
+              "sourceScenario": "should register readonly case field value with form group",
+              "coreIds": [],
+              "status": "partial",
+              "note": "This candidate does not assert readonly complex-field form registration."
+            },
+            {
+              "sourceScenario": "should populate DynamicList field values",
+              "coreIds": [
+                "Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children"
+              ],
+              "status": "mapped",
+              "note": "Direct Core ReadComplexFieldComponent.ngOnInit test asserts parent list linkage and dynamic child values."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Only the dynamic-list value hydration case is mapped. Parent linkage identity is an additional Core assertion; the remaining repeated table-render and form-registration cases remain unassessed here.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
+        "tests/editor/read-complex-field-dynamic-hydration-parity.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit read-field and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Five source cases are not mapped by this candidate; no full ReadComplexField file parity claim is made."
       ]
     }
   ]

@@ -349,4 +349,34 @@ describe('Case viewer access request source parity', () => {
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['success'], { relativeTo: component['route'] });
     fixture.destroy();
   });
+
+  it('Specific access request keeps the valid reason and renders safe feedback when the API errors', async () => {
+    const { fixture, navigate, createSpecificAccessRequest, title, currentTitle } = await createSpecificAccessFixture();
+    const component = fixture.componentInstance;
+    const reason = fixture.nativeElement.querySelector('#specific-reason') as HTMLTextAreaElement;
+    const value = 'Access is required for linked proceedings';
+
+    createSpecificAccessRequest.mockImplementation(() => throwError(() => new Error('private upstream detail')));
+    reason.value = value;
+    reason.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    fixture.detectChanges();
+
+    expect(createSpecificAccessRequest).toHaveBeenCalledExactlyOnceWith('case-123', { specificReason: value });
+    expect(component.formGroup.valid).toBe(true);
+    expect(component.formGroup.get('specificReason').value).toBe(value);
+    expect(component.getSpecificAccessError).toBe(true);
+    expect(component.errorMessage).toEqual({
+      title: 'There is a problem',
+      description: 'Sorry, there is a problem with the service; Try again later.',
+      fieldId: 'specific-reason'
+    });
+    expect(fixture.nativeElement.querySelector('.govuk-error-summary')?.textContent).toContain('Sorry, there is a problem with the service; Try again later.');
+    expect(fixture.nativeElement.textContent).not.toContain('private upstream detail');
+    expect(currentTitle()).toBe('Error: Case details');
+    expect(title.setTitle).toHaveBeenCalledExactlyOnceWith('Error: Case details');
+    expect(navigate).not.toHaveBeenCalled();
+    fixture.destroy();
+  });
 });

@@ -1655,7 +1655,8 @@
           "package.search-location-graph"
         ],
         "editorUnit": [
-          "SearchLocation rendered input contract updates the control and emits both public search events from a real input event"
+          "SearchLocation rendered input contract updates the control and emits both public search events from a real input event",
+          "SearchLocation rendered input contract waits 300ms before querying for a valid term"
         ]
       }
     },
@@ -2697,7 +2698,9 @@
           "Document upload migration contract enforces a literal extension list for compound extension separators",
           "Editor link navigation publishes updated markdown link content through the observable",
           "Editor link navigation parses a single query parameter",
-          "Editor link navigation treats an empty query delimiter as no query parameters"
+          "Editor link navigation treats an empty query delimiter as no query parameters",
+          "Migrated Toolkit component parity uses the default and caller-provided labels for the synthetic query document field",
+          "Migrated Toolkit component parity passes the caller-provided hint to the synthetic query document field"
         ],
         "editorDrivers": [
           {
@@ -3472,7 +3475,14 @@
           "Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty",
           "Complex field form binding renders the configured legal adviser label with a nested StaffUser value",
           "Complex field form binding shows complex date children using their parent scoped show conditions",
-          "CYA label filtering keeps a root Label field while filtering Label children from complex values"
+          "CYA label filtering keeps a root Label field while filtering Label children from complex values",
+          "Email read-only field migration contracts renders the supplied address as a mailto link",
+          "Email read-only field migration contracts renders an empty value for undefined",
+          "Email read-only field migration contracts renders an empty value for null",
+          "OrderSummary rendered Toolkit parity reader renders fee rows, GBP amounts and the payment total",
+          "OrderSummary rendered Toolkit parity reader renders an empty table for an undefined value",
+          "OrderSummary rendered Toolkit parity reader renders an empty table for a null value",
+          "OrderSummary rendered Toolkit parity writer renders its saved fee rows, GBP amounts and payment total"
         ]
       }
     },
@@ -3979,7 +3989,10 @@
           "Media viewer handoff stops retrying and releases the opener after the retry limit",
           "Media viewer handoff stops retrying when the viewer window closes",
           "Deferred media viewer handoff opens the popup synchronously and sends data only after it is ready",
-          "Deferred media viewer handoff closes the reserved popup when loading its case data fails"
+          "Deferred media viewer handoff closes the reserved popup when loading its case data fails",
+          "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click",
+          "Document reader rendered parity renders no button or text for a null document value",
+          "Document reader rendered parity renders no button or text for an undefined document value"
         ],
         "editorDrivers": [
           {
@@ -4579,6 +4592,10 @@
         "package": [
           "package.address-behavior",
           "package.address-graph"
+        ],
+        "editorUnit": [
+          "Address lookup migration contract preserves every postcode result in service order while normalizing each record",
+          "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
         ]
       }
     },
@@ -5318,7 +5335,8 @@
           "Case viewer access request source parity Challenged access request source parity submits the fourth reason with its conditional value",
           "Case viewer access request source parity Specific access request source parity renders its guidance, help and labelled reason field",
           "Case viewer access request source parity Specific access request source parity follows its rendered Cancel link",
-          "Case viewer access request source parity Specific access request source parity clears required feedback after the reason is entered and submitted"
+          "Case viewer access request source parity Specific access request source parity clears required feedback after the reason is entered and submitted",
+          "Case viewer access request source parity Specific access request keeps the valid reason and renders safe feedback when the API errors"
         ],
         "editorDrivers": [
           {
@@ -6229,7 +6247,8 @@
           "Query check-your-answers contracts loads the response trigger, filters matching tasks and emits back navigation",
           "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors",
           "Query check-your-answers contracts retries task completion after a saved response without creating the response again",
-          "QueryCheckYourAnswers rendered migration contracts renders the NEW_QUERY caption, heading and five summary columns"
+          "QueryCheckYourAnswers rendered migration contracts renders the NEW_QUERY caption, heading and five summary columns",
+          "Query qualification renders the host action and routes to the Queries tab with the current case identity"
         ],
         "browser": [
           {
@@ -6423,7 +6442,9 @@
           "Dynamic writer real control contracts keeps a populated raw multiselect ahead of formatted alternatives and can deselect every choice",
           "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes",
           "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options",
-          "Editor dynamic list submission contracts keeps empty collections and already serialised selections while converting new row choices"
+          "Editor dynamic list submission contracts keeps empty collections and already serialised selections while converting new row choices",
+          "Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option",
+          "Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option"
         ],
         "browser": [
           {
@@ -8132,7 +8153,8 @@
           "Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list",
           "Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested",
           "Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild",
-          "Complex field form binding renders populated parent-owned raw children and omits a child with no parent value"
+          "Complex field form binding renders populated parent-owned raw children and omits a child with no parent value",
+          "Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children"
         ]
       }
     },
