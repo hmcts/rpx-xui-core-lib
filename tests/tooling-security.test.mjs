@@ -43,7 +43,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'ng-packagr@npm:20.3.2': 'patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch',
     'eslint@npm:10.16.0/minimatch': '11.0.13',
     '@eslint/config-array@npm:0.23.7/minimatch': '11.0.13',
-    '@typescript-eslint/typescript-estree@npm:8.72.2/minimatch': '11.0.13',
+    '@typescript-eslint/typescript-estree@npm:8.75.0/minimatch': '11.0.13',
     'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.1',
     'ngx-editor@npm:19.0.0-beta.1/prosemirror-history': '1.5.3',
     '@npmcli/package-json@npm:7.0.5/glob': '14.0.9',
