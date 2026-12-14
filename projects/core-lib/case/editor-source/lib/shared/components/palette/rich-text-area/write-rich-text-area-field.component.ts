@@ -1694,13 +1694,17 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
       }
 
       const classNames = (styledElement.getAttribute('class') || '').split(/\s+/);
-      const wordHeadingClass = classNames.find((className) => /^(?:Mso)?Heading\s*([1-6])(?:Char)?$/i.test(className));
-      const namedHeadingLevel = wordHeadingClass && /(?:Mso)?Heading\s*([1-6])(?:Char)?/i.exec(wordHeadingClass);
+      const style = styledElement.getAttribute('style') || '';
+      const namedHeadingClass = classNames.find(className => /^(?:Mso)?Heading\s*([1-6])(?:Char)?$/i.test(className));
+      const namedHeadingLevel = namedHeadingClass && /(?:Mso)?Heading\s*([1-6])(?:Char)?/i.exec(namedHeadingClass);
       if (namedHeadingLevel) {
         return Number(namedHeadingLevel[1]);
       }
 
-      const style = styledElement.getAttribute('style') || '';
+      if (styledElement === element && classNames.some(className => /^word-heading$/i.test(className))) {
+        return 1;
+      }
+
       const outlineLevel = this.wordOutlineLevel(style);
       if (outlineLevel) {
         return outlineLevel;

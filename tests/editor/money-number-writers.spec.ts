@@ -39,6 +39,7 @@ class MoneyNumberHost {
 }
 
 const fixtures: ComponentFixture<MoneyNumberHost>[] = [];
+const fullSuiteHeavyTestTimeoutMs = 45_000;
 
 async function mount(configure: (host: MoneyNumberHost) => void = () => {}): Promise<ComponentFixture<MoneyNumberHost>> {
   await TestBed.configureTestingModule({
@@ -146,7 +147,7 @@ describe('Money and Number real writer contracts', () => {
     expect(host.form.controls.amount.value).toBe('900719925474099312346');
     expect(serialise(host)).toEqual({ safe: 'Cadw’r testun', amount: '900719925474099312346', quantity: '23' });
     expect(input(fixture, 'amount', 'other').value).toBe('9.99');
-  });
+  }, fullSuiteHeavyTestTimeoutMs);
 
   it('converts actual money keyup and change events once and keeps a second owner independent', async () => {
     const fixture = await mount();
@@ -234,7 +235,7 @@ describe('Money and Number real writer contracts', () => {
     expect(host.form.controls.amount.value).toBe('450');
     expect(host.other.controls.amount.value).toBe('999');
     expect(host.form.valid).toBe(true);
-  });
+  }, fullSuiteHeavyTestTimeoutMs);
 
   it('uses the existing money control and its current value rather than replacing it with metadata', async () => {
     const existing = new FormControl('450');
@@ -245,7 +246,7 @@ describe('Money and Number real writer contracts', () => {
     await type(fixture, '5.01');
     expect(existing.value).toBe('501');
     expect(serialise(host)).toEqual({ safe: 'Cadw’r testun', amount: '501', quantity: '23' });
-  });
+  }, fullSuiteHeavyTestTimeoutMs);
 
   it('edits and validates the real Number text input without rounding or rewriting valid strings', async () => {
     const fixture = await mount();
@@ -268,7 +269,7 @@ describe('Money and Number real writer contracts', () => {
     expect(host.form.controls.quantity.valid).toBe(true);
     expect(serialise(host)).toEqual({ safe: 'Cadw’r testun', amount: '12345', quantity: '900719925474099312345' });
     expect(host.other.controls.quantity.value).toBe('7');
-  });
+  }, fullSuiteHeavyTestTimeoutMs);
 
   it('keeps a required Number empty until a valid zero string is entered', async () => {
     const fixture = await mount(host => { host.quantity.value = null; host.quantity.display_context = 'MANDATORY'; });

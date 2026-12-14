@@ -3972,29 +3972,97 @@ test('Toolkit DateTimePicker source cases map rendered date-time, seconds and va
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const renderedId = 'DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control';
   const focusOutId = 'DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value';
+  const yearSelectionId = 'DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form';
+  const dateOnlyId = 'DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format';
   const spec = readFileSync(new URL('./editor/datetime-picker-rendered-parity.spec.ts', import.meta.url), 'utf8');
+  const overlaySpec = readFileSync(new URL('./editor/datetime-picker-selection-parity.spec.ts', import.meta.url), 'utf8');
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50', { active: 18, skipped: 2 }, 'partial']);
-  assert.deepEqual([mappings[1].status, mappings[5].status, mappings[7].status, mappings[8].status, mappings[9].status, mappings[12].status],
-    ['mapped', 'mapped', 'mapped', 'mapped', 'mapped', 'mapped']);
+  assert.deepEqual([mappings[1].status, mappings[5].status, mappings[7].status, mappings[8].status, mappings[9].status, mappings[12].status, mappings[11].status, mappings[13].status],
+    ['mapped', 'mapped', 'mapped', 'mapped', 'mapped', 'mapped', 'mapped', 'mapped']);
   assert.ok([1, 5, 7, 8, 9, 12].every(index => mappings[index].coreIds.includes(renderedId)));
+  assert.deepEqual(mappings[11].coreIds, [dateOnlyId]);
+  assert.deepEqual(mappings[13].coreIds, [yearSelectionId]);
   assert.equal(mappings[16].status, 'mapped');
   assert.deepEqual(mappings[16].coreIds, [focusOutId]);
   assert.equal(mappings[17].status, 'partial');
   assert.deepEqual(mappings[17].coreIds, []);
-  assert.equal(mappings.filter(item => item.status === 'gap').length, 10);
+  assert.equal(mappings.filter(item => item.status === 'gap').length, 8);
   assert.equal(mappings.filter(item => item.status === 'skipped').length, 2);
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === renderedId));
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === focusOutId));
   assert.ok(contracts.editorUnit.required.includes(renderedId));
   assert.ok(contracts.editorUnit.required.includes(focusOutId));
+  assert.ok(contracts.editorUnit.required.includes(yearSelectionId));
+  assert.ok(contracts.editorUnit.required.includes(dateOnlyId));
   assert.ok(mapping.features.find(item => item.feature === 'Toolkit date-time field')?.contracts.editorUnit.includes(renderedId));
   assert.ok(mapping.features.find(item => item.feature === 'Toolkit date-time field')?.contracts.editorUnit.includes(focusOutId));
+  assert.ok(mapping.features.find(item => item.feature === 'Toolkit date-time field')?.contracts.editorUnit.includes(yearSelectionId));
+  assert.ok(mapping.features.find(item => item.feature === 'Toolkit date-time field')?.contracts.editorUnit.includes(dateOnlyId));
   assert.match(spec, /input\[formControlName="second"\]/);
   assert.match(spec, /button\[aria-label="expand_less icon"\]/);
   assert.match(spec, /debounces form value changes by 300 ms/);
-  assert.match(group?.rationale ?? '', /Monday-first weekday labels, date and seconds selection.*valid focusOut/i);
+  assert.match(overlaySpec, /selects a year, month and day from the visible multi-year picker/);
+  assert.match(overlaySpec, /opens a date-only field without a time panel/);
+  assert.match(group?.rationale ?? '', /Monday-first headings, seconds selection.*valid focusOut/i);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit rich-text Word normalization contracts map four pinned source cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-rich-text-word-normalisation-parity');
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const feature = featureEvidence.features.find(item => item.feature === 'Case editor: rich text');
+  const ids = [
+    'Rich text Word paste normalization parity retains supported formatting in Word list HTML',
+    'Rich text Word paste normalization parity removes duplicate Word indentation between bullet markers and list text',
+    'Rich text Word paste normalization parity removes spacing contained in nested Word list markers',
+    'Rich text Word paste normalization parity retains supported Word formatting and removes Word layout styling'
+  ];
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [
+    'c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb', { active: 140, skipped: 0 }, 'partial'
+  ]);
+  assert.deepEqual(group?.core.slice(0, ids.length).map(item => item.id), ids);
+  assert.equal(group?.core[ids.length]?.id, 'Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup');
+  assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
+    ...ids.map(id => ['mapped', [id]]),
+    ['partial', ['Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup']]
+  ]);
+  assert.ok(ids.every(id => contracts.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit rich-text headings and empty paragraphs map pinned source cases without overstating inventory parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const feature = featureEvidence.features.find(item => item.feature === 'Case editor: rich text');
+  const expected = /** @type {Array<[string, string[]]>} */ ([
+    ['toolkit-rich-text-word-heading-parity', [
+      'Rich text Word heading parity converts an Objective paragraph with a bottom border into a bold section label and divider',
+      'Rich text Word heading parity converts implicit Word heading styles without bold and exposes heading toolbar state',
+      'Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings'
+    ]],
+    ['toolkit-rich-text-empty-paragraph-parity', [
+      'Rich text empty paragraph parity keeps an empty rich-text paragraph editable'
+    ]]
+  ]);
+  for (const [groupId, ids] of expected) {
+    const group = ledger.groups.find(item => item.id === groupId);
+    assert.deepEqual(group?.core.map(item => item.id), ids);
+    assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), ids.map(id => ['mapped', [id]]));
+    assert.ok(ids.every(id => contracts.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+    assert.equal(group?.owner.acceptance, 'pending');
+    assert.equal(group?.consumerAcceptance, 'pending');
+  }
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts');
+  assert.deepEqual(source?.caseInventory, { active: 140, skipped: 0 });
+  assert.equal(source?.disposition, 'partial');
+  assert.ok(expected.every(([groupId]) => ledger.groups.find(item => item.id === groupId)?.gaps.length > 0));
 });
 
 test('Toolkit dynamic read-field inventory maps all 22 pinned pipe and renderer cases', () => {
