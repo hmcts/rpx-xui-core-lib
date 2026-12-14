@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { matrixState, renderMatrix, writeFeatureMatrix } from '../scripts/feature-evidence-matrix.mjs';
+import { matrixState, renderMatrix, validateMapping, writeFeatureMatrix } from '../scripts/feature-evidence-matrix.mjs';
 import { checkLaneContracts } from '../scripts/check-contracts.mjs';
 
 const identity = { sourceSha: 'a'.repeat(40), runId: '42', attempt: '1', invocationId: '12345678-1234-1234-1234-123456789012' };
@@ -28,6 +28,13 @@ test('shows only explicitly mapped cases and labels unmapped layers', t => {
   assert.match(html, /not coverage or a complete feature inventory/);
   assert.match(html, /required cases passed/);
   assert.match(html, /Not mapped/);
+});
+test('rejects duplicate required contracts instead of reporting verified feature evidence', () => {
+  const duplicateInventory = structuredClone(inventory);
+  duplicateInventory.editorUnit.required.push(duplicateInventory.editorUnit.required[0]);
+  assert.throws(() => validateMapping(duplicateInventory, mapping), /Duplicate required contract/);
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  assert.equal(new Set(requiredSpecs).size, requiredSpecs.length, 'editor required specs contain no duplicate contract IDs');
 });
 test('renders every migration scope limitation as a separate escaped list item', () => {
   const html = renderMatrix('verified', { ...mapping, unmigrated: ['First gap', '<Second & gap>'] }, identity, inventory);
