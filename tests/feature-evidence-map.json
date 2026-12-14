@@ -92,6 +92,7 @@
           }
         ],
         "editorUnit": [
+          "Rich text Word empty paragraph parity preserves repeated empty paragraphs from pasted Word content",
           "Rich text migration contract renders the real editable control and formatting toolbar",
           "Rich text migration contract normalizes legacy semantic formatting to the saved Docmosis markup",
           "Rich text migration contract stores an empty string after all editor text is deleted",
@@ -3616,9 +3617,11 @@
           "Case flag reference data migration contract looks up service names and case types using their established query keys",
           "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters",
           "Case flag reference data migration contract requests party flags without Welsh requirement or external-only filtering when omitted",
+          "Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails",
           "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
           "Case flag reference data migration contract returns null when reference-data endpoints are not configured",
           "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context",
+          "Case flag summary migration contract displays the selected new flag in legal-representative Request Support context",
           "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
           "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
           "Case flag summary migration contract keeps external party groups separate and marks the external read context",
@@ -5462,6 +5465,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "radio replacement preserves sibling request values in the parent form",
+            "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
             "title": "radio errors use the fieldset association and clear with the error state",
             "feature": "gov-controls"
           },
@@ -5977,6 +5985,8 @@
           "Advanced search readers renders real event history through the exported read scope",
           "Advanced search readers reports the missing caller provider when a host requests file view without it",
           "Advanced search readers shows the host linked-case reason in both existing table directions",
+          "Linked case reason label rendering migration contract renders the CLR002 incoming reason as Bail",
+          "Linked case reason label rendering migration contract renders the CLR002 outgoing reason as Bail",
           "Scoped field read resolution discards an older delayed read when a surviving table cell receives another field",
           "Scoped field read resolution forwards an active rejected read and ignores a rejection after disposal",
           "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor",
@@ -6246,6 +6256,8 @@
       "feature": "Query qualification",
       "contracts": {
         "editorUnit": [
+          "Query check-your-answers contracts resolves the route message to its collection through the Query Check Your Answers service boundary",
+          "Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data",
           "Query qualification renders the required option error and emits the selected radio option",
           "Query qualification renders Welsh detail and English fallback with the host Markdown renderer",
           "Query qualification keeps independent qualification module selections",
@@ -6472,6 +6484,7 @@
       "feature": "Case editor: staff user",
       "contracts": {
         "editorUnit": [
+          "Staff-user writer ownership and reference journeys clears persisted StaffUser values on blur when the control has no value",
           "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload",
           "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity",
           "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values",

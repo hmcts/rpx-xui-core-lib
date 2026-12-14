@@ -168,11 +168,15 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 7);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 10);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 8);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 9);
   assert.equal(mappings.filter(item => item.status === 'unmapped').length, 2);
   assert.ok(mappings.filter(item => item.status === 'unmapped').every(item => item.coreIds.length === 0));
   assert.ok(mappings.filter(item => item.status !== 'unmapped').every(item => item.coreIds.length > 0));
+  const replacement = mappings.find(item => item.sourceScenario === 'replacing a radio selection updates the parent control without changing other values');
+  assert.equal(replacement?.status, 'mapped');
+  assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);
+  assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
   assert.equal(group.consumerAcceptance, 'pending');
   assert.ok(group.gaps.some(gap => /terms display scenarios have no equivalent public Core display API/i.test(gap)));
 });
@@ -3695,6 +3699,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
     [sourceSpecs[0][0], 'should extract all flags-related data from the CaseView object in the snapshot data, not grouping flags by groupId', 'Case flag summary migration contract keeps external party groups separate and marks the external read context'],
     [sourceSpecs[0][0], 'should extract all flags-related data from the CaseView object, grouping flags by groupId, where flags.details is null', 'Case flag summary migration contract merges grouped flags when one member has null details'],
     [sourceSpecs[0][0], 'should not map a Flags case field to a Flags object when the case field value is falsy', 'Case flag summary migration contract omits Flags fields with null or undefined values'],
+    [sourceSpecs[0][0], 'should select the correct (i.e. new) flag to display on the summary page, as part of the Request Support journey for legal reps', 'Case flag summary migration contract displays the selected new flag in legal-representative Request Support context'],
     [sourceSpecs[1][0], 'should not display case flag table if there is no case flag data', 'Case flag table rendered contracts does not render a table when flag data is absent'],
     [sourceSpecs[1][0], 'should not display the blank column when displaying case flags', 'Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates'],
     [sourceSpecs[1][0], 'should not display "Update Reason: " for internal users if no flag update comment for "Not approved" or "Inactive" flag', 'Case flag table rendered contracts omits empty update reasons for Inactive and Not approved flags'],
@@ -3743,10 +3748,32 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   const legacy = group?.legacy.find(item => item.path === readPath);
   assert.deepEqual(source?.skippedScenarios, [disabled]);
   assert.deepEqual(legacy?.skippedScenarios, [disabled]);
-  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*multiple FlagLauncher instance selection.*Create Case Flag v1\/v2\.1.*legal-representative Request Support and Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*multiple FlagLauncher instance selection.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter-specific subtype row.*exact active PF0021 label markup\/capitalization/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only request', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts';
+  const sourceHash = '2b68b01732b59ac2abd125e4ab54b5efa88811ca8533a2fbf80d12f84aa73b53';
+  const scenario = 'should retrieve the Case Flags reference data for the given service ID';
+  const contractId = 'Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-refdata-service-parity');
+  const mapped = group?.legacy[0].caseMappings.find(item => item.sourceScenario === scenario);
+
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 12, skipped: 0 });
+  assert.match(source?.rationale ?? '', /Nine exact source cases map.*Three remain partial/);
+  assert.equal(group?.legacy[0].sourceSpecSha256, sourceHash);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 9);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 3);
+  assert.equal(mapped?.status, 'mapped');
+  assert.deepEqual(mapped?.coreIds, [contractId]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === contractId));
+  assert.ok(inventory.editorUnit.required.includes(contractId));
 });
 
 test('Toolkit QueryManagementUtils source cases map to required Core contracts with the disabled case retained', () => {
@@ -3872,6 +3899,22 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
     assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${scenario}: crosswalk Core contract`);
     assert.ok(feature?.contracts.editorUnit.includes(id), `${scenario}: feature attribution`);
   }
+  const messageResolution = legacy?.caseMappings.find(item => item.sourceScenario === 'should set fieldId based on messageId when found');
+  assert.equal(messageResolution?.status, 'mapped');
+  assert.ok(messageResolution?.coreIds.includes('Query check-your-answers contracts resolves the route message to its collection through the Query Check Your Answers service boundary'));
+  const absentEvent = legacy?.caseMappings.find(item => item.sourceScenario === 'should set fieldId to undefined when eventData is unavailable');
+  assert.equal(absentEvent?.status, 'partial', 'Core empty-string field ID remains a documented redesign divergence from source undefined');
+  assert.ok(absentEvent?.coreIds.includes('Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data'));
+  for (const id of [
+    'Query check-your-answers contracts resolves the route message to its collection through the Query Check Your Answers service boundary',
+    'Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data'
+  ]) {
+    assert.ok(inventory.editorUnit.required.includes(id), `${id}: required Core contract`);
+    assert.ok(feature?.contracts.editorUnit.includes(id), `${id}: feature attribution`);
+    assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${id}: crosswalk Core contract`);
+  }
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 27);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial').length, 4);
   assert.equal((renderedSpec.match(/root\.querySelector\('\.govuk-caption-l'\)\)\.toBeNull\(\)/g) ?? []).length, 2,
     'RESPOND and FOLLOWUP contracts both assert the source caption absence');
   assert.ok(group?.gaps.some(gap => /Some field-resolution cases map through/.test(gap)));
@@ -4103,7 +4146,8 @@ test('Toolkit rich-text headings and empty paragraphs map pinned source cases wi
       'Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings'
     ]],
     ['toolkit-rich-text-empty-paragraph-parity', [
-      'Rich text empty paragraph parity keeps an empty rich-text paragraph editable'
+      'Rich text empty paragraph parity keeps an empty rich-text paragraph editable',
+      'Rich text Word empty paragraph parity preserves repeated empty paragraphs from pasted Word content'
     ]]
   ]);
   for (const [groupId, ids] of expected) {
@@ -4118,6 +4162,25 @@ test('Toolkit rich-text headings and empty paragraphs map pinned source cases wi
   assert.deepEqual(source?.caseInventory, { active: 140, skipped: 0 });
   assert.equal(source?.disposition, 'partial');
   assert.ok(expected.every(([groupId]) => ledger.groups.find(item => item.id === groupId)?.gaps.length > 0));
+});
+
+test('Toolkit StaffUser writer maps persisted-value cleanup for an empty control on blur', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-staff-user-writer-parity');
+  const mapping = group?.legacy.find(item => item.path === path)?.caseMappings.find(item => item.sourceScenario === 'should clear persisted values when the control has no value');
+  const id = 'Staff-user writer ownership and reference journeys clears persisted StaffUser values on blur when the control has no value';
+  const feature = featureEvidence.features.find(item => item.feature === 'Case editor: staff user');
+  assert.equal(source?.sourceSpecSha256, '13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3');
+  assert.deepEqual(source?.caseInventory, { active: 40, skipped: 0 });
+  assert.equal(mapping?.status, 'mapped');
+  assert.deepEqual(mapping?.coreIds, [id]);
+  assert.ok(contracts.editorUnit.required.includes(id));
+  assert.ok(feature?.contracts.editorUnit.includes(id));
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
 });
 
 test('Toolkit dynamic read-field inventory maps all 22 pinned pipe and renderer cases', () => {
