@@ -239,6 +239,19 @@ describe('Fixed-choice writer editing contracts', () => {
     expect(payload(fixture, true)).toEqual(expected('Yes', 'b', ['b'], 'Other form'));
   });
 
+  it('restores multiple saved fixed multiselect values in order and renders every declared option', async () => {
+    const fixture = await mount(host => { host.choices.value = ['a', '0']; });
+    const host = fixture.componentInstance;
+    const checkboxes = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="checkbox"][id^="primary_choices-"]')
+    );
+
+    expect(host.form.controls.choices).toBeInstanceOf(FormArray);
+    expect(host.form.controls.choices.value).toEqual(['a', '0']);
+    expect(checkboxes.map(checkbox => checkbox.value)).toEqual(['a', 'b', '0']);
+    expect(checkboxes.map(checkbox => checkbox.checked)).toEqual([true, false, true]);
+  });
+
   it('restores declared checkbox choices while retaining an existing unlisted code instead of silently filtering saved data', async () => {
     const fixture = await mount(host => { host.choices.value = ['legacy-code', 'a']; });
     expect(input(fixture, 'primary_choices-a').checked).toBe(true);
