@@ -4070,7 +4070,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
           "disposition": "partial",
-          "rationale": "All 40 active source cases have an individual Core crosswalk. Most map to registered Core editor contracts; three cases remain partial where timing or source setup differs. Core uses synthetic providers, so real consumer identity and service integration remain open.",
+          "rationale": "All 40 active source cases have an individual Core crosswalk; 39 map to registered Core editor contracts, and only the 300 ms debounce boundary remains partial. Core uses synthetic providers, so real consumer identity and service integration remain open.",
           "sourceSpecSha256": "13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3",
           "caseInventory": {
             "active": 40,
@@ -34263,7 +34263,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/utils/query-management.utils.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 02e995e6f665fa61382b5eaf634972888a396561 (pinned source evidence; not executed in this Core check)",
           "sourceSpecSha256": "7ef0f3e08dd5636ef51bb2470a5e7c923b455bc5d258a9e62bbd0c79e2db024a",
           "caseInventory": {
             "active": 20,
@@ -34475,10 +34475,12 @@
             },
             {
               "sourceScenario": "should set messageType as undefined if invalid type is passed",
-              "coreIds": [],
+              "coreIds": [
+                "Query management utility migration contract leaves messageType undefined when an unknown response type is supplied"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "An invalid internal messageType has no supported public query journey or required Core contract; keep the source case visible without claiming parity."
+              "status": "mapped",
+              "note": "The required Core utility contract passes the same invalid type and verifies that messageType remains undefined."
             }
           ]
         },
@@ -34844,6 +34846,10 @@
         {
           "lane": "editorUnit",
           "id": "Query qualification renders the host action and routes to the Queries tab with the current case identity"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query management utility migration contract leaves messageType undefined when an unknown response type is supplied"
         }
       ],
       "entryPoints": [
@@ -34851,7 +34857,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "This assertion-level crosswalk covers six pinned Toolkit Query Management specs (105 active source cases, one disabled) across thread derivation, list/read state, confirmation ownership, qualifying-question selection and utility payload/extraction behavior. Each utility case is linked only to existing required Core assertions; exact uncovered helper edges and source fixture defects remain explicit.",
+      "rationale": "This assertion-level crosswalk covers six pinned Toolkit Query Management specs (105 active source cases, one disabled) across thread derivation, list/read state, confirmation ownership, qualifying-question selection and utility payload/extraction behavior. Each utility case is linked only to required Core assertions. The invalid-message-type edge now has a direct required contract; other uncovered helper edges and source fixture defects remain explicit.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
         "tests/editor/query-list-item-model.spec.ts",
@@ -34860,7 +34866,8 @@
         "tests/editor/read-query-management-field.spec.ts",
         "tests/editor/query-confirmation-coverage.spec.ts",
         "tests/editor/query-qualification.spec.ts",
-        "tests/editor/query-management-utils-boundaries.spec.ts"
+        "tests/editor/query-management-utils-boundaries.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/02e995e6f665fa61382b5eaf634972888a396561/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/utils/query-management.utils.spec.ts"
       ],
       "owner": {
         "role": "Toolkit Query Management maintainer and SDET",
@@ -34874,7 +34881,7 @@
         "The 32-case QueryListItem source matrix is only partially matched by the ten mapped Core contracts; some child-type permutations, nested closure and fallback branches remain unproved.",
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
         "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open.",
-        "QueryManagementUtils fallback when both uid and id are absent, follow-up name fallback, and invalid messageType remain only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
+        "QueryManagementUtils fallback when both uid and id are absent and follow-up name fallback remain only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
         "The disabled HMCTS-staff marker test remains skipped; session/provider identity, consumer migration and owner acceptance are separate gates.",
         "The source spec mocks ccd-write-collection-field and does not exercise rendered collection-editor controls, file selection, upload requests or real upload completion. Core parity here is limited to component inputs, mapping and output behavior.",
         "The new Core host test proves the qualifying-question action routes with current case identity and the Queries fragment. It does not prove a consumer template exposes a production link to this method; Toolkit source line 75 directly calls component.click(). The source error-class CSS assertion remains partial."
@@ -44932,7 +44939,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
-          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Case UI Toolkit Jasmine suite at 02e995e6f665fa61382b5eaf634972888a396561",
           "sourceSpecSha256": "13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3",
           "caseInventory": {
             "active": 40,
@@ -44999,12 +45006,11 @@
             },
             {
               "sourceScenario": "should use selected jurisdiction context until an open case is announced",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails",
-                "Staff-user writer constructor boundary coverage retains the selected context when case-view details omit jurisdiction and case-type IDs"
+                "Staff-user writer ownership and reference journeys uses selected jurisdiction context until an open case is announced"
               ],
-              "note": "Core verifies context resolution from case-view data and retention when notifier values are missing, but does not replay the complete initial-jurisdiction-to-open-case sequence from the source case."
+              "note": "The source fixture's selected-jurisdiction fallback and later open-case transition are both asserted directly against the Core writer."
             },
             {
               "sourceScenario": "should retain existing context when case notifier contains missing values",
@@ -45279,7 +45285,7 @@
               "coreIds": [
                 "Staff-user writer ownership and reference journeys clears persisted StaffUser values on blur when the control has no value"
               ],
-              "note": "The Core writer starts with a saved identity, clears the control, sends blur, then checks the field value, nested identity and serialized payload while preserving a sibling."
+              "note": "Core starts with a saved identity, clears the control, verifies the saved value remains before blur, then checks the field value, nested identity and serialized payload after blur while preserving a sibling."
             },
             {
               "sourceScenario": "should unsubscribe from the jurisdiction subscription",
@@ -45400,15 +45406,19 @@
         {
           "lane": "editorUnit",
           "id": "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys uses selected jurisdiction context until an open case is announced"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "This is a source-to-Core behavior crosswalk for the pinned writer spec. It includes direct Core assertions for empty saved identity, null/error hydration fallback, optional validation, first service detail, failed search and display behavior. Three source scenarios retain explicit partial status because Core does not reproduce the exact context sequence, debounce boundary or already-empty starting state. Synthetic provider evidence does not establish live consumer wiring.",
+      "rationale": "This is a source-to-Core behavior crosswalk for the current Toolkit writer spec, whose content SHA and 40 active-case inventory match the earlier inventory pin. Core includes direct assertions for empty saved identity, null/error hydration fallback, selected-jurisdiction-to-open-case transition, optional validation, first service detail, failed search and display behavior. The exact debounce boundary remains partial. Synthetic provider evidence does not establish live consumer wiring.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/02e995e6f665fa61382b5eaf634972888a396561/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
         "tests/editor/staff-user-writer.spec.ts",
         "tests/contracts.json",
         "tests/editor/required-specs.json"
@@ -45420,7 +45430,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Three source scenarios remain partial: initial-to-case-view context sequence, exact 300ms debounce boundary, and clearing an already-empty control.",
+        "The exact 300ms debounce boundary remains partial.",
         "Real IDAM/judicial provider integration, consumer route/form wiring, package adoption and human acceptance are not established by synthetic Core fixtures."
       ]
     },

@@ -50,7 +50,7 @@ Current examples: `test:all` removes `test-results/`; `test:node` and `test:i18n
 
 Check for active runs and occupied ports before starting. The browser config starts its own server with `reuseExistingServer: false`; never attach to an unknown service merely because port 4307 responds. Stop only processes this invocation started, including on interruption. If a user asks to leave the gallery running, state how to stop that owned process.
 
-Use the workspace policy for launching Chromium outside the macOS sandbox. Use only synthetic data and local fixtures. Do not print credentials, case data or secrets. Do not push, publish, merge or change access settings as part of this skill.
+**Chromium must always run outside the Codex/macOS sandbox.** Launch every test or tool that starts Chromium—including Playwright, Vitest browser mode, and browser-backed coverage—from an unrestricted or externally launched shell. If the sandbox blocks Chromium, classify that attempt as an environment failure and rerun outside the sandbox; never count the sandbox failure as test evidence. Use only synthetic data and local fixtures. Do not print credentials, case data or secrets. Do not push, publish, merge or change access settings as part of this skill.
 
 Installation and the packed-consumer check may require registry access; a warm checkout is not proof that the suite is offline. If dependencies, browsers, an approved runtime or a required report are unavailable, state the blocker and keep that check unpassed. Do not install, upgrade or download an alternative toolchain silently.
 

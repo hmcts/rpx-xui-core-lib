@@ -202,6 +202,8 @@ describe('Staff-user writer ownership and reference journeys', () => {
     expect(component.complexGroup.get('idamId')?.value).toBe('saved-id');
 
     component.staffUserControl.setValue(null);
+    expect(field.value).toEqual({ idamId: 'saved-id' });
+    expect(component.complexGroup.get('idamId')?.value).toBe('saved-id');
     component.onBlur({ relatedTarget: null });
 
     expect(field.value).toBeNull();
@@ -222,6 +224,20 @@ describe('Staff-user writer ownership and reference journeys', () => {
     expect(refs.judicial.searchJudicialUsers).toHaveBeenCalledWith('judge', 'FALLBACK');
     expect(refs.staff.searchStaffUsers).not.toHaveBeenCalled();
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
+  });
+
+  it('uses selected jurisdiction context until an open case is announced', async () => {
+    const refs = references();
+    refs.context.next({ id: 'FALLBACK', currentCaseType: { id: 'FALLBACK-TEST' } });
+    const { component } = await mount(definition(), refs);
+
+    expect(component.jurisdiction).toBe('FALLBACK');
+    expect(component.caseType).toBe('FALLBACK-TEST');
+
+    refs.caseView.next({ case_type: { id: 'OPEN-TEST', jurisdiction: { id: 'OPEN' } } });
+
+    expect(component.jurisdiction).toBe('OPEN');
+    expect(component.caseType).toBe('OPEN-TEST');
   });
 
   it('resolves the base case type and uses the first matching service detail', async () => {
