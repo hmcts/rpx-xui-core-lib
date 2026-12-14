@@ -2985,5 +2985,6 @@
   "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList",
   "OrganisationService Toolkit source parity maps every asserted contact field from the first organisation address",
   "Toolkit FocusService parity looks up the configured target and does nothing when it is absent",
-  "Toolkit FocusService parity looks up the configured target and focuses it when present"
+  "Toolkit FocusService parity looks up the configured target and focuses it when present",
+  "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
 ]
