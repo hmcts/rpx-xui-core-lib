@@ -8,6 +8,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import {
   NgxMatDatepickerActions,
   NgxMatDatepickerApply,
+  NgxMatDatepickerContent,
   NgxMatDatepickerInput,
   NgxMatDatepickerToggle,
   NgxMatDatetimepicker,
@@ -100,6 +101,15 @@ describe('DateTimePicker rendered migration contracts', () => {
     const timepickerComponent = timepickerDebug.componentInstance as NgxMatTimepickerComponent<Moment>;
     // The timepicker debounces form value changes by 300 ms before updating the picker model.
     await vi.waitFor(() => expect(moment(timepickerComponent.value()).seconds()).toBe(14));
+    const pickerContent = overlay!.querySelector('ngx-mat-datepicker-content');
+    expect(pickerContent).not.toBeNull();
+    const pickerContentDebug = getDebugNode(pickerContent!) as DebugElement;
+    const pickerContentComponent = pickerContentDebug.componentInstance as NgxMatDatepickerContent<Moment | null, Moment>;
+    await vi.waitFor(() => {
+      const pendingDateTime = pickerContentComponent._getSelected() as Moment | null;
+      expect(pendingDateTime).not.toBeNull();
+      expect(moment(pendingDateTime).seconds()).toBe(14);
+    });
     const targetDay = Array.from(overlay!.querySelectorAll<HTMLButtonElement>('.mat-calendar-body-cell'))
       .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === '20');
     expect(targetDay).not.toBeNull();
@@ -107,6 +117,8 @@ describe('DateTimePicker rendered migration contracts', () => {
     current.detectChanges();
     await current.whenStable();
     current.detectChanges();
+    await vi.waitFor(() => expect(moment(pickerContentComponent._getSelected() as Moment).format('YYYY-MM-DDTHH:mm:ss'))
+      .toBe('2024-01-20T09:10:14'));
 
     const confirm = Array.from(overlay!.querySelectorAll('button')).find(button => button.textContent?.trim() === 'Confirm') as HTMLButtonElement;
     expect(confirm).toBeDefined();

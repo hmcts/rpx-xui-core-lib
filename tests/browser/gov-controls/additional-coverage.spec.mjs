@@ -12,6 +12,34 @@ test('standalone radios update the parent form value', async ({ page }) => {
   await expect.poll(async () => JSON.parse(await formValue.innerText())).toEqual({ choice: 'second', consent: false });
 });
 
+test('radio replacement preserves sibling request values in the parent form', async ({ page }) => {
+  await page.goto('/gov-controls-parity');
+  const formValue = page.getByTestId('request-support-form-value');
+  const urgent = page.getByRole('radio', { name: 'Urgent', exact: true });
+  const routine = page.getByRole('radio', { name: 'Routine', exact: true });
+
+  await expect(page.getByLabel('Notes')).toHaveValue('Original notes');
+  await expect(page.getByRole('checkbox', { name: 'SMS alerts', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Email alerts', exact: true })).not.toBeChecked();
+  await expect(page.getByLabel('Preserved value')).toHaveValue('preserved');
+  await expect(page.getByLabel('Disabled value')).toBeDisabled();
+  await expect(urgent).not.toBeChecked();
+  await expect(routine).toBeChecked();
+
+  await urgent.check();
+  await routine.check();
+
+  await expect.poll(async () => JSON.parse(await formValue.innerText())).toEqual({
+    notes: 'Original notes',
+    notifications: ['sms'],
+    urgency: 'routine',
+    preserved: 'preserved',
+    disabledField: 'Unavailable value'
+  });
+  await expect(routine).toBeChecked();
+  await expect(urgent).not.toBeChecked();
+});
+
 test('radio errors use the fieldset association and clear with the error state', async ({ page }) => {
   await page.goto('/gov-controls-parity');
   const radioGroup = page.locator('.govuk-form-group').filter({ has: page.locator('legend', { hasText: 'Preferred route' }) });

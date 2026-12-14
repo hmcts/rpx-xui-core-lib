@@ -4679,7 +4679,7 @@
             "active": 12,
             "skipped": 0
           },
-          "rationale": "Eight exact source cases map to required Core service contracts, including the explicit welsh-required=N request. Four remain partial: the construction smoke case, an unfiltered default request, the required-Welsh filter combined with source defaults, and the external-only plus Welsh-disabled combination."
+          "rationale": "Nine exact source cases map to required Core service contracts, including the explicit welsh-required=N and service-ID-only default requests. Three remain partial: the construction smoke case, the required-Welsh filter combined with source defaults, and the external-only plus Welsh-disabled combination."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
@@ -19032,10 +19032,12 @@
             },
             {
               "sourceScenario": "should select the correct (i.e. new) flag to display on the summary page, as part of the Request Support journey for legal reps",
-              "coreIds": [],
+              "coreIds": [
+                "Case flag summary migration contract displays the selected new flag in legal-representative Request Support context"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The legal-representative Request Support new-flag selection context has no direct Core assertion."
+              "status": "mapped",
+              "note": "The direct Core contract selects the newly added flag from the launcher location in CHECK_YOUR_ANSWER with CREATE_EXTERNAL context and verifies the party, new flag detail, and retained external context."
             },
             {
               "sourceScenario": "should select the correct (i.e. new) flag to display on the summary page, when the flag is contained in a Complex field",
@@ -19254,6 +19256,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag summary migration contract displays the selected new flag in legal-representative Request Support context"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag summary migration contract selects the newly added flag from a nested location"
         },
         {
@@ -19326,7 +19332,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, multiple FlagLauncher instance selection, Create Case Flag v1/v2.1 selection, legal-representative Request Support and Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
+        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, multiple FlagLauncher instance selection, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
         "Table partials remain for the language-interpreter-specific subtype row and exact active PF0021 label markup/capitalization. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions."
       ]
     },
@@ -47647,7 +47653,7 @@
       "legacy": [
         {
           "path": "e2e/src/primitives.spec.ts",
-          "runner": "Playwright Chromium at pinned CommonLib commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Playwright Chromium at pinned CommonLib commit eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
           "sourceSpecSha256": "487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124",
           "caseInventory": {
             "active": 10,
@@ -47678,10 +47684,10 @@
             {
               "sourceScenario": "replacing a radio selection updates the parent control without changing other values",
               "coreIds": [
-                "standalone radios update the parent form value"
+                "radio replacement preserves sibling request values in the parent form"
               ],
-              "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "status": "mapped",
+              "note": "The rendered Core contract selects Urgent then Routine and verifies the exact parent-form snapshot retains notes, the checkbox array, another field, and the disabled field value."
             },
             {
               "sourceScenario": "clears supplied errors without losing edits and re-enables a disabled control",
@@ -47887,6 +47893,15 @@
           "id": {
             "projectName": "chromium",
             "title": "standalone radios update the parent form value",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "radio replacement preserves sibling request values in the parent form",
             "feature": "gov-controls",
             "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
           }
@@ -48127,7 +48142,7 @@
       "disposition": "reuse",
       "rationale": "17 of 19 pinned scenarios have at least partial Core browser counterparts; two terms display scenarios remain unmapped because Core exposes no equivalent public display API. Per-case statuses preserve partial assertion and sequence gaps. The gallery is synthetic; consumer wiring, adoption, release and human acceptance remain separate.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/primitives.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/e2e/src/primitives.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/extended-coverage.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/remaining-component-contracts.spec.ts",
         "tests/browser/gov-controls/gov-controls.spec.mjs",
@@ -53611,10 +53626,10 @@
               "sourceScenario": "should retrieve the Case Flags reference data for the given service ID",
               "sourceLine": 94,
               "coreIds": [
-                "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+                "Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails"
               ],
-              "status": "partial",
-              "note": "Core proves service substitution and response extraction with additional filters; it does not reproduce the source default query with no type or Welsh filter."
+              "status": "mapped",
+              "note": "Core asserts the exact BBA3 service-ID-only GET URL with available-external-flag=N and the returned FlagDetails."
             },
             {
               "sourceScenario": "should retrieve the Case Flags reference data for the given service ID and flag type",
@@ -53717,6 +53732,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag reference data migration contract returns null when reference-data endpoints are not configured"
         },
         {
@@ -53728,7 +53747,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Eight source cases map to required Core service contracts. The new assertion proves the boolean-false branch emits welsh-required=N and returns the response details. Four combination/setup cases remain explicitly partial.",
+      "rationale": "Nine source cases map to required Core service contracts, including the exact service-ID-only request. Three setup/query-combination cases remain explicitly partial.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
         "tests/editor/case-flag-refdata-service.spec.ts",
@@ -53742,7 +53761,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The default service-ID request with no optional query filters is not reproduced exactly.",
         "The Welsh-required source case uses PARTY and external-only=N; Core currently asserts the Y value with different additional filters.",
         "The source external-only=Y plus Welsh-disabled combination is not asserted together.",
         "The constructor smoke case is not a distinct behavior contract."

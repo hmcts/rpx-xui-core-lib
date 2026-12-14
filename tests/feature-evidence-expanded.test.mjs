@@ -168,11 +168,15 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 7);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 10);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 8);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 9);
   assert.equal(mappings.filter(item => item.status === 'unmapped').length, 2);
   assert.ok(mappings.filter(item => item.status === 'unmapped').every(item => item.coreIds.length === 0));
   assert.ok(mappings.filter(item => item.status !== 'unmapped').every(item => item.coreIds.length > 0));
+  const replacement = mappings.find(item => item.sourceScenario === 'replacing a radio selection updates the parent control without changing other values');
+  assert.equal(replacement?.status, 'mapped');
+  assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);
+  assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
   assert.equal(group.consumerAcceptance, 'pending');
   assert.ok(group.gaps.some(gap => /terms display scenarios have no equivalent public Core display API/i.test(gap)));
 });
@@ -3695,6 +3699,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
     [sourceSpecs[0][0], 'should extract all flags-related data from the CaseView object in the snapshot data, not grouping flags by groupId', 'Case flag summary migration contract keeps external party groups separate and marks the external read context'],
     [sourceSpecs[0][0], 'should extract all flags-related data from the CaseView object, grouping flags by groupId, where flags.details is null', 'Case flag summary migration contract merges grouped flags when one member has null details'],
     [sourceSpecs[0][0], 'should not map a Flags case field to a Flags object when the case field value is falsy', 'Case flag summary migration contract omits Flags fields with null or undefined values'],
+    [sourceSpecs[0][0], 'should select the correct (i.e. new) flag to display on the summary page, as part of the Request Support journey for legal reps', 'Case flag summary migration contract displays the selected new flag in legal-representative Request Support context'],
     [sourceSpecs[1][0], 'should not display case flag table if there is no case flag data', 'Case flag table rendered contracts does not render a table when flag data is absent'],
     [sourceSpecs[1][0], 'should not display the blank column when displaying case flags', 'Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates'],
     [sourceSpecs[1][0], 'should not display "Update Reason: " for internal users if no flag update comment for "Not approved" or "Inactive" flag', 'Case flag table rendered contracts omits empty update reasons for Inactive and Not approved flags'],
@@ -3743,10 +3748,32 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   const legacy = group?.legacy.find(item => item.path === readPath);
   assert.deepEqual(source?.skippedScenarios, [disabled]);
   assert.deepEqual(legacy?.skippedScenarios, [disabled]);
-  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*multiple FlagLauncher instance selection.*Create Case Flag v1\/v2\.1.*legal-representative Request Support and Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*multiple FlagLauncher instance selection.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter-specific subtype row.*exact active PF0021 label markup\/capitalization/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only request', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts';
+  const sourceHash = '2b68b01732b59ac2abd125e4ab54b5efa88811ca8533a2fbf80d12f84aa73b53';
+  const scenario = 'should retrieve the Case Flags reference data for the given service ID';
+  const contractId = 'Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-refdata-service-parity');
+  const mapped = group?.legacy[0].caseMappings.find(item => item.sourceScenario === scenario);
+
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 12, skipped: 0 });
+  assert.match(source?.rationale ?? '', /Nine exact source cases map.*Three remain partial/);
+  assert.equal(group?.legacy[0].sourceSpecSha256, sourceHash);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 9);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 3);
+  assert.equal(mapped?.status, 'mapped');
+  assert.deepEqual(mapped?.coreIds, [contractId]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === contractId));
+  assert.ok(inventory.editorUnit.required.includes(contractId));
 });
 
 test('Toolkit QueryManagementUtils source cases map to required Core contracts with the disabled case retained', () => {
