@@ -3899,6 +3899,22 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
     assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${scenario}: crosswalk Core contract`);
     assert.ok(feature?.contracts.editorUnit.includes(id), `${scenario}: feature attribution`);
   }
+  const messageResolution = legacy?.caseMappings.find(item => item.sourceScenario === 'should set fieldId based on messageId when found');
+  assert.equal(messageResolution?.status, 'mapped');
+  assert.ok(messageResolution?.coreIds.includes('Query check-your-answers contracts resolves the route message to its collection through the Query Check Your Answers service boundary'));
+  const absentEvent = legacy?.caseMappings.find(item => item.sourceScenario === 'should set fieldId to undefined when eventData is unavailable');
+  assert.equal(absentEvent?.status, 'partial', 'Core empty-string field ID remains a documented redesign divergence from source undefined');
+  assert.ok(absentEvent?.coreIds.includes('Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data'));
+  for (const id of [
+    'Query check-your-answers contracts resolves the route message to its collection through the Query Check Your Answers service boundary',
+    'Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data'
+  ]) {
+    assert.ok(inventory.editorUnit.required.includes(id), `${id}: required Core contract`);
+    assert.ok(feature?.contracts.editorUnit.includes(id), `${id}: feature attribution`);
+    assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${id}: crosswalk Core contract`);
+  }
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 27);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial').length, 4);
   assert.equal((renderedSpec.match(/root\.querySelector\('\.govuk-caption-l'\)\)\.toBeNull\(\)/g) ?? []).length, 2,
     'RESPOND and FOLLOWUP contracts both assert the source caption absence');
   assert.ok(group?.gaps.some(gap => /Some field-resolution cases map through/.test(gap)));
@@ -4130,7 +4146,8 @@ test('Toolkit rich-text headings and empty paragraphs map pinned source cases wi
       'Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings'
     ]],
     ['toolkit-rich-text-empty-paragraph-parity', [
-      'Rich text empty paragraph parity keeps an empty rich-text paragraph editable'
+      'Rich text empty paragraph parity keeps an empty rich-text paragraph editable',
+      'Rich text Word empty paragraph parity preserves repeated empty paragraphs from pasted Word content'
     ]]
   ]);
   for (const [groupId, ids] of expected) {
@@ -4145,6 +4162,25 @@ test('Toolkit rich-text headings and empty paragraphs map pinned source cases wi
   assert.deepEqual(source?.caseInventory, { active: 140, skipped: 0 });
   assert.equal(source?.disposition, 'partial');
   assert.ok(expected.every(([groupId]) => ledger.groups.find(item => item.id === groupId)?.gaps.length > 0));
+});
+
+test('Toolkit StaffUser writer maps persisted-value cleanup for an empty control on blur', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-staff-user-writer-parity');
+  const mapping = group?.legacy.find(item => item.path === path)?.caseMappings.find(item => item.sourceScenario === 'should clear persisted values when the control has no value');
+  const id = 'Staff-user writer ownership and reference journeys clears persisted StaffUser values on blur when the control has no value';
+  const feature = featureEvidence.features.find(item => item.feature === 'Case editor: staff user');
+  assert.equal(source?.sourceSpecSha256, '13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3');
+  assert.deepEqual(source?.caseInventory, { active: 40, skipped: 0 });
+  assert.equal(mapping?.status, 'mapped');
+  assert.deepEqual(mapping?.coreIds, [id]);
+  assert.ok(contracts.editorUnit.required.includes(id));
+  assert.ok(feature?.contracts.editorUnit.includes(id));
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
 });
 
 test('Toolkit dynamic read-field inventory maps all 22 pinned pipe and renderer cases', () => {

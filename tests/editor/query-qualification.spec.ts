@@ -28,6 +28,7 @@ import { DialogsModule } from '../../projects/core-lib/case/editor-source/lib/sh
 import { PaletteModule } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/palette.module';
 import { QueryCheckYourAnswersComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component';
 import { QualifyingQuestionService as LegacySelection } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/services/qualifying-question.service';
+import { QueryManagementService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/services/query-management.service';
 import { AlertService } from '../../projects/core-lib/case/editor-source/lib/shared/services/alert/alert.service';
 import { ErrorNotifierService } from '../../projects/core-lib/case/editor-source/lib/shared/services/error/error-notifier.service';
 import { connectFixtureViewer } from './search-viewer-session';
@@ -514,6 +515,59 @@ describe('Query check-your-answers contracts', () => {
     noTaskIdCurrent.ngOnInit();
     expect(noTaskIdCurrent.filteredTasks).toBeUndefined();
     expect(noTaskIdCurrent.readyToSubmit).toBeUndefined();
+  });
+
+  it('resolves the route message to its collection through the Query Check Your Answers service boundary', () => {
+    const service = new QueryManagementService({ navigate: vi.fn() } as never, { getItem: vi.fn(() => null) } as never);
+    Object.defineProperty(service, 'logger', { value: { error: vi.fn(), warn: vi.fn() } });
+    const caseDetails = {
+      case_id: 'case-3', case_type: { id: 'T', jurisdiction: { id: 'FAMILY' } }, triggers: [] as never[]
+    };
+    const eventData = {
+      case_fields: [
+        {
+          id: 'unrelated', field_type: { id: 'CaseQueriesCollection', type: 'Complex' }, display_context: 'OPTIONAL',
+          value: { partyName: 'Other party', caseMessages: [{ id: 'other-row', value: { id: 'other-message' } }] }
+        },
+        {
+          id: 'target', field_type: { id: 'CaseQueriesCollection', type: 'Complex' }, display_context: 'OPTIONAL',
+          value: { partyName: 'Target party', caseMessages: [{ id: 'target-row', value: { id: 'target-message' } }] }
+        }
+      ]
+    };
+    const current = component({
+      queryCreateContext: QueryCreateContext.FOLLOWUP,
+      route: { snapshot: { queryParams: {}, params: { dataid: 'target-message' } } },
+      caseNotifier: { caseView: of(caseDetails) },
+      queryManagementService: service,
+      eventData
+    });
+
+    current.ngOnInit();
+
+    expect(current.messageId).toBe('target-message');
+    expect(service.fieldId).toBe('target');
+    expect(service.caseQueriesCollections).toEqual([eventData.case_fields[1].value]);
+    current.ngOnDestroy();
+  });
+
+  it('clears stale query collection state when Check Your Answers initializes without event data', () => {
+    const service = new QueryManagementService({ navigate: vi.fn() } as never, { getItem: vi.fn(() => null) } as never);
+    Object.defineProperty(service, 'logger', { value: { error: vi.fn(), warn: vi.fn() } });
+    service.fieldId = 'previous-case';
+    service.caseQueriesCollections = [{ partyName: 'Previous party', roleOnCase: '', caseMessages: [] }];
+    const current = component({
+      queryCreateContext: QueryCreateContext.FOLLOWUP,
+      caseNotifier: { caseView: of({ case_id: 'case-4', case_type: { id: 'T', jurisdiction: { id: 'FAMILY' } }, triggers: [] as never[] }) },
+      queryManagementService: service,
+      eventData: null
+    });
+
+    current.ngOnInit();
+
+    expect(service.fieldId).toBe('');
+    expect(service.caseQueriesCollections).toEqual([]);
+    current.ngOnDestroy();
   });
 
   it('keeps response-task authorization failures local and reports other request errors', () => {

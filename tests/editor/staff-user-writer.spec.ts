@@ -196,6 +196,19 @@ describe('Staff-user writer ownership and reference journeys', () => {
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'legacy-id' }, Sibling: 'preserve sibling' });
   });
 
+  it('clears persisted StaffUser values on blur when the control has no value', async () => {
+    const { component, field, form } = await mount(
+      definition('AssignedStaff', '#ARGUMENT(CATEGORY-ADMIN)', { idamId: 'saved-id' }));
+    expect(component.complexGroup.get('idamId')?.value).toBe('saved-id');
+
+    component.staffUserControl.setValue(null);
+    component.onBlur({ relatedTarget: null });
+
+    expect(field.value).toBeNull();
+    expect(component.complexGroup.get('idamId')?.value).toBeNull();
+    expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
+  });
+
   it('uses the context field configuration and service-name fallback after a case-type lookup fails', async () => {
     const refs = references();
     refs.refdata.getHmctsServiceDetailsByCaseType.mockReturnValue(throwError(() => new Error('synthetic case-type lookup failure')));

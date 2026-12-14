@@ -45275,9 +45275,11 @@
             },
             {
               "sourceScenario": "should clear persisted values when the control has no value",
-              "status": "partial",
-              "coreIds": [],
-              "note": "The source case starts with an already-empty control and checks persisted-value cleanup; Core has no direct contract for that starting state yet."
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys clears persisted StaffUser values on blur when the control has no value"
+              ],
+              "note": "The Core writer starts with a saved identity, clears the control, sends blur, then checks the field value, nested identity and serialized payload while preserving a sibling."
             },
             {
               "sourceScenario": "should unsubscribe from the jurisdiction subscription",
@@ -45310,6 +45312,10 @@
         {
           "lane": "editorUnit",
           "id": "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys clears persisted StaffUser values on blur when the control has no value"
         },
         {
           "lane": "editorUnit",
@@ -46315,9 +46321,10 @@
               "sourceScenario": "should set fieldId to undefined when eventData is unavailable",
               "status": "partial",
               "coreIds": [
-                "Query-management case-isolation contract skips field resolution and keeps the legacy fallback when event data is absent"
+                "Query-management case-isolation contract skips field resolution and keeps the legacy fallback when event data is absent",
+                "Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data"
               ],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "note": "Core now exercises the CYA component initialization seam and clears stale collections, but uses an empty field ID where the pinned source expects undefined; retain this as a documented redesign divergence."
             },
             {
               "sourceScenario": "should call setCaseQueriesCollectionData on init",
@@ -46379,11 +46386,12 @@
             },
             {
               "sourceScenario": "should set fieldId based on messageId when found",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Query-management case-isolation contract resolves a response by message identity before applying jurisdiction rules"
+                "Query-management case-isolation contract resolves a response by message identity before applying jurisdiction rules",
+                "Query check-your-answers contracts resolves the route message to its collection through the Query Check Your Answers service boundary"
               ],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "note": "The registered CYA component contract supplies multiple collections and verifies the route message selects the matching collection through the component-to-service initialization seam."
             },
             {
               "sourceScenario": "should return undefined when case_fields is empty",
@@ -46581,6 +46589,14 @@
         {
           "lane": "editorUnit",
           "id": "Query-management case-isolation contract resolves a response by message identity before applying jurisdiction rules"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query check-your-answers contracts resolves the route message to its collection through the Query Check Your Answers service boundary"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data"
         },
         {
           "lane": "editorUnit",
@@ -50720,7 +50736,7 @@
     {
       "id": "toolkit-rich-text-empty-paragraph-parity",
       "family": "toolkit",
-      "contract": "Core keeps a source-shaped empty rich-text paragraph editable and persists text entered into it.",
+      "contract": "Core keeps source-shaped empty rich-text paragraphs editable, including repeated blank paragraphs pasted from Word.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
@@ -50731,7 +50747,8 @@
             "skipped": 0
           },
           "scenarios": [
-            "should keep an empty rich-text paragraph editable"
+            "should keep an empty rich-text paragraph editable",
+            "should preserve repeated empty Word paragraphs"
           ],
           "caseMappings": [
             {
@@ -50741,6 +50758,14 @@
               ],
               "status": "mapped",
               "note": "The registered Core contract directly exercises this pinned source behavior."
+            },
+            {
+              "sourceScenario": "should preserve repeated empty Word paragraphs",
+              "coreIds": [
+                "Rich text Word empty paragraph parity preserves repeated empty paragraphs from pasted Word content"
+              ],
+              "status": "mapped",
+              "note": "Core normalizes the pinned Word-style nbsp/zero-width paragraph sequence and asserts three blank paragraphs remain in order between surrounding text."
             }
           ]
         }
@@ -50749,6 +50774,10 @@
         {
           "lane": "editorUnit",
           "id": "Rich text empty paragraph parity keeps an empty rich-text paragraph editable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text Word empty paragraph parity preserves repeated empty paragraphs from pasted Word content"
         }
       ],
       "entryPoints": [
@@ -50768,7 +50797,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "This maps one of 140 active pinned RichText source cases; the remaining source scenarios require individual reconciliation."
+        "This maps two of 140 active pinned RichText source cases; the remaining source scenarios require individual reconciliation."
       ]
     },
     {

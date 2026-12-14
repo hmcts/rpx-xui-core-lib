@@ -92,6 +92,7 @@
           }
         ],
         "editorUnit": [
+          "Rich text Word empty paragraph parity preserves repeated empty paragraphs from pasted Word content",
           "Rich text migration contract renders the real editable control and formatting toolbar",
           "Rich text migration contract normalizes legacy semantic formatting to the saved Docmosis markup",
           "Rich text migration contract stores an empty string after all editor text is deleted",
@@ -6255,6 +6256,8 @@
       "feature": "Query qualification",
       "contracts": {
         "editorUnit": [
+          "Query check-your-answers contracts resolves the route message to its collection through the Query Check Your Answers service boundary",
+          "Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data",
           "Query qualification renders the required option error and emits the selected radio option",
           "Query qualification renders Welsh detail and English fallback with the host Markdown renderer",
           "Query qualification keeps independent qualification module selections",
@@ -6481,6 +6484,7 @@
       "feature": "Case editor: staff user",
       "contracts": {
         "editorUnit": [
+          "Staff-user writer ownership and reference journeys clears persisted StaffUser values on blur when the control has no value",
           "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload",
           "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity",
           "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values",
