@@ -2911,8 +2911,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/write-complex-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Mapped in toolkit-write-complex-field-parity; case-level partials and source-specific limits remain in the parity ledger."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/read-date-field.component.spec.ts",
@@ -3890,8 +3890,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/read-rich-text-area-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Mapped in toolkit-read-rich-text-area-parity; case-level partials and source-specific limits remain in the parity ledger."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
@@ -4502,8 +4502,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Mapped in toolkit-common-data-service-parity; case-level partials and source-specific limits remain in the parity ledger."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/cookie/read-cookie-service.spec.ts",
@@ -4615,8 +4615,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/order/order.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Mapped in toolkit-order-service-parity; case-level partials and source-specific limits remain in the parity ledger."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/organisation/organisation.service.spec.ts",
@@ -4700,8 +4700,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Mapped in toolkit-window-service-parity; case-level partials and source-specific limits remain in the parity ledger."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/workbasket/workbasket-input-filter.service.spec.ts",
@@ -51446,6 +51446,703 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Five source cases are not mapped by this candidate; no full ReadComplexField file parity claim is made."
+      ]
+    },
+    {
+      "id": "toolkit-read-rich-text-area-parity",
+      "family": "toolkit",
+      "contract": "Core Toolkit ReadRichTextArea rendered parity is covered by registered Editor contracts, with uncovered source-specific cases retained as partial.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/read-rich-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7e0c1ad7d231f940b1e025741dcf1db840e2c8b5683f7a39b100a722ca5eee61",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render supplied rich text HTML",
+            "should display rich text using the same formatting rules as the editor",
+            "should preserve supported lettered and Roman numeral list styles",
+            "should preserve continued lettered lists and legal placeholders when rendering saved rich text",
+            "should render every empty paragraph as a visible blank line",
+            "should discard unsupported ordered list styles",
+            "should sanitize unsafe HTML before rendering",
+            "should register readonly case field value with form group"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render supplied rich text HTML",
+              "coreIds": [
+                "Toolkit ReadRichTextArea rendered parity renders supplied rich text HTML through the public read field"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should display rich text using the same formatting rules as the editor",
+              "coreIds": [
+                "Toolkit ReadRichTextArea rendered parity renders indentation, nested lists and matching read typography"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should preserve supported lettered and Roman numeral list styles",
+              "coreIds": [
+                "Toolkit ReadRichTextArea rendered parity preserves lettered, Roman and continued list numbering"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should preserve continued lettered lists and legal placeholders when rendering saved rich text",
+              "coreIds": [
+                "Toolkit ReadRichTextArea rendered parity preserves lettered, Roman and continued list numbering"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render every empty paragraph as a visible blank line",
+              "coreIds": [
+                "Toolkit ReadRichTextArea rendered parity keeps empty paragraphs as rendered blank lines"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should discard unsupported ordered list styles",
+              "coreIds": [
+                "Toolkit ReadRichTextArea rendered parity drops unsupported ordered-list styles while retaining the list content"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should sanitize unsafe HTML before rendering",
+              "coreIds": [
+                "Toolkit ReadRichTextArea rendered parity sanitizes unsafe markup and attributes while preserving safe text and emphasis"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should register readonly case field value with form group",
+              "coreIds": [
+                "Toolkit ReadRichTextArea rendered parity registers the supplied readonly value in the form group"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadRichTextArea rendered parity renders supplied rich text HTML through the public read field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadRichTextArea rendered parity renders indentation, nested lists and matching read typography"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadRichTextArea rendered parity preserves lettered, Roman and continued list numbering"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadRichTextArea rendered parity keeps empty paragraphs as rendered blank lines"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadRichTextArea rendered parity drops unsupported ordered-list styles while retaining the list content"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadRichTextArea rendered parity sanitizes unsafe markup and attributes while preserving safe text and emphasis"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadRichTextArea rendered parity registers the supplied readonly value in the form group"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Additive Core behavior contracts are mapped to the pinned Toolkit scenarios; partials and skipped source cases remain explicit.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/read-rich-text-area-field.component.spec.ts",
+        "tests/editor/read-rich-text-field-rendered-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/read-rich-text-area-field.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-write-complex-field-parity",
+      "family": "toolkit",
+      "contract": "Core Toolkit WriteComplexField behavior parity is covered by registered Editor contracts, with uncovered source-specific cases retained as partial.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/write-complex-field.component.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "5b10e2ea761c7c387329be5f1eec3ffc429bef20ec6d60aee069730c5989760b",
+          "caseInventory": {
+            "active": 16,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a form group with a header for the complex type",
+            "should render a field write component for each field in the complex type",
+            "should render fields with empty value",
+            "should return control if it exists in the formGroup",
+            "should add control if it does not exist in the formGroup",
+            "should render a table with a row containing 2 columns for each simple type",
+            "should render fields with empty value",
+            "should render label if set to true",
+            "should not add validators when case field is not AddressLine1 and TextMax150",
+            "should add validators when case field is AddressLine1 and TextMax150",
+            "should not add validators when case field is AddressLine1 but NOT TextMax150",
+            "should not add validators when case field is NOT AddressLine1",
+            "should set retain_hidden_value to true for all sub-fields that are part of an Address-type field",
+            "should NOT set retain_hidden_value for all sub-fields that are part of a Complex field",
+            "should render the Collection field as read-only",
+            "should render the Collection field as writable"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render a form group with a header for the complex type",
+              "coreIds": [
+                "Toolkit write-complex component parity registers child controls, retains empty values and renders the parent label"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render a field write component for each field in the complex type",
+              "coreIds": [
+                "Toolkit write-complex component parity registers child controls, retains empty values and renders the parent label"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render fields with empty value",
+              "coreIds": [
+                "Toolkit write-complex component parity registers child controls, retains empty values and renders the parent label"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return control if it exists in the formGroup",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The candidate does not assert this source-specific control or rendering behavior."
+            },
+            {
+              "sourceScenario": "should add control if it does not exist in the formGroup",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The candidate does not assert this source-specific control or rendering behavior."
+            },
+            {
+              "sourceScenario": "should render a table with a row containing 2 columns for each simple type",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The candidate does not assert this source-specific control or rendering behavior."
+            },
+            {
+              "sourceScenario": "should render fields with empty value",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The candidate does not assert this source-specific control or rendering behavior."
+            },
+            {
+              "sourceScenario": "should render label if set to true",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The candidate does not assert this source-specific control or rendering behavior."
+            },
+            {
+              "sourceScenario": "should not add validators when case field is not AddressLine1 and TextMax150",
+              "coreIds": [
+                "Toolkit write-complex component parity invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should add validators when case field is AddressLine1 and TextMax150",
+              "coreIds": [
+                "Toolkit write-complex component parity invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not add validators when case field is AddressLine1 but NOT TextMax150",
+              "coreIds": [
+                "Toolkit write-complex component parity invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not add validators when case field is NOT AddressLine1",
+              "coreIds": [
+                "Toolkit write-complex component parity invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set retain_hidden_value to true for all sub-fields that are part of an Address-type field",
+              "coreIds": [
+                "Toolkit write-complex component parity inherits retain_hidden_value from an Address parent"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should NOT set retain_hidden_value for all sub-fields that are part of a Complex field",
+              "coreIds": [
+                "Toolkit write-complex component parity does not inherit retain_hidden_value from a generic Complex parent"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render the Collection field as read-only",
+              "coreIds": [
+                "Toolkit write-complex component parity routes collection children by display context and preserves collection metadata"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render the Collection field as writable",
+              "coreIds": [
+                "Toolkit write-complex component parity routes collection children by display context and preserves collection metadata"
+              ],
+              "status": "mapped"
+            }
+          ],
+          "note": "Repeated source titles are retained in source order and assessed against each distinct setup; the candidate maps only assertions it directly exercises."
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit write-complex component parity registers child controls, retains empty values and renders the parent label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit write-complex component parity invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit write-complex component parity inherits retain_hidden_value from an Address parent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit write-complex component parity does not inherit retain_hidden_value from a generic Complex parent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit write-complex component parity routes collection children by display context and preserves collection metadata"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Additive Core behavior contracts are mapped to the pinned Toolkit scenarios; partials and skipped source cases remain explicit.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/write-complex-field.component.spec.ts",
+        "tests/editor/write-complex-field-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/write-complex-field.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Three source assertions about table layout, a separate empty-value configuration, and `withLabel` behavior are not asserted by the candidate and remain partial."
+      ]
+    },
+    {
+      "id": "toolkit-order-service-parity",
+      "family": "toolkit",
+      "contract": "Core Toolkit OrderService behavior parity is covered by registered Editor contracts, with uncovered source-specific cases retained as partial.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/order/order.service.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "d9069009313c31eed7d9f725d5ade646b66ce816b1115c845b8bde3aeb206417",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should sort in ascending order",
+            "should keep order of items with same order",
+            "should sort items without order at the end",
+            "should keep order of items without order",
+            "should consider 0 as a lower order",
+            "should return cloned array",
+            "should sort cloned array by ascending order",
+            "should sort fields if unordered",
+            "should keep the order of the fields if already sorted",
+            "fields without order should end up on the bottom"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should sort in ascending order",
+              "coreIds": [
+                "Toolkit OrderService parity compares ordered values in ascending order and supports the reverse comparator direction"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should keep order of items with same order",
+              "coreIds": [
+                "Toolkit OrderService parity treats equal order values as equal and preserves their input order when sorted"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should sort items without order at the end",
+              "coreIds": [
+                "Toolkit OrderService parity places missing order after assigned values while preserving zero as a valid order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should keep order of items without order",
+              "coreIds": [
+                "Toolkit OrderService parity places missing order after assigned values while preserving zero as a valid order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should consider 0 as a lower order",
+              "coreIds": [
+                "Toolkit OrderService parity places missing order after assigned values while preserving zero as a valid order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return cloned array",
+              "coreIds": [
+                "Toolkit OrderService parity returns sorted output without mutating the original input array"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should sort cloned array by ascending order",
+              "coreIds": [
+                "Toolkit OrderService parity returns sorted output without mutating the original input array"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should sort fields if unordered",
+              "coreIds": [
+                "Toolkit OrderService parity orders case fields by order and keeps missing-order fields last in their original order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should keep the order of the fields if already sorted",
+              "coreIds": [
+                "Toolkit OrderService parity orders case fields by order and keeps missing-order fields last in their original order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "fields without order should end up on the bottom",
+              "coreIds": [
+                "Toolkit OrderService parity orders case fields by order and keeps missing-order fields last in their original order"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit OrderService parity compares ordered values in ascending order and supports the reverse comparator direction"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit OrderService parity treats equal order values as equal and preserves their input order when sorted"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit OrderService parity places missing order after assigned values while preserving zero as a valid order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit OrderService parity returns sorted output without mutating the original input array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit OrderService parity orders case fields by order and keeps missing-order fields last in their original order"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Additive Core behavior contracts are mapped to the pinned Toolkit scenarios; partials and skipped source cases remain explicit.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/services/order/order.service.spec.ts",
+        "tests/editor/order-service-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/order/order.service.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-common-data-service-parity",
+      "family": "toolkit",
+      "contract": "Core Toolkit CommonDataService behavior parity is covered by registered Editor contracts, with uncovered source-specific cases retained as partial.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b321265dcf30fac87d00f8834a725757bad07779082966bb99adbe62c9d8d2d5",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "should get ref data",
+            "should get ServiceOrgData",
+            "should get null if you pass null as url",
+            "should get null if you pass null as url"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should be created",
+              "coreIds": [],
+              "status": "partial",
+              "note": "Dependency-construction smoke case is not separately asserted as a behavior contract."
+            },
+            {
+              "sourceScenario": "should get ref data",
+              "coreIds": [
+                "CommonDataService public migration contract GETs reference data from the supplied URL and returns the typed response body"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ServiceOrgData",
+              "coreIds": [
+                "CommonDataService public migration contract GETs service organisation data from the supplied URL and returns the typed response body"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get null if you pass null as url",
+              "coreIds": [
+                "CommonDataService public migration contract returns null for a null reference-data URL without sending a request"
+              ],
+              "status": "mapped",
+              "sourceOccurrence": 1,
+              "sourceLine": 95
+            },
+            {
+              "sourceScenario": "should get null if you pass null as url",
+              "coreIds": [
+                "CommonDataService public migration contract returns null for a null service-organisation URL without sending a request"
+              ],
+              "status": "mapped",
+              "sourceOccurrence": 2,
+              "sourceLine": 101
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CommonDataService public migration contract GETs reference data from the supplied URL and returns the typed response body"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonDataService public migration contract GETs service organisation data from the supplied URL and returns the typed response body"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonDataService public migration contract returns null for a null reference-data URL without sending a request"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonDataService public migration contract returns null for a null service-organisation URL without sending a request"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Additive Core behavior contracts are mapped to the pinned Toolkit scenarios; partials and skipped source cases remain explicit.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
+        "tests/editor/common-data-service-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source dependency-construction smoke case has no distinct behavior assertion and remains partial."
+      ]
+    },
+    {
+      "id": "toolkit-window-service-parity",
+      "family": "toolkit",
+      "contract": "Core Toolkit WindowService behavior parity is covered by registered Editor contracts, with uncovered source-specific cases retained as partial.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "edd3184680230be6daa67e93ba724d340e34182163671a14be5ebb3a7ec65dd6",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should get saved filters from local storage",
+            "should save filters in local storage",
+            "should remove saved filters from local storage",
+            "should get from session storage",
+            "should set from session storage",
+            "should open on new tab",
+            "should stop handing off when the new tab acknowledges the message",
+            "should keep handing off while a slow new tab is loading",
+            "should trigger alert"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should get saved filters from local storage",
+              "coreIds": [
+                "Toolkit WindowService parity persists and reads a local storage key and value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should save filters in local storage",
+              "coreIds": [
+                "Toolkit WindowService parity persists and reads a local storage key and value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should remove saved filters from local storage",
+              "coreIds": [
+                "Toolkit WindowService parity removes the requested local storage key"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get from session storage",
+              "coreIds": [
+                "Toolkit WindowService parity reads the requested session storage key"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set from session storage",
+              "coreIds": [
+                "Toolkit WindowService parity persists a session storage key and value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should open on new tab",
+              "coreIds": [
+                "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should stop handing off when the new tab acknowledges the message",
+              "coreIds": [],
+              "status": "partial",
+              "note": "Core exercises a related Media Viewer flow, not this WindowService method, so source-specific parity remains unproved."
+            },
+            {
+              "sourceScenario": "should keep handing off while a slow new tab is loading",
+              "coreIds": [],
+              "status": "partial",
+              "note": "Core exercises a related Media Viewer flow, not this WindowService method, so source-specific parity remains unproved."
+            },
+            {
+              "sourceScenario": "should trigger alert",
+              "coreIds": [],
+              "status": "partial",
+              "note": "Source spies on WindowService.alert itself; no behavior contract is inferred."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WindowService parity persists and reads a local storage key and value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WindowService parity removes the requested local storage key"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WindowService parity reads the requested session storage key"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WindowService parity persists a session storage key and value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Additive Core behavior contracts are mapped to the pinned Toolkit scenarios; partials and skipped source cases remain explicit.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts",
+        "tests/editor/window-service-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Acknowledgement and retry contracts are tested through Media Viewer ownership and do not prove WindowService.openOnNewTabWithMessage parity.",
+        "The source alert case spies on the WindowService method itself and is not a behavior contract.",
+        "The skipped confirm case remains excluded."
       ]
     }
   ]

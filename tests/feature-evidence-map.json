@@ -8165,6 +8165,67 @@
           "DateFormatter Toolkit timezone portability renders local timestamps using the active timezone and its seasonal offset"
         ]
       }
+    },
+    {
+      "feature": "Toolkit ReadRichTextArea rendered parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit ReadRichTextArea rendered parity renders supplied rich text HTML through the public read field",
+          "Toolkit ReadRichTextArea rendered parity renders indentation, nested lists and matching read typography",
+          "Toolkit ReadRichTextArea rendered parity preserves lettered, Roman and continued list numbering",
+          "Toolkit ReadRichTextArea rendered parity keeps empty paragraphs as rendered blank lines",
+          "Toolkit ReadRichTextArea rendered parity drops unsupported ordered-list styles while retaining the list content",
+          "Toolkit ReadRichTextArea rendered parity sanitizes unsafe markup and attributes while preserving safe text and emphasis",
+          "Toolkit ReadRichTextArea rendered parity registers the supplied readonly value in the form group"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit WriteComplexField behavior parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit write-complex component parity registers child controls, retains empty values and renders the parent label",
+          "Toolkit write-complex component parity invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines",
+          "Toolkit write-complex component parity inherits retain_hidden_value from an Address parent",
+          "Toolkit write-complex component parity does not inherit retain_hidden_value from a generic Complex parent",
+          "Toolkit write-complex component parity routes collection children by display context and preserves collection metadata"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit OrderService behavior parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit OrderService parity compares ordered values in ascending order and supports the reverse comparator direction",
+          "Toolkit OrderService parity treats equal order values as equal and preserves their input order when sorted",
+          "Toolkit OrderService parity places missing order after assigned values while preserving zero as a valid order",
+          "Toolkit OrderService parity returns sorted output without mutating the original input array",
+          "Toolkit OrderService parity orders case fields by order and keeps missing-order fields last in their original order"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit CommonDataService behavior parity",
+      "contracts": {
+        "editorUnit": [
+          "CommonDataService public migration contract GETs reference data from the supplied URL and returns the typed response body",
+          "CommonDataService public migration contract GETs service organisation data from the supplied URL and returns the typed response body",
+          "CommonDataService public migration contract returns null for a null reference-data URL without sending a request",
+          "CommonDataService public migration contract returns null for a null service-organisation URL without sending a request"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit WindowService behavior parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit WindowService parity persists and reads a local storage key and value",
+          "Toolkit WindowService parity removes the requested local storage key",
+          "Toolkit WindowService parity reads the requested session storage key",
+          "Toolkit WindowService parity persists a session storage key and value",
+          "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener"
+        ]
+      }
     }
   ],
   "suiteGroups": [
