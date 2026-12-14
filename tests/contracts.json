@@ -7591,7 +7591,8 @@
       "Toolkit WindowService parity reads the requested session storage key",
       "Toolkit WindowService parity persists a session storage key and value",
       "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener",
-      "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+      "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
+      "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener"
     ]
   },
   "cookieBannerUnit": {
