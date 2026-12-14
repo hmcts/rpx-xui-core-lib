@@ -5253,6 +5253,8 @@
       "Advanced search readers renders real event history through the exported read scope",
       "Advanced search readers reports the missing caller provider when a host requests file view without it",
       "Advanced search readers shows the host linked-case reason in both existing table directions",
+      "Linked case reason label rendering migration contract renders the CLR002 incoming reason as Bail",
+      "Linked case reason label rendering migration contract renders the CLR002 outgoing reason as Bail",
       "Scoped field read resolution discards an older delayed read when a surviving table cell receives another field",
       "Scoped field read resolution forwards an active rejected read and ignores a rejection after disposal",
       "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor",
