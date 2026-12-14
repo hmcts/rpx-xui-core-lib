@@ -19,6 +19,7 @@ import { CaseField, FieldType, FormatTranslatorService } from '@hmcts/rpx-xui-co
 import 'moment/locale/en-gb';
 import moment, { Moment } from 'moment';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 export const registered = true;
 
@@ -34,7 +35,7 @@ class ErrorPipe implements PipeTransform { transform(value: unknown) { return va
 let fixture: ReturnType<typeof TestBed.createComponent<DatetimePickerComponent>> | undefined;
 afterEach(() => { fixture?.destroy(); fixture = undefined; });
 
-async function mount() {
+async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss') {
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule, MatButtonModule, NgxMatDatepickerActions, NgxMatDatepickerApply,
       NgxMatDatepickerInput, NgxMatDatepickerToggle, NgxMatDatetimepicker],
@@ -44,7 +45,7 @@ async function mount() {
   fixture = TestBed.createComponent(DatetimePickerComponent);
   const host = fixture.componentInstance;
   const caseField = Object.assign(new CaseField(), {
-    id: 'eventDate', label: 'Event date', isMandatory: true, display_context_parameter: '#DATETIMEENTRY(DD/MM/YYYY HH:mm:ss)',
+    id: 'eventDate', label: 'Event date', isMandatory: true, display_context_parameter: `#DATETIMEENTRY(${dateTimeEntryFormat})`,
     value: '2024-01-15T09:10:11.000', field_type: Object.assign(new FieldType(), { id: 'DateTime', type: 'DateTime' })
   });
   host.caseField = caseField;
@@ -139,6 +140,37 @@ describe('DateTimePicker rendered migration contracts', () => {
     input.dispatchEvent(new Event('focusout'));
     current.detectChanges();
     expect(host.dateControl.value).toBe('2022-11-23T12:34:56.000');
+    expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
+  });
+
+  it('formats a confirmed calendar selection with custom separators', async () => {
+    const { fixture: current, host } = await mount('DD-MM-YYYY HH+mm+ss');
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(host.dateTimeEntryFormat).toBe('DD-MM-YYYY HH+mm+ss');
+
+    const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
+    await userEvent.click(toggle);
+    current.detectChanges();
+    await current.whenStable();
+
+    const overlay = document.querySelector('.cdk-overlay-pane.mat-datepicker-popup') as HTMLElement;
+    expect(overlay).not.toBeNull();
+    const targetDay = Array.from(overlay.querySelectorAll<HTMLButtonElement>('.mat-calendar-body-cell'))
+      .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === '20');
+    expect(targetDay).toBeDefined();
+    await userEvent.click(targetDay!);
+    current.detectChanges();
+    await current.whenStable();
+
+    const confirm = Array.from(overlay.querySelectorAll<HTMLButtonElement>('button'))
+      .find(button => button.textContent?.trim() === 'Confirm');
+    expect(confirm).toBeDefined();
+    await userEvent.click(confirm!);
+    current.detectChanges();
+    await current.whenStable();
+
+    expect(input.value).toBe('20-01-2024 09+10+11');
+    expect(host.dateControl.value).toBe('2024-01-20T09:10:11.000');
     expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
   });
 });

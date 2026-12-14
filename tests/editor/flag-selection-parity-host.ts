@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Pipe, PipeTransform } from '@angular/core';
+import { Component, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -19,6 +19,48 @@ class TranslateStub implements PipeTransform {
 }
 
 export type FlagParityLocale = 'en' | 'cy';
+
+@Component({
+  standalone: false,
+  template: `<ccd-select-flag-type #selection [formGroup]="formGroup" [jurisdiction]="'TEST'"
+      [caseTypeId]="'case-type'" [hmctsServiceId]="'service-1'" [selectedFlagsLocation]="selectedFlagsLocation">
+    </ccd-select-flag-type>
+    <button id="continue-flag-selection" type="button" (click)="selection.next()">Continue</button>`
+})
+class FlagSelectionEventHost {
+  public formGroup = new FormGroup({});
+  public selectedFlagsLocation = { flags: { flagsCaseFieldId: 'partyFlags' } } as never;
+}
+
+export async function createFlagSelectionEventHost() {
+  const getCaseFlagsRefdata = vi.fn(() => of([{ name: 'Root', childFlags: [
+    { name: 'Reasonable adjustment', name_cy: 'Addasiad rhesymol', flagCode: 'RA', isParent: true,
+      flagComment: false, Path: ['Root'], childFlags: [{ name: 'Child', flagCode: 'CHILD', isParent: false, Path: ['Root', 'Reasonable adjustment'] }] },
+    { name: 'Potentially suicidal', name_cy: 'Potensial hunanladdol', flagCode: 'PF0003', isParent: false,
+      flagComment: false, Path: ['Root'] },
+    { name: 'Other', name_cy: 'Arall', flagCode: 'OT0001', isParent: false, flagComment: true, Path: ['Root'] }
+  ] }]));
+  TestBed.resetTestingModule();
+  await TestBed.configureTestingModule({
+    imports: [ReactiveFormsModule],
+    declarations: [FlagSelectionEventHost, SelectFlagTypeComponent, FlagFieldDisplayPipe, TranslateStub],
+    providers: [
+      { provide: CaseFlagRefdataService, useValue: {
+        getCaseFlagsRefdata,
+        getHmctsServiceDetailsByCaseType: vi.fn(() => of([{ service_code: 'resolved-service' }])),
+        getHmctsServiceDetailsByServiceName: vi.fn(() => of([{ service_code: 'resolved-service' }]))
+      } },
+      { provide: MultipageComponentStateService, useValue: {
+        getJourneyCollection: () => [{ journeyPreviousPageNumber: 1, journeyPageNumber: 2 }],
+        addTojourneyCollection: vi.fn()
+      } },
+      { provide: RpxTranslationService, useValue: { language$: of('en'), language: 'en' } }
+    ]
+  }).compileComponents();
+  const fixture = TestBed.createComponent(FlagSelectionEventHost);
+  fixture.detectChanges();
+  return { fixture };
+}
 
 export function createFlagSelectionHost(options: {
   external?: boolean;

@@ -1504,8 +1504,8 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 17);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 106);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 14);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 109);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 3);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 4);
@@ -1579,7 +1579,7 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
   assert.ok(group?.core.some(contract => contract.id === 'Case flag status confirmation contracts accepts a reason at exactly 200 characters'));
   assert.ok(group?.legacy.flatMap(source => source.skippedScenarios).some(title => /sign language/i.test(title)));
-  assert.ok(group?.gaps.some(gap => /57 active assertions/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /Additional active source assertions remain unmapped or partial/.test(gap)));
   assert.ok(group?.gaps.some(gap => /release approval and human acceptance remain open/.test(gap)));
 });
 
@@ -1609,8 +1609,8 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   ];
   const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
   assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
-  assert.equal(covered.length, 47);
-  assert.equal(covered.filter(item => item.status === 'mapped').length, 47);
+  assert.equal(covered.length, 48);
+  assert.equal(covered.filter(item => item.status === 'mapped').length, 48);
   assert.equal(covered.filter(item => item.status === 'partial').length, 0);
   const selectFlagTypeSpec = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts';
   const selectFlagTypeCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === selectFlagTypeSpec);
@@ -1643,9 +1643,6 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   }
   for (const sourceScenario of [
     'should create component',
-    'should not display "Other" flag type if user is external',
-    'should fail validation if no flag type is selected',
-    'should fail validation if "Other" flag type selected and description not entered',
     'should call super.previous when subJourneyIndex is less than or equal to 0',
     'should not call super.previous when subJourneyIndex is greater than 0',
     'should handle previous flag type selection correctly when path > 1'
@@ -1691,9 +1688,9 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     interpreterCases[index].coreId === 'Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden'));
   assert.ok(interpreterCases.slice(20, 23).every(item => item.status === 'mapped' &&
     item.coreId === 'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries'));
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 68);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 71);
   assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 1);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 7);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 4);
   const skippedInventory = group.legacy.flatMap(source => source.skippedScenarios.map(sourceScenario => `${source.path}\n${sourceScenario}`)).sort();
   const skippedCrosswalk = group.sourceCaseCrosswalk.filter(item => item.status === 'skipped')
     .map(item => `${item.sourceSpec}\n${item.sourceScenario}`).sort();
@@ -4089,7 +4086,7 @@ test('Toolkit DateTimePicker source cases map rendered date-time, seconds and va
   assert.deepEqual(mappings[16].coreIds, [focusOutId]);
   assert.equal(mappings[17].status, 'partial');
   assert.deepEqual(mappings[17].coreIds, []);
-  assert.equal(mappings.filter(item => item.status === 'gap').length, 8);
+  assert.equal(mappings.filter(item => item.status === 'gap').length, 7);
   assert.equal(mappings.filter(item => item.status === 'skipped').length, 2);
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === renderedId));
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === focusOutId));
