@@ -4543,8 +4543,108 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Pinned source cases are mapped individually in toolkit-field-type-sanitiser-scalar-and-nested-parity; multi-select helper setup and four other source boundaries remain partial or unmapped.",
+          "sourceSpecSha256": "dbee5cc53ac993fba33922fbc1b7acb3e61dce93a7947be6eceac2d0cc629a59",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should enrich dynamiclist casefields values with correct format ",
+            "should populate list_items for DynamicMultiSelectList within complex fields",
+            "should update list_items with empty list_items in _value",
+            "should handle no DynamicMultiSelectList fields in object",
+            "should not ammend list items if display_context is HIDDEN",
+            "should only add list_items to type DynamicMultiSelectList",
+            "should replace list_items if list_items is null",
+            "should add list_items to type DynamicMultiSelectList in deeply nested field",
+            "should add list_items to type DynamicRadioButtonList in deeply nested field",
+            "should add list_items to type DynamicList in deeply nested field",
+            "should add list_items to type FixedList in deeply nested field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should enrich dynamiclist casefields values with correct format ",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts that a matching scalar code becomes the selected option and retains the complete options array."
+            },
+            {
+              "sourceScenario": "should populate list_items for DynamicMultiSelectList within complex fields",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+            },
+            {
+              "sourceScenario": "should update list_items with empty list_items in _value",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should handle no DynamicMultiSelectList fields in object",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should not ammend list items if display_context is HIDDEN",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core preserves hidden nested options during submission; it does not directly assert the source helper behavior that hidden options are not populated."
+            },
+            {
+              "sourceScenario": "should only add list_items to type DynamicMultiSelectList",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should replace list_items if list_items is null",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicMultiSelectList in deeply nested field",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicRadioButtonList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts parent-value list_items hydration for a deeply nested DynamicRadioList."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts parent-value list_items hydration for a deeply nested DynamicList."
+            },
+            {
+              "sourceScenario": "should add list_items to type FixedList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts that a deeply nested FixedList is excluded from dynamic list_items hydration."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-error.service.spec.ts",
@@ -52559,6 +52659,160 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The source-only private isValidDateInput helper tests remain partial; Core validates the public updateDate behavior instead."
+      ]
+    },
+    {
+      "id": "toolkit-field-type-sanitiser-scalar-and-nested-parity",
+      "family": "toolkit",
+      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes to their selected option, hydrates deeply nested DynamicList and DynamicRadioList options from parent values, and excludes FixedList from dynamic hydration.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "dbee5cc53ac993fba33922fbc1b7acb3e61dce93a7947be6eceac2d0cc629a59",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should enrich dynamiclist casefields values with correct format ",
+            "should populate list_items for DynamicMultiSelectList within complex fields",
+            "should update list_items with empty list_items in _value",
+            "should handle no DynamicMultiSelectList fields in object",
+            "should not ammend list items if display_context is HIDDEN",
+            "should only add list_items to type DynamicMultiSelectList",
+            "should replace list_items if list_items is null",
+            "should add list_items to type DynamicMultiSelectList in deeply nested field",
+            "should add list_items to type DynamicRadioButtonList in deeply nested field",
+            "should add list_items to type DynamicList in deeply nested field",
+            "should add list_items to type FixedList in deeply nested field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should enrich dynamiclist casefields values with correct format ",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts that a matching scalar code becomes the selected option and retains the complete options array."
+            },
+            {
+              "sourceScenario": "should populate list_items for DynamicMultiSelectList within complex fields",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+            },
+            {
+              "sourceScenario": "should update list_items with empty list_items in _value",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should handle no DynamicMultiSelectList fields in object",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should not ammend list items if display_context is HIDDEN",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core preserves hidden nested options during submission; it does not directly assert the source helper behavior that hidden options are not populated."
+            },
+            {
+              "sourceScenario": "should only add list_items to type DynamicMultiSelectList",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should replace list_items if list_items is null",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicMultiSelectList in deeply nested field",
+              "coreIds": [
+                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+              ],
+              "status": "partial",
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicRadioButtonList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts parent-value list_items hydration for a deeply nested DynamicRadioList."
+            },
+            {
+              "sourceScenario": "should add list_items to type DynamicList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts parent-value list_items hydration for a deeply nested DynamicList."
+            },
+            {
+              "sourceScenario": "should add list_items to type FixedList in deeply nested field",
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
+              ],
+              "status": "mapped",
+              "note": "The source title says “add”, but its pinned assertion at lines 325–329 expects list_items to remain undefined. Core follows the executable assertion and verifies FixedList exclusion from dynamic hydration."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "partial",
+      "rationale": "Four exact source assertions are covered by the new required Core contracts. Existing nested multi-select and hidden-option evidence is linked only as partial; remaining source boundaries are not claimed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
+        "tests/editor/field-type-sanitiser-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Four source cases remain unmapped: empty list_items propagation, no dynamic multi-select child, type-filter behavior for a non-dynamic multi-select type, and replacement of null list_items.",
+        "Two nested multi-select cases and the hidden-context case have only partial Core evidence; the exact source helper assertion is not reproduced."
       ]
     }
   ]

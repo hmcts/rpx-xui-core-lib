@@ -8226,6 +8226,17 @@
           "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener"
         ]
       }
+    },
+    {
+      "feature": "Toolkit FieldTypeSanitiser scalar and nested parity",
+      "contracts": {
+        "editorUnit": [
+          "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options",
+          "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value",
+          "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value",
+          "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
+        ]
+      }
     }
   ],
   "suiteGroups": [
