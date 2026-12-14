@@ -2971,5 +2971,9 @@
   "Toolkit WindowService parity removes the requested local storage key",
   "Toolkit WindowService parity reads the requested session storage key",
   "Toolkit WindowService parity persists a session storage key and value",
-  "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener"
+  "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener",
+  "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options",
+  "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value",
+  "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value",
+  "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
 ]
