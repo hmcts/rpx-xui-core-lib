@@ -1089,6 +1089,7 @@
   "Case flag reference data migration contract looks up service names and case types using their established query keys",
   "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters",
   "Case flag reference data migration contract requests party flags without Welsh requirement or external-only filtering when omitted",
+  "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
   "Case flag reference data migration contract returns null when reference-data endpoints are not configured",
   "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context",
   "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
@@ -2978,12 +2979,16 @@
   "Toolkit WindowService parity persists a session storage key and value",
   "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener",
   "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
-  "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener",
   "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options",
   "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value",
   "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value",
   "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList",
   "OrganisationService Toolkit source parity maps every asserted contact field from the first organisation address",
   "Toolkit FocusService parity looks up the configured target and does nothing when it is absent",
-  "Toolkit FocusService parity looks up the configured target and focuses it when present"
+  "Toolkit FocusService parity looks up the configured target and focuses it when present",
+  "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
+  "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener",
+  "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList",
+  "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href",
+  "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
 ]

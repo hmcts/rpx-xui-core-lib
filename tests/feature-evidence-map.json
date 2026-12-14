@@ -3616,6 +3616,7 @@
           "Case flag reference data migration contract looks up service names and case types using their established query keys",
           "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters",
           "Case flag reference data migration contract requests party flags without Welsh requirement or external-only filtering when omitted",
+          "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
           "Case flag reference data migration contract returns null when reference-data endpoints are not configured",
           "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context",
           "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
@@ -6399,7 +6400,8 @@
           "Markdown links in substituted case labels keeps interpolated link text inert when the label template is translated to Welsh",
           "Markdown links in substituted case labels renders an interpolated HTML anchor as text rather than a clickable external link",
           "Markdown links in substituted case labels does not change placeholder interpolation outside Markdown label rendering",
-          "Markdown invalid URL fallback keeps surrounding label text when a bare URL has an invalid host"
+          "Markdown invalid URL fallback keeps surrounding label text when a bare URL has an invalid host",
+          "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href"
         ]
       }
     },
@@ -6762,7 +6764,8 @@
           "YesNo service migration contracts returns No for the uppercase N string",
           "YesNo service migration contracts returns null for undefined",
           "YesNo service migration contracts returns null for null",
-          "YesNo service migration contracts returns null for unsupported values"
+          "YesNo service migration contracts returns null for unsupported values",
+          "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
         ],
         "browser": [
           {
