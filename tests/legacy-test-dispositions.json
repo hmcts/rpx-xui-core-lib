@@ -4651,8 +4651,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "sourceSpecSha256": "2b68b01732b59ac2abd125e4ab54b5efa88811ca8533a2fbf80d12f84aa73b53",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "rationale": "Eight exact source cases map to required Core service contracts, including the explicit welsh-required=N request. Four remain partial: the construction smoke case, an unfiltered default request, the required-Welsh filter combined with source defaults, and the external-only plus Welsh-disabled combination."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
@@ -53515,6 +53520,182 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-case-flag-refdata-service-parity",
+      "family": "toolkit",
+      "contract": "CaseFlagRefdataService Core request parity includes the explicit Welsh-disabled query while retaining exact per-case limits for other source combinations.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "2b68b01732b59ac2abd125e4ab54b5efa88811ca8533a2fbf80d12f84aa73b53",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "should retrieve the Case Flags reference data for the given service ID",
+            "should retrieve the Case Flags reference data for the given service ID and flag type",
+            "should retrieve the Case Flags reference data for the given service ID, flag type, and Welsh language versions required",
+            "should retrieve the Case Flags reference data for the given service ID and Welsh language versions not required",
+            "should retrieve the external Case Flags reference data for the given service ID if externalFlagsOnly is true",
+            "should return null if caseFlagsRefdataApiUrl in appConfig is null",
+            "should retrieve the HMCTS service details for the given service name",
+            "should retrieve the HMCTS service details for all services when no service name specified",
+            "should retrieve the HMCTS service details for the given case type",
+            "should retrieve the HMCTS service details for all services when no case type specified",
+            "should return null if locationRefApiUrl in appConfig is null"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should be created",
+              "sourceLine": 90,
+              "coreIds": [],
+              "status": "partial",
+              "note": "Dependency-construction smoke only; not a distinct public behavior contract."
+            },
+            {
+              "sourceScenario": "should retrieve the Case Flags reference data for the given service ID",
+              "sourceLine": 94,
+              "coreIds": [
+                "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+              ],
+              "status": "partial",
+              "note": "Core proves service substitution and response extraction with additional filters; it does not reproduce the source default query with no type or Welsh filter."
+            },
+            {
+              "sourceScenario": "should retrieve the Case Flags reference data for the given service ID and flag type",
+              "sourceLine": 104,
+              "coreIds": [
+                "Case flag reference data migration contract requests party flags without Welsh requirement or external-only filtering when omitted"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve the Case Flags reference data for the given service ID, flag type, and Welsh language versions required",
+              "sourceLine": 114,
+              "coreIds": [
+                "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+              ],
+              "status": "partial",
+              "note": "Core proves welsh-required=Y with extra CASE and external-only filters; source defaults to PARTY and external-only=N."
+            },
+            {
+              "sourceScenario": "should retrieve the Case Flags reference data for the given service ID and Welsh language versions not required",
+              "sourceLine": 125,
+              "coreIds": [
+                "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve the external Case Flags reference data for the given service ID if externalFlagsOnly is true",
+              "sourceLine": 135,
+              "coreIds": [
+                "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
+                "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+              ],
+              "status": "partial",
+              "note": "Welsh-disabled and external-only=Y are separately exercised, but not in the source combination."
+            },
+            {
+              "sourceScenario": "should return null if caseFlagsRefdataApiUrl in appConfig is null",
+              "sourceLine": 145,
+              "coreIds": [
+                "Case flag reference data migration contract returns null when reference-data endpoints are not configured"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve the HMCTS service details for the given service name",
+              "sourceLine": 154,
+              "coreIds": [
+                "Case flag reference data migration contract looks up service names and case types using their established query keys"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve the HMCTS service details for all services when no service name specified",
+              "sourceLine": 164,
+              "coreIds": [
+                "Case flag reference data migration contract looks up service names and case types using their established query keys"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve the HMCTS service details for the given case type",
+              "sourceLine": 174,
+              "coreIds": [
+                "Case flag reference data migration contract looks up service names and case types using their established query keys"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve the HMCTS service details for all services when no case type specified",
+              "sourceLine": 184,
+              "coreIds": [
+                "Case flag reference data migration contract looks up service names and case types using their established query keys"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return null if locationRefApiUrl in appConfig is null",
+              "sourceLine": 194,
+              "coreIds": [
+                "Case flag reference data migration contract returns null when reference-data endpoints are not configured"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag reference data migration contract requests party flags without Welsh requirement or external-only filtering when omitted"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag reference data migration contract returns null when reference-data endpoints are not configured"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag reference data migration contract looks up service names and case types using their established query keys"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Eight source cases map to required Core service contracts. The new assertion proves the boolean-false branch emits welsh-required=N and returns the response details. Four combination/setup cases remain explicitly partial.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
+        "tests/editor/case-flag-refdata-service.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The default service-ID request with no optional query filters is not reproduced exactly.",
+        "The Welsh-required source case uses PARTY and external-only=N; Core currently asserts the Y value with different additional filters.",
+        "The source external-only=Y plus Welsh-disabled combination is not asserted together.",
+        "The constructor smoke case is not a distinct behavior contract."
+      ]
     }
   ]
 }
