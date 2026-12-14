@@ -7612,7 +7612,8 @@
       "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option",
       "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
       "Toolkit WindowService parity opens a new tab with safe features and clears the returned popup opener",
-      "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
+      "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList",
+      "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
     ]
   },
   "cookieBannerUnit": {
