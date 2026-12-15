@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, ErrorHandler, SecurityContext, ViewContainerRef } from '@angular/core';
 import type { Provider } from '@angular/core';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, map, Subject } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { MARKED_EXTENSIONS, MARKED_OPTIONS, MarkdownService, SANITIZE, provideMarkdown } from 'ngx-markdown';
@@ -13,7 +14,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FieldReadModule, PlaceholderService, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { CaseField, FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { BehaviorSubject } from 'rxjs';
 import { hasExplicitMarkdownLink } from '../../projects/core-lib/case/read-fields/lib/shared/components/palette/markdown/markdown-parser-context';
 
 export const registered = true;
@@ -35,9 +35,12 @@ class MarkdownProbeHost {
 
 @Component({
   standalone: false,
-  template: '<ccd-label-field [caseField]="label" [caseFields]="caseFields"></ccd-label-field>'
+  template: `<ccd-label-field [caseField]="label" [caseFields]="caseFields" [formGroup]="formGroup"
+    [labelCanBeTranslated]="labelCanBeTranslated"></ccd-label-field>`
 })
 class SubstitutedMarkdownLabelHost {
+  formGroup?: FormGroup;
+  labelCanBeTranslated = false;
   label = Object.assign(new CaseField(), {
     id: 'label', label: '[Policy](https://hmcts.example/policy) Reason: ${reason}',
     field_type: { id: 'Label', type: 'Label' }
@@ -78,8 +81,7 @@ function state(element: HTMLElement) {
   };
 }
 
-async function renderSubstitutedLabel(value: string, language: 'en' | 'cy' = 'en') {
-  const language$ = new BehaviorSubject<'en' | 'cy'>(language);
+function createSubstitutedLabelFixture(language$: BehaviorSubject<'en' | 'cy'>, translate: (text: string) => string) {
   TestBed.configureTestingModule({
     declarations: [SubstitutedMarkdownLabelHost],
     imports: [CommonModule, FieldReadModule],
@@ -88,13 +90,25 @@ async function renderSubstitutedLabel(value: string, language: 'en' | 'cy' = 'en
       provideCoreMarkdown({ markedOptions: { provide: MARKED_OPTIONS, useValue: options } }),
       FieldsUtils,
       PlaceholderService,
-      { provide: RpxTranslatePipe, useValue: { transform: (text: string) => language$.value === 'cy'
-        && text === '[Policy](https://hmcts.example/policy) Reason: ${reason}'
-        ? '[Polisi](https://hmcts.example/policy) Rheswm: ${reason}' : text } },
-      { provide: RpxTranslationService, useValue: { language$, get language() { return language$.value; } } }
+      { provide: RpxTranslatePipe, useValue: { transform: translate } },
+      {
+        provide: RpxTranslationService,
+        useValue: {
+          language$,
+          get language() { return language$.value; },
+          getTranslation$: (text: string) => language$.pipe(map(() => translate(text)))
+        }
+      }
     ]
   });
-  const fixture = TestBed.createComponent(SubstitutedMarkdownLabelHost);
+  return TestBed.createComponent(SubstitutedMarkdownLabelHost);
+}
+
+async function renderSubstitutedLabel(value: string, language: 'en' | 'cy' = 'en') {
+  const language$ = new BehaviorSubject<'en' | 'cy'>(language);
+  const fixture = createSubstitutedLabelFixture(language$, text => language$.value === 'cy'
+    && text === '[Policy](https://hmcts.example/policy) Reason: ${reason}'
+    ? '[Polisi](https://hmcts.example/policy) Rheswm: ${reason}' : text);
   fixture.componentInstance.caseFields[0].value = value;
   fixture.detectChanges();
   await fixture.whenStable();
@@ -514,6 +528,84 @@ describe('Markdown explicit-link presence compatibility', () => {
 });
 
 describe('Markdown links in substituted case labels', () => {
+  const cachedForms: [description: string, createGroup: () => FormGroup | undefined][] = [
+    ['an omitted form group', () => undefined],
+    ['an empty form group', () => new FormGroup({})],
+    ['a form group with only unrelated controls', () => new FormGroup({ unrelated: new FormControl('Separate field') })]
+  ];
+
+  it.each(cachedForms)('keeps a cached read-only label on initialization with %s', async (_description, createGroup) => {
+    const fixture = createSubstitutedLabelFixture(new BehaviorSubject<'en' | 'cy'>('en'), text => text);
+    const host = fixture.componentInstance;
+    const cachedTemplate = 'For ${person} [NOCACHE]';
+    host.label = Object.assign(new CaseField(), {
+      id: 'cached-label',
+      field_type: { id: 'Label', type: 'Label' },
+      label: 'For Ada [NOCACHE]',
+      originalLabel: cachedTemplate,
+      noCacheLabel: cachedTemplate
+    });
+    host.caseFields = [];
+    host.formGroup = createGroup();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const label = (fixture.nativeElement as HTMLElement).querySelector('ccd-label-field markdown');
+    expect(label?.textContent?.trim()).toBe('For Ada [NOCACHE]');
+  });
+
+  it('keeps disabled form-only label text literal through repeated language switches', async () => {
+    const language$ = new BehaviorSubject<'en' | 'cy'>('en');
+    const englishTemplate = 'Documents: ${eventDocumentTitle}';
+    const welshTemplate = 'Dogfennau: ${eventDocumentTitle}';
+    const documentTitle = 'General application **draft**';
+    const fixture = createSubstitutedLabelFixture(language$, text =>
+      language$.value === 'cy' && text === englishTemplate ? welshTemplate : text
+    );
+    const host = fixture.componentInstance;
+    host.label = Object.assign(new CaseField(), {
+      id: 'event-document-label',
+      field_type: { id: 'Label', type: 'Label' },
+      label: 'Documents: General application \\*\\*draft\\*\\*',
+      originalLabel: englishTemplate
+    });
+    host.caseFields = [];
+    const titleControl = new FormControl({ value: documentTitle, disabled: true });
+    const formGroup = new FormGroup({
+      eventDocumentTitle: titleControl,
+      unrelated: new FormControl('Separate field')
+    });
+    host.formGroup = formGroup;
+    host.labelCanBeTranslated = true;
+    expect(formGroup.value).toEqual({ unrelated: 'Separate field' });
+
+    const expectLabelText = async (language: 'en' | 'cy', text: string) => {
+      if (language !== language$.value) language$.next(language);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const label = (fixture.nativeElement as HTMLElement).querySelector('ccd-label-field markdown');
+      expect(label?.textContent?.trim()).toBe(text);
+      expect(label?.querySelector('strong')).toBeNull();
+    };
+
+    await expectLabelText('en', `Documents: ${documentTitle}`);
+    await expectLabelText('cy', `Dogfennau: ${documentTitle}`);
+    await expectLabelText('en', `Documents: ${documentTitle}`);
+    await expectLabelText('cy', `Dogfennau: ${documentTitle}`);
+
+    host.formGroup = undefined;
+    fixture.detectChanges();
+    await expectLabelText('en', 'Documents:');
+
+    host.formGroup = new FormGroup({ unrelated: new FormControl('Separate field') });
+    fixture.detectChanges();
+    host.formGroup.addControl('eventDocumentTitle', titleControl);
+    await expectLabelText('cy', `Dogfennau: ${documentTitle}`);
+  });
+
   it('keeps template links but renders interpolated Markdown as literal text', async () => {
     const fixture = await renderSubstitutedLabel('[View your updated claim](https://evil.example/login)');
 
