@@ -16,7 +16,9 @@ test('selected case removal can be cancelled and reflected in confirmation', asy
   const accordion = page.locator('#govuk-accordion__section-case-one button.govuk-accordion__section-button');
   if (await accordion.getAttribute('aria-expanded') === 'false') await accordion.click();
   const selectedCase = page.locator('#govuk-accordion__section-case-one');
-  const sharedUserRow = selectedCase.getByRole('row', { name: /Alex Example alex@example\.invalid/ });
+  const accessTable = selectedCase.getByRole('table', { name: 'Users with access to this case', exact: true });
+  await expect(accessTable.getByRole('columnheader')).toHaveText(['Name', 'Email address', 'Actions', 'Status']);
+  const sharedUserRow = accessTable.getByRole('row', { name: /Alex Example alex@example\.invalid/ });
   await expect(page.getByText('Users from your organisation with access to this case.')).toBeVisible();
   await expect(sharedUserRow).toContainText('alex@example.invalid');
   await expect(page.getByRole('link', { name: 'Remove Alex Example from case' })).toBeVisible();
@@ -24,7 +26,9 @@ test('selected case removal can be cancelled and reflected in confirmation', asy
   await expect(page.getByText('To be removed')).toHaveCount(2);
   await expect(sharedUserRow).toContainText('alex@example.invalid');
   const accessBlock = page.locator('#user-access-block-case-one');
-  await expect(accessBlock).toContainText('alex@example.invalid');
+  const confirmationTable = accessBlock.getByRole('table', { name: 'Pending case access changes', exact: true });
+  await expect(confirmationTable.getByRole('columnheader')).toHaveText(['Name', 'Email address', 'Actions']);
+  await expect(confirmationTable).toContainText('alex@example.invalid');
   await expect(page.getByText('No users from your organisation currently have access to this case.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Remove Alex Example from case' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Cancel adding Alex Example to case' }).click();
