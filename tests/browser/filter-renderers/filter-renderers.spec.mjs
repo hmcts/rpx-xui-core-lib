@@ -74,6 +74,15 @@ test('FindService exposes the service label, native disabling, Add and the Selec
   await expect(input).toHaveValue('');
 });
 
+test('FindService renders supplied service options in alphabetical order', async ({ page }) => {
+  await page.goto('/filter-renderers?mode=service');
+  const input = page.getByRole('combobox', { name: 'Search for a service' });
+
+  await input.fill('a');
+
+  await expect(page.getByRole('option')).toHaveText(['All', 'Alpha service', 'Beta service']);
+});
+
 test('single service selection commits immediately and keeps its text on submission', async ({ page }) => {
   await page.goto('/filter-renderers?mode=service&single');
   const renderer = page.locator('xuilib-find-service');

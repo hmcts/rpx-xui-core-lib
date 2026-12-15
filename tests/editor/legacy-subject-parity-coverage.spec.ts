@@ -6,7 +6,14 @@ import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseField, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
-import { OrganisationConverter, OrganisationService, ReadOrganisationFieldRawComponent, ReadOrganisationFieldTableComponent } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import {
+  OrganisationConverter,
+  OrganisationService,
+  PaletteContext,
+  ReadOrganisationFieldComponent,
+  ReadOrganisationFieldRawComponent,
+  ReadOrganisationFieldTableComponent
+} from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { CloseQueryComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/components/close-query/close-query.component';
 import { QueryEventCompletionComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/components/query-event-completion/query-event-completion.component';
 import { QueryWriteAddDocumentsComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component';
@@ -64,6 +71,7 @@ describe('Migrated Toolkit component parity', () => {
         QueryEventCompletionComponent,
         QueryWriteAddDocumentsComponent,
         EventLogDetailsComponent,
+        ReadOrganisationFieldComponent,
         ReadOrganisationFieldRawComponent,
         ReadOrganisationFieldTableComponent,
         WriteOrganisationComplexFieldComponent,
@@ -218,6 +226,16 @@ describe('Migrated Toolkit component parity', () => {
 
   it('renders the selected organisation through the table reader', async () => {
     await expectOrganisationReader(ReadOrganisationFieldTableComponent);
+  });
+
+  it('sets table context when an organisation field has a display context parameter', () => {
+    const fixture = TestBed.createComponent(ReadOrganisationFieldComponent);
+    const field = Object.assign(new CaseField(), { display_context_parameter: 'test' });
+    fixture.componentInstance.caseField = field;
+    fixture.componentInstance.caseFields = [field];
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.context).toBe(PaletteContext.TABLE_VIEW);
   });
 
   it('renders selected organisation identity in the writer hidden fields', async () => {

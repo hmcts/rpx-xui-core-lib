@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { afterEach, describe, expect, it } from 'vitest';
 
 export const registered = true;
@@ -21,8 +21,9 @@ function caseField(value: EmailValue): CaseField {
   });
 }
 
-async function render(...values: EmailValue[]) {
-  const value = values.length === 0 ? DEFAULT_EMAIL : values[0];
+async function render(...args: [EmailValue?, FormGroup?]) {
+  const value = args.length === 0 ? DEFAULT_EMAIL : args[0];
+  const formGroup = args[1];
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule],
     declarations: [ReadEmailFieldComponent]
@@ -30,6 +31,7 @@ async function render(...values: EmailValue[]) {
   const fixture = TestBed.createComponent(ReadEmailFieldComponent);
   fixtures.push(fixture);
   fixture.componentInstance.caseField = caseField(value);
+  fixture.componentInstance.formGroup = formGroup;
   fixture.detectChanges();
   return fixture;
 }
@@ -60,5 +62,13 @@ describe('Email read-only field migration contracts', () => {
     const fixture = await render(null);
     expect(fixture.nativeElement.textContent).toBe('');
     expect(fixture.nativeElement.querySelector('a')).toBeNull();
+  });
+
+  it('registers readonly case field value with form group', async () => {
+    const formGroup = new FormGroup({});
+    const fixture = await render('ccd@hmcts.net', formGroup);
+
+    expect(formGroup.get('ReadOnlyFieldId')?.value).toBe('ccd@hmcts.net');
+    expect(fixture.componentInstance.caseField.value).toBe('ccd@hmcts.net');
   });
 });

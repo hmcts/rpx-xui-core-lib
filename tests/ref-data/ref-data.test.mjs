@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { Injector, InjectionToken } from '@angular/core';
 import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { RefDataDataAccessService, RefDataService } from '@hmcts/rpx-xui-core-lib/reference/ref-data';
 
 function setup(t) {
@@ -117,4 +117,15 @@ test('reference data shares one in-flight HTTP request across concurrent consume
  const {http,service}=setup(t);const first=firstValueFrom(service.getLocationsByServiceCodes(['A']));const second=firstValueFrom(service.getLocationsByServiceCodes(['A']));
  const request=http.expectOne('/api/ref-data/locations-by-service-code?service_code=A');request.flush({court_venues:[{epimms_id:'1'}]});
  assert.deepEqual(await first,[{epimms_id:'1'}]);assert.deepEqual(await second,[{epimms_id:'1'}]);http.expectNone('/api/ref-data/locations-by-service-code?service_code=A');
+});
+
+test('CommonLib locations stream returns the fetched location records', async () => {
+ const locations=[{epimms_id:'LM-1',venue_name:'Example Court',region_id:'1'}];
+ const dataAccess=Object.create(RefDataDataAccessService.prototype);
+ dataAccess.getRegions=()=>of([]);
+ dataAccess.getServices=()=>of([]);
+ dataAccess.getLocations=()=>of(locations);
+ dataAccess.getLocationsByServiceCode=()=>of({court_venues:[]});
+ const service=new RefDataService(dataAccess);
+ assert.deepEqual(await firstValueFrom(service.locations$),locations);
 });

@@ -9,7 +9,7 @@
   {
     "id": "translation",
     "selection": "core/i18n; coordinated direct external cutover preferred",
-    "conflict": "Viewer 4.2.49 requires old-name 1.2.18. Current CommonLib, Toolkit and the three pinned host roots require 1.2.19",
+    "conflict": "Media Viewer 4.2.49 and current 4.2.50 both require rpx-xui-translation 1.2.18. Current CommonLib, Toolkit, Webapp, Manage Organisations and Approve Org source roots require 1.2.19",
     "required_proof": "The private preview archive has local installed root/child/cache identity evidence. An approved immutable viewer/payment/facade release set, real case path and application adoption remain required",
     "status": "blocked"
   },
@@ -30,14 +30,14 @@
   {
     "id": "editor",
     "selection": "19.0.0-beta.1 retained for Core's Angular20 cohort",
-    "conflict": "Approve Org locks ngx-editor 19.1.1, whose Angular common/core/forms/platform-browser peers require >=22.0.0. The frozen hosts lock Angular 20.3.35; Webapp and Manage Org use Core's 19.0.0-beta.1 editor",
+    "conflict": "Current Approve Org master locks ngx-editor 19.1.1, whose Angular common/core/forms/platform-browser peers require >=22.0.0, while that master locks Angular 20.3.35. Webapp and Manage Org remain on ngx-editor 19.0.0-beta.1. The open Angular 22 consumer branches are not merged or accepted compatibility evidence",
     "required_proof": "Align the consumer and Core Angular cohort with ngx-editor's declared peer requirements, or use an upstream-compatible editor release; rerun packed compatibility and real rich-text browser checks",
     "status": "blocked"
   },
   {
     "id": "host-angular",
     "selection": "Current declared Core Angular 20 library cohort; see core-current-contract.json",
-    "conflict": "Core peers allow ^20.3.27 and its synthetic packed 20.3.31 cohort passes. Frozen hosts lock framework/compiler/router 20.3.35 and CLI/builder 20.3.42. Zone and NgRx cohort differences and missing prospective providers still need application validation",
+    "conflict": "Core peers allow ^20.3.27 and its synthetic packed 20.3.31 cohort passes. Current hosts lock framework/compiler/router 20.3.35; Webapp uses CLI/builder 20.3.43 and Manage Organisations/Approve Org use 20.3.42. Zone and NgRx cohort differences and missing prospective providers still need application validation",
     "required_proof": "A coherent supported host framework/compiler/Zone/NgRx cohort with real app build, runtime and owner acceptance; the former exact Core20.3.35 pin conflict is resolved",
     "status": "blocked"
   },
@@ -57,9 +57,9 @@
   },
   {
     "id": "viewer-metadata",
-    "selection": "Core optional peer 4.2.49, matching Toolkit 7.4.28 at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a and the pinned Webapp/Manage Org masters. CommonLib 3.2.29 at 880125eec3a561ba5e4938a4fed8a6077688fb0e has no direct Media Viewer requirement. The 4.2.48 artifact evidence is historical and does not establish current peer support",
-    "conflict": "Viewer 4.2.49 FESM imports undeclared lodash and its PDF asset retains a Node canvas path",
-    "required_proof": "External source/metadata ownership and asset/runtime proof; root hoisting does not repair metadata",
+    "selection": "Core still declares optional peer 4.2.49. Current Toolkit, Webapp and Manage Organisations masters require 4.2.50, which is outside that exact peer declaration. CommonLib has no direct Media Viewer requirement. The current 4.2.50 registry metadata has been recorded separately from the historical 4.2.48 artifact evidence",
+    "conflict": "The exact current consumer hosts select Media Viewer 4.2.50, but Core only declares 4.2.49. Registry metadata for 4.2.50 requires rpx-xui-translation 1.2.18 while current consumer roots require 1.2.19; Core has not proven a compatible immutable package graph or current consumer rendering",
+    "required_proof": "Align the Core peer and translation package cohort with the current consumer source, then verify the real 4.2.50 package, installed graph, PDF asset/runtime and document journeys in packed and application consumers",
     "status": "blocked"
   },
   {
@@ -86,14 +86,14 @@
   {
     "id": "mutable-div",
     "selection": "external owner must provide compatible release",
-    "conflict": "Viewer 4.2.48 and selected 4.2.49 depend on mutable-div ^2.0.0. The installed 2.0.0 Angular peers ^16.2.12 exclude Angular 20",
-    "required_proof": "Compatible real viewer/mutable-div release with clean native graph and real viewer behavior",
+    "conflict": "The historical 4.2.48 and selected 4.2.49 viewer artifacts depend on mutable-div ^2.0.0, whose installed 2.0.0 Angular peers ^16.2.12 exclude Angular 20. Current viewer 4.2.50 registry metadata no longer lists mutable-div, but that release still has the separate Core peer-version and translation-peer conflicts recorded under viewer-metadata",
+    "required_proof": "Use a real viewer release whose full graph satisfies the selected Angular and translation cohorts, then verify the package and document behavior; do not carry the old mutable-div finding forward as if it applied to 4.2.50",
     "status": "blocked"
   },
   {
     "id": "marked",
     "selection": "Core current and prospective own 16.4.2; synthetic ngx-markdown 20.1.0 host provider also selects 16.4.2",
-    "conflict": "ngx-markdown 20.1.0 peer ^15 || ^16 excludes Webapp root 18.1.3. Toolkit root declares ^18.0.5. Core ownership alone does not determine which parser ngx-markdown resolves",
+    "conflict": "ngx-markdown 20.1.0 peer ^15 || ^16 excludes current Webapp root 18.4.0. Toolkit root declares ^18.0.5. Core ownership alone does not determine which parser ngx-markdown resolves",
     "required_proof": "Actual host parser API/metadata adaptation; no forced resolutions or compatibility claim from installation alone",
     "status": "blocked"
   }

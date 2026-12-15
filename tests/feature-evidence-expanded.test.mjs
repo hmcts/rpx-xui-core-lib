@@ -627,7 +627,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'unassessed']],
+    ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts', ['50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5', { active: 3, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts', ['e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5', { active: 1, skipped: 0 }, 'unassessed']],
     ['projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts', ['cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7', { active: 2, skipped: 0 }, 'partial']],
@@ -809,7 +809,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
   const expected = {
     'Filter state': { unit: 16, package: 2 },
-    'Filter renderers': { unit: 10, browser: 19, package: 3 },
+    'Filter renderers': { unit: 11, browser: 20, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
     'Generic Filter': { unit: 17, browser: 7, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
@@ -954,12 +954,16 @@ test('CommonLib LetDirective null restoration remains a partial rendered source 
   assert.deepEqual(source?.caseMappings[0]?.coreIds, [
     id,
     'let directive updates both template variables without recreating its view',
-    'Capitalize lowers the input and capitalizes only the first character'
+    'Capitalize lowers the input and capitalizes only the first character',
+    'CommonLib LetDirective null-restoration parity keeps the rendered view connected while both aliases transition through null and restore'
   ]);
   assert.ok(inventory.unit.required.includes(id));
   assert.ok(feature?.contracts.unit.includes(id));
+  const renderedId = 'CommonLib LetDirective null-restoration parity keeps the rendered view connected while both aliases transition through null and restore';
+  assert.ok(inventory.editorUnit.required.includes(renderedId));
+  assert.ok(feature?.contracts.editorUnit.includes(renderedId));
   assert.ok(packageManifest.scripts.test.includes('tests/generic-filter/generic-filter.test.mjs'));
-  assert.match(source?.caseMappings[0]?.note ?? '', /rendered view remains connected during the null transition is not independently reproduced/i);
+  assert.match(source?.caseMappings[0]?.note ?? '', /same DOM element remains connected/i);
 });
 
 test('Toolkit FocusService maps both pinned source behaviors to registered Core contracts', () => {
@@ -995,6 +999,77 @@ test('Toolkit FocusService maps both pinned source behaviors to registered Core 
   }
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit AuthService maps only the pinned sign-in redirect construction case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/auth/auth.service.spec.ts';
+  const hash = 'a94e62804fc259f71a6f7dec6e7b91ec3849e4d0e99f1e9e5ce3c3482f8195c3';
+  const scenario = 'should redirect IDAM login page';
+  const id = 'AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin';
+  const group = ledger.groups.find(item => item.id === 'toolkit-auth-service-redirect');
+  const sourceInventory = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const source = group?.legacy.find(item => item.path === path);
+  const feature = featureEvidence.features.find(item => item.feature === 'Toolkit AuthService sign-in redirect construction');
+
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'aa05ad3776c691e94d4665b425302c17fb9fb160');
+  assert.deepEqual([sourceInventory?.disposition, sourceInventory?.sourceSpecSha256, sourceInventory?.caseInventory],
+    ['mapped', hash, { active: 1, skipped: 0 }]);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
+    [hash, { active: 1, skipped: 0 }, [scenario]]);
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.status, item.coreIds]),
+    [[scenario, 'mapped', [id]]]);
+  assert.deepEqual(group?.core, [{ lane: 'editorUnit', id }]);
+  assert.deepEqual(feature?.contracts.editorUnit, [id]);
+  assert.ok(contracts.editorUnit.required.includes(id));
+  assert.ok(requiredSpecs.includes(id));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.match(group?.gaps[0] ?? '', /No OAuth exchange.*callback\/state validation/i);
+});
+
+test('Toolkit ReadCookieService and GreyBarService map only their pinned behavior cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const cases = [
+    {
+      groupId: 'toolkit-read-cookie-service',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/services/cookie/read-cookie-service.spec.ts',
+      hash: '54c16ef36f82dd3d787f358e76b3531c88e5659741afb0dac5bdbb51e6a3b51e',
+      scenarios: ['should get a cookie'],
+      ids: ['Event language cookie and task context keeps the raw value after the first equals sign and matches the exact cookie name']
+    },
+    {
+      groupId: 'toolkit-grey-bar-service-toggle-state',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/services/grey-bar.service.spec.ts',
+      hash: 'c38ce9a0c1fdb6a15a476e2a681453df6a617b9c0e528336701f7079149b11ad',
+      scenarios: ['test add toggled to show', 'test remove toggled to show'],
+      ids: ['GreyBarService migration contract tracks fields toggled to show and clears them when reset']
+    }
+  ];
+
+  for (const item of cases) {
+    const group = ledger.groups.find(candidate => candidate.id === item.groupId);
+    const inventory = ledger.sources.toolkit.testFiles.find(candidate => candidate.path === item.path);
+    const source = group?.legacy.find(candidate => candidate.path === item.path);
+    assert.deepEqual([inventory?.disposition, inventory?.sourceSpecSha256, inventory?.caseInventory],
+      ['mapped', item.hash, { active: item.scenarios.length, skipped: 0 }]);
+    assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
+      [item.hash, { active: item.scenarios.length, skipped: 0 }, item.scenarios]);
+    assert.deepEqual(source?.caseMappings.map(mapping => [mapping.sourceScenario, mapping.status, mapping.coreIds]),
+      item.scenarios.map(scenario => [scenario, 'mapped', item.ids]));
+    assert.deepEqual(group?.core.map(contract => contract.id), item.ids);
+    for (const id of item.ids) {
+      assert.ok(contracts.editorUnit.required.includes(id), `missing contract: ${id}`);
+      assert.ok(requiredSpecs.includes(id), `missing required spec: ${id}`);
+    }
+    assert.equal(group?.owner.acceptance, 'pending');
+    assert.equal(group?.consumerAcceptance, 'pending');
+  }
 });
 
 test('Toolkit OrganisationService self-spy smoke case stays unmapped consistently in both ledger views', () => {
@@ -4677,4 +4752,144 @@ test('Toolkit dynamic read-field inventory maps all 22 pinned pipe and renderer 
   assert.match(group?.gaps.join(' '), /truthy formatted value/i);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+
+test('CommonLib RefData streams, FindService FormArray transitions and Toolkit Email registration map to required contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const requireMapped = (groupId, sourceScenario, id, lane) => {
+    const group = ledger.groups.find(item => item.id === groupId);
+    const scenario = group?.legacy.flatMap(source => source.caseMappings || []).find(item => item.sourceScenario === sourceScenario);
+    assert.equal(scenario?.status, 'mapped', sourceScenario);
+    assert.ok(scenario?.coreIds.includes(id), sourceScenario);
+    assert.ok(group?.core.some(item => item.lane === lane && item.id === id), groupId + ':' + id);
+    assert.ok(required[lane].required.includes(id), id);
+  };
+  const refData = [
+    ['should return an observable of RefDataRegion[]', "CommonLib RefData regions stream forwards the supplied region records"],
+    ['should return an observable of RefDataHMCTSService[]', "CommonLib RefData services stream forwards the supplied service records"],
+  ];
+  for (const [sourceScenario, id] of refData) requireMapped('common-ref-data-service-streams', sourceScenario, id, 'refDataUnit');
+  for (const sourceScenario of ['applies a default option', 'adds a selected service to the form', 'clears and repopulates the FormArray']) {
+    requireMapped('common-find-service-selection-and-form-state', sourceScenario, "default service selection clears and repopulates the FormArray through public transitions", 'unit');
+  }
+  const findServiceGroup = ledger.groups.find(item => item.id === 'common-find-service-selection-and-form-state');
+  const clearScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || []).find(item => item.sourceScenario === 'clears and repopulates the FormArray');
+  const multiValueBrowserContracts = [
+    { projectName: 'chromium', title: 'select all writes concrete unique service keys and a concrete choice replaces all', feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' },
+    { projectName: 'chromium', title: 'removing select all empties the form and restores suggestions', feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' },
+  ];
+  for (const id of multiValueBrowserContracts) {
+    assert.ok(clearScenario.coreIds.some(coreId => typeof coreId === 'object' && JSON.stringify(coreId) === JSON.stringify(id)), id.title);
+    assert.ok(findServiceGroup.core.some(core => core.lane === 'browser' && JSON.stringify(core.id) === JSON.stringify(id)), id.title);
+    assert.ok(required.browser.required.some(requiredId => JSON.stringify(requiredId) === JSON.stringify(id)), id.title);
+  }
+  requireMapped('toolkit-email-readonly-renderer-parity', 'should register readonly case field value with form group', "Email read-only field migration contracts registers readonly case field value with form group", 'editorUnit');
+  for (const [featureName, lane, idsToFind] of [
+    ['Reference data requests and cache', 'refDataUnit', ["CommonLib RefData regions stream forwards the supplied region records", "CommonLib RefData services stream forwards the supplied service records"]],
+    ['Filter renderers', 'unit', ["default service selection clears and repopulates the FormArray through public transitions"]],
+    ['Case editor: fields and forms', 'editorUnit', ["Email read-only field migration contracts registers readonly case field value with form group"]],
+  ]) {
+    const feature = featureMap.features.find(item => item.feature === featureName);
+    const contracts = Reflect.get(feature?.contracts ?? {}, String(lane));
+    for (const id of idsToFind) assert.ok(Array.isArray(contracts) && contracts.includes(id), featureName + ':' + id);
+  }
+});
+
+test('CommonLib malformed-start and Toolkit FieldTypeSanitiser additions map only their pinned source cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const commonId = 'CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning';
+  const commonPath = 'projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts';
+  const commonSource = ledger.sources.common.testFiles.find(item => item.path === commonPath);
+  const commonGroup = ledger.groups.find(item => item.id === 'common-service-message-date-window-rendering');
+  const commonPinned = commonGroup?.legacy.find(item => item.path === commonPath && item.sourceSpecSha256 ===
+    '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581');
+  assert.deepEqual([commonSource?.disposition, commonSource?.sourceSpecSha256, commonSource?.caseInventory], [
+    'partial', '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }
+  ]);
+  assert.deepEqual(commonPinned?.caseMappings.map(item => [item.sourceScenario, item.status, item.coreIds]), [[
+    'should show error message if start date or end date is not well formed', 'mapped', [commonId]
+  ]]);
+
+  const fieldPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts';
+  const fieldGroup = ledger.groups.find(item => item.id === 'toolkit-field-type-sanitiser-scalar-and-nested-parity');
+  const fieldSource = ledger.sources.toolkit.testFiles.find(item => item.path === fieldPath);
+  const fieldPinned = fieldGroup?.legacy.find(item => item.path === fieldPath);
+  const fieldIds = [
+    'FieldTypeSanitiser pinned Toolkit parity preserves empty nested DynamicMultiSelectList options from the parent case value',
+    'FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList',
+    'FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options',
+    'FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields',
+    'FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value'
+  ];
+  const fieldScenarios = [
+    'should enrich dynamiclist casefields values with correct format ',
+    'should populate list_items for DynamicMultiSelectList within complex fields',
+    'should update list_items with empty list_items in _value',
+    'should handle no DynamicMultiSelectList fields in object',
+    'should not ammend list items if display_context is HIDDEN',
+    'should only add list_items to type DynamicMultiSelectList',
+    'should replace list_items if list_items is null',
+    'should add list_items to type DynamicMultiSelectList in deeply nested field',
+    'should add list_items to type DynamicRadioButtonList in deeply nested field',
+    'should add list_items to type DynamicList in deeply nested field',
+    'should add list_items to type FixedList in deeply nested field'
+  ];
+  assert.deepEqual([fieldSource?.sourceSpecSha256, fieldSource?.caseInventory], [
+    'dbee5cc53ac993fba33922fbc1b7acb3e61dce93a7947be6eceac2d0cc629a59', { active: 11, skipped: 0 }
+  ]);
+  assert.deepEqual(fieldPinned?.scenarios, fieldScenarios);
+  assert.deepEqual(fieldPinned?.caseMappings.map(item => item.sourceScenario), fieldScenarios);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'mapped').length, 9);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'partial').length, 2);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'unmapped').length, 0);
+  assert.deepEqual(fieldPinned?.caseMappings.slice(2, 7).map(item => [item.status, item.coreIds]), [
+    ['mapped', [fieldIds[0]]],
+    ['mapped', [fieldIds[1]]],
+    ['mapped', [fieldIds[2]]],
+    ['mapped', [fieldIds[3]]],
+    ['mapped', [fieldIds[4]]]
+  ]);
+  assert.match(fieldPinned?.caseMappings[3]?.note ?? '', /Toolkit source does not assert sibling preservation/);
+  assert.ok([...fieldIds, commonId].every(id => required.editorUnit.required.includes(id)));
+  const toolkitFeature = featureMap.features.find(item => item.feature === 'Toolkit FieldTypeSanitiser scalar and nested parity');
+  const commonFeature = featureMap.features.find(item => item.feature === 'Service messages');
+  assert.ok(fieldIds.every(id => toolkitFeature?.contracts.editorUnit.includes(id)));
+  assert.ok(commonFeature?.contracts.editorUnit.includes(commonId));
+  assert.match(fieldGroup?.gaps.join(' ') ?? '', /Two nested DynamicMultiSelectList source cases remain partial/);
+});
+
+test('Toolkit LoadingService maps shared-spinner cleanup without claiming observable emissions', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts';
+  const hash = '640a4ea3314f944d484bf759c48bf0a41b2bafcbfb6abc5b3432a816b8957b8a';
+  const id = 'Toolkit LoadingService parity clears the shared spinner after no-argument unregister';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-loading-service-shared-spinner-cleanup');
+  const legacy = group?.legacy.find(item => item.path === path);
+  const scenarios = [
+    'should return observable of true when a token is registered',
+    'should return observable of false when all tokens are unregistered',
+    'should return observable of true when multiple tokens are registered, yet one is unregistered',
+    'should delete stored spinner token and return observable of false'
+  ];
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], [
+    'partial', hash, { active: 4, skipped: 0 }
+  ]);
+  assert.deepEqual(legacy?.scenarios, scenarios);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['unmapped', 'unmapped', 'unmapped', 'mapped']);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.coreIds), [[], [], [], [id]]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
+  assert.ok(required.editorUnit.required.includes(id));
+  const feature = featureMap.features.find(item => item.feature === 'Toolkit LoadingService shared-spinner parity');
+  assert.deepEqual(feature?.contracts.editorUnit, [id]);
+  assert.match(group?.gaps.join(' ') ?? '', /three isLoading observable assertions remain unmapped/i);
+  assert.match(legacy?.caseMappings[3]?.note ?? '', /does not subscribe to isLoading|checks only hasSharedSpinner/i);
 });

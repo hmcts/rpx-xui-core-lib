@@ -496,7 +496,8 @@ filter-renderers|service selection adds a pointer-selected service and clears th
 filter-renderers|service submission clears unmatched search text and preserves selection without changes
 filter-renderers|single service selection restores the option displaced by replacement
 filter-renderers|single service selection survives disabling and explicit re-enabling
-filter-renderers|multiple service selections survive disabling and re-enabling without extra changes`.split('\n').map(row => {
+filter-renderers|multiple service selections survive disabling and re-enabling without extra changes
+filter-renderers|FindService renders supplied service options in alphabetical order`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { defer, Observable, of, timer } from 'rxjs';
 import { catchError, map, startWith, switchMap, tap } from 'rxjs/operators';
@@ -11,7 +11,7 @@ import { TaskService, type WorkType } from '@hmcts/rpx-xui-core-lib/ui/task-data
   styleUrls: ['./search-work-type.component.scss'],
   standalone: false
 })
-export class SearchWorkTypeComponent implements OnInit {
+export class SearchWorkTypeComponent implements OnInit, OnChanges {
   @Input() public label = 'Search for a work type by name';
   @Input() public showLabel = true;
   @Input() public form: FormGroup;
@@ -61,6 +61,18 @@ export class SearchWorkTypeComponent implements OnInit {
         startWith(null)
       ))
     );
+  }
+
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['disabled']) {
+      return;
+    }
+
+    if (this.disabled) {
+      this.searchTermFormControl.disable({ emitEvent: false });
+    } else {
+      this.searchTermFormControl.enable({ emitEvent: false });
+    }
   }
 
   public onSelectedWorkType(workType: WorkType): void {
