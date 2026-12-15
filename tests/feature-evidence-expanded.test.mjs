@@ -809,7 +809,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
   const expected = {
     'Filter state': { unit: 16, package: 2 },
-    'Filter renderers': { unit: 11, browser: 20, package: 3 },
+    'Filter renderers': { unit: 12, browser: 20, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
     'Generic Filter': { unit: 17, browser: 7, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
@@ -4833,6 +4833,8 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   for (const sourceScenario of ['applies a default option', 'adds a selected service to the form', 'clears and repopulates the FormArray']) {
     requireMapped('common-find-service-selection-and-form-state', sourceScenario, "default service selection clears and repopulates the FormArray through public transitions", 'unit');
   }
+  const stagedServiceContract = 'FindService stages an option without changing or emitting the populated form before Add';
+  requireMapped('common-find-service-selection-and-form-state', 'should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1', stagedServiceContract, 'unit');
   const findServiceGroup = ledger.groups.find(item => item.id === 'common-find-service-selection-and-form-state');
   const clearScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || []).find(item => item.sourceScenario === 'clears and repopulates the FormArray');
   const multiValueBrowserContracts = [
@@ -4847,7 +4849,7 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   requireMapped('toolkit-email-readonly-renderer-parity', 'should register readonly case field value with form group', "Email read-only field migration contracts registers readonly case field value with form group", 'editorUnit');
   for (const [featureName, lane, idsToFind] of [
     ['Reference data requests and cache', 'refDataUnit', ["CommonLib RefData regions stream forwards the supplied region records", "CommonLib RefData services stream forwards the supplied service records"]],
-    ['Filter renderers', 'unit', ["default service selection clears and repopulates the FormArray through public transitions"]],
+    ['Filter renderers', 'unit', ["default service selection clears and repopulates the FormArray through public transitions", stagedServiceContract]],
     ['Case editor: fields and forms', 'editorUnit', ["Email read-only field migration contracts registers readonly case field value with form group"]],
   ]) {
     const feature = featureMap.features.find(item => item.feature === featureName);

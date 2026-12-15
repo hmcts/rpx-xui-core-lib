@@ -1073,7 +1073,7 @@
                 "skipped": 0
               },
               "disposition": "partial",
-              "rationale": "The current 16-case source file now has direct Core evidence for default-option and FormArray clear/repopulate transitions. Other source cases remain covered only by grouped rendered/unit contracts or remain partial; this source file is not declared fully mapped."
+              "rationale": "The current 16-case source file now has direct Core evidence for default-option, staged selection before Add, and FormArray clear/repopulate transitions. Other source cases remain covered only by grouped rendered/unit contracts or remain partial; this source file is not declared fully mapped."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
@@ -17068,6 +17068,7 @@
             "applies a default option",
             "adds a selected service to the form",
             "honours single versus add-button selection rules",
+            "should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1",
             "clears and repopulates the FormArray",
             "does not remove any options if the selected option is not in the form array"
           ],
@@ -17115,6 +17116,14 @@
               ],
               "status": "partial",
               "note": "Existing Core browser contracts cover Add and immediate single selection; full source option and form-state matrix remains partial."
+            },
+            {
+              "sourceScenario": "should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1",
+              "coreIds": [
+                "FindService stages an option without changing or emitting the populated form before Add"
+              ],
+              "status": "mapped",
+              "note": "The source enables both Add and multiple picks. Core uses the same setup and observes an existing FormArray control, both change streams, and the committed value after Add."
             },
             {
               "sourceScenario": "clears and repopulates the FormArray",
@@ -17177,6 +17186,10 @@
         {
           "lane": "unit",
           "id": "default service selection clears and repopulates the FormArray through public transitions"
+        },
+        {
+          "lane": "unit",
+          "id": "FindService stages an option without changing or emitting the populated form before Add"
         },
         {
           "lane": "browser",

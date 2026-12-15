@@ -5134,7 +5134,8 @@
           "FindService leaves the selected services unchanged when the removed option is absent",
           "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy",
           "search service filters by unselected key and case-insensitive label and emits the configured option",
-          "default service selection clears and repopulates the FormArray through public transitions"
+          "default service selection clears and repopulates the FormArray through public transitions",
+          "FindService stages an option without changing or emitting the populated form before Add"
         ],
         "browser": [
           {
