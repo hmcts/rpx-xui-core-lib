@@ -7,11 +7,20 @@ import { holdWelshTranslation } from './translation-api.mjs';
 
 test('switches English and Welsh with the keyboard after replacing the language control', async ({ page, browserName }) => {
   const requests = [];
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
   await page.route('**/translations/cy', async route => {
-    requests.push(route.request().postDataJSON());
+    const request = route.request();
+    requests.push({ method: request.method(), body: request.postDataJSON() });
     await route.fulfill({ json: { translations: { 'Hello world': 'Helo byd' } } });
   });
   await page.goto('/translation');
+  await expect(page.getByRole('heading', { name: 'Translation diagnostic pilot' })).toBeVisible();
+  const language = page.getByTestId('language');
+  await expect(language).toHaveText('en');
 
   const serviceFailureLink = page.getByRole('link', { name: 'Try service failure' });
   const cymraeg = page.getByRole('button', { name: 'Cymraeg' });
@@ -24,6 +33,7 @@ test('switches English and Welsh with the keyboard after replacing the language 
   }
   await expect(cymraeg).toBeFocused();
   await page.keyboard.press('Enter');
+  await expect(language).toHaveText('cy');
   await expect(page.getByTestId('translation')).toHaveText('Helo byd');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'cy');
   await expect(cymraeg).toHaveCount(0);
@@ -37,10 +47,12 @@ test('switches English and Welsh with the keyboard after replacing the language 
   }
   await expect(english).toBeFocused();
   await page.keyboard.press('Space');
+  await expect(language).toHaveText('en');
   await expect(page.getByTestId('translation')).toHaveText('Hello world');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
   await expect(english).toHaveCount(0);
-  expect(requests).toEqual([{ phrases: ['Hello world'] }]);
+  expect(requests).toEqual([{ method: 'POST', body: { phrases: ['Hello world'] } }]);
+  expect(errors, 'unexpected page or console errors').toEqual([]);
 });
 
 test('has no Axe violations in English and translated Welsh states', async ({ page }) => {
