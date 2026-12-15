@@ -86,6 +86,9 @@ describe('Flag display migration contract', () => {
     const pipe = createFlagDisplayPipe(language$);
     const flag = { flagCode: 'F', name: 'English' };
 
+    expect(pipe.transform(null)).toBeNull();
+    expect(pipe.transform(undefined)).toBeNull();
+
     expect(pipe.transform(flag, 'name')).toBe('English');
     expect(language$.observed).toBe(true);
     expect(pipe.transform(null)).toBeNull();

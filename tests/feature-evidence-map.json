@@ -5403,6 +5403,7 @@
           "Case viewer migration contract uses the notifier when route data is missing and releases the subscription on destroy",
           "Specific access request help exposes help to assistive technology only while the keyboard disclosure is open",
           "Full-access case viewer rendered contracts sorts and filters tabs using actual case values and renders the selected real field reader",
+          "Full-access case viewer rendered contracts uses supplied case details before route data and renders later supplied tab changes",
           "Full-access case viewer rendered contracts selects the rendered tab after route navigation and releases route listeners on destroy",
           "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft",
           "Full-access case viewer rendered contracts filters hidden events and disables the real Go button for callback errors until the selection changes",

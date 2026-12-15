@@ -1082,8 +1082,8 @@
                 "active": 1,
                 "skipped": 0
               },
-              "disposition": "unassessed",
-              "rationale": "Changed in current CommonLib master alongside the new SafeHtml directive; exact Core behavior and sanitizer policy still need review."
+              "disposition": "mapped",
+              "rationale": "The current source construction case initializes a plain-text document. The required Core browser test exercises the same plain renderer by setting a plain-text document on the mounted public wrapper."
             },
             {
               "path": "e2e/accessibility/evidence-integrity.test.cjs",
@@ -5635,6 +5635,36 @@
               },
               "disposition": "partial",
               "rationale": "The current saved-state reset case is mapped. Other Workbasket cases retain the separate multi-select and date picker mappings or their prior assessment."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts",
+              "sourceSpecSha256": "82dbc444f4ea3e039e70279aae0057960524c22db0c6b37b265141c935e8ba6b",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "Current source cases are mapped in toolkit-current-case-viewer-input."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts",
+              "sourceSpecSha256": "85d20fa9972ed370e40050a5fbeeefd3d086398be82e7990fc45d2fa69ce52c7",
+              "caseInventory": {
+                "active": 8,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "All eight active current source cases map in toolkit-current-flag-field-display-async."
+            },
+            {
+              "path": "playwright_tests/tests/date-time-input.positive.spec.ts",
+              "sourceSpecSha256": "3ffd2ed35b5d0cad67c32d2ca66749c984226adf66174587b56a1c7e9e4e5827",
+              "caseInventory": {
+                "active": 2,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "Current source cases are mapped in toolkit-current-date-time-input."
             }
           ]
         }
@@ -57937,6 +57967,431 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Payment history, Review navigation, deployed payment providers and the separate Angular 22 CCPay cohort remain outside this proof."
+      ]
+    },
+    {
+      "id": "toolkit-current-case-viewer-input",
+      "family": "toolkit",
+      "contract": "An explicitly supplied public CaseViewer input takes precedence over resolved route data.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts",
+          "runner": "Toolkit source spec at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "82dbc444f4ea3e039e70279aae0057960524c22db0c6b37b265141c935e8ba6b",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return false if caseDetails is null",
+            "should return true if caseDetails is full",
+            "should use the caseDetails input before route data",
+            "should assign caseDetails in activatedRoute",
+            "should check caseNotifier if caseDetails is not in activatedRoute",
+            "should append _ to duplicate tab",
+            "should return true if feature toggling is false",
+            "should return true if feature toggling is true and user has access other than CHALLENGED or SPECIFIC",
+            "should return false if feature toggling is true and user has BASIC access granted",
+            "should return true if feature toggling is true and user has any other access granted"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return false if caseDetails is null",
+              "coreIds": [
+                "Case viewer access request source parity CaseViewer source parity reports unloaded state without case details"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return true if caseDetails is full",
+              "coreIds": [
+                "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should use the caseDetails input before route data",
+              "coreIds": [
+                "Full-access case viewer rendered contracts uses supplied case details before route data and renders later supplied tab changes"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should assign caseDetails in activatedRoute",
+              "coreIds": [
+                "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should check caseNotifier if caseDetails is not in activatedRoute",
+              "coreIds": [
+                "Case viewer migration contract uses the notifier when route data is missing and releases the subscription on destroy"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should append _ to duplicate tab",
+              "coreIds": [
+                "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return true if feature toggling is false",
+              "coreIds": [
+                "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
+              ],
+              "status": "partial"
+            },
+            {
+              "sourceScenario": "should return true if feature toggling is true and user has access other than CHALLENGED or SPECIFIC",
+              "coreIds": [
+                "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
+              ],
+              "status": "partial"
+            },
+            {
+              "sourceScenario": "should return false if feature toggling is true and user has BASIC access granted",
+              "coreIds": [
+                "Case viewer migration contract selects restricted access for challenged users until access is granted"
+              ],
+              "status": "partial"
+            },
+            {
+              "sourceScenario": "should return true if feature toggling is true and user has any other access granted",
+              "coreIds": [
+                "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
+              ],
+              "status": "partial"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity CaseViewer source parity reports unloaded state without case details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts uses supplied case details before route data and renders later supplied tab changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer migration contract uses the notifier when route data is missing and releases the subscription on destroy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer migration contract selects restricted access for challenged users until access is granted"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "The mounted Core wrapper receives conflicting route and input data. The source viewer cases without content changes keep their previous scoped dispositions.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core case editor maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumers still own application and feature-toggle acceptance. Late changes to access metadata are outside the mounted input test."
+      ]
+    },
+    {
+      "id": "toolkit-current-flag-field-display-async",
+      "family": "toolkit",
+      "contract": "The public flag display pipe preserves bilingual fallbacks and releases a replaced or cleared async input.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts",
+          "runner": "Toolkit source spec at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "85d20fa9972ed370e40050a5fbeeefd3d086398be82e7990fc45d2fa69ce52c7",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the English name for the flag type",
+            "should return the Welsh name for the flag type",
+            "should return the English \"other description\" for the flag details if there is no Welsh counterpart",
+            "delegates an observable when called with one argument",
+            "delegates a PromiseLike when called with one argument",
+            "returns null for an empty asynchronous input",
+            "switches between flag and async inputs without retaining the prior subscription",
+            "disposes the previous async input when the requested flag field is absent"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the English name for the flag type",
+              "coreIds": [
+                "Flag display migration contract switches languages and falls back when a translation is absent"
+              ],
+              "status": "mapped",
+              "note": "Checks bilingual flag field display and the relevant missing-Welsh fallback."
+            },
+            {
+              "sourceScenario": "should return the Welsh name for the flag type",
+              "coreIds": [
+                "Flag display migration contract switches languages and falls back when a translation is absent"
+              ],
+              "status": "mapped",
+              "note": "Checks bilingual flag field display and the relevant missing-Welsh fallback."
+            },
+            {
+              "sourceScenario": "should return the English \"other description\" for the flag details if there is no Welsh counterpart",
+              "coreIds": [
+                "Flag display migration contract switches languages and falls back when a translation is absent"
+              ],
+              "status": "mapped",
+              "note": "Checks bilingual flag field display and the relevant missing-Welsh fallback."
+            },
+            {
+              "sourceScenario": "delegates an observable when called with one argument",
+              "coreIds": [
+                "Flag display migration contract switches between an observable and a subscribable and disposes the previous source"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "delegates a PromiseLike when called with one argument",
+              "coreIds": [
+                "Flag display migration contract returns the resolved value of a non-Promise thenable"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "returns null for an empty asynchronous input",
+              "coreIds": [
+                "Flag display migration contract clears the active translation for null and undefined inputs"
+              ],
+              "status": "mapped",
+              "note": "The browser-backed test calls null and undefined before creating any subscription, then checks teardown separately."
+            },
+            {
+              "sourceScenario": "switches between flag and async inputs without retaining the prior subscription",
+              "coreIds": [
+                "Flag display migration contract clears missing fields and switches between async and cached bilingual values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "disposes the previous async input when the requested flag field is absent",
+              "coreIds": [
+                "Flag display migration contract clears missing fields and switches between async and cached bilingual values"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Flag display migration contract switches languages and falls back when a translation is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag display migration contract switches between an observable and a subscribable and disposes the previous source"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag display migration contract returns the resolved value of a non-Promise thenable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag display migration contract clears the active translation for null and undefined inputs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag display migration contract clears missing fields and switches between async and cached bilingual values"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/flags-read",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The browser-backed Angular contracts cover bilingual values, Observable and thenable inputs, null and missing-field teardown, with additional same-source resubscription proof.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit case flags maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer acceptance of supplied Welsh data and external flag visibility is separate."
+      ]
+    },
+    {
+      "id": "toolkit-current-date-time-input",
+      "family": "toolkit",
+      "contract": "A mandatory DateTime field displays the configured initial value, supplies a name and format hint, and emits the edited ISO value.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/date-time-input.positive.spec.ts",
+          "runner": "Toolkit source spec at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "3ffd2ed35b5d0cad67c32d2ca66749c984226adf66174587b56a1c7e9e4e5827",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders and binds a mandatory date and time field",
+            "exposes the field name and configured date-time entry format"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "renders and binds a mandatory date and time field",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp",
+                    "feature": "date-time-input",
+                    "file": "tests/browser/editor-date/date-time.spec.mjs"
+                  }
+                }
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "exposes the field name and configured date-time entry format",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "Toolkit date-time field exposes its configured format in the accessible description",
+                    "feature": "date-time-input",
+                    "file": "tests/browser/editor-date/date-time.spec.mjs"
+                  }
+                }
+              ],
+              "status": "mapped",
+              "boundary": "The Core field uses aria-labelledby and the Core format hint ID. The source uses aria-label and a different hint ID. The mounted Core test proves the same accessible field name and associated format text."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp",
+            "feature": "date-time-input",
+            "file": "tests/browser/editor-date/date-time.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field exposes its configured format in the accessible description",
+            "feature": "date-time-input",
+            "file": "tests/browser/editor-date/date-time.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Chromium verifies the configured local hint ID as an IDREF, the visible input format and the underlying timestamp.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/date-time-input.positive.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit Date/DateTime capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The native caseField format-initialization scenario and application rollout remain separate."
+      ]
+    },
+    {
+      "id": "common-current-terms-construction",
+      "family": "common",
+      "contract": "The public Terms display renders when provided with a plain-text document.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
+          "runner": "Jasmine source spec at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "terms display treats plain text as text and handles unsupported MIME types",
+                    "feature": "terms-display",
+                    "file": "tests/browser/terms-display/terms-display.spec.mjs"
+                  }
+                }
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "terms display treats plain text as text and handles unsupported MIME types",
+            "feature": "terms-display",
+            "file": "tests/browser/terms-display/terms-display.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/terms/display"
+      ],
+      "disposition": "reuse",
+      "rationale": "The current source construction case initializes a plain-text document. The required Core browser test exercises the same plain renderer by setting a plain-text document on the mounted public wrapper.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts"
+      ],
+      "owner": {
+        "role": "CommonLib terms capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "CommonLib SafeHtml policy and consumer acceptance are separate from this source construction assertion."
       ]
     }
   ]
