@@ -413,6 +413,7 @@ test('CommonLib Advanced Filter source cases map to exact required browser IDs w
     ['advanced filter — exceeding one selected category displays an error and blocks persistence until corrected', 'advanced filter maximum selection reports a field error and does not persist invalid values'],
     ['advanced filter — required text and email reject empty and malformed values before persisting valid input', 'advanced filter required text and email reject invalid input before saving valid values'],
     ['advanced filter — grouped skills are sorted and filtered by the selected service', 'advanced filter grouped skills are restricted to the selected service'],
+    ['advanced filter — local settings reload for the same owner hash and reject another owner in the same context', 'advanced filter local persistence is isolated when the owner changes'],
     ['advanced filter — conditional requiredness emits an error and blocks persistence until corrected or hidden', 'advanced filter conditional detail becomes required only when enabled'],
   ]) {
     const mapping = mappings.find(item => item.legacy === source);
@@ -1818,6 +1819,26 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
     assert.equal(group?.legacy[0]?.path, path);
     assert.equal(group?.core.length, upstreamCaseCount, `${path}: all upstream cases map to required Core outcomes`);
   }
+});
+
+test('Toolkit Workbasket Reset maps the current saved-route-state source case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const overlay = ledger.sources.toolkit.sourceOverlays.find(
+    item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089'
+  );
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts';
+  const record = overlay?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-workbasket-reset-clears-route-state');
+  const source = group?.legacy.find(item => item.path === path);
+  const id = 'selective Workbasket Filters entry resets the state filter to Any when the URL still supplies a case state';
+  assert.equal(record?.sourceSpecSha256, '6a4572ece88ce3de22472fc1dc4f1a0d6b135accabdd88eea3b62e7974f5b424');
+  assert.deepEqual(record?.caseInventory, { active: 51, skipped: 0 });
+  assert.equal(record?.disposition, 'partial');
+  assert.equal(source?.sourceSpecSha256, record.sourceSpecSha256);
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.coreIds, item.status]),
+    [['should reset the state filter to Any when the current route has a saved state', [id], 'mapped']]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
+  assert.ok(inventory.editorUnit.required.includes(id));
 });
 
 test('Toolkit SearchResult maps multi-state paging at the reviewed source revision', () => {

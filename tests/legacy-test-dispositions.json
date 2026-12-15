@@ -5604,7 +5604,7 @@
         },
         {
           "revision": "1323f52f622aa8ca2f3af9adef120edf8124d089",
-          "note": "Scoped search-result pagination and case-list validation assessments. The aggregate Toolkit inventory retains its separate reviewed revision.",
+          "note": "Scoped search-result pagination, CaseList validation and Workbasket Reset assessments. The aggregate Toolkit inventory retains its separate reviewed revision.",
           "testFiles": [
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
@@ -5625,6 +5625,16 @@
               },
               "disposition": "mapped",
               "rationale": "All four current wrapper cases map to Core checks for visibility and forwarding of apply, reset and date-range errors."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
+              "sourceSpecSha256": "6a4572ece88ce3de22472fc1dc4f1a0d6b135accabdd88eea3b62e7974f5b424",
+              "caseInventory": {
+                "active": 51,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The current saved-state reset case is mapped. Other Workbasket cases retain the separate multi-select and date picker mappings or their prior assessment."
             }
           ]
         }
@@ -12348,6 +12358,60 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The gallery supplies already-filtered option arrays; it does not validate a consuming application's CRUD authorization or provider wiring."
+      ]
+    },
+    {
+      "id": "toolkit-workbasket-reset-clears-route-state",
+      "family": "toolkit",
+      "contract": "Workbasket Reset clears saved case-state selections while retaining the current jurisdiction and case type.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine source at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "6a4572ece88ce3de22472fc1dc4f1a0d6b135accabdd88eea3b62e7974f5b424",
+          "caseInventory": {
+            "active": 51,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should reset the state filter to Any when the current route has a saved state"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should reset the state filter to Any when the current route has a saved state",
+              "coreIds": [
+                "selective Workbasket Filters entry resets the state filter to Any when the URL still supplies a case state"
+              ],
+              "status": "mapped",
+              "note": "The rendered public Core entry starts with Closed from the route, runs Reset, emits the preserved scope without a state filter, and displays Any."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "selective Workbasket Filters entry resets the state filter to Any when the URL still supplies a case state"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
+      ],
+      "disposition": "reuse",
+      "rationale": "Maps the current Toolkit reset-on-saved-state assertion through the real Core component. The control retained Closed in its emitted query, and the fixed component passed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
+        "tests/editor/workbasket-filters-entry.spec.ts",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "Toolkit Workbasket maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consuming apps still need to verify navigation and request handling after their own Reset action."
       ]
     },
     {
@@ -38394,7 +38458,7 @@
             "lane": "browser",
             "id": "advanced filter local persistence is isolated when the owner changes"
           },
-          "coverage": "partial; Core checks changed-owner isolation but not same-owner reload or the source ownerHash localStorage payload."
+          "coverage": "Core checks the exact owner-hashed localStorage record, same-owner reload and preservation, no session fallback, and deletion for a different owner in the same browser context."
         },
         {
           "legacy": "advanced filter — select all persists its aggregate key and deselection leaves only the selected category",
@@ -38452,9 +38516,10 @@
         "@hmcts/rpx-xui-core-lib/ui/filter-state"
       ],
       "disposition": "reuse",
-      "rationale": "This is behavior cross-reference evidence, not a count-based parity claim. All 12 active source scenarios map to required Core browser contracts. Core now asserts conditional default/invalid/recovery persistence, maximum-selection recovery, post-persistence text/email reload, and the initial grouped option order. The local-storage owner scenario and text/email sequence retain the specific assertion-level partials recorded below.",
+      "rationale": "All 12 active pinned source scenarios reference required Core browser contracts. Direct assertions cover conditional default, invalid and recovery persistence, maximum-selection recovery, post-persistence text/email reload, grouped option order, and same-owner persistence with stale-owner eviction. The remaining text/email assertion gap is recorded below.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/advanced-filter.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/advanced-filter.spec.ts",
         "tests/browser/generic-filter/advanced-filter.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"

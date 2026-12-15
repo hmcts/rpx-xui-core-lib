@@ -5340,6 +5340,7 @@
       "Editor Header profile integration preserves cleanup failure order by stopping when cache cleanup throws",
       "selective Workbasket Filters entry orders dynamic filter inputs numerically and leaves unordered fields stable at the end",
       "selective Workbasket Filters entry clears selected filters when reset is used without configured defaults",
+      "selective Workbasket Filters entry resets the state filter to Any when the URL still supplies a case state",
       "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract",
       "selective Workbasket Filters entry persists current filters without stale or judicial-user-only values",
       "selective Workbasket Filters entry uses URL query values ahead of configured defaults",
