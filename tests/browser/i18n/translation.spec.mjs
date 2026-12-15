@@ -156,10 +156,10 @@ test('a late Welsh response preserves English and is reused after switching back
     await page.goto('/translation');
     await expect(page.getByTestId('translation')).toHaveText('Hello world');
     await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
-    const requested = page.waitForRequest(request => request.method() === 'POST'
-      && new URL(request.url()).pathname === '/translations/cy');
-    await page.getByRole('button', { name: 'Cymraeg' }).click();
-    const originalRequest = await requested;
+    const [originalRequest] = await Promise.all([
+      page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/translations/cy'),
+      page.getByRole('button', { name: 'Cymraeg' }).click(),
+    ]);
     await expect(page.getByTestId('translation')).toContainText('[Translation in progress]');
     await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
     await expect(page.getByTestId('language')).toHaveText('cy');
@@ -186,10 +186,8 @@ test('a late Welsh response preserves English and is reused after switching back
 
     // Use the pinned source's observation window to catch requests queued after cache reuse.
     const unexpectedRequest = page.waitForRequest(request => request.method() === 'POST'
-      && new URL(request.url()).pathname === '/translations/cy', { timeout: 700 }).catch(error => {
-      if (error.name === 'TimeoutError') return null;
-      throw error;
-    });
+      && new URL(request.url()).pathname === '/translations/cy', { timeout: 700 })
+      .catch(error => error.name === 'TimeoutError' ? null : error);
     expect(await unexpectedRequest, 'cached Welsh reuse sends no second request').toBeNull();
     expect(held.requests).toEqual([{ phrases: ['Hello world'] }]);
     expect(errors, 'unexpected page or console errors').toEqual([]);

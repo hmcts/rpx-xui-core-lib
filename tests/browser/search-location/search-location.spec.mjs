@@ -216,17 +216,29 @@ test('LocationService exposes a location search GET 502 and clears stale results
   let holdLookup = () => {};
   /** @type {Promise<import('@playwright/test').Route>} */
   const pendingLookup = new Promise(resolve => { holdLookup = resolve; });
-  await page.route(locationServiceRoute, route => holdLookup(route), { times: 1 });
-  const responsePromise = page.waitForResponse(locationServiceRoute);
-  await search.click();
-  const route = await pendingLookup;
-  expect(route.request().method()).toBe('GET');
-  expect(Object.fromEntries(new URL(route.request().url()).searchParams)).toEqual(locationQuery);
-  await expect(state).toHaveText('loading');
-  await expect(results).toContainText(hearingCentre.site_name);
+  let releaseLookup = () => {};
+  const allowedToRespond = new Promise(resolve => { releaseLookup = () => resolve(undefined); });
+  await page.route(locationServiceRoute, async route => {
+    holdLookup(route);
+    await allowedToRespond;
+    await route.fulfill({ status: 502, body: 'location service unavailable' });
+  }, { times: 1 });
 
-  await route.fulfill({ status: 502, body: 'location service unavailable' });
-  expect((await responsePromise).status()).toBe(502);
-  await expect(state).toHaveText('error');
-  await expect(results).toHaveText('[]');
+  try {
+    await search.click();
+    const route = await pendingLookup;
+    expect(route.request().method()).toBe('GET');
+    expect(Object.fromEntries(new URL(route.request().url()).searchParams)).toEqual(locationQuery);
+    await expect(state).toHaveText('loading');
+    await expect(results).toContainText(hearingCentre.site_name);
+
+    const response = page.waitForResponse(candidate => candidate.request() === route.request());
+    releaseLookup();
+    expect((await response).status()).toBe(502);
+    await expect(state).toHaveText('error');
+    await expect(results).toHaveText('[]');
+  } finally {
+    releaseLookup();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
 });
