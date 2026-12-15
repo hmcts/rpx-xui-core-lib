@@ -4664,6 +4664,8 @@ test('Toolkit DocumentUrlPipe maps four unique behaviors and records its duplica
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts';
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-document-url-pipe-formatting-crosswalk');
+  const sourceSpecSha256 = '7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a0';
+  const legacy = group?.legacy[0];
   const ids = [
     'Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint',
     'Document URL pipe migration contracts preserves the legacy formatting contract for Document Management endpoint',
@@ -4671,9 +4673,20 @@ test('Toolkit DocumentUrlPipe maps four unique behaviors and records its duplica
     'Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Hearing Recording origin',
   ];
   assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
-  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a', { active: 5, skipped: 0 }, 'partial']);
-  assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'partial', 'mapped', 'mapped']);
-  assert.match(group?.legacy[0]?.caseMappings[2]?.note ?? '', /duplicate HRS rewrite assertion/i);
+  assert.match(source?.sourceSpecSha256 ?? '', /^[a-f0-9]{64}$/);
+  assert.equal(source?.sourceSpecSha256, sourceSpecSha256);
+  assert.equal(legacy?.sourceSpecSha256, sourceSpecSha256);
+  assert.equal(legacy?.path, path);
+  assert.equal(source?.disposition, 'partial');
+  assert.deepEqual(source?.caseInventory, { active: 5, skipped: 0 });
+  assert.deepEqual(legacy?.caseInventory, source?.caseInventory);
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.status, item.coreIds[0]]), [
+    [29, 'mapped', ids[0]], [36, 'mapped', ids[1]], [43, 'partial', ids[0]],
+    [50, 'mapped', ids[2]], [57, 'mapped', ids[3]],
+  ]);
+  assert.deepEqual(legacy?.caseMappings.filter(item => item.sourceScenario === 'should be replaced with a relative HRS URL')
+    .map(item => item.sourceOccurrence), [1, 2]);
+  assert.match(legacy?.caseMappings[2]?.note ?? '', /duplicate HRS rewrite assertion/i);
   assert.deepEqual(group?.core.map(item => item.id), ids);
   assert.ok(ids.every(id => contracts.editorUnit.required.includes(id)));
   assert.equal(group?.owner.acceptance, 'pending');

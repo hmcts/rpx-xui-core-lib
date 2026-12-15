@@ -3229,7 +3229,7 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts",
           "disposition": "partial",
           "rationale": "Four unique source behaviors map to existing required Core formatting contracts; the second identical HRS rewrite case is explicitly recorded as duplicate. No additional runtime contract is needed.",
-          "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a",
+          "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a0",
           "caseInventory": {
             "active": 5,
             "skipped": 0
@@ -51157,7 +51157,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts",
           "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a",
+          "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a0",
           "caseInventory": {
             "active": 5,
             "skipped": 0
@@ -51165,13 +51165,16 @@
           "scenarios": [
             "should be replaced with a relative HRS URL",
             "should be replaced with the Document Management endpoint URL of the API Gateway",
-            "should be replaced with a relative HRS URL (duplicate source case)",
-            "should be left unchanged (Document Management URL does not match configured origin)",
-            "should be left unchanged (HRS URL does not match configured origin)"
+            "should be replaced with a relative HRS URL",
+            "should be left unchanged",
+            "should be left unchanged"
           ],
           "caseMappings": [
             {
               "sourceScenario": "should be replaced with a relative HRS URL",
+              "sourceContext": "given a document URL matching the remote HRS api",
+              "sourceLine": 29,
+              "sourceOccurrence": 1,
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint"
               ],
@@ -51179,13 +51182,18 @@
             },
             {
               "sourceScenario": "should be replaced with the Document Management endpoint URL of the API Gateway",
+              "sourceContext": "given the Document Management URL is the one in the app config",
+              "sourceLine": 36,
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for Document Management endpoint"
               ],
               "status": "mapped"
             },
             {
-              "sourceScenario": "should be replaced with a relative HRS URL (duplicate source case)",
+              "sourceScenario": "should be replaced with a relative HRS URL",
+              "sourceContext": "given a document URL matching the remote HRS api",
+              "sourceLine": 43,
+              "sourceOccurrence": 2,
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint"
               ],
@@ -51193,14 +51201,18 @@
               "note": "Duplicate HRS rewrite assertion repeats the same input and expected output; counted in the five active cases but adds no unique behavior."
             },
             {
-              "sourceScenario": "should be left unchanged (Document Management URL does not match configured origin)",
+              "sourceScenario": "should be left unchanged",
+              "sourceContext": "given the Document Management URL is NOT the one in the app config",
+              "sourceLine": 50,
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Document Management origin"
               ],
               "status": "mapped"
             },
             {
-              "sourceScenario": "should be left unchanged (HRS URL does not match configured origin)",
+              "sourceScenario": "should be left unchanged",
+              "sourceContext": "given a document URL not matching the remote HRS api",
+              "sourceLine": 57,
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Hearing Recording origin"
               ],
@@ -51231,7 +51243,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The four unique Toolkit pipe behaviors map directly to existing required Core formatting contracts. The repeated HRS rewrite assertion is documented as a duplicate; the pipe is covered without new runtime behavior.",
+      "rationale": "The four unique Toolkit pipe behaviors map directly to existing required Core formatting contracts. Both endpoint replacement cases exercise the literal Toolkit destinations alongside relative destinations. The repeated HRS assertion is a duplicate, and the pinned source file remains byte-identical at Toolkit 1323f52f622aa8ca2f3af9adef120edf8124d089.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts",
         "tests/editor/document-url-pipe-parity.spec.ts"
