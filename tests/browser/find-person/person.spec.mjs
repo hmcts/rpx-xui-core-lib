@@ -240,3 +240,55 @@ test('FindAPersonService exposes a caseworker network failure after a successful
   await expect(page.getByTestId('caseworker-state')).toHaveText('error');
   await expect(page.getByTestId('caseworker-results')).toHaveText('[]');
 });
+
+test('FindPerson waits for both all-role lookups before showing judicial-first results', async ({ page }) => {
+  const judge = { id: 'demo-judge', name: 'Alex Judge', fullName: 'Judge Alex Court', email: 'judge@example.test', domain: 'Judicial' };
+  const assignedJudge = { ...judge, id: 'demo-assigned', fullName: 'Judge Alex Assigned' };
+  const worker = { id: 'demo-legal', name: 'Alex Legal', email: 'legal@example.test', domain: 'Legal Ops' };
+  const judgeLabel = 'Judge Alex Court (judge@example.test)';
+  const workerLabel = 'Alex Legal (legal@example.test)';
+
+  const judicialPath = '/workallocation/findPerson';
+  // Fail on a missing request before the outer test timeout so the held route can be released.
+  const requestTimeout = 10_000;
+  let releaseJudicial = () => {};
+  const judicialCanRespond = new Promise(resolve => { releaseJudicial = () => resolve(undefined); });
+
+  try {
+    await page.route(`**${judicialPath}`, async route => {
+      await judicialCanRespond;
+      await route.fulfill({ json: [judge, assignedJudge] });
+    });
+    await page.route(caseworkerEndpoint, route => route.fulfill({ json: caseworkers }));
+    await page.goto('/find-person?all-roles&http');
+    const input = page.locator('#inputSelectPersonfirst');
+    const caseworkersCompleted = page.getByTestId('caseworker-lookup-completed');
+    await expect(caseworkersCompleted).toHaveText('false');
+    const [judicialRequest, caseworkerRequest] = await Promise.all([
+      page.waitForRequest(request => new URL(request.url()).pathname === judicialPath && request.method() === 'POST', { timeout: requestTimeout }),
+      page.waitForRequest(request => new URL(request.url()).pathname === caseworkerPath && request.method() === 'POST', { timeout: requestTimeout }),
+      input.fill('Alex'),
+    ]);
+    await expect(caseworkersCompleted).toHaveText('true');
+
+    expect(judicialRequest.postDataJSON()).toEqual({
+      searchOptions: { searchTerm: 'Alex', userRole: 'All', services: ['IA'], userIncluded: false, assignedUser: 'demo-assigned' },
+    });
+    expect(caseworkerRequest.postDataJSON()).toEqual({ services: ['IA'], term: 'Alex' });
+    const options = page.getByRole('option');
+    await expect(options).toHaveCount(0);
+    await expect(page.getByTestId('selected-history')).toHaveText('[]');
+
+    const response = page.waitForResponse(candidate => candidate.request() === judicialRequest, { timeout: requestTimeout });
+    releaseJudicial();
+    expect((await response).status()).toBe(200);
+    await expect(options).toHaveText([judgeLabel, workerLabel]);
+    await page.getByRole('option', { name: workerLabel, exact: true }).click();
+    await expect(input).toHaveValue(workerLabel);
+    await expect.poll(async () => JSON.parse(await page.getByTestId('selected-person').innerText())).toEqual(worker);
+    await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([worker]);
+  } finally {
+    releaseJudicial();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+});

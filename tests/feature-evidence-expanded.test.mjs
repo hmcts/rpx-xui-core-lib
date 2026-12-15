@@ -869,6 +869,36 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   assert.deepEqual(source?.scenarios, scenarios);
   assert.deepEqual(mappings.map(item => item.sourceScenario), scenarios);
   assert.equal(mappings.filter(item => item.status === 'unmapped').length, 0);
+  const combinedBrowser = {
+    projectName: 'chromium',
+    title: 'FindPerson waits for both all-role lookups before showing judicial-first results',
+    feature: 'find-person',
+    file: 'tests/browser/find-person/person.spec.mjs',
+  };
+  const allDomain = mappings.find(item => item.sourceScenario === scenarios[1]);
+  assert.equal(allDomain?.status, 'split-evidence');
+  assert.ok(allDomain?.coreIds.some(id => JSON.stringify(id) === JSON.stringify(combinedBrowser)));
+  const currentOverlay = ledger.sources.common.sourceOverlays.find(
+    overlay => overlay.revision === '1594ec65f6262368fb7e013c773961dd59aecf81'
+  );
+  for (const [sourcePath, scenario] of [
+    ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', 'can filter through both judicial and caseworkers'],
+    ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', 'should return judicial and caseworker people for all person roles'],
+  ]) {
+    const exactSource = group?.legacy.find(item => item.path === sourcePath);
+    const currentInventory = currentOverlay?.testFiles.find(item => item.path === sourcePath);
+    assert.ok(exactSource && currentInventory, sourcePath);
+    assert.equal(exactSource.sourceSpecSha256, currentInventory.sourceSpecSha256);
+    assert.deepEqual(exactSource.caseInventory, currentInventory.caseInventory);
+    const sourceCase = exactSource.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.equal(sourceCase?.status, 'partial');
+    assert.deepEqual(sourceCase?.coreIds, [combinedBrowser]);
+  }
+  assert.ok(group?.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(combinedBrowser)));
+  assert.ok(inventory.browser.required.some(item => JSON.stringify(item) === JSON.stringify(combinedBrowser)));
+  assert.ok(mapping.features.find(item => item.feature === 'Find person')?.contracts.browser.some(
+    id => JSON.stringify(id) === JSON.stringify(combinedBrowser)
+  ));
   assert.equal(mappings.find(item => item.sourceScenario === scenarios[6])?.status, 'mapped');
   assert.equal(mappings.find(item => item.sourceScenario === scenarios[7])?.status, 'mapped');
   assert.ok(group?.core.some(item => item.lane === 'browser' && item.id?.title === 'resumed typing clears the selected person while retaining selection history'));
@@ -1787,6 +1817,32 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
     assert.equal(record?.disposition, 'mapped', `${path}: reconciled test inventory`);
     assert.equal(group?.legacy[0]?.path, path);
     assert.equal(group?.core.length, upstreamCaseCount, `${path}: all upstream cases map to required Core outcomes`);
+  }
+});
+
+test('Toolkit SearchResult maps multi-state paging at the reviewed source revision', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const overlay = ledger.sources.toolkit.sourceOverlays.find(
+    item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089'
+  );
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts';
+  const record = overlay?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-search-result-multi-state-pagination');
+  const source = group?.legacy.find(item => item.path === path);
+  const sourceCase = 'should preserve all selected case states when changing page';
+  const mappedId = 'Search result pagination summary preserves selected case states when paging and treats an empty selection as unfiltered';
+  const additiveId = 'Search result pagination summary preserves legacy scalar query values and skips unusable array entries';
+  assert.equal(record?.sourceSpecSha256, '287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c');
+  assert.deepEqual(record?.caseInventory, { active: 43, skipped: 0 });
+  assert.equal(record?.disposition, 'partial');
+  assert.equal(source?.sourceSpecSha256, record.sourceSpecSha256);
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.coreIds, item.status]),
+    [[sourceCase, [mappedId], 'mapped']]);
+  const feature = mapping.features.find(item => item.feature === 'Toolkit search results and field rendering');
+  for (const id of [mappedId, additiveId]) {
+    assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === id), id);
+    assert.ok(inventory.editorUnit.required.includes(id), id);
+    assert.ok(feature?.contracts.editorUnit.includes(id), id);
   }
 });
 

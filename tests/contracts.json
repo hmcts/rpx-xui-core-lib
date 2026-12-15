@@ -1225,6 +1225,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "FindPerson waits for both all-role lookups before showing judicial-first results",
+        "feature": "find-person",
+        "file": "tests/browser/find-person/person.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "FindAPersonService exposes a caseworker network failure after a successful search",
         "feature": "find-person",
         "file": "tests/browser/find-person/person.spec.mjs"
@@ -5393,6 +5399,8 @@
       "Search result pagination summary reports the final local page for a result set without drafts",
       "Search result pagination summary retains the server draft offset on a delegated partial final page",
       "Search result pagination summary does not display a range for an empty delegated result",
+      "Search result pagination summary preserves selected case states when paging and treats an empty selection as unfiltered",
+      "Search result pagination summary preserves legacy scalar query values and skips unusable array entries",
       "Search result field rendering renders structured, rich text, linked case and document values using the real field outlets",
       "Search result field rendering renders activity for the matching result after the host authorizes and returns batched case activity",
       "Search result field rendering uses the caller HTTP interceptor and Markdown configuration inside a standalone results table",

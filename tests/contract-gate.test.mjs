@@ -533,6 +533,7 @@ const addedBrowserJourneys = [
   "FindPerson HTTP 500 replaces stale results with the empty contract",
   "FindAPersonService excludes the assigned caseworker from the HTTP results",
   "FindAPersonService exposes a caseworker network failure after a successful search",
+  "FindPerson waits for both all-role lookups before showing judicial-first results",
   "SearchJudicials selects the visible result with a pointer action and records the exact model"
 ];
 const locationTransportJourneys = [
@@ -547,6 +548,7 @@ const browserFixtureFiles = Object.fromEntries([
     'FindPerson HTTP 500 replaces stale results with the empty contract',
     'FindAPersonService excludes the assigned caseworker from the HTTP results',
     'FindAPersonService exposes a caseworker network failure after a successful search',
+    'FindPerson waits for both all-role lookups before showing judicial-first results',
   ].map(title => [title, 'tests/browser/find-person/person.spec.mjs']),
   ...locationTransportJourneys.map(title => [title, 'tests/browser/search-location/search-location.spec.mjs']),
   ['SearchJudicials selects the visible result with a pointer action and records the exact model', 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs'],
@@ -999,6 +1001,7 @@ const filterFeatureContracts = [
       "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy",
       "search service filters by unselected key and case-insensitive label and emits the configured option",
       "default service selection clears and repopulates the FormArray through public transitions",
+      "FindService stages an option without changing or emitting the populated form before Add",
     ],
     browser: [
       "SearchService binds native disabled, two-way terms, visibility, selected keys and option objects",

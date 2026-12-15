@@ -17,7 +17,7 @@ import { CaseReferencePipe } from '@hmcts/rpx-xui-core-lib/case/reference';
 import { ActivityPollingService, ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { SearchResultComponent, SearchResultModule, SearchResultView } from '@hmcts/rpx-xui-core-lib/case/search-results';
+import { CaseState, SearchResultComponent, SearchResultModule, SearchResultView } from '@hmcts/rpx-xui-core-lib/case/search-results';
 
 import { PaletteModule } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/palette.module';
 import { WorkbasketFiltersModule as LegacyWorkbasketFiltersModule } from '../../projects/core-lib/case/editor-source/lib/shared/components/workbasket-filters/workbasket-filters.module';
@@ -45,7 +45,8 @@ const fullSuiteHeavyTestTimeoutMs = 45_000;
     }
     @for (id of tables; track id) {
       <ccd-search-result [selectionEnabled]="true" [consumerSortingEnabled]="pages[id]?.delegated ?? true" [page]="pages[id]?.page ?? 1"
-        [jurisdiction]="jurisdiction" [caseType]="caseType" [preSelectedCases]="preSelectedCases" caseLinkUrlTemplate="/cases/case_id"
+        [jurisdiction]="jurisdiction" [caseType]="caseType" [caseState]="pages[id]?.caseState ?? undefined"
+        [preSelectedCases]="preSelectedCases" caseLinkUrlTemplate="/cases/case_id"
         [paginationMetadata]="pages[id]?.metadata ?? pagination" [resultView]="pages[id]?.view ?? view"
         (selection)="recordSelection($event)"></ccd-search-result>
     }
@@ -60,7 +61,13 @@ class ResultsHost {
   appliedWorkbasketEvents: WorkbasketApplyEvent[] = [];
   @ViewChild('writer', { read: ViewContainerRef, static: true }) writer: ViewContainerRef;
   tables = [0];
-  pages: { page: number; delegated: boolean; metadata: { totalPagesCount: number; totalResultsCount: number }; view?: SearchResultView }[] = [];
+  pages: {
+    page: number;
+    delegated: boolean;
+    metadata: { totalPagesCount: number; totalResultsCount: number };
+    view?: SearchResultView;
+    caseState?: SearchResultComponent['caseState'];
+  }[] = [];
   preSelectedCases: SearchResultComponent['preSelectedCases'] = [];
   selectionEvents: string[][] = [];
   jurisdiction = { id: 'TEST' } as SearchResultComponent['jurisdiction'];
@@ -440,6 +447,76 @@ describe('Search result pagination summary', () => {
     const [table] = tables;
     expect(summary(table)).toBeUndefined();
     expect((table.nativeElement as HTMLElement).querySelectorAll('tbody > tr')).toHaveLength(0);
+  });
+
+  it('preserves selected case states when paging and treats an empty selection as unfiltered', async () => {
+    const states: CaseState[] = [
+      { id: 'Open', name: 'Open', description: '' },
+      { id: 'Submitted', name: 'Submitted', description: '' }
+    ];
+    const metadata = { totalResultsCount: 51, totalPagesCount: 3 };
+    const [filtered, unfiltered] = await createTables({ count: 2, pages: [
+      { page: 1, delegated: true, metadata, caseState: states },
+      { page: 1, delegated: true, metadata, caseState: [] }
+    ] });
+    const filteredTable = page.elementLocator(filtered.nativeElement);
+    const unfilteredTable = page.elementLocator(unfiltered.nativeElement);
+    const filteredPage = vi.fn();
+    const unfilteredPage = vi.fn();
+    filtered.componentInstance.changePage.subscribe(filteredPage);
+    unfiltered.componentInstance.changePage.subscribe(unfilteredPage);
+
+    await expect.element(filteredTable.getByRole('heading', { name: 'Your cases' })).toBeVisible();
+    await filteredTable.getByLabelText('Next page', { exact: true }).click();
+    expect(filteredPage).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      selected: expect.objectContaining({ caseState: states, page: 2 }),
+      queryParams: { jurisdiction: 'TEST', 'case-type': 'Sample', 'case-state': 'Open,Submitted' }
+    }));
+    expect(filteredPage.mock.calls[0][0].selected.caseState).toBe(states);
+
+    await expect.element(unfilteredTable.getByRole('heading', { name: 'Search result' })).toBeVisible();
+    await unfilteredTable.getByLabelText('Next page', { exact: true }).click();
+    expect(unfilteredPage).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      selected: expect.objectContaining({ caseState: [], page: 2 }),
+      queryParams: { jurisdiction: 'TEST', 'case-type': 'Sample', 'case-state': null }
+    }));
+  });
+
+  it('preserves legacy scalar query values and skips unusable array entries', async () => {
+    const mixedStates: CaseState[] = [
+      { id: 'Open', name: 'Open', description: '' },
+      null,
+      new CaseState(),
+      { id: ' ', name: '', description: '' },
+      { id: 'Submitted', name: 'Submitted', description: '' }
+    ];
+    mixedStates.length += 1; // Leave the final slot sparse.
+    const cases = [
+      { caseState: new CaseState(), expected: undefined },
+      { caseState: { id: null, name: '', description: '' }, expected: null },
+      { caseState: { id: '', name: '', description: '' }, expected: '' },
+      { caseState: mixedStates, expected: 'Open,Submitted' },
+      { caseState: [null, new CaseState()], expected: null }
+    ];
+    const metadata = { totalResultsCount: 51, totalPagesCount: 3 };
+    const tables = await createTables({ count: cases.length, pages: cases.map(({ caseState }) =>
+      ({ page: 1, delegated: true, metadata, caseState }))
+    });
+
+    for (const [index, { caseState, expected }] of cases.entries()) {
+      const table = tables[index];
+      const tableView = page.elementLocator(table.nativeElement);
+      const changed = vi.fn();
+      table.componentInstance.changePage.subscribe(changed);
+
+      await expect.element(tableView.getByRole('heading', { name: 'Your cases' })).toBeVisible();
+      await tableView.getByLabelText('Next page', { exact: true }).click();
+      expect(changed).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+        selected: expect.objectContaining({ page: 2 }),
+        queryParams: { jurisdiction: 'TEST', 'case-type': 'Sample', 'case-state': expected }
+      }));
+      expect(changed.mock.calls[0][0].selected.caseState).toBe(caseState);
+    }
   });
 });
 

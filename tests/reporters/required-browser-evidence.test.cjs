@@ -194,6 +194,7 @@ find-person|FindPerson empty results recover to a new selection
 find-person|FindPerson HTTP 500 replaces stale results with the empty contract
 find-person|FindAPersonService excludes the assigned caseworker from the HTTP results
 find-person|FindAPersonService exposes a caseworker network failure after a successful search
+find-person|FindPerson waits for both all-role lookups before showing judicial-first results
 find-person|a default lookup and explicitly identified instances keep input and description ids unique
 find-person|one default and two explicitly identified instances expose only their own live descriptions
 find-person|visible group error marks the input invalid even when not submitted
