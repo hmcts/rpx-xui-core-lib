@@ -356,6 +356,7 @@ test('CCD pagination exposes the current page as non-interactive current-page te
 
 test('pagination entries have no automated accessibility violations', async ({ page }) => {
   await page.goto('/pagination');
+  await expect(page.locator('main')).toBeVisible();
   const { default: AxeBuilder } = await import('@axe-core/playwright');
   const result = await new AxeBuilder({ page }).include('main').analyze();
   expect(result.violations).toEqual([]);
