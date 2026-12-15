@@ -85,7 +85,10 @@ class FindPersonGallery {
   showTarget = false;
   firstId = "first";
   hint = "Type the name of the person and select them.";
-  markChildren() { for (const group of [this.first, this.second, this.third, this.fourth]) group.get("findPersonControl")?.setErrors({ required: true }); }
+  markChildren() {
+    const groups: FormGroup[] = [this.first, this.second, this.third, this.fourth];
+    for (const group of groups) group.get("findPersonControl")?.setErrors({ required: true });
+  }
   markErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors({ error: "Example error" }); }
   submitPersonForm() { if (!this.selectedPerson) this.first.setErrors({ error: 'Choose a demo person' }); }
   clearErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors(null); }
