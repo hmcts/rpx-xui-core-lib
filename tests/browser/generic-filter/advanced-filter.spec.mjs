@@ -5,13 +5,26 @@ const errors = page => page.getByTestId('errors');
 
 test('advanced filter select-all persists concrete keys and supports deselection', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=default');
-  await page.getByRole('checkbox', { name: 'All categories', exact: true }).check();
-  await page.getByRole('button', { name: 'Apply' }).click();
-  await expect(result(page)).toContainText('civil');
-  await page.getByRole('checkbox', { name: 'Family category', exact: true }).uncheck();
-  await page.getByRole('button', { name: 'Apply' }).click();
-  await expect(result(page)).toContainText('civil');
-  await expect(result(page)).not.toContainText('family');
+  const allCategories = page.getByRole('checkbox', { name: 'All categories', exact: true });
+  const civil = page.getByRole('checkbox', { name: 'Civil category', exact: true });
+  const family = page.getByRole('checkbox', { name: 'Family category', exact: true });
+  const apply = page.getByRole('button', { name: 'Apply', exact: true });
+
+  await allCategories.check();
+  await expect(allCategories).toBeChecked();
+  await expect(civil).toBeChecked();
+  await expect(family).toBeChecked();
+  await apply.click();
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields)
+    .toEqual([{ name: 'categories', value: ['all', 'civil', 'family'] }]);
+
+  await family.uncheck();
+  await expect(allCategories).not.toBeChecked();
+  await expect(civil).toBeChecked();
+  await expect(family).not.toBeChecked();
+  await apply.click();
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields)
+    .toEqual([{ name: 'categories', value: ['civil'] }]);
 });
 
 test('advanced filter maximum selection reports a field error and does not persist invalid values', async ({ page }) => {

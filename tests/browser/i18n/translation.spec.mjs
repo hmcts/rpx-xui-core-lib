@@ -76,7 +76,17 @@ test('locale switches reuse persisted translations across English and page reloa
   await expect(page.getByTestId('language')).toHaveText('cy');
   await expect(page.getByTestId('translation')).toHaveText('Helo byd');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'cy');
-  expect(requests).toHaveLength(1);
+
+  // The source observes one full debounce interval plus scheduling allowance after the cached render.
+  const unexpectedPost = await page.waitForRequest(
+    request => request.method() === 'POST' && new URL(request.url()).pathname === '/translations/cy',
+    { timeout: 700 },
+  ).catch(error => {
+    if (error.name !== 'TimeoutError') throw error;
+    return null;
+  });
+  expect(unexpectedPost, 'a cached Welsh reload sends no translation POST').toBeNull();
+  expect(requests).toEqual([{ phrases: ['Hello world'] }]);
 
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.getByTestId('language')).toHaveText('en');
