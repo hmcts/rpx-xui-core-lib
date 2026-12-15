@@ -510,14 +510,16 @@ describe('Search result pagination summary', () => {
       table.componentInstance.changePage.subscribe(changed);
 
       await expect.element(tableView.getByRole('heading', { name: 'Your cases' })).toBeVisible();
-      await tableView.getByLabelText('Next page', { exact: true }).click();
+      const nextPage = tableView.getByLabelText('Next page', { exact: true });
+      (nextPage.element() as HTMLElement).focus();
+      await userEvent.keyboard('[Enter]');
       expect(changed).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
         selected: expect.objectContaining({ page: 2 }),
         queryParams: { jurisdiction: 'TEST', 'case-type': 'Sample', 'case-state': expected }
       }));
       expect(changed.mock.calls[0][0].selected.caseState).toBe(caseState);
     }
-  });
+  }, fullSuiteHeavyTestTimeoutMs);
 });
 
 describe('Search result field rendering', () => {

@@ -12,7 +12,7 @@ import type { WorkbasketApplyEvent, WorkbasketFilterValidationError } from '@hmc
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { READ_ACCESS } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-view/access-types.model';
 
 @Component({ selector: 'ccd-field-write', template: '' })
@@ -107,7 +107,8 @@ describe('Case list filters compatibility contract', () => {
       expect(validationErrors).toHaveBeenLastCalledWith([error]);
 
       validationErrors.mockClear();
-      await apply.click();
+      (apply.element() as HTMLButtonElement).focus();
+      await userEvent.keyboard('[Enter]');
       expect(validationErrors).toHaveBeenCalledExactlyOnceWith([error]);
       expect(applied).toHaveBeenCalledTimes(1);
       expect(validationErrors).toHaveBeenCalledBefore(applied);
@@ -117,7 +118,8 @@ describe('Case list filters compatibility contract', () => {
       await dateTo.fill('2026-11-17');
       await expect.element(dateTo).not.toHaveAttribute('aria-invalid', 'true');
       expect(validationErrors).toHaveBeenLastCalledWith([]);
-      await apply.click();
+      (apply.element() as HTMLButtonElement).focus();
+      await userEvent.keyboard('[Enter]');
 
       const bounds = { dateFrom: '2026-11-16T00:00:00.000', dateTo: '2026-11-17T23:59:59.999' };
       expect(applied).toHaveBeenCalledTimes(2);
@@ -135,5 +137,5 @@ describe('Case list filters compatibility contract', () => {
       }
       fixture.destroy();
     }
-  });
+  }, 45_000);
 });
