@@ -8460,6 +8460,14 @@
           "Toolkit LoadingService parity clears the shared spinner after no-argument unregister"
         ]
       }
+    },
+    {
+      "feature": "Toolkit NavigationNotifierService event-forwarding parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit NavigationNotifierService parity emits the DRAFT_DELETED origin unchanged on the public navigation stream"
+        ]
+      }
     }
   ],
   "suiteGroups": [

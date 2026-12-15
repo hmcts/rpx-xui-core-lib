@@ -5205,8 +5205,16 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/navigation/navigation-notifier.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "2c14f5ceedcc465a914c728a9030715a437471e4c65309b1d9c11ffa30670288",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should map simple error to associated form control"
+          ],
+          "rationale": "Mapped only to direct navigation-origin event forwarding; the source test title overstates what its assertion covers."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/order/order.service.spec.ts",
@@ -57018,6 +57026,62 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The three isLoading observable assertions remain unmapped. The source case title says “return observable of false”, but the test does not subscribe to isLoading; no observable false emission is claimed."
+      ]
+    },
+    {
+      "id": "toolkit-navigation-notifier-event-forwarding",
+      "family": "toolkit",
+      "contract": "NavigationNotifierService emits the supplied navigation origin unchanged on its public observable.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/navigation/navigation-notifier.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned revision aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "2c14f5ceedcc465a914c728a9030715a437471e4c65309b1d9c11ffa30670288",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should map simple error to associated form control"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should map simple error to associated form control",
+              "coreIds": [
+                "Toolkit NavigationNotifierService parity emits the DRAFT_DELETED origin unchanged on the public navigation stream"
+              ],
+              "status": "mapped",
+              "note": "The source body verifies announceNavigation forwards the exact origin to navigationSource.next. Its title is misleading; no form-control or error mapping is claimed."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit NavigationNotifierService parity emits the DRAFT_DELETED origin unchanged on the public navigation stream"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/feedback/state"
+      ],
+      "disposition": "reuse",
+      "rationale": "The required Core test subscribes through the public navigation observable and asserts the same DRAFT_DELETED origin object is emitted after announceNavigation.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/services/navigation/navigation-notifier.service.spec.ts",
+        "tests/editor/toolkit-navigation-notifier-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source title's form-control/error mapping claim is not asserted by its body and is not included in this parity mapping."
       ]
     }
   ]
