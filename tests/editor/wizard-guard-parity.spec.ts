@@ -1,9 +1,8 @@
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { CaseEditWizardGuard, WizardFactoryService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { CaseEventTrigger, CaseField, EVENT_START_FIRST_PAGE_REDIRECT, WizardPage } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { CaseEditWizardGuard } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/case-edit-wizard.guard';
-import { WizardFactoryService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/wizard-factory.service';
 
 export const registered = true;
 
@@ -45,15 +44,17 @@ function setup(options: HarnessOptions = {}, navigate = vi.fn().mockResolvedValu
   const router = { navigate };
   const routerHelper = { getUrlSegmentsFromRoot: vi.fn(() => [...parentUrlSegments]) };
   const alertService = { error: vi.fn() };
+  const errorHandler = { handleError: vi.fn() };
   const guard = new CaseEditWizardGuard(
     router as unknown as Router,
     routerHelper as never,
     new WizardFactoryService(),
     alertService as never,
     eventTriggerService as never,
+    errorHandler as never,
   );
 
-  return { alertService, eventTrigger, guard, navigate, route, routerHelper };
+  return { alertService, errorHandler, eventTrigger, guard, navigate, route, routerHelper };
 }
 
 describe('CaseEditWizardGuard Toolkit migration parity', () => {
@@ -148,5 +149,42 @@ describe('CaseEditWizardGuard Toolkit migration parity', () => {
       phrase: 'No page could be found for %PAGEID%',
       replacements: { PAGEID: 'unknown-page' },
     });
+  });
+
+  it('shows the recovery alert only after a stale page redirect rejects', async () => {
+    let rejectNavigation!: (error: Error) => void;
+    const navigationPromise = new Promise<boolean>((_resolve, reject) => { rejectNavigation = reject; });
+    const navigate = vi.fn(() => navigationPromise);
+    const harness = setup({
+      pages: pagesWithFirstVisiblePage(),
+      routeParams: { page: 'unknown-page' },
+    }, navigate);
+
+    await expect(harness.guard.resolve(harness.route)).resolves.toBe(true);
+    expect(harness.navigate).toHaveBeenCalledExactlyOnceWith(
+      [...parentUrlSegments, 'first-visible'],
+      { queryParams, state: redirectState },
+    );
+    expect(harness.alertService.error).not.toHaveBeenCalled();
+    expect(harness.errorHandler.handleError).not.toHaveBeenCalled();
+
+    const failure = new Error('navigation failed');
+    rejectNavigation(failure);
+    await expect(navigationPromise).rejects.toBe(failure);
+    expect(harness.alertService.error).toHaveBeenCalledExactlyOnceWith({ phrase: 'Unable to navigate to the first page' });
+    expect(harness.errorHandler.handleError).toHaveBeenCalledTimes(1);
+    expect(harness.errorHandler.handleError.mock.calls[0][0]).toBe(failure);
+  });
+
+  it('forwards unrelated first-page navigation failures to the host error handler', async () => {
+    const failure = new Error('navigation failed');
+    const navigate = vi.fn(() => Promise.reject(failure));
+    const harness = setup({ pages: pagesWithFirstVisiblePage(), routeParams: {} }, navigate);
+
+    await expect(harness.guard.resolve(harness.route)).resolves.toBe(true);
+    await expect(navigate.mock.results[0].value).rejects.toBe(failure);
+
+    expect(harness.errorHandler.handleError).toHaveBeenCalledExactlyOnceWith(failure);
+    expect(harness.alertService.error).not.toHaveBeenCalled();
   });
 });
