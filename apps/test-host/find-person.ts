@@ -9,6 +9,7 @@ import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core
 import { FindAPersonService, FindPersonModule, Person, PersonRole } from '@hmcts/rpx-xui-core-lib/ui/find-person';
 
 const pending: Subject<Person[]>[] = [];
+const caseworkerServiceMode = new URLSearchParams(window.location.search).has('caseworker-service');
 const judicialMode = new URLSearchParams(window.location.search).has('judicial');
 const httpMode = new URLSearchParams(window.location.search).has('http');
 declare global { interface Window { personHarness: { count(): number; answer(index: number, people: Person[]): void } } }
@@ -16,7 +17,13 @@ window.personHarness = { count: () => pending.length, answer: (index, people) =>
 @Component({
   selector: 'core-find-person-host',
   imports: [JsonPipe, FindPersonModule],
-  template: `@if (remountMode) {
+  template: `@if (caseworkerServiceMode) {
+    <main><h1>Caseworker service</h1>
+      <button type="button" (click)="findPeople()">Find people</button>
+      <output data-testid="caseworker-state">{{ caseworkerState }}</output>
+      <pre data-testid="caseworker-results">{{ caseworkerResults | json }}</pre>
+    </main>
+  } @else if (remountMode) {
     <main><h1>Find person remount compatibility</h1>
       @if (showPrior) { <xuilib-find-person title="Previous picker" [findPersonGroup]="prior"></xuilib-find-person> }
       @if (showTarget) { <xuilib-find-person title="Target picker" [findPersonGroup]="target"></xuilib-find-person> }
@@ -44,7 +51,10 @@ window.personHarness = { count: () => pending.length, answer: (index, people) =>
   </main> }`
 })
 class FindPersonGallery {
-  constructor(public translation: RpxTranslationService) {}
+  constructor(public translation: RpxTranslationService, private readonly findPersonService: FindAPersonService) {}
+  readonly caseworkerServiceMode = caseworkerServiceMode;
+  caseworkerState = 'idle';
+  caseworkerResults: Person[] = [];
   readonly first = new FormGroup({});
   readonly second = new FormGroup({});
   readonly third = new FormGroup({});
@@ -67,6 +77,26 @@ class FindPersonGallery {
   selected = '';
   selectedPerson: Person | null = null;
   selectedHistory: Person[] = [];
+
+  findPeople(): void {
+    this.caseworkerState = 'loading';
+    this.findPersonService.findCaseworkers({
+      searchTerm: 'Alex',
+      userRole: PersonRole.ALL,
+      services: ['CIVIL'],
+      assignedUser: 'demo-assigned'
+    }).subscribe({
+      next: (people) => {
+        this.caseworkerResults = people;
+        this.caseworkerState = 'ready';
+      },
+      error: () => {
+        this.caseworkerResults = [];
+        this.caseworkerState = 'error';
+      }
+    });
+  }
+
   select(person: Person | null) {
     this.selected = person?.name ?? '';
     this.selectedPerson = person;
@@ -78,7 +108,7 @@ export function startFindPersonGallery() {
   const ignore = () => of([]);
   return bootstrapApplication(FindPersonGallery, { providers: [
     importProvidersFrom(RpxTranslationModule.forRoot({baseUrl:'/translations', debounceTimeMs:20, validity:{days:1}, testMode:false})),
-    ...(httpMode ? [provideHttpClient(), SessionStorageService] : [
+    ...(httpMode || caseworkerServiceMode ? [provideHttpClient(), SessionStorageService] : [
       {provide:FindAPersonService, useValue:{find:judicialMode ? request : ignore, findCaseworkers:judicialMode ? ignore : request}}
     ])
   ] });

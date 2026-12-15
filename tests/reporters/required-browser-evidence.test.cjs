@@ -44,6 +44,10 @@ query-details|query details shows the caseworker response name only to HMCTS and
 query-details|query management preserves internal response details and blocks follow-up for a closed thread
 query-details|query management keeps follow-up available to professional users and withholds responder identity
 query-details|query management hides follow-up from judiciary users
+query-details|query management sorts subjects in both directions and restores the list after hearing details
+query-details|query management permits another follow-up for a configured service while the previous one awaits a response
+query-details|query management withholds follow-up while a hearing query awaits its first response
+query-details|query management withholds follow-up while a previous follow-up awaits a response
 hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
 hmcts-shell|error summary focuses the summary, links to a present field and reports missing targets as text
 hmcts-shell|clearing errors hides the summary and removes only the error title prefix
@@ -152,6 +156,8 @@ session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
 search-location|location empty results recover to a new keyboard selection
 search-location|location server failure clears stale results
+search-location|LocationService sends the location search GET and exposes the returned location
+search-location|LocationService exposes a location search GET 502 and clears stale results
 search-location|location cached lookup deduplicates matching site names and reuses one service request
 search-location|a caller supplied label gives the location search an accessible name
 search-location-accessibility-gap|unlabelled booking-style host exposes the existing accessible-name gap
@@ -186,6 +192,8 @@ find-person|resumed typing clears the selected person while retaining selection 
 find-person|empty search preserves typed text and shows parent validation without selecting a person
 find-person|FindPerson empty results recover to a new selection
 find-person|FindPerson HTTP 500 replaces stale results with the empty contract
+find-person|FindAPersonService excludes the assigned caseworker from the HTTP results
+find-person|FindAPersonService exposes a caseworker network failure after a successful search
 find-person|a default lookup and explicitly identified instances keep input and description ids unique
 find-person|one default and two explicitly identified instances expose only their own live descriptions
 find-person|visible group error marks the input invalid even when not submitted

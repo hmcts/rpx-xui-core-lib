@@ -1456,6 +1456,31 @@ test('the pinned Node-lib test-file inventory is mapped or explicitly retired', 
   }
 });
 
+test('Node CSP provider mapping uses direct and packed policy identity evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'src/common/util/contentSecurityPolicy.spec.ts';
+  const sourceHash = '242b4ed2e4417cdd06ffc939a2673d0b0827861e7e29d646051b9676fe82f5d4';
+  const group = ledger.groups.find(item => item.id === 'node-content-security-policy-contracts');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const scenario = 'should correctly call the content security policy';
+  const directId = 'projects/core-lib/node/server/security/csp.spec.ts csp middleware getContentSecurityPolicy passes the existing policy object and returns the provider result';
+  const packageId = 'package.node-security-consumer-contracts';
+  const directivesId = 'Node security policy retains required directives and requires nonces for analytics scripts';
+  const sourceUrl = `${ledger.sources.node.repository}/blob/${ledger.sources.node.revision}/${sourcePath}`;
+
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 1, skipped: 0 }]);
+  assert.ok(group?.evidence.includes(sourceUrl));
+  assert.deepEqual(source?.caseMappings.map(({ sourceScenario, status, coreIds }) => [sourceScenario, status, coreIds]),
+    [[scenario, 'mapped', [directId, packageId]]]);
+  for (const [lane, id] of [['nodeServerUnit', directId], ['package', packageId], ['nodeUnit', directivesId]]) {
+    assert.ok(inventory[lane].required.includes(id));
+    assert.ok(group.core.some(item => item.lane === lane && item.id === id));
+  }
+  assert.match(group.gaps.join(' '), /nonce-based analytics policy/i);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Node OIDC active source cases map once to registered Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
@@ -1704,18 +1729,23 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
     assert.equal(createHash('sha256').update(paths.join('\n')).digest('hex'), contract.sha256, `${family} inventory must match the pinned source tree`);
 
     const groups = ledger.groups.filter(group => group.family === family);
-    const mapped = new Set(groups.flatMap(group => group.legacy.map(legacy => legacy.path)));
     const sourceOverlays = ledger.sources[family].sourceOverlays?.flatMap(overlay => overlay.testFiles) ?? [];
     const recordsByPath = new Map([...records, ...sourceOverlays].map(record => [record.path, record]));
+    const references = groups.flatMap(group => group.legacy);
     for (const record of records) {
-      if (record.disposition === 'mapped') assert.ok(mapped.has(record.path), `${family}/${record.path}: missing behavior group`);
+      const samePath = references.filter(legacy => legacy.path === record.path);
+      if (record.disposition === 'mapped') assert.ok(samePath.length > 0, `${family}/${record.path}: missing behavior group`);
       else if (record.disposition === 'unassessed') {
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain why it remains unassessed`);
-        assert.ok(!mapped.has(record.path), `${family}/${record.path}: mapped file cannot be marked unassessed`);
+        const baselineReferences = samePath.filter(legacy => {
+          const differentSource = record.sourceSpecSha256 && legacy.sourceSpecSha256
+            && record.sourceSpecSha256 !== legacy.sourceSpecSha256;
+          return !differentSource || !sourceOverlays.some(overlay => overlay.path === record.path
+            && overlay.sourceSpecSha256 === legacy.sourceSpecSha256);
+        });
+        assert.equal(baselineReferences.length, 0, `${family}/${record.path}: mapped file cannot be marked unassessed`);
       } else if (record.disposition === 'partial') {
-        const partialMappings = groups.flatMap(group => group.legacy
-          .filter(legacy => legacy.path === record.path)
-          .flatMap(legacy => legacy.caseMappings ?? []));
+        const partialMappings = samePath.flatMap(legacy => legacy.caseMappings ?? []);
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain partial coverage`);
         const hasExplicitPartial = partialMappings.some(mapping => mapping.status === 'partial');
         const hasMappedAndUnmapped = partialMappings.some(mapping => mapping.status === 'mapped')
@@ -1726,7 +1756,7 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
         assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
         assert.equal(record.disposition, 'supporting', `${family}/${record.path}: unsupported inventory disposition`);
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain why it is supporting evidence`);
-        assert.ok(!mapped.has(record.path), `${family}/${record.path}: supporting file cannot be marked mapped`);
+        assert.equal(samePath.length, 0, `${family}/${record.path}: supporting file cannot be marked mapped`);
       }
     }
     for (const group of groups) {
@@ -2934,6 +2964,34 @@ test('Toolkit query-management workflow maps its four pinned cases to rendered C
   assert.equal(group?.consumerAcceptance, 'pending');
   assert.ok(group?.gaps.some(gap => /'Responded'.*'Evidence received'/.test(gap)));
   assert.ok(group?.gaps.some(gap => /synthetic roles, query messages, and CaseNotifier data/.test(gap)));
+});
+
+test('Toolkit workflow case inventory keeps linked-case gaps visible beside query parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-read-sort-and-followup-workflows');
+  /** @type {Array<[string, string, number]>} */
+  const expected = [
+    ['positive', 'f99e693e56e357c8ac16f453982b5ab603a0efdb6133a77230224c60bd5b3046', 3],
+    ['negative', 'ff61424d085e490ecb5aa896647148f1087d3b4858ec764bb73edf91f2c03fc0', 4]
+  ];
+  for (const [mode, hash, active] of expected) {
+    const path = `playwright_tests/tests/workflow-contract.${mode}.spec.ts`;
+    const source = group?.legacy.find(item => item.path === path);
+    const inventoryRow = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    assert.deepEqual([inventoryRow?.disposition, inventoryRow?.sourceSpecSha256, inventoryRow?.caseInventory],
+      ['partial', hash, { active, skipped: 0 }]);
+    assert.deepEqual(source?.caseInventory, inventoryRow.caseInventory);
+    assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), inventoryRow.scenarios);
+    assert.equal(source?.caseMappings.filter(item => item.status === 'mapped').length, 2);
+    assert.equal(source?.caseMappings.filter(item => item.status === 'unmapped' && item.coreIds.length === 0).length, active - 2);
+  }
+  assert.equal(group?.core.length, 4);
+  for (const { lane, id } of group.core) {
+    assert.equal(lane, 'browser');
+    assert.ok(inventory.browser.required.some(item => item.projectName === id.projectName && item.title === id.title && item.file === id.file));
+  }
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
 });
 
 test('Toolkit complex field crosswalk retains all pinned assertions and links only required tests', () => {

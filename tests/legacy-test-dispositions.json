@@ -204,7 +204,7 @@
             "active": 11,
             "skipped": 0
           },
-          "rationale": "One combined LetDirective/Capitalize journey is linked to focused Core contracts, with rendered view-connectivity through null still partial. Another combined cookie/loading/case-sharing journey has selected subscenarios mapped to Core contracts, but nine active journeys remain unassessed and separate contracts do not reproduce the source consumer page as one rendered flow; see common-let-directive-null-restoration, common-loading-token-ownership and common-cookie-case-sharing-state-transitions."
+          "rationale": "Four service transport scenarios are mapped across common-find-person-caseworker-transport and common-location-search-transport. Two other journeys remain partial and five runnable scenarios are unassessed."
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -1542,11 +1542,13 @@
         {
           "path": "playwright_tests/tests/flag-writer.negative.spec.ts",
           "disposition": "unassessed",
+          "sourceSpecSha256": "b6c7e479ba1a9162b03d6bc1cae249ba35a4e7a15395fac516c816731f03b1db",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
         },
         {
           "path": "playwright_tests/tests/flag-writer.positive.spec.ts",
           "disposition": "unassessed",
+          "sourceSpecSha256": "c4d119c31b1eb29956eaaab9d606e0abab9ca9dd3769fcc08117c02362c3091c",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
         },
         {
@@ -1654,13 +1656,23 @@
         },
         {
           "path": "playwright_tests/tests/payment-contract.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The WaysToPay response is mapped. The distinct payment-history journey remains unassessed.",
+          "sourceSpecSha256": "2eaa767e1692ab938d6d3598afc58ca00fc017df54c6cd21ef8c8c2ba662311c",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/payment-contract.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The WaysToPay response is mapped. The distinct payment-history journey remains unassessed.",
+          "sourceSpecSha256": "dae30a7f874f383eb0b13f62b3d01b9b2517978c5678c76822032c6fd8b153ee",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/public-field-routing.spec.ts",
@@ -1718,13 +1730,34 @@
         },
         {
           "path": "playwright_tests/tests/workflow-contract.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Two query executions map to Core wrapper browser contracts. The source has 3 active declarations and 4 runnable scenarios. The linked-case executions remain unassessed.",
+          "sourceSpecSha256": "ff61424d085e490ecb5aa896647148f1087d3b4858ec764bb73edf91f2c03fc0",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "withholds duplicate follow-up for Awaiting hearing answer while awaiting a response",
+            "withholds duplicate follow-up for Evidence request while awaiting a response",
+            "empty linked case collections show None without a disclosure action",
+            "linked-from service failure reports unavailable information instead of an empty result"
+          ]
         },
         {
           "path": "playwright_tests/tests/workflow-contract.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Two query executions map to Core wrapper browser contracts. The source has 3 active declarations and 3 runnable scenarios. The linked-case executions remain unassessed.",
+          "sourceSpecSha256": "f99e693e56e357c8ac16f453982b5ab603a0efdb6133a77230224c60bd5b3046",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "query list sorts both directions and restores the list after hearing details",
+            "configured service permits another follow-up while the previous follow-up awaits a response",
+            "incoming links can be hidden and reopened without losing their case destination"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/components/banners/alert/alert-icon-class.pipe.spec.ts",
@@ -5536,6 +5569,36 @@
                 "active": 10,
                 "skipped": 0
               }
+            },
+            {
+              "path": "playwright_tests/tests/flag-writer.negative.spec.ts",
+              "disposition": "partial",
+              "rationale": "The Core flag wizard covers selected rendered behavior. Exact Toolkit leaf, host progression and external-user gaps are recorded individually in toolkit-flag-writer-rendered-workflows.",
+              "sourceSpecSha256": "43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6",
+              "caseInventory": {
+                "active": 4,
+                "skipped": 0
+              },
+              "scenarios": [
+                "requires a flag type and clears the error after a selection",
+                "reports unavailable flag reference data and prevents selection progression",
+                "requires a reason before rejecting a requested flag",
+                "external users cannot choose an internal flag or arbitrary update status"
+              ]
+            },
+            {
+              "path": "playwright_tests/tests/flag-writer.positive.spec.ts",
+              "disposition": "partial",
+              "rationale": "The Core flag wizard covers selected rendered behavior. Exact Toolkit leaf, host progression and external-user gaps are recorded individually in toolkit-flag-writer-rendered-workflows.",
+              "sourceSpecSha256": "1abb337e45302b066e8d4f07150025fffc170a59e07166cd38754a7638b3d9b5",
+              "caseInventory": {
+                "active": 2,
+                "skipped": 0
+              },
+              "scenarios": [
+                "selects a flag type and emits a valid selection event",
+                "updates a requested flag to active with an explanation"
+              ]
             }
           ]
         }
@@ -18366,13 +18429,29 @@
     {
       "id": "node-content-security-policy-contracts",
       "family": "node",
-      "contract": "The Node security policy and CSP middleware preserve the original directives, per-request nonce, optional sources, report-only setting and response header.",
+      "contract": "The Node security helper passes its established policy object to the provider. CSP middleware preserves the per-request nonce, optional sources, report-only setting and response header.",
       "legacy": [
         {
           "path": "src/common/util/contentSecurityPolicy.spec.ts",
-          "runner": "Pinned Node-lib unit test at ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "runner": "Pinned Node-lib unit test at 1e404174151e4c341f527a71d13b61c705cfe039",
           "scenarios": [
-            "getContentSecurityPolicy passes the established SECURITY_POLICY object to Helmet."
+            "should correctly call the content security policy"
+          ],
+          "sourceSpecSha256": "242b4ed2e4417cdd06ffc939a2673d0b0827861e7e29d646051b9676fe82f5d4",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should correctly call the content security policy",
+              "status": "mapped",
+              "coreIds": [
+                "projects/core-lib/node/server/security/csp.spec.ts csp middleware getContentSecurityPolicy passes the existing policy object and returns the provider result",
+                "package.node-security-consumer-contracts"
+              ],
+              "note": "The native Jest test verifies provider forwarding and the returned handler. The packed public entry verifies policy object identity and the exact provider result."
+            }
           ]
         },
         {
@@ -18388,6 +18467,14 @@
         }
       ],
       "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/security/csp.spec.ts csp middleware getContentSecurityPolicy passes the existing policy object and returns the provider result"
+        },
+        {
+          "lane": "package",
+          "id": "package.node-security-consumer-contracts"
+        },
         {
           "lane": "nodeUnit",
           "id": "Node security policy retains required directives and requires nonces for analytics scripts"
@@ -18421,10 +18508,12 @@
         "@hmcts/rpx-xui-core-lib/node/server/security"
       ],
       "disposition": "reuse",
-      "rationale": "Core retains each active upstream assertion and adds real Express/Helmet HTTP tests for fresh nonces, malformed directives and protected-route failure behavior.",
+      "rationale": "The direct and packed checks cover the provider adapter. The directive check supplies separate evidence for the policy contents. The middleware checks cover real Express and Helmet response behavior.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/contentSecurityPolicy.spec.ts",
-        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/csp.spec.ts"
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/1e404174151e4c341f527a71d13b61c705cfe039/src/common/util/contentSecurityPolicy.spec.ts",
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/csp.spec.ts",
+        "projects/core-lib/node/server/security/csp.spec.ts",
+        "tests/fixtures/package/node-security-runtime.mjs"
       ],
       "owner": {
         "role": "Node Lib capability maintainer and SDET",
@@ -18432,7 +18521,9 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "Core keeps its nonce-based analytics policy. The policy divergence requires Node capability owner and consumer acceptance."
+      ]
     },
     {
       "id": "node-debug-logger-console-instrumentation",
@@ -38859,7 +38950,7 @@
           "scenarioMappings": [
             {
               "sourceScenario": "keeps English selected after a delayed Welsh response (200)",
-              "status": "partial",
+              "status": "mapped",
               "core": [
                 {
                   "lane": "browser",
@@ -38871,7 +38962,7 @@
                   }
                 }
               ],
-              "boundary": "Core verifies the late success, English isolation, cached Welsh reuse and one request. The pinned demo checks unexpected console and page errors separately."
+              "boundary": "Core verifies the delayed HTTP 200 completes and caches Welsh while English stays selected, then verifies cached Welsh reuse across the source observation window with the exact original request and no unexpected page or console errors."
             },
             {
               "sourceScenario": "keeps English selected after a delayed Welsh response (500)",
@@ -57082,6 +57173,521 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The source title's form-control/error mapping claim is not asserted by its body and is not included in this parity mapping."
+      ]
+    },
+    {
+      "id": "toolkit-query-read-sort-and-followup-workflows",
+      "family": "toolkit",
+      "contract": "The query wrapper sorts and restores the list, presents hearing details, and applies the professional-user follow-up policy for unanswered and configured queries.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/workflow-contract.positive.spec.ts",
+          "runner": "Toolkit Playwright at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "f99e693e56e357c8ac16f453982b5ab603a0efdb6133a77230224c60bd5b3046",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "query list sorts both directions and restores the list after hearing details",
+            "configured service permits another follow-up while the previous follow-up awaits a response",
+            "incoming links can be hidden and reopened without losing their case destination"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "query list sorts both directions and restores the list after hearing details",
+              "coreId": "query management sorts subjects in both directions and restores the list after hearing details",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "configured service permits another follow-up while the previous follow-up awaits a response",
+              "coreId": "query management permits another follow-up for a configured service while the previous one awaits a response",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "incoming links can be hidden and reopened without losing their case destination",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Linked-case behaviour is outside this query wrapper slice."
+            }
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/workflow-contract.negative.spec.ts",
+          "runner": "Toolkit Playwright at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "ff61424d085e490ecb5aa896647148f1087d3b4858ec764bb73edf91f2c03fc0",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "withholds duplicate follow-up for Awaiting hearing answer while awaiting a response",
+            "withholds duplicate follow-up for Evidence request while awaiting a response",
+            "empty linked case collections show None without a disclosure action",
+            "linked-from service failure reports unavailable information instead of an empty result"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "withholds duplicate follow-up for Awaiting hearing answer while awaiting a response",
+              "coreId": "query management withholds follow-up while a hearing query awaits its first response",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "withholds duplicate follow-up for Evidence request while awaiting a response",
+              "coreId": "query management withholds follow-up while a previous follow-up awaits a response",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "empty linked case collections show None without a disclosure action",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Linked-case behaviour is outside this query wrapper slice."
+            },
+            {
+              "sourceScenario": "linked-from service failure reports unavailable information instead of an empty result",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Linked-case behaviour is outside this query wrapper slice."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management sorts subjects in both directions and restores the list after hearing details",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management permits another follow-up for a configured service while the previous one awaits a response",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management withholds follow-up while a hearing query awaits its first response",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management withholds follow-up while a previous follow-up awaits a response",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/query-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Prove the query wrapper's user-visible journey with synthetic case messages and explicit service configuration.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/workflow-contract.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/workflow-contract.negative.spec.ts",
+        "apps/test-host/query-details.ts",
+        "tests/browser/query-details/query-details.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit query-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "One positive and two negative linked-case executions are outside the query slice.",
+        "The local wrapper uses synthetic roles, messages and service configuration. The outer Toolkit Palette launcher, deployed API and download behaviour remain unverified."
+      ]
+    },
+    {
+      "id": "common-find-person-caseworker-transport",
+      "family": "common",
+      "contract": "The public caseworker search service excludes the assigned user from successful HTTP results and forwards a browser network failure to the consumer's error handler after a prior success.",
+      "legacy": [
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "find-person service applies the assigned-user exclusion",
+            "find-person service exposes a network failure without retaining stale results"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "find-person service applies the assigned-user exclusion",
+              "coreId": "FindAPersonService excludes the assigned caseworker from the HTTP results",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "find-person service exposes a network failure without retaining stale results",
+              "coreId": "FindAPersonService exposes a caseworker network failure after a successful search",
+              "status": "mapped",
+              "note": "The real service forwards the failed request. The synthetic consumer deliberately clears the rendered prior results only in its error callback, matching the pinned source host."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindAPersonService excludes the assigned caseworker from the HTTP results",
+            "feature": "find-person",
+            "file": "tests/browser/find-person/person.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindAPersonService exposes a caseworker network failure after a successful search",
+            "feature": "find-person",
+            "file": "tests/browser/find-person/person.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-person"
+      ],
+      "disposition": "redesign",
+      "rationale": "Exercise the public service through Angular HttpClient with the exact caseworker POST, success and a controlled browser transport failure.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts",
+        "apps/test-host/find-person.ts",
+        "tests/browser/find-person/person.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib FindPerson capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The other nine source cases are outside this mapping. The browser checks use synthetic HTTP responses and do not establish live provider or consumer acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-flag-writer-rendered-workflows",
+      "family": "toolkit",
+      "contract": "The public flag writer selects and updates a flag, exposes unavailable reference data and permits correction of missing selection or rejection explanation.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/flag-writer.positive.spec.ts",
+          "runner": "Toolkit Playwright at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "1abb337e45302b066e8d4f07150025fffc170a59e07166cd38754a7638b3d9b5",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "selects a flag type and emits a valid selection event",
+            "updates a requested flag to active with an explanation"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "selects a flag type and emits a valid selection event",
+              "status": "mapped",
+              "note": "The real wizard advances to its comments step after selection.",
+              "coreId": "selects Step-free access and moves the flag writer to comments"
+            },
+            {
+              "sourceScenario": "updates a requested flag to active with an explanation",
+              "status": "partial",
+              "note": "Core proves the case-data update reason and original comment, while the Toolkit leaf control and raw form shape differ. Transport submit is not asserted.",
+              "coreId": "writes the activation reason to the case flag while retaining the original comment"
+            }
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/flag-writer.negative.spec.ts",
+          "runner": "Toolkit Playwright at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "requires a flag type and clears the error after a selection",
+            "reports unavailable flag reference data and prevents selection progression",
+            "requires a reason before rejecting a requested flag",
+            "external users cannot choose an internal flag or arbitrary update status"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "requires a flag type and clears the error after a selection",
+              "status": "mapped",
+              "note": "The real wizard renders the required-selection warning and recovers through a valid selection.",
+              "coreId": "requires a flag type and clears the rendered warning after a valid selection"
+            },
+            {
+              "sourceScenario": "reports unavailable flag reference data and prevents selection progression",
+              "status": "partial",
+              "note": "Core proves the reference data error and absence of options or review. Toolkit's synthetic host Continue visibility is not mapped.",
+              "coreId": "renders unavailable flag reference data with no flag type choices"
+            },
+            {
+              "sourceScenario": "requires a reason before rejecting a requested flag",
+              "status": "mapped",
+              "note": "The rendered explanation clears the Core rejection error. The form control identifier differs from the Toolkit leaf.",
+              "coreId": "requires a reason to reject a requested flag and clears the reason error after correction"
+            },
+            {
+              "sourceScenario": "external users cannot choose an internal flag or arbitrary update status",
+              "status": "unmapped",
+              "note": "The external channel and its status/comment policy remain outside this slice.",
+              "coreIds": []
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "selects Step-free access and moves the flag writer to comments",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "writes the activation reason to the case flag while retaining the original comment",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "requires a flag type and clears the rendered warning after a valid selection",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders unavailable flag reference data with no flag type choices",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "requires a reason to reject a requested flag and clears the reason error after correction",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Verify the actual Core wizard through local synthetic case data rather than copying the Toolkit's leaf form or synthetic Continue rule.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/flag-writer.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/flag-writer.negative.spec.ts",
+        "tests/editor/flag-writer-steps-host.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit case-flag capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "External restrictions are unmapped. Exact leaf IDs/form shape, synthetic host progression rule and deployed case submission remain distinct."
+      ]
+    },
+    {
+      "id": "common-location-search-transport",
+      "family": "common",
+      "contract": "The public location search sends the exact GET, returns a hearing location and forwards HTTP 502 to the consumer.",
+      "legacy": [
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "location service maps a successful search response",
+            "location service exposes a controlled 5xx failure"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "location service maps a successful search response",
+              "coreId": "LocationService sends the location search GET and exposes the returned location",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "location service exposes a controlled 5xx failure",
+              "coreId": "LocationService exposes a location search GET 502 and clears stale results",
+              "status": "mapped",
+              "note": "After a prior success the consumer clears the result in the real public service error callback."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "LocationService sends the location search GET and exposes the returned location",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "LocationService exposes a location search GET 502 and clears stale results",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/reference/locations"
+      ],
+      "disposition": "reuse",
+      "rationale": "The gallery opt-in exercises the public location service through Angular HttpClient with the same input and response shape.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts",
+        "apps/test-host/search-location.ts",
+        "tests/browser/search-location/search-location.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib location capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The live reference-data provider and application acceptance are outside this synthetic browser proof. Other file scenarios retain their separate dispositions."
+      ]
+    },
+    {
+      "id": "toolkit-payment-rendered-ways-to-pay",
+      "family": "toolkit",
+      "contract": "The public WaysToPay reader shows the expected guidance without payment actions for an empty response and shows the unpaid amount and Review action when populated.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/payment-contract.negative.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "2eaa767e1692ab938d6d3598afc58ca00fc017df54c6cd21ef8c8c2ba662311c",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "shows WaysToPay empty-state guidance after an empty service-request response",
+            "shows an empty payment history without a populated payment row"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "shows WaysToPay empty-state guidance after an empty service-request response",
+              "coreId": "shows WaysToPay empty-state guidance without actions after an empty payment groups response",
+              "status": "mapped",
+              "note": "The Core host reproduces the pinned Toolkit host with Zone.js and synthetic same-origin payment routes."
+            },
+            {
+              "sourceScenario": "shows an empty payment history without a populated payment row",
+              "status": "unmapped",
+              "note": "The separate history consumer is outside the WaysToPay host."
+            }
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/payment-contract.positive.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "dae30a7f874f383eb0b13f62b3d01b9b2517978c5678c76822032c6fd8b153ee",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders an unpaid WaysToPay service request with its amount and review action",
+            "renders a populated payment response with reference, amount and status"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "renders an unpaid WaysToPay service request with its amount and review action",
+              "coreId": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "renders a populated payment response with reference, amount and status",
+              "status": "unmapped",
+              "note": "The separate history consumer is outside the WaysToPay host."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "shows WaysToPay empty-state guidance without actions after an empty payment groups response",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/payment-read"
+      ],
+      "disposition": "reuse",
+      "rationale": "The editor host mounts the public payment reader and the installed CCPay component against intercepted synthetic payment responses.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/payment-contract.negative.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/payment-contract.positive.spec.ts",
+        "tests/editor/payment-read-host.ts",
+        "tests/editor/payment-read-browser-fixture.mjs",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit payment capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Payment history, Review navigation, deployed payment providers and the separate Angular 22 CCPay cohort remain outside this proof."
       ]
     }
   ]

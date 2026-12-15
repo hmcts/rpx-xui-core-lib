@@ -531,8 +531,27 @@ const addedBrowserJourneys = [
   "empty search preserves typed text and shows parent validation without selecting a person",
   "FindPerson empty results recover to a new selection",
   "FindPerson HTTP 500 replaces stale results with the empty contract",
+  "FindAPersonService excludes the assigned caseworker from the HTTP results",
+  "FindAPersonService exposes a caseworker network failure after a successful search",
   "SearchJudicials selects the visible result with a pointer action and records the exact model"
 ];
+const locationTransportJourneys = [
+  'LocationService sends the location search GET and exposes the returned location',
+  'LocationService exposes a location search GET 502 and clears stale results',
+];
+addedBrowserJourneys.push(...locationTransportJourneys);
+const browserFixtureFiles = Object.fromEntries([
+  ...[
+    'empty search preserves typed text and shows parent validation without selecting a person',
+    'FindPerson empty results recover to a new selection',
+    'FindPerson HTTP 500 replaces stale results with the empty contract',
+    'FindAPersonService excludes the assigned caseworker from the HTTP results',
+    'FindAPersonService exposes a caseworker network failure after a successful search',
+  ].map(title => [title, 'tests/browser/find-person/person.spec.mjs']),
+  ...locationTransportJourneys.map(title => [title, 'tests/browser/search-location/search-location.spec.mjs']),
+  ['SearchJudicials selects the visible result with a pointer action and records the exact model', 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs'],
+  ['radio replacement preserves sibling request values in the parent form', 'tests/browser/gov-controls/additional-coverage.spec.mjs'],
+]);
 addedBrowserJourneys.push(
   'reference data renders the intercepted region, service and location responses',
   'malformed 4xx reference-data payloads render an explicit error state',
@@ -1237,6 +1256,10 @@ addedBrowserJourneys.push(
   'query management preserves internal response details and blocks follow-up for a closed thread',
   'query management keeps follow-up available to professional users and withholds responder identity',
   'query management hides follow-up from judiciary users',
+  'query management sorts subjects in both directions and restores the list after hearing details',
+  'query management permits another follow-up for a configured service while the previous one awaits a response',
+  'query management withholds follow-up while a hearing query awaits its first response',
+  'query management withholds follow-up while a previous follow-up awaits a response',
   'raising a query trims its content and records the current user',
   'a query subject at the 200-character limit is accepted and emitted unchanged',
   'an oversized query subject is truncated before its collection payload is emitted',
@@ -1406,7 +1429,17 @@ function reports() {
     'i18n/vitest.json': nativeVitest(),
     'editor/vitest.json': nativeVitest(contractInventory.editorUnit.required),
     'editor/driver.json': { errors: [], suites: [{ specs: contractInventory.editorDrivers.required.map(({ title, projectName }) => ({ title, tests: [{ projectName, expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
-    'browser.json': { errors: [], suites: [{ specs: [journey, ...validationJourneys, ...i18nJourneys, ...dueDateJourneys, ...accessibilityJourneys, ...sessionDialogJourneys, ...primitiveJourneys, ...addedBrowserJourneys].map((title) => ({ title, ...(title === 'empty search preserves typed text and shows parent validation without selecting a person' || title === 'FindPerson empty results recover to a new selection' || title === 'FindPerson HTTP 500 replaces stale results with the empty contract' ? { file: 'tests/browser/find-person/person.spec.mjs' } : title === 'SearchJudicials selects the visible result with a pointer action and records the exact model' ? { file: 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs' } : title === 'radio replacement preserves sibling request values in the parent form' ? { file: 'tests/browser/gov-controls/additional-coverage.spec.mjs' } : {}), tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
+    'browser.json': {
+      errors: [],
+      suites: [{
+        specs: [journey, ...validationJourneys, ...i18nJourneys, ...dueDateJourneys, ...accessibilityJourneys,
+          ...sessionDialogJourneys, ...primitiveJourneys, ...addedBrowserJourneys].map((title) => ({
+          title,
+          ...(browserFixtureFiles[title] ? { file: browserFixtureFiles[title] } : {}),
+          tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }],
+        })),
+      }],
+    },
     'cache-upgrade-report.json': { errors: [], suites: [{ specs: cacheJourneys.map((title) => ({ title, tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
     'package.json': { schemaVersion: 1, package: { sha256: createHash('sha256').update(candidate).digest('hex'), ...identity, dirty: false, translationCounterpart: counterpartProof() }, tests: packageIds.map((id) => ({ id, status: 'passed' })) },
   };
