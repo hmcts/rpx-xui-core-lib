@@ -7,6 +7,8 @@ import {
 } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import type { WorkbasketApplyEvent, WorkbasketFilterValidationError } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
@@ -53,7 +55,7 @@ describe('Case list filters compatibility contract', () => {
     const jurisdiction = { id: 'PROBATE', name: 'Probate', caseTypes: [{ id: 'Grant', name: 'Grant' }] };
     const setLocalStorage = vi.fn();
     await TestBed.configureTestingModule({
-      imports: [CaseListFiltersModule],
+      imports: [CaseListFiltersModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         provideRouter([]),
         { provide: DefinitionsService, useValue: { getJurisdictions: () => of([jurisdiction]) } },
