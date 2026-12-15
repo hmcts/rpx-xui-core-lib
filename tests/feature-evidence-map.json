@@ -1391,7 +1391,9 @@
           "reference data shared request survives one consumer cancellation and populates the cache",
           "both reference data token alias directions share one service across injector boundaries",
           "reference data shares one in-flight HTTP request across concurrent consumers",
-          "CommonLib locations stream returns the fetched location records"
+          "CommonLib locations stream returns the fetched location records",
+          "CommonLib RefData regions stream forwards the supplied region records",
+          "CommonLib RefData services stream forwards the supplied service records"
         ],
         "package": [
           "package.ref-data-behavior",
@@ -3515,7 +3517,8 @@
           "Read field filtering migration contract isolated collection show-condition context parity hides date fields when the collection item has no date discriminator",
           "Read field filtering migration contract isolated collection show-condition context parity keeps root conditions for a prefixed complex field outside a collection",
           "Read field filtering migration contract isolated collection show-condition context parity does not mutate shared form data when sibling values include undefined",
-          "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value"
+          "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value",
+          "Email read-only field migration contracts registers readonly case field value with form group"
         ]
       }
     },
@@ -4852,7 +4855,8 @@
           "CommonLib service-message child parity normalizes nullish message content to an empty string",
           "CommonLib service-message child parity retains the complete CommonLib SafeHtml tag allowlist",
           "CommonLib service-message child parity sanitizes with a server document when the global Node constructor is unavailable",
-          "CommonLib service-message error rendering parity renders configuration error messages as literal text instead of parsing markup"
+          "CommonLib service-message error rendering parity renders configuration error messages as literal text instead of parsing markup",
+          "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning"
         ]
       }
     },
@@ -5087,7 +5091,8 @@
           "service defaults, replacement of All and removal use the configured option objects",
           "FindService leaves the selected services unchanged when the removed option is absent",
           "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy",
-          "search service filters by unselected key and case-insensitive label and emits the configured option"
+          "search service filters by unselected key and case-insensitive label and emits the configured option",
+          "default service selection clears and repopulates the FormArray through public transitions"
         ],
         "browser": [
           {
@@ -8343,7 +8348,12 @@
           "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options",
           "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value",
           "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value",
-          "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
+          "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList",
+          "FieldTypeSanitiser pinned Toolkit parity preserves empty nested DynamicMultiSelectList options from the parent case value",
+          "FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList",
+          "FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options",
+          "FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields",
+          "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value"
         ]
       }
     },
@@ -8440,6 +8450,14 @@
       "contracts": {
         "editorUnit": [
           "AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit LoadingService shared-spinner parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit LoadingService parity clears the shared spinner after no-argument unregister"
         ]
       }
     }

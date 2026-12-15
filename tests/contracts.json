@@ -345,7 +345,8 @@
       "selected case removal uses the requested case and IDAM identity and respects pending unshares",
       "selected case cancellation requires the matching IDAM user in that case pending changes",
       "find-person Enforcement role filters categories and preserves source role precedence",
-      "ENFORCEMENT domain forwards its role to caseworker lookup"
+      "ENFORCEMENT domain forwards its role to caseworker lookup",
+      "default service selection clears and repopulates the FormArray through public transitions"
     ]
   },
   "browser": {
@@ -3748,7 +3749,9 @@
       "reference data shared request survives one consumer cancellation and populates the cache",
       "both reference data token alias directions share one service across injector boundaries",
       "reference data shares one in-flight HTTP request across concurrent consumers",
-      "CommonLib locations stream returns the fetched location records"
+      "CommonLib locations stream returns the fetched location records",
+      "CommonLib RefData regions stream forwards the supplied region records",
+      "CommonLib RefData services stream forwards the supplied service records"
     ]
   },
   "locationUnit": {
@@ -7714,7 +7717,15 @@
       "Migrated Toolkit component parity sets table context when an organisation field has a display context parameter",
       "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper",
       "CaseHeader standalone rendering parity passes the configured title display to the label field",
-      "AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin"
+      "AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin",
+      "Email read-only field migration contracts registers readonly case field value with form group",
+      "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning",
+      "FieldTypeSanitiser pinned Toolkit parity preserves empty nested DynamicMultiSelectList options from the parent case value",
+      "FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList",
+      "FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options",
+      "FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields",
+      "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value",
+      "Toolkit LoadingService parity clears the shared spinner after no-argument unregister"
     ]
   },
   "cookieBannerUnit": {

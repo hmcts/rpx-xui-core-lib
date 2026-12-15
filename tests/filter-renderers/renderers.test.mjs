@@ -165,6 +165,29 @@ test('service defaults, replacement of All and removal use the configured option
   assert.equal(changes, 2);
 });
 
+test('default service selection clears and repopulates the FormArray through public transitions', () => {
+  const defaultOption = { key: 'A2', label: 'Applicant service' };
+  const replacement = { key: 'B2', label: 'Broker service' };
+  const { component, selectedServices } = setupService({
+    options: [replacement, all, defaultOption],
+    defaultOption,
+  });
+
+  component.ngOnInit();
+  assert.deepEqual(component.selectedServices, [defaultOption]);
+  assert.deepEqual(selectedServices.value, [defaultOption]);
+
+  component.removeOption(defaultOption);
+  assert.deepEqual(component.selectedServices, []);
+  assert.deepEqual(selectedServices.value, []);
+
+  component.onOptionSelected(replacement);
+  assert.equal(component.tempSelectedService, replacement);
+  component.addOption(component.tempSelectedService);
+  assert.deepEqual(component.selectedServices, [replacement]);
+  assert.deepEqual(selectedServices.value, [replacement]);
+});
+
 test('FindService leaves the selected services unchanged when the removed option is absent', () => {
   const { component, selectedServices } = setupService();
   selectedServices.push([new FormControl(alpha), new FormControl(beta)]);

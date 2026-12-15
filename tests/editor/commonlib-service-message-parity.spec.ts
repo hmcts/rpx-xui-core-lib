@@ -82,6 +82,30 @@ describe('CommonLib service-message date-window parity', () => {
       .toBe('Invalid end date. Message index: 29');
   });
 
+  it('does not render a message with a malformed start date and exposes the warning', async () => {
+    const { messages, fixture: rendered } = await renderMessages();
+    messages.next([{
+      index: 10,
+      roles: 'caseworker',
+      message_en: 'Malformed start or end date',
+      message_cy: 'Incorrect date',
+      begin: '2024-04-25 T00:00:00',
+      end: '2024-04-24T00:00:00'
+    }]);
+    rendered.changeDetectorRef.markForCheck();
+    await rendered.whenStable();
+    rendered.detectChanges();
+
+    expect(rendered.componentInstance.isBannerError).toBe(true);
+    expect(rendered.componentInstance.bannerErrorMsgs).toEqual([{
+      message: 'Invalid start date. Message index: 10',
+      index: 10
+    }]);
+    expect(rendered.nativeElement.querySelector('xuilib-service-message')).toBeNull();
+    expect(rendered.nativeElement.querySelector('.hmcts-banner__message p')?.textContent)
+      .toBe('Invalid start date. Message index: 10');
+  });
+
   it('renders a message inside a valid neighboring date window without a date warning', async () => {
     const { messages, fixture: rendered } = await renderMessages();
     const now = Date.now();
