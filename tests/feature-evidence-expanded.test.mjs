@@ -720,7 +720,10 @@ test('source inventories record the latest fetched masters without overwriting t
   assert.ok(dateRange?.gaps.some(gap => /native date inputs instead of Toolkit's paired ccd-datetime-picker/i.test(gap)));
   assert.ok(dateRange?.gaps.some(gap => /translated labels\/errors and error markers produced by a real picker are not demonstrated/i.test(gap)));
   const currentTemplates = ledger.groups.find(item => item.id === 'common-current-template-deltas');
-  assert.equal(currentTemplates?.core.length, 4);
+  assert.equal(currentTemplates?.core.filter(item => item.lane === 'editorUnit').length, 4);
+  assert.ok(currentTemplates?.core.some(item => item.lane === 'browser' &&
+    item.id.title === 'selected case removal can be cancelled and reflected in confirmation' &&
+    item.id.file === 'tests/browser/selected-cases/selected-cases.spec.mjs'));
   assert.ok(currentTemplates?.gaps.some(gap => /source specs listed here do not directly assert/i.test(gap)));
 });
 
