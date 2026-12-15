@@ -51,6 +51,52 @@ test('Vitest collection failures cannot hide behind passing collected tests', ()
   assert.throws(() => vitestOutcomes(JSON.stringify(report)));
 });
 
+test('native Vitest retains serialized module and run errors in an incomplete receipt', () => {
+  const moduleError = Object.assign(Object.create(null), { message: 'import failed' });
+  const runError = Object.assign(Object.create(null), { message: 'browser disconnected' });
+  const report = collectVitestResults([
+    { filepath: 'example.spec.ts', result: { state: 'fail', errors: [moduleError] }, tasks: [] }
+  ], [runError], [], 'failed');
+
+  assert.deepEqual(report.modules, [{ file: 'example.spec.ts', state: 'fail', errors: ['import failed'] }]);
+  assert.deepEqual(report.errors, ['browser disconnected']);
+  assert.equal(report.complete, false);
+  assert.throws(() => vitestOutcomes(JSON.stringify(report)));
+});
+
+test('native Vitest bounds error messages without inspecting other error contents', () => {
+  const oversizedMessage = 'x'.repeat(5_000);
+  let getterCalls = 0;
+  const throwOnRead = () => {
+    getterCalls++;
+    throw new Error('The reporter must not execute this getter');
+  };
+  const unreadableError = Object.defineProperties({}, {
+    name: { get: throwOnRead },
+    message: { get: throwOnRead }
+  });
+  const unreadableNativeName = Object.defineProperty(new TypeError('keeps its message'), 'name', { get: throwOnRead });
+  const report = collectVitestResults([
+    { filepath: 'example.spec.ts', result: { state: 'pass' }, tasks: [
+      { type: 'test', name: 'would otherwise pass', result: { state: 'pass' } }
+    ] }
+  ], [
+    new TypeError('ordinary failure'),
+    new Error(),
+    unreadableNativeName,
+    { message: oversizedMessage, context: 'not part of the diagnostic' },
+    unreadableError
+  ], [], 'passed');
+
+  assert.equal(getterCalls, 0);
+  assert.deepEqual(report.errors, [
+    'TypeError: ordinary failure', 'Error', 'TypeError: keeps its message', 'x'.repeat(2_048), 'Vitest error without a message'
+  ]);
+  assert.doesNotMatch(JSON.stringify(report), /not part of the diagnostic/);
+  assert.equal(report.complete, false);
+  assert.throws(() => vitestOutcomes(JSON.stringify(report)));
+});
+
 const parseDiagnostic = '{\n  "context": {\n    "errorName": "SyntaxError",\n  },\n  "level": "error",\n  "message": "safeJsonParse failed to parse JSON.",\n  "timestamp": "2026-12-04T00:00:00.000Z",\n}';
 for (const [name, content] of [
   ['database closure with an appended unrelated failure', '[DatabaseClosedError: Database has been closed]\nTypeError: another failure'],
