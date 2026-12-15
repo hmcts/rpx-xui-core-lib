@@ -4797,3 +4797,99 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
     for (const id of idsToFind) assert.ok(Array.isArray(contracts) && contracts.includes(id), featureName + ':' + id);
   }
 });
+
+test('CommonLib malformed-start and Toolkit FieldTypeSanitiser additions map only their pinned source cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const commonId = 'CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning';
+  const commonPath = 'projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts';
+  const commonSource = ledger.sources.common.testFiles.find(item => item.path === commonPath);
+  const commonGroup = ledger.groups.find(item => item.id === 'common-service-message-date-window-rendering');
+  const commonPinned = commonGroup?.legacy.find(item => item.path === commonPath && item.sourceSpecSha256 ===
+    '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581');
+  assert.deepEqual([commonSource?.disposition, commonSource?.sourceSpecSha256, commonSource?.caseInventory], [
+    'partial', '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }
+  ]);
+  assert.deepEqual(commonPinned?.caseMappings.map(item => [item.sourceScenario, item.status, item.coreIds]), [[
+    'should show error message if start date or end date is not well formed', 'mapped', [commonId]
+  ]]);
+
+  const fieldPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts';
+  const fieldGroup = ledger.groups.find(item => item.id === 'toolkit-field-type-sanitiser-scalar-and-nested-parity');
+  const fieldSource = ledger.sources.toolkit.testFiles.find(item => item.path === fieldPath);
+  const fieldPinned = fieldGroup?.legacy.find(item => item.path === fieldPath);
+  const fieldIds = [
+    'FieldTypeSanitiser pinned Toolkit parity preserves empty nested DynamicMultiSelectList options from the parent case value',
+    'FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList',
+    'FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options',
+    'FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields',
+    'FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value'
+  ];
+  const fieldScenarios = [
+    'should enrich dynamiclist casefields values with correct format ',
+    'should populate list_items for DynamicMultiSelectList within complex fields',
+    'should update list_items with empty list_items in _value',
+    'should handle no DynamicMultiSelectList fields in object',
+    'should not ammend list items if display_context is HIDDEN',
+    'should only add list_items to type DynamicMultiSelectList',
+    'should replace list_items if list_items is null',
+    'should add list_items to type DynamicMultiSelectList in deeply nested field',
+    'should add list_items to type DynamicRadioButtonList in deeply nested field',
+    'should add list_items to type DynamicList in deeply nested field',
+    'should add list_items to type FixedList in deeply nested field'
+  ];
+  assert.deepEqual([fieldSource?.sourceSpecSha256, fieldSource?.caseInventory], [
+    'dbee5cc53ac993fba33922fbc1b7acb3e61dce93a7947be6eceac2d0cc629a59', { active: 11, skipped: 0 }
+  ]);
+  assert.deepEqual(fieldPinned?.scenarios, fieldScenarios);
+  assert.deepEqual(fieldPinned?.caseMappings.map(item => item.sourceScenario), fieldScenarios);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'mapped').length, 9);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'partial').length, 2);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'unmapped').length, 0);
+  assert.deepEqual(fieldPinned?.caseMappings.slice(2, 7).map(item => [item.status, item.coreIds]), [
+    ['mapped', [fieldIds[0]]],
+    ['mapped', [fieldIds[1]]],
+    ['mapped', [fieldIds[2]]],
+    ['mapped', [fieldIds[3]]],
+    ['mapped', [fieldIds[4]]]
+  ]);
+  assert.match(fieldPinned?.caseMappings[3]?.note ?? '', /Toolkit source does not assert sibling preservation/);
+  assert.ok([...fieldIds, commonId].every(id => required.editorUnit.required.includes(id)));
+  const toolkitFeature = featureMap.features.find(item => item.feature === 'Toolkit FieldTypeSanitiser scalar and nested parity');
+  const commonFeature = featureMap.features.find(item => item.feature === 'Service messages');
+  assert.ok(fieldIds.every(id => toolkitFeature?.contracts.editorUnit.includes(id)));
+  assert.ok(commonFeature?.contracts.editorUnit.includes(commonId));
+  assert.match(fieldGroup?.gaps.join(' ') ?? '', /Two nested DynamicMultiSelectList source cases remain partial/);
+});
+
+test('Toolkit LoadingService maps shared-spinner cleanup without claiming observable emissions', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts';
+  const hash = '640a4ea3314f944d484bf759c48bf0a41b2bafcbfb6abc5b3432a816b8957b8a';
+  const id = 'Toolkit LoadingService parity clears the shared spinner after no-argument unregister';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-loading-service-shared-spinner-cleanup');
+  const legacy = group?.legacy.find(item => item.path === path);
+  const scenarios = [
+    'should return observable of true when a token is registered',
+    'should return observable of false when all tokens are unregistered',
+    'should return observable of true when multiple tokens are registered, yet one is unregistered',
+    'should delete stored spinner token and return observable of false'
+  ];
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], [
+    'partial', hash, { active: 4, skipped: 0 }
+  ]);
+  assert.deepEqual(legacy?.scenarios, scenarios);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['unmapped', 'unmapped', 'unmapped', 'mapped']);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.coreIds), [[], [], [], [id]]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
+  assert.ok(required.editorUnit.required.includes(id));
+  const feature = featureMap.features.find(item => item.feature === 'Toolkit LoadingService shared-spinner parity');
+  assert.deepEqual(feature?.contracts.editorUnit, [id]);
+  assert.match(group?.gaps.join(' ') ?? '', /three isLoading observable assertions remain unmapped/i);
+  assert.match(legacy?.caseMappings[3]?.note ?? '', /does not subscribe to isLoading|checks only hasSharedSpinner/i);
+});

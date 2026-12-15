@@ -55,4 +55,64 @@ describe('FieldTypeSanitiser pinned Toolkit parity', () => {
 
     expect(leaf.list_items).toBeUndefined();
   });
+
+  it('preserves empty nested DynamicMultiSelectList options from the parent case value', () => {
+    const choice = caseField('choice', 'DynamicMultiSelectList');
+    expect(choice.list_items).toEqual([]);
+    choice._list_items = undefined;
+    expect(choice.list_items).toBeUndefined();
+    const root = caseField('root', 'Complex', [choice]);
+    root._value = { choice: { list_items: [] } };
+
+    new FieldTypeSanitiser().ensureDynamicMultiSelectListPopulated([root]);
+
+    expect(choice.list_items).toEqual([]);
+  });
+
+  it('leaves a complex field unchanged when it contains no DynamicMultiSelectList', () => {
+    const fixed = caseField('status', 'FixedRadioList');
+    const root = caseField('root', 'Complex', [fixed]);
+    root._value = { status: { list_items: [{ code: 'OPEN', label: 'Open' }] } };
+
+    const result = new FieldTypeSanitiser().ensureDynamicMultiSelectListPopulated([root]);
+
+    expect(result[0]).not.toBeNull();
+    expect(result[0].field_type.complex_fields.map(field => field.id)).toEqual(['status']);
+    expect(fixed.list_items).toBeUndefined();
+  });
+
+  it('does not hydrate hidden nested DynamicMultiSelectList options', () => {
+    const choice = caseField('choice', 'DynamicMultiSelectList');
+    choice.display_context = 'HIDDEN';
+    choice._list_items = undefined;
+    const root = caseField('root', 'Complex', [choice]);
+    root._value = { choice: { list_items: [{ code: 'A', label: 'Alpha' }] } };
+
+    new FieldTypeSanitiser().ensureDynamicMultiSelectListPopulated([root]);
+
+    expect(choice.list_items).toBeUndefined();
+  });
+
+  it('does not hydrate options for nested MultiSelectList fields', () => {
+    const choice = caseField('choice', 'MultiSelectList');
+    const root = caseField('root', 'Complex', [choice]);
+    root._value = { choice: { list_items: [{ code: 'A', label: 'Alpha' }] } };
+
+    new FieldTypeSanitiser().ensureDynamicMultiSelectListPopulated([root]);
+
+    expect(choice.list_items).toBeUndefined();
+  });
+
+  it('replaces null nested DynamicMultiSelectList options from the parent case value', () => {
+    const choice = caseField('choice', 'DynamicMultiSelectList');
+    choice._list_items = null;
+    expect(choice.list_items).toBeNull();
+    const root = caseField('root', 'Complex', [choice]);
+    const options = [{ code: 'A', label: 'Alpha' }];
+    root._value = { choice: { list_items: options } };
+
+    new FieldTypeSanitiser().ensureDynamicMultiSelectListPopulated([root]);
+
+    expect(choice.list_items).toEqual(options);
+  });
 });

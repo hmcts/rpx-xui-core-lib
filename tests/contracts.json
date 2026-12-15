@@ -7718,7 +7718,14 @@
       "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper",
       "CaseHeader standalone rendering parity passes the configured title display to the label field",
       "AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin",
-      "Email read-only field migration contracts registers readonly case field value with form group"
+      "Email read-only field migration contracts registers readonly case field value with form group",
+      "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning",
+      "FieldTypeSanitiser pinned Toolkit parity preserves empty nested DynamicMultiSelectList options from the parent case value",
+      "FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList",
+      "FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options",
+      "FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields",
+      "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value",
+      "Toolkit LoadingService parity clears the shared spinner after no-argument unregister"
     ]
   },
   "cookieBannerUnit": {

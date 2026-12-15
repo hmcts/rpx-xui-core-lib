@@ -482,7 +482,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
-          "disposition": "mapped"
+          "disposition": "partial",
+          "sourceSpecSha256": "39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "rationale": "Only the malformed-start date-window behavior is mapped in this batch; the remaining CommonLib service-message source cases are outside this crosswalk."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case-confirm/share-case-confirm.component.spec.ts",
@@ -5015,7 +5021,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
           "disposition": "partial",
-          "rationale": "Pinned source cases are mapped individually in toolkit-field-type-sanitiser-scalar-and-nested-parity; multi-select helper setup and four other source boundaries remain partial or unmapped.",
+          "rationale": "Nine of the 11 active pinned source cases have direct Core mappings; two nested DynamicMultiSelectList source assertions remain partial because Core tests a different helper boundary.",
           "sourceSpecSha256": "dbee5cc53ac993fba33922fbc1b7acb3e61dce93a7947be6eceac2d0cc629a59",
           "caseInventory": {
             "active": 11,
@@ -5049,39 +5055,47 @@
                 "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
               ],
               "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
             },
             {
               "sourceScenario": "should update list_items with empty list_items in _value",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity preserves empty nested DynamicMultiSelectList options from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts that an empty parent-value list_items array is retained on a nested DynamicMultiSelectList."
             },
             {
               "sourceScenario": "should handle no DynamicMultiSelectList fields in object",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList"
+              ],
+              "status": "mapped",
+              "note": "Core covers the source assertions that the helper returns the parent and does not add a DynamicMultiSelectList child. Its additional FixedRadioList sibling-retention assertion is Core-only; the Toolkit source does not assert sibling preservation."
             },
             {
               "sourceScenario": "should not ammend list items if display_context is HIDDEN",
               "coreIds": [
-                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+                "FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options"
               ],
-              "status": "partial",
-              "note": "Core preserves hidden nested options during submission; it does not directly assert the source helper behavior that hidden options are not populated."
+              "status": "mapped",
+              "note": "Core directly asserts that hidden nested DynamicMultiSelectList options are not populated from the parent value."
             },
             {
               "sourceScenario": "should only add list_items to type DynamicMultiSelectList",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts that a nested MultiSelectList is excluded from DynamicMultiSelectList hydration."
             },
             {
               "sourceScenario": "should replace list_items if list_items is null",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts null nested list_items are replaced from the parent case value."
             },
             {
               "sourceScenario": "should add list_items to type DynamicMultiSelectList in deeply nested field",
@@ -5089,7 +5103,7 @@
                 "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
               ],
               "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
             },
             {
               "sourceScenario": "should add list_items to type DynamicRadioButtonList in deeply nested field",
@@ -5113,7 +5127,7 @@
                 "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
               ],
               "status": "mapped",
-              "note": "Core directly asserts that a deeply nested FixedList is excluded from dynamic list_items hydration."
+              "note": "The source title says “add”, but its pinned assertion expects list_items to remain undefined; Core verifies this exclusion from dynamic hydration."
             }
           ]
         },
@@ -5171,8 +5185,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Only the shared-spinner cleanup assertion is mapped in this bounded slice; the three isLoading observable assertions are outside the contract.",
+          "sourceSpecSha256": "640a4ea3314f944d484bf759c48bf0a41b2bafcbfb6abc5b3432a816b8957b8a",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/logging/structured-logger.service.spec.ts",
@@ -14860,7 +14879,7 @@
     {
       "id": "common-service-message-date-window-rendering",
       "family": "common",
-      "contract": "Service messages reject reversed and malformed end dates with indexed warnings; valid and single/unbounded ranges remain visible.",
+      "contract": "Service messages reject reversed ranges and malformed start or end dates with indexed warnings; valid and single/unbounded ranges remain visible.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
@@ -14869,6 +14888,28 @@
             "reversed dates are filtered with an indexed warning",
             "malformed dates produce an indexed error",
             "valid, missing-start, missing-end and unbounded dates remain visible"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
+          "runner": "Pinned CommonLib master unit spec at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should show error message if start date or end date is not well formed"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should show error message if start date or end date is not well formed",
+              "coreIds": [
+                "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning"
+              ],
+              "status": "mapped",
+              "note": "Core renders the exact malformed-begin warning, excludes the message, and exposes the indexed warning; this is one mapped case from a 14-case source spec, not whole-spec parity."
+            }
           ]
         }
       ],
@@ -14888,6 +14929,10 @@
         {
           "lane": "editorUnit",
           "id": "CommonLib service-message date-window parity renders messages with no date bounds or either single date bound"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning"
         }
       ],
       "entryPoints": [
@@ -14896,7 +14941,8 @@
       "disposition": "reuse",
       "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts"
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts"
       ],
       "owner": {
         "role": "common capability maintainer and SDET",
@@ -54328,11 +54374,11 @@
     {
       "id": "toolkit-field-type-sanitiser-scalar-and-nested-parity",
       "family": "toolkit",
-      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes to their selected option, hydrates deeply nested DynamicList and DynamicRadioList options from parent values, and excludes FixedList from dynamic hydration.",
+      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes, hydrates nested DynamicList and DynamicRadioList values, retains empty and replaces null nested DynamicMultiSelectList options, and excludes hidden/non-dynamic fields and FixedList from hydration.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine at pinned revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned revision aa05ad3776c691e94d4665b425302c17fb9fb160",
           "sourceSpecSha256": "dbee5cc53ac993fba33922fbc1b7acb3e61dce93a7947be6eceac2d0cc629a59",
           "caseInventory": {
             "active": 11,
@@ -54366,39 +54412,47 @@
                 "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
               ],
               "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
             },
             {
               "sourceScenario": "should update list_items with empty list_items in _value",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity preserves empty nested DynamicMultiSelectList options from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts that an empty parent-value list_items array is retained on a nested DynamicMultiSelectList."
             },
             {
               "sourceScenario": "should handle no DynamicMultiSelectList fields in object",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList"
+              ],
+              "status": "mapped",
+              "note": "Core covers the source assertions that the helper returns the parent and does not add a DynamicMultiSelectList child. Its additional FixedRadioList sibling-retention assertion is Core-only; the Toolkit source does not assert sibling preservation."
             },
             {
               "sourceScenario": "should not ammend list items if display_context is HIDDEN",
               "coreIds": [
-                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+                "FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options"
               ],
-              "status": "partial",
-              "note": "Core preserves hidden nested options during submission; it does not directly assert the source helper behavior that hidden options are not populated."
+              "status": "mapped",
+              "note": "Core directly asserts that hidden nested DynamicMultiSelectList options are not populated from the parent value."
             },
             {
               "sourceScenario": "should only add list_items to type DynamicMultiSelectList",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts that a nested MultiSelectList is excluded from DynamicMultiSelectList hydration."
             },
             {
               "sourceScenario": "should replace list_items if list_items is null",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core contract is asserted for this source scenario; it remains an explicit parity gap."
+              "coreIds": [
+                "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value"
+              ],
+              "status": "mapped",
+              "note": "Core directly asserts null nested list_items are replaced from the parent case value."
             },
             {
               "sourceScenario": "should add list_items to type DynamicMultiSelectList in deeply nested field",
@@ -54406,7 +54460,7 @@
                 "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
               ],
               "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion for the same field type and helper boundary."
+              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
             },
             {
               "sourceScenario": "should add list_items to type DynamicRadioButtonList in deeply nested field",
@@ -54430,7 +54484,7 @@
                 "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList"
               ],
               "status": "mapped",
-              "note": "The source title says “add”, but its pinned assertion at lines 325–329 expects list_items to remain undefined. Core follows the executable assertion and verifies FixedList exclusion from dynamic hydration."
+              "note": "The source title says “add”, but its pinned assertion expects list_items to remain undefined; Core verifies this exclusion from dynamic hydration."
             }
           ]
         }
@@ -54455,15 +54509,35 @@
         {
           "lane": "editorUnit",
           "id": "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity preserves empty nested DynamicMultiSelectList options from the parent case value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Four exact source assertions are covered by the new required Core contracts. Existing nested multi-select and hidden-option evidence is linked only as partial; remaining source boundaries are not claimed.",
+      "rationale": "Nine exact source cases are mapped to required Core contracts. Two nested DynamicMultiSelectList source cases remain partial because Core exercises a different helper boundary; this is not whole-source parity.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
         "tests/editor/field-type-sanitiser-parity.spec.ts",
         "tests/contracts.json",
         "tests/editor/required-specs.json"
@@ -54475,8 +54549,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Four source cases remain unmapped: empty list_items propagation, no dynamic multi-select child, type-filter behavior for a non-dynamic multi-select type, and replacement of null list_items.",
-        "Two nested multi-select cases and the hidden-context case have only partial Core evidence; the exact source helper assertion is not reproduced."
+        "Two nested DynamicMultiSelectList source cases remain partial: Core exercises submission restoration rather than the source helper assertion. Other Toolkit FieldTypeSanitiser specs and consumer acceptance are outside this slice."
       ]
     },
     {
@@ -56869,6 +56942,82 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This crosswalk covers toggle-state behavior only; it does not assert full conditional-show directive or consumer rendering parity."
+      ]
+    },
+    {
+      "id": "toolkit-loading-service-shared-spinner-cleanup",
+      "family": "toolkit",
+      "contract": "LoadingService removes a registered spinner token from shared spinner state when its public unregister method is called.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned revision aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "640a4ea3314f944d484bf759c48bf0a41b2bafcbfb6abc5b3432a816b8957b8a",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return observable of true when a token is registered",
+            "should return observable of false when all tokens are unregistered",
+            "should return observable of true when multiple tokens are registered, yet one is unregistered",
+            "should delete stored spinner token and return observable of false"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return observable of true when a token is registered",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion checks the isLoading observable after registration; this focused contract does not assert its emission."
+            },
+            {
+              "sourceScenario": "should return observable of false when all tokens are unregistered",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion checks the isLoading observable after all tokens are unregistered; this focused contract does not assert its emission."
+            },
+            {
+              "sourceScenario": "should return observable of true when multiple tokens are registered, yet one is unregistered",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion checks the isLoading observable while another token remains registered; this focused contract does not assert its emission."
+            },
+            {
+              "sourceScenario": "should delete stored spinner token and return observable of false",
+              "coreIds": [
+                "Toolkit LoadingService parity clears the shared spinner after no-argument unregister"
+              ],
+              "status": "mapped",
+              "note": "The source title mentions an observable false value, but its executable assertion checks only hasSharedSpinner() after unregisterSharedSpinner(). Core maps only that public shared-spinner state assertion and makes no isLoading emission claim."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit LoadingService parity clears the shared spinner after no-argument unregister"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "A single required Core contract checks the same public shared-spinner state after unregisterSharedSpinner; the source file remains partial and this mapping does not claim its observable outcomes.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
+        "tests/editor/toolkit-loading-service-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The three isLoading observable assertions remain unmapped. The source case title says “return observable of false”, but the test does not subscribe to isLoading; no observable false emission is claimed."
       ]
     }
   ]
