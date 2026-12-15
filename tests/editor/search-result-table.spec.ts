@@ -491,7 +491,7 @@ describe('Search result pagination summary', () => {
       { id: 'Submitted', name: 'Submitted', description: '' }
     ];
     mixedStates.length += 1; // Leave the final slot sparse.
-    const cases = [
+    const cases: { caseState: SearchResultComponent['caseState']; expected: string | null | undefined }[] = [
       { caseState: new CaseState(), expected: undefined },
       { caseState: { id: null, name: '', description: '' }, expected: null },
       { caseState: { id: '', name: '', description: '' }, expected: '' },

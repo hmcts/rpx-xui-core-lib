@@ -62,7 +62,7 @@ describe('Case list filters compatibility contract', () => {
         { provide: WORKBASKET_ALERTS, useValue: { isPreserveAlerts: () => false, setPreserveAlerts: vi.fn() } },
         {
           provide: WORKBASKET_FILTER_STORAGE,
-          useValue: { getLocalStorage: () => null, setLocalStorage, removeLocalStorage: vi.fn() }
+          useValue: { getLocalStorage: (): null => null, setLocalStorage, removeLocalStorage: vi.fn() }
         },
         { provide: RpxTranslationService, useValue: { getTranslation$: (label: string) => of(label) } }
       ]
