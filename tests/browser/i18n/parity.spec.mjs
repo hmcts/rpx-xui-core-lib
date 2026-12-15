@@ -4,14 +4,13 @@ import { delayWelshTranslation } from '../find-person/translation-route.mjs';
 import { tabKey } from '../keyboard.mjs';
 import { cachedTranslations } from './cache.mjs';
 import { holdWelshTranslation } from './translation-api.mjs';
+import { collectPageDiagnostics, finishPageDiagnostics } from '../diagnostics/font-diagnostics.mjs';
+
+test.afterEach(finishPageDiagnostics);
 
 test('switches English and Welsh with the keyboard after replacing the language control', async ({ page, browserName }) => {
   const requests = [];
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
+  collectPageDiagnostics(page);
   await page.route('**/translations/cy', async route => {
     const request = route.request();
     requests.push({ method: request.method(), body: request.postDataJSON() });
@@ -52,7 +51,6 @@ test('switches English and Welsh with the keyboard after replacing the language 
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
   await expect(english).toHaveCount(0);
   expect(requests).toEqual([{ method: 'POST', body: { phrases: ['Hello world'] } }]);
-  expect(errors, 'unexpected page or console errors').toEqual([]);
 });
 
 test('has no Axe violations in English and translated Welsh states', async ({ page }) => {
