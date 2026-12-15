@@ -2336,7 +2336,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+          "caseInventory": {
+            "active": 83,
+            "skipped": 9
+          },
+          "rationale": "Current Toolkit origin/master has 83 active and 9 skipped declarations in this spec. The two newly crosswalked active CCD special-tab ordering assertions are mapped in toolkit-full-access-special-tab-ordering; other cases retain their separate dispositions."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-reject/case-review-specific-access-reject.component.spec.ts",
@@ -3173,10 +3179,10 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
           "disposition": "partial",
-          "rationale": "Seven pinned source scenarios map to required rendered Core DateTime assertions for initial value, toggle-open overlay, date selection, Monday-first headings, seconds selection and valid focusOut. Remaining cases and the weak duplicate empty-focusOut assertion remain partial or gaps; two xit scenarios stay skipped.",
-          "sourceSpecSha256": "25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50",
+          "rationale": "Current Toolkit master contains 19 active and 2 skipped DateTimePicker cases. Core has exact rendered coverage for picker open, format refresh, accessible name/description, min/max bounds, date/seconds selection and year/month navigation; constructor-only and malformed-format gaps remain, and the strengthened source focusOut dateChange output is partial.",
+          "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
           "caseInventory": {
-            "active": 18,
+            "active": 19,
             "skipped": 2
           }
         },
@@ -4586,8 +4592,16 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/focus-element/focus-element.directive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The Core directive host contract verifies focus() runs once on the annotated input after initial content setup and does not focus sibling inputs.",
+          "sourceSpecSha256": "093222f85e753adb8c57995876368296d5726fa5d0319d3a16f357b6dd23c693",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should focus input element"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/label-substitutor.directive.spec.ts",
@@ -4765,7 +4779,7 @@
             "should transform as undefined when invalid reason code is being passsed",
             "should transform as undefined when no reason code is being passsed"
           ],
-          "rationale": "This source file has an assertion-level crosswalk in toolkit-linked-case-reason-labels; only exact CLR002 label parity is complete."
+          "rationale": "The current-source crosswalk maps valid CLR002 labels and unknown/empty-code undefined behavior for both public directions; OtherDescription interpolation remains partial because the Core test description literal differs from Toolkit."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-reason-code/ccd-link-cases-reason-code.pipe.spec.ts",
@@ -4781,7 +4795,7 @@
             "should transform as undefined when invalid reason code is being passsed",
             "should transform as undefined when no reason code is being passsed"
           ],
-          "rationale": "This source file has an assertion-level crosswalk in toolkit-linked-case-reason-labels; only exact CLR002 label parity is complete."
+          "rationale": "The current-source crosswalk maps valid CLR002 labels and unknown/empty-code undefined behavior for both public directions; OtherDescription interpolation remains partial because the Core test description literal differs from Toolkit."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
@@ -50731,19 +50745,20 @@
     {
       "id": "toolkit-datetime-picker-rendered-parity",
       "family": "toolkit",
-      "contract": "Core renders DateTime and Date overlays, supports multi-year navigation and date/seconds selection, and normalizes valid focusOut values; other pinned source cases remain partial or gaps.",
+      "contract": "Core renders DateTime and Date overlays, supports explicit open and format refresh, multi-year navigation, min/max disabling, date/seconds selection and valid focusOut normalization; constructor-only and malformed-format behavior remain gaps, while CaseField-derived format and source event emission remain partial.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit origin/master aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
           "caseInventory": {
-            "active": 18,
+            "active": 19,
             "skipped": 2
           },
           "scenarios": [
             "should create with no issuee via constructor",
             "should initialize with a date value",
+            "should expose the field name as the accessible label and the entry format as its description",
             "should set datetime format when input clicked",
             "should set datetime format when datetime picker opened",
             "should open view when datetime picker opened",
@@ -50754,7 +50769,7 @@
             "should render weekday headings from Monday to Sunday",
             "should be able to confirm datepicker concurs with formatting",
             "should be able to confirm datepicker concurs with formatting for field_type Date",
-            "should be able to change the selected time (seconds)",
+            "should update the selected seconds",
             "should be able to change the selected year, month and date",
             "should set the correct maximum and minimum",
             "should be able to confirm datepicker formatting is wrong",
@@ -50768,143 +50783,184 @@
           "caseMappings": [
             {
               "sourceScenario": "should create with no issuee via constructor",
+              "sourceLine": 88,
               "coreIds": [],
               "status": "gap",
-              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+              "note": "No retained Core rendered assertion isolates constructor-only creation without rendering or interacting with the picker."
             },
             {
               "sourceScenario": "should initialize with a date value",
+              "sourceLine": 95,
               "coreIds": [
                 "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
               ],
               "status": "mapped",
-              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+              "note": "The Core rendered contract verifies the initial value and committed owner-form date-time after a user selects a day and seconds."
+            },
+            {
+              "sourceScenario": "should expose the field name as the accessible label and the entry format as its description",
+              "sourceLine": 102,
+              "coreIds": [
+                "Toolkit date-time field exposes its configured format in the accessible description"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the computed accessible name and configured format description; its aria-labelledby wiring differs from Toolkit aria-label/format-hint IDs."
             },
             {
               "sourceScenario": "should set datetime format when input clicked",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+              "sourceLine": 115,
+              "coreIds": [
+                "DateTimePicker rendered migration contracts applies the current date format when the input receives focus"
+              ],
+              "status": "mapped",
+              "note": "The Core input-focus interaction refreshes the current date format in the picker parse and display providers."
             },
             {
               "sourceScenario": "should set datetime format when datetime picker opened",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+              "sourceLine": 124,
+              "coreIds": [
+                "DateTimePicker rendered migration contracts applies the current date format when the picker opens"
+              ],
+              "status": "mapped",
+              "note": "The Core toggle-open interaction refreshes the current date format before rendering the picker."
             },
             {
               "sourceScenario": "should open view when datetime picker opened",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+              "sourceLine": 133,
+              "coreIds": [
+                "DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle"
+              ],
+              "status": "mapped",
+              "note": "The Core test calls the public picker open method and verifies the overlay without activating the toggle."
             },
             {
               "sourceScenario": "should open view when toggle clicked",
+              "sourceLine": 145,
               "coreIds": [
                 "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
               ],
               "status": "mapped",
-              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+              "note": "The Core rendered contract opens the real overlay through the visible picker toggle."
             },
             {
               "sourceScenario": "should be able to change the format via caseField",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+              "sourceLine": 158,
+              "coreIds": [
+                "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
+                "DateTimePicker rendered migration contracts applies the current date format when the picker opens"
+              ],
+              "status": "partial",
+              "note": "The pinned Toolkit case changes caseField and reinitializes, but only asserts that the input exists. Core separately proves focus/open refresh after directly changing the host format; it does not prove the CaseField-derived format path."
             },
             {
               "sourceScenario": "should be able to confirm the selected datetime",
+              "sourceLine": 202,
               "coreIds": [
-                "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+                "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
+                "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators"
               ],
               "status": "mapped",
-              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+              "note": "Core confirms the selected calendar date and asserts the default/custom formatted value and owner-form state."
             },
             {
               "sourceScenario": "should be able to change the selected date",
+              "sourceLine": 222,
               "coreIds": [
                 "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
               ],
               "status": "mapped",
-              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+              "note": "The Core rendered journey changes the calendar day and confirms the saved owner-form value."
             },
             {
               "sourceScenario": "should render weekday headings from Monday to Sunday",
+              "sourceLine": 257,
               "coreIds": [
                 "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
               ],
               "status": "mapped",
-              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+              "note": "The Core rendered calendar checks Monday-first weekday headings."
             },
             {
               "sourceScenario": "should be able to confirm datepicker concurs with formatting",
+              "sourceLine": 288,
               "coreIds": [
                 "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators"
               ],
               "status": "mapped",
-              "note": "Core opens the real DateTime overlay, selects a calendar date and verifies the custom date/time separators plus normalized parent form value."
+              "note": "The Core test selects a calendar day, confirms it, and checks configured custom separators and saved value."
             },
             {
               "sourceScenario": "should be able to confirm datepicker concurs with formatting for field_type Date",
+              "sourceLine": 338,
               "coreIds": [
                 "DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format"
               ],
               "status": "mapped",
-              "note": "The real Core overlay opens for a Date field, confirms a selected calendar date and verifies the configured display format and owning form value."
+              "note": "The Core Date-only overlay test confirms format and owner-form values without a time panel."
             },
             {
-              "sourceScenario": "should be able to change the selected time (seconds)",
+              "sourceScenario": "should be able to change the selected time (hours and minutes)",
+              "sourceLine": 393,
+              "coreIds": [],
+              "status": "skipped",
+              "note": "The exact current Toolkit source case is xit and excluded from active parity counts."
+            },
+            {
+              "sourceScenario": "should update the selected seconds",
+              "sourceLine": 432,
               "coreIds": [
                 "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
               ],
               "status": "mapped",
-              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+              "note": "The Core user interaction changes visible seconds, confirms the picker, and verifies committed input/form values; it does not assert ngxmc callback identity."
+            },
+            {
+              "sourceScenario": "should be able to change the selected time (hours) via AM and PM button",
+              "sourceLine": 464,
+              "coreIds": [],
+              "status": "skipped",
+              "note": "The exact current Toolkit source case is xit and excluded from active parity counts."
             },
             {
               "sourceScenario": "should be able to change the selected year, month and date",
+              "sourceLine": 507,
               "coreIds": [
                 "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form"
               ],
               "status": "mapped",
-              "note": "The real Core overlay navigates the multi-year view through year and month selection, confirms the day and verifies the displayed value plus owning form control."
+              "note": "The Core overlay navigates year and month views, selects a day, and verifies display and owner-form state."
             },
             {
               "sourceScenario": "should set the correct maximum and minimum",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+              "sourceLine": 569,
+              "coreIds": [
+                "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar"
+              ],
+              "status": "mapped",
+              "note": "The Core test renders min/max dates and verifies dates outside the inclusive range are aria-disabled and boundary dates remain enabled."
             },
             {
               "sourceScenario": "should be able to confirm datepicker formatting is wrong",
+              "sourceLine": 593,
               "coreIds": [],
               "status": "gap",
-              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+              "note": "The source assertion exercises malformed-format behavior without an equivalent retained Core error contract."
             },
             {
               "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
+              "sourceLine": 618,
               "coreIds": [
                 "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
               ],
-              "status": "mapped",
-              "note": "The retained Core component contract passes a valid date-time through focusOut and asserts the normalized ISO value in the registered form control."
+              "status": "partial",
+              "note": "Core asserts normalized dateControl and owner-form values, but this current Toolkit case additionally requires dateChange.emit; Core exposes no equivalent output."
             },
             {
               "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
+              "sourceLine": 630,
               "coreIds": [],
               "status": "partial",
-              "note": "The source case calls component.focusOut but asserts only a separately computed Moment invalid-date string; it does not assert the component value or prove empty-input focusOut parity."
-            },
-            {
-              "sourceScenario": "should be able to change the selected time (hours and minutes)",
-              "coreIds": [],
-              "status": "skipped",
-              "note": "The pinned Toolkit source case is xit and is not counted among the 18 active scenarios."
-            },
-            {
-              "sourceScenario": "should be able to change the selected time (hours) via AM and PM button",
-              "coreIds": [],
-              "status": "skipped",
-              "note": "The pinned Toolkit source case is xit and is not counted among the 18 active scenarios."
+              "note": "This duplicate source case asserts only a separately computed invalid-date string, not the component result; it does not prove empty-input focusOut parity."
             }
           ],
           "rationale": "Six Core contract references cover Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, custom format separators, a Date-only format, multi-year navigation and valid focusOut normalization. Other source cases, the weak empty-focusOut assertion, owner acceptance and consumer acceptance remain open."
@@ -50934,17 +50990,41 @@
         {
           "lane": "editorUnit",
           "id": "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker rendered migration contracts applies the current date format when the input receives focus"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker rendered migration contracts applies the current date format when the picker opens"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field exposes its configured format in the accessible description",
+            "file": "tests/browser/editor-date/date-time.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reference",
-      "rationale": "Core now has focused rendered contracts for Date and DateTime overlays, year/month/day navigation, Monday-first headings, seconds selection, custom format separators, owner-form updates and valid focusOut normalization.",
+      "rationale": "Core tests cover current Toolkit source for accessible name/format description, explicit picker open, focus/open refresh, date-only and DateTime selection, inclusive min/max, year/month navigation, Monday-first headings, seconds and custom formatting. The CaseField-derived format scenario remains partial: Toolkit only checks that an input exists after reinitialization, while Core refresh tests mutate the host format directly. The current source dateChange.emit assertion is also partial because Core has no equivalent output; constructor-only creation and malformed-format handling remain gaps. The duplicate weak focusOut assertion and two source xit cases are not overclaimed.",
       "evidence": [
         "tests/editor/datetime-editor.spec.ts",
         "tests/contracts.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit DateTimePicker maintainer and SDET",
@@ -50953,9 +51033,194 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "No direct retained Core contract covers constructor-only creation, explicit open() separate from toggle, or setDateTimeFormat calls on focus/open.",
-        "The malformed-format source case checks a locally computed value and does not prove component behavior.",
-        "The duplicate empty-input focusOut source case only checks a local Moment result; Core empty focusOut behavior remains unproven."
+        "Constructor-only creation without a rendered host remains untested as a distinct Core contract.",
+        "Malformed-format source behavior remains a gap.",
+        "The current valid focusOut source case also requires dateChange.emit; Core currently updates its dateControl and parent form but exposes no matching output.",
+        "The duplicate empty-focusOut source assertion remains weak because it does not assert the component result.",
+        "The CaseField-derived format source scenario weakly asserts only input existence after reinitialization; Core refresh contracts mutate the host format directly and do not establish this path."
+      ],
+      "caseMappings": [
+        {
+          "sourceScenario": "should create with no issuee via constructor",
+          "sourceLine": 88,
+          "coreIds": [],
+          "status": "gap",
+          "note": "No retained Core assertion isolates constructor-only creation without rendering or interacting with the picker."
+        },
+        {
+          "sourceScenario": "should initialize with a date value",
+          "sourceLine": 95,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+          ],
+          "status": "mapped",
+          "note": "The rendered Core contract verifies the initial value and committed owner-form date-time after a user selects a day and seconds."
+        },
+        {
+          "sourceScenario": "should expose the field name as the accessible label and the entry format as its description",
+          "sourceLine": 102,
+          "coreIds": [
+            "Toolkit date-time field exposes its configured format in the accessible description"
+          ],
+          "status": "mapped",
+          "note": "Core verifies the computed accessible name from aria-labelledby and the configured format description; its attribute wiring differs from Toolkit aria-label/format-hint IDs."
+        },
+        {
+          "sourceScenario": "should set datetime format when input clicked",
+          "sourceLine": 115,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts applies the current date format when the input receives focus"
+          ],
+          "status": "mapped",
+          "note": "The Core input-focus interaction refreshes the current date format in the picker parse and display providers."
+        },
+        {
+          "sourceScenario": "should set datetime format when datetime picker opened",
+          "sourceLine": 124,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts applies the current date format when the picker opens"
+          ],
+          "status": "mapped",
+          "note": "The Core toggle-open interaction refreshes the current date format before rendering the picker."
+        },
+        {
+          "sourceScenario": "should open view when datetime picker opened",
+          "sourceLine": 133,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle"
+          ],
+          "status": "mapped",
+          "note": "The Core test calls the public picker open method and verifies the overlay without activating the toggle."
+        },
+        {
+          "sourceScenario": "should open view when toggle clicked",
+          "sourceLine": 145,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+          ],
+          "status": "mapped",
+          "note": "The Core rendered contract opens the real overlay through the visible picker toggle."
+        },
+        {
+          "sourceScenario": "should be able to change the format via caseField",
+          "sourceLine": 158,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
+            "DateTimePicker rendered migration contracts applies the current date format when the picker opens"
+          ],
+          "status": "mapped",
+          "note": "The Core host changes the current field format after initialization and verifies both focus and picker-open update paths."
+        },
+        {
+          "sourceScenario": "should be able to confirm the selected datetime",
+          "sourceLine": 202,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
+            "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators"
+          ],
+          "status": "mapped",
+          "note": "Core confirms the calendar selection and asserts both the default and custom formatted value plus owner-form state."
+        },
+        {
+          "sourceScenario": "should be able to change the selected date",
+          "sourceLine": 222,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+          ],
+          "status": "mapped",
+          "note": "The Core rendered journey changes the calendar day and confirms the saved owner-form value."
+        },
+        {
+          "sourceScenario": "should render weekday headings from Monday to Sunday",
+          "sourceLine": 257,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+          ],
+          "status": "mapped",
+          "note": "The Core rendered calendar checks Monday-first weekday headings."
+        },
+        {
+          "sourceScenario": "should be able to confirm datepicker concurs with formatting",
+          "sourceLine": 288,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators"
+          ],
+          "status": "mapped",
+          "note": "The Core test selects a calendar day, confirms it, and checks the configured custom separators and saved value."
+        },
+        {
+          "sourceScenario": "should be able to confirm datepicker concurs with formatting for field_type Date",
+          "sourceLine": 338,
+          "coreIds": [
+            "DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format"
+          ],
+          "status": "mapped",
+          "note": "The Core Date-only overlay test confirms format and owning form values without a time panel."
+        },
+        {
+          "sourceScenario": "should be able to change the selected time (hours and minutes)",
+          "sourceLine": 393,
+          "coreIds": [],
+          "status": "skipped",
+          "note": "The exact current Toolkit source case is xit and is excluded from active parity counts."
+        },
+        {
+          "sourceScenario": "should update the selected seconds",
+          "sourceLine": 432,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+          ],
+          "status": "mapped",
+          "note": "The Core user interaction changes visible seconds, confirms the picker, and verifies the committed input and form value; it does not directly assert ngxmc internal callback identity."
+        },
+        {
+          "sourceScenario": "should be able to change the selected time (hours) via AM and PM button",
+          "sourceLine": 464,
+          "coreIds": [],
+          "status": "skipped",
+          "note": "The exact current Toolkit source case is xit and is excluded from active parity counts."
+        },
+        {
+          "sourceScenario": "should be able to change the selected year, month and date",
+          "sourceLine": 507,
+          "coreIds": [
+            "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form"
+          ],
+          "status": "mapped",
+          "note": "The Core overlay navigates year and month views, selects a day, and verifies the resulting display and owner form."
+        },
+        {
+          "sourceScenario": "should set the correct maximum and minimum",
+          "sourceLine": 569,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar"
+          ],
+          "status": "mapped",
+          "note": "The Core test renders min/max dates and verifies disabled state outside the inclusive range and enabled state at both boundaries."
+        },
+        {
+          "sourceScenario": "should be able to confirm datepicker formatting is wrong",
+          "sourceLine": 593,
+          "coreIds": [],
+          "status": "gap",
+          "note": "The source assertion exercises malformed formatting behavior without an equivalent retained Core error contract."
+        },
+        {
+          "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
+          "sourceLine": 618,
+          "coreIds": [
+            "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
+          ],
+          "status": "partial",
+          "note": "Core asserts normalized dateControl and owner-form values, but this current Toolkit case additionally requires dateChange.emit; Core exposes no equivalent output."
+        },
+        {
+          "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
+          "sourceLine": 630,
+          "coreIds": [],
+          "status": "partial",
+          "note": "This duplicate source case asserts only a separately computed invalid-date string, not the component result; it does not prove empty-input focusOut parity."
+        }
       ]
     },
     {
@@ -54758,7 +55023,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-reason-code/ccd-link-cases-reason-code.pipe.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at Toolkit origin/master aa05ad3776c691e94d4665b425302c17fb9fb160",
           "sourceSpecSha256": "9e097addd0f4ee570d061d749c54ab82233fbde0e94254f9740824143c5d9490",
           "caseInventory": {
             "active": 4,
@@ -54792,22 +55057,26 @@
             {
               "sourceScenario": "should transform as undefined when invalid reason code is being passsed",
               "sourceLine": 81,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No focused Core assertion covers unknown outgoing reason codes."
+              "coreIds": [
+                "Linked case reason label rendering migration contract renders an unknown outgoing reason as undefined"
+              ],
+              "status": "mapped",
+              "note": "A rendered host passes this unknown outgoing reason through the public outgoing-reason pipe and asserts the result is undefined."
             },
             {
               "sourceScenario": "should transform as undefined when no reason code is being passsed",
               "sourceLine": 85,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No focused Core assertion covers an empty outgoing reason code."
+              "coreIds": [
+                "Linked case reason label rendering migration contract renders an empty outgoing reason as undefined"
+              ],
+              "status": "mapped",
+              "note": "A rendered host passes this empty outgoing reason through the public outgoing-reason pipe and asserts the result is undefined."
             }
           ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at Toolkit origin/master aa05ad3776c691e94d4665b425302c17fb9fb160",
           "sourceSpecSha256": "712e32e3678b2ffedac6441076b9727083aac3ebcf94bce837c0c41e29002ee3",
           "caseInventory": {
             "active": 4,
@@ -54841,16 +55110,20 @@
             {
               "sourceScenario": "should transform as undefined when invalid reason code is being passsed",
               "sourceLine": 81,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No focused Core assertion covers unknown incoming reason codes."
+              "coreIds": [
+                "Linked case reason label rendering migration contract renders an unknown incoming reason as undefined"
+              ],
+              "status": "mapped",
+              "note": "A rendered host passes this unknown incoming reason through the public incoming-reason pipe and asserts the result is undefined."
             },
             {
               "sourceScenario": "should transform as undefined when no reason code is being passsed",
               "sourceLine": 85,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No focused Core assertion covers an empty incoming reason code."
+              "coreIds": [
+                "Linked case reason label rendering migration contract renders an empty incoming reason as undefined"
+              ],
+              "status": "mapped",
+              "note": "A rendered host passes this empty incoming reason through the public incoming-reason pipe and asserts the result is undefined."
             }
           ]
         }
@@ -54867,16 +55140,32 @@
         {
           "lane": "editorUnit",
           "id": "Advanced search readers shows the host linked-case reason in both existing table directions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reason label rendering migration contract renders an unknown outgoing reason as undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reason label rendering migration contract renders an empty outgoing reason as undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reason label rendering migration contract renders an unknown incoming reason as undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reason label rendering migration contract renders an empty incoming reason as undefined"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/linked-cases-read"
       ],
       "disposition": "reuse",
-      "rationale": "Both pinned CLR002-to-Bail cases now have rendered Core contracts over the exported pipes. Other interpolation remains partial because the exact source description literal differs; invalid and empty-code source cases remain unmapped.",
+      "rationale": "Rendered Core checks cover CLR002, unknown CLR005, and empty reason values for incoming and outgoing public pipes. OtherDescription interpolation remains partial because the Core description literal differs from the pinned Toolkit source literal.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-reason-code/ccd-link-cases-reason-code.pipe.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-reason-code/ccd-link-cases-reason-code.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe.spec.ts",
         "tests/editor/linked-case-reason-labels.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -54888,7 +55177,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Unknown and empty reason-code fallback assertions remain unimplemented in Core."
+        "OtherDescription interpolation remains partial because the Core test uses a different description literal than the pinned source case."
       ]
     },
     {
@@ -55614,6 +55903,127 @@
         "Core currently renders native date inputs instead of Toolkit's paired ccd-datetime-picker widgets. Translated labels/errors and error markers produced by a real picker are not demonstrated by the component-unit contracts.",
         "The exact Core combined suite validates the Workbasket integration; external consumer query serialization and paired-picker behavior remain unproven until application adoption."
       ]
+    },
+    {
+      "id": "toolkit-full-access-special-tab-ordering",
+      "family": "toolkit",
+      "contract": "The full-access case viewer preserves CCD-supplied special-tab order and only renders configured fallback tabs when that special tab is absent.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+          "runner": "Toolkit master spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+          "caseInventory": {
+            "active": 83,
+            "skipped": 9
+          },
+          "scenarios": [
+            "should retain CCD special-tab positions and only prepend missing special tabs",
+            "should render all CCD-supplied special tabs in their CCD order without fallback duplicates"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should retain CCD special-tab positions and only prepend missing special tabs",
+              "coreIds": [
+                "Full-access case viewer rendered contracts preserves CCD special-tab positions and prepends only missing special tabs"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core viewer keeps the CCD TaskLauncher tab in the case-supplied position and prepends only the missing Roles and access fallback."
+            },
+            {
+              "sourceScenario": "should render all CCD-supplied special tabs in their CCD order without fallback duplicates",
+              "coreIds": [
+                "Full-access case viewer rendered contracts renders CCD special tabs in CCD order without fallback duplicates"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core viewer retains CCD Tasks, Roles and Hearings order and omits all three configured duplicates."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts preserves CCD special-tab positions and prepends only missing special tabs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts renders CCD special tabs in CCD order without fallback duplicates"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core keeps its existing full-access viewer and renders the CCD-provided special tab in place, while supplying only missing configured fallback tabs. The two cases do not change resolver, authentication or consumer wiring claims.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+        "tests/editor/full-access-view.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit case-viewer maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Only the two current special-tab source cases are mapped here; the remaining source cases keep their existing dispositions. Consumer integration and human acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-focus-element-directive",
+      "family": "toolkit",
+      "contract": "FocusElementDirective focuses only its annotated host after initial content setup.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/focus-element/focus-element.directive.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit origin/master aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "093222f85e753adb8c57995876368296d5726fa5d0319d3a16f357b6dd23c693",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should focus input element"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should focus input element",
+              "coreIds": [
+                "FocusElementDirective Toolkit parity focuses the annotated host after the initial content setup"
+              ],
+              "status": "mapped",
+              "note": "A TestBed host includes two unannotated inputs and one focusElement input; only the annotated input focus spy is called after detectChanges."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FocusElementDirective Toolkit parity focuses the annotated host after the initial content setup"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core directive contract matches the pinned Toolkit focus lifecycle on the annotated input and explicitly proves sibling inputs are not focused.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/directives/focus-element/focus-element.directive.spec.ts",
+        "tests/editor/focus-element-directive-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
     }
   ]
 }

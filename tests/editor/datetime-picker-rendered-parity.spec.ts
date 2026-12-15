@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { DebugElement, getDebugNode, Pipe, PipeTransform } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DATE_LOCALE } from '@angular/material/core';
+import { MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import {
@@ -35,7 +35,7 @@ class ErrorPipe implements PipeTransform { transform(value: unknown) { return va
 let fixture: ReturnType<typeof TestBed.createComponent<DatetimePickerComponent>> | undefined;
 afterEach(() => { fixture?.destroy(); fixture = undefined; });
 
-async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss') {
+async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min: Date; max: Date }) {
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule, MatButtonModule, NgxMatDatepickerActions, NgxMatDatepickerApply,
       NgxMatDatepickerInput, NgxMatDatepickerToggle, NgxMatDatetimepicker],
@@ -46,7 +46,12 @@ async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss') {
   const host = fixture.componentInstance;
   const caseField = Object.assign(new CaseField(), {
     id: 'eventDate', label: 'Event date', isMandatory: true, display_context_parameter: `#DATETIMEENTRY(${dateTimeEntryFormat})`,
-    value: '2024-01-15T09:10:11.000', field_type: Object.assign(new FieldType(), { id: 'DateTime', type: 'DateTime' })
+    value: '2024-01-15T09:10:11.000',
+    field_type: Object.assign(new FieldType(), {
+      id: 'DateTime',
+      type: 'DateTime',
+      ...(bounds ? { min: bounds.min, max: bounds.max } : {})
+    })
   });
   host.caseField = caseField;
   host.formGroup = new FormGroup({ eventDate: new FormControl(caseField.value) });
@@ -61,6 +66,72 @@ async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss') {
 }
 
 describe('DateTimePicker rendered migration contracts', () => {
+  it('opens the overlay through the picker API without using the toggle', async () => {
+    const { fixture: current, host } = await mount();
+    expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).toBeNull();
+
+    host.datetimePicker.open();
+    current.detectChanges();
+    await current.whenStable();
+
+    expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).not.toBeNull();
+  });
+
+  it('applies the current date format when the input receives focus', async () => {
+    const { fixture: current, host } = await mount();
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    const focusedFormat = 'YYYY-MM-DD HH:mm:ss';
+    host.dateTimeEntryFormat = focusedFormat;
+
+    await userEvent.click(input);
+    current.detectChanges();
+
+    const formats = current.debugElement.injector.get(MAT_DATE_FORMATS);
+    expect(formats.parse.dateInput).toBe(focusedFormat);
+    expect(formats.display.dateInput).toBe(focusedFormat);
+  });
+
+  it('applies the current date format when the picker opens', async () => {
+    const { fixture: current, host } = await mount();
+    const openedFormat = 'YYYY-MM-DD HH:mm:ss';
+    host.dateTimeEntryFormat = openedFormat;
+    const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
+
+    await userEvent.click(toggle);
+    current.detectChanges();
+    await current.whenStable();
+
+    expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).not.toBeNull();
+    const formats = current.debugElement.injector.get(MAT_DATE_FORMATS);
+    expect(formats.parse.dateInput).toBe(openedFormat);
+    expect(formats.display.dateInput).toBe(openedFormat);
+  });
+
+  it('applies the field minimum and maximum dates to the rendered calendar', async () => {
+    const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', {
+      min: new Date('2024-01-10T00:00:00.000'),
+      max: new Date('2024-01-20T00:00:00.000')
+    });
+
+    const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
+    await userEvent.click(toggle);
+    current.detectChanges();
+    await current.whenStable();
+
+    const overlay = document.querySelector('.cdk-overlay-pane.mat-datepicker-popup');
+    expect(overlay).not.toBeNull();
+    const dayCell = (day: number) => Array.from(overlay!.querySelectorAll<HTMLButtonElement>('.mat-calendar-body-cell'))
+      .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === String(day));
+    expect(dayCell(9)?.getAttribute('aria-disabled')).toBe('true');
+    expect(dayCell(9)?.classList.contains('mat-calendar-body-disabled')).toBe(true);
+    expect(dayCell(10)?.getAttribute('aria-disabled')).toBeNull();
+    expect(dayCell(10)?.classList.contains('mat-calendar-body-disabled')).toBe(false);
+    expect(dayCell(20)?.getAttribute('aria-disabled')).toBeNull();
+    expect(dayCell(20)?.classList.contains('mat-calendar-body-disabled')).toBe(false);
+    expect(dayCell(21)?.getAttribute('aria-disabled')).toBe('true');
+    expect(dayCell(21)?.classList.contains('mat-calendar-body-disabled')).toBe(true);
+  });
+
   it('opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control', async () => {
     const { fixture: current, host } = await mount();
     expect(host.showSeconds).toBe(true);

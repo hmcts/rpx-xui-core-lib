@@ -20,6 +20,7 @@ import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { ConvertHrefToRouterService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/convert-href-to-router.service';
 import { LinkedCasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/services';
 import { CaseFlagStateService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/case-flag-state.service';
+import { userEvent } from 'vitest/browser';
 
 export const registered = true;
 let fixture: ComponentFixture<CaseFullAccessViewComponent> | undefined;
@@ -41,7 +42,13 @@ function details(): CaseView {
     ]
   });
 }
-async function mount(caseDetails = details(), options: { print?: boolean; selector?: boolean; activityEnabled?: boolean } = {}) {
+async function mount(caseDetails = details(), options: {
+  print?: boolean;
+  selector?: boolean;
+  activityEnabled?: boolean;
+  prependedTabs?: CaseTab[];
+  appendedTabs?: CaseTab[];
+} = {}) {
   const errors = new Subject<unknown>();
   const routes = new Subject<NavigationEnd>();
   const navigate = vi.fn().mockResolvedValue(true);
@@ -91,6 +98,8 @@ async function mount(caseDetails = details(), options: { print?: boolean; select
   fixture.componentRef.setInput('caseDetails', caseDetails);
   fixture.componentRef.setInput('hasPrint', options.print ?? true);
   fixture.componentRef.setInput('hasEventSelector', options.selector ?? true);
+  fixture.componentRef.setInput('prependedTabs', options.prependedTabs ?? []);
+  fixture.componentRef.setInput('appendedTabs', options.appendedTabs ?? []);
   document.body.appendChild(fixture.nativeElement);
   await render();
   return {
@@ -154,6 +163,70 @@ describe('Full-access case viewer rendered contracts', () => {
     await render();
     expect(root.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toContain('Later');
     expect(root.querySelector('ccd-read-text-field')!.textContent).toContain('Second tab value');
+  });
+
+  it('preserves CCD special-tab positions and prepends only missing special tabs', async () => {
+    const caseDetails = details();
+    caseDetails.tabs = [
+      Object.assign(new CaseTab(), { id: 'overview', label: 'Overview', order: 1, fields: [textField('summary', 'Visible summary')] }),
+      Object.assign(new CaseTab(), {
+        id: 'ccdTasks', label: 'CCD tasks', order: 2,
+        fields: [textField('TaskLauncher', '')]
+      }),
+      Object.assign(new CaseTab(), { id: 'caseNotes', label: 'Case notes', order: 3, fields: [] })
+    ];
+    const rolesFallback = Object.assign(new CaseTab(), { id: 'roles-and-access', label: 'Roles and access', fields: [] });
+
+    const { view, root } = await mount(caseDetails, { prependedTabs: [rolesFallback] });
+
+    expect(Array.from(root.querySelectorAll('[role="tab"]')).map(tab => tab.textContent!.trim())).toEqual([
+      'Roles and access', 'Overview', 'CCD tasks', 'Case notes'
+    ]);
+    expect(view.viewerTabs.map(tab => tab.contentType)).toEqual(['roles-and-access', 'case', 'tasks', 'case']);
+  });
+
+  it('renders CCD special tabs in CCD order without fallback duplicates', async () => {
+    const caseDetails = details();
+    caseDetails.tabs = [
+      Object.assign(new CaseTab(), { id: 'overview', label: 'Overview', order: 1, fields: [textField('summary', 'Visible summary')] }),
+      Object.assign(new CaseTab(), {
+        id: 'ccdTasks', label: 'CCD tasks', order: 2,
+        fields: [textField('TaskLauncher', '')]
+      }),
+      Object.assign(new CaseTab(), {
+        id: 'ccdRoles', label: 'CCD roles', order: 3,
+        fields: [textField('RolesLauncher', '')]
+      }),
+      Object.assign(new CaseTab(), {
+        id: 'ccdHearings', label: 'CCD hearings', order: 4,
+        fields: [textField('HearingsLauncher', '')]
+      }),
+      Object.assign(new CaseTab(), { id: 'caseNotes', label: 'Case notes', order: 5, fields: [] })
+    ];
+    const fallbackTabs = [
+      Object.assign(new CaseTab(), { id: 'tasks', label: 'Tasks', fields: [] }),
+      Object.assign(new CaseTab(), { id: 'roles-and-access', label: 'Roles and access', fields: [] })
+    ];
+    const hearingsFallback = Object.assign(new CaseTab(), { id: 'hearings', label: 'Hearings', fields: [] });
+
+    const { view, root } = await mount(caseDetails, {
+      selector: false,
+      prependedTabs: fallbackTabs,
+      appendedTabs: [hearingsFallback]
+    });
+
+    expect(Array.from(root.querySelectorAll('[role="tab"]')).map(tab => tab.textContent!.trim())).toEqual([
+      'Overview', 'CCD tasks', 'CCD roles', 'CCD hearings', 'Case notes'
+    ]);
+    expect(view.viewerTabs.map(tab => tab.contentType)).toEqual([
+      'case', 'tasks', 'roles-and-access', 'hearings', 'case'
+    ]);
+
+    const taskTab = Array.from(root.querySelectorAll<HTMLElement>('[role="tab"]'))
+      .find(tab => tab.textContent!.trim() === 'CCD tasks')!;
+    await userEvent.click(taskTab);
+    await render();
+    expect(root.querySelector('exui-tasks-ce')).not.toBeNull();
   });
 
   it('selects the rendered tab after route navigation and releases route listeners on destroy', async () => {

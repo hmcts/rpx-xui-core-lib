@@ -7683,7 +7683,18 @@
       "Read field filtering migration contract isolated collection show-condition context parity hides date fields when the collection item has no date discriminator",
       "Read field filtering migration contract isolated collection show-condition context parity keeps root conditions for a prefixed complex field outside a collection",
       "Read field filtering migration contract isolated collection show-condition context parity does not mutate shared form data when sibling values include undefined",
-      "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value"
+      "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value",
+      "Full-access case viewer rendered contracts preserves CCD special-tab positions and prepends only missing special tabs",
+      "Full-access case viewer rendered contracts renders CCD special tabs in CCD order without fallback duplicates",
+      "DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle",
+      "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
+      "DateTimePicker rendered migration contracts applies the current date format when the picker opens",
+      "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar",
+      "Linked case reason label rendering migration contract renders an unknown outgoing reason as undefined",
+      "Linked case reason label rendering migration contract renders an empty outgoing reason as undefined",
+      "Linked case reason label rendering migration contract renders an unknown incoming reason as undefined",
+      "Linked case reason label rendering migration contract renders an empty incoming reason as undefined",
+      "FocusElementDirective Toolkit parity focuses the annotated host after the initial content setup"
     ]
   },
   "cookieBannerUnit": {
