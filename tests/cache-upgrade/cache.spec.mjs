@@ -61,6 +61,20 @@ for (const [cohort, core] of [['baseline', 'core-baseline'], ['aligned', 'core']
     await expect(page.getByTestId('phrase')).toHaveText('Helo byd');
     await expect.poll(async () => (await readCache(page)).rows.length).toBe(1);
     await expireCachedTranslation(page);
+    if (cohort === 'aligned') {
+      const expired = await readCache(page);
+      expect(expired.rows.map((row) => ({
+        phrase: row.phrase,
+        lang: row.lang,
+        translation: row.translation.translation,
+        validity: row.validity,
+      }))).toEqual([{
+        phrase: 'Hello world',
+        lang: 'cy',
+        translation: 'Helo byd',
+        validity: '2000-01-01T00:00:00.000Z',
+      }]);
+    }
     const release = await delayWelshTranslation(page, route => route.fulfill({ json: { translations: { 'Hello world': 'Helo newydd' } } }));
     const requested = page.waitForRequest('**/translations/cy');
     try {
@@ -76,7 +90,16 @@ for (const [cohort, core] of [['baseline', 'core-baseline'], ['aligned', 'core']
       await expect(page.getByTestId('phrase'), 'Expired text must stay absent while the refresh response is held').not.toContainText('Helo byd');
       release();
       await expect(page.getByTestId('phrase')).toHaveText('Helo newydd');
-      await expect.poll(async () => (await readCache(page)).rows.map((row) => row.translation.translation)).toEqual(['Helo newydd']);
+      if (cohort === 'aligned') {
+        await expect.poll(async () => (await readCache(page)).rows.map((row) => ({
+          phrase: row.phrase,
+          lang: row.lang,
+          translation: row.translation.translation,
+          valid: Date.parse(row.validity) > Date.now(),
+        }))).toEqual([{ phrase: 'Hello world', lang: 'cy', translation: 'Helo newydd', valid: true }]);
+      } else {
+        await expect.poll(async () => (await readCache(page)).rows.map((row) => row.translation.translation)).toEqual(['Helo newydd']);
+      }
       expect(requests).toEqual([{ phrases: ['Hello world'] }, { phrases: ['Hello world'] }]);
       expect(scripts).toContain('/legacy/main.js');
       expect(scripts).toContain(`/${core}/main.js`);

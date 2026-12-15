@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { MediaViewerModule } from '@hmcts/media-viewer';
-import { CaseFullAccessViewComponent, CaseViewerComponent, CaseViewerModule, DraftService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { CaseFullAccessViewComponent, CaseNotifier, CaseViewerComponent, CaseViewerModule, DraftService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { AbstractAppConfig, AuthService, CaseField, CaseTab, CaseView, FieldType, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
@@ -141,6 +141,7 @@ describe('Full-access case viewer rendered contracts', () => {
       Object.assign(new CaseTab(), { id: 'input-overview', label: 'Input overview', order: 1, fields: [] }),
       Object.assign(new CaseTab(), { id: 'input-extra', label: 'Input extra tab', order: 2, fields: [] })
     ];
+    TestBed.overrideProvider(CaseNotifier, { useValue: { caseView: new Subject<CaseView>().asObservable() } });
     await configureViewer(routeDetails);
     const viewer = TestBed.createComponent(CaseViewerComponent);
     const root = viewer.nativeElement as HTMLElement;

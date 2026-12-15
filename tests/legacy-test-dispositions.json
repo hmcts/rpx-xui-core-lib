@@ -38465,7 +38465,8 @@
           "core": {
             "lane": "browser",
             "id": "advanced filter select-all persists concrete keys and supports deselection"
-          }
+          },
+          "coverage": "The rendered browser contract checks all three checkbox states, persists the exact all/civil/family payload, then deselects Family and persists only Civil."
         },
         {
           "legacy": "advanced filter — exceeding one selected category displays an error and blocks persistence until corrected",
@@ -39105,7 +39106,7 @@
             },
             {
               "sourceScenario": "S3 restores Welsh from cookie and cache after reload, then returns to English",
-              "status": "partial",
+              "status": "mapped",
               "core": [
                 {
                   "lane": "browser",
@@ -39117,7 +39118,7 @@
                   }
                 }
               ],
-              "boundary": "Core verifies the Welsh cookie and real IndexedDB content across reload, then English text and preference across a second reload with one Welsh request. The Core diagnostic page differs from the source demo."
+              "boundary": "The Core browser contract verifies real cookie and IndexedDB reuse across reload, no additional POST in the source-aligned 700 ms window after rendering cached Welsh, and the English language preference and text after switching back. Consumer acceptance remains separate."
             },
             {
               "sourceScenario": "S4 falls back to test-mode text when the translation API fails",
