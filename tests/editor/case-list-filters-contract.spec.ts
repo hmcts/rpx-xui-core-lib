@@ -1,18 +1,27 @@
+import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DefinitionsService } from '@hmcts/rpx-xui-core-lib/case/definitions';
-import { CaseListFiltersComponent, CaseListFiltersModule } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import {
+  CaseListFiltersComponent, CaseListFiltersModule, PaletteModule, WorkbasketFiltersModule
+} from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import {
   WORKBASKET_ALERTS, WORKBASKET_FILTER_STORAGE, WORKBASKET_INPUT_SOURCE, WORKBASKET_JURISDICTION
 } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import type { WorkbasketApplyEvent, WorkbasketFilterValidationError } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { READ_ACCESS } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-view/access-types.model';
+
+@Component({ selector: 'ccd-field-write', template: '' })
+class UnusedDynamicWorkbasketField {
+  readonly caseField = input<unknown>();
+  readonly formGroup = input<unknown>();
+  readonly isExpanded = input<boolean>();
+  readonly isInSearchBlock = input<boolean>();
+}
 
 describe('Case list filters compatibility contract', () => {
   it('hides the wrapper when no jurisdictions are available', () => {
@@ -55,7 +64,7 @@ describe('Case list filters compatibility contract', () => {
     const jurisdiction = { id: 'PROBATE', name: 'Probate', caseTypes: [{ id: 'Grant', name: 'Grant' }] };
     const setLocalStorage = vi.fn();
     await TestBed.configureTestingModule({
-      imports: [CaseListFiltersModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [CaseListFiltersModule],
       providers: [
         provideRouter([]),
         { provide: DefinitionsService, useValue: { getJurisdictions: () => of([jurisdiction]) } },
@@ -68,6 +77,10 @@ describe('Case list filters compatibility contract', () => {
         },
         { provide: RpxTranslationService, useValue: { getTranslation$: (label: string) => of(label) } }
       ]
+    }).overrideModule(WorkbasketFiltersModule, {
+      remove: { imports: [PaletteModule] },
+      // Native dates do not use the dynamic field writers or their viewer dependencies.
+      add: { imports: [UnusedDynamicWorkbasketField] }
     }).compileComponents();
     const fixture = TestBed.createComponent(CaseListFiltersComponent);
     fixture.componentRef.setInput('defaults', { jurisdiction_id: 'PROBATE', case_type_id: 'Grant' });
