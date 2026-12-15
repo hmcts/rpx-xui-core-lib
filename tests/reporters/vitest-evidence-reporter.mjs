@@ -66,12 +66,18 @@ export default class VitestEvidenceReporter extends JUnitReporter {
   }
 
   async onTestRunEnd(modules, errors, reason) {
-    await super.onTestRunEnd(modules);
     const output = process.env.XUI_VITEST_RECEIPT;
     if (!output) throw new Error('XUI_VITEST_RECEIPT is required for contract evidence');
     mkdirSync(dirname(output), { recursive: true });
     const report = collectVitestResults(modules.map(module => module.task), errors, this.consoleErrors, reason);
-    let retentionError;
+    const finalizationErrors = [];
+    try {
+      await super.onTestRunEnd(modules);
+    } catch (error) {
+      report.complete = false;
+      report.junitError = formatErrorMessage(error);
+      finalizationErrors.push(error);
+    }
     try {
       report.failureScreenshots = retainNativeFailureScreenshots(this.screenshots, modules.map(module => ({
         filepath: module.task.filepath, state: module.task.result?.state, outputRoot: module.project.config.root
@@ -81,10 +87,10 @@ export default class VitestEvidenceReporter extends JUnitReporter {
       }
     } catch (error) {
       report.complete = false;
-      report.failureScreenshotError = error.message;
-      retentionError = error;
+      report.failureScreenshotError = formatErrorMessage(error);
+      finalizationErrors.push(error);
     }
     writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
-    if (retentionError) throw retentionError;
+    if (finalizationErrors.length > 0) throw finalizationErrors[0];
   }
 }
