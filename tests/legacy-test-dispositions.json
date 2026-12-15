@@ -39190,7 +39190,7 @@
             },
             {
               "sourceScenario": "switches both languages with the keyboard after the language control is replaced",
-              "status": "partial",
+              "status": "mapped",
               "core": [
                 {
                   "lane": "browser",
@@ -39202,7 +39202,7 @@
                   }
                 }
               ],
-              "boundary": "The real browser exercises replacement and keyboard operation on the Core diagnostic page. The pinned source keyboard matrix and app-owned language control remain distinct."
+              "boundary": "The diagnostic host verifies the language state, old control removal, native keyboard focus and activation, translated and restored phrases, exactly one Welsh POST with the source phrase, and no application errors in Chromium, Firefox and WebKit. Firefox font diagnostics are retained with proof of the loaded assets. The Webapp-owned controls and consumer acceptance remain separate."
             },
             {
               "sourceScenario": "restores the Welsh cookie through the API when the browser cache is empty",
