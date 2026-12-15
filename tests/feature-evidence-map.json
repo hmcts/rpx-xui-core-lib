@@ -8434,6 +8434,14 @@
           "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper"
         ]
       }
+    },
+    {
+      "feature": "Toolkit AuthService sign-in redirect construction",
+      "contracts": {
+        "editorUnit": [
+          "AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin"
+        ]
+      }
     }
   ],
   "suiteGroups": [

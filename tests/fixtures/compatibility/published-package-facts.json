@@ -260,6 +260,111 @@
     }
   },
   {
+    "name": "@hmcts/media-viewer",
+    "version": "4.2.49",
+    "gitHead": "f4b556b8a7ed9a2bc157ffa7eef840f88eabac1c",
+    "registryRetrievedOn": "2026-12-15",
+    "dependencies": {
+      "uuid": "^11.1.1",
+      "tslib": "^2.3.0",
+      "pdfjs-dist": "^4.10.38",
+      "mutable-div": "^2.0.0",
+      "moment-timezone": "^0.6.2",
+      "socket.io-client": "^4.8.0",
+      "@swimlane/ngx-datatable": "^23.0.1"
+    },
+    "peerDependencies": {
+      "rxjs": "^7.8.2",
+      "ngx-chips": "3.0.0",
+      "@ngrx/store": "^20",
+      "@angular/cdk": "^20.0.0",
+      "@angular/core": "^20.0.0",
+      "@ngrx/effects": "^20",
+      "@angular/forms": "^20.0.0",
+      "@angular/common": "^20.0.0",
+      "@angular/router": "^20.0.0",
+      "@angular/animations": "^20.0.0",
+      "rpx-xui-translation": "1.2.18",
+      "@ngrx/store-devtools": "^20",
+      "@angular/platform-browser": "^20.0.0"
+    },
+    "dist": {
+      "shasum": "191c8559db53e3e19d6dd740041c41b164db24b4",
+      "tarball": "https://registry.npmjs.org/@hmcts/media-viewer/-/media-viewer-4.2.49.tgz",
+      "fileCount": 248,
+      "integrity": "sha512-xWhcpYVifX/9jJH71j0ZxEWzBnMN7dVcR1aSQBXLREJnMH381G39ROqy0QGJHZHB9jkQFfKTemSxA8Co6C8oyw==",
+      "signatures": [
+        {
+          "sig": "MEYCIQDhsrSqPg+f9p88eYaJ1E5HgNhqsr+YqvBbfdtg+PH++wIhAMeCFpQDmSNPMcvpMQ6QzPUMMSWMWeIxjeyufCy4Ga1h",
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        },
+        {
+          "sig": "MEUCIQCFmO7H8p+8k2gZd+QR5fyGftDdI9oLJYGJ0907Ct190gIgbVWlbJUGG+fM0oOjhJ4bR1jrULZM7PPjDKTrmI+Snkg=",
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        }
+      ],
+      "attestations": {
+        "url": "https://registry.npmjs.org/-/npm/v1/attestations/@hmcts%2fmedia-viewer@4.2.49",
+        "provenance": {
+          "predicateType": "https://slsa.dev/provenance/v1"
+        }
+      },
+      "unpackedSize": 46926033
+    }
+  },
+  {
+    "name": "@hmcts/media-viewer",
+    "version": "4.2.50",
+    "gitHead": "4b58d5e6e59d88023d5e9a4583e832bd46c4a662",
+    "dependencies": {
+      "uuid": "^11.1.1",
+      "tslib": "^2.3.0",
+      "pdfjs-dist": "^4.10.38",
+      "moment-timezone": "^0.6.2",
+      "socket.io-client": "^4.8.0",
+      "@swimlane/ngx-datatable": "23.0.1"
+    },
+    "peerDependencies": {
+      "rxjs": "^7.8.2",
+      "ngx-chips": "3.0.0",
+      "@ngrx/store": "^20",
+      "@angular/cdk": "^20.0.0",
+      "@angular/core": "^20.0.0",
+      "@ngrx/effects": "^20",
+      "@angular/forms": "^20.0.0",
+      "@angular/common": "^20.0.0",
+      "@angular/router": "^20.0.0",
+      "@angular/animations": "^20.0.0",
+      "rpx-xui-translation": "1.2.18",
+      "@ngrx/store-devtools": "^20",
+      "@angular/platform-browser": "^20.0.0"
+    },
+    "dist": {
+      "shasum": "f5d2622abfc2d72257df9b7cf684888947d4d2df",
+      "tarball": "https://registry.npmjs.org/@hmcts/media-viewer/-/media-viewer-4.2.50.tgz",
+      "fileCount": 251,
+      "integrity": "sha512-+Dgm555x14hafZS2RqXcB8rFtPEGS0/3e4pLSM1xnVUfQ8wNOt5F6bXSanxcThq+P8GFhz+2fg66/UeOakzjjA==",
+      "signatures": [
+        {
+          "sig": "MEQCIBUuOLetl8DgznTlkcSY9jmcqRfojlrX8AKh62cyv6MiAiAhavi/XDSnSM/BFV5wX3fGIVZpzdF0IzYyRalv5JHPuw==",
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        },
+        {
+          "sig": "MEUCIGEJtNfYcLqptFxD4AQpZAYiqimEVeaBGU8zS55OcmVFAiEA2sX+esaAJ2KiT1s0IKXHoIVJ0G0yXTVv0sejdqL7Qa4=",
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        }
+      ],
+      "attestations": {
+        "url": "https://registry.npmjs.org/-/npm/v1/attestations/@hmcts%2fmedia-viewer@4.2.50",
+        "provenance": {
+          "predicateType": "https://slsa.dev/provenance/v1"
+        }
+      },
+      "unpackedSize": 47284512
+    },
+    "registryRetrievedOn": "2026-12-15"
+  },
+  {
     "name": "@hmcts/ccpay-web-component",
     "version": "6.5.28",
     "gitHead": "fce049ffab53a07054707f55f151c82744d60f96",
@@ -294,6 +399,53 @@
         }
       },
       "unpackedSize": 2228154
+    }
+  },
+  {
+    "name": "ngx-editor",
+    "version": "19.1.1",
+    "gitHead": "470e21bf5769ac47d2ef34cac9628e54e189dc18",
+    "registryRetrievedOn": "2026-12-15",
+    "dependencies": {
+      "tslib": "^2.3.0",
+      "@floating-ui/dom": "^1.8.0",
+      "prosemirror-view": "^1.42.6",
+      "@floating-ui/core": "^1.8.0",
+      "prosemirror-model": "^1.25.12",
+      "prosemirror-state": "^1.4.4",
+      "prosemirror-keymap": "^1.2.3",
+      "prosemirror-tables": "^1.7.1",
+      "prosemirror-history": "^1.5.1",
+      "@types/trusted-types": "~2.0.7",
+      "prosemirror-commands": "^1.7.2",
+      "prosemirror-inputrules": "^1.5.1",
+      "prosemirror-schema-list": "^1.5.1"
+    },
+    "peerDependencies": {
+      "rxjs": ">=7.8.0",
+      "@angular/core": ">=22.0.0",
+      "@angular/forms": ">=22.0.0",
+      "@angular/common": ">=22.0.0",
+      "@angular/platform-browser": ">=22.0.0"
+    },
+    "dist": {
+      "shasum": "e46f75474e3b00e7bcd07102277b78e552f53ef4",
+      "tarball": "https://registry.npmjs.org/ngx-editor/-/ngx-editor-19.1.1.tgz",
+      "integrity": "sha512-9mVtohVMLDcpIV3/Yksjwb15fEHWHNOq3aFtMrYJPnxmnqU8NxFohzuFRptVuXp0EYMJ3RzQkbIsmksu9zVqRw==",
+      "fileCount": 22,
+      "unpackedSize": 563431,
+      "attestations": {
+        "url": "https://registry.npmjs.org/-/npm/v1/attestations/ngx-editor@19.1.1",
+        "provenance": {
+          "predicateType": "https://slsa.dev/provenance/v1"
+        }
+      },
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQCPlWldkJyS+kyOW3hBCjbSJVW4+H6FlG/EQ1u6FNDgegIgIrctzLOoxvQ9E89LSDzlAhuIIlWjPyneve4yIBjHjm0="
+        }
+      ]
     }
   }
 ]

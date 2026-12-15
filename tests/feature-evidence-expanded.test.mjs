@@ -1001,6 +1001,77 @@ test('Toolkit FocusService maps both pinned source behaviors to registered Core 
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit AuthService maps only the pinned sign-in redirect construction case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/auth/auth.service.spec.ts';
+  const hash = 'a94e62804fc259f71a6f7dec6e7b91ec3849e4d0e99f1e9e5ce3c3482f8195c3';
+  const scenario = 'should redirect IDAM login page';
+  const id = 'AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin';
+  const group = ledger.groups.find(item => item.id === 'toolkit-auth-service-redirect');
+  const sourceInventory = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const source = group?.legacy.find(item => item.path === path);
+  const feature = featureEvidence.features.find(item => item.feature === 'Toolkit AuthService sign-in redirect construction');
+
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'aa05ad3776c691e94d4665b425302c17fb9fb160');
+  assert.deepEqual([sourceInventory?.disposition, sourceInventory?.sourceSpecSha256, sourceInventory?.caseInventory],
+    ['mapped', hash, { active: 1, skipped: 0 }]);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
+    [hash, { active: 1, skipped: 0 }, [scenario]]);
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.status, item.coreIds]),
+    [[scenario, 'mapped', [id]]]);
+  assert.deepEqual(group?.core, [{ lane: 'editorUnit', id }]);
+  assert.deepEqual(feature?.contracts.editorUnit, [id]);
+  assert.ok(contracts.editorUnit.required.includes(id));
+  assert.ok(requiredSpecs.includes(id));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.match(group?.gaps[0] ?? '', /No OAuth exchange.*callback\/state validation/i);
+});
+
+test('Toolkit ReadCookieService and GreyBarService map only their pinned behavior cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const cases = [
+    {
+      groupId: 'toolkit-read-cookie-service',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/services/cookie/read-cookie-service.spec.ts',
+      hash: '54c16ef36f82dd3d787f358e76b3531c88e5659741afb0dac5bdbb51e6a3b51e',
+      scenarios: ['should get a cookie'],
+      ids: ['Event language cookie and task context keeps the raw value after the first equals sign and matches the exact cookie name']
+    },
+    {
+      groupId: 'toolkit-grey-bar-service-toggle-state',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/services/grey-bar.service.spec.ts',
+      hash: 'c38ce9a0c1fdb6a15a476e2a681453df6a617b9c0e528336701f7079149b11ad',
+      scenarios: ['test add toggled to show', 'test remove toggled to show'],
+      ids: ['GreyBarService migration contract tracks fields toggled to show and clears them when reset']
+    }
+  ];
+
+  for (const item of cases) {
+    const group = ledger.groups.find(candidate => candidate.id === item.groupId);
+    const inventory = ledger.sources.toolkit.testFiles.find(candidate => candidate.path === item.path);
+    const source = group?.legacy.find(candidate => candidate.path === item.path);
+    assert.deepEqual([inventory?.disposition, inventory?.sourceSpecSha256, inventory?.caseInventory],
+      ['mapped', item.hash, { active: item.scenarios.length, skipped: 0 }]);
+    assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
+      [item.hash, { active: item.scenarios.length, skipped: 0 }, item.scenarios]);
+    assert.deepEqual(source?.caseMappings.map(mapping => [mapping.sourceScenario, mapping.status, mapping.coreIds]),
+      item.scenarios.map(scenario => [scenario, 'mapped', item.ids]));
+    assert.deepEqual(group?.core.map(contract => contract.id), item.ids);
+    for (const id of item.ids) {
+      assert.ok(contracts.editorUnit.required.includes(id), `missing contract: ${id}`);
+      assert.ok(requiredSpecs.includes(id), `missing required spec: ${id}`);
+    }
+    assert.equal(group?.owner.acceptance, 'pending');
+    assert.equal(group?.consumerAcceptance, 'pending');
+  }
+});
+
 test('Toolkit OrganisationService self-spy smoke case stays unmapped consistently in both ledger views', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/organisation/organisation.service.spec.ts';

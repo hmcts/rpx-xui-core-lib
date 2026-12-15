@@ -258,17 +258,17 @@ test('translation identity may be not applicable only when the profile has no tr
   assert.throws(() => checkMatrixReport(report), /identity/);
 });
 
-test('the frozen MC profile preserves its declared and locked marked requirement over the provider default', () => {
+test('the current MC profile preserves its declared and locked marked requirement over the provider default', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   assert.equal(profile.actual_requirements.marked, '^18.0.5');
-  assert.equal(profile.locked_peer_versions.marked, '18.1.3');
-  assert.equal(hostDependencies(manifest, profile, { marked: '16.4.2' }).marked, '18.1.3');
+  assert.equal(profile.locked_peer_versions.marked, '18.4.0');
+  assert.equal(hostDependencies(manifest, profile, { marked: '16.4.2' }).marked, '18.4.0');
 });
 
 
-test('the refreshed MC profile preserves current telemetry, proxy, webpack and host resolution selections', () => {
+test('the current MC master profile preserves telemetry, proxy, webpack and host resolution selections', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
-  assert.equal(profile.gitHead, '4201968d71fcd6130525ae5817c4aeb000c7dc98');
+  assert.equal(profile.gitHead, '0b407dd5caddb773d0af72f8a4142c77f6b2a417');
   assert.equal(profile.actual_requirements.applicationinsights, '^3.17.1');
   assert.equal(profile.locked_peer_versions.applicationinsights, '3.17.1');
   assert.equal(profile.actual_requirements['global-agent'], '^4.1.3');
@@ -280,7 +280,7 @@ test('the refreshed MC profile preserves current telemetry, proxy, webpack and h
   assert.equal(dependencies.applicationinsights, '3.17.1');
   assert.equal(dependencies['global-agent'], '4.1.8');
   assert.equal(dependencies.webpack, '5.112.0');
-  assert.equal(dependencies.marked, '18.1.3');
+  assert.equal(dependencies.marked, '18.4.0');
   assert.equal(profile.manager, '4.17.1');
   assert.equal(profile.install_settings.npmMinimalAgeGate, 0);
   assert.equal(profile.install_settings.enableScripts, true);
@@ -288,32 +288,35 @@ test('the refreshed MC profile preserves current telemetry, proxy, webpack and h
   assert.equal(hostInstallSettings(profile, '/cache', '/global').enableScripts, true);
 });
 
-test('compatibility snapshots pin the latest reviewed application cohorts', () => {
+test('compatibility snapshots pin the currently fetched application master cohorts', () => {
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
   const expectedHeads = {
-    core: 'cfa0d49879841989425cf58e955f02dadccb199a',
-    'rpx-xui-webapp': '4201968d71fcd6130525ae5817c4aeb000c7dc98',
-    'rpx-xui-manage-organisations': '110265f6990611372540217d382852277cbcbe83',
-    'rpx-xui-approve-org': '156d0585552f6333c33c624667969c1a839de80b',
+    core: 'd3580ef916c22791b7fa60dee97173ce798f370d',
+    'rpx-xui-webapp': '0b407dd5caddb773d0af72f8a4142c77f6b2a417',
+    'rpx-xui-manage-organisations': '8c19a569294c8e627c51db40e817394280813442',
+    'rpx-xui-approve-org': '29f887fd0c5f2570ce65650eb4f9e1aadcf6d724',
   };
   for (const [id, sha] of Object.entries(expectedHeads)) {
     const profile = id === 'core' ? profiles.core : profiles.profiles.find((entry) => entry.id === id);
-    assert.equal(profile.gitHead, sha, `${id} profile must use its latest reviewed source`);
+    assert.equal(profile.gitHead, sha, `${id} profile must use its currently fetched source master`);
     assert.equal(source.sources[id].gitHead, sha, `${id} source hashes must bind to the same source`);
   }
   const webapp = profiles.profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   const manage = profiles.profiles.find((entry) => entry.id === 'rpx-xui-manage-organisations');
+  const approve = profiles.profiles.find((entry) => entry.id === 'rpx-xui-approve-org');
   assert.equal(webapp.actual_requirements['@angular/core'], '20.3.35');
-  assert.equal(webapp.actual_requirements['@hmcts/media-viewer'], '4.2.49');
+  assert.equal(webapp.actual_requirements['@hmcts/media-viewer'], '4.2.50');
   assert.equal(webapp.actual_requirements['rpx-xui-translation'], '1.2.19');
-  assert.equal(manage.actual_requirements['@hmcts/media-viewer'], '4.2.49');
+  assert.equal(manage.actual_requirements['@hmcts/media-viewer'], '4.2.50');
   assert.equal(manage.actual_requirements['rpx-xui-translation'], '1.2.19');
+  assert.equal(approve.actual_requirements['@angular/core'], '20.3.35');
+  assert.equal(approve.actual_requirements['ngx-editor'], '19.1.1');
 });
 
 test('standalone MC API retains declared runtime dependencies and explicit inherited-lock provenance', () => {
   const profile = fixture('profiles.json').standalone_mc_api;
-  assert.equal(profile.gitHead, '4201968d71fcd6130525ae5817c4aeb000c7dc98');
+  assert.equal(profile.gitHead, '0b407dd5caddb773d0af72f8a4142c77f6b2a417');
   assert.deepEqual(profile.actual_requirements, { applicationinsights: '^3.17.1', express: '^5.3.0' });
   assert.deepEqual(profile.locked_peer_versions, { applicationinsights: '3.17.1', express: '5.3.0' });
   assert.equal(profile.lock_source, 'yarn.lock (root); no api/yarn.lock exists');
@@ -337,7 +340,7 @@ test('only frozen source-owned MC resolutions enter the generated root and peer 
   assert.deepEqual(generated.resolutions, source.profiles[mc.id].host_resolutions);
   assert.equal(generated.dependencies.webpack, '5.112.0');
   assert.equal(generated.dependencies.applicationinsights, '3.17.1');
-  assert.equal(generated.dependencies.marked, '18.1.3');
+  assert.equal(generated.dependencies.marked, '18.4.0');
   for (const change of [
     { host_resolutions: { ...mc.host_resolutions, '@angular/core': '20.3.35' } },
     { host_resolutions: { ...mc.host_resolutions, '@opentelemetry/core': '^2.8.0' } },
@@ -357,7 +360,7 @@ test('only frozen source-owned MC resolutions enter the generated root and peer 
 test('MC root seeds the exact committed host lock before resolving prospective additions', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   const source = fixture('source-contract.json');
-  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/4201968d71fcd6130525ae5817c4aeb000c7dc98/yarn.lock');
+  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/0b407dd5caddb773d0af72f8a4142c77f6b2a417/yarn.lock');
   assert.equal(profile.lock_sha256, source.sources['rpx-xui-webapp'].files['yarn.lock']);
   assert.equal(profile.host_resolutions['@opentelemetry/core'], undefined);
 });
@@ -748,10 +751,25 @@ test('matrix CLI rejects unknown or duplicate artifact options before executing 
   }
 });
 
-test('Core viewer peer advertises only the current consumer patch version', () => {
+test('Core viewer peer remains pinned to 4.2.49', () => {
   const library = JSON.parse(readFileSync(new URL('../projects/core-lib/package.json', import.meta.url), 'utf8'));
   assert.equal(library.peerDependencies['@hmcts/media-viewer'], '4.2.49');
   assert.equal(library.peerDependenciesMeta['@hmcts/media-viewer'].optional, true);
+});
+
+test('current registry facts keep Media Viewer and ngx-editor peer conflicts visible', () => {
+  const facts = fixture('published-package-facts.json');
+  const coreViewer = facts.find((entry) => entry.name === '@hmcts/media-viewer' && entry.version === '4.2.49');
+  const viewer = facts.find((entry) => entry.name === '@hmcts/media-viewer' && entry.version === '4.2.50');
+  const editor = facts.find((entry) => entry.name === 'ngx-editor' && entry.version === '19.1.1');
+  assert.ok(coreViewer, 'Core peer Media Viewer release must have a recorded registry snapshot');
+  assert.ok(viewer, 'Current consumer Media Viewer release must have a recorded registry snapshot');
+  assert.ok(editor, 'Approve Org ngx-editor release must have a recorded registry snapshot');
+  assert.equal(coreViewer.peerDependencies['rpx-xui-translation'], '1.2.18');
+  assert.equal(viewer.peerDependencies['rpx-xui-translation'], '1.2.18');
+  assert.equal(coreViewer.dependencies['mutable-div'], '^2.0.0');
+  assert.equal(viewer.dependencies['mutable-div'], undefined);
+  assert.equal(editor.peerDependencies['@angular/core'], '>=22.0.0');
 });
 
 
