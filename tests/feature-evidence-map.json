@@ -1390,7 +1390,8 @@
           "reference data empty service codes emit an empty list without a request",
           "reference data shared request survives one consumer cancellation and populates the cache",
           "both reference data token alias directions share one service across injector boundaries",
-          "reference data shares one in-flight HTTP request across concurrent consumers"
+          "reference data shares one in-flight HTTP request across concurrent consumers",
+          "CommonLib locations stream returns the fetched location records"
         ],
         "package": [
           "package.ref-data-behavior",
@@ -2275,6 +2276,10 @@
           "package.find-task-name-graph",
           "package.search-work-type-graph",
           "package.find-work-type-graph"
+        ],
+        "editorUnit": [
+          "CommonLib LetDirective null-restoration parity keeps the rendered view connected while both aliases transition through null and restore",
+          "CommonLib SearchWorkType rendered parity selects a direct search result and renders the no-results option"
         ]
       }
     },
@@ -5160,6 +5165,12 @@
           {
             "projectName": "chromium",
             "title": "multiple service selections survive disabling and re-enabling without extra changes"
+          },
+          {
+            "projectName": "chromium",
+            "title": "FindService renders supplied service options in alphabetical order",
+            "feature": "filter-renderers",
+            "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
           }
         ],
         "package": [
@@ -8369,6 +8380,58 @@
       "contracts": {
         "editorUnit": [
           "FocusElementDirective Toolkit parity focuses the annotated host after the initial content setup"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit RouterHelperService URL segments",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit RouterHelperService parity returns URL path segments from the route root in order"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit collection-table case-field projection",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit collection-table case-fields pipe parity projects the single row field into a Complex case field",
+          "Toolkit collection-table case-fields pipe parity projects no rows as an empty Complex case field",
+          "Toolkit collection-table case-fields pipe parity preserves supplied case-field values",
+          "Toolkit collection-table case-fields pipe parity creates an empty Complex field when no parent CaseField is supplied"
+        ]
+      }
+    },
+    {
+      "feature": "Conditional show directive registration",
+      "contracts": {
+        "editorUnit": [
+          "ConditionalShowRegistrarService migration contract registers each conditional-show directive",
+          "ConditionalShowRegistrarService migration contract clears registered directives on reset"
+        ]
+      }
+    },
+    {
+      "feature": "QueryListData public model parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit QueryListData parity preserves the collection roleOnCase through the public model"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit organisation display context",
+      "contracts": {
+        "editorUnit": [
+          "Migrated Toolkit component parity sets table context when an organisation field has a display context parameter"
+        ]
+      }
+    },
+    {
+      "feature": "QueryCaseDetailsHeader standalone rendering parity",
+      "contracts": {
+        "editorUnit": [
+          "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper"
         ]
       }
     }

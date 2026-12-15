@@ -1,9 +1,18 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { CaseView } from '@hmcts/rpx-xui-core-lib/case/notifier';
-import { CaseHeaderComponent } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
+import { CaseView, FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import {
+  CaseHeaderComponent, QueryCaseDetailsHeaderComponent
+} from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { CaseReferencePipe } from '@hmcts/rpx-xui-core-lib/case/reference';
+import {
+  FieldReadModule, MarkdownComponent, PlaceholderService, provideCoreMarkdown
+} from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { describe, expect, it } from 'vitest';
 
 
@@ -29,6 +38,24 @@ class CaseHeaderParityHost {
   caseDetails: CaseView;
 }
 
+@Component({
+  selector: 'query-case-details-header-parity-host',
+  template: '<ccd-query-case-details-header [caseDetails]="caseDetails"></ccd-query-case-details-header>',
+  standalone: false
+})
+class QueryCaseDetailsHeaderParityHost {
+  caseDetails: CaseView;
+}
+
+function caseView(titleDisplay: string): CaseView {
+  return {
+    case_id: '1234567890123456',
+    state: { id: 'Open', name: 'Open', title_display: titleDisplay },
+    tabs: [],
+    metadataFields: []
+  } as CaseView;
+}
+
 async function renderCaseHeader(titleDisplay = '') {
   await TestBed.configureTestingModule({
     imports: [CommonModule],
@@ -36,12 +63,38 @@ async function renderCaseHeader(titleDisplay = '') {
   }).compileComponents();
 
   const fixture = TestBed.createComponent(CaseHeaderParityHost);
-  fixture.componentInstance.caseDetails = {
-    case_id: '1234567890123456',
-    state: { id: 'Open', name: 'Open', title_display: titleDisplay },
-    tabs: [],
-    metadataFields: []
-  } as CaseView;
+  fixture.componentInstance.caseDetails = caseView(titleDisplay);
+  fixture.detectChanges();
+  return fixture;
+}
+
+async function renderQueryCaseDetailsHeader(titleDisplay: string) {
+  const language$ = new BehaviorSubject('en');
+  await TestBed.configureTestingModule({
+    imports: [CommonModule, FieldReadModule],
+    declarations: [QueryCaseDetailsHeaderComponent, QueryCaseDetailsHeaderParityHost],
+    providers: [
+      provideRouter([]),
+      provideCoreMarkdown(),
+      FieldsUtils,
+      PlaceholderService,
+      { provide: RpxTranslatePipe, useValue: { transform: (value: string) => value } },
+      {
+        provide: RpxTranslationService,
+        useValue: {
+          language: 'en',
+          language$,
+          getTranslation$: (value: string) => of(value),
+          getTranslationWithReplacements$: (value: string) => of(value)
+        }
+      }
+    ]
+  }).compileComponents();
+
+  const fixture = TestBed.createComponent(QueryCaseDetailsHeaderParityHost);
+  fixture.componentInstance.caseDetails = caseView(titleDisplay);
+  fixture.detectChanges();
+  await fixture.whenStable();
   fixture.detectChanges();
   return fixture;
 }
@@ -65,5 +118,17 @@ describe('CaseHeader standalone rendering parity', () => {
 
     expect(title).not.toBeNull();
     expect(title.textContent.trim()).toBe('Synthetic case title');
+  });
+});
+
+describe('QueryCaseDetailsHeader standalone rendering parity', () => {
+  it('renders the configured title through the public wrapper', async () => {
+    const fixture = await renderQueryCaseDetailsHeader('Title');
+    const markdown = fixture.debugElement.query(By.directive(MarkdownComponent));
+
+    expect(fixture.nativeElement.querySelector('ccd-query-case-details-header ccd-label-field ccd-markdown')).not.toBeNull();
+    expect(markdown.componentInstance.content).toBe('Title');
+    expect(fixture.nativeElement
+      .querySelector('ccd-query-case-details-header ccd-label-field ccd-markdown markdown')?.textContent.trim()).toBe('Title');
   });
 });

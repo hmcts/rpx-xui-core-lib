@@ -214,7 +214,8 @@ const addedLaneNames = {
     "reference data empty service codes emit an empty list without a request",
     "reference data shared request survives one consumer cancellation and populates the cache",
     "both reference data token alias directions share one service across injector boundaries",
-    "reference data shares one in-flight HTTP request across concurrent consumers"
+    "reference data shares one in-flight HTTP request across concurrent consumers",
+    "CommonLib locations stream returns the fetched location records"
   ],
   "locationUnit": [
     "locations POST retains caller URL, request body and response ordering",
@@ -997,6 +998,7 @@ const filterFeatureContracts = [
       "single service selection restores the option displaced by replacement",
       "single service selection survives disabling and explicit re-enabling",
       "multiple service selections survive disabling and re-enabling without extra changes",
+      "FindService renders supplied service options in alphabetical order",
     ],
     package: [
       "package.find-location-graph",
@@ -1064,7 +1066,9 @@ test('registers each new filter feature against the independently required contr
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   for (const { feature, contracts } of filterFeatureContracts) {
     const expected = contracts.browser
-      ? { ...contracts, browser: contracts.browser.map(title => ({ projectName: 'chromium', title })) }
+      ? { ...contracts, browser: contracts.browser.map(title => title === 'FindService renders supplied service options in alphabetical order'
+        ? { projectName: 'chromium', title, feature: 'filter-renderers', file: 'tests/browser/filter-renderers/filter-renderers.spec.mjs' }
+        : { projectName: 'chromium', title }) }
       : contracts;
     assert.deepEqual(map.features.find(row => row.feature === feature)?.contracts, expected, feature);
   }

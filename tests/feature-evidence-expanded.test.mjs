@@ -809,7 +809,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
   const expected = {
     'Filter state': { unit: 16, package: 2 },
-    'Filter renderers': { unit: 10, browser: 19, package: 3 },
+    'Filter renderers': { unit: 10, browser: 20, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
     'Generic Filter': { unit: 17, browser: 7, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
@@ -954,12 +954,16 @@ test('CommonLib LetDirective null restoration remains a partial rendered source 
   assert.deepEqual(source?.caseMappings[0]?.coreIds, [
     id,
     'let directive updates both template variables without recreating its view',
-    'Capitalize lowers the input and capitalizes only the first character'
+    'Capitalize lowers the input and capitalizes only the first character',
+    'CommonLib LetDirective null-restoration parity keeps the rendered view connected while both aliases transition through null and restore'
   ]);
   assert.ok(inventory.unit.required.includes(id));
   assert.ok(feature?.contracts.unit.includes(id));
+  const renderedId = 'CommonLib LetDirective null-restoration parity keeps the rendered view connected while both aliases transition through null and restore';
+  assert.ok(inventory.editorUnit.required.includes(renderedId));
+  assert.ok(feature?.contracts.editorUnit.includes(renderedId));
   assert.ok(packageManifest.scripts.test.includes('tests/generic-filter/generic-filter.test.mjs'));
-  assert.match(source?.caseMappings[0]?.note ?? '', /rendered view remains connected during the null transition is not independently reproduced/i);
+  assert.match(source?.caseMappings[0]?.note ?? '', /same DOM element remains connected/i);
 });
 
 test('Toolkit FocusService maps both pinned source behaviors to registered Core contracts', () => {

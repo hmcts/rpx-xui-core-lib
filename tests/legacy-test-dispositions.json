@@ -2240,8 +2240,8 @@
               "coreIds": [
                 "CaseHeader standalone rendering parity passes the configured title display to the label field"
               ],
-              "status": "mapped",
-              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+              "status": "partial",
+              "note": "The related Core CaseHeader contract renders a stubbed label field but does not prove the source Markdown child assertion; QueryCaseDetailsHeader is a separate wrapper and is not credited here."
             }
           ]
         },
@@ -3956,8 +3956,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The one active source assertion that display_context_parameter selects TABLE_VIEW is mapped through the public Core wrapper contract.",
+          "sourceSpecSha256": "95749b440b4025964f5db5c1140351049e72b7623a2b53c841eb9dfebd7cb8e8",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-complex-field.component.spec.ts",
@@ -4129,8 +4134,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Only non-empty configured title rendering is mapped through the public wrapper; create and empty-title cases remain unmapped.",
+          "sourceSpecSha256": "263e5d5c36c12fd3ae934436fce71ae824543549246bb0e4b16ecf4d3cd630b5",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
@@ -4229,8 +4239,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-data/query-list-data.model.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The roleOnCase assertion is mapped; partyName, query count and child-query nesting remain uncovered.",
+          "sourceSpecSha256": "1e94ac1d04f0cb5b691b9256ef91399316521f1bb094a972f8f42e0cef7557e9",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
@@ -4582,8 +4597,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/services/conditional-show-registrar.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both active registrar source scenarios have exact public-service contract mappings.",
+          "sourceSpecSha256": "f24ff64985823ef025b36d59d8fe195ae3790fcb53da641e8950f951aeb1d4a5",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/services/grey-bar.service.spec.ts",
@@ -4708,8 +4728,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-collection-table-value-case-fields.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All four active source pipe scenarios have explicit Core mappings in the candidate group.",
+          "sourceSpecSha256": "ac417b4d0ee356a79ffb6b0de0e202b341d787180ad575854e52940d60703f9a",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-cyapage-label-filter.pipe.spec.ts",
@@ -5216,8 +5241,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/router/router-helper.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The source length-only segment assertion maps to the stronger exact ordered-segment Core contract.",
+          "sourceSpecSha256": "0cd92c98a8c38ce03e4f30e726725c200d818a578e37d8bc9b768b6ad90e2040",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/search-result/sorting/search-result-view-item-comparator-factory.spec.ts",
@@ -16900,7 +16930,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
-          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 1594ec65f6262368fb7e013c773961dd59aecf81",
           "scenarios": [
             "creates and alphabetically sorts options",
             "applies a default option",
@@ -16908,6 +16938,62 @@
             "honours single versus add-button selection rules",
             "clears and repopulates the FormArray",
             "does not remove any options if the selected option is not in the form array"
+          ],
+          "sourceSpecSha256": "8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177",
+          "caseInventory": {
+            "active": 16,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "creates and alphabetically sorts options",
+              "coreIds": [
+                "FindService renders supplied service options in alphabetical order"
+              ],
+              "status": "mapped",
+              "note": "Core browser contract checks the visible alphabetic order for supplied unsorted options; it does not claim the input array itself is mutated."
+            },
+            {
+              "sourceScenario": "applies a default option",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No exact default-option source scenario is added in this batch."
+            },
+            {
+              "sourceScenario": "adds a selected service to the form",
+              "coreIds": [],
+              "status": "partial",
+              "note": "Existing selection contracts cover some selection behavior; source form-state sequence is not fully mapped here."
+            },
+            {
+              "sourceScenario": "honours single versus add-button selection rules",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "FindService exposes the service label, native disabling, Add and the Select All display tag"
+                },
+                {
+                  "projectName": "chromium",
+                  "title": "single service selection commits immediately and keeps its text on submission"
+                }
+              ],
+              "status": "partial",
+              "note": "Existing Core browser contracts cover Add and immediate single selection; full source option and form-state matrix remains partial."
+            },
+            {
+              "sourceScenario": "clears and repopulates the FormArray",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "The full source clear-and-repopulate sequence is not mapped in this batch."
+            },
+            {
+              "sourceScenario": "does not remove any options if the selected option is not in the form array",
+              "coreIds": [
+                "FindService leaves the selected services unchanged when the removed option is absent"
+              ],
+              "status": "mapped",
+              "note": "Core unit contract verifies no mutation when the target is absent."
+            }
           ]
         }
       ],
@@ -16929,6 +17015,14 @@
             "projectName": "chromium",
             "title": "single service selection commits immediately and keeps its text on submission"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindService renders supplied service options in alphabetical order",
+            "feature": "filter-renderers"
+          }
         }
       ],
       "entryPoints": [
@@ -16938,7 +17032,8 @@
       "rationale": "Core covers source selection through rendered browser interactions and the missing-option removal contract through its focused unit test. Add-button and single-selection modes, disabled state and submitted values are also covered. Consumer-specific service data and route integration remain separate.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
-        "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+        "tests/browser/filter-renderers/filter-renderers.spec.mjs",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts"
       ],
       "owner": {
         "role": "CommonLib find-service maintainer and SDET",
@@ -29109,8 +29204,8 @@
               "coreIds": [
                 "CaseHeader standalone rendering parity passes the configured title display to the label field"
               ],
-              "status": "mapped",
-              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+              "status": "partial",
+              "note": "Core verifies the configured title reaches a stubbed label field but does not prove the source Markdown child; the QueryCaseDetailsHeader wrapper is a separate component."
             }
           ]
         }
@@ -48849,10 +48944,11 @@
               "sourceScenario": "exercises SearchWorkType directly rather than only through FindWorkType",
               "coreIds": [
                 "SearchWorkType waits for the minimum term and prevents numeric input",
-                "work-type empty results recover to a new keyboard selection"
+                "work-type empty results recover to a new keyboard selection",
+                "CommonLib SearchWorkType rendered parity selects a direct search result and renders the no-results option"
               ],
               "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "note": "Direct public Core browser contracts cover minimum-term and keyboard behavior; the added rendered case selects a direct result and checks the no-results option. Other source assertions and exact fixture details remain a parity gap."
             }
           ]
         }
@@ -55267,10 +55363,11 @@
               "coreIds": [
                 "let directive retains one context while its value becomes null and is restored",
                 "let directive updates both template variables without recreating its view",
-                "Capitalize lowers the input and capitalizes only the first character"
+                "Capitalize lowers the input and capitalizes only the first character",
+                "CommonLib LetDirective null-restoration parity keeps the rendered view connected while both aliases transition through null and restore"
               ],
               "status": "partial",
-              "note": "Core directly tests both LetDirective aliases through initial, null and restored values with one context object; its existing browser contract proves view retention across ordinary updates and its Capitalize contract covers casing. The pinned combined source assertion that the rendered view remains connected during the null transition is not independently reproduced, so this remains partial."
+              "note": "Core directly tests both LetDirective aliases through null and restored values with one context object; the new rendered contract exercises Update → Clear → Update and asserts the same DOM element remains connected. The CapitalizePipe case remains separately mapped, so the combined source assertion stays partial."
             }
           ]
         }
@@ -55291,6 +55388,10 @@
         {
           "lane": "unit",
           "id": "Capitalize lowers the input and capitalizes only the first character"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib LetDirective null-restoration parity keeps the rendered view connected while both aliases transition through null and restore"
         }
       ],
       "entryPoints": [
@@ -55298,7 +55399,7 @@
         "@hmcts/rpx-xui-core-lib/ui/capitalize"
       ],
       "disposition": "reuse",
-      "rationale": "The new native contract covers null-and-restore context values. Existing browser and capitalization checks cover adjacent parts of the combined source scenario, but the rendered view-connectivity assertion through null remains open.",
+      "rationale": "The rendered Core contract now directly verifies view connectivity through the null transition. Existing unit/browser contracts cover LetDirective aliases and CapitalizePipe; the source combines these behaviors in one scenario, which remains partial.",
       "evidence": [
         "tests/generic-filter/generic-filter.test.mjs",
         "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs",
@@ -55311,7 +55412,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "A real rendered view connectivity assertion through the null transition remains unproven."
+        "The combined source scenario is not reproduced as one journey; CapitalizePipe is validated separately from the rendered LetDirective transition."
       ]
     },
     {
@@ -56024,6 +56125,510 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-router-helper-url-segments",
+      "family": "toolkit",
+      "contract": "RouterHelperService returns each URL path segment from the route root in the same order.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/router/router-helper.service.spec.ts",
+          "runner": "Toolkit unit spec at aa05ad3776c691e94d4665b425302c17fb9fb160; the source spec content is identical at the recorded 64356ad3 pin.",
+          "sourceSpecSha256": "0cd92c98a8c38ce03e4f30e726725c200d818a578e37d8bc9b768b6ad90e2040",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should delegate navigateToPage calls to caseEditComponent"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should delegate navigateToPage calls to caseEditComponent",
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit RouterHelperService parity returns URL path segments from the route root in order"
+              ],
+              "note": "The source only asserts two returned segments; Core verifies the exact two values and their route-root order through the public service."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit RouterHelperService parity returns URL path segments from the route root in order"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Retain the source route-root URL segment behavior and strengthen the weak source length-only check with exact ordered public-service values.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/services/router/router-helper.service.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-ref-data-service-streams",
+      "family": "common",
+      "contract": "RefDataService forwards its public data-access streams and retains service-code lookup behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/ref-data/ref-data.service.spec.ts",
+          "runner": "CommonLib unit spec at 1594ec65f6262368fb7e013c773961dd59aecf81; its source spec SHA matches the source at the ledger base pin.",
+          "sourceSpecSha256": "b7208bc79bb29830dc285acd62730d448b9a64147ffb5676e1a6a6fb98fc5828",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "should return an observable of RefDataRegion[]",
+            "should return an observable of RefDataHMCTSService[]",
+            "should return an observable of LocationModel[]",
+            "should retrieve locations by service codes",
+            "should add the observables in the locationsByServiceCodesCache grouped by serviceCodes",
+            "should return an empty array when an error occurs"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should be created",
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib locations stream returns the fetched location records"
+              ],
+              "note": "The public locations$ subscription constructs and exercises the RefDataService instance."
+            },
+            {
+              "sourceScenario": "should return an observable of RefDataRegion[]",
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "Core does not directly assert RefDataService.regions$ forwarding; the lower-level HTTP endpoint contract does not establish this public stream."
+            },
+            {
+              "sourceScenario": "should return an observable of RefDataHMCTSService[]",
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "Core does not directly assert RefDataService.services$ forwarding; the lower-level HTTP endpoint contract does not establish this public stream."
+            },
+            {
+              "sourceScenario": "should return an observable of LocationModel[]",
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib locations stream returns the fetched location records"
+              ],
+              "note": "A fake DataAccess observable returns the same synthetic locations through the public locations$ stream."
+            },
+            {
+              "sourceScenario": "should retrieve locations by service codes",
+              "status": "mapped",
+              "coreIds": [
+                "reference data shares duplicate codes, retains input order and reuses successful cache"
+              ],
+              "note": "Core asserts service-code request results, ordering, duplicate-code behavior and cache reuse."
+            },
+            {
+              "sourceScenario": "should add the observables in the locationsByServiceCodesCache grouped by serviceCodes",
+              "status": "mapped",
+              "coreIds": [
+                "reference data shares duplicate codes, retains input order and reuses successful cache"
+              ],
+              "note": "The source private-cache assertion is represented by observable request reuse; Core does not assert the private cache object."
+            },
+            {
+              "sourceScenario": "should return an empty array when an error occurs",
+              "status": "mapped",
+              "coreIds": [
+                "reference data service-code errors cache the empty fallback for the service instance"
+              ],
+              "note": "Core asserts the empty fallback and reuse after a service-code error."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "refDataUnit",
+          "id": "CommonLib locations stream returns the fetched location records"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "reference data shares duplicate codes, retains input order and reuses successful cache"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "reference data service-code errors cache the empty fallback for the service instance"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/reference/ref-data"
+      ],
+      "disposition": "reuse",
+      "rationale": "The current source suite mixes public stream getters with service-code caching; the exact locations$ contract is added and service-code cases retain existing evidence. Do not infer regions$ or services$ forwarding from DataAccess HTTP tests.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/ref-data/ref-data.service.spec.ts",
+        "tests/ref-data/ref-data.test.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Public regions$ and services$ forwarding remain unmapped."
+      ]
+    },
+    {
+      "id": "toolkit-collection-table-case-fields-projection",
+      "family": "toolkit",
+      "contract": "The collection-table pipe projects row descriptors and supplied values onto a Complex case-field result.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-collection-table-value-case-fields.pipe.spec.ts",
+          "runner": "Toolkit unit spec at aa05ad3776c691e94d4665b425302c17fb9fb160; source spec content is identical at the recorded 64356ad3 pin.",
+          "sourceSpecSha256": "ac417b4d0ee356a79ffb6b0de0e202b341d787180ad575854e52940d60703f9a",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "to create complex case field with a single case field",
+            "should create a complex case field without a single case field",
+            "should create a case field with appropriate values",
+            "should create a plain case field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "to create complex case field with a single case field",
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit collection-table case-fields pipe parity projects the single row field into a Complex case field"
+              ],
+              "note": "Projects the sole source row into a complex field and verifies the projected id and type."
+            },
+            {
+              "sourceScenario": "should create a complex case field without a single case field",
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit collection-table case-fields pipe parity projects no rows as an empty Complex case field"
+              ],
+              "note": "Projects an empty row collection while preserving the supplied parent id and type."
+            },
+            {
+              "sourceScenario": "should create a case field with appropriate values",
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit collection-table case-fields pipe parity preserves supplied case-field values"
+              ],
+              "note": "Preserves the supplied value object while projecting the row descriptor; no object-identity claim is made."
+            },
+            {
+              "sourceScenario": "should create a plain case field",
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit collection-table case-fields pipe parity creates an empty Complex field when no parent CaseField is supplied"
+              ],
+              "note": "Projects the no-parent case into an empty Complex field with empty id and label."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit collection-table case-fields pipe parity projects the single row field into a Complex case field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit collection-table case-fields pipe parity projects no rows as an empty Complex case field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit collection-table case-fields pipe parity preserves supplied case-field values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit collection-table case-fields pipe parity creates an empty Complex field when no parent CaseField is supplied"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "The four rendered-independent contracts exercise the public pipe projection only; they do not claim collection-table UI rendering or component integration parity.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-collection-table-value-case-fields.pipe.spec.ts",
+        "projects/core-lib/case/read-fields/lib/shared/pipes/complex/ccd-collection-table-value-case-fields.pipe.ts (sha256: 13387c1dce5e63b8e4bb7bda3656a37b441379d0785b8e95674c7cf1040d8d99)",
+        "tests/editor/toolkit-collection-table-pipe-parity.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-conditional-show-registrar-lifecycle",
+      "family": "toolkit",
+      "contract": "ConditionalShowRegistrar preserves registration order and clears its registered directives on reset.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/services/conditional-show-registrar.service.spec.ts",
+          "runner": "Toolkit unit spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "f24ff64985823ef025b36d59d8fe195ae3790fcb53da641e8950f951aeb1d4a5",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should register",
+            "should reset"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should register",
+              "coreIds": [
+                "ConditionalShowRegistrarService migration contract registers each conditional-show directive"
+              ],
+              "status": "mapped",
+              "note": "Core public service test asserts both registration count and insertion order."
+            },
+            {
+              "sourceScenario": "should reset",
+              "coreIds": [
+                "ConditionalShowRegistrarService migration contract clears registered directives on reset"
+              ],
+              "status": "mapped",
+              "note": "Core public service test registers a directive and asserts reset empties the registry."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "ConditionalShowRegistrarService migration contract registers each conditional-show directive"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ConditionalShowRegistrarService migration contract clears registered directives on reset"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core exercises the public service and strengthens source count-only registration by asserting order and exact directive identities.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/services/conditional-show-registrar.service.spec.ts",
+        "tests/editor/conditional-show-registrar.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-query-list-data-role-on-case",
+      "family": "toolkit",
+      "contract": "QueryListData preserves the query collection roleOnCase while constructing its public model.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-data/query-list-data.model.spec.ts",
+          "runner": "Toolkit unit spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "1e94ac1d04f0cb5b691b9256ef91399316521f1bb094a972f8f42e0cef7557e9",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create an instance with the appropriate fields",
+            "should set children queries appropriately"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create an instance with the appropriate fields",
+              "coreIds": [
+                "Toolkit QueryListData parity preserves the collection roleOnCase through the public model"
+              ],
+              "status": "partial",
+              "note": "Core covers roleOnCase only; source also checks query count and partyName."
+            },
+            {
+              "sourceScenario": "should set children queries appropriately",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Child query nesting and child identity are not asserted by this Core candidate."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit QueryListData parity preserves the collection roleOnCase through the public model"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/query-read"
+      ],
+      "disposition": "reuse",
+      "rationale": "The candidate covers the public roleOnCase field only; other source model fields and child query construction remain open.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-data/query-list-data.model.spec.ts",
+        "tests/editor/toolkit-query-list-role-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Source partyName and query-count assertions are not mapped.",
+        "Source child-query nesting and identity assertion is not mapped."
+      ]
+    },
+    {
+      "id": "toolkit-organisation-field-display-context",
+      "family": "toolkit",
+      "contract": "ReadOrganisationField selects table rendering context when display_context_parameter is present.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field.component.spec.ts",
+          "runner": "Toolkit unit spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "95749b440b4025964f5db5c1140351049e72b7623a2b53c841eb9dfebd7cb8e8",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "Migrated Toolkit component parity sets table context when an organisation field has a display context parameter"
+              ],
+              "status": "mapped",
+              "note": "Core mounts the public wrapper with display_context_parameter and asserts TABLE_VIEW context."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity sets table context when an organisation field has a display context parameter"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core validates the observable context through the public wrapper, including the configured display parameter.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field.component.spec.ts",
+        "tests/editor/legacy-subject-parity-coverage.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-query-case-details-header-title-display",
+      "family": "toolkit",
+      "contract": "QueryCaseDetailsHeader renders a configured title display through its label and Markdown child.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
+          "runner": "Toolkit unit spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "263e5d5c36c12fd3ae934436fce71ae824543549246bb0e4b16ecf4d3cd630b5",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should render a header with case reference when title display is empty",
+            "should render a qm header with markdown element when title display is not empty"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No distinct behavior beyond component instantiation is asserted."
+            },
+            {
+              "sourceScenario": "should render a header with case reference when title display is empty",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "The Core CaseHeader empty-title test does not mount QueryCaseDetailsHeader and is not credited here."
+            },
+            {
+              "sourceScenario": "should render a qm header with markdown element when title display is not empty",
+              "coreIds": [
+                "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper"
+              ],
+              "status": "mapped",
+              "note": "Core mounts the public QueryCaseDetailsHeader and verifies the Markdown child receives and renders the configured title."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Only the non-empty configured title display scenario is proven through QueryCaseDetailsHeader; the source create and empty-title cases remain unmapped.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
+        "tests/editor/case-header-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Source component create and empty-title cases remain unmapped."
+      ]
     }
   ]
 }
