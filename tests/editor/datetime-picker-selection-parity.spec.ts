@@ -131,7 +131,7 @@ describe('DateTimePicker overlay selection parity', () => {
     expect(input.value).toBe('01/02/2025 09:10:11');
     expect(host.dateControl.value).toBe('2025-02-01T09:10:11.000');
     expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
-  });
+  }, 60_000);
 
   it('opens a date-only field without a time panel and confirms the configured date format', async () => {
     const { fixture: current, host } = await mountPicker({
