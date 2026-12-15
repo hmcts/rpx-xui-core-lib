@@ -5045,7 +5045,8 @@
         "editorUnit": [
           "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
           "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
-          "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
+          "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
+          "Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply"
         ],
         "browser": [
           {

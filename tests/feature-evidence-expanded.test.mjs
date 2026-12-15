@@ -1850,11 +1850,15 @@ test('Toolkit case-list specs retain pinned source hashes and exact mapped case 
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [
     ['toolkit-case-list-selection-rendering', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts', 18, '782a9c655e79fbde63922e91b22bf511904768d859aea088958f723a0f073713'],
-    ['toolkit-case-list-filters-wrapper', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts', 3, '3bc5f394659da41d64a080664933dcf990f167cee8eedf67d7be38aa2564083f'],
+    ['toolkit-case-list-filters-wrapper', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts', 4, 'a7419b8fbabefbdf94ce4edc1ab54c38aeb8a98f0c35076ba756ac4c8ca15ae8'],
   ];
 
+  const current = ledger.sources.toolkit.sourceOverlays.find(
+    item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089'
+  );
   for (const [id, path, active, sourceSpecSha256] of expected) {
-    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const records = id === 'toolkit-case-list-filters-wrapper' ? current?.testFiles : ledger.sources.toolkit.testFiles;
+    const record = records?.find(item => item.path === path);
     const group = ledger.groups.find(item => item.id === id);
     assert.equal(record?.disposition, 'mapped', `${path}: disposition`);
     assert.equal(record?.sourceSpecSha256, sourceSpecSha256, `${path}: source hash`);
@@ -1866,6 +1870,13 @@ test('Toolkit case-list specs retain pinned source hashes and exact mapped case 
     assert.ok(group?.core.length, `${id}: linked Core contracts`);
     assert.ok(group?.gaps.length, `${id}: residual migration gaps remain explicit`);
   }
+  const validationId = 'Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply';
+  const wrapper = ledger.groups.find(item => item.id === 'toolkit-case-list-filters-wrapper');
+  const validationCase = wrapper?.legacy[0]?.caseMappings.find(item => item.sourceScenario === 'should pass on WorkbasketFilters validation errors');
+  assert.equal(validationCase?.status, 'mapped');
+  assert.deepEqual(validationCase?.coreIds, [validationId]);
+  assert.ok(inventory.editorUnit.required.includes(validationId));
+  assert.ok(wrapper?.core.some(item => item.lane === 'editorUnit' && item.id === validationId));
 });
 
 test('Toolkit CaseList eight-column rendering source cases map to required Core browser evidence', () => {

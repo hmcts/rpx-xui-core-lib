@@ -5604,7 +5604,7 @@
         },
         {
           "revision": "1323f52f622aa8ca2f3af9adef120edf8124d089",
-          "note": "Scoped search-result pagination test assessment. The aggregate Toolkit inventory retains its separate reviewed revision.",
+          "note": "Scoped search-result pagination and case-list validation assessments. The aggregate Toolkit inventory retains its separate reviewed revision.",
           "testFiles": [
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
@@ -5615,6 +5615,16 @@
               },
               "disposition": "partial",
               "rationale": "One current multi-state pagination case maps to the real Core paginator; the current full source file has not been assessed in this slice."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
+              "sourceSpecSha256": "a7419b8fbabefbdf94ce4edc1ab54c38aeb8a98f0c35076ba756ac4c8ca15ae8",
+              "caseInventory": {
+                "active": 4,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "All four current wrapper cases map to Core checks for visibility and forwarding of apply, reset and date-range errors."
             }
           ]
         }
@@ -29953,20 +29963,21 @@
     {
       "id": "toolkit-case-list-filters-wrapper",
       "family": "toolkit",
-      "contract": "The WorkbasketFilters wrapper renders its child and forwards apply and reset events.",
+      "contract": "The WorkbasketFilters wrapper renders its child and forwards apply, reset and validation events.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "3bc5f394659da41d64a080664933dcf990f167cee8eedf67d7be38aa2564083f",
+          "runner": "Pinned Toolkit Jasmine source at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "a7419b8fbabefbdf94ce4edc1ab54c38aeb8a98f0c35076ba756ac4c8ca15ae8",
           "caseInventory": {
-            "active": 3,
+            "active": 4,
             "skipped": 0
           },
           "scenarios": [
             "should render WorkbasketFilters",
             "should pass on WorkbasketFilters apply event emit",
-            "should pass on WorkbasketFilters reset event emit"
+            "should pass on WorkbasketFilters reset event emit",
+            "should pass on WorkbasketFilters validation errors"
           ],
           "caseMappings": [
             {
@@ -29993,6 +30004,14 @@
               ],
               "status": "mapped",
               "note": "Core editor contract asserts reset payload forwarding."
+            },
+            {
+              "sourceScenario": "should pass on WorkbasketFilters validation errors",
+              "coreIds": [
+                "Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply"
+              ],
+              "status": "mapped",
+              "note": "A real child emits the exact dateTo error through CaseListFilters. Invalid Apply behavior and correction with normalized, persisted dates provide additional Core evidence."
             }
           ]
         }
@@ -30009,15 +30028,20 @@
         {
           "lane": "editorUnit",
           "id": "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply"
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/ui/case-list-filters"
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
       ],
       "disposition": "redesign",
-      "rationale": "All three pinned wrapper scenarios link to Core editor contracts verifying empty/populated visibility and apply/reset payload forwarding.",
+      "rationale": "The four current pinned cases map to public Core wrapper checks. The rendered date-range contract checks the exact forwarded error and recovery.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
         "tests/editor/case-list-filters-contract.spec.ts",
         "tests/feature-evidence-expanded.test.mjs"
       ],
@@ -30028,7 +30052,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core editor contracts prove the wrapper contract in a controlled host; consumer routing, real Workbasket integration, package adoption, release and human acceptance remain separate gates."
+        "Core exercises the real child in a synthetic host. Application routing, persistence in the consuming application, release and human acceptance remain separate gates."
       ]
     },
     {
