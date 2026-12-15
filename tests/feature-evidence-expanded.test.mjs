@@ -1747,6 +1747,22 @@ test('Toolkit Activity polling source cases map to required public Core contract
   assert.equal(rendered?.legacy[0]?.caseInventory?.skipped, 0);
 });
 
+test('pinned source digests are complete SHA-256 values', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const inventories = Object.values(ledger.sources).flatMap(source => [
+    ...source.testFiles,
+    ...(source.sourceOverlays ?? []).flatMap(overlay => overlay.testFiles)
+  ]);
+  const references = ledger.groups.flatMap(group => group.legacy);
+  for (const record of [...inventories, ...references]) {
+    for (const field of ['sourceSpecSha256', 'sourceFileSha256']) {
+      if (Object.hasOwn(record, field)) {
+        assert.match(record[field], /^[a-f0-9]{64}$/, record.path + ' ' + field);
+      }
+    }
+  }
+});
+
 test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and supporting files', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {
