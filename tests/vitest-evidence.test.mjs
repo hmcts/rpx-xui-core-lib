@@ -163,15 +163,24 @@ async function initializeEvidenceReporter(t, f) {
   });
   const reporter = new VitestEvidenceReporter();
   reporter.screenshots = prepareNativeFailureScreenshots(f.root, f.receipt);
-  await reporter.onInit({ config: { root: f.root }, logger: { log() {} } });
-  t.after(() => reporter.fileFd?.close());
-  return reporter;
+  // Vitest's JUnit hooks use only these context fields in the exercised paths.
+  const context = { config: { root: f.root }, logger: { log() {} } };
+  await reporter.onInit(/** @type {Parameters<VitestEvidenceReporter['onInit']>[0]} */ (/** @type {unknown} */ (context)));
+
+  // The pinned JUnit reporter leaves its file open when finalization throws.
+  const output = /** @type {{ fileFd?: import('node:fs/promises').FileHandle }} */ (/** @type {unknown} */ (reporter));
+  const closeJUnitOutput = async () => {
+    await output.fileFd?.close();
+    output.fileFd = undefined;
+  };
+  t.after(closeJUnitOutput);
+  return { reporter, closeJUnitOutput };
 }
 
 for (const screenshotFails of [false, true]) {
   test(`native Vitest preserves collection failure evidence when JUnit fails${screenshotFails ? ' alongside screenshot retention' : ''}`, async t => {
     const f = screenshotFixture(t);
-    const reporter = await initializeEvidenceReporter(t, f);
+    const { reporter } = await initializeEvidenceReporter(t, f);
     const failed = f.module('failed-import.spec.js');
     f.shot(failed);
     const moduleError = Object.assign(Object.create(null), { message: 'import failed', details: 'private fixture detail' });
@@ -206,9 +215,8 @@ for (const screenshotFails of [false, true]) {
 
 test('native Vitest marks otherwise passing results incomplete when the JUnit destination fails', async t => {
   const f = screenshotFixture(t);
-  const reporter = await initializeEvidenceReporter(t, f);
-  await reporter.fileFd.close();
-  reporter.fileFd = undefined;
+  const { reporter, closeJUnitOutput } = await initializeEvidenceReporter(t, f);
+  await closeJUnitOutput();
   rmSync(`${f.receipt}.xml`);
   mkdirSync(`${f.receipt}.xml`);
   const passed = f.module('passed.spec.js', 'pass');
