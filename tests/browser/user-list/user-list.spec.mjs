@@ -150,7 +150,7 @@ test('pagination can be operated with the keyboard', async ({ page }) => {
   await expect(page.getByText('Synthetic User 55', { exact: true })).toBeVisible();
 });
 
-test('user list pages to the fifty-first user with exact bounds', async ({ page }) => {
+test('user list pages to the fifty-first user with exact bounds', async ({ page, browserName }) => {
   await page.goto('/user-list?count=51');
   const pagination = page.getByRole('navigation', { name: 'Pagination navigation' });
 
@@ -162,7 +162,7 @@ test('user list pages to the fifty-first user with exact bounds', async ({ page 
   await expect(page.getByTestId('page')).toHaveText('2');
   await expect(page.getByTestId('page-events')).toHaveText('[2]');
   await expect(page.getByText('Demo User 51', { exact: true })).toBeVisible();
-  await expect(page.getByText('Synthetic User 1', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Demo User 1', { exact: true })).toHaveCount(0);
   await expect(page.locator('tbody tr')).toHaveCount(1);
   await expect(pagination.locator('.hmcts-pagination__results')).toHaveText('Showing 51 to 51 of 51 results');
   await expect(pagination.getByRole('button', { name: /Next/ })).toHaveCount(0);
@@ -173,6 +173,68 @@ test('user list pages to the fifty-first user with exact bounds', async ({ page 
   await expect(page.getByText('Demo User 1', { exact: true })).toBeVisible();
   await expect(page.getByText('Demo User 51', { exact: true })).toHaveCount(0);
   await expect(pagination.locator('.hmcts-pagination__results')).toHaveText('Showing 1 to 50 of 51 results');
+
+  await test.step('render and replace server pages without slicing the loaded records again', async () => {
+    const serverListUrl = '/user-list?serverPaged=true';
+    await page.goto(serverListUrl);
+    const rows = page.locator('xuilib-user-list tbody').getByRole('row');
+    const loadedUsers = page.getByTestId('loaded-user-count');
+    const bounds = pagination.locator('.hmcts-pagination__results');
+    const activePage = pagination.locator('[aria-current="page"]');
+    const next = pagination.getByRole('button', { name: 'Next page' });
+    const previous = pagination.getByRole('button', { name: /Previous/ });
+    const remoteUser = rows.getByRole('button', { name: 'Rory Sample', exact: true });
+    const selectedUser = page.getByTestId('selected-user');
+
+    await expect(page.getByTestId('page-events')).toHaveText('[]');
+    await expect(loadedUsers).toHaveText('1');
+    await expect(rows).toHaveCount(1);
+    await expect(activePage).toHaveText('2');
+    await expect(bounds).toHaveText('Showing 51 to 51 of 51 results');
+    await expect(next).toHaveCount(0);
+    await expect(previous).toBeVisible();
+
+    await page.keyboard.press(tabKey(browserName));
+    await expect(remoteUser).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(serverListUrl);
+    const expectedUser = {
+      firstName: 'Rory',
+      lastName: 'Sample',
+      fullName: 'Rory Sample',
+      email: 'rory.sample@example.invalid',
+      status: 'Active',
+      manageUsers: 'Yes',
+      resendInvite: false,
+    };
+    await expect.poll(async () => JSON.parse(await selectedUser.innerText())).toEqual(expectedUser);
+
+    await previous.click();
+    await expect(page.getByTestId('page-events')).toHaveText('[1]');
+    await expect(loadedUsers).toHaveText('50');
+    await expect(rows).toHaveCount(50);
+    await expect(rows.getByRole('link', { name: 'Demo User 1', exact: true })).toBeVisible();
+    await expect(remoteUser).toHaveCount(0);
+    await expect(activePage).toHaveText('1');
+    await expect(bounds).toHaveText('Showing 1 to 50 of 51 results');
+    await expect(previous).toHaveCount(0);
+
+    await next.click();
+    await expect(page.getByTestId('page-events')).toHaveText('[1,2]');
+    await expect(loadedUsers).toHaveText('1');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.getByRole('cell', { name: 'Pending', exact: true })).toBeVisible();
+    await expect(rows.getByRole('link', { name: 'Demo User 1', exact: true })).toHaveCount(0);
+    await expect(activePage).toHaveText('2');
+    await expect(bounds).toHaveText('Showing 51 to 51 of 51 results');
+    await expect(next).toHaveCount(0);
+    await remoteUser.click();
+    await expect.poll(async () => JSON.parse(await selectedUser.innerText())).toEqual({
+      ...expectedUser,
+      status: 'Pending',
+      resendInvite: true,
+    });
+  });
 });
 
 test('user list and pagination have no automated accessibility violations', async ({ page }) => {

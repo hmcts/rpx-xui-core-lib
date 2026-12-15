@@ -6,6 +6,16 @@ import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { UserListModule } from '@hmcts/rpx-xui-core-lib/ui/user-list';
 import { UserDetailsModule, type User } from '@hmcts/rpx-xui-core-lib/ui/user-details';
 
+const serverPageTwoUser: User = {
+  firstName: 'Rory',
+  lastName: 'Sample',
+  fullName: 'Rory Sample',
+  email: 'rory.sample@example.invalid',
+  status: 'Active',
+  manageUsers: 'Yes',
+  resendInvite: false,
+};
+
 @Injectable({ providedIn: 'root' })
 class UserSelectionState {
   readonly users: User[] = Array.from({ length: new URLSearchParams(window.location.search).get('count') === '51' ? 51 : 55 }, (_, index) => ({
@@ -40,12 +50,15 @@ class UserSelectionState {
 class UserListGalleryRoot {}
 
 @Component({ selector:'core-user-list-gallery', imports:[UserListModule], template:`<main><h1>User list diagnostic</h1>
-<xuilib-user-list [users]="users" [currentPageNumber]="page" [pageTotalSize]="users.length" (pageChange)="recordPage($event)" (userClick)="onUserSelected($event)" />
+<xuilib-user-list [users]="users" [currentPageNumber]="page" [pageTotalSize]="pageTotalSize" (pageChange)="recordPage($event)" (userClick)="onUserSelected($event)" />
+@if (serverPaged) { <output data-testid="loaded-user-count">{{users.length}}</output> }
 <output data-testid="page">{{page}}</output><output data-testid="selected">{{selected}}</output><output data-testid="selected-user">{{selection.selectedUserJson}}</output><output data-testid="page-events">{{pageEventsText}}</output></main>` })
 class UserListGallery {
   readonly selection = inject(UserSelectionState);
-  readonly users = this.selection.users;
-  page = 1;
+  readonly serverPaged = new URLSearchParams(window.location.search).has('serverPaged');
+  readonly pageTotalSize = this.serverPaged ? 51 : this.selection.users.length;
+  users = this.serverPaged ? [serverPageTwoUser] : this.selection.users;
+  page = this.serverPaged ? 2 : 1;
   selected = '';
   pageEvents: number[] = [];
   pageEventsText = '[]';
@@ -60,6 +73,11 @@ class UserListGallery {
     this.page = page;
     this.pageEvents.push(page);
     this.pageEventsText = JSON.stringify(this.pageEvents);
+    if (this.serverPaged) {
+      this.users = page === 1
+        ? this.selection.users.slice(0, 50)
+        : [{ ...serverPageTwoUser, status: 'Pending', resendInvite: true }];
+    }
   }
 }
 
