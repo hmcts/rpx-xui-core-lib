@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { FlagFieldDisplayPipe } from '@hmcts/rpx-xui-core-lib/case/flags-read';
 import { UpdateFlagTitleDisplayPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/pipes/update-flag-title-display.pipe';
 import { LanguageInterpreterDisplayPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/pipes/language-interpreter-display.pipe';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, type Subscribable } from 'rxjs';
-import { FlagFieldDisplayPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe';
 
 export const registered = true;
 
@@ -113,7 +113,12 @@ describe('Flag display migration contract', () => {
     language$.next('cy');
     expect(pipe.transform(flag, 'name')).toBe('Cymraeg');
     expect(pipe.transform(asyncValue)).toBe('async');
+    expect(asyncValue.observed).toBe(true);
     expect(language$.observed).toBe(false);
+    expect(pipe.transform(null)).toBeNull();
+    expect(asyncValue.observed).toBe(false);
+    expect(pipe.transform(asyncValue)).toBe('async');
+    expect(asyncValue.observed).toBe(true);
     expect(pipe.transform(flag, 'missing')).toBeNull();
     expect(asyncValue.observed).toBe(false);
     pipe.ngOnDestroy();
