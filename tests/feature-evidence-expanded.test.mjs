@@ -2990,6 +2990,13 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   const workTypeEmptyRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'work type empty results recover to a new keyboard selection');
   assert.equal(workTypeEmptyRecovery.status, 'mapped');
   assert.ok(workTypeEmptyRecovery.coreIds.includes('work-type empty results recover to a new keyboard selection'));
+  const taskCache = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'task name reuses the session cache without a second request');
+  assert.equal(taskCache.status, 'mapped');
+  assert.ok(taskCache.coreIds.includes('task name reuses the session cache after reload without another request'));
+  assert.ok(inventory.browser.required.some(testCase => testCase.title === 'task name reuses the session cache after reload without another request' && testCase.file === 'tests/browser/task-lookups/task-name-cache.spec.mjs'));
+  assert.ok(mapping.features.some(feature => feature.contracts.browser?.some(testCase => testCase.title === 'task name reuses the session cache after reload without another request' && testCase.feature === 'task-lookups')));
+  assert.ok(gate.includes('task name reuses the session cache after reload without another request'));
+  assert.ok(reporter.includes('task-lookups|task name reuses the session cache after reload without another request'));
   assert.ok(group.gaps.some(gap => /Core accepts numeric SearchLocation input/.test(gap)));
   assert.ok(group.gaps.some(gap => /Rendered UI coverage remains incomplete/.test(gap)));
   assert.ok(group.gaps.every(gap => !/location empty-to-success|location HTTP 500 stale-result clearing/.test(gap)));

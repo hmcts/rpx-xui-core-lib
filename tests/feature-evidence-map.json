@@ -2287,6 +2287,12 @@
           },
           {
             "projectName": "chromium",
+            "title": "task name reuses the session cache after reload without another request",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-name-cache.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
             "title": "SearchWorkType waits for the minimum term and prevents numeric input",
             "feature": "task-lookups"
           },
@@ -7614,6 +7620,8 @@
           "CaseEditWizardGuard Toolkit migration parity falls back to submit with redirect state when every wizard page is hidden",
           "CaseEditWizardGuard Toolkit migration parity resolves a configured page without redirecting",
           "CaseEditWizardGuard Toolkit migration parity raises the unknown-page alert only after the first-page redirect completes",
+          "CaseEditWizardGuard Toolkit migration parity shows the recovery alert only after a stale page redirect rejects",
+          "CaseEditWizardGuard Toolkit migration parity forwards unrelated first-page navigation failures to the host error handler",
           "Wizard model original assertion parity distinguishes a present page from a missing page",
           "Wizard model original assertion parity throws the stable page-not-found error for lookup and navigation",
           "Wizard model original assertion parity returns no adjacent page at the visible boundaries and reports prior-page state",

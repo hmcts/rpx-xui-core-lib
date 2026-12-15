@@ -471,6 +471,7 @@ pagination|HMCTS paginator reports a zero range for an empty result set
 pagination|CCD pagination exposes the current page as non-interactive current-page text
 search-location|location search accepts punctuation, digits and Welsh characters and supports editing keys
 task-lookups|task-name legacy focus id remains stable after the component is recreated
+task-lookups|task name reuses the session cache after reload without another request
 i18n|switches English and Welsh with the keyboard after replacing the language control
 i18n|has no Axe violations in English and translated Welsh states
 i18n|uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback
