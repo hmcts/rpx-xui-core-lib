@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { MediaViewerModule } from '@hmcts/media-viewer';
-import { CaseFullAccessViewComponent, CaseViewerModule, DraftService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { CaseFullAccessViewComponent, CaseViewerComponent, CaseViewerModule, DraftService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { AbstractAppConfig, AuthService, CaseField, CaseTab, CaseView, FieldType, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
@@ -42,13 +42,15 @@ function details(): CaseView {
     ]
   });
 }
-async function mount(caseDetails = details(), options: {
+interface ViewerFixtureOptions {
   print?: boolean;
   selector?: boolean;
   activityEnabled?: boolean;
   prependedTabs?: CaseTab[];
   appendedTabs?: CaseTab[];
-} = {}) {
+}
+
+async function configureViewer(caseDetails: CaseView, options: ViewerFixtureOptions = {}) {
   const errors = new Subject<unknown>();
   const routes = new Subject<NavigationEnd>();
   const navigate = vi.fn().mockResolvedValue(true);
@@ -94,6 +96,17 @@ async function mount(caseDetails = details(), options: {
     activityService.verifyUserIsAuthorized();
     http.expectOne('/activity/cases/0/activity').flush([]);
   }
+  return {
+    errors,
+    routes,
+    navigate,
+    announceError,
+    activityHttp: options.activityEnabled ? http : undefined
+  };
+}
+
+async function mount(caseDetails = details(), options: ViewerFixtureOptions = {}) {
+  const environment = await configureViewer(caseDetails, options);
   fixture = TestBed.createComponent(CaseFullAccessViewComponent);
   fixture.componentRef.setInput('caseDetails', caseDetails);
   fixture.componentRef.setInput('hasPrint', options.print ?? true);
@@ -103,14 +116,10 @@ async function mount(caseDetails = details(), options: {
   document.body.appendChild(fixture.nativeElement);
   await render();
   return {
+    ...environment,
     view: fixture.componentInstance,
     root: fixture.nativeElement as HTMLElement,
-    errors,
-    routes,
-    navigate,
-    announceError,
-    activityPolling: options.activityEnabled ? TestBed.inject(ActivityPollingService) : undefined,
-    activityHttp: options.activityEnabled ? http : undefined
+    activityPolling: options.activityEnabled ? TestBed.inject(ActivityPollingService) : undefined
   };
 }
 async function render() {
@@ -121,6 +130,50 @@ async function render() {
 }
 
 describe('Full-access case viewer rendered contracts', () => {
+  it('uses supplied case details before route data and renders later supplied tab changes', async () => {
+    const routeDetails = details();
+    routeDetails.case_type.id = 'RouteCaseType';
+    routeDetails.metadataFields = [textField('[ACCESS_PROCESS]', 'STANDARD'), textField('[ACCESS_GRANTED]', 'BASIC')];
+    const suppliedDetails = details();
+    suppliedDetails.case_type.id = 'InputCaseType';
+    suppliedDetails.metadataFields = [textField('[ACCESS_PROCESS]', 'CHALLENGED'), textField('[ACCESS_GRANTED]', 'SPECIFIC')];
+    suppliedDetails.tabs = [
+      Object.assign(new CaseTab(), { id: 'input-overview', label: 'Input overview', order: 1, fields: [] }),
+      Object.assign(new CaseTab(), { id: 'input-extra', label: 'Input extra tab', order: 2, fields: [] })
+    ];
+    await configureViewer(routeDetails);
+    const viewer = TestBed.createComponent(CaseViewerComponent);
+    const root = viewer.nativeElement as HTMLElement;
+    const tabLabels = () => Array.from(root.querySelectorAll('[role="tab"]')).map(tab => tab.textContent.trim());
+
+    try {
+      viewer.componentRef.setInput('caseDetails', suppliedDetails);
+      viewer.componentRef.setInput('hasPrint', false);
+      viewer.componentRef.setInput('hasEventSelector', false);
+      viewer.detectChanges();
+      await viewer.whenStable();
+      viewer.detectChanges();
+
+      expect(viewer.componentInstance.caseDetails).toBe(suppliedDetails);
+      expect(viewer.componentInstance.caseDetails.case_type.id).toBe('InputCaseType');
+      expect(viewer.componentInstance.caseDetails.tabs[0].id).toBe('input-overview');
+      expect(viewer.componentInstance.userAccessType).toBe('CHALLENGED');
+      expect(viewer.componentInstance.accessGranted).toBe(true);
+      expect(tabLabels()).toEqual(['Input overview', 'Input extra tab']);
+
+      const updatedDetails = { ...suppliedDetails, tabs: [suppliedDetails.tabs[0]] };
+      viewer.componentRef.setInput('caseDetails', updatedDetails);
+      viewer.detectChanges();
+      await viewer.whenStable();
+      viewer.detectChanges();
+
+      expect(viewer.componentInstance.caseDetails).toBe(updatedDetails);
+      expect(tabLabels()).toEqual(['Input overview']);
+    } finally {
+      viewer.destroy();
+    }
+  });
+
   it('renders active activity banners after the initial viewer render and a batched poll response', async () => {
     const caseDetails = details();
     const { root, activityPolling, activityHttp } = await mount(caseDetails, { activityEnabled: true });
