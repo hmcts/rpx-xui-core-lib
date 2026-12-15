@@ -3061,5 +3061,6 @@
   "Migrated Toolkit component parity sets table context when an organisation field has a display context parameter",
   "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper",
   "CaseHeader standalone rendering parity passes the configured title display to the label field",
-  "AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin"
+  "AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin",
+  "Email read-only field migration contracts registers readonly case field value with form group"
 ]

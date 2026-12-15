@@ -215,7 +215,9 @@ const addedLaneNames = {
     "reference data shared request survives one consumer cancellation and populates the cache",
     "both reference data token alias directions share one service across injector boundaries",
     "reference data shares one in-flight HTTP request across concurrent consumers",
-    "CommonLib locations stream returns the fetched location records"
+    "CommonLib locations stream returns the fetched location records",
+    "CommonLib RefData regions stream forwards the supplied region records",
+    "CommonLib RefData services stream forwards the supplied service records"
   ],
   "locationUnit": [
     "locations POST retains caller URL, request body and response ordering",
@@ -977,6 +979,7 @@ const filterFeatureContracts = [
       "FindService leaves the selected services unchanged when the removed option is absent",
       "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy",
       "search service filters by unselected key and case-insensitive label and emits the configured option",
+      "default service selection clears and repopulates the FormArray through public transitions",
     ],
     browser: [
       "SearchService binds native disabled, two-way terms, visibility, selected keys and option objects",

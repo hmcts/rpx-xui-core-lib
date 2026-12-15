@@ -1391,7 +1391,9 @@
           "reference data shared request survives one consumer cancellation and populates the cache",
           "both reference data token alias directions share one service across injector boundaries",
           "reference data shares one in-flight HTTP request across concurrent consumers",
-          "CommonLib locations stream returns the fetched location records"
+          "CommonLib locations stream returns the fetched location records",
+          "CommonLib RefData regions stream forwards the supplied region records",
+          "CommonLib RefData services stream forwards the supplied service records"
         ],
         "package": [
           "package.ref-data-behavior",
@@ -3515,7 +3517,8 @@
           "Read field filtering migration contract isolated collection show-condition context parity hides date fields when the collection item has no date discriminator",
           "Read field filtering migration contract isolated collection show-condition context parity keeps root conditions for a prefixed complex field outside a collection",
           "Read field filtering migration contract isolated collection show-condition context parity does not mutate shared form data when sibling values include undefined",
-          "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value"
+          "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value",
+          "Email read-only field migration contracts registers readonly case field value with form group"
         ]
       }
     },
@@ -5087,7 +5090,8 @@
           "service defaults, replacement of All and removal use the configured option objects",
           "FindService leaves the selected services unchanged when the removed option is absent",
           "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy",
-          "search service filters by unselected key and case-insensitive label and emits the configured option"
+          "search service filters by unselected key and case-insensitive label and emits the configured option",
+          "default service selection clears and repopulates the FormArray through public transitions"
         ],
         "browser": [
           {

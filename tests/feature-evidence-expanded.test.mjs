@@ -627,7 +627,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'unassessed']],
+    ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts', ['50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5', { active: 3, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts', ['e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5', { active: 1, skipped: 0 }, 'unassessed']],
     ['projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts', ['cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7', { active: 2, skipped: 0 }, 'partial']],
@@ -809,7 +809,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
   const expected = {
     'Filter state': { unit: 16, package: 2 },
-    'Filter renderers': { unit: 10, browser: 20, package: 3 },
+    'Filter renderers': { unit: 11, browser: 20, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
     'Generic Filter': { unit: 17, browser: 7, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
@@ -4752,4 +4752,48 @@ test('Toolkit dynamic read-field inventory maps all 22 pinned pipe and renderer 
   assert.match(group?.gaps.join(' '), /truthy formatted value/i);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+
+test('CommonLib RefData streams, FindService FormArray transitions and Toolkit Email registration map to required contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const requireMapped = (groupId, sourceScenario, id, lane) => {
+    const group = ledger.groups.find(item => item.id === groupId);
+    const scenario = group?.legacy.flatMap(source => source.caseMappings || []).find(item => item.sourceScenario === sourceScenario);
+    assert.equal(scenario?.status, 'mapped', sourceScenario);
+    assert.ok(scenario?.coreIds.includes(id), sourceScenario);
+    assert.ok(group?.core.some(item => item.lane === lane && item.id === id), groupId + ':' + id);
+    assert.ok(required[lane].required.includes(id), id);
+  };
+  const refData = [
+    ['should return an observable of RefDataRegion[]', "CommonLib RefData regions stream forwards the supplied region records"],
+    ['should return an observable of RefDataHMCTSService[]', "CommonLib RefData services stream forwards the supplied service records"],
+  ];
+  for (const [sourceScenario, id] of refData) requireMapped('common-ref-data-service-streams', sourceScenario, id, 'refDataUnit');
+  for (const sourceScenario of ['applies a default option', 'adds a selected service to the form', 'clears and repopulates the FormArray']) {
+    requireMapped('common-find-service-selection-and-form-state', sourceScenario, "default service selection clears and repopulates the FormArray through public transitions", 'unit');
+  }
+  const findServiceGroup = ledger.groups.find(item => item.id === 'common-find-service-selection-and-form-state');
+  const clearScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || []).find(item => item.sourceScenario === 'clears and repopulates the FormArray');
+  const multiValueBrowserContracts = [
+    { projectName: 'chromium', title: 'select all writes concrete unique service keys and a concrete choice replaces all', feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' },
+    { projectName: 'chromium', title: 'removing select all empties the form and restores suggestions', feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' },
+  ];
+  for (const id of multiValueBrowserContracts) {
+    assert.ok(clearScenario.coreIds.some(coreId => typeof coreId === 'object' && JSON.stringify(coreId) === JSON.stringify(id)), id.title);
+    assert.ok(findServiceGroup.core.some(core => core.lane === 'browser' && JSON.stringify(core.id) === JSON.stringify(id)), id.title);
+    assert.ok(required.browser.required.some(requiredId => JSON.stringify(requiredId) === JSON.stringify(id)), id.title);
+  }
+  requireMapped('toolkit-email-readonly-renderer-parity', 'should register readonly case field value with form group', "Email read-only field migration contracts registers readonly case field value with form group", 'editorUnit');
+  for (const [featureName, lane, idsToFind] of [
+    ['Reference data requests and cache', 'refDataUnit', ["CommonLib RefData regions stream forwards the supplied region records", "CommonLib RefData services stream forwards the supplied service records"]],
+    ['Filter renderers', 'unit', ["default service selection clears and repopulates the FormArray through public transitions"]],
+    ['Case editor: fields and forms', 'editorUnit', ["Email read-only field migration contracts registers readonly case field value with form group"]],
+  ]) {
+    const feature = featureMap.features.find(item => item.feature === featureName);
+    const contracts = Reflect.get(feature?.contracts ?? {}, String(lane));
+    for (const id of idsToFind) assert.ok(Array.isArray(contracts) && contracts.includes(id), featureName + ':' + id);
+  }
 });

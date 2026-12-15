@@ -1066,8 +1066,8 @@
                 "active": 16,
                 "skipped": 0
               },
-              "disposition": "unassessed",
-              "rationale": "Changed in current CommonLib master; case-level source-to-Core behavior drift still needs review."
+              "disposition": "partial",
+              "rationale": "The current 16-case source file now has direct Core evidence for default-option and FormArray clear/repopulate transitions. Other source cases remain covered only by grouped rendered/unit contracts or remain partial; this source file is not declared fully mapped."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
@@ -3492,8 +3492,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/read-email-field.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "The Core read-email renderer now proves address mailto display and undefined/null empty rendering. Readonly form registration has existing shared-base PhoneUK evidence but remains partial for this concrete Email component.",
+          "disposition": "mapped",
+          "rationale": "All four active cases at the pinned source hash map to public Core tests for mailto rendering, null/undefined empty states, and Email-specific readonly FormGroup registration.",
           "sourceSpecSha256": "a67d86f6953dd038fabc26d15db14d79f9db9e8523c63d756b1cf0c81806ab82",
           "caseInventory": {
             "active": 4,
@@ -16970,15 +16970,19 @@
             },
             {
               "sourceScenario": "applies a default option",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact default-option source scenario is added in this batch."
+              "coreIds": [
+                "default service selection clears and repopulates the FormArray through public transitions"
+              ],
+              "status": "mapped",
+              "note": "The Core unit contract applies the configured default on the component’s first lifecycle initialization and verifies both selectedServices and the actual FormArray value."
             },
             {
               "sourceScenario": "adds a selected service to the form",
-              "coreIds": [],
-              "status": "partial",
-              "note": "Existing selection contracts cover some selection behavior; source form-state sequence is not fully mapped here."
+              "coreIds": [
+                "default service selection clears and repopulates the FormArray through public transitions"
+              ],
+              "status": "mapped",
+              "note": "The Core unit contract stages a replacement through the public selection method, adds it through the public Add method, and verifies the actual FormArray value."
             },
             {
               "sourceScenario": "honours single versus add-button selection rules",
@@ -16997,9 +17001,23 @@
             },
             {
               "sourceScenario": "clears and repopulates the FormArray",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "The full source clear-and-repopulate sequence is not mapped in this batch."
+              "coreIds": [
+                "default service selection clears and repopulates the FormArray through public transitions",
+                {
+                  "projectName": "chromium",
+                  "title": "select all writes concrete unique service keys and a concrete choice replaces all",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
+                },
+                {
+                  "projectName": "chromium",
+                  "title": "removing select all empties the form and restores suggestions",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The Core unit contract verifies the public remove/add transitions against the FormArray for a default option. Existing browser contracts separately prove clearing a multi-value All selection and replacing it with a concrete choice."
             },
             {
               "sourceScenario": "does not remove any options if the selected option is not in the form array",
@@ -17038,13 +17056,35 @@
             "title": "FindService renders supplied service options in alphabetical order",
             "feature": "filter-renderers"
           }
+        },
+        {
+          "lane": "unit",
+          "id": "default service selection clears and repopulates the FormArray through public transitions"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "select all writes concrete unique service keys and a concrete choice replaces all",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "removing select all empties the form and restores suggestions",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/find-service"
       ],
       "disposition": "redesign",
-      "rationale": "Core covers source selection through rendered browser interactions and the missing-option removal contract through its focused unit test. Add-button and single-selection modes, disabled state and submitted values are also covered. Consumer-specific service data and route integration remain separate.",
+      "rationale": "Core covers default selection and FormArray transitions through public component calls; existing browser contracts prove clearing a multi-value All selection, replacing it with a concrete choice, visible option ordering, Add controls and single/multi-selection behavior. Remaining source assertions and consumer-specific endpoint/options stay explicitly scoped.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
         "tests/browser/filter-renderers/filter-renderers.spec.mjs",
@@ -35694,8 +35734,8 @@
                 "Query qualification renders the required option error and emits the selected radio option"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core proves the visible error state but does not assert the source-specific form-group CSS class."
+              "status": "mapped",
+              "note": "Core asserts the rendered GOV.UK form-group error class is absent before touch, present after a required error, and cleared after a valid option is selected."
             },
             {
               "sourceScenario": "should display govuk-error-message",
@@ -52642,7 +52682,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/read-email-field.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (source-pinned evidence; not executed in this Core check)",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at current Toolkit master aa05ad3776c691e94d4665b425302c17fb9fb160; source spec hash matches the earlier 64356ad3 pin.",
           "sourceSpecSha256": "a67d86f6953dd038fabc26d15db14d79f9db9e8523c63d756b1cf0c81806ab82",
           "caseInventory": {
             "active": 4,
@@ -52685,11 +52725,12 @@
             {
               "sourceScenario": "should register readonly case field value with form group",
               "coreIds": [
+                "Email read-only field migration contracts registers readonly case field value with form group",
                 "PhoneUK migration contracts registers a read-only value in the supplied form group"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The existing PhoneUK concrete reader proves the shared AbstractFieldReadComponent registration behavior. Core does not instantiate ReadEmailFieldComponent with a form group, so this per-component source assertion remains partial."
+              "status": "mapped",
+              "note": "Core directly creates ReadEmailFieldComponent with a supplied parent FormGroup and verifies ReadOnlyFieldId receives the synthetic email value; the PhoneUK contract separately proves the shared base behavior."
             }
           ],
           "disposition": "partial"
@@ -52711,15 +52752,19 @@
         {
           "lane": "editorUnit",
           "id": "PhoneUK migration contracts registers a read-only value in the supplied form group"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Email read-only field migration contracts registers readonly case field value with form group"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Email text, mailto href, null and undefined empty states are covered. The Email-specific readonly FormGroup registration remains partial.",
+      "rationale": "Core directly covers all four pinned ReadEmailField scenarios: visible mailto value, undefined/null empty rendering, and Email-specific readonly FormGroup registration.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/read-email-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/read-email-field.component.spec.ts",
         "tests/editor/read-email-field-parity.spec.ts",
         "tests/editor/phone-uk-parity.spec.ts",
         "tests/contracts.json",
@@ -52732,9 +52777,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "Email-specific readonly form registration is not directly asserted; shared PhoneUK base evidence is not promoted to Email parity."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-order-summary-render-parity",
@@ -56224,15 +56267,19 @@
             },
             {
               "sourceScenario": "should return an observable of RefDataRegion[]",
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "Core does not directly assert RefDataService.regions$ forwarding; the lower-level HTTP endpoint contract does not establish this public stream."
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib RefData regions stream forwards the supplied region records"
+              ],
+              "note": "A fake DataAccess observable emits the complete synthetic region array through the public regions$ stream."
             },
             {
               "sourceScenario": "should return an observable of RefDataHMCTSService[]",
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "Core does not directly assert RefDataService.services$ forwarding; the lower-level HTTP endpoint contract does not establish this public stream."
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib RefData services stream forwards the supplied service records"
+              ],
+              "note": "A fake DataAccess observable emits the complete synthetic service array through the public services$ stream."
             },
             {
               "sourceScenario": "should return an observable of LocationModel[]",
@@ -56281,13 +56328,21 @@
         {
           "lane": "refDataUnit",
           "id": "reference data service-code errors cache the empty fallback for the service instance"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "CommonLib RefData regions stream forwards the supplied region records"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "CommonLib RefData services stream forwards the supplied service records"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/reference/ref-data"
       ],
       "disposition": "reuse",
-      "rationale": "The current source suite mixes public stream getters with service-code caching; the exact locations$ contract is added and service-code cases retain existing evidence. Do not infer regions$ or services$ forwarding from DataAccess HTTP tests.",
+      "rationale": "Core directly exercises the public regions$, services$ and locations$ forwarding streams and retains service-code result, fallback and reuse behavior. The private cache object itself is not asserted; Core proves its externally observable reuse behavior.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/ref-data/ref-data.service.spec.ts",
         "tests/ref-data/ref-data.test.mjs"
@@ -56299,7 +56354,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Public regions$ and services$ forwarding remain unmapped."
+        "Consumer endpoint configuration and application-level provider wiring remain outside this service-level source spec."
       ]
     },
     {
