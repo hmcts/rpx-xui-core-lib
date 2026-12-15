@@ -2375,13 +2375,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
-          "disposition": "mapped",
-          "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+          "disposition": "partial",
+          "sourceSpecSha256": "bc7367ebc1f4e06a6ba2f9973fa5d4d87169682bf0c4dc52187126623b9c646c",
           "caseInventory": {
-            "active": 83,
+            "active": 81,
             "skipped": 9
           },
-          "rationale": "Current Toolkit origin/master has 83 active and 9 skipped declarations in this spec. The two newly crosswalked active CCD special-tab ordering assertions are mapped in toolkit-full-access-special-tab-ordering; other cases retain their separate dispositions."
+          "rationale": "Historical full-access viewer evidence covers selected tab, print, event and banner behaviors. The print-link visibility is covered, with its exact source router target unresolved. Later special-tab ordering cases are scoped to the newer source overlay."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-reject/case-review-specific-access-reject.component.spec.ts",
@@ -3218,10 +3218,10 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
           "disposition": "partial",
-          "rationale": "Current Toolkit master contains 19 active and 2 skipped DateTimePicker cases. Core has exact rendered coverage for picker open, format refresh, accessible name/description, min/max bounds, date/seconds selection and year/month navigation; constructor-only and malformed-format gaps remain, and the strengthened source focusOut dateChange output is partial.",
-          "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
+          "rationale": "Historical DateTimePicker inventory before the later accessibility assertion and changed focusOut case. Selected rendered behavior has Core coverage. Source gaps and the two skipped cases remain.",
+          "sourceSpecSha256": "25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50",
           "caseInventory": {
-            "active": 19,
+            "active": 18,
             "skipped": 2
           }
         },
@@ -4798,10 +4798,10 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
           "disposition": "partial",
-          "rationale": "Current Toolkit master adds collection-local condition contexts and nonmutation cases. Seven added behaviors have direct Core mappings; the combined qualified-condition/hidden-field and empty-parent nonmutation assertions remain partial.",
-          "sourceSpecSha256": "974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559",
+          "rationale": "Historical ReadFieldsFilter inventory before the later collection-context and nonmutation cases. Selected read-filter behaviors have Core evidence. See the newer source overlay for the current per-case dispositions.",
+          "sourceSpecSha256": "e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67",
           "caseInventory": {
-            "active": 32,
+            "active": 23,
             "skipped": 0
           }
         },
@@ -5396,6 +5396,16 @@
           "note": "Current-source behavior records are change-scoped. Supporting paths are test fixtures, tooling tests, or configuration; they do not represent additional library behavior cases.",
           "testFiles": [
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The two current special-tab ordering cases map to toolkit-full-access-special-tab-ordering. The remaining current declarations are outside that exact two-case mapping. Earlier composition and control evidence retains its historical source scope.",
+              "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+              "caseInventory": {
+                "active": 83,
+                "skipped": 9
+              }
+            },
+            {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
               "disposition": "partial",
               "rationale": "Current master includes CaseState query/pagination and DatePickerRange integration changes. CaseState is tracked in toolkit-case-state-multi-select; DatePickerRange is tracked in toolkit-date-picker-range. Other parent-spec behaviors remain partial and require their own crosswalk.",
@@ -5408,7 +5418,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
               "disposition": "partial",
-              "rationale": "Current master adds nested/date condition contexts and ordering/nonmutation assertions; existing Core contracts substantially overlap, but each added source case still needs crosswalk.",
+              "rationale": "The current crosswalk maps 29 active cases, with three partial cases retained. Seven of the nine added declarations have direct mappings.",
               "sourceSpecSha256": "974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559",
               "caseInventory": {
                 "active": 32,
@@ -5428,7 +5438,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
               "disposition": "partial",
-              "rationale": "Current master adds accessible field-name/format description coverage and seconds behavior. Core date/time behavior exists; the accessible description assertion remains to check.",
+              "rationale": "The current crosswalk maps 14 active cases, with three partial cases, two gaps and two skipped cases retained.",
               "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
               "caseInventory": {
                 "active": 19,
@@ -11295,7 +11305,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
           "scenarios": [
             "should render the correct tabs based on show_condition",
             "should render tabs in ascending order",
@@ -11305,6 +11315,22 @@
             "should pass flag to disable button when form valid but callback errors exist",
             "should not set error or emit value for 401/403 status codes",
             "should display active Case Flags banner message if at least one of the Case Flags is active"
+          ],
+          "sourceSpecSha256": "bc7367ebc1f4e06a6ba2f9973fa5d4d87169682bf0c4dc52187126623b9c646c",
+          "caseInventory": {
+            "active": 81,
+            "skipped": 9
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should contain a print link",
+              "sourceLine": 1185,
+              "coreIds": [
+                "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft"
+              ],
+              "status": "partial",
+              "note": "Core verifies the rendered link is present on eligible cases. The source also asserts that the router target is print."
+            }
           ]
         }
       ],

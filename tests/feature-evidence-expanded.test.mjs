@@ -3115,9 +3115,13 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
   const linked = new Set(group.core.map(item => item.id));
   assert.equal(group.legacy.length, 7);
   const counts = { mapped: 0, partial: 0, unmapped: 0 };
+  const toolkit = ledger.sources.toolkit;
+  const currentFilterPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts';
+  const currentFilterOverlay = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160');
 
   for (const source of group.legacy) {
-    const row = ledger.sources.toolkit.testFiles.find(item => item.path === source.path);
+    const rows = source.path === currentFilterPath ? currentFilterOverlay.testFiles : toolkit.testFiles;
+    const row = rows.find(item => item.path === source.path);
     assert.equal(row.sourceSpecSha256, source.sourceSpecSha256);
     assert.deepEqual(row.caseInventory, source.caseInventory);
     assert.equal(source.caseMappings.length, source.caseInventory.active);
@@ -3153,7 +3157,10 @@ test('Toolkit current ReadFieldsFilter source additions retain exact mappings an
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts';
   const group = ledger.groups.find(item => item.id === 'toolkit-complex-field-render-and-filter-parity');
   const source = group.legacy.find(item => item.path === sourcePath);
-  const inventory = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const toolkit = ledger.sources.toolkit;
+  const baseline = toolkit.testFiles.find(item => item.path === sourcePath);
+  const current = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160')
+    ?.testFiles.find(item => item.path === sourcePath);
   const expectedIds = [
     'Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=true',
     'Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=false',
@@ -3168,7 +3175,11 @@ test('Toolkit current ReadFieldsFilter source additions retain exact mappings an
   ];
   const sourceHash = '974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559';
   assert.equal(source.sourceSpecSha256, sourceHash);
-  assert.equal(inventory.sourceSpecSha256, sourceHash);
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.deepEqual([baseline?.sourceSpecSha256, baseline?.caseInventory, baseline?.disposition],
+    ['e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67', { active: 23, skipped: 0 }, 'partial']);
+  assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory, current?.disposition],
+    [sourceHash, { active: 32, skipped: 0 }, 'partial']);
   assert.equal(source.caseInventory.active, 32);
   assert.equal(source.caseMappings.length, 32);
   assert.ok(expectedIds.every(id => group.core.some(item => item.id === id)));
@@ -4743,10 +4754,38 @@ test('CommonLib and Node source revisions record reviewed workflow-only deltas',
 });
 
 
+test('Toolkit FullAccessView keeps its historical inventory separate from two current tab mappings', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts';
+  const baseline = toolkit.testFiles.find(item => item.path === path);
+  const overlay = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160');
+  const current = overlay?.testFiles.find(item => item.path === path);
+  const historical = ledger.groups.find(item => item.id === 'toolkit-full-access-case-viewer-composition')?.legacy.find(item => item.path === path);
+  const specialTabs = ledger.groups.find(item => item.id === 'toolkit-full-access-special-tab-ordering')?.legacy.find(item => item.path === path);
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.deepEqual([baseline?.sourceSpecSha256, baseline?.caseInventory, baseline?.disposition],
+    ['bc7367ebc1f4e06a6ba2f9973fa5d4d87169682bf0c4dc52187126623b9c646c', { active: 81, skipped: 9 }, 'partial']);
+  assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory, current?.disposition],
+    ['9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45', { active: 83, skipped: 9 }, 'partial']);
+  assert.equal(historical?.sourceSpecSha256, baseline?.sourceSpecSha256);
+  assert.deepEqual(historical?.caseMappings.map(({ sourceScenario, sourceLine, status }) => [sourceScenario, sourceLine, status]),
+    [['should contain a print link', 1185, 'partial']]);
+  assert.equal(specialTabs?.sourceSpecSha256, current?.sourceSpecSha256);
+  assert.deepEqual(specialTabs?.caseInventory, current?.caseInventory);
+  assert.deepEqual(specialTabs?.caseMappings.map(({ sourceScenario, status }) => [sourceScenario, status]), [
+    ['should retain CCD special-tab positions and only prepend missing special tabs', 'mapped'],
+    ['should render all CCD-supplied special tabs in their CCD order without fallback duplicates', 'mapped'],
+  ]);
+});
+
 test('Toolkit current-master DateTimePicker cases retain exact rendered mappings and source gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts';
-  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const toolkit = ledger.sources.toolkit;
+  const baseline = toolkit.testFiles.find(item => item.path === path);
+  const source = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160')
+    ?.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-datetime-picker-rendered-parity');
   const mappings = group?.legacy[0]?.caseMappings ?? [];
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
@@ -4763,7 +4802,12 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   ];
   const spec = readFileSync(new URL('./editor/datetime-picker-rendered-parity.spec.ts', import.meta.url), 'utf8');
   const overlaySpec = readFileSync(new URL('./editor/datetime-picker-selection-parity.spec.ts', import.meta.url), 'utf8');
-  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23', { active: 19, skipped: 2 }, 'partial']);
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.deepEqual([baseline?.sourceSpecSha256, baseline?.caseInventory, baseline?.disposition],
+    ['25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50', { active: 18, skipped: 2 }, 'partial']);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition],
+    ['833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23', { active: 19, skipped: 2 }, 'partial']);
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, source?.sourceSpecSha256);
   assert.equal(mappings.length, 21);
   const mappingFor = (scenario, occurrence = 0) => mappings.filter(item => item.sourceScenario === scenario)[occurrence];
   const assertMapped = (scenario, ids) => {
