@@ -5374,7 +5374,9 @@
           "Case viewer access request source parity Specific access request source parity renders its guidance, help and labelled reason field",
           "Case viewer access request source parity Specific access request source parity follows its rendered Cancel link",
           "Case viewer access request source parity Specific access request source parity clears required feedback after the reason is entered and submitted",
-          "Case viewer access request source parity Specific access request keeps the valid reason and renders safe feedback when the API errors"
+          "Case viewer access request source parity Specific access request keeps the valid reason and renders safe feedback when the API errors",
+          "Full-access case viewer rendered contracts preserves CCD special-tab positions and prepends only missing special tabs",
+          "Full-access case viewer rendered contracts renders CCD special tabs in CCD order without fallback duplicates"
         ],
         "editorDrivers": [
           {
@@ -6080,7 +6082,11 @@
           "Search result table accessibility defaults Workbasket Apply focus to a rendered Core results heading",
           "Search result table accessibility toggles local Toolkit sort direction and exposes it through aria-sort",
           "Search result table accessibility recognises the standardized space key in the legacy browser selection fallback",
-          "Search result pagination summary recounts drafts for a new first-page result set but keeps the offset while paging"
+          "Search result pagination summary recounts drafts for a new first-page result set but keeps the offset while paging",
+          "Linked case reason label rendering migration contract renders an unknown outgoing reason as undefined",
+          "Linked case reason label rendering migration contract renders an empty outgoing reason as undefined",
+          "Linked case reason label rendering migration contract renders an unknown incoming reason as undefined",
+          "Linked case reason label rendering migration contract renders an empty incoming reason as undefined"
         ],
         "package": [
           "package.search-results-installed"
@@ -7767,7 +7773,11 @@
           "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value",
           "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators",
           "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form",
-          "DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format"
+          "DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format",
+          "DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle",
+          "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
+          "DateTimePicker rendered migration contracts applies the current date format when the picker opens",
+          "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar"
         ]
       }
     },
@@ -8351,6 +8361,14 @@
           "CommonLib current-template parity renders the selected-case confirmation table with its hidden accessible caption",
           "CommonLib current-template parity renders the GOV.UK table-head class on the user-list header",
           "CommonLib current-template parity renders markup-like primary-navigation labels as literal text"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit FocusElement directive",
+      "contracts": {
+        "editorUnit": [
+          "FocusElementDirective Toolkit parity focuses the annotated host after the initial content setup"
         ]
       }
     }

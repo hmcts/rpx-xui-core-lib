@@ -4483,7 +4483,7 @@ test('CommonLib and Node source revisions record reviewed workflow-only deltas',
 });
 
 
-test('Toolkit DateTimePicker source cases map rendered date-time, seconds and valid focusOut contracts', () => {
+test('Toolkit current-master DateTimePicker cases retain exact rendered mappings and source gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts';
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
@@ -4494,36 +4494,72 @@ test('Toolkit DateTimePicker source cases map rendered date-time, seconds and va
   const focusOutId = 'DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value';
   const yearSelectionId = 'DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form';
   const dateOnlyId = 'DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format';
+  const accessibleId = 'Toolkit date-time field exposes its configured format in the accessible description';
+  const dateIds = [
+    'DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle',
+    'DateTimePicker rendered migration contracts applies the current date format when the input receives focus',
+    'DateTimePicker rendered migration contracts applies the current date format when the picker opens',
+    'DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar'
+  ];
   const spec = readFileSync(new URL('./editor/datetime-picker-rendered-parity.spec.ts', import.meta.url), 'utf8');
   const overlaySpec = readFileSync(new URL('./editor/datetime-picker-selection-parity.spec.ts', import.meta.url), 'utf8');
-  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50', { active: 18, skipped: 2 }, 'partial']);
-  assert.deepEqual([mappings[1].status, mappings[5].status, mappings[7].status, mappings[8].status, mappings[9].status, mappings[12].status, mappings[11].status, mappings[13].status],
-    ['mapped', 'mapped', 'mapped', 'mapped', 'mapped', 'mapped', 'mapped', 'mapped']);
-  assert.ok([1, 5, 7, 8, 9, 12].every(index => mappings[index].coreIds.includes(renderedId)));
-  assert.deepEqual(mappings[11].coreIds, [dateOnlyId]);
-  assert.deepEqual(mappings[13].coreIds, [yearSelectionId]);
-  assert.equal(mappings[16].status, 'mapped');
-  assert.deepEqual(mappings[16].coreIds, [focusOutId]);
-  assert.equal(mappings[17].status, 'partial');
-  assert.deepEqual(mappings[17].coreIds, []);
-  assert.equal(mappings.filter(item => item.status === 'gap').length, 7);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23', { active: 19, skipped: 2 }, 'partial']);
+  assert.equal(mappings.length, 21);
+  const mappingFor = (scenario, occurrence = 0) => mappings.filter(item => item.sourceScenario === scenario)[occurrence];
+  const assertMapped = (scenario, ids) => {
+    const mapped = mappingFor(scenario);
+    assert.equal(mapped?.status, 'mapped', scenario);
+    assert.deepEqual(mapped?.coreIds, ids, scenario);
+  };
+  assertMapped('should initialize with a date value', [renderedId]);
+  assertMapped('should expose the field name as the accessible label and the entry format as its description', [accessibleId]);
+  assertMapped('should set datetime format when input clicked', [dateIds[1]]);
+  assertMapped('should set datetime format when datetime picker opened', [dateIds[2]]);
+  assertMapped('should open view when datetime picker opened', [dateIds[0]]);
+  const caseFieldFormat = mappingFor('should be able to change the format via caseField');
+  assert.equal(caseFieldFormat.status, 'partial');
+  assert.deepEqual(caseFieldFormat.coreIds, [dateIds[1], dateIds[2]]);
+  assert.match(caseFieldFormat.note, /changes caseField and reinitializes.*only asserts that the input exists/i);
+  assertMapped('should open view when toggle clicked', [renderedId]);
+  assertMapped('should be able to confirm the selected datetime', [renderedId, 'DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators']);
+  assertMapped('should be able to change the selected date', [renderedId]);
+  assertMapped('should render weekday headings from Monday to Sunday', [renderedId]);
+  assertMapped('should be able to confirm datepicker concurs with formatting', ['DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators']);
+  assertMapped('should be able to confirm datepicker concurs with formatting for field_type Date', [dateOnlyId]);
+  assertMapped('should update the selected seconds', [renderedId]);
+  assertMapped('should be able to change the selected year, month and date', [yearSelectionId]);
+  assertMapped('should set the correct maximum and minimum', [dateIds[3]]);
+  const validFocusOut = mappingFor('should set the correct formatted value in dateControl on focusOut', 0);
+  const duplicateFocusOut = mappingFor('should set the correct formatted value in dateControl on focusOut', 1);
+  assert.equal(validFocusOut.status, 'partial');
+  assert.deepEqual(validFocusOut.coreIds, [focusOutId]);
+  assert.match(validFocusOut.note, /dateChange\.emit/);
+  assert.equal(duplicateFocusOut.status, 'partial');
+  assert.deepEqual(duplicateFocusOut.coreIds, []);
+  assert.equal(mappings.filter(item => item.status === 'gap').length, 2);
   assert.equal(mappings.filter(item => item.status === 'skipped').length, 2);
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === renderedId));
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === focusOutId));
+  assert.ok(group.core.some(item => item.lane === 'browser' && item.id?.title === accessibleId));
+  for (const id of dateIds) {
+    assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === id));
+    assert.ok(contracts.editorUnit.required.includes(id));
+  }
   assert.ok(contracts.editorUnit.required.includes(renderedId));
   assert.ok(contracts.editorUnit.required.includes(focusOutId));
   assert.ok(contracts.editorUnit.required.includes(yearSelectionId));
   assert.ok(contracts.editorUnit.required.includes(dateOnlyId));
-  assert.ok(mapping.features.find(item => item.feature === 'Toolkit date-time field')?.contracts.editorUnit.includes(renderedId));
-  assert.ok(mapping.features.find(item => item.feature === 'Toolkit date-time field')?.contracts.editorUnit.includes(focusOutId));
-  assert.ok(mapping.features.find(item => item.feature === 'Toolkit date-time field')?.contracts.editorUnit.includes(yearSelectionId));
-  assert.ok(mapping.features.find(item => item.feature === 'Toolkit date-time field')?.contracts.editorUnit.includes(dateOnlyId));
+  const dateFeature = mapping.features.find(item => item.feature === 'Toolkit date-time field');
+  for (const id of [...dateIds, renderedId, focusOutId, yearSelectionId, dateOnlyId]) assert.ok(dateFeature?.contracts.editorUnit.includes(id));
+  assert.ok(dateFeature?.contracts.browser.some(item => item.title === accessibleId));
   assert.match(spec, /input\[formControlName="second"\]/);
   assert.match(spec, /button\[aria-label="expand_less icon"\]/);
   assert.match(spec, /debounces form value changes by 300 ms/);
+  assert.match(spec, /await userEvent\.click\(targetDay!\)/);
+  assert.match(spec, /await userEvent\.click\(confirm\)/);
   assert.match(overlaySpec, /selects a year, month and day from the visible multi-year picker/);
   assert.match(overlaySpec, /opens a date-only field without a time panel/);
-  assert.match(group?.rationale ?? '', /Monday-first headings, seconds selection.*valid focusOut/i);
+  assert.match(group?.rationale ?? '', /CaseField-derived format scenario remains partial.*source dateChange\.emit assertion is also partial/i);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
