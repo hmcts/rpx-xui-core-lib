@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { By } from '@angular/platform-browser';
-import { WorkbasketFiltersComponent, WorkbasketFiltersModule, WORKBASKET_ALERTS, WORKBASKET_FILTER_STORAGE, WORKBASKET_INPUT_SOURCE, WORKBASKET_JURISDICTION } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
+import { CaseStateMultiSelectComponent, WorkbasketFiltersComponent, WorkbasketFiltersModule, WORKBASKET_ALERTS, WORKBASKET_FILTER_STORAGE, WORKBASKET_INPUT_SOURCE, WORKBASKET_JURISDICTION } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import type { WorkbasketFilterAlerts, WorkbasketFilterStorage, WorkbasketInput, WorkbasketInputSource, WorkbasketJurisdictionAnnouncer } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { Observable, of, Subject } from 'rxjs';
@@ -18,12 +18,16 @@ const workbasketInput = {
 
 function jurisdictions() {
   return [
-    { id: 'PROBATE', name: 'Probate', caseTypes: [{ id: 'Grant', name: 'Grant', states: [{ id: 'Open', name: 'Open', order: 1 }] }] },
-    { id: 'DIVORCE', name: 'Divorce', caseTypes: [{ id: 'Divorce', name: 'Divorce', states: [{ id: 'Issued', name: 'Issued', order: 1 }] }] }
+    { id: 'PROBATE', name: 'Probate', caseTypes: [{ id: 'Grant', name: 'Grant', states: [
+      { id: 'Open', name: 'Open', order: 1 }, { id: 'Closed', name: 'Closed', order: 2 }
+    ] }] },
+    { id: 'DIVORCE', name: 'Divorce', caseTypes: [{ id: 'Divorce', name: 'Divorce', states: [
+      { id: 'Issued', name: 'Issued', order: 1 }, { id: 'Closed', name: 'Closed', order: 2 }
+    ] }] }
   ];
 }
 
-function testProviders(source: WorkbasketInputSource, queryParams: Record<string, string> = {}, storage: WorkbasketFilterStorage = {
+function testProviders(source: WorkbasketInputSource, queryParams: Record<string, string | string[]> = {}, storage: WorkbasketFilterStorage = {
   getLocalStorage: () => null,
   setLocalStorage: () => undefined,
   removeLocalStorage: () => undefined
@@ -110,7 +114,7 @@ describe('selective Workbasket Filters entry', () => {
     const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
     component.selected.jurisdiction = host.jurisdictions[0];
     component.selected.caseType = host.jurisdictions[0].caseTypes[0];
-    component.selected.caseState = host.jurisdictions[0].caseTypes[0].states[0];
+    component.selected.caseState = [host.jurisdictions[0].caseTypes[0].states[0]];
     component.selected.page = 4;
 
     component.reset();
@@ -118,7 +122,7 @@ describe('selective Workbasket Filters entry', () => {
 
     expect(host.resets).toEqual([true]);
     expect(host.applied.at(-1)).toMatchObject({
-      selected: { jurisdiction: null, caseType: null, caseState: null, page: 1 },
+      selected: { jurisdiction: null, caseType: null, caseState: [], page: 1 },
       queryParams: {}
     });
     expect(component.workbasketDefaults).toBe(false);
@@ -139,6 +143,7 @@ describe('selective Workbasket Filters entry', () => {
       providers: testProviders(source, {}, storagePort)
     });
     const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.componentInstance.defaults.state_id = null;
     fixture.detectChanges();
 
     const host = fixture.componentInstance;
@@ -148,15 +153,100 @@ describe('selective Workbasket Filters entry', () => {
     expect(fixture.nativeElement.querySelector('label[for="wb-case-type"]')).not.toBeNull();
     expect(source.getWorkbasketInputs).toHaveBeenCalledWith('PROBATE', 'Grant');
 
+    const stateTrigger = fixture.nativeElement.querySelector('#wb-case-state') as HTMLButtonElement;
+    expect(stateTrigger.textContent).toContain('Any');
+    expect(stateTrigger.getAttribute('aria-expanded')).toBe('false');
+    stateTrigger.click();
+    fixture.detectChanges();
+    expect(stateTrigger.getAttribute('aria-expanded')).toBe('true');
+    const actions = fixture.nativeElement.querySelector('.case-state-multi-select__actions') as HTMLFieldSetElement;
+    expect(actions.querySelector('legend')?.textContent).toContain('State selection actions');
+    expect(actions.getAttribute('role')).toBeNull();
+
+    const selectAll = fixture.nativeElement.querySelector('#wb-case-state-select-all') as HTMLButtonElement;
+    const unselectAll = fixture.nativeElement.querySelector('#wb-case-state-unselect-all') as HTMLButtonElement;
+    expect(selectAll.disabled).toBe(false);
+    expect(unselectAll.disabled).toBe(true);
+    const openLabel = fixture.nativeElement.querySelector('label[for="wb-case-state-Open"]') as HTMLLabelElement;
+    const closedLabel = fixture.nativeElement.querySelector('label[for="wb-case-state-Closed"]') as HTMLLabelElement;
+    openLabel.click();
+    fixture.detectChanges();
+    closedLabel.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#wb-case-state-options')).not.toBeNull();
+    expect(component.selected.caseState?.map(state => state.id)).toEqual(['Open', 'Closed']);
+    expect(stateTrigger.textContent).toContain('2 selected');
+    expect(selectAll.disabled).toBe(true);
+    expect(unselectAll.disabled).toBe(false);
+
+    openLabel.click();
+    fixture.detectChanges();
+    expect(component.selected.caseState?.map(state => state.id)).toEqual(['Closed']);
+    openLabel.click();
+    fixture.detectChanges();
+    expect(component.selected.caseState?.map(state => state.id)).toEqual(['Closed', 'Open']);
+
+    stateTrigger.focus();
+    openLabel.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    stateTrigger.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#wb-case-state-options')).not.toBeNull();
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+
+    stateTrigger.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#wb-case-state-options')).toBeNull();
+    stateTrigger.click();
+    fixture.detectChanges();
+
+    unselectAll.click();
+    fixture.detectChanges();
+    expect(component.selected.caseState).toEqual([]);
+    expect(stateTrigger.textContent).toContain('Any');
+    selectAll.click();
+    fixture.detectChanges();
+    expect(component.selected.caseState?.map(state => state.id)).toEqual(['Open', 'Closed']);
+
+    fixture.nativeElement.querySelector('h2').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#wb-case-state-options')).toBeNull();
+    stateTrigger.click();
+    fixture.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#wb-case-state-options')).toBeNull();
+    expect(document.activeElement).toBe(stateTrigger);
+
     host.applied.length = 0;
     fixture.nativeElement.querySelector('.workbasket-filters-apply').click();
     fixture.detectChanges();
     expect(host.applied).toHaveLength(1);
     expect(host.applied[0]).toMatchObject({
-      selected: { jurisdiction: host.jurisdictions[0], caseType: host.jurisdictions[0].caseTypes[0], caseState: host.jurisdictions[0].caseTypes[0].states[0], metadataFields: ['caseReference'] },
-      queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open' }
+      selected: { jurisdiction: host.jurisdictions[0], caseType: host.jurisdictions[0].caseTypes[0], caseState: host.jurisdictions[0].caseTypes[0].states, metadataFields: ['caseReference'] },
+      queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open,Closed' }
     });
     expect(component.formGroup).toBeInstanceOf(FormGroup);
+
+    const availableStates = host.jurisdictions[0].caseTypes[0].states;
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      declarations: [CaseStateMultiSelectComponent]
+    });
+    const disabledFixture = TestBed.createComponent(CaseStateMultiSelectComponent);
+    disabledFixture.componentInstance.states = availableStates;
+    disabledFixture.detectChanges();
+    disabledFixture.componentRef.setInput('disabled', true);
+    disabledFixture.detectChanges();
+    expect(disabledFixture.nativeElement.querySelector('#wb-case-state-options')).toBeNull();
+    expect((disabledFixture.nativeElement.querySelector('#wb-case-state-select-all') as HTMLButtonElement).disabled).toBe(true);
+    expect((disabledFixture.nativeElement.querySelector('#wb-case-state-unselect-all') as HTMLButtonElement).disabled).toBe(true);
+    const disabledTrigger = disabledFixture.nativeElement.querySelector('#wb-case-state') as HTMLButtonElement;
+    expect(disabledTrigger.disabled).toBe(true);
+    disabledTrigger.click();
+    disabledFixture.detectChanges();
+    expect(disabledFixture.componentInstance.isOpen).toBe(false);
   });
 
   it('persists current filters without stale or judicial-user-only values', async () => {
@@ -211,7 +301,7 @@ describe('selective Workbasket Filters entry', () => {
   });
 
   it('uses URL query values ahead of configured defaults', async () => {
-    const routeParams: Record<string, string> = { jurisdiction: 'DIVORCE', 'case-type': 'Divorce', 'case-state': 'Issued' };
+    const routeParams: Record<string, string | string[]> = { jurisdiction: 'DIVORCE', 'case-type': 'Divorce', 'case-state': ['Issued', 'Closed'] };
     const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     TestBed.configureTestingModule({
@@ -224,11 +314,11 @@ describe('selective Workbasket Filters entry', () => {
 
     expect(component.selected.jurisdiction?.id).toBe('DIVORCE');
     expect(component.selected.caseType?.id).toBe('Divorce');
-    expect(component.selected.caseState?.id).toBe('Issued');
+    expect(component.selected.caseState?.map(state => state.id)).toEqual(['Issued', 'Closed']);
   });
 
   it('falls back to route query values when saved query JSON is malformed', async () => {
-    const routeParams: Record<string, string> = { jurisdiction: 'DIVORCE', 'case-type': 'Divorce', 'case-state': 'Issued' };
+    const routeParams: Record<string, string | string[]> = { jurisdiction: 'DIVORCE', 'case-type': 'Divorce', 'case-state': 'Issued,Closed' };
     const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
     const storage: WorkbasketFilterStorage = {
       getLocalStorage: key => key === 'savedQueryParams' ? '{' : null,
@@ -245,7 +335,7 @@ describe('selective Workbasket Filters entry', () => {
 
     expect(component.selected.jurisdiction?.id).toBe('DIVORCE');
     expect(component.selected.caseType?.id).toBe('Divorce');
-    expect(component.selected.caseState?.id).toBe('Issued');
+    expect(component.selected.caseState?.map(state => state.id)).toEqual(['Issued', 'Closed']);
   });
 
   it('keeps dynamic field defaults when stored form JSON is malformed', async () => {
@@ -323,7 +413,7 @@ describe('selective Workbasket Filters entry', () => {
     pending[2].next([{ ...workbasketInput, label: 'Response after deselection', field: { ...workbasketInput.field } }]);
     pending[2].complete();
     expect(component.workbasketInputs).toEqual([]);
-    expect(Object.keys(component.formGroup.controls)).toEqual([]);
+    expect(Object.keys(component.formGroup.controls)).toEqual(['dateFrom', 'dateTo']);
   });
 
   it('stops route and input subscriptions when destroyed', () => {

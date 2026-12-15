@@ -121,13 +121,16 @@
             "styles": [],
             "polyfills": ["reflect-metadata"],
             "assets": [
-              { "glob": "**/*", "input": "tests/editor/fixtures", "output": "/fixtures" }
+              { "glob": "**/*", "input": "tests/editor/fixtures", "output": "/fixtures" },
+              { "glob": "**/*", "input": "node_modules/@hmcts/media-viewer/assets", "ignore": ["**/*.sass"], "output": "/assets" }
             ],
             "optimization": false,
             "sourceMap": true,
             "outputHashing": "none",
             "stylePreprocessorOptions": {
               "includePaths": [
+                ".",
+                "tests/editor/sass-compat",
                 "projects/core-lib/case/editor-source/lib",
                 "node_modules"
               ]

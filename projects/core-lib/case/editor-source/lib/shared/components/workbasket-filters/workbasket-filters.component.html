@@ -3,7 +3,8 @@
   [defaults]="defaults"
   [resultsHeadingId]="resultsHeadingId"
   (onApply)="onApply.emit($event)"
-  (onReset)="onReset.emit($event)">
+  (onReset)="onReset.emit($event)"
+  (validationErrors)="validationErrors.emit($event)">
   <ng-template let-workbasketInputs let-formGroup="formGroup" let-apply="apply">
     <ng-container ccdConditionalShowForm [formGroup]="formGroup" [contextFields]="getCaseFields(workbasketInputs)">
       <div id="dynamicFilters">

@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { READ_ACCESS } from '../../domain/case-view/access-types.model';
 import { Jurisdiction } from '../../domain/definition/jurisdiction.model';
 import { DefinitionsService } from '../../services/definitions/definitions.service';
+import type { WorkbasketFilterValidationError } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 
 @Component({
   selector: 'ccd-case-list-filters',
@@ -24,6 +25,9 @@ export class CaseListFiltersComponent implements OnInit {
   // Preserve the Toolkit public contract until consumer migration.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public onReset: EventEmitter<any> = new EventEmitter();
+
+  @Output()
+  public validationErrors: EventEmitter<WorkbasketFilterValidationError[]> = new EventEmitter();
 
   public jurisdictions: Jurisdiction[];
   public isVisible: boolean;

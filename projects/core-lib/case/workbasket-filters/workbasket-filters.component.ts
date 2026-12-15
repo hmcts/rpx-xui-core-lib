@@ -1,5 +1,5 @@
-import { Component, ContentChild, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, TemplateRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { Component, ContentChild, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -19,6 +19,8 @@ import {
   WorkbasketJurisdiction,
   WorkbasketSelectedFilters
 } from './workbasket-filter.contracts';
+import type { WorkbasketFilterValidationError } from './workbasket-filter.contracts';
+import { DatePickerRangeComponent } from './date-picker-range.component';
 
 const FORM_GROUP_VAL_LOC_STORAGE = 'workbasket-filter-form-group-value';
 const SAVED_QUERY_PARAM_LOC_STORAGE = 'savedQueryParams';
@@ -52,6 +54,9 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   private workbasketInputSubscription?: Subscription;
   public readonly applyFromRenderer = (init: boolean | null): void => this.apply(init);
 
+  @ViewChild(DatePickerRangeComponent)
+  public datePickerRange?: DatePickerRangeComponent;
+
   @Input()
   public jurisdictions: WorkbasketJurisdiction[];
 
@@ -67,6 +72,9 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   @Output()
   public onReset: EventEmitter<boolean> = new EventEmitter();
 
+  @Output()
+  public validationErrors: EventEmitter<WorkbasketFilterValidationError[]> = new EventEmitter();
+
   public workbasketInputs: WorkbasketInput[] = [];
   public workbasketInputsReady: boolean;
 
@@ -74,7 +82,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
 
   public selected: WorkbasketSelectedFilters = {};
 
-  public formGroup: FormGroup = new FormGroup({});
+  public formGroup: FormGroup = this.createFormGroup();
 
   public selectedJurisdictionCaseTypes?: WorkbasketCaseType[] | null;
   public selectedCaseTypeStates?: WorkbasketCaseState[] | null;
@@ -112,7 +120,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
       jurisdiction: null,
       caseType: null,
       formGroup: null,
-      caseState: undefined,
+      caseState: [],
       page: 1,
       metadataFields: []
     };
@@ -140,6 +148,8 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   }
 
   public apply(init: boolean | null): void {
+    this.datePickerRange?.normaliseDateRange();
+    const dateRangeErrors = this.datePickerRange?.validateDateRange() ?? [];
     // Save filters as query parameters for current route
     const queryParams: Record<string, string> = {};
     if (this.selected.jurisdiction) {
@@ -148,8 +158,9 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     if (this.selected.caseType) {
       queryParams[WorkbasketFiltersComponent.PARAM_CASE_TYPE] = this.selected.caseType.id;
     }
-    if (this.selected.caseState) {
-      queryParams[WorkbasketFiltersComponent.PARAM_CASE_STATE] = this.selected.caseState.id;
+    const selectedCaseStateIds = (this.selected.caseState || []).map(state => state.id);
+    if (selectedCaseStateIds.length > 0) {
+      queryParams[WorkbasketFiltersComponent.PARAM_CASE_STATE] = selectedCaseStateIds.join(',');
     }
     // without explicitly preserving alerts any message on the page
     // would be cleared out because of this initial navigation.
@@ -157,11 +168,18 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     if (!this.alertService.isPreserveAlerts()) {
       this.alertService.setPreserveAlerts(!this.initialised);
     }
-    if (Object.keys(this.formGroup.controls).length === 0) {
+    if (!this.hasDynamicFormControls() && init !== true) {
       const storedFormGroup = safeJsonParse<unknown>(
         this.getOwnedLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
         null
       );
+      if (storedFormGroup && typeof storedFormGroup === 'object' && !Array.isArray(storedFormGroup)) {
+        const storedValues = storedFormGroup as Record<string, unknown>;
+        this.formGroup.patchValue({
+          [DatePickerRangeComponent.DATE_FROM]: storedValues[DatePickerRangeComponent.DATE_FROM] ?? null,
+          [DatePickerRangeComponent.DATE_TO]: storedValues[DatePickerRangeComponent.DATE_TO] ?? null
+        });
+      }
       this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup as object).length > 0 ? storedFormGroup as FormGroup : null;
     } else {
       // Update form group filters
@@ -172,7 +190,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     this.selected.init = init;
     this.selected.page = 1;
     this.selected.metadataFields = this.getMetadataFields();
-    if (init) {
+    if (init && dateRangeErrors.length === 0) {
       this.setOwnedLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE, JSON.stringify(queryParams));
       if (Object.keys(this.formGroup.controls).length > 0) {
         // Find all "special case" JudicialUser FormControl keys and remove the corresponding values from the
@@ -198,10 +216,15 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   public reset(): void {
     this.windowService.removeLocalStorage(FORM_GROUP_VAL_LOC_STORAGE);
     this.windowService.removeLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE);
+    this.datePickerRange?.reset();
     setTimeout(() => {
       this.resetFieldsWhenNoDefaults();
       this.onReset.emit(true);
     }, 500);
+  }
+
+  public onDateRangeValidationErrors(errors: WorkbasketFilterValidationError[]): void {
+    this.validationErrors.emit(errors);
   }
 
   private getOwnedLocalStorage(key: string): string | null {
@@ -270,7 +293,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
         this.selected.caseType = null;
       }
 
-      this.selected.caseState = null;
+      this.selected.caseState = [];
       this.clearWorkbasketInputs();
 
       if (!this.isApplyButtonDisabled()) {
@@ -289,7 +312,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     }
     if (this.selected.caseType) {
       this.selectedCaseTypeStates = this.sortStates(this.selected.caseType.states ?? []);
-      this.selected.caseState = null;
+      this.selected.caseState = [];
       this.clearWorkbasketInputs();
       if (!this.isApplyButtonDisabled()) {
         const requestId = ++this.inputRequestId;
@@ -322,7 +345,6 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
       }
     } else {
       this.clearWorkbasketInputs();
-      this.formGroup = new FormGroup({});
       this.resetCaseState();
     }
   }
@@ -403,7 +425,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
         this.selected.caseType = this.selectCaseType(this.selected, this.selectedJurisdictionCaseTypes, routeSnapshot);
         if (this.selected.caseType) {
           this.onCaseTypeIdChange(false);
-          this.selected.caseState = this.selectCaseState(this.selected.caseType, routeSnapshot);
+          this.selected.caseState = this.selectCaseStates(this.selected.caseType, routeSnapshot);
         }
         this.workbasketDefaults = true;
       }
@@ -414,17 +436,19 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     this.apply(init);
   }
 
-  private selectCaseState(caseType: WorkbasketCaseType, routeSnapshot: ActivatedRouteSnapshot): WorkbasketCaseState | null {
-    let caseState;
-    if (caseType) {
-      const selectedCaseStateId = this.selectCaseStateIdFromQueryOrDefaults(routeSnapshot, (this.defaults && this.defaults.state_id));
-      caseState = caseType.states?.find(ct => selectedCaseStateId === ct.id);
-    }
-    return caseState ? caseState : null;
+  private selectCaseStates(caseType: WorkbasketCaseType, routeSnapshot: ActivatedRouteSnapshot): WorkbasketCaseState[] {
+    if (!caseType) return [];
+    const selectedCaseStateIds = this.selectCaseStateIdsFromQueryOrDefaults(routeSnapshot, this.defaults?.state_id);
+    return (this.selectedCaseTypeStates || caseType.states || [])
+      .filter(caseState => selectedCaseStateIds.includes(caseState.id));
   }
 
-  private selectCaseStateIdFromQueryOrDefaults(routeSnapshot: ActivatedRouteSnapshot, defaultCaseStateId?: string | null): string {
-    return routeSnapshot.queryParams[WorkbasketFiltersComponent.PARAM_CASE_STATE] || defaultCaseStateId;
+  private selectCaseStateIdsFromQueryOrDefaults(routeSnapshot: ActivatedRouteSnapshot, defaultCaseStateId?: string | null): string[] {
+    const queryState = routeSnapshot.queryParams[WorkbasketFiltersComponent.PARAM_CASE_STATE] as string | string[] | undefined;
+    const stateValue = queryState || defaultCaseStateId;
+    if (!stateValue) return [];
+    const stateIds = Array.isArray(stateValue) ? stateValue : String(stateValue).split(',');
+    return stateIds.map(stateId => String(stateId).trim()).filter(Boolean);
   }
 
   private selectCaseType(selected: { jurisdiction?: WorkbasketJurisdiction | null }, caseTypes: WorkbasketCaseType[], routeSnapshot: ActivatedRouteSnapshot): WorkbasketCaseType | null {
@@ -455,7 +479,23 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     this.inputRequestId += 1;
     this.workbasketInputsReady = false;
     this.workbasketInputs = [];
-    this.formGroup = new FormGroup({});
+    const dateFrom = this.formGroup.get(DatePickerRangeComponent.DATE_FROM) ?? new FormControl(null);
+    const dateTo = this.formGroup.get(DatePickerRangeComponent.DATE_TO) ?? new FormControl(null);
+    this.formGroup = new FormGroup({
+      [DatePickerRangeComponent.DATE_FROM]: dateFrom,
+      [DatePickerRangeComponent.DATE_TO]: dateTo
+    });
+  }
+
+  private createFormGroup(): FormGroup {
+    return new FormGroup({
+      [DatePickerRangeComponent.DATE_FROM]: new FormControl(null),
+      [DatePickerRangeComponent.DATE_TO]: new FormControl(null)
+    });
+  }
+
+  private hasDynamicFormControls(): boolean {
+    return Object.keys(this.formGroup.controls).some(controlName => !DatePickerRangeComponent.isRangeControl(controlName));
   }
 
   private clearStoredWorkbasketFilterValues() {
@@ -464,7 +504,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
 
   private resetCaseState() {
     if (this.defaults) this.defaults.state_id = null;
-    this.selected.caseState = null;
+    this.selected.caseState = [];
     this.selectedCaseTypeStates = null;
   }
 

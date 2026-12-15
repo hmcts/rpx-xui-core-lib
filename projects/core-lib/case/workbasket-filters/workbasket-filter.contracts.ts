@@ -67,7 +67,7 @@ export interface WorkbasketSelectedFilters {
   init?: boolean | null;
   jurisdiction?: WorkbasketJurisdiction | null;
   caseType?: WorkbasketCaseType | null;
-  caseState?: WorkbasketCaseState | null;
+  caseState?: WorkbasketCaseState[];
   formGroup?: import('@angular/forms').FormGroup | null;
   page?: number;
   metadataFields?: string[];
@@ -76,6 +76,11 @@ export interface WorkbasketSelectedFilters {
 export interface WorkbasketApplyEvent {
   selected: WorkbasketSelectedFilters;
   queryParams: Record<string, string>;
+}
+
+export interface WorkbasketFilterValidationError {
+  id: string;
+  message: string;
 }
 
 export interface WorkbasketFilterRendererContext {

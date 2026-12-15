@@ -95,6 +95,8 @@ export class FindAPersonService {
         roleCategory = RoleCategory.ADMIN;
       } else if (searchOptions.userRole === PersonRole.CTSC) {
         roleCategory = RoleCategory.CTSC;
+      } else if (searchOptions.userRole === PersonRole.ENFORCEMENT) {
+        roleCategory = RoleCategory.ENFORCEMENT;
       }
     }
     const searchTerm = searchOptions && searchOptions.searchTerm ? searchOptions.searchTerm.toLowerCase() : '';
@@ -122,6 +124,9 @@ export class FindAPersonService {
     }
     if (caseworker.roleCategories.includes(RoleCategory.LEGAL_OPERATIONS)) {
       return PersonRole.LEGAL_OPERATIONS;
+    }
+    if (caseworker.roleCategories.includes(RoleCategory.ENFORCEMENT)) {
+      return PersonRole.ENFORCEMENT;
     }
     // return default role if no match found
     return PersonRole.LEGAL_OPERATIONS;

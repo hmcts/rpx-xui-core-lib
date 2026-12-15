@@ -196,4 +196,5 @@ test('renders an empty case-file shell when no categories or documents are retur
 
   await expect(page.getByRole('heading', { name: 'Case file' })).toBeVisible();
   await expect(page.locator('ccd-case-file-view-field').getByRole('treeitem')).toHaveCount(0);
+  await expect(page.locator('mv-media-viewer')).toHaveCount(0);
 });

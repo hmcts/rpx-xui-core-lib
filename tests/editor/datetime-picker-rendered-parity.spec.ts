@@ -93,11 +93,11 @@ describe('DateTimePicker rendered migration contracts', () => {
     ));
     expect(incrementButtons).toHaveLength(3);
     const incrementSecond = incrementButtons[2];
-    incrementSecond.click();
-    incrementSecond.click();
-    incrementSecond.click();
+    await userEvent.click(incrementSecond);
+    await userEvent.click(incrementSecond);
+    await userEvent.click(incrementSecond);
     current.detectChanges();
-    expect(secondInput.value).toBe('14');
+    await vi.waitFor(() => expect(secondInput.value).toBe('14'));
     const timepickerDebug = getDebugNode(timepicker) as DebugElement;
     const timepickerComponent = timepickerDebug.componentInstance as NgxMatTimepickerComponent<Moment>;
     // The timepicker debounces form value changes by 300 ms before updating the picker model.
@@ -114,7 +114,7 @@ describe('DateTimePicker rendered migration contracts', () => {
     const targetDay = Array.from(overlay!.querySelectorAll<HTMLButtonElement>('.mat-calendar-body-cell'))
       .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === '20');
     expect(targetDay).not.toBeNull();
-    targetDay.click();
+    await userEvent.click(targetDay!);
     current.detectChanges();
     await current.whenStable();
     current.detectChanges();
@@ -123,14 +123,17 @@ describe('DateTimePicker rendered migration contracts', () => {
 
     const confirm = Array.from(overlay!.querySelectorAll('button')).find(button => button.textContent?.trim() === 'Confirm') as HTMLButtonElement;
     expect(confirm).toBeDefined();
-    confirm.click();
+    await userEvent.click(confirm);
     current.detectChanges();
     await current.whenStable();
     current.detectChanges();
+    await vi.waitFor(() => expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).toBeNull());
 
-    expect(input.value).toBe('20/01/2024 09:10:14');
-    expect(host.dateControl.value).toBe('2024-01-20T09:10:14.000');
-    expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
+    await vi.waitFor(() => {
+      expect(input.value).toBe('20/01/2024 09:10:14');
+      expect(host.dateControl.value).toBe('2024-01-20T09:10:14.000');
+      expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
+    });
   });
 
   it('normalizes a valid focusOut value to the saved ISO date-time form value', async () => {

@@ -9,6 +9,16 @@
     "common": {
       "repository": "https://github.com/hmcts/rpx-xui-common-lib",
       "revision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+      "upstreamSnapshot": {
+        "currentMaster": "1594ec65f6262368fb7e013c773961dd59aecf81",
+        "comparedWithRevision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+        "commitsAhead": 70,
+        "specPathCount": 120,
+        "specPathManifestSha256": "ac21a9b2c12c8b40428feab141f94da7bc625aaa286ef09a6151f0ac7c568da7",
+        "testPathCount": 124,
+        "testPathManifestSha256": "ee8aee229f254a318fc78a8b35fb314973689a088f839917c02036c6faa3b2d7",
+        "reviewStatus": "Current test path inventory refreshed; changed runtime/spec behavior is being reconciled by source overlays and remains incomplete."
+      },
       "testFiles": [
         {
           "path": "e2e/accessibility/accessibility-shell.spec.ts",
@@ -983,11 +993,190 @@
           ],
           "assessment": "Workflow-only upstream delta; no library behavior changes. pull_request_target, permissions, and secret handling require separate security ownership review."
         }
-      ]
+      ],
+      "sourceOverlays": [
+        {
+          "revision": "1594ec65f6262368fb7e013c773961dd59aecf81",
+          "note": "Change-scoped current-source records; this overlay is not a full CommonLib inventory refresh.",
+          "testFiles": [
+            {
+              "path": "e2e/src/lifecycle.spec.ts",
+              "sourceSpecSha256": "3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7",
+              "caseInventory": {
+                "active": 17,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "Current lifecycle source is crosswalked across display, dismissal and feature-toggle groups. Keep the standalone unsafe-href scenario partial because the Core assertion covers href removal but not the source suite's full bilingual DOMPurify allowlist matrix."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/models/person.model.spec.ts",
+              "sourceSpecSha256": "4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The current Enforcement role-precedence scenario is crosswalked; other PersonModel helper cases remain outside this slice."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
+              "sourceSpecSha256": "6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "Current cases are crosswalked for Enforcement filtering and selection behavior; the full current component assertion delta is not revalidated in this wave."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+              "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
+              "caseInventory": {
+                "active": 16,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The Enforcement caseworker-routing scenario is crosswalked; remaining current service cases are not revalidated in this bounded wave."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
+              "sourceSpecSha256": "50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5",
+              "caseInventory": {
+                "active": 3,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "All three current Angular TestBed component cases map to Core tests for component creation, safe HTML rendering, and exact hide-event emission, and passed in the combined full suite. Core server-rendering behavior is a separate portability risk, not a source-suite coverage gap."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts",
+              "sourceSpecSha256": "cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7",
+              "caseInventory": {
+                "active": 2,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "Current allowlist and unsafe-link assertions pass in Core's browser-backed host. Keep this source file partial until the allowlist behavior is validated in a true server-rendering environment."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
+              "sourceSpecSha256": "8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177",
+              "caseInventory": {
+                "active": 16,
+                "skipped": 0
+              },
+              "disposition": "unassessed",
+              "rationale": "Changed in current CommonLib master; case-level source-to-Core behavior drift still needs review."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
+              "sourceSpecSha256": "e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              },
+              "disposition": "unassessed",
+              "rationale": "Changed in current CommonLib master alongside the new SafeHtml directive; exact Core behavior and sanitizer policy still need review."
+            },
+            {
+              "path": "e2e/accessibility/evidence-integrity.test.cjs",
+              "disposition": "supporting",
+              "rationale": "Test tooling or TypeScript test configuration, not a library behavior spec."
+            },
+            {
+              "path": "e2e/accessibility/report.test.cjs",
+              "disposition": "supporting",
+              "rationale": "Test tooling or TypeScript test configuration, not a library behavior spec."
+            },
+            {
+              "path": "projects/exui-common-lib/tsconfig.spec.json",
+              "disposition": "supporting",
+              "rationale": "Test tooling or TypeScript test configuration, not a library behavior spec."
+            },
+            {
+              "path": "src/tsconfig.spec.json",
+              "disposition": "supporting",
+              "rationale": "Test tooling or TypeScript test configuration, not a library behavior spec."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+              "disposition": "partial",
+              "sourceSpecSha256": "099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9",
+              "caseInventory": {
+                "active": 23,
+                "skipped": 0
+              },
+              "rationale": "The changed source-template behavior has a supplemental Core contract, but this source spec does not directly assert the delta: The current source template adds the hidden caption “Users with access to this case”; its source spec does not assert that caption."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
+              "disposition": "partial",
+              "sourceSpecSha256": "d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82",
+              "caseInventory": {
+                "active": 3,
+                "skipped": 0
+              },
+              "rationale": "The changed source-template behavior has a supplemental Core contract, but this source spec does not directly assert the delta: The current source template adds the hidden caption “Pending case access changes”; its source spec does not assert that caption."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
+              "disposition": "partial",
+              "sourceSpecSha256": "5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846",
+              "caseInventory": {
+                "active": 2,
+                "skipped": 0
+              },
+              "rationale": "The changed source-template behavior has a supplemental Core contract, but this source spec does not directly assert the delta: The current source template corrects the table head class; its source spec does not assert the class."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
+              "disposition": "partial",
+              "sourceSpecSha256": "941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904",
+              "caseInventory": {
+                "active": 2,
+                "skipped": 0
+              },
+              "rationale": "The changed source-template behavior has a supplemental Core contract, but this source spec does not directly assert the delta: The current source template uses text interpolation for the label; its source spec does not assert markup-like labels."
+            }
+          ]
+        }
+      ],
+      "currentSnapshot": {
+        "revision": "1594ec65f6262368fb7e013c773961dd59aecf81",
+        "testFileCount": 120,
+        "supportingTestPathCount": 4,
+        "allTestPathCount": 124,
+        "pathManifestSha256": "ac21a9b2c12c8b40428feab141f94da7bc625aaa286ef09a6151f0ac7c568da7",
+        "comparedWithRevision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+        "addedTestFiles": [
+          "projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts",
+          "projects/exui-common-lib/src/lib/models/person.model.spec.ts"
+        ],
+        "removedTestFiles": [],
+        "changedTestFiles": [
+          "e2e/src/lifecycle.spec.ts",
+          "projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
+          "projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
+          "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
+          "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
+          "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts"
+        ],
+        "note": "The full current test-path inventory is refreshed. Detailed per-case mappings remain pinned to their exact source revisions; the sourceOverlays record only the current files reviewed in this wave and does not claim the other current CommonLib behavior deltas are migrated."
+      }
     },
     "translation": {
       "repository": "https://github.com/hmcts/rpx-xui-translation",
       "revision": "674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+      "upstreamSnapshot": {
+        "currentMaster": "b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88",
+        "comparedWithRevision": "674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+        "commitsAhead": 1,
+        "testSpecPathCount": 11,
+        "testSpecPathManifestSha256": "03c7e3b6736e5015b626c0c2c163667736a9f14fa20d28d7de5af419ac47d6ac",
+        "testSpecPathChanges": 0,
+        "reviewStatus": "No test-spec path changes; runtime behavior delta review is incomplete at this current package/docs/lock snapshot."
+      },
       "testFiles": [
         {
           "path": "playwright_tests/accessibility/translation-demo.a11y.spec.ts",
@@ -1081,11 +1270,42 @@
           },
           "rationale": "All 26 pinned source cases have explicit required-Core contract links in translation-service-source-case-crosswalk; 25 behaviorally match and null Yes/No input remains owner-gated."
         }
+      ],
+      "sourceOverlays": [
+        {
+          "revision": "b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88",
+          "testFiles": [
+            {
+              "path": "projects/rpx-xui-translation/tsconfig.spec.json",
+              "disposition": "supporting",
+              "rationale": "TypeScript test configuration, not a library behavior spec."
+            }
+          ]
+        }
       ]
     },
     "toolkit": {
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
       "revision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+      "upstreamSnapshot": {
+        "currentMaster": "aa05ad3776c691e94d4665b425302c17fb9fb160",
+        "comparedWithRevision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+        "testPathCount": 368,
+        "testPathManifestSha256": "a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f",
+        "addedTestPaths": 3,
+        "removedTestPaths": 0,
+        "modifiedTestPaths": 38,
+        "activeTestDeclarations": 3658,
+        "skippedTestDeclarations": 31,
+        "changedOrAddedTestPaths": 41,
+        "addedSpecFiles": [
+          "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts",
+          "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
+          "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts"
+        ],
+        "inventoryMethod": "Git-tracked paths containing .spec. or .test., sorted bytewise and SHA-256 hashed as newline-joined paths with a trailing newline; active declarations count direct it/test declarations, not expanded parameterized executions.",
+        "reviewStatus": "Current source revision and test inventory refreshed; per-case behavior delta reconciliation is in progress."
+      },
       "testFiles": [
         {
           "path": "packaged-consumer/tests/header.spec.ts",
@@ -4494,11 +4714,11 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
-          "disposition": "mapped",
-          "rationale": "Linked behaviors are recorded per source assertion. Remaining input shapes and rendered branches are explicit.",
-          "sourceSpecSha256": "e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67",
+          "disposition": "partial",
+          "rationale": "Current Toolkit master adds collection-local condition contexts and nonmutation cases. Seven added behaviors have direct Core mappings; the combined qualified-condition/hidden-field and empty-parent nonmutation assertions remain partial.",
+          "sourceSpecSha256": "974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559",
           "caseInventory": {
-            "active": 23,
+            "active": 32,
             "skipped": 0
           }
         },
@@ -5050,11 +5270,199 @@
           "disposition": "unassessed",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
         }
+      ],
+      "sourceOverlays": [
+        {
+          "revision": "aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "note": "Current-source behavior records are change-scoped. Supporting paths are test fixtures, tooling tests, or configuration; they do not represent additional library behavior cases.",
+          "testFiles": [
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Current master includes CaseState query/pagination and DatePickerRange integration changes. CaseState is tracked in toolkit-case-state-multi-select; DatePickerRange is tracked in toolkit-date-picker-range. Other parent-spec behaviors remain partial and require their own crosswalk.",
+              "sourceSpecSha256": "6a4572ece88ce3de22472fc1dc4f1a0d6b135accabdd88eea3b62e7974f5b424",
+              "caseInventory": {
+                "active": 51,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
+              "disposition": "partial",
+              "rationale": "Current master adds nested/date condition contexts and ordering/nonmutation assertions; existing Core contracts substantially overlap, but each added source case still needs crosswalk.",
+              "sourceSpecSha256": "974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559",
+              "caseInventory": {
+                "active": 32,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Current master adds lazy viewer mount/config and absent-document cases. The isolated PDF media candidate covers one selected-file journey; exact current-source mapping remains pending.",
+              "sourceSpecSha256": "cd118dad1e5286f1b514e8c9a896558c97841da0179ec2f44c8da6494e170eea",
+              "caseInventory": {
+                "active": 24,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Current master adds accessible field-name/format description coverage and seconds behavior. Core date/time behavior exists; the accessible description assertion remains to check.",
+              "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
+              "caseInventory": {
+                "active": 19,
+                "skipped": 2
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Current master expects the external Not approved/Inactive update comment to display. This remains an explicit policy-owner conflict and must not be silently remapped.",
+              "sourceSpecSha256": "188dd8339c93751435fefffe56623f41758d2f26b3eaa28172c08f63b4cbd8f3",
+              "caseInventory": {
+                "active": 41,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "playwright_tests/fixtures/browser-diagnostics.test.cjs",
+              "disposition": "supporting",
+              "rationale": "Browser fixture test support, not a component parity case."
+            },
+            {
+              "path": "playwright_tests/reporters/presentation/feature-reporter.test.cjs",
+              "disposition": "supporting",
+              "rationale": "Reporter tooling test, not a Toolkit library behavior case."
+            },
+            {
+              "path": "playwright_tests/reporters/presentation/perfetto.test.cjs",
+              "disposition": "supporting",
+              "rationale": "Reporter tooling test, not a Toolkit library behavior case."
+            },
+            {
+              "path": "playwright_tests/reporters/presentation/report.test.cjs",
+              "disposition": "supporting",
+              "rationale": "Reporter tooling test, not a Toolkit library behavior case."
+            },
+            {
+              "path": "playwright_tests/reporters/presentation/trace.test.cjs",
+              "disposition": "supporting",
+              "rationale": "Reporter tooling test, not a Toolkit library behavior case."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-filters/domain/search-input.test.fixture.ts",
+              "disposition": "supporting",
+              "rationale": "Test fixture support, not a standalone behavior spec."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/profile/profile.test.fixture.ts",
+              "disposition": "supporting",
+              "rationale": "Test fixture support, not a standalone behavior spec."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/fixture/case-history.test.fixture.ts",
+              "disposition": "supporting",
+              "rationale": "Test fixture support, not a standalone behavior spec."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/fixture/case-tab.test.fixture.ts",
+              "disposition": "supporting",
+              "rationale": "Test fixture support, not a standalone behavior spec."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/fixture/case-view-event.test.fixture.ts",
+              "disposition": "supporting",
+              "rationale": "Test fixture support, not a standalone behavior spec."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/fixture/case-view.test.fixture.ts",
+              "disposition": "supporting",
+              "rationale": "Test fixture support, not a standalone behavior spec."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/fixture/jurisdiction.test.fixture.ts",
+              "disposition": "supporting",
+              "rationale": "Test fixture support, not a standalone behavior spec."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/fixture/shared.test.fixture.ts",
+              "disposition": "supporting",
+              "rationale": "Test fixture support, not a standalone behavior spec."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/tsconfig.spec.json",
+              "disposition": "supporting",
+              "rationale": "TypeScript test configuration, not a behavior spec."
+            },
+            {
+              "path": "scripts/coverage-inventory.test.mjs",
+              "disposition": "supporting",
+              "rationale": "Repository coverage-inventory tooling test, not a Toolkit library behavior case."
+            },
+            {
+              "path": "scripts/packaged-consumer-smoke.test.mjs",
+              "disposition": "supporting",
+              "rationale": "Package smoke tooling test, not a Toolkit library behavior case."
+            },
+            {
+              "path": "scripts/webapp-material-contract.test.mjs",
+              "disposition": "supporting",
+              "rationale": "Consumer contract tooling test, not a Toolkit library behavior case."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts",
+              "disposition": "mapped",
+              "sourceSpecSha256": "0402d1306e8eacc85809f990b9138e8eb4e89422388fc782f66bb628af61582a",
+              "caseInventory": {
+                "active": 12,
+                "skipped": 0
+              },
+              "rationale": "All twelve active source component contracts have one-to-one Core Editor IDs in toolkit-date-picker-range and pass in the combined full suite. The source tests verify translation of picker-provided min/max errors, not enforcement of configured date bounds. Core uses native date inputs instead of Toolkit's paired ccd-datetime-picker widgets, so picker-specific behavior and consumer compatibility remain unproven."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
+              "disposition": "mapped",
+              "sourceSpecSha256": "f2b7da4fecccb0812767bcb66fc2c213f8f2d19d75427c97fd47bca1b19af7b2",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              },
+              "rationale": "All ten current direct component cases map to the rendered Workbasket entry contract; the combined #370-head full suite passed. No claim is made for source Workbasket parent cases outside the separately mapped CaseState and DatePickerRange slices."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts",
+              "disposition": "unassessed",
+              "sourceSpecSha256": "b9a9da6f689eb2877675236d29933abc70522659b8cd1e1d60535c7c8fd7461f",
+              "caseInventory": {
+                "active": 7,
+                "skipped": 0
+              },
+              "rationale": "New in current Toolkit master; inspect whether this service behavior is part of the Core migration boundary."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service.spec.ts",
+              "disposition": "mapped",
+              "rationale": "Current master retains the same ten behavior cases; the source diff only adds StaffCacheRoleCategory type annotations. Exact Core contracts map all ten current cases, including ADMIN-only role selection and an empty cache response.",
+              "sourceSpecSha256": "c5487d0ba2642acdf21bcd3e220ca198a76755b170c9123d07ce2190e8931400",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              }
+            }
+          ]
+        }
       ]
     },
     "node": {
       "repository": "https://github.com/hmcts/rpx-xui-node-lib",
       "revision": "1e404174151e4c341f527a71d13b61c705cfe039",
+      "upstreamSnapshot": {
+        "currentMaster": "1e404174151e4c341f527a71d13b61c705cfe039",
+        "comparedWithRevision": "1e404174151e4c341f527a71d13b61c705cfe039",
+        "reviewStatus": "Current origin/master matches the existing source inventory pin."
+      },
       "testFiles": [
         {
           "path": "src/auth/models/strategy.class.spec.ts",
@@ -8305,8 +8713,8 @@
       "legacy": [
         {
           "path": "e2e/src/lifecycle.spec.ts",
-          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
-          "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
+          "runner": "Pinned CommonLib Playwright source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7",
           "caseInventory": {
             "active": 17,
             "skipped": 0
@@ -8366,7 +8774,7 @@
       "disposition": "reuse",
       "rationale": "Keyboard dismissal is split across the native cookie-state assertion and two Chromium journeys covering selected-message persistence and sibling dismissal. This remains a partial mapping of the lifecycle source file.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lifecycle.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/lifecycle.spec.ts",
         "tests/service-messages/service-messages.test.mjs",
         "tests/browser/service-messages/service-messages.spec.mjs",
         "tests/contracts.json"
@@ -8389,8 +8797,8 @@
       "legacy": [
         {
           "path": "e2e/src/lifecycle.spec.ts",
-          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
-          "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
+          "runner": "Pinned CommonLib Playwright source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7",
           "caseInventory": {
             "active": 17,
             "skipped": 0
@@ -8480,8 +8888,8 @@
               "coreIds": [
                 "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs"
               ],
-              "status": "mapped",
-              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+              "status": "partial",
+              "note": "The combined Core browser contract confirms the visible unsafe anchor has no href, matching this source assertion. Keep the scenario partial because it does not exercise the complete bilingual allowlist and supported-attribute matrix."
             },
             {
               "sourceScenario": "L1 standalone keyboard dismissal emits the complete supplied key exactly once",
@@ -8643,7 +9051,7 @@
       "disposition": "reuse",
       "rationale": "The pinned CommonLib display scenarios run against the real Core service-message components with controlled roles, dates, cookies and message HTML. No production code changes are introduced by these fixtures.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lifecycle.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/lifecycle.spec.ts",
         "tests/browser/service-messages/service-messages.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -11716,12 +12124,95 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master aa05ad3776c691e94d4665b425302c17fb9fb160",
           "scenarios": [
-            "looks up a user by IDAM id and records lookup failures",
-            "posts services and search term for staff search",
-            "filters ADMIN and CTSC categories, name matches and empty results",
-            "records and rethrows staff-search failures"
+            "should call post with correct parameters",
+            "should set error service error when the call fails",
+            "should post services and search term when searching staff users",
+            "should find users matching ADMIN",
+            "should find users matching CTSC",
+            "should find users matching any requested staff category without duplicates",
+            "should use name-only matching after filtering by role category",
+            "should return no users when no caseworker matches the requested search term",
+            "should return an empty list when the cache returns no users",
+            "should set the error service error and rethrow when staff search fails"
+          ],
+          "sourceSpecSha256": "c5487d0ba2642acdf21bcd3e220ca198a76755b170c9123d07ce2190e8931400",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should call post with correct parameters",
+              "coreIds": [
+                "CaseworkerService migration contract looks up a caseworker by IDAM id using the Work Allocation endpoint"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set error service error when the call fails",
+              "coreIds": [
+                "CaseworkerService migration contract records and rethrows a failed caseworker lookup"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should post services and search term when searching staff users",
+              "coreIds": [
+                "CaseworkerService migration contract posts the requested services and search term when searching staff"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should find users matching ADMIN",
+              "coreIds": [
+                "CaseworkerService migration contract returns only ADMIN users for an ADMIN-only search, including users with multiple roles"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should find users matching CTSC",
+              "coreIds": [
+                "CaseworkerService migration contract returns staff in the requested role category with the Core display shape"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should find users matching any requested staff category without duplicates",
+              "coreIds": [
+                "CaseworkerService migration contract includes a user once when matching multiple requested role categories"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should use name-only matching after filtering by role category",
+              "coreIds": [
+                "CaseworkerService migration contract filters names case-insensitively after role filtering"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return no users when no caseworker matches the requested search term",
+              "coreIds": [
+                "CaseworkerService migration contract returns no users when the role and name filters do not match"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty list when the cache returns no users",
+              "coreIds": [
+                "CaseworkerService migration contract returns an empty list when the staff cache has no users"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set the error service error and rethrow when staff search fails",
+              "coreIds": [
+                "CaseworkerService migration contract records and rethrows a failed staff search"
+              ],
+              "status": "mapped"
+            }
           ]
         }
       ],
@@ -11761,15 +12252,23 @@
         {
           "lane": "editorUnit",
           "id": "CaseworkerService migration contract records and rethrows a failed staff search"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract returns only ADMIN users for an ADMIN-only search, including users with multiple roles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract returns an empty list when the staff cache has no users"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Core retains the Toolkit endpoints, request bodies, role-category selection, name filtering and error reporting. Core also trims display names, omits absent email values and returns a multi-category user once; direct tests make those current behaviors explicit.",
+      "rationale": "Core preserves the current Toolkit endpoints, request bodies, ADMIN and CTSC role filtering, multi-role deduplication, name filtering, empty search/cache results and error reporting. Direct Core tests now cover the current source inventory at aa05ad3; trimming display names and omitting absent email remain Core behavior extensions.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service.spec.ts",
         "tests/editor/caseworker-service.spec.ts",
         "tests/feature-evidence-map.json"
       ],
@@ -14815,9 +15314,85 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
-          "runner": "Pinned original assertion crosswalk at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
           "scenarios": [
-            "Service-message content is sanitized and hiding emits the same message object."
+            "should create",
+            "should emit the id of the message to hide",
+            "should render sanitized message HTML without executable attributes"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "CommonLib service-message child parity renders sanitized rich text and emits the exact message object when hidden"
+              ],
+              "status": "mapped",
+              "note": "The Core rendered child contract instantiates the message component and verifies its rendered message and hide output."
+            },
+            {
+              "sourceScenario": "should emit the id of the message to hide",
+              "coreIds": [
+                "CommonLib service-message child parity renders sanitized rich text and emits the exact message object when hidden"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the exact message object is emitted when the rendered child is hidden."
+            },
+            {
+              "sourceScenario": "should render sanitized message HTML without executable attributes",
+              "coreIds": [
+                "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup"
+              ],
+              "status": "mapped",
+              "note": "Core asserts supported markup and visible text survive while script and event-handler content are removed; current link-specific behavior is covered by the separate SafeHtml and lifecycle mappings."
+            }
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts",
+          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render allowed html",
+            "should remove unsafe html"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render allowed html",
+              "coreIds": [
+                "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup",
+                {
+                  "projectName": "chromium",
+                  "title": "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
+                  "feature": "service-messages",
+                  "file": "tests/browser/service-messages/service-messages.spec.mjs"
+                }
+              ],
+              "status": "split-evidence",
+              "note": "The editor contract proves the allowed markup/safe href and unsafe href behavior at sanitizer output; the browser contract proves the same-origin rendered link retains its href and visible label."
+            },
+            {
+              "sourceScenario": "should remove unsafe html",
+              "coreIds": [
+                "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup",
+                {
+                  "projectName": "chromium",
+                  "title": "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
+                  "feature": "service-messages",
+                  "file": "tests/browser/service-messages/service-messages.spec.mjs"
+                }
+              ],
+              "status": "split-evidence",
+              "note": "The editor contract checks script/event-handler removal and retains safe sibling text; the browser contract checks unsafe anchor text remains visible with no href."
+            }
           ]
         }
       ],
@@ -14832,16 +15407,21 @@
         },
         {
           "lane": "editorUnit",
-          "id": "CommonLib service-message child parity normalizes nullish message content to an empty string"
+          "id": "CommonLib service-message child parity retains the complete CommonLib SafeHtml tag allowlist"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message child parity sanitizes with a server document when the global Node constructor is unavailable"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/service-messages"
       ],
       "disposition": "reuse",
-      "rationale": "Preserve meaningful original assertions with actual Core tests. A curated mapping is not exhaustive parity or a completed execution record.",
+      "rationale": "Current CommonLib component and SafeHtml directive tests are recorded separately at the pinned source revision. The standalone lifecycle scenario is crosswalked only in common-lifecycle-service-message-display. The Core nullish-content assertion remains additional Core behavior rather than a current source case. The complete allowlist assertion is supplemental policy coverage and remains subject to owner approval; the server-document fallback is a Core portability contract, not a CommonLib source scenario.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts"
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts"
       ],
       "owner": {
         "role": "common capability maintainer and SDET",
@@ -14850,7 +15430,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Native public-component assertions do not replace whole-application keyboard, theme or assistive-technology validation."
+        "The current source suite does not assert Core nullish-content normalization as a separate case.",
+        "Consumer application wiring, theme behavior and assistive-technology acceptance remain separate.",
+        "The Core allowlist test records current sanitizer behavior but does not constitute CommonLib policy-owner approval."
       ]
     },
     {
@@ -29458,8 +30040,8 @@
       "legacy": [
         {
           "path": "e2e/src/lifecycle.spec.ts",
-          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
-          "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
+          "runner": "Pinned CommonLib Playwright source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7",
           "caseInventory": {
             "active": 17,
             "skipped": 0
@@ -29524,7 +30106,7 @@
       "disposition": "reuse",
       "rationale": "Two L2 feature-toggle journeys are cross-referenced across exact native and browser contracts. Other lifecycle source scenarios remain outside this group.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lifecycle.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/lifecycle.spec.ts",
         "tests/feature-toggle/feature-toggle.test.mjs",
         "tests/browser/feature-toggle/feature-toggle.spec.mjs",
         "tests/contracts.json"
@@ -30943,10 +31525,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67",
+          "runner": "Jasmine via ng test at Toolkit revision aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559",
           "caseInventory": {
-            "active": 23,
+            "active": 32,
             "skipped": 0
           },
           "scenarios": [
@@ -30972,7 +31554,16 @@
             "should fall back to the complex values when the collection item lookup returns empty object",
             "should evaluate showcondition and set the hidden property of field to false when value match with MetaData field",
             "should evaluate showcondition and set the hidden property of field to true when value doesn't match with MetaData field",
-            "should remove dynamic list field if its value is null"
+            "should remove dynamic list field if its value is null",
+            "evaluates DATE_RANGE and SINGLE_DATE collection show conditions across parent render order (four parameter combinations)",
+            "evaluates a collection item before either sibling parent is rendered",
+            "keeps separate collection items independent",
+            "preserves qualified collection conditions and explicitly hidden fields",
+            "hides date fields when a collection item has no date discriminator",
+            "preserves root conditions for a prefixed complex field outside a collection",
+            "does not mutate shared form data when sibling parent values include undefined",
+            "preserves nested collection parent values without mutating the parent item",
+            "does not mutate shared data when the collection parent value is empty"
           ],
           "caseMappings": [
             {
@@ -31158,6 +31749,82 @@
               ],
               "status": "partial",
               "note": "Core omits an empty dynamic-list selection. The legacy case also uses form and metadata context."
+            },
+            {
+              "sourceScenario": "evaluates DATE_RANGE and SINGLE_DATE collection show conditions across parent render order (four parameter combinations)",
+              "coreIds": [
+                "Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=true",
+                "Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=false",
+                "Read field filtering migration contract isolated collection show-condition context parity evaluates SINGLE_DATE collection conditions with applicantFirst=true",
+                "Read field filtering migration contract isolated collection show-condition context parity evaluates SINGLE_DATE collection conditions with applicantFirst=false"
+              ],
+              "status": "mapped",
+              "note": "Four direct Core cases cover both date discriminators and both sibling-parent render orders, including repeated parent rendering and unchanged respondent row values."
+            },
+            {
+              "sourceScenario": "evaluates a collection item before either sibling parent is rendered",
+              "coreIds": [
+                "Read field filtering migration contract isolated collection show-condition context parity evaluates an item before either sibling parent is rendered"
+              ],
+              "status": "mapped",
+              "note": "Core evaluates the row-local condition before either parent is rendered."
+            },
+            {
+              "sourceScenario": "keeps separate collection items independent",
+              "coreIds": [
+                "Read field filtering migration contract isolated collection show-condition context parity keeps sibling collection items independent across repeated renders"
+              ],
+              "status": "mapped",
+              "note": "Core renders two sibling rows with different date discriminators and verifies a later render does not change the first row."
+            },
+            {
+              "sourceScenario": "preserves qualified collection conditions and explicitly hidden fields",
+              "coreIds": [
+                "Read field filtering migration contract removes a collection parent prefix before evaluating a read-only row condition",
+                "Read field filtering migration contract Core read field pipe evaluates show conditions and marks hidden display fields"
+              ],
+              "status": "partial",
+              "note": "Core separately proves prefix removal and hidden-field handling, but does not combine both assertions in the Toolkit row fixture."
+            },
+            {
+              "sourceScenario": "hides date fields when a collection item has no date discriminator",
+              "coreIds": [
+                "Read field filtering migration contract isolated collection show-condition context parity hides date fields when the collection item has no date discriminator"
+              ],
+              "status": "mapped",
+              "note": "The Core fixture explicitly sets unavailableDateType to undefined and verifies every date child is hidden."
+            },
+            {
+              "sourceScenario": "preserves root conditions for a prefixed complex field outside a collection",
+              "coreIds": [
+                "Read field filtering migration contract isolated collection show-condition context parity keeps root conditions for a prefixed complex field outside a collection"
+              ],
+              "status": "mapped",
+              "note": "Core evaluates the root globalFlag while the complex field has an ID prefix and no collection ancestor."
+            },
+            {
+              "sourceScenario": "does not mutate shared form data when sibling parent values include undefined",
+              "coreIds": [
+                "Read field filtering migration contract isolated collection show-condition context parity does not mutate shared form data when sibling values include undefined"
+              ],
+              "status": "mapped",
+              "note": "Core snapshots shared form data, renders the sibling parent containing an undefined child, and verifies no mutation."
+            },
+            {
+              "sourceScenario": "preserves nested collection parent values without mutating the parent item",
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value"
+              ],
+              "status": "mapped",
+              "note": "The Core contract uses a single combined parent-and-nested condition, verifies the child is visible, freezes the parent row value, and confirms the nested field evaluation does not mutate it."
+            },
+            {
+              "sourceScenario": "does not mutate shared data when the collection parent value is empty",
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely"
+              ],
+              "status": "partial",
+              "note": "The Core contract covers empty-parent fallback, but does not assert shared-data nonmutation for this empty-parent branch."
             }
           ]
         },
@@ -31705,6 +32372,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe builds collection context without mutating row values"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields"
         },
         {
@@ -31810,6 +32481,46 @@
         {
           "lane": "editorUnit",
           "id": "Complex field form binding renders populated parent-owned raw children and omits a child with no parent value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=true"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=false"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity evaluates SINGLE_DATE collection conditions with applicantFirst=true"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity evaluates SINGLE_DATE collection conditions with applicantFirst=false"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity evaluates an item before either sibling parent is rendered"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity keeps sibling collection items independent across repeated renders"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity hides date fields when the collection item has no date discriminator"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity keeps root conditions for a prefixed complex field outside a collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity does not mutate shared form data when sibling values include undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value"
         }
       ],
       "entryPoints": [
@@ -31820,7 +32531,7 @@
       "rationale": "Core native tests use real read components and filter pipes with synthetic case fields. Source assertions without matching executable evidence remain explicit.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/services/placeholder.service.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/fields-filter.pipe.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-table.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-raw.component.spec.ts",
@@ -42217,6 +42928,41 @@
             "504 → temporary service issue message",
             "defaults to the generic message for unknown status codes (e.g. 500 or 418)"
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine source at current master aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "cd118dad1e5286f1b514e8c9a896558c97841da0179ec2f44c8da6494e170eea",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render and configure the media viewer",
+            "should not render the media viewer without a document"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render and configure the media viewer",
+              "coreIds": [
+                "opens a selected PDF in the media viewer and exposes its document actions"
+              ],
+              "status": "partial",
+              "note": "The Core browser contract proves that the selected PDF mounts, renders on the canvas, and exposes Open, Download and Print actions; it does not inspect the exact internal MediaViewer input values asserted by the source unit spec."
+            },
+            {
+              "sourceScenario": "should not render the media viewer without a document",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "renders an empty case-file shell when no categories or documents are returned",
+                  "file": "tests/editor/file-view-read.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The empty Core case-file host now explicitly asserts that no MediaViewer is mounted when the service returns no categories or documents."
+            }
+          ]
         }
       ],
       "core": [
@@ -42291,13 +43037,21 @@
         {
           "lane": "editorUnit",
           "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 500"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "opens a selected PDF in the media viewer and exposes its document actions",
+            "file": "tests/editor/case-file-media.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "reuse",
-      "rationale": "Core reader tests verify route/service initialization, malformed-session denial, HTML and Media Viewer paths, prior error reset on success, finalization for typed and untyped errors, ICP allow-list boundaries, and each pinned HTTP status. A real browser contract asserts move-error summary rendering.",
+      "rationale": "Core reader tests verify route/service initialization, malformed-session denial, HTML and Media Viewer paths, prior error reset on success, finalization for typed and untyped errors, ICP allow-list boundaries, and each pinned HTTP status. A real browser contract asserts move-error summary rendering. Current Toolkit additions are tracked separately: selected-PDF rendering and document actions are covered in the browser; absence without a document is asserted in the empty-shell journey; exact MediaViewer input configuration remains partial.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
         "tests/editor/case-file-view-folder.spec.ts",
@@ -51897,10 +52651,11 @@
             {
               "sourceScenario": "should expect Country to be in welsh if Language and country code are welsh",
               "coreIds": [
-                "Address lookup migration contract preserves RD06 address lines and the Welsh country name"
+                "Address lookup migration contract preserves RD06 address lines and the Welsh country name",
+                "Address lookup migration contract should expect Country to be in welsh if Language and country code are welsh"
               ],
-              "status": "partial",
-              "note": "The existing Core Welsh assertion exercises AddressParser directly, not the AddressesService endpoint path."
+              "status": "mapped",
+              "note": "The Core AddressParser contract asserts Welsh output, and the additional AddressesService contract now verifies that the public postcode lookup preserves the Welsh country value."
             }
           ]
         }
@@ -51921,13 +52676,17 @@
         {
           "lane": "editorUnit",
           "id": "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract should expect Country to be in welsh if Language and country code are welsh"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Source-level behavior is crosswalked case by case; the Core tests exercise a deterministic local service response and do not validate the live Toolkit endpoint. The source zero-result assertion is malformed, capitalization helper is broken, and literal fixture count 21 is not claimed.",
+      "rationale": "Source-level behavior is crosswalked case by case; the Core tests exercise a deterministic local service response and do not validate the live Toolkit endpoint. The source zero-result assertion is malformed, capitalization helper is broken, and literal fixture count 21 is not claimed. The current Core service test also exercises the Welsh response path, while the RD06 parser test remains supplementary.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
         "tests/editor/address-service.spec.ts",
@@ -54264,6 +55023,596 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "A real rendered view connectivity assertion through the null transition remains unproven."
+      ]
+    },
+    {
+      "id": "common-find-person-enforcement-role",
+      "family": "common",
+      "contract": "FindPerson filters Enforcement caseworkers and maps source role precedence.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/models/person.model.spec.ts",
+          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the person role for a set of role categories"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the person role for a set of role categories",
+              "coreIds": [
+                "find-person preserves public mapping state and role precedence",
+                "find-person Enforcement role filters categories and preserves source role precedence"
+              ],
+              "status": "split-evidence",
+              "note": "Existing Core coverage proves the pre-existing Admin/CTSC/Legal Ops order; the new Enforcement fixture proves Enforcement-only maps to Enforcement and Enforcement plus Legal Ops resolves to Legal Ops. Other PersonModel helper functions remain outside this slice."
+            }
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
+          "caseInventory": {
+            "active": 16,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return caseworkers or admins or CTSC or Enforcement people for CTSC, LEGAL OPS, ADMIN, ENFORCEMENT person roles"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return caseworkers or admins or CTSC or Enforcement people for CTSC, LEGAL OPS, ADMIN, ENFORCEMENT person roles",
+              "coreIds": [
+                "find-person Enforcement role filters categories and preserves source role precedence"
+              ],
+              "status": "mapped",
+              "note": "Core forwards the Enforcement role and exact search/service/user/assigned-user options, returns the Enforcement-only worker, and keeps the existing precedence for a worker also holding Legal Operations. The component forwarding contract is additional Core coverage beyond this source service case."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "find-person Enforcement role filters categories and preserves source role precedence"
+        },
+        {
+          "lane": "unit",
+          "id": "ENFORCEMENT domain forwards its role to caseworker lookup"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person preserves public mapping state and role precedence"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-person"
+      ],
+      "disposition": "reuse",
+      "rationale": "This is a current-source Enforcement slice only. The two mapped source scenarios cover caseworker role routing and role precedence; they do not establish parity for every PersonModel helper or a consuming application journey.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/models/person.model.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+        "tests/find-person/find-person.test.mjs",
+        "tests/find-person-component/contracts.test.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core has no direct equivalent for all source PersonModel title and work-allocation helper assertions.",
+        "Rendered consumer selection, external identity data and human acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "common-service-message-error-literal-rendering",
+      "family": "common",
+      "contract": "CommonLib service-message configuration error details are rendered as literal text, not interpreted as HTML.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.html",
+          "runner": "CommonLib master runtime source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceFileSha256": "d8347862e4a82c1f7cd0d0650ff11bd50b84955268d501fde5bc3d127a6be954",
+          "scenarios": [
+            "Configuration error details use Angular text interpolation for errMsg.message."
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
+          "runner": "Pinned CommonLib master unit spec at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should show error message if start date or end date is not well formed"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should show error message if start date or end date is not well formed",
+              "coreIds": [
+                "CommonLib service-message error rendering parity renders configuration error messages as literal text instead of parsing markup"
+              ],
+              "status": "partial",
+              "note": "The source test proves the error message value is shown but does not supply markup-like content. The Core contract additionally proves the current CommonLib interpolation behavior by asserting literal text and absence of parsed elements."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message error rendering parity renders configuration error messages as literal text instead of parsing markup"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/service-messages"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core contract mirrors the current CommonLib template text-interpolation behavior and adds an adversarial markup-shaped value that the source unit test does not cover.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.html",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts"
+      ],
+      "owner": {
+        "role": "common capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Source unit tests do not assert markup-like configuration errors remain literal; the added Core contract supplies that stronger check."
+      ]
+    },
+    {
+      "id": "toolkit-case-state-multi-select",
+      "family": "toolkit",
+      "contract": "Current Toolkit CaseStateMultiSelect behavior is covered through the Core Workbasket entry and public state selector.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
+          "runner": "Toolkit master spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "f2b7da4fecccb0812767bcb66fc2c213f8f2d19d75427c97fd47bca1b19af7b2",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "displays Any for an empty selection",
+            "uses a labelled fieldset for the state selection actions",
+            "keeps the panel open and emits each selected state",
+            "selects all states and disables Select All",
+            "unselects all states and returns the trigger to Any",
+            "selects a state when its label is clicked and keeps the panel open",
+            "keeps the panel open when a real pointer click starts on a label",
+            "closes immediately when focus moves outside the control",
+            "closes on Escape and returns focus to the trigger",
+            "does not open when disabled"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "displays Any for an empty selection",
+              "coreIds": [
+                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+              ],
+              "status": "mapped",
+              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+            },
+            {
+              "sourceScenario": "uses a labelled fieldset for the state selection actions",
+              "coreIds": [
+                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+              ],
+              "status": "mapped",
+              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+            },
+            {
+              "sourceScenario": "keeps the panel open and emits each selected state",
+              "coreIds": [
+                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+              ],
+              "status": "mapped",
+              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+            },
+            {
+              "sourceScenario": "selects all states and disables Select All",
+              "coreIds": [
+                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+              ],
+              "status": "mapped",
+              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+            },
+            {
+              "sourceScenario": "unselects all states and returns the trigger to Any",
+              "coreIds": [
+                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+              ],
+              "status": "mapped",
+              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+            },
+            {
+              "sourceScenario": "selects a state when its label is clicked and keeps the panel open",
+              "coreIds": [
+                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+              ],
+              "status": "mapped",
+              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+            },
+            {
+              "sourceScenario": "keeps the panel open when a real pointer click starts on a label",
+              "coreIds": [
+                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+              ],
+              "status": "mapped",
+              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+            },
+            {
+              "sourceScenario": "closes immediately when focus moves outside the control",
+              "coreIds": [
+                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+              ],
+              "status": "mapped",
+              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+            },
+            {
+              "sourceScenario": "closes on Escape and returns focus to the trigger",
+              "coreIds": [
+                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+              ],
+              "status": "mapped",
+              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+            },
+            {
+              "sourceScenario": "does not open when disabled",
+              "coreIds": [
+                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+              ],
+              "status": "mapped",
+              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
+      ],
+      "disposition": "reuse",
+      "rationale": "The upstream source spec is newly added in Toolkit master. Core behavior for all ten direct component cases is covered by the rendered Workbasket entry contract and passed in the combined #370-head full suite; consumer-host integration remains a separate gate.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core capability maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The parent Workbasket spec also includes DatePickerRange integration; those cases are mapped separately in toolkit-date-picker-range."
+      ]
+    },
+    {
+      "id": "common-current-template-deltas",
+      "family": "common",
+      "contract": "Supplemental Core render contracts cover four current CommonLib template changes: two hidden table captions, the corrected user-list header class and literal primary-navigation labels.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.html",
+          "runner": "CommonLib master runtime source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceFileSha256": "3f694f183dce059ce438a303e88dceaa3f8aac4de1be0f1c201470cd3ebe1a69",
+          "scenarios": [
+            "Selected-case access table includes a visually hidden caption identifying the users with access."
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.html",
+          "runner": "CommonLib master runtime source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceFileSha256": "c967e8133992a2600c59338e7de1a412513d0b9d9d9f51f38af638cada477b9c",
+          "scenarios": [
+            "Selected-case confirmation table includes a visually hidden caption identifying pending case access changes."
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.html",
+          "runner": "CommonLib master runtime source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceFileSha256": "74076461cd25e1685d37bdd8b91507c8190d57d56893956f047d983ff451de80",
+          "scenarios": [
+            "User-list table head uses the GOV.UK table-head class."
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.html",
+          "runner": "CommonLib master runtime source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceFileSha256": "3827be2fc7d6f421984bed7c83ac6e4ddc43a4ba472dea8dec427b1266da7394",
+          "scenarios": [
+            "Primary-navigation labels are interpolated as text rather than parsed HTML."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib current-template parity renders the selected-case access table with its hidden accessible caption"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib current-template parity renders the selected-case confirmation table with its hidden accessible caption"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib current-template parity renders the GOV.UK table-head class on the user-list header"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib current-template parity renders markup-like primary-navigation labels as literal text"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/selected-case",
+        "@hmcts/rpx-xui-core-lib/ui/user-list",
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation"
+      ],
+      "disposition": "reuse",
+      "rationale": "Supplemental assertions exercise the current CommonLib template behavior. They do not claim one-to-one source-test parity. The pre-existing aria-current difference in primary navigation is outside this change.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts"
+      ],
+      "owner": {
+        "role": "CommonLib and Core capability maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source specs listed here do not directly assert these four template deltas.",
+        "Core primary navigation continues to use aria-current=\"page\" while CommonLib uses true; this existing difference was neither changed nor covered by these supplemental contracts."
+      ]
+    },
+    {
+      "id": "toolkit-date-picker-range",
+      "family": "toolkit",
+      "contract": "Core Workbasket DatePickerRange normalizes selected day bounds, validates malformed and inverted ranges, resets and preserves range controls, and reports picker errors against their named fields.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts",
+          "runner": "Toolkit master spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "sourceSpecSha256": "0402d1306e8eacc85809f990b9138e8eb4e89422388fc782f66bb628af61582a",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should set the range to the start and end of the selected days",
+            "should reset both date controls",
+            "should leave empty, missing and invalid controls unchanged when normalising",
+            "should leave a malformed date unchanged and report it as invalid",
+            "should identify its range controls",
+            "should allow validation before the date controls are registered",
+            "should flag and emit an error when Date To is older than Date From",
+            "should allow Date To to be the same as Date From",
+            "should clear only the range error when the range is corrected",
+            "should report a non-empty invalid date even when the picker has not attached a parse error",
+            "should report picker errors against the named date fields on the range",
+            "should report a maximum date error against the named date field on the range"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should set the range to the start and end of the selected days",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should set the range to the start and end of the selected days"
+              ],
+              "status": "mapped",
+              "note": "The Core DatePickerRange component contract asserts the same normalization, reset, validation, or error behavior."
+            },
+            {
+              "sourceScenario": "should reset both date controls",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should reset both date controls"
+              ],
+              "status": "mapped",
+              "note": "The Core DatePickerRange component contract asserts the same normalization, reset, validation, or error behavior."
+            },
+            {
+              "sourceScenario": "should leave empty, missing and invalid controls unchanged when normalising",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should leave empty, missing and invalid controls unchanged when normalising"
+              ],
+              "status": "mapped",
+              "note": "The Core DatePickerRange component contract asserts the same normalization, reset, validation, or error behavior."
+            },
+            {
+              "sourceScenario": "should leave a malformed date unchanged and report it as invalid",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should leave a malformed date unchanged and report it as invalid"
+              ],
+              "status": "mapped",
+              "note": "The Core DatePickerRange component contract asserts the same normalization, reset, validation, or error behavior."
+            },
+            {
+              "sourceScenario": "should identify its range controls",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should identify its range controls"
+              ],
+              "status": "mapped",
+              "note": "The Core DatePickerRange component contract asserts the same normalization, reset, validation, or error behavior."
+            },
+            {
+              "sourceScenario": "should allow validation before the date controls are registered",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should allow validation before the date controls are registered"
+              ],
+              "status": "mapped",
+              "note": "The Core DatePickerRange component contract asserts the same normalization, reset, validation, or error behavior."
+            },
+            {
+              "sourceScenario": "should flag and emit an error when Date To is older than Date From",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should flag and emit an error when Date To is older than Date From"
+              ],
+              "status": "mapped",
+              "note": "The Core DatePickerRange component contract asserts the same normalization, reset, validation, or error behavior."
+            },
+            {
+              "sourceScenario": "should allow Date To to be the same as Date From",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should allow Date To to be the same as Date From"
+              ],
+              "status": "mapped",
+              "note": "The Core DatePickerRange component contract asserts the same normalization, reset, validation, or error behavior."
+            },
+            {
+              "sourceScenario": "should clear only the range error when the range is corrected",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should clear only the range error when the range is corrected"
+              ],
+              "status": "mapped",
+              "note": "The Core DatePickerRange component contract asserts the same normalization, reset, validation, or error behavior."
+            },
+            {
+              "sourceScenario": "should report a non-empty invalid date even when the picker has not attached a parse error",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should report a non-empty invalid date even when the picker has not attached a parse error"
+              ],
+              "status": "mapped",
+              "note": "The Core DatePickerRange component contract asserts the same normalization, reset, validation, or error behavior."
+            },
+            {
+              "sourceScenario": "should report picker errors against the named date fields on the range",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should report picker errors against the named date fields on the range"
+              ],
+              "status": "mapped",
+              "note": "Core mirrors the source-provided picker error marker and field-specific message; actual configured min/max bound enforcement is not asserted by the source or claimed here."
+            },
+            {
+              "sourceScenario": "should report a maximum date error against the named date field on the range",
+              "coreIds": [
+                "DatePickerRangeComponent Toolkit source parity should report a maximum date error against the named date field on the range"
+              ],
+              "status": "mapped",
+              "note": "Core mirrors the source-provided picker error marker and field-specific message; actual configured min/max bound enforcement is not asserted by the source or claimed here."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should set the range to the start and end of the selected days"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should reset both date controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should leave empty, missing and invalid controls unchanged when normalising"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should leave a malformed date unchanged and report it as invalid"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should identify its range controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should allow validation before the date controls are registered"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should flag and emit an error when Date To is older than Date From"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should allow Date To to be the same as Date From"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should clear only the range error when the range is corrected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should report a non-empty invalid date even when the picker has not attached a parse error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should report picker errors against the named date fields on the range"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should report a maximum date error against the named date field on the range"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRangeComponent Toolkit source parity should not add an inverted-range error when a date control already has a picker error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Workbasket Filters component contracts normalizes selected date bounds before applying Workbasket filters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Workbasket Filters component contracts emits invalid range errors and applies without persisting the filters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Workbasket Filters component contracts preserves date controls while clearing case-type-specific filters"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Workbasket date range normalizes both selected days and survives a case-type change",
+            "file": "tests/browser/workbasket-filters/date-picker-range.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Workbasket date range reports an inverted range and does not persist invalid filters",
+            "file": "tests/browser/workbasket-filters/date-picker-range.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
+      ],
+      "disposition": "reuse",
+      "rationale": "The new Toolkit range-picker source spec is mapped one-to-one to Core component contracts; additional Core tests cover Workbasket integration and rendered Apply/reset behavior. The combined #370-head full suite passed. Configured date-bound enforcement and paired ccd-datetime-picker behavior are not claimed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core capability maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source cases only translate min/max errors supplied by the date picker; configured date-bound enforcement is not claimed.",
+        "Core currently renders native date inputs instead of Toolkit's paired ccd-datetime-picker widgets. Translated labels/errors and error markers produced by a real picker are not demonstrated by the component-unit contracts.",
+        "The exact Core combined suite validates the Workbasket integration; external consumer query serialization and paired-picker behavior remain unproven until application adoption."
       ]
     }
   ]

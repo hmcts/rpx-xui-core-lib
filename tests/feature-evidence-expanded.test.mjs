@@ -33,6 +33,30 @@ test('unknown contract fails closed', () => { const m = copy(mapping); Object.va
 test('a newly required contract fails closed until reviewed', () => { const value = copy(inventory); value.unit.required.push('new contract'); assert.throws(() => validateMapping(value, mapping), /Missing/); });
 test('unavailable evidence makes no passing or coverage claim', () => { const html = renderMatrix('unavailable', mapping, {}, inventory); assert.match(html, /not coverage or a complete feature inventory/); assert.match(html, /unclassified/); assert.match(html, /unavailable|incomplete/i); assert.doesNotMatch(html, /required cases passed/); });
 
+test('Toolkit current-master caseworker source maps all ten active scenarios', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service.spec.ts';
+  const sourceHash = 'c5487d0ba2642acdf21bcd3e220ca198a76755b170c9123d07ce2190e8931400';
+  const group = ledger.groups.find(item => item.id === 'toolkit-caseworker-service');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const currentSource = ledger.sources.toolkit.sourceOverlays
+    .find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160')
+    ?.testFiles.find(item => item.path === sourcePath);
+  const adminId = 'CaseworkerService migration contract returns only ADMIN users for an ADMIN-only search, including users with multiple roles';
+  const emptyCacheId = 'CaseworkerService migration contract returns an empty list when the staff cache has no users';
+
+  assert.deepEqual([currentSource?.sourceSpecSha256, currentSource?.caseInventory, currentSource?.disposition],
+    [sourceHash, { active: 10, skipped: 0 }, 'mapped']);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.caseMappings.length],
+    [sourceHash, { active: 10, skipped: 0 }, 10]);
+  assert.equal(source?.caseMappings.find(item => item.sourceScenario === 'should find users matching ADMIN')?.coreIds[0], adminId);
+  assert.equal(source?.caseMappings.find(item => item.sourceScenario === 'should return an empty list when the cache returns no users')?.coreIds[0], emptyCacheId);
+  assert.ok([adminId, emptyCacheId].every(id => inventory.editorUnit.required.includes(id)));
+  const feature = mapping.features.find(item => item.feature === 'CaseworkerService migration contract');
+  assert.ok([adminId, emptyCacheId].every(id => feature?.contracts.editorUnit.includes(id)));
+  assert.ok([adminId, emptyCacheId].every(id => group?.core.some(contract => contract.id === id)));
+});
+
 test('Node userTimeout crosswalk accounts for all eight pinned active source cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'src/common/util/userTimeout.spec.ts';
@@ -69,16 +93,17 @@ test('Node userTimeout crosswalk accounts for all eight pinned active source cas
 
 test('CommonLib feature-toggle lifecycle maps only the two pinned L2 view journeys', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
-  const source = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/lifecycle.spec.ts');
+  const source = ledger.sources.common.sourceOverlays.find(item => item.revision === '1594ec65f6262368fb7e013c773961dd59aecf81')
+    ?.testFiles.find(item => item.path === 'e2e/src/lifecycle.spec.ts');
   const group = ledger.groups.find(item => item.id === 'common-feature-toggle-render-lifecycle');
   const legacy = group?.legacy.find(item => item.path === 'e2e/src/lifecycle.spec.ts');
-  const expectedHash = 'ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56';
+  const expectedHash = '3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7';
   const mappedScenarios = [
     'L2 repeated enable retains the feature view and re-enabling after disable recreates it once',
     'L2 rebinding follows only the new feature key without stale content'
   ];
 
-  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.disposition, 'partial');
   assert.equal(source?.sourceSpecSha256, expectedHash);
   assert.deepEqual(source?.caseInventory, { active: 17, skipped: 0 });
   assert.equal(legacy?.sourceSpecSha256, expectedHash);
@@ -526,8 +551,9 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   const expected = [
     {
       path: 'e2e/src/lifecycle.spec.ts',
-      hash: 'ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56',
+      hash: '3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7',
       count: 17,
+      disposition: 'partial',
       groupId: 'common-lifecycle-message-dismissal',
       mapped: [
         'L1 keyboard dismissal persists only the selected message in the session cookie after reload',
@@ -538,6 +564,7 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
       path: 'e2e/src/service-contract-a.spec.ts',
       hash: '03d3ee2068f359da81d9c583c500a158cb8482f9b7542cbea2885da914c8761b',
       count: 7,
+      disposition: 'mapped',
       groupId: 'common-session-service-event-lifecycle',
       mapped: [
         'service-contract-a role service and guard expose allow, all-role, and redirect outcomes',
@@ -552,10 +579,14 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   ];
 
   for (const source of expected) {
-    const record = ledger.sources.common.testFiles.find(item => item.path === source.path);
+    const records = [
+      ...ledger.sources.common.testFiles,
+      ...ledger.sources.common.sourceOverlays.flatMap(overlay => overlay.testFiles)
+    ];
+    const record = records.find(item => item.path === source.path && item.sourceSpecSha256 === source.hash);
     const group = ledger.groups.find(item => item.id === source.groupId);
     const legacy = group?.legacy.find(item => item.path === source.path);
-    assert.equal(record?.disposition, 'mapped', source.path);
+    assert.equal(record?.disposition, source.disposition, source.path);
     assert.equal(record?.sourceSpecSha256, source.hash, source.path);
     assert.deepEqual(record?.caseInventory, { active: source.count, skipped: 0 }, source.path);
     assert.equal(legacy?.sourceSpecSha256, source.hash, source.path);
@@ -578,12 +609,118 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   assert.ok(messages.gaps.some(gap => /thirteen display.*mapped in common-lifecycle-service-message-display/i.test(gap)));
   const display = ledger.groups.find(item => item.id === 'common-lifecycle-service-message-display');
   assert.equal(display?.legacy[0].caseMappings.length, 13);
-  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 13);
+  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 12);
+  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 1);
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
   assert.equal(session.legacy[0].caseMappings.length, 7);
   assert.ok(session.legacy[0].caseMappings.every(item => item.status === 'mapped'));
   assert.ok(session.gaps.some(gap => /consumer application provider, route and UI wiring/i.test(gap)));
   assert.ok(session.gaps.some(gap => /real Google Analytics or LaunchDarkly provider behavior/i.test(gap)));
+});
+
+test('CommonLib current-source overlay records verified wave-five and template-delta test files', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const overlay = ledger.sources.common.sourceOverlays.find(item => item.revision === '1594ec65f6262368fb7e013c773961dd59aecf81');
+  const currentSnapshot = ledger.sources.common.currentSnapshot;
+  const expected = new Map([
+    ['e2e/src/lifecycle.spec.ts', ['3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7', { active: 17, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'unassessed']],
+    ['projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts', ['50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5', { active: 3, skipped: 0 }, 'mapped']],
+    ['projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts', ['e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5', { active: 1, skipped: 0 }, 'unassessed']],
+    ['projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts', ['cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7', { active: 2, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts', ['099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9', { active: 23, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts', ['d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82', { active: 3, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts', ['5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846', { active: 2, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts', ['941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904', { active: 2, skipped: 0 }, 'partial']],
+    ['e2e/accessibility/evidence-integrity.test.cjs', [undefined, undefined, 'supporting']],
+    ['e2e/accessibility/report.test.cjs', [undefined, undefined, 'supporting']],
+    ['projects/exui-common-lib/tsconfig.spec.json', [undefined, undefined, 'supporting']],
+    ['src/tsconfig.spec.json', [undefined, undefined, 'supporting']]
+  ]);
+
+  assert.equal(overlay?.note, 'Change-scoped current-source records; this overlay is not a full CommonLib inventory refresh.');
+  assert.equal(overlay?.testFiles.length, expected.size);
+  assert.deepEqual([
+    currentSnapshot?.revision,
+    currentSnapshot?.testFileCount,
+    currentSnapshot?.pathManifestSha256,
+    currentSnapshot?.comparedWithRevision,
+    currentSnapshot?.addedTestFiles.length,
+    currentSnapshot?.removedTestFiles.length,
+    currentSnapshot?.changedTestFiles.length
+  ], ['1594ec65f6262368fb7e013c773961dd59aecf81', 120,
+    'ac21a9b2c12c8b40428feab141f94da7bc625aaa286ef09a6151f0ac7c568da7',
+    'eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e', 2, 0, 6]);
+  assert.match(currentSnapshot?.note ?? '', /does not claim the other current CommonLib behavior deltas are migrated/i);
+  for (const [path, [hash, cases, disposition]] of expected) {
+    const source = overlay?.testFiles.find(item => item.path === path);
+    assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [hash, cases, disposition], path);
+  }
+});
+
+test('source inventories record the latest fetched masters without overwriting their behavioral baseline pins', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = {
+    common: ['1594ec65f6262368fb7e013c773961dd59aecf81', 124, 'ee8aee229f254a318fc78a8b35fb314973689a088f839917c02036c6faa3b2d7'],
+    toolkit: ['aa05ad3776c691e94d4665b425302c17fb9fb160', 368, 'a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f'],
+    translation: ['b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88', 11, '03c7e3b6736e5015b626c0c2c163667736a9f14fa20d28d7de5af419ac47d6ac'],
+    node: ['1e404174151e4c341f527a71d13b61c705cfe039', 17, 'e4c0b6f34ef4063e40fc734fe7510d6afb030098c2b0e5e99314dfe2f84e7c48']
+  };
+
+  for (const [family, [head, count, manifestHash]] of Object.entries(expected)) {
+    const source = ledger.sources[family];
+    const current = source.upstreamSnapshot;
+    const paths = new Set(source.testFiles.map(record => record.path));
+    for (const overlay of source.sourceOverlays ?? []) {
+      for (const record of overlay.testFiles) paths.add(record.path);
+    }
+    const orderedPaths = [...paths].sort();
+    assert.equal(current.currentMaster, head, `${family} current origin/master`);
+    assert.equal(source.revision, current.comparedWithRevision, `${family} baseline remains explicit`);
+    assert.equal(orderedPaths.length, count, `${family} current tracked test-path inventory`);
+    assert.equal(createHash('sha256').update(`${orderedPaths.join('\n')}\n`).digest('hex'), manifestHash,
+      `${family} current tracked test-path manifest`);
+    assert.match(current.reviewStatus, /in progress|incomplete|matches the existing source inventory pin/i,
+      `${family} current parity status remains explicit`);
+  }
+
+  const toolkit = ledger.sources.toolkit;
+  const toolkitCurrent = toolkit.upstreamSnapshot;
+  const toolkitOverlay = toolkit.sourceOverlays.find(item => item.revision === toolkitCurrent.currentMaster);
+  assert.deepEqual([
+    toolkitCurrent.addedTestPaths,
+    toolkitCurrent.removedTestPaths,
+    toolkitCurrent.modifiedTestPaths,
+    toolkitCurrent.activeTestDeclarations,
+    toolkitCurrent.skippedTestDeclarations
+  ], [3, 0, 38, 3658, 31]);
+  /** @type {Array<[string, string, number, string]>} */
+  const toolkitOverlayExpectations = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts', '0402d1306e8eacc85809f990b9138e8eb4e89422388fc782f66bb628af61582a', 12, 'mapped'],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts', 'f2b7da4fecccb0812767bcb66fc2c213f8f2d19d75427c97fd47bca1b19af7b2', 10, 'mapped'],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts', 'b9a9da6f689eb2877675236d29933abc70522659b8cd1e1d60535c7c8fd7461f', 7, 'unassessed']
+  ];
+  for (const [path, hash, active, disposition] of toolkitOverlayExpectations) {
+    const record = toolkitOverlay?.testFiles.find(item => item.path === path);
+    assert.deepEqual([record?.sourceSpecSha256, record?.caseInventory, record?.disposition],
+      [hash, { active, skipped: 0 }, disposition], path);
+  }
+  const caseState = ledger.groups.find(item => item.id === 'toolkit-case-state-multi-select');
+  assert.equal(caseState?.legacy[0]?.caseMappings.length, 10);
+  assert.ok(caseState?.legacy[0]?.caseMappings.every(item => item.status === 'mapped'));
+  assert.ok(caseState?.gaps.some(gap => gap.includes('DatePickerRange')));
+  const dateRange = ledger.groups.find(item => item.id === 'toolkit-date-picker-range');
+  assert.equal(dateRange?.legacy[0]?.caseMappings.length, 12);
+  assert.ok(dateRange?.legacy[0]?.caseMappings.every(item => item.status === 'mapped'));
+  assert.ok(dateRange?.gaps.some(gap => /configured date-bound enforcement is not claimed/i.test(gap)));
+  assert.ok(dateRange?.gaps.some(gap => /native date inputs instead of Toolkit's paired ccd-datetime-picker/i.test(gap)));
+  assert.ok(dateRange?.gaps.some(gap => /translated labels\/errors and error markers produced by a real picker are not demonstrated/i.test(gap)));
+  const currentTemplates = ledger.groups.find(item => item.id === 'common-current-template-deltas');
+  assert.equal(currentTemplates?.core.length, 4);
+  assert.ok(currentTemplates?.gaps.some(gap => /source specs listed here do not directly assert/i.test(gap)));
 });
 
 test('Toolkit case viewer access crosswalk pins source inventories and keeps parity gaps explicit', () => {
@@ -1493,7 +1630,8 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
 
     const groups = ledger.groups.filter(group => group.family === family);
     const mapped = new Set(groups.flatMap(group => group.legacy.map(legacy => legacy.path)));
-    const recordsByPath = new Map(records.map(record => [record.path, record]));
+    const sourceOverlays = ledger.sources[family].sourceOverlays?.flatMap(overlay => overlay.testFiles) ?? [];
+    const recordsByPath = new Map([...records, ...sourceOverlays].map(record => [record.path, record]));
     for (const record of records) {
       if (record.disposition === 'mapped') assert.ok(mapped.has(record.path), `${family}/${record.path}: missing behavior group`);
       else if (record.disposition === 'unassessed') {
@@ -1517,7 +1655,11 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
       }
     }
     for (const group of groups) {
-      for (const legacy of group.legacy) assert.ok(recordsByPath.has(legacy.path), `${family}/${legacy.path}: missing from pinned inventory`);
+      for (const legacy of group.legacy) {
+        const isExplicitRuntimeSource = Boolean(legacy.sourceFileSha256);
+        assert.ok(recordsByPath.has(legacy.path) || isExplicitRuntimeSource,
+          `${family}/${legacy.path}: missing from pinned inventory or explicit runtime-source hash`);
+      }
     }
   }
 
@@ -2755,8 +2897,89 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     assert.equal(mapping?.status, 'mapped', sourceScenario);
     assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
   }
-  assert.deepEqual(counts, { mapped: 78, partial: 12, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 85, partial: 14, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit current ReadFieldsFilter source additions retain exact mappings and partial gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts';
+  const group = ledger.groups.find(item => item.id === 'toolkit-complex-field-render-and-filter-parity');
+  const source = group.legacy.find(item => item.path === sourcePath);
+  const inventory = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const expectedIds = [
+    'Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=true',
+    'Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=false',
+    'Read field filtering migration contract isolated collection show-condition context parity evaluates SINGLE_DATE collection conditions with applicantFirst=true',
+    'Read field filtering migration contract isolated collection show-condition context parity evaluates SINGLE_DATE collection conditions with applicantFirst=false',
+    'Read field filtering migration contract isolated collection show-condition context parity evaluates an item before either sibling parent is rendered',
+    'Read field filtering migration contract isolated collection show-condition context parity keeps sibling collection items independent across repeated renders',
+    'Read field filtering migration contract isolated collection show-condition context parity hides date fields when the collection item has no date discriminator',
+    'Read field filtering migration contract isolated collection show-condition context parity keeps root conditions for a prefixed complex field outside a collection',
+    'Read field filtering migration contract isolated collection show-condition context parity does not mutate shared form data when sibling values include undefined',
+    'Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value'
+  ];
+  const sourceHash = '974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559';
+  assert.equal(source.sourceSpecSha256, sourceHash);
+  assert.equal(inventory.sourceSpecSha256, sourceHash);
+  assert.equal(source.caseInventory.active, 32);
+  assert.equal(source.caseMappings.length, 32);
+  assert.ok(expectedIds.every(id => group.core.some(item => item.id === id)));
+  const newMappings = source.caseMappings.slice(-9);
+  assert.equal(newMappings.filter(item => item.status === 'mapped').length, 7);
+  assert.equal(newMappings.filter(item => item.status === 'partial').length, 2);
+  assert.equal(newMappings.filter(item => item.status === 'unmapped').length, 0);
+  assert.ok(newMappings.every(item => item.coreIds.every(id => group.core.some(core => core.id === id))));
+  assert.deepEqual(newMappings.map(({ sourceScenario, status, coreIds }) => ({ sourceScenario, status, coreIds })), [
+    {
+      sourceScenario: 'evaluates DATE_RANGE and SINGLE_DATE collection show conditions across parent render order (four parameter combinations)',
+      status: 'mapped',
+      coreIds: expectedIds.slice(0, 4)
+    },
+    {
+      sourceScenario: 'evaluates a collection item before either sibling parent is rendered',
+      status: 'mapped',
+      coreIds: [expectedIds[4]]
+    },
+    {
+      sourceScenario: 'keeps separate collection items independent',
+      status: 'mapped',
+      coreIds: [expectedIds[5]]
+    },
+    {
+      sourceScenario: 'preserves qualified collection conditions and explicitly hidden fields',
+      status: 'partial',
+      coreIds: [
+        'Read field filtering migration contract removes a collection parent prefix before evaluating a read-only row condition',
+        'Read field filtering migration contract Core read field pipe evaluates show conditions and marks hidden display fields'
+      ]
+    },
+    {
+      sourceScenario: 'hides date fields when a collection item has no date discriminator',
+      status: 'mapped',
+      coreIds: [expectedIds[6]]
+    },
+    {
+      sourceScenario: 'preserves root conditions for a prefixed complex field outside a collection',
+      status: 'mapped',
+      coreIds: [expectedIds[7]]
+    },
+    {
+      sourceScenario: 'does not mutate shared form data when sibling parent values include undefined',
+      status: 'mapped',
+      coreIds: [expectedIds[8]]
+    },
+    {
+      sourceScenario: 'preserves nested collection parent values without mutating the parent item',
+      status: 'mapped',
+      coreIds: [expectedIds[9]]
+    },
+    {
+      sourceScenario: 'does not mutate shared data when the collection parent value is empty',
+      status: 'partial',
+      coreIds: ['Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely']
+    }
+  ]);
 });
 
 test('Toolkit case history display maps the pinned event-log assertions with explicit partial gaps', () => {

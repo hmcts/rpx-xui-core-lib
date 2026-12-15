@@ -1,5 +1,7 @@
+export { CaseStateMultiSelectComponent } from './case-state-multi-select.component';
 export { WorkbasketFiltersComponent } from './workbasket-filters.component';
 export { WorkbasketFiltersModule } from './workbasket-filters.module';
+export { DatePickerRangeComponent } from './date-picker-range.component';
 export {
   WORKBASKET_ALERTS,
   WORKBASKET_FILTER_STORAGE,
@@ -19,5 +21,6 @@ export type {
   WorkbasketInputSource,
   WorkbasketJurisdiction,
   WorkbasketJurisdictionAnnouncer,
+  WorkbasketFilterValidationError,
   WorkbasketSelectedFilters
 } from './workbasket-filter.contracts';

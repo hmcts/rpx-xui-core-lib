@@ -99,6 +99,27 @@ describe('CaseworkerService migration contract', () => {
       .resolves.toEqual([]);
   });
 
+  it('returns only ADMIN users for an ADMIN-only search, including users with multiple roles', async () => {
+    post.mockReturnValue(of([
+      worker({ idamId: 'admin-only', roleCategories: ['ADMIN'] }),
+      worker({ idamId: 'ctsc-only', roleCategories: ['CTSC'] }),
+      worker({ idamId: 'admin-and-ctsc', roleCategories: ['ADMIN', 'CTSC'] })
+    ]));
+
+    await expect(firstValueFrom(service.searchStaffUsers(['service-a'], '', ['ADMIN'])))
+      .resolves.toEqual([
+        { idamId: 'admin-only', displayName: 'Alex Admin', emailId: 'alex@example.test' },
+        { idamId: 'admin-and-ctsc', displayName: 'Alex Admin', emailId: 'alex@example.test' }
+      ]);
+  });
+
+  it('returns an empty list when the staff cache has no users', async () => {
+    post.mockReturnValue(of([]));
+
+    await expect(firstValueFrom(service.searchStaffUsers(['service-a'], 'alex', ['ADMIN'])))
+      .resolves.toEqual([]);
+  });
+
   it('records and rethrows a failed staff search', async () => {
     const failure = new Error('staff search failed');
     post.mockReturnValue(throwError(() => failure));

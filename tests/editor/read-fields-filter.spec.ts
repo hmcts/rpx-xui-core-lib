@@ -14,6 +14,118 @@ describe('Read field filtering migration contract', () => {
     parent.field_type.complex_fields = [field('populated', 'Text', null), field('empty', 'Text', null), field('label', 'Label', null, 'Heading')];
     expect(new ReadFieldsFilterPipe().transform(parent).map(item => item.id)).toEqual(['populated', 'label']);
   });
+
+  describe('isolated collection show-condition context parity', () => {
+    const makeField = (id: string, type: string, value: unknown, showCondition?: string) => Object.assign(new CaseField(), {
+      id,
+      value,
+      show_condition: showCondition,
+      field_type: Object.assign(new FieldType(), { id: type, type })
+    });
+
+    function hearingFixture(dateType: string | null = 'DATE_RANGE') {
+      const dates = ['fromDate', 'toDate', 'date'].map(id => makeField(
+        id,
+        'Date',
+        null,
+        `unavailableDateType="${id === 'date' ? 'SINGLE_DATE' : 'DATE_RANGE'}"`
+      ));
+      const item = makeField('0', 'Complex', {
+        fromDate: '2026-01-01',
+        toDate: '2026-01-02',
+        date: '2026-01-01',
+        unavailableDateType: dateType === null ? undefined : dateType
+      });
+      item.field_type.complex_fields = dates;
+      const collection = makeField('smallClaimUnavailableDate', 'Collection', [{ id: 'item-1', value: item.value }]);
+      collection.field_type.collection_field_type = item.field_type;
+      item.parent = collection;
+      dates.forEach(field => field.parent = item);
+
+      const respondent = makeField('respondent1DQHearingSmallClaim', 'Complex', {
+        unavailableDatesRequired: 'Yes',
+        smallClaimUnavailableDate: collection.value
+      });
+      respondent.field_type.complex_fields = [collection];
+      collection.parent = respondent;
+      const applicant = makeField('applicant1DQSmallClaimHearing', 'Complex', {
+        unavailableDatesRequired: 'No',
+        smallClaimUnavailableDate: undefined
+      });
+      const data = {
+        respondent1DQHearingSmallClaim: respondent.value,
+        applicant1DQSmallClaimHearing: applicant.value
+      };
+      const root = new FormGroup({ data: new FormControl(data) });
+      const pipe = new CoreReadFieldsFilterPipe();
+      const renderParent = (parent: CaseField) => pipe.transform(
+        parent, false, undefined, true, root.controls.data, 'parent_value', ''
+      );
+      const renderItem = (target = item) => pipe.transform(
+        target, false, undefined, true, root.controls.data,
+        `parent_smallClaimUnavailableDate_${target.id}_value`, `smallClaimUnavailableDate_${target.id}_`
+      );
+      return { applicant, respondent, item, collection, data, renderParent, renderItem };
+    }
+
+    [true, false].forEach(applicantFirst => {
+      ['DATE_RANGE', 'SINGLE_DATE'].forEach(dateType => {
+        it(`evaluates ${dateType} collection conditions with applicantFirst=${applicantFirst}`, () => {
+          const fixture = hearingFixture(dateType);
+          const siblings = applicantFirst ? [fixture.applicant, fixture.respondent] : [fixture.respondent, fixture.applicant];
+          const expected = dateType === 'DATE_RANGE' ? [false, false, true] : [true, true, false];
+
+          siblings.forEach(fixture.renderParent);
+          const firstPass = fixture.renderItem().map(field => field.hidden);
+          expect(firstPass).toEqual(expected);
+          siblings.reverse().forEach(fixture.renderParent);
+          expect(fixture.renderItem().map(field => field.hidden)).toEqual(expected);
+          expect(fixture.data.respondent1DQHearingSmallClaim.smallClaimUnavailableDate[0].value).toBe(fixture.item.value);
+        });
+      });
+    });
+
+    it('evaluates an item before either sibling parent is rendered', () => {
+      const fixture = hearingFixture();
+      expect(fixture.renderItem().map(field => field.hidden)).toEqual([false, false, true]);
+    });
+
+    it('keeps sibling collection items independent across repeated renders', () => {
+      const fixture = hearingFixture();
+      const second = makeField('1', 'Complex', { ...fixture.item.value, unavailableDateType: 'SINGLE_DATE' });
+      second.field_type.complex_fields = fixture.item.field_type.complex_fields;
+      second.parent = fixture.collection;
+
+      expect(fixture.renderItem().map(field => field.hidden)).toEqual([false, false, true]);
+      expect(fixture.renderItem(second).map(field => field.hidden)).toEqual([true, true, false]);
+      expect(fixture.renderItem().map(field => field.hidden)).toEqual([false, false, true]);
+    });
+
+    it('hides date fields when the collection item has no date discriminator', () => {
+      const fixture = hearingFixture();
+      fixture.item.value.unavailableDateType = undefined;
+      expect(fixture.renderItem().map(field => field.hidden)).toEqual([true, true, true]);
+    });
+
+    it('keeps root conditions for a prefixed complex field outside a collection', () => {
+      const child = makeField('detail', 'Text', 'Value', 'globalFlag="Yes"');
+      const complex = makeField('complex', 'Complex', { detail: 'Value' });
+      complex.field_type.complex_fields = [child];
+      const root = new FormGroup({ data: new FormControl({ globalFlag: 'Yes' }) });
+
+      const result = new CoreReadFieldsFilterPipe().transform(
+        complex, false, undefined, true, root.controls.data, 'parent_complex_value', 'complex_'
+      );
+      expect(result[0].hidden).toBe(false);
+    });
+
+    it('does not mutate shared form data when sibling values include undefined', () => {
+      const fixture = hearingFixture();
+      const before = structuredClone(fixture.data);
+      expect(() => fixture.renderParent(fixture.applicant)).not.toThrow();
+      expect(fixture.data).toEqual(before);
+    });
+  });
   it('reads the selected collection entry without using a neighbouring entry', () => {
     const field = (id: string, type: string, value: unknown) => Object.assign(new CaseField(), { id, field_type: { id: type, type }, value });
     const parent = field('parent', 'Complex', [{ value: { name: 'First' } }, { value: { name: 'Second' } }]);
@@ -332,6 +444,29 @@ describe('Read field filtering migration contract', () => {
 
     expect(result.map(item => item.id)).toEqual(['child']);
     expect(row.value).toEqual(originalRowValue);
+  });
+
+  it('Core read field pipe evaluates combined parent and nested conditions without mutating the parent value', () => {
+    const field = (id: string, type: string, value: unknown, showCondition?: string) => Object.assign(new CaseField(), {
+      id, value, show_condition: showCondition,
+      field_type: Object.assign(new FieldType(), { id: type, type })
+    });
+    const nestedAnswer = field('nestedAnswer', 'Text', null, 'parentAnswer="Yes" AND nestedAnswer="Show"');
+    const nested = field('nested', 'Complex', { nestedAnswer: 'Show' });
+    nested.field_type.complex_fields = [nestedAnswer];
+    nestedAnswer.parent = nested;
+    const rowValue = Object.freeze({ parentAnswer: 'Yes', nested: nested.value });
+    const row = field('row', 'Complex', rowValue);
+    nested.parent = row;
+    row.parent = field('rows', 'Collection', []);
+
+    const result = new CoreReadFieldsFilterPipe().transform(
+      nested, true, undefined, true, {} as never, 'parent_value', ''
+    );
+
+    expect(result.map(item => [item.id, item.hidden])).toEqual([['nestedAnswer', false]]);
+    expect(row.value).toBe(rowValue);
+    expect(row.value).toEqual({ parentAnswer: 'Yes', nested: { nestedAnswer: 'Show' } });
   });
 
   it('removes a collection parent prefix before evaluating a read-only row condition', () => {

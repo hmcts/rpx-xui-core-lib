@@ -50,7 +50,7 @@ test('primary navigation has a separate public entry and preserves the CommonLib
     assert.match(implementation, new RegExp(`@Input\\(\\)(?: public)? (?:set )?${input}\\b`), `Missing public input ${input}`);
   }
   assert.match(template, /\[routerLink\]="item\.href"/);
-  assert.match(template, /\[innerHTML\]="item\.text \| rpxTranslate"/);
+  assert.match(template, /\{\{\s*item\.text\s*\|\s*rpxTranslate\s*\}\}/);
   assert.match(module, /RouterModule/);
   assert.match(module, /RpxTranslationModule/);
   assert.match(packageConfig, /ui\/hmcts-primary-navigation/);

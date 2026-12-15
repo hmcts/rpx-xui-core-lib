@@ -36,6 +36,28 @@ test('find-person preserves public mapping state and role precedence', () => {
   assert.deepEqual(service.searchInCaseworkers(workers, options('ignored')).map(person => person.id), ['b']);
 });
 
+test('find-person Enforcement role filters categories and preserves source role precedence', () => {
+  const { service } = fixture();
+  assert.equal(PersonRole.ENFORCEMENT, 'Enforcement');
+  assert.equal(RoleCategory.ENFORCEMENT, 'ENFORCEMENT');
+  const workers = [
+    { idamId: 'enforcement', firstName: 'Enforcement', lastName: 'Worker', email: 'enforcement@example.test', roleCategories: [RoleCategory.ENFORCEMENT] },
+    { idamId: 'legal', firstName: 'Legal', lastName: 'Worker', email: 'legal@example.test', roleCategories: [RoleCategory.LEGAL_OPERATIONS] },
+    { idamId: 'mixed', firstName: 'Mixed', lastName: 'Worker', email: 'mixed@example.test', roleCategories: [RoleCategory.ENFORCEMENT, RoleCategory.LEGAL_OPERATIONS] }
+  ];
+
+  const result = service.searchInCaseworkers(workers, {
+    searchTerm: 'worker',
+    userRole: PersonRole.ENFORCEMENT,
+    services: ['SYNTHETIC']
+  });
+
+  assert.deepEqual(result.map(person => [person.id, person.domain]), [
+    ['enforcement', PersonRole.ENFORCEMENT],
+    ['mixed', PersonRole.LEGAL_OPERATIONS]
+  ]);
+});
+
 test('find-person requests specific caseworkers and preserves role mapping and current-user retention', () => {
   const { service, calls } = fixture(JSON.stringify({ uid: '126' }));
   const workers = [
