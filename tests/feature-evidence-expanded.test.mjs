@@ -906,7 +906,7 @@ test('source inventories record the latest fetched masters without overwriting t
     common: ['1594ec65f6262368fb7e013c773961dd59aecf81', 124, 'ee8aee229f254a318fc78a8b35fb314973689a088f839917c02036c6faa3b2d7'],
     toolkit: ['1323f52f622aa8ca2f3af9adef120edf8124d089', 368, 'a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f'],
     translation: ['b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88', 11, '03c7e3b6736e5015b626c0c2c163667736a9f14fa20d28d7de5af419ac47d6ac'],
-    node: ['1e404174151e4c341f527a71d13b61c705cfe039', 17, 'e4c0b6f34ef4063e40fc734fe7510d6afb030098c2b0e5e99314dfe2f84e7c48']
+    node: ['15e12928c0c838aa4d830427bdca53e918725e65', 17, 'e4c0b6f34ef4063e40fc734fe7510d6afb030098c2b0e5e99314dfe2f84e7c48']
   };
 
   for (const [family, [head, count, manifestHash]] of Object.entries(expected)) {
@@ -1512,7 +1512,7 @@ test('Toolkit profile and staff-search configuration crosswalk maps the pinned s
 });
 
 test('all migrated Node server cases have named feature groups', () => {
-  assert.equal(inventory.nodeServerUnit.required.length, 255);
+  assert.equal(inventory.nodeServerUnit.required.length, 257);
   assert.equal(mapping.suiteGroups.filter(group => group.lane === 'nodeServerUnit').length, 10);
   const html = renderMatrix('verified', mapping, {}, inventory);
   for (const feature of ['Node logger namespaces', 'Node HTTP session middleware', 'Node content security policy', 'Node authentication strategy', 'Node login handler failure completion', 'Node OIDC authentication', 'Node token refresh integration',
@@ -1523,7 +1523,7 @@ test('all migrated Node server cases have named feature groups', () => {
   assert.match(html, /62 required cases passed/);
   assert.match(html, /21 required cases passed/);
   const auth = parse(html).querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text === 'Node authentication strategy');
-  assert.match(auth.text, /31 required cases passed/);
+  assert.match(auth.text, /33 required cases passed/);
   const loginFailures = parse(html).querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text === 'Node login handler failure completion');
   assert.match(loginFailures.text, /5 required cases passed/);
 });
@@ -1776,6 +1776,43 @@ test('the pinned Node-lib test-file inventory is mapped or explicitly retired', 
   for (const group of nodeGroups) {
     for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
   }
+});
+
+test('Node Strategy current source maps both login session rotation variants', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const revision = '15e12928c0c838aa4d830427bdca53e918725e65';
+  const path = 'src/auth/models/strategy.class.spec.ts';
+  const hash = '6c28e5058e13322624dcbc05db6e3a37396eee94d59a381feb0220915768e110';
+  const node = ledger.sources.node;
+  const records = node.sourceOverlays.find(overlay => overlay.revision === revision)?.testFiles;
+  const group = ledger.groups.find(item => item.id === 'node-strategy-login-session-rotation');
+  const source = group?.legacy[0];
+  const historical = ledger.groups.find(item => item.id === 'node-log-extension-privacy');
+  const corePath = 'projects/core-lib/node/server/auth/models/strategy.class.spec.ts';
+  const cases = [false, true].map(reauthentication => ({
+    sourceScenario: `rotates the session and rejects the old cookie on login (reauthentication: ${reauthentication})`,
+    coreId: `${corePath} rotates session state on successful login (reauthentication: ${reauthentication})`
+  }));
+  const caseInventory = { active: 6, skipped: 0 };
+
+  assert.equal(records?.length, 1, 'only the changed Node source spec is overlaid');
+  assert.deepEqual([records?.[0]?.path, records?.[0]?.sourceSpecSha256, records?.[0]?.caseInventory, records?.[0]?.disposition],
+    [path, hash, caseInventory, 'mapped']);
+  assert.deepEqual([source?.path, source?.runner, source?.sourceSpecSha256, source?.caseInventory],
+    [path, `Pinned Node Lib Jest source at ${revision}`, hash, caseInventory]);
+  assert.deepEqual(source.scenarios, cases.map(({ sourceScenario }) => sourceScenario));
+  assert.deepEqual(source.caseMappings, cases.map(({ sourceScenario, coreId }) => ({
+    sourceScenario, sourceLine: 136, status: 'mapped', coreIds: [coreId]
+  })));
+  assert.deepEqual(group.core, cases.map(({ coreId }) => ({ lane: 'nodeServerUnit', id: coreId })));
+  assert.equal(historical?.legacy?.[0]?.scenarios.length, 4, 'unchanged privacy and SSO source cases retain their group');
+  assert.ok(cases.every(({ coreId }) => inventory.nodeServerUnit.required.includes(coreId)));
+  const feature = mapping.suiteGroups.find(item => item.feature === 'Node authentication strategy');
+  assert.equal(feature?.lane, 'nodeServerUnit');
+  assert.ok(feature.suiteTokens.includes(corePath));
+  assert.match(group.gaps.join(' '), /in-memory session storage.*deployed session stores.*consumer acceptance/);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
 });
 
 test('Node CSP provider mapping uses direct and packed policy identity evidence', () => {

@@ -6123,9 +6123,9 @@
       "repository": "https://github.com/hmcts/rpx-xui-node-lib",
       "revision": "1e404174151e4c341f527a71d13b61c705cfe039",
       "upstreamSnapshot": {
-        "currentMaster": "1e404174151e4c341f527a71d13b61c705cfe039",
+        "currentMaster": "15e12928c0c838aa4d830427bdca53e918725e65",
         "comparedWithRevision": "1e404174151e4c341f527a71d13b61c705cfe039",
-        "reviewStatus": "Current origin/master matches the existing source inventory pin."
+        "reviewStatus": "The changed Strategy spec is reconciled. Packed and deployed consumer acceptance remain in progress."
       },
       "testFiles": [
         {
@@ -6292,6 +6292,24 @@
             ".github/workflows/codex-review.yml"
           ],
           "assessment": "Workflow-only upstream delta; no library behavior changes. pull_request_target, permissions, and secret handling require separate security ownership review."
+        }
+      ],
+      "sourceOverlays": [
+        {
+          "revision": "15e12928c0c838aa4d830427bdca53e918725e65",
+          "note": "Only the Strategy spec changed since the pinned Node source revision. Historical source hashes and skipped cases are retained.",
+          "testFiles": [
+            {
+              "path": "src/auth/models/strategy.class.spec.ts",
+              "disposition": "mapped",
+              "rationale": "Six active executions comprise four unchanged privacy and SSO assertions and the two variants of one parameterized session rotation declaration. The existing privacy and logout group retains the historical mappings.",
+              "sourceSpecSha256": "6c28e5058e13322624dcbc05db6e3a37396eee94d59a381feb0220915768e110",
+              "caseInventory": {
+                "active": 6,
+                "skipped": 0
+              }
+            }
+          ]
         }
       ]
     }
@@ -7985,6 +8003,72 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "node-strategy-login-session-rotation",
+      "family": "node",
+      "contract": "Successful login and reauthentication issue a fresh session, discard prior-session state and reject an earlier cookie.",
+      "legacy": [
+        {
+          "path": "src/auth/models/strategy.class.spec.ts",
+          "runner": "Pinned Node Lib Jest source at 15e12928c0c838aa4d830427bdca53e918725e65",
+          "sourceSpecSha256": "6c28e5058e13322624dcbc05db6e3a37396eee94d59a381feb0220915768e110",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "rotates the session and rejects the old cookie on login (reauthentication: false)",
+            "rotates the session and rejects the old cookie on login (reauthentication: true)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "rotates the session and rejects the old cookie on login (reauthentication: false)",
+              "sourceLine": 136,
+              "status": "mapped",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/models/strategy.class.spec.ts rotates session state on successful login (reauthentication: false)"
+              ]
+            },
+            {
+              "sourceScenario": "rotates the session and rejects the old cookie on login (reauthentication: true)",
+              "sourceLine": 136,
+              "status": "mapped",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/models/strategy.class.spec.ts rotates session state on successful login (reauthentication: true)"
+              ]
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts rotates session state on successful login (reauthentication: false)"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts rotates session state on successful login (reauthentication: true)"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "reuse",
+      "rationale": "Both variants run through Core Strategy and real Passport and Express session middleware with synthetic users. The tests check session and cookie replacement, persisted prior-session removal, rejection of earlier session credentials and acceptance of the replacement. The four unchanged assertions stay in the existing privacy and logout group.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/15e12928c0c838aa4d830427bdca53e918725e65/src/auth/models/strategy.class.spec.ts",
+        "projects/core-lib/node/server/auth/models/strategy.class.spec.ts"
+      ],
+      "owner": {
+        "role": "Node library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The loopback tests use in-memory session storage. Live identity providers, deployed session stores, packed consumer wiring and consumer acceptance remain separate."
+      ]
     },
     {
       "id": "node-oidc-disabled-verification",
