@@ -5583,7 +5583,7 @@
             {
               "path": "playwright_tests/tests/flag-writer.negative.spec.ts",
               "disposition": "partial",
-              "rationale": "The Core flag wizard covers selected rendered behavior. Exact Toolkit leaf, host progression and external-user gaps are recorded individually in toolkit-flag-writer-rendered-workflows.",
+              "rationale": "The Core flag wizard covers selected rendered behavior, including the external channel. Exact Toolkit leaf and host progression differences are recorded in toolkit-flag-writer-rendered-workflows.",
               "sourceSpecSha256": "43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6",
               "caseInventory": {
                 "active": 4,
@@ -39494,7 +39494,7 @@
                   }
                 }
               ],
-              "boundary": "The aligned cache cohort covers legacy-to-Core expiry. The packed Angular 20 side-by-side step separately verifies that each reader reloads Welsh with its own expired IndexedDB row, makes one held refresh POST, shows pending text, and stores the fresh translation with renewed validity. The Core-only valid-row control makes no refresh request. The pinned upstream demo and application-owned endpoint behavior remain unverified by these synthetic hosts."
+              "boundary": "The required Core cache cohort covers legacy-to-Core expiry, and the packed Angular 20 comparison covers each reader’s own expired row. A separate local replay of the pinned Translation demo at b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88, source lines 161–195, passed this scenario in both sealed Angular 20 builds. The exercised Core artifact was #391 (30592b10ab555076d7282057bf7de62b009afd1b, SHA-256 667fbc5c2e123b21d3a302461e2facff54058a560bd43ce062aa7227f28e72dc). The Core-only future-valid row produced no refresh POST and failed the exact request witness. Sealed replay receipt SHA-256 is 65a4d3275d143f4e285ed06b38c2211c797389ba4f4d2639755e0f393f492930. The six i18n members match #392 by bytes and mode. The demo replay is outside the required Core test inventory. The application-owned endpoint and consumer acceptance remain open."
             }
           ]
         },
@@ -58107,9 +58107,9 @@
             },
             {
               "sourceScenario": "external users cannot choose an internal flag or arbitrary update status",
-              "status": "unmapped",
-              "note": "The external channel and its status/comment policy remain outside this slice.",
-              "coreIds": []
+              "status": "mapped",
+              "note": "The rendered external wizard hides Other and status radios, requires a reason and updates the same flag ID in the local case model with that reason and Inactive status. Core case data uses Inactive where the Toolkit leaf form uses INACTIVE.",
+              "coreId": "restricts external flag choices and records the required reason for making support inactive"
             }
           ]
         }
@@ -58128,6 +58128,14 @@
           "id": {
             "projectName": "chromium",
             "title": "writes the activation reason to the case flag while retaining the original comment",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "restricts external flag choices and records the required reason for making support inactive",
             "file": "tests/editor/runner.spec.mjs"
           }
         },
@@ -58175,7 +58183,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "External restrictions are unmapped. Exact leaf IDs/form shape, synthetic host progression rule and deployed case submission remain distinct."
+        "Exact Toolkit leaf IDs, form shape and synthetic host progression remain partial. The external wizard fixture exercises case-model state without asserting deployed authorization or submission."
       ]
     },
     {

@@ -12,22 +12,35 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { of, Subject } from 'rxjs';
 
-type FlagWriterMode = 'create' | 'refdata-unavailable' | 'update';
+type FlagWriterMode = 'create' | 'refdata-unavailable' | 'update' | 'create-external' | 'update-external';
+
+const flagWriterContexts: Record<FlagWriterMode, CaseFlagDisplayContextParameter> = {
+  create: CaseFlagDisplayContextParameter.CREATE,
+  'refdata-unavailable': CaseFlagDisplayContextParameter.CREATE,
+  update: CaseFlagDisplayContextParameter.UPDATE_2_POINT_1,
+  'create-external': CaseFlagDisplayContextParameter.CREATE_EXTERNAL,
+  'update-external': CaseFlagDisplayContextParameter.UPDATE_EXTERNAL
+};
 
 export async function mountFlagWriterStepsHost(mode: FlagWriterMode) {
   TestBed.resetTestingModule();
-  const update = mode === 'update';
+  const update = mode === 'update' || mode === 'update-external';
+  const external = mode === 'create-external' || mode === 'update-external';
   const launcher = Object.assign(new CaseField(), {
     id: 'FlagLauncher',
     value: null,
     field_type: { id: 'FlagLauncher', type: 'FlagLauncher' },
-    display_context_parameter: update ? CaseFlagDisplayContextParameter.UPDATE_2_POINT_1 : CaseFlagDisplayContextParameter.CREATE
+    display_context_parameter: flagWriterContexts[mode]
   });
   const flagValue = {
-    partyName: 'Fictional party',
+    partyName: external ? 'Applicant' : 'Fictional party',
+    ...(external ? { visibility: 'External' } : {}),
     details: [{
       id: 'flag-1',
-      value: { name: 'Step-free access', flagCode: 'RA0001', status: 'Requested', flagComment: 'Needs step-free access' }
+      value: {
+        name: 'Step-free access', flagCode: 'RA0001', status: 'Requested', flagComment: 'Needs step-free access',
+        ...(external ? { flagUpdateComment: '', hearingRelevant: 'Yes', path: [], dateTimeCreated: '2025-01-01T00:00:00.000' } : {})
+      }
     }]
   };
   const flags = Object.assign(new CaseField(), {
@@ -99,6 +112,18 @@ export async function mountFlagWriterStepsHost(mode: FlagWriterMode) {
       // Deliver the response after the selection step's initial render, as an HTTP boundary would.
       if (mode === 'refdata-unavailable') {
         refdata.error(new Error('Flag reference data unavailable'));
+      } else if (mode === 'create-external') {
+        refdata.next([{ name: 'Party', childFlags: [
+          {
+            name: 'Step-free access', flagCode: 'RA0001', Path: ['Party', 'Step-free access'], childFlags: [],
+            flagComment: false, defaultStatus: 'Requested', isParent: false, externallyAvailable: true
+          },
+          {
+            name: 'Other', flagCode: 'OT0001', Path: ['Party', 'Other'], childFlags: [],
+            flagComment: true, defaultStatus: 'Requested', isParent: false, externallyAvailable: false
+          }
+        ] }]);
+        refdata.complete();
       } else {
         refdata.next([{ name: 'Root', childFlags: [{
           name: 'Step-free access', flagCode: 'RA0001', isParent: false, flagComment: true,

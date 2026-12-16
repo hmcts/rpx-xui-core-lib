@@ -4612,6 +4612,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "restricts external flag choices and records the required reason for making support inactive",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "requires a flag type and clears the rendered warning after a valid selection",
         "file": "tests/editor/runner.spec.mjs"
       },

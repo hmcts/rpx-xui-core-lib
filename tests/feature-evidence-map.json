@@ -3588,6 +3588,10 @@
           },
           {
             "projectName": "chromium",
+            "title": "restricts external flag choices and records the required reason for making support inactive"
+          },
+          {
+            "projectName": "chromium",
             "title": "requires a flag type and clears the rendered warning after a valid selection"
           },
           {

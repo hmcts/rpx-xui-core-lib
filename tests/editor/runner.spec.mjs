@@ -1586,6 +1586,55 @@ test('writes the activation reason to the case flag while retaining the original
   });
 });
 
+test('restricts external flag choices and records the required reason for making support inactive', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.mountFlagWriterStepsHost('create-external'));
+  const host = page.getByTestId('flag-writer-steps');
+  const next = host.getByRole('button', { name: 'Continue flag journey' });
+  await host.getByRole('radio', { name: 'Applicant', exact: true }).check();
+  await next.click();
+
+  const selector = host.locator('ccd-select-flag-type');
+  await expect(selector.getByRole('radio', { name: 'Step-free access', exact: true })).toBeVisible();
+  await expect(selector.getByRole('radio', { name: 'Other', exact: true })).toHaveCount(0);
+
+  await page.goto('/');
+  await page.evaluate(() => globalThis.mountFlagWriterStepsHost('update-external'));
+  await host.getByRole('radio', { name: /Step-free access/ }).check();
+  await next.click();
+
+  const editor = host.locator('ccd-update-flag');
+  await expect(editor.getByRole('heading', { name: 'Tell us why the support is no longer needed' })).toBeVisible();
+  await expect(editor.getByRole('radio')).toHaveCount(0);
+  const reason = editor.locator('#flagStatusReasonChange');
+  await expect(reason).toHaveValue('');
+  await next.click();
+
+  const warning = editor.locator('#update-flag-status-reason-not-entered-error-message');
+  const summary = host.getByRole('alert');
+  const message = 'You must explain why the support is no longer needed';
+  await expect(warning).toContainText(message);
+  await expect(summary.getByRole('link', { name: message })).toHaveAttribute('href', '#flagStatusReasonChange');
+  const evidence = async () => JSON.parse(await host.getByTestId('flag-writer-steps-evidence').textContent());
+  expect(await evidence()).toMatchObject({
+    reviewRequested: false, valid: false,
+    details: [{ id: 'flag-1', value: { status: 'Requested', flagUpdateComment: '', flagComment: 'Needs step-free access' } }]
+  });
+
+  await reason.fill('Support no longer needed');
+  await next.click();
+  await expect(warning).toHaveCount(0);
+  await expect(summary).toHaveCount(0);
+  expect(await evidence()).toMatchObject({
+    errorMessages: [], reviewRequested: true, valid: true,
+    details: [{
+      id: 'flag-1',
+      value: { status: 'Inactive', flagUpdateComment: 'Support no longer needed', flagComment: 'Needs step-free access' }
+    }],
+    originalDetails: [{ id: 'flag-1', value: { status: 'Requested', flagUpdateComment: '', flagComment: 'Needs step-free access' } }]
+  });
+});
+
 async function openWelshInterpreter(page) {
   await page.goto('/');
   await page.evaluate(() => globalThis.mountFlagWriterHost('cy'));
