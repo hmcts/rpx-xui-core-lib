@@ -870,6 +870,11 @@
             "projectName": "chromium",
             "title": "spinner start and stop controls track the mounted component state",
             "feature": "spinner"
+          },
+          {
+            "projectName": "chromium",
+            "title": "spinner stays visible until the last registered loading operation finishes",
+            "feature": "spinner"
           }
         ]
       }

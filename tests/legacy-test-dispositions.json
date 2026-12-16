@@ -8331,10 +8331,11 @@
             {
               "sourceScenario": "cookie, loading and case-sharing state preserve their transitions",
               "coreIds": [
-                "package.loading-state-behavior"
+                "package.loading-state-behavior",
+                "spinner stays visible until the last registered loading operation finishes"
               ],
               "status": "partial-subscenario",
-              "note": "Maps only the two overlapping registered loading tokens keeping the state active until the final unregister. The combined source case's cookie and case-sharing assertions are not covered by this link, and the Core evidence is a direct installed-package contract rather than a rendered consumer journey."
+              "note": "The installed-package state checks and synthetic browser spinner cover only the two overlapping loading tokens, including the visible status after the first release and removal after the final release. The combined source case’s cookie and case-sharing assertions are not covered by this link. AO application wiring and deployed acceptance remain pending."
             }
           ]
         }
@@ -8343,17 +8344,29 @@
         {
           "lane": "package",
           "id": "package.loading-state-behavior"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "spinner stays visible until the last registered loading operation finishes",
+            "feature": "spinner",
+            "file": "tests/browser/spinner/spinner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/ui/loading-state"
+        "@hmcts/rpx-xui-core-lib/ui/loading-state",
+        "@hmcts/rpx-xui-core-lib/ui/loading-spinner"
       ],
       "disposition": "redesign",
-      "rationale": "Installed-package check executes loading behavior tests, including collision/stale-token neighbors. Reuse that package contract; do not count nested tests as independent required IDs.",
+      "rationale": "The installed-package contract covers loading state, including collision and stale-token cases. The synthetic browser contract adds the mounted spinner behavior for the existing two-token source subscenario. Nested package tests do not count as independent required IDs.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/loading/loading.service.spec.ts",
         "tests/loading-state/loading-state.test.mjs",
-        "tests/feature-evidence-map.json"
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L123-L132",
+        "tests/browser/spinner/spinner.spec.mjs"
       ],
       "owner": {
         "role": "CommonLib capability maintainer and SDET",
@@ -8362,7 +8375,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source Playwright case also exercises cookie and case-sharing transitions; those assertions are not covered by the loading-only mapping."
+        "The source Playwright case also exercises cookie and case-sharing transitions; those assertions are not covered by the loading-only mapping.",
+        "AO application wiring, real request lifecycle and adoption remain pending."
       ]
     },
     {

@@ -460,6 +460,7 @@ const i18nJourneys = [
   "contact details show optional fields and translate labels",
   "spinner displays default, updated and translated text",
   "spinner start and stop controls track the mounted component state",
+  "spinner stays visible until the last registered loading operation finishes",
   "a late Welsh response preserves English and is reused after switching back",
   "defaults to English and switches to Welsh with one translation request",
   "locale switches reuse persisted translations across English and page reloads",

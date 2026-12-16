@@ -739,6 +739,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "spinner stays visible until the last registered loading operation finishes",
+        "feature": "spinner",
+        "file": "tests/browser/spinner/spinner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "contact details show optional fields and translate labels",
         "feature": "contact",
         "file": "tests/browser/contact/contact.spec.mjs"

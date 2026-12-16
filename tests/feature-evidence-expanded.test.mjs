@@ -138,7 +138,12 @@ test('CommonLib spinner and loading lifecycle mappings preserve their partial so
   assert.ok(spinner?.gaps.some(gap => /other 37 active journeys/i.test(gap)));
   const loadingLegacy = loading?.legacy.find(item => item.path === 'e2e/src/remaining-coverage.spec.ts');
   assert.equal(loadingLegacy?.caseMappings?.[0]?.status, 'partial-subscenario');
-  assert.deepEqual(loadingLegacy?.caseMappings?.[0]?.coreIds, ['package.loading-state-behavior']);
+  const loadingSpinnerId = 'spinner stays visible until the last registered loading operation finishes';
+  assert.deepEqual(loadingLegacy?.caseMappings?.[0]?.coreIds, ['package.loading-state-behavior', loadingSpinnerId]);
+  assert.ok(loading?.core.some(item => item.lane === 'browser' && item.id.title === loadingSpinnerId));
+  assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === loadingSpinnerId && item.file === 'tests/browser/spinner/spinner.spec.mjs'));
+  assert.equal(loading?.consumerAcceptance, 'pending');
+  assert.ok(loading?.gaps.some(gap => /AO application wiring.*adoption remain pending/i.test(gap)));
   assert.match(loadingLegacy?.caseMappings?.[0]?.note ?? '', /cookie and case-sharing assertions are not covered/i);
   assert.ok(loading?.gaps.some(gap => /cookie and case-sharing transitions/i.test(gap)));
   const transitions = ledger.groups.find(item => item.id === 'common-cookie-case-sharing-state-transitions');
