@@ -89,11 +89,13 @@
       </ccd-update-flag>
     </ng-container>
     <ng-container *ngSwitchCase="caseFlagFieldState.FLAG_UPDATE_WELSH_TRANSLATION">
-      <ccd-update-flag-add-translation-form 
-        #journeyChild 
-        [formGroup]="caseFlagParentFormGroup"
-        (caseFlagStateEmitter)="onCaseFlagStateEmitted($event)">
-      </ccd-update-flag-add-translation-form>
+      <ng-container *ngIf="!isDisplayContextParameterExternal">
+        <ccd-update-flag-add-translation-form
+          #journeyChild
+          [formGroup]="caseFlagParentFormGroup"
+          (caseFlagStateEmitter)="onCaseFlagStateEmitted($event)">
+        </ccd-update-flag-add-translation-form>
+      </ng-container>
     </ng-container>
   </div>
 </div>

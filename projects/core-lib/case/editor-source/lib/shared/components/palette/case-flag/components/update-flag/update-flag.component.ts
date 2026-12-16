@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, signal } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { Subscription } from 'rxjs';
@@ -24,6 +24,12 @@ type FlagCommentControl = FormControl & {
   displayedLanguage?: string;
 };
 
+export type FlagStatusReasonControl = FormControl<string | null> & {
+  externalDraft?: boolean;
+  // Undefined for an ordinary control; null if the translation form introduced this language.
+  ordinaryReason?: { value: string | null; dirty: boolean } | null;
+};
+
 @Component({
   selector: 'ccd-update-flag',
   templateUrl: './update-flag.component.html',
@@ -43,6 +49,7 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
   public commentsCharLimitErrorMessage: UpdateFlagErrorMessage = null;
   public statusReasonNotEnteredErrorMessage: UpdateFlagErrorMessage = null;
   public statusReasonCharLimitErrorMessage: UpdateFlagErrorMessage = null;
+  public readonly statusReasonControl = signal<FormControl<string | null> | null>(null);
   public updateFlagStepEnum = UpdateFlagStep;
   public validStatusProgressions: (keyof typeof CaseFlagStatus)[];
   public readonly caseFlagStatusEnum = CaseFlagStatus;
@@ -51,10 +58,30 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
   private readonly selectedManageCaseLocation = 'selectedManageCaseLocation';
   private flagDetail: FlagDetail;
   private commentsSubscription: Subscription;
+  private statusReasonLanguageSubscription?: Subscription;
+  private statusReasonEditSubscription?: Subscription;
+  private displayedStatusReasonField = CaseFlagFormFields.STATUS_CHANGE_REASON;
   public caseFlagDisplayContextParameter = CaseFlagDisplayContextParameter;
   public externalUserUpdate = false;
   public internalUserUpdate = false;
   public internalUser2Point1EnabledUpdate = false;
+
+  public get statusReasonLanguage(): 'en' | 'cy' | null {
+    if (!this.internalUser2Point1EnabledUpdate) {
+      return null;
+    }
+    return this.displayedStatusReasonField === CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH ? 'cy' : 'en';
+  }
+
+  private get authoredStatusReasonField(): CaseFlagFormFields {
+    return this.statusReasonFieldForLanguage(this.rpxTranslationService.language);
+  }
+
+  private get alternateStatusReasonField(): CaseFlagFormFields {
+    return this.authoredStatusReasonField === CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH
+      ? CaseFlagFormFields.STATUS_CHANGE_REASON
+      : CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH;
+  }
 
   public get externallyVisibleFlag(): boolean {
     return this.selectedFlag.flagDetailDisplay.visibility?.toLowerCase() === 'external';
@@ -130,9 +157,21 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
         }
       });
       this.formGroup.addControl(CaseFlagFormFields.STATUS, new FormControl(currentFlagStatusKey));
-      // Populate status reason only if the user is not external
-      this.formGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON, new FormControl(
-        this.externalUserUpdate ? '' : this.flagDetail.flagUpdateComment));
+      if (this.externalUserUpdate) {
+        for (const field of [CaseFlagFormFields.STATUS_CHANGE_REASON, CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH]) {
+          const existing = this.formGroup.get(field) as FlagStatusReasonControl | null;
+          if (existing && !existing.externalDraft) {
+            this.formGroup.removeControl(field);
+          }
+        }
+      }
+      this.statusReasonLanguageSubscription?.unsubscribe();
+      this.selectStatusReasonControl(this.authoredStatusReasonField);
+      if (this.internalUser2Point1EnabledUpdate) {
+        this.statusReasonLanguageSubscription = this.rpxTranslationService.language$?.subscribe(language => {
+          this.selectStatusReasonControl(this.statusReasonFieldForLanguage(language));
+        });
+      }
       this.formGroup.addControl(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED, new FormControl(false));
 
       this.updateFlagTitle = this.setUpdateCaseFlagTitle(this.flagDetail);
@@ -155,8 +194,42 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
     }
   }
 
+  private statusReasonFieldForLanguage(language: string): CaseFlagFormFields {
+    return this.internalUser2Point1EnabledUpdate && language === 'cy'
+      ? CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH
+      : CaseFlagFormFields.STATUS_CHANGE_REASON;
+  }
+
+  private selectStatusReasonControl(field: CaseFlagFormFields): void {
+    this.displayedStatusReasonField = field;
+    let control = this.formGroup.get(field) as FlagStatusReasonControl | null;
+    if (!control) {
+      const savedReason = field === CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH
+        ? this.flagDetail.flagUpdateComment_cy
+        : this.flagDetail.flagUpdateComment;
+      control = new FormControl(this.externalUserUpdate ? '' : savedReason) as FlagStatusReasonControl;
+      control.externalDraft = this.externalUserUpdate;
+      this.formGroup.addControl(field, control);
+    }
+    if (control === this.statusReasonControl()) {
+      return;
+    }
+
+    this.statusReasonEditSubscription?.unsubscribe();
+    if (control.ordinaryReason !== undefined) {
+      // Edits made here belong to the ordinary draft even after returning from the translation step.
+      const active = control;
+      this.statusReasonEditSubscription = active.valueChanges.subscribe(value => {
+        active.ordinaryReason = { value, dirty: active.dirty };
+      });
+    }
+    this.statusReasonControl.set(control);
+  }
+
   public ngOnDestroy(): void {
     this.commentsSubscription?.unsubscribe();
+    this.statusReasonLanguageSubscription?.unsubscribe();
+    this.statusReasonEditSubscription?.unsubscribe();
     super.ngOnDestroy();
   }
 
@@ -190,6 +263,17 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
     // Validate flag comments and status reason entry
     this.validateTextEntry();
     this.validateTranslationNeeded();
+    this.validateStatusReasonLength();
+
+    if (this.errorMessages.length === 0 && this.internalUser2Point1EnabledUpdate) {
+      this.selectStatusReasonControl(this.authoredStatusReasonField);
+      const authoredReason = this.statusReasonControl() as FlagStatusReasonControl | null;
+      if (!this.formGroup.value.flagIsWelshTranslationNeeded && authoredReason?.ordinaryReason !== undefined) {
+        // The chosen reason is part of this accepted update even if it was edited while translating.
+        this.statusReasonEditSubscription?.unsubscribe();
+        delete authoredReason.ordinaryReason;
+      }
+    }
 
     // Set selected flag status to "Inactive" if update is by external user
     if (this.externalUserUpdate) {
@@ -222,6 +306,21 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
       this.formGroup.removeControl('flagComment_cy');
       this.formGroup.removeControl('otherDescription');
       this.formGroup.removeControl('otherDescription_cy');
+      if (!this.internalUser2Point1EnabledUpdate) {
+        return;
+      }
+      const translationReasonField = this.alternateStatusReasonField;
+      const translationReasonControl = this.formGroup.get(translationReasonField) as FlagStatusReasonControl | null;
+      const ordinaryReason = translationReasonControl?.ordinaryReason;
+      if (ordinaryReason === null) {
+        this.formGroup.removeControl(translationReasonField);
+      } else if (ordinaryReason) {
+        const restoredControl = new FormControl(ordinaryReason.value);
+        if (ordinaryReason.dirty) {
+          restoredControl.markAsDirty();
+        }
+        this.formGroup.setControl(translationReasonField, restoredControl);
+      }
     }
   }
 
@@ -260,10 +359,11 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
       });
     }
 
-    const statusReason = this.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value;
+    const statusReason = this.formGroup.get(this.authoredStatusReasonField)?.value;
     const flagStatusNotApprovedKey = (Object.keys(CaseFlagStatus) as (keyof typeof CaseFlagStatus)[]).find((key) => CaseFlagStatus[key] === CaseFlagStatus.NOT_APPROVED);
     // Status reason is mandatory if flag status is "Not approved" or user is external
     if (this.formGroup.get(CaseFlagFormFields.STATUS)?.value === flagStatusNotApprovedKey && !statusReason) {
+      this.selectStatusReasonControl(this.authoredStatusReasonField);
       this.statusReasonNotEnteredErrorMessage = UpdateFlagErrorMessage.STATUS_REASON_NOT_ENTERED;
       this.errorMessages.push({
         title: '',
@@ -280,15 +380,37 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
         fieldId: CaseFlagFormFields.STATUS_CHANGE_REASON
       });
     }
+  }
 
-    if (statusReason && statusReason.length > this.textMaxCharLimit) {
-      this.statusReasonCharLimitErrorMessage = UpdateFlagErrorMessage.STATUS_REASON_CHAR_LIMIT_EXCEEDED;
-      this.errorMessages.push({
-        title: '',
-        description: UpdateFlagErrorMessage.STATUS_REASON_CHAR_LIMIT_EXCEEDED,
-        fieldId: CaseFlagFormFields.STATUS_CHANGE_REASON
-      });
+  private validateStatusReasonLength(): void {
+    if (this.statusReasonNotEnteredErrorMessage) {
+      return;
     }
+
+    const invalidField = [this.authoredStatusReasonField, ...(this.internalUser2Point1EnabledUpdate ? [this.alternateStatusReasonField] : [])]
+      .find(field => this.hasOverlengthStatusReason(field));
+    if (invalidField === undefined) {
+      return;
+    }
+
+    this.selectStatusReasonControl(invalidField);
+    this.statusReasonCharLimitErrorMessage = UpdateFlagErrorMessage.STATUS_REASON_CHAR_LIMIT_EXCEEDED;
+    this.errorMessages.push({
+      title: '',
+      description: this.statusReasonCharLimitErrorMessage,
+      fieldId: CaseFlagFormFields.STATUS_CHANGE_REASON
+    });
+  }
+
+  private hasOverlengthStatusReason(field: CaseFlagFormFields): boolean {
+    const control = this.formGroup.get(field);
+    if (!(control?.value?.length > this.textMaxCharLimit)) {
+      return false;
+    }
+    const savedReason = field === CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH
+      ? this.flagDetail.flagUpdateComment_cy
+      : this.flagDetail.flagUpdateComment;
+    return !this.internalUser2Point1EnabledUpdate || control.dirty || control.value !== savedReason;
   }
 
   public next() {

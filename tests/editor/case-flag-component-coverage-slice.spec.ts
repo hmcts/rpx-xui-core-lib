@@ -1,5 +1,8 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import {
+  ManageCaseFlagsComponent, UpdateFlagAddTranslationFormComponent, UpdateFlagComponent
+} from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { Observable, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseEditDataService } from '../../projects/core-lib/case/editor-source/lib/shared/commons/case-edit-data/case-edit-data.service';
@@ -8,8 +11,8 @@ import { SelectFlagLocationComponent } from '../../projects/core-lib/case/editor
 import { SelectFlagTypeComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component';
 import type { FlagDetail, FlagsWithFormGroupPath } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/domain';
 import {
-  CaseFlagErrorMessage, CaseFlagFieldState, CaseFlagFormFields, CaseFlagStatus, CaseFlagWizardStepTitle,
-  SelectFlagLocationErrorMessage, SelectFlagTypeErrorMessage
+  CaseFlagDisplayContextParameter, CaseFlagErrorMessage, CaseFlagFieldState, CaseFlagFormFields, CaseFlagStatus, CaseFlagWizardStepTitle,
+  SelectFlagLocationErrorMessage, SelectFlagTypeErrorMessage, UpdateFlagErrorMessage
 } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
 import { WriteCaseFlagFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/write-case-flag-field.component';
 import type { FlagType } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-flag';
@@ -97,7 +100,341 @@ function selectTypeWithRefdata(
   return { component, refdata };
 }
 
+function setupStatusReasonWriter(language: 'en' | 'cy') {
+  const saved: FlagDetail = {
+    id: 'target', name: 'Support flag', flagCode: 'FLAG01', status: CaseFlagStatus.ACTIVE,
+    flagUpdateComment: 'Saved English reason', flagUpdateComment_cy: 'Rheswm gwreiddiol',
+    hearingRelevant: false, dateTimeCreated: '2026-01-01T00:00:00.000Z', path: []
+  };
+  const savedSibling: FlagDetail = { ...saved, id: 'sibling', flagUpdateComment_cy: undefined };
+  const target = { id: 'target', value: { ...saved } };
+  const sibling = { id: 'sibling', value: { ...savedSibling, flagUpdateComment_cy: 'Prior Welsh draft' } };
+  const field = caseField('caseFlags', { details: [target, sibling] });
+  field.formatted_value = {
+    details: [{ id: 'target', value: saved }, { id: 'sibling', value: savedSibling }]
+  };
+  const { writer } = setupWriter(language);
+  writer.flagsData = [{ flags: {}, caseField: field, pathToFlagsFormGroup: 'caseFlags' }];
+  writer.selectedFlag = {
+    flagDetailDisplay: { partyName: 'Party', flagDetail: saved, flagsCaseFieldId: 'caseFlags', visibility: 'Internal' },
+    pathToFlagsFormGroup: 'caseFlags', caseField: field
+  };
+  writer.caseFlagParentFormGroup = new FormGroup({
+    selectedManageCaseLocation: new FormControl(writer.selectedFlag)
+  });
+  return { writer, target, sibling };
+}
+
 describe('Case flag writer collection contracts', () => {
+  it('persists a Welsh-only status reason from the update form without replacing English', () => {
+    const { writer, target, sibling } = setupStatusReasonWriter('cy');
+    const component = new UpdateFlagComponent(
+      { language: 'cy' } as ConstructorParameters<typeof UpdateFlagComponent>[0], new MultipageComponentStateService()
+    );
+    component.displayContextParameter = CaseFlagDisplayContextParameter.UPDATE_2_POINT_1;
+    component.formGroup = writer.caseFlagParentFormGroup;
+    try {
+      component.ngOnInit();
+      expect(component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)).toBeNull();
+      const reason = component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH);
+      expect(reason?.value).toBe('Rheswm gwreiddiol');
+      reason?.setValue('Rheswm Cymraeg');
+      component.formGroup.get(CaseFlagFormFields.STATUS)?.setValue('INACTIVE');
+
+      component.validateTranslationNeeded();
+      writer.updateFlagInCollection();
+
+      expect(target.value).toMatchObject({
+        status: CaseFlagStatus.INACTIVE, flagUpdateComment: 'Saved English reason', flagUpdateComment_cy: 'Rheswm Cymraeg'
+      });
+      expect(sibling.value).not.toHaveProperty('flagUpdateComment_cy');
+      expect(writer.selectedFlag.originalStatus).toBe(CaseFlagStatus.ACTIVE);
+    } finally {
+      component.ngOnDestroy();
+    }
+  });
+
+  it('persists both status reasons from the translation form', () => {
+    const { writer, target } = setupStatusReasonWriter('en');
+    const multipage = new MultipageComponentStateService();
+    multipage.addTojourneyCollection(writer);
+    const component = new UpdateFlagAddTranslationFormComponent(multipage);
+    component.formGroup = writer.caseFlagParentFormGroup;
+    component.formGroup.addControl(CaseFlagFormFields.STATUS, new FormControl('INACTIVE'));
+    try {
+      component.ngOnInit();
+      expect(component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value).toBe('Saved English reason');
+      expect(component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)?.value).toBe('Rheswm gwreiddiol');
+      component.formGroup.patchValue({
+        [CaseFlagFormFields.STATUS_CHANGE_REASON]: 'Support ended',
+        [CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH]: 'Daeth cymorth i ben'
+      });
+      writer.updateFlagInCollection();
+
+      expect(target.value).toMatchObject({
+        status: CaseFlagStatus.INACTIVE, flagUpdateComment: 'Support ended', flagUpdateComment_cy: 'Daeth cymorth i ben'
+      });
+    } finally {
+      component.ngOnDestroy();
+    }
+  });
+
+  it('stores a blank Welsh status reason as null when the translation form explicitly clears it', () => {
+    const { writer, target } = setupStatusReasonWriter('en');
+    writer.caseFlagParentFormGroup.addControl(CaseFlagFormFields.STATUS, new FormControl('INACTIVE'));
+    writer.caseFlagParentFormGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON, new FormControl('Support ended'));
+    writer.caseFlagParentFormGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH, new FormControl(''));
+
+    writer.updateFlagInCollection();
+
+    expect(target.value.flagUpdateComment).toBe('Support ended');
+    expect(target.value.flagUpdateComment_cy).toBeNull();
+  });
+
+  it('never populates the external Welsh status reason with saved internal text', () => {
+    const { writer, target } = setupStatusReasonWriter('cy');
+    writer.isDisplayContextParameterExternal = true;
+    writer.caseFlagParentFormGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON, new FormControl('Internal English draft'));
+    writer.caseFlagParentFormGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH, new FormControl('Internal Welsh draft'));
+    writer.caseFlagParentFormGroup.addControl(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED, new FormControl(true));
+    const component = new UpdateFlagComponent(
+      { language: 'cy' } as ConstructorParameters<typeof UpdateFlagComponent>[0], new MultipageComponentStateService()
+    );
+    component.displayContextParameter = CaseFlagDisplayContextParameter.UPDATE_EXTERNAL;
+    component.formGroup = writer.caseFlagParentFormGroup;
+    try {
+      component.ngOnInit();
+
+      const canonicalReason = component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON);
+      expect(canonicalReason?.value).toBe('');
+      expect(component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)).toBeNull();
+      expect(writer.manageFlagFinalState).toBe(CaseFlagFieldState.FLAG_UPDATE);
+      expect(writer.canMoveToFinalReviewStage({
+        currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE, errorMessages: []
+      })).toBe(true);
+
+      canonicalReason?.setValue('Nid oes angen cymorth mwyach');
+      component.formGroup.get(CaseFlagFormFields.STATUS)?.setValue('INACTIVE');
+      writer.updateFlagInCollection();
+
+      expect(component.formGroup.value.flagStatusReasonChange).toBe('Nid oes angen cymorth mwyach');
+      expect(target.value).toMatchObject({
+        status: CaseFlagStatus.INACTIVE,
+        flagUpdateComment: 'Nid oes angen cymorth mwyach',
+        flagUpdateComment_cy: 'Rheswm gwreiddiol'
+      });
+    } finally {
+      component.ngOnDestroy();
+    }
+  });
+
+  it('keeps the default status reason control for legacy internal updates in Welsh', () => {
+    const { writer, target } = setupStatusReasonWriter('cy');
+    delete writer.selectedFlag.flagDetailDisplay.flagDetail.flagUpdateComment_cy;
+    delete target.value.flagUpdateComment_cy;
+    const component = new UpdateFlagComponent(
+      { language: 'cy' } as ConstructorParameters<typeof UpdateFlagComponent>[0], new MultipageComponentStateService()
+    );
+    component.displayContextParameter = CaseFlagDisplayContextParameter.UPDATE;
+    component.formGroup = writer.caseFlagParentFormGroup;
+    try {
+      component.ngOnInit();
+
+      expect(component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value).toBe('Saved English reason');
+      expect(component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)).toBeNull();
+      writer.updateFlagInCollection();
+
+      expect(target.value.flagUpdateComment).toBe('Saved English reason');
+      expect(target.value).not.toHaveProperty('flagUpdateComment_cy');
+    } finally {
+      component.ngOnDestroy();
+    }
+  });
+
+  it('leaves an absent Welsh status reason absent when the empty input is untouched', () => {
+    const { writer, target } = setupStatusReasonWriter('cy');
+    delete writer.selectedFlag.flagDetailDisplay.flagDetail.flagUpdateComment_cy;
+    delete target.value.flagUpdateComment_cy;
+    const component = new UpdateFlagComponent(
+      { language: 'cy' } as ConstructorParameters<typeof UpdateFlagComponent>[0], new MultipageComponentStateService()
+    );
+    component.displayContextParameter = CaseFlagDisplayContextParameter.UPDATE_2_POINT_1;
+    component.formGroup = writer.caseFlagParentFormGroup;
+    try {
+      component.ngOnInit();
+      const reason = component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH);
+      expect(reason?.value).toBeNull();
+      expect(reason?.pristine).toBe(true);
+
+      writer.updateFlagInCollection();
+
+      expect(target.value.flagUpdateComment).toBe('Saved English reason');
+      expect(target.value).not.toHaveProperty('flagUpdateComment_cy');
+    } finally {
+      component.ngOnDestroy();
+    }
+  });
+
+  it('discards only the English translation draft after returning to a Welsh update and deselecting translation', () => {
+    const { writer, target } = setupStatusReasonWriter('cy');
+    const multipage = new MultipageComponentStateService();
+    multipage.addTojourneyCollection(writer);
+    const createUpdate = () => {
+      const update = new UpdateFlagComponent({ language: 'cy' } as ConstructorParameters<typeof UpdateFlagComponent>[0], multipage);
+      update.displayContextParameter = CaseFlagDisplayContextParameter.UPDATE_2_POINT_1;
+      update.formGroup = writer.caseFlagParentFormGroup;
+      update.ngOnInit();
+      return update;
+    };
+    const update = createUpdate();
+    update.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.setValue(true);
+    update.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)?.setValue('Rheswm newydd');
+    update.ngOnDestroy();
+
+    const translate = new UpdateFlagAddTranslationFormComponent(multipage);
+    translate.formGroup = writer.caseFlagParentFormGroup;
+    translate.ngOnInit();
+    expect(translate.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)?.value).toBe('Rheswm newydd');
+    translate.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.setValue('Discard this draft');
+    translate.ngOnDestroy();
+
+    const returned = createUpdate();
+    try {
+      returned.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.setValue(false);
+      returned.validateTranslationNeeded();
+      expect(returned.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)).toBeNull();
+      expect(returned.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)?.value).toBe('Rheswm newydd');
+
+      writer.updateFlagInCollection();
+      expect(target.value.flagUpdateComment).toBe('Saved English reason');
+      expect(target.value.flagUpdateComment_cy).toBe('Rheswm newydd');
+    } finally {
+      returned.ngOnDestroy();
+    }
+  });
+
+  it('keeps the English reason accepted after correcting Welsh on Next and reopening the shared review form', () => {
+    const { writer, target } = setupStatusReasonWriter('en');
+    const multipage = new MultipageComponentStateService();
+    multipage.addTojourneyCollection(writer);
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const openUpdate = (language: 'en' | 'cy') => {
+      const update = new UpdateFlagComponent(
+        { language } as ConstructorParameters<typeof UpdateFlagComponent>[0], multipage
+      );
+      update.displayContextParameter = CaseFlagDisplayContextParameter.UPDATE_2_POINT_1;
+      update.formGroup = writer.caseFlagParentFormGroup;
+      update.ngOnInit();
+      return update;
+    };
+    try {
+      const initial = openUpdate('en');
+      initial.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.setValue('First ordinary draft');
+      initial.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.setValue(true);
+      initial.ngOnDestroy();
+
+      const translation = new UpdateFlagAddTranslationFormComponent(multipage);
+      translation.formGroup = writer.caseFlagParentFormGroup;
+      translation.ngOnInit();
+      translation.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.setValue('English reason accepted at review');
+      translation.ngOnDestroy();
+
+      const welshUpdate = openUpdate('cy');
+      const oversizedWelshReason = 'c'.repeat(201);
+      welshUpdate.statusReasonControl()?.setValue(oversizedWelshReason);
+      welshUpdate.ngOnDestroy();
+
+      const beforeReview = openUpdate('en');
+      beforeReview.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.setValue(false);
+      beforeReview.next();
+      expect(beforeReview.errorMessages).toEqual([{
+        title: '',
+        description: UpdateFlagErrorMessage.STATUS_REASON_CHAR_LIMIT_EXCEEDED,
+        fieldId: CaseFlagFormFields.STATUS_CHANGE_REASON
+      }]);
+      expect(beforeReview.statusReasonLanguage).toBe('cy');
+      expect(beforeReview.statusReasonControl()?.value).toBe(oversizedWelshReason);
+
+      beforeReview.statusReasonControl()?.setValue('Rheswm wedi’i gywiro');
+      beforeReview.next();
+      expect(beforeReview.errorMessages).toEqual([]);
+      expect(beforeReview.statusReasonLanguage).toBe('en');
+      writer.updateFlagInCollection();
+      expect(target.value.flagUpdateComment).toBe('English reason accepted at review');
+      beforeReview.ngOnDestroy();
+
+      const revisited = openUpdate('cy');
+      revisited.next();
+      expect(revisited.errorMessages).toEqual([]);
+      writer.updateFlagInCollection();
+      expect(target.value.flagUpdateComment).toBe('English reason accepted at review');
+      expect(target.value.flagUpdateComment_cy).toBe('Rheswm wedi’i gywiro');
+      revisited.ngOnDestroy();
+    } finally {
+      scroll.mockRestore();
+    }
+  });
+
+  it('restores saved status reasons on selecting another collection and keeps drafts only for the same flag', () => {
+    const { writer, target } = setupStatusReasonWriter('en');
+    const formGroup = writer.caseFlagParentFormGroup;
+    formGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON, new FormControl('English draft'));
+    formGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH, new FormControl('Welsh draft'));
+    target.value.flagUpdateComment = 'Unsaved English';
+    target.value.flagUpdateComment_cy = 'Unsaved Welsh';
+    writer.flagsData[0].flags.details = [target.value];
+    writer.selectedFlag.originalStatus = CaseFlagStatus.ACTIVE;
+    target.value.status = CaseFlagStatus.INACTIVE;
+    const otherSaved: FlagDetail = {
+      ...target.value, status: CaseFlagStatus.REQUESTED, flagUpdateComment: 'Other English reason', flagUpdateComment_cy: null
+    };
+    const otherRaw = { id: otherSaved.id, value: { ...otherSaved, status: CaseFlagStatus.NOT_APPROVED } };
+    const otherField = caseField('otherFlags', { details: [otherRaw] });
+    otherField.formatted_value = { details: [{ id: otherSaved.id, value: otherSaved }] };
+    const otherDraft = { ...otherSaved, flagUpdateComment_cy: 'Other unsaved draft' };
+    writer.flagsData.push({ flags: { details: [otherDraft] }, caseField: otherField, pathToFlagsFormGroup: 'otherFlags' });
+    const component = new ManageCaseFlagsComponent(new MultipageComponentStateService(), null);
+    component.formGroup = formGroup;
+    component.flagsData = writer.flagsData;
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    try {
+      component.ngOnInit();
+      const [originalFlag, otherFlag] = component.flagsDisplayData;
+      expect(originalFlag.originalStatus).toBe(CaseFlagStatus.ACTIVE);
+      expect(otherFlag.originalStatus).toBe(CaseFlagStatus.REQUESTED);
+      expect(originalFlag.flagDetailDisplay.flagDetail.flagUpdateComment_cy).toBe('Rheswm gwreiddiol');
+      expect(otherFlag.flagDetailDisplay.flagDetail.flagUpdateComment_cy).toBeNull();
+      expect(component.isSelected(originalFlag)).toBe(true);
+      expect(component.isSelected(otherFlag)).toBe(false);
+
+      component.onFlagSelectionChange(otherFlag);
+      expect(component.isSelected(originalFlag)).toBe(false);
+      expect(component.isSelected(otherFlag)).toBe(true);
+      expect(target.value.status).toBe(CaseFlagStatus.ACTIVE);
+      expect(otherRaw.value.status).toBe(CaseFlagStatus.REQUESTED);
+      expect(originalFlag.caseField.formatted_value.details[0].value.status).toBe(CaseFlagStatus.ACTIVE);
+      expect(otherSaved.status).toBe(CaseFlagStatus.REQUESTED);
+      component.next();
+      expect(formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)).toBeNull();
+      expect(formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)).toBeNull();
+
+      component.onFlagSelectionChange(originalFlag);
+      component.next();
+      expect(formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value).toBe('English draft');
+      expect(formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)?.value).toBe('Welsh draft');
+      formGroup.addControl(CaseFlagFormFields.STATUS, new FormControl('INACTIVE'));
+
+      writer.updateFlagInCollection();
+      expect(target.value.status).toBe(CaseFlagStatus.INACTIVE);
+      expect(otherRaw.value.status).toBe(CaseFlagStatus.REQUESTED);
+      expect(originalFlag.caseField.formatted_value.details[0].value.status).toBe(CaseFlagStatus.ACTIVE);
+      expect(otherSaved.status).toBe(CaseFlagStatus.REQUESTED);
+    } finally {
+      scroll.mockRestore();
+      component.ngOnDestroy();
+    }
+  });
+
   it('replaces a draft flag when changing nested locations and initializes empty details', () => {
     const existing = { id: 'persisted-1', value: { name: 'Existing flag', status: 'Active' } };
     const first = { flags: { details: [existing, { value: { name: 'Draft flag', status: 'Active' } }] } };
