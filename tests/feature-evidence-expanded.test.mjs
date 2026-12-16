@@ -2470,6 +2470,7 @@ test('Toolkit current case-flag writer records only the evidenced internal Welsh
   const source = group?.legacy.find(item => item.path === path);
   const records = overlay?.testFiles.filter(item => item.path === path);
   const writer = 'Case flag writer collection contracts ';
+  /** @type {Array<[string, number, 'mapped' | 'partial', string]>} */
   const expected = [
     ['should update flag in collection when updating a case flag', 753, 'partial',
       writer + 'persists both status reasons from the translation form'],
