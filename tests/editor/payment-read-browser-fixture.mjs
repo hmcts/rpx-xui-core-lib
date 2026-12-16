@@ -14,7 +14,27 @@ export const unpaidServiceRequest = {
   }]
 };
 
-export async function openWaysToPay(page, baseURL, paymentGroups) {
+export const populatedPaymentGroups = {
+  payment_groups: [{
+    payment_group_reference: 'PG-001',
+    fees: [],
+    remissions: [],
+    payments: [{
+      reference: 'PAY-001', amount: 125.5, status: 'Success', method: 'card', channel: 'online',
+      date_created: '2025-01-02T10:00:00.000Z', payment_allocation: []
+    }]
+  }]
+};
+
+export function openWaysToPay(page, baseURL, paymentGroups) {
+  return openPaymentRead(page, baseURL, paymentGroups, 'ways-to-pay');
+}
+
+export function openPaymentHistory(page, baseURL, paymentGroups) {
+  return openPaymentRead(page, baseURL, paymentGroups, 'payment-history');
+}
+
+async function openPaymentRead(page, baseURL, paymentGroups, mode) {
   const origin = new URL(baseURL).origin;
   const unexpectedRequests = [];
   const browserErrors = [];
@@ -59,12 +79,17 @@ export async function openWaysToPay(page, baseURL, paymentGroups) {
   const [response, orders] = await Promise.all([
     page.waitForResponse(candidate => candidate.url() === `${origin}${paymentGroupsPath}` && candidate.ok()),
     page.waitForResponse(candidate => candidate.url() === `${origin}${paymentOrdersPath}` && candidate.ok()),
-    page.evaluate(caseReference => globalThis.mountPaymentReadHost(caseReference), paymentCaseReference)
+    page.evaluate(({ caseReference, mode }) => globalThis.mountPaymentReadHost(caseReference, mode), {
+      caseReference: paymentCaseReference,
+      mode
+    })
   ]);
   await orders.finished();
 
+  const host = page.getByTestId(`${mode}-contract`);
   return {
-    payment: page.getByTestId('ways-to-pay-contract').locator('ccpay-payment-lib'),
+    host,
+    payment: host.locator('ccpay-payment-lib'),
     response,
     unexpectedRequests,
     browserErrors
