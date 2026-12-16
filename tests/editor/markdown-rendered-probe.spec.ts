@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ErrorHandler, SecurityContext, ViewContainerRef } from '@angular/core';
+import { Component, ErrorHandler, Input, SecurityContext, ViewContainerRef } from '@angular/core';
 import type { Provider } from '@angular/core';
 import { BehaviorSubject, map, Subject } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
@@ -39,7 +39,7 @@ class MarkdownProbeHost {
     [labelCanBeTranslated]="labelCanBeTranslated"></ccd-label-field>`
 })
 class SubstitutedMarkdownLabelHost {
-  formGroup?: FormGroup;
+  @Input() formGroup?: FormGroup;
   labelCanBeTranslated = false;
   label = Object.assign(new CaseField(), {
     id: 'label', label: '[Policy](https://hmcts.example/policy) Reason: ${reason}',
@@ -596,13 +596,14 @@ describe('Markdown links in substituted case labels', () => {
     await expectLabelText('en', `Documents: ${documentTitle}`);
     await expectLabelText('cy', `Dogfennau: ${documentTitle}`);
 
-    host.formGroup = undefined;
+    fixture.componentRef.setInput('formGroup', undefined);
     fixture.detectChanges();
     await expectLabelText('en', 'Documents:');
 
-    host.formGroup = new FormGroup({ unrelated: new FormControl('Separate field') });
+    const replacementForm: FormGroup = new FormGroup({ unrelated: new FormControl('Separate field') });
+    fixture.componentRef.setInput('formGroup', replacementForm);
     fixture.detectChanges();
-    host.formGroup.addControl('eventDocumentTitle', titleControl);
+    replacementForm.addControl('eventDocumentTitle', titleControl);
     await expectLabelText('cy', `Dogfennau: ${documentTitle}`);
   });
 

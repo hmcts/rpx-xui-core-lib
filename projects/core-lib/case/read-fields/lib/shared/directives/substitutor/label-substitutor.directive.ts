@@ -1,4 +1,4 @@
-import { Directive, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Directive, Input, OnDestroy, OnInit, Optional } from '@angular/core';
 import { AbstractControl, FormGroup } from '@angular/forms';
 
 import { CaseField, FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
@@ -30,7 +30,8 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
     private readonly fieldsUtils: FieldsUtils,
     private readonly placeholderService: PlaceholderService,
     private readonly rpxTranslationPipe: RpxTranslatePipe,
-    private readonly rpxTranslationService: RpxTranslationService
+    private readonly rpxTranslationService: RpxTranslationService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef
   ) {}
 
   public ngOnInit(): void {
@@ -166,6 +167,8 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   private onLanguageChange(): void {
     this.resetToInitialValues(true);
     this.applySubstitutions(true);
+    // An already translated label has no translation pipe to schedule a render.
+    this.changeDetectorRef?.markForCheck();
   }
 
   private resetToInitialValues(isLanguageChange = false): void {
