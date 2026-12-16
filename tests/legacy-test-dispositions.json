@@ -5622,6 +5622,16 @@
           "note": "Change-scoped assessments at this Toolkit revision. The aggregate test-path inventory is recorded separately.",
           "testFiles": [
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
+              "sourceSpecSha256": "cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a",
+              "caseInventory": {
+                "active": 40,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The current 40 cases are reconciled in toolkit-case-flag-summary-presentation. The internal v2.1 saved bilingual rows and empty Welsh row omission are mapped. Eight composition, localization, external saved-reason and action scenarios remain partial."
+            },
+            {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
               "sourceSpecSha256": "287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c",
               "caseInventory": {
@@ -34501,6 +34511,437 @@
               "note": "Core checks actual pinned template behavior, including FLAG_UPDATE from the second link despite the source's cumulative spy check."
             }
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine source at current master 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a",
+          "caseInventory": {
+            "active": 40,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should display the flag summary for a flag with comments, as part of the Create Case Flag journey",
+            "should display the flag summary for a flag without comments, as part of the Create Case Flag journey",
+            "should display the flag summary for the \"Other\" flag type with a description, as part of the Create Case Flag journey",
+            "should display the flag summary for a flag that has a sub-type value, as part of the Create Case Flag journey",
+            "should display the flag summary for a flag with comments, as part of the Create Case Flag journey for an external user",
+            "should display the flag summary for a flag with comments, as part of the Create Case Flag journey with v2.1 enabled",
+            "should display the flag summary for a flag with comments, as part of the Manage Case Flags journey",
+            "should display the flag update comments in the summary, as part of the Manage Case Flags journey for an external user",
+            "should display the flag comments in the summary, as part of the Manage Case Flags journey with v2.1 enabled",
+            "should not display an empty status-change reason row for the Manage Case Flags v2.1 journey",
+            "should display the status-change reason in Welsh mode for the Manage Case Flags v2.1 journey",
+            "should not display an empty Welsh status-change reason row for the Manage Case Flags v2.1 journey",
+            "should display summary details for Welsh",
+            "should not display summary details for Welsh if the flag is being updated by an external user",
+            "should use the stored Welsh values for flag name and sub-type value if the selected language is Welsh",
+            "should return correct flag type header text for \"CREATE\" display context parameter",
+            "should return correct flag type header text for \"CREATE,EXTERNAL\" display context parameter",
+            "should return correct flag type header text for \"CREATE,VERSION2.1\" display context parameter",
+            "should return correct flag type header text for \"UPDATE\" display context parameter",
+            "should return correct flag type header text for \"UPDATE,EXTERNAL\" display context parameter",
+            "should return correct flag type header text for \"UPDATE,VERSION2.1\" display context parameter",
+            "should return correct flag type header text for empty display context parameter",
+            "should return correct add update flag header text for \"CREATE\" display context parameter",
+            "should return correct add update flag header text for \"CREATE,EXTERNAL\" display context parameter",
+            "should return correct add update flag header text for \"CREATE,VERSION2.1\" display context parameter",
+            "should return correct add update flag header text for \"UPDATE\" display context parameter",
+            "should return correct add update flag header text for \"UPDATE,EXTERNAL\" display context parameter",
+            "should return correct add update flag header text for \"UPDATE,VERSION2.1\" display context parameter",
+            "should return correct add update flag header text for empty display context parameter",
+            "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is external",
+            "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is not external",
+            "should display a \"Change\" link for flag status as part of Create Case Flag v2.1 journey for an internal user",
+            "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is external",
+            "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is not external",
+            "should display a \"Change\" link for flag status as part of Manage Case Flags v2.1 journey for an internal user",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v1 journey",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v1 journey",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v2.1 journey",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v2.1 journey"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "sourceLine": 70,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Renders and interacts with the public summary module."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey",
+              "sourceLine": 74,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for this standard Create context."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag without comments, as part of the Create Case Flag journey",
+              "sourceLine": 87,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values and omission of the empty comment row."
+            },
+            {
+              "sourceScenario": "should display the flag summary for the \"Other\" flag type with a description, as part of the Create Case Flag journey",
+              "sourceLine": 112,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the Other description is included in the summary value."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag that has a sub-type value, as part of the Create Case Flag journey",
+              "sourceLine": 138,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the subtype is included in the summary value."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey for an external user",
+              "sourceLine": 164,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for the external Create context."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey with v2.1 enabled",
+              "sourceLine": 177,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for the v2.1 Create context."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Manage Case Flags journey",
+              "sourceLine": 190,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+            },
+            {
+              "sourceScenario": "should display the flag update comments in the summary, as part of the Manage Case Flags journey for an external user",
+              "sourceLine": 204,
+              "coreIds": [
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "partial",
+              "note": "Core renders the external update reason from the draft field. Current Toolkit reads the saved flagUpdateComment in this fixture, which Core does not verify in the external summary."
+            },
+            {
+              "sourceScenario": "should display the flag comments in the summary, as part of the Manage Case Flags journey with v2.1 enabled",
+              "sourceLine": 217,
+              "coreIds": [
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state",
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "partial",
+              "note": "Core verifies the saved English reason and status through the internal v2.1 summary and checks internal comment rows in a related fixture. The combined source row set is unverified."
+            },
+            {
+              "sourceScenario": "should not display an empty status-change reason row for the Manage Case Flags v2.1 journey",
+              "sourceLine": 235,
+              "coreIds": [
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+              ],
+              "status": "partial",
+              "note": "Core checks omission of a blank English draft reason and of explicitly cleared reasons. Current Toolkit supplies an empty saved flagUpdateComment with no draft and checks the whole summary row count."
+            },
+            {
+              "sourceScenario": "should display the status-change reason in Welsh mode for the Manage Case Flags v2.1 journey",
+              "sourceLine": 251,
+              "coreIds": [
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+              ],
+              "status": "mapped",
+              "note": "The internal v2.1 summary renders the saved English and Welsh reason values in order after Status with the configured Welsh-mode label. This covers display of saved data."
+            },
+            {
+              "sourceScenario": "should not display an empty Welsh status-change reason row for the Manage Case Flags v2.1 journey",
+              "sourceLine": 274,
+              "coreIds": [
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+              ],
+              "status": "mapped",
+              "note": "The internal v2.1 summary omits the empty saved Welsh reason and keeps the saved English reason after Status."
+            },
+            {
+              "sourceScenario": "should display summary details for Welsh",
+              "sourceLine": 291,
+              "coreIds": [
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "mapped",
+              "note": "Internal rows retain Welsh description/comment under the source language setting."
+            },
+            {
+              "sourceScenario": "should not display summary details for Welsh if the flag is being updated by an external user",
+              "sourceLine": 320,
+              "coreIds": [
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "partial",
+              "note": "Core keeps Welsh detail rows out of the external summary and displays its draft reason. Current Toolkit supplies a saved flagUpdateComment for the visible external reason."
+            },
+            {
+              "sourceScenario": "should use the stored Welsh values for flag name and sub-type value if the selected language is Welsh",
+              "sourceLine": 351,
+              "coreIds": [
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "partial",
+              "note": "Checks the Welsh name/subtype together and the dedicated Welsh description in a related context rather than all three in the source context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"CREATE\" display context parameter",
+              "sourceLine": 379,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"CREATE,EXTERNAL\" display context parameter",
+              "sourceLine": 386,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"CREATE,VERSION2.1\" display context parameter",
+              "sourceLine": 393,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"UPDATE\" display context parameter",
+              "sourceLine": 400,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"UPDATE,EXTERNAL\" display context parameter",
+              "sourceLine": 407,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"UPDATE,VERSION2.1\" display context parameter",
+              "sourceLine": 414,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for empty display context parameter",
+              "sourceLine": 421,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"CREATE\" display context parameter",
+              "sourceLine": 428,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"CREATE,EXTERNAL\" display context parameter",
+              "sourceLine": 435,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"CREATE,VERSION2.1\" display context parameter",
+              "sourceLine": 442,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"UPDATE\" display context parameter",
+              "sourceLine": 449,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"UPDATE,EXTERNAL\" display context parameter",
+              "sourceLine": 456,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"UPDATE,VERSION2.1\" display context parameter",
+              "sourceLine": 463,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for empty display context parameter",
+              "sourceLine": 470,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is external",
+              "sourceLine": 477,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is not external",
+              "sourceLine": 486,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should display a \"Change\" link for flag status as part of Create Case Flag v2.1 journey for an internal user",
+              "sourceLine": 495,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Core checks the status Change action in v2.1 Create. Current Toolkit expects five links with its saved-reason fixture, while this slice adds no Create reason action and does not verify that exact count."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is external",
+              "sourceLine": 504,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is not external",
+              "sourceLine": 513,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should display a \"Change\" link for flag status as part of Manage Case Flags v2.1 journey for an internal user",
+              "sourceLine": 522,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v1 journey",
+              "sourceLine": 531,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Real link clicks check the complete emitted sequence."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v1 journey",
+              "sourceLine": 545,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Core checks actual pinned template behavior. The second link emits FLAG_UPDATE; the source's cumulative spy check could match the first link's FLAG_MANAGE_CASE_FLAGS."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v2.1 journey",
+              "sourceLine": 559,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Real link clicks check the complete emitted sequence, including bilingual fields and status."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v2.1 journey",
+              "sourceLine": 593,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+              ],
+              "status": "partial",
+              "note": "Core verifies the seven rendered Change outputs with a draft English reason and separately verifies display from a saved English reason. The exact seven-link click journey with the current persisted-reason fixture remains unverified."
+            }
+          ]
         }
       ],
       "entryPoints": [
@@ -34526,10 +34967,18 @@
         {
           "lane": "editorUnit",
           "id": "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
         }
       ],
       "disposition": "reuse",
-      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes.",
+      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes. The current 40-case source reconciles the saved internal bilingual rows and keeps revised external, row-composition and action expectations partial.",
       "owner": {
         "role": "Toolkit case flags maintainer and SDET",
         "acceptance": "pending",
@@ -34537,7 +34986,13 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact unmatched summary-row combinations are marked partial; real consumer host, translation provider and deployed acceptance remain open."
+        "Exact unmatched summary-row combinations are marked partial; real consumer host, translation provider and deployed acceptance remain open.",
+        "The current evidence covers internal v2.1 summary display only. Welsh reason editing, its Change link, persistence, external saved-reason behavior and the exact current Create v2.1 link count remain open."
+      ],
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
+        "tests/editor/case-flag-summary-rendered.spec.ts",
+        "tests/editor/required-specs.json"
       ]
     },
     {

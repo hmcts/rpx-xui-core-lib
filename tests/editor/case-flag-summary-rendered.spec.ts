@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { CaseFlagFieldState, CaseFlagSummaryListComponent, FlagsReadModule } from '@hmcts/rpx-xui-core-lib/case/flags-read';
-import { CaseFlagDisplayContextParameter, CaseFlagStatus, FlagDetail } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { FormControl, FormGroup } from '@angular/forms';
+import { provideRouter } from '@angular/router';
+import { CaseFlagFieldState, CaseFlagSummaryListComponent, FlagsReadModule, ReadCaseFlagFieldComponent } from '@hmcts/rpx-xui-core-lib/case/flags-read';
+import { CaseField, CaseFlagDisplayContextParameter, CaseFlagStatus, FlagDetail, FlagDetailDisplayWithFormGroupPath } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseFlagStateService, PaletteContext } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { BehaviorSubject, of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -37,7 +40,7 @@ describe('Case flag summary rendered contracts', () => {
     language$.next('en');
     await TestBed.configureTestingModule({
       imports: [FlagsReadModule],
-      providers: [{ provide: RpxTranslationService, useValue: {
+      providers: [provideRouter([]), CaseFlagStateService, { provide: RpxTranslationService, useValue: {
         language$, get language() { return language$.value; },
         getTranslation$: (phrase: string) => of(phrase === 'Reason for change' && language$.value === 'cy' ? 'Rheswm dros newid' : phrase)
       } }]
@@ -64,14 +67,150 @@ describe('Case flag summary rendered contracts', () => {
     empty.destroy();
   });
 
+  it('renders only the selected internal v2.1 flag reasons without mutating saved or draft state', async () => {
+    language$.next('cy');
+    const englishLabel = 'Rheswm dros newid';
+    const welshLabel = 'Reason for change (Welsh)';
+    const literalWelsh = '<strong id="reason-probe">Rheswm newydd</strong>';
+    const cases: {
+      name: string;
+      savedWelsh?: string;
+      draft: Partial<Pick<FlagDetail, 'flagStatusReasonChange' | 'flagUpdateComment_cy' | 'status'>>;
+      expectedEnglish?: string;
+      expectedWelsh?: string;
+      status: CaseFlagStatus;
+    }[] = [
+      {
+        name: 'renders both stored reason values', savedWelsh: 'Newid statws', draft: {},
+        expectedEnglish: 'Change of status', expectedWelsh: 'Newid statws', status: CaseFlagStatus.ACTIVE
+      },
+      {
+        name: 'omits the blank saved Welsh reason', savedWelsh: '', draft: {},
+        expectedEnglish: 'Change of status', expectedWelsh: undefined, status: CaseFlagStatus.ACTIVE
+      },
+      {
+        name: 'previews both drafts literally', savedWelsh: 'Newid statws',
+        draft: { flagStatusReasonChange: 'Draft change reason', flagUpdateComment_cy: literalWelsh, status: 'INACTIVE' },
+        expectedEnglish: 'Draft change reason', expectedWelsh: literalWelsh, status: CaseFlagStatus.INACTIVE
+      },
+      {
+        name: 'keeps both stored reasons when the draft values are undefined', savedWelsh: 'Newid statws',
+        draft: { flagStatusReasonChange: undefined, flagUpdateComment_cy: undefined },
+        expectedEnglish: 'Change of status', expectedWelsh: 'Newid statws', status: CaseFlagStatus.ACTIVE
+      },
+      {
+        name: 'does not fall back after an empty-string clear', savedWelsh: 'Newid statws',
+        draft: { flagStatusReasonChange: '', flagUpdateComment_cy: '' },
+        expectedEnglish: undefined, expectedWelsh: undefined, status: CaseFlagStatus.ACTIVE
+      },
+      {
+        name: 'does not fall back after a null clear', savedWelsh: 'Newid statws',
+        draft: { flagStatusReasonChange: null, flagUpdateComment_cy: null },
+        expectedEnglish: undefined, expectedWelsh: undefined, status: CaseFlagStatus.ACTIVE
+      },
+      {
+        name: 'renders an older saved flag without a Welsh property', savedWelsh: undefined, draft: {},
+        expectedEnglish: 'Change of status', expectedWelsh: undefined, status: CaseFlagStatus.ACTIVE
+      }
+    ];
+
+    for (const { name, savedWelsh, draft, expectedEnglish, expectedWelsh, status } of cases) {
+      const saved: FlagDetail = {
+        id: 'selected-flag', name: 'Flag 1', flagComment: 'First flag', flagCode: 'FL1', path: [],
+        hearingRelevant: false, dateTimeCreated: '2026-01-02', status: CaseFlagStatus.ACTIVE,
+        flagUpdateComment: 'Change of status'
+      };
+      if (savedWelsh !== undefined) {
+        saved.flagUpdateComment_cy = savedWelsh;
+      }
+      const sibling: FlagDetail = {
+        ...saved, id: 'sibling-flag', flagUpdateComment: 'Sibling reason', flagUpdateComment_cy: 'Rheswm arall'
+      };
+      const formatted = { details: [{ id: saved.id, value: saved }, { id: sibling.id, value: sibling }] };
+      const raw = structuredClone(formatted);
+      const rawBefore = structuredClone(raw);
+      const formattedBefore = structuredClone(formatted);
+      const flags = Object.assign(new CaseField(), { id: 'flags', value: raw, formatted_value: formatted });
+      const selectedFlag: FlagDetailDisplayWithFormGroupPath = {
+        flagDetailDisplay: { partyName: 'Rose Bank', flagsCaseFieldId: 'flags', visibility: 'Internal', flagDetail: saved },
+        pathToFlagsFormGroup: 'flags',
+        caseField: flags
+      };
+      const selectedDisplay = selectedFlag.flagDetailDisplay;
+      const selectedBefore = structuredClone(selectedDisplay);
+      const state = TestBed.inject(CaseFlagStateService);
+      state.formGroup = new FormGroup({
+        selectedManageCaseLocation: new FormControl(selectedFlag),
+        ...Object.fromEntries(Object.entries(draft).map(([field, value]) => {
+          const control = new FormControl<string | null | undefined>(null);
+          control.setValue(value);
+          return [field, control];
+        }))
+      });
+      const launcherField = Object.assign(new CaseField(), {
+        id: 'launcher', field_type: { id: 'FlagLauncher', type: 'FlagLauncher' },
+        display_context_parameter: context.UPDATE_2_POINT_1
+      });
+      const launcher = Object.assign(new FormControl(null), {
+        caseField: launcherField, component: { caseField: launcherField, selectedFlag }
+      });
+      const fixture = TestBed.createComponent(ReadCaseFlagFieldComponent);
+      try {
+        fixture.componentRef.setInput('caseField', launcherField);
+        fixture.componentRef.setInput('context', PaletteContext.CHECK_YOUR_ANSWER);
+        fixture.componentRef.setInput('formGroup', new FormGroup({
+          launcher, flags: Object.assign(new FormControl(null), { caseField: flags })
+        }));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const root = fixture.nativeElement as HTMLElement;
+        const rows = summaryRows(root);
+        expect(rows.get(welshLabel), name).toBe(expectedWelsh);
+        expect(rows.get(englishLabel), name).toBe(expectedEnglish);
+        expect(rows.get('Status'), name).toBe(status);
+        const reasonLabels = Array.from(root.querySelectorAll('dt'), label => label.textContent.trim())
+          .filter(label => label === 'Status' || label === englishLabel || label === welshLabel);
+        expect(reasonLabels, name).toEqual([
+          'Status',
+          ...(expectedEnglish === undefined ? [] : [englishLabel]),
+          ...(expectedWelsh === undefined ? [] : [welshLabel])
+        ]);
+        expect(rows.get('Update flag for'), name).toBe('Rose Bank');
+        expect(root.querySelector('#reason-probe'), name).toBeNull();
+        expect(root.querySelector('.govuk-summary-list__row--no-actions a'), name).toBeNull();
+        expect(Array.from(rows.values()), name).not.toContain('Rheswm arall');
+        const projection = fixture.componentInstance.flagForSummaryDisplay;
+        expect(projection, name).not.toBe(selectedDisplay);
+        Object.assign(projection.flagDetail, {
+          flagStatusReasonChange: 'Changed draft after init',
+          flagUpdateComment_cy: 'Newid ar ôl cychwyn',
+          status: CaseFlagStatus.REQUESTED
+        });
+        fixture.detectChanges();
+        expect(summaryRows(root), name).toEqual(rows);
+        expect(selectedFlag.flagDetailDisplay, name).toBe(selectedDisplay);
+        expect(selectedDisplay.flagDetail, name).toBe(saved);
+        expect(selectedDisplay, name).toEqual(selectedBefore);
+        expect(raw, name).toEqual(rawBefore);
+        expect(formatted, name).toEqual(formattedBefore);
+        expect(state.formGroup.value, name).toStrictEqual({ selectedManageCaseLocation: selectedFlag, ...draft });
+      } finally {
+        fixture.destroy();
+      }
+    }
+  });
+
   it('keeps bilingual detail rows internal and shows only the update comment externally', () => {
-    const internal = renderSummary(context.UPDATE);
+    const storedReasons = { flagUpdateComment: 'Stored reason', flagUpdateComment_cy: 'Stored Welsh reason' };
+    const internal = renderSummary(context.UPDATE, storedReasons);
     expect(Array.from(summaryRows(internal.nativeElement).values())).toEqual([
       'Synthetic party', 'Support - Synthetic support - Hearing', 'Cymorth prawf', 'Original comment', 'Sylw prawf', CaseFlagStatus.ACTIVE
     ]);
     internal.destroy();
 
-    const external = renderSummary(context.UPDATE_EXTERNAL);
+    const external = renderSummary(context.UPDATE_EXTERNAL, storedReasons);
     expect(Array.from(summaryRows(external.nativeElement).values())).toEqual([
       'Synthetic party', 'Support - Synthetic support - Hearing', 'Synthetic update reason', CaseFlagStatus.ACTIVE
     ]);
@@ -107,7 +246,7 @@ describe('Case flag summary rendered contracts', () => {
       },
       {
         source: 'v2.1 Create with comments', mode: context.CREATE_2_POINT_1, header: 'Add flag to',
-        overrides: standardFlag,
+        overrides: { ...standardFlag, flagUpdateComment: 'Stored reason', flagUpdateComment_cy: 'Stored Welsh reason' },
         expected: ['Synthetic party', 'Support', 'Original comment', CaseFlagStatus.ACTIVE]
       }
     ];

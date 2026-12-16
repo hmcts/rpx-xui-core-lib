@@ -2480,6 +2480,41 @@ test('Toolkit case-flag source inventory matches its pinned group evidence', () 
   }
 });
 
+test('current Toolkit case-flag summary preserves source pins and separates display from unproven journeys', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts';
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const hash = 'cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a';
+  const id = 'Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state';
+  const source = ledger.sources.toolkit;
+  const overlay = source.sourceOverlays.find(item => item.revision === revision);
+  const records = overlay?.testFiles.filter(item => item.path === sourcePath) ?? [];
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-summary-presentation');
+  const current = group?.legacy.find(item => item.path === sourcePath && item.runner.includes(revision));
+  const cases = current?.caseMappings ?? [];
+  const at = line => cases.find(item => item.sourceLine === line);
+
+  assert.equal(records.length, 1);
+  assert.deepEqual([records[0].disposition, records[0].sourceSpecSha256, records[0].caseInventory], [
+    'partial', hash, { active: 40, skipped: 0 }
+  ]);
+  assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory], [hash, records[0].caseInventory]);
+  assert.equal(new Set(cases.map(item => item.sourceLine)).size, 40);
+  assert.deepEqual(cases.map(item => item.sourceScenario), current?.scenarios);
+  assert.equal(cases.filter(item => item.status === 'mapped').length, 32);
+  assert.deepEqual(cases.filter(item => item.status === 'partial').map(item => item.sourceLine),
+    [190, 204, 217, 235, 320, 351, 495, 593]);
+  for (const line of [251, 274]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [id]]);
+  assert.ok(cases.every(item => item.coreIds.every(coreId =>
+    group.core.some(contract => contract.lane === 'editorUnit' && contract.id === coreId) &&
+    inventory.editorUnit.required.includes(coreId))));
+  const feature = mapping.features.find(item => item.feature === 'Case editor: flags and language');
+  assert.ok(requiredSpecs.includes(id) && feature?.contracts.editorUnit.includes(id));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts and active counts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [
