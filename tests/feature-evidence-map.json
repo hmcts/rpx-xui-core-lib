@@ -4142,6 +4142,11 @@
         "editorDrivers": [
           {
             "projectName": "chromium",
+            "title": "case edit review shows each page answer once in configured order and opens its editor page",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
             "title": "skips a hidden conditional page and emits exact sibling fields to the consumer submission callback",
             "file": "tests/editor/runner.spec.mjs"
           },
@@ -8309,6 +8314,12 @@
           {
             "projectName": "chromium",
             "title": "Core complex writer clears a nested value while retaining its sibling and parent values",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core complex writer propagates a nested required field’s validity to its parent form",
             "feature": "toolkit-field-controls",
             "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
           }

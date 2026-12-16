@@ -190,3 +190,46 @@ test('Core complex writer clears a nested value while retaining its sibling and 
   await expect(country).toHaveValue('UK');
   await expect(parentLine).toHaveValue('Retained parent');
 });
+
+test('Core complex writer propagates a nested required field’s validity to its parent form', async ({ page }) => {
+  await page.goto('/toolkit-field-controls?required-structured-field');
+  const fixture = page.getByTestId('required-structured-field');
+  await expect(fixture.getByRole('heading', { name: 'Mandatory structured field controls', exact: true })).toBeVisible({
+    timeout: controlsReadyTimeoutMs
+  });
+
+  const line = fixture.getByRole('textbox', { name: 'Required line', exact: true });
+  const formStatus = fixture.getByTestId('required-structured-status');
+  const complexStatus = fixture.getByTestId('required-complex-status');
+  const values = fixture.getByTestId('required-structured-values');
+
+  await expect(line).toHaveValue('');
+  await expect(complexStatus).toHaveText('INVALID');
+  await expect(formStatus).toHaveText('INVALID');
+  await expect(line).toHaveClass(/\bng-invalid\b/);
+
+  await line.fill('Required value');
+  await expect(complexStatus).toHaveText('VALID');
+  await expect(formStatus).toHaveText('VALID');
+  await expect(line).toHaveClass(/\bng-valid\b/);
+  await expect.poll(async () => JSON.parse(await values.innerText())).toEqual({
+    'required-complex': { 'required-line': 'Required value' }
+  });
+
+  await line.fill('');
+  await line.blur();
+  await expect(complexStatus).toHaveText('INVALID');
+  await expect(formStatus).toHaveText('INVALID');
+  await expect(line).toHaveClass(/\bng-invalid\b/);
+  await expect.poll(async () => JSON.parse(await values.innerText())).toEqual({
+    'required-complex': { 'required-line': '' }
+  });
+
+  await line.fill('Corrected value');
+  await expect(complexStatus).toHaveText('VALID');
+  await expect(formStatus).toHaveText('VALID');
+  await expect(line).toHaveClass(/\bng-valid\b/);
+  await expect.poll(async () => JSON.parse(await values.innerText())).toEqual({
+    'required-complex': { 'required-line': 'Corrected value' }
+  });
+});

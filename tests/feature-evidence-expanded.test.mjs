@@ -2595,6 +2595,80 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   assert.equal(group.legacy.find(item => item.path.endsWith('search-language-interpreter.component.spec.ts')).skippedScenarios.length, 1);
 });
 
+test('Toolkit current shared utilities retain exact case mappings and unresolved access policy', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts';
+  const hash = '46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0';
+  const counts = { active: 29, skipped: 0 };
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-shared-utils');
+  const caseEdit = 'Toolkit Case Edit support parity CaseAccessUtils ';
+  const relatedRole = 'ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values';
+  const expected = [
+    [7, "safeJsonParse", "returns fallback when value is null", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
+    [12, "safeJsonParse", "parses valid JSON", 1, "mapped", ["safeJsonParse preserves valid JSON values including primitives"]],
+    [17, "safeJsonParse", "returns fallback when value is invalid JSON", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
+    [26, "isInternalUser", "is false when no user details", 1, "unmapped", []],
+    [31, "isInternalUser", "is true when user has no roles", 1, "unmapped", []],
+    [36, "isInternalUser", "is false when user has case manager role", 1, "partial", [relatedRole]],
+    [41, "isInternalUser", "is false when user has judge role", 1, "partial", [relatedRole]],
+    [46, "isInternalUser", "is true when user has some other role that is not a judge or case manager", 1, "partial", [relatedRole]],
+    [51, "isInternalUser", "is false when user has an enforcement role name", 1, "unmapped", []],
+    [60, "isWorkAllocationUser", "is false when no user details", 2, "unmapped", []],
+    [65, "isWorkAllocationUser", "is false when user has no roles", 1, "unmapped", []],
+    [70, "isWorkAllocationUser", "is false when user has case manager role", 2, "unmapped", []],
+    [75, "isWorkAllocationUser", "is false when user has no specified work allocation role", 1, "unmapped", []],
+    [80, "isWorkAllocationUser", "is true when user has a specified work allocation role", 1, "unmapped", []],
+    [100, "getMappedRoleCategories", "should return a role category when role category is present", 1, "mapped", [caseEdit + "maps caseworker role categories"]],
+    [109, "getMappedRoleCategories", "should return a role category when role category is not present", 1, "mapped", [caseEdit + "maps solicitor role categories"]],
+    [118, "getMappedRoleCategories", "should return LEGAL_OPERATIONS as default", 1, "mapped", [caseEdit + "retains the legal operations default mapping"]],
+    [127, "getMappedRoleCategories", "should return ADMIN as response", 1, "mapped", [caseEdit + "maps admin and caseworker categories together"]],
+    [136, "getMappedRoleCategories", "should return CITIZEN as response", 1, "mapped", [caseEdit + "maps citizen role categories"]],
+    [145, "getMappedRoleCategories", "should return CTSC as response", 1, "mapped", [caseEdit + "maps CTSC role categories"]],
+    [154, "getMappedRoleCategories", "should return multiple categories as response", 1, "mapped", [caseEdit + "maps multiple role categories in source order"]],
+    [164, "getMappedRoleCategories", "should return ENFORCEMENT role category when role keyword is present", 1, "unmapped", []],
+    [177, "getAMRoleName", "should return judicial role name", 1, "mapped", [caseEdit + "creates the judicial access role name"]],
+    [182, "getAMRoleName", "should return citizen role name", 1, "mapped", [caseEdit + "creates the citizen access role name"]],
+    [187, "getAMRoleName", "should return professional role name", 1, "mapped", [caseEdit + "creates the professional access role name"]],
+    [192, "getAMRoleName", "should return legal-ops role name", 1, "mapped", [caseEdit + "creates the legal operations access role name"]],
+    [197, "getAMRoleName", "should return admin role name", 1, "mapped", [caseEdit + "creates the admin access role name"]],
+    [202, "getAMRoleName", "should return ctsc role name", 1, "mapped", [caseEdit + "creates the CTSC access role name"]],
+    [207, "getAMRoleName", "should return enforcement role name", 1, "unmapped", []]
+  ];
+
+  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
+  assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
+    .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
+  [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  assert.deepEqual(current?.testFiles.filter(item => item.path === path)
+    .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['partial', hash, counts]]);
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.match(source.runner, new RegExp(revision));
+  assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios],
+    [path, hash, counts, expected.map(item => item[2])]);
+  assert.deepEqual(source.caseMappings.map(item => [
+    item.sourceLine, item.sourceContext, item.sourceScenario, item.sourceOccurrence, item.status, item.coreIds
+  ]), expected);
+  assert.deepEqual(Object.fromEntries(['mapped', 'partial', 'unmapped'].map(status =>
+    [status, source.caseMappings.filter(item => item.status === status).length])),
+  { mapped: 16, partial: 3, unmapped: 10 });
+  assert.match(source.caseMappings.find(item => item.sourceLine === 51)?.note ?? '', /title says false.*truthy/);
+  const ids = new Set(source.caseMappings.flatMap(item => item.coreIds));
+  assert.deepEqual(group.core.map(item => item.id), [...ids]);
+  for (const { lane, id } of group.core) {
+    assert.equal(lane, id.startsWith('safeJsonParse ') ? 'unit' : 'editorUnit', id);
+    assert.ok(inventory[lane].required.includes(id), id);
+    if (lane === 'editorUnit') assert.ok(requiredSpecs.includes(id), id);
+  }
+  assert.ok(group.gaps.some(gap => /Work-allocation routing and enforcement access policies remain open/.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to required Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
@@ -2700,6 +2774,75 @@ test('Toolkit payment field adapters map both pinned source inventories to requi
   assert.equal(group.core.length, 14, '12 source mappings plus existing supporting WaysToPay contracts');
   assert.ok(group.core.every(contract => contracts.editorUnit.required.includes(contract.id)));
   assert.ok(group.gaps.some(gap => /payment library integration/.test(gap)));
+});
+
+test('Toolkit current payment field adapters map exactly thirteen source assertions at the stub boundary', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-payment-field-adapters');
+  const prefix = 'Payment bindings migration contract ';
+  /** @type {{path: string, hash: string, historicalHash: string, cases: [number, string, string][] }[]} */
+  const expected = [
+    {
+      path: "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts",
+      hash: "c046d5c559425ca7ee875b4d7bc092a315943e2bb59a2dda1b12db0cc51b73bf",
+      historicalHash: "3f1e3e29b34561ea3669b0581d81dee4be3ddedf776ecb5d6128dbeeaab2837d",
+      cases: [
+        [80, "should render Payments web component", "passes every configured history input and fallback value through to payment"],
+        [98, "Returns correct base url", "returns the configured history payment base URL"],
+        [102, "returns correct bulkscan url", "returns the configured history bulk-scan URL"],
+        [106, "returns correct refunds url", "returns the configured history refunds URL"],
+        [110, "returns correct notification url", "returns the configured history notification URL"],
+        [114, "returns empty roles when not initialized", "returns empty history roles when user details are not initialized"],
+        [118, "returns empty email when not initialized", "returns an empty history email when user details are not initialized"]
+      ]
+    },
+    {
+      path: "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/waystopay/waystopay-field.component.spec.ts",
+      hash: "48417b234ea2e870629a8a20715229a39e7342d8a11cf95941e4201372a1c17d",
+      historicalHash: "097e1376f538175027f0a59e3cec0ec6f76586056adc69db004808d3d7141129",
+      cases: [
+        [142, "Returns correct base url", "returns the configured ways-to-pay payment base URL"],
+        [146, "returns correct bulkscan url", "returns the configured ways-to-pay bulk-scan URL"],
+        [150, "returns correct refunds url", "returns the configured ways-to-pay refunds URL"],
+        [154, "returns empty roles when not initialized", "returns empty ways-to-pay roles when user details are not initialized"],
+        [158, "returns empty email when not initialized", "returns an empty ways-to-pay email when user details are not initialized"],
+        [162, "should render and configure the Payments web component for a logged-in user", "passes the existing ways-to-pay input values through to payment"]
+      ]
+    }
+  ];
+  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
+  assert.equal(group?.legacy.length, 2);
+  let caseCount = 0;
+  const expectedCore = [];
+  for (const { path, hash, historicalHash, cases } of expected) {
+    const counts = { active: cases.length, skipped: 0 };
+    assert.deepEqual(current?.testFiles.filter(item => item.path === path)
+      .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]], path);
+    assert.equal(toolkit.testFiles.find(item => item.path === path)?.sourceSpecSha256, historicalHash, path);
+    const source = group.legacy.find(item => item.path === path);
+    assert.match(source?.runner ?? '', new RegExp(revision));
+    assert.deepEqual([source.sourceSpecSha256, source.caseInventory, source.scenarios],
+      [hash, counts, cases.map(([, scenario]) => scenario)], path);
+    assert.deepEqual(source.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]),
+      cases.map(([line, scenario, id]) => [line, scenario, 'mapped', [prefix + id]]), path);
+    for (const [, , id] of cases) {
+      expectedCore.push({ lane: 'editorUnit', id: prefix + id });
+      assert.ok(inventory.editorUnit.required.includes(prefix + id), id);
+      assert.ok(requiredSpecs.includes(prefix + id), id);
+    }
+    caseCount += cases.length;
+  }
+  assert.equal(caseCount, 13);
+  assert.deepEqual(group.core, expectedCore);
+  assert.ok(group.gaps.some(gap => /CCPay child stub/.test(gap) && /Real payment history/.test(gap)));
+  assert.ok(group.gaps.some(gap => /Authenticated consumer/.test(gap)));
+  assert.ok(group.gaps.some(gap => /Angular 22/.test(gap) && /6[.]4/.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
 });
 
 test('Toolkit collection writer maps permission journeys and leaves native-only gaps explicit', () => {
@@ -5081,7 +5224,7 @@ test('Toolkit palette maps the pinned READONLY Case file launcher through both p
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
-test('Toolkit Complex writer links one browser contract to binding and nested clearing only', () => {
+test('Toolkit Complex writer links binding, nested clearing and mandatory validation to two browser contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const toolkit = ledger.sources.toolkit;
   const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
@@ -5093,12 +5236,13 @@ test('Toolkit Complex writer links one browser contract to binding and nested cl
     feature: 'toolkit-field-controls',
     file: 'tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs'
   };
+  const mandatory = { ...core, title: 'Core complex writer propagates a nested required field’s validity to its parent form' };
   const sources = [
     ['positive', '84b9c4ae21c35385ec0101c5a6f83d26e1b76910619706eff5bac730be5464ee', 'mapped', [
       [5, 'renders and binds a complex field control', 'mapped', [core]]
     ]],
-    ['negative', 'dce7b35f77bbdf8b753d29e65be04185c2d803c2353a68624272038a36d9f874', 'partial', [
-      [5, 'validates a mandatory nested complex field', 'unmapped', []],
+    ['negative', 'dce7b35f77bbdf8b753d29e65be04185c2d803c2353a68624272038a36d9f874', 'mapped', [
+      [5, 'validates a mandatory nested complex field', 'mapped', [mandatory]],
       [19, 'clears a nested value without losing its sibling or parent values', 'mapped', [core]]
     ]]
   ];
@@ -5113,10 +5257,12 @@ test('Toolkit Complex writer links one browser contract to binding and nested cl
     assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [hash, counts]);
     assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), cases);
   }
-  assert.deepEqual(group.core, [{ lane: 'browser', id: core }]);
-  assert.deepEqual(inventory.browser.required.filter(item => item.title === core.title), [core]);
+  assert.deepEqual(group.core, [core, mandatory].map(id => ({ lane: 'browser', id })));
   const feature = mapping.features.find(item => item.feature === 'Toolkit field controls');
-  assert.deepEqual(feature?.contracts.browser.filter(item => item.title === core.title), [core]);
+  for (const contract of [core, mandatory]) {
+    assert.deepEqual(inventory.browser.required.filter(item => item.title === contract.title), [contract]);
+    assert.deepEqual(feature?.contracts.browser.filter(item => item.title === contract.title), [contract]);
+  }
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });

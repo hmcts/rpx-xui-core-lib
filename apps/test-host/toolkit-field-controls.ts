@@ -50,6 +50,15 @@ function complexField(id: string, label: string, children: CaseField[]): CaseFie
         <pre data-testid="structured-values">{{ structuredForm.value | json }}</pre>
       </section>
     }
+    @if (showRequiredStructuredField) {
+      <section data-testid="required-structured-field">
+        <h2>Mandatory structured field controls</h2>
+        <ccd-field-write [caseField]="requiredStructuredField" [formGroup]="requiredStructuredForm" />
+        <output data-testid="required-structured-status">{{ requiredStructuredForm.status }}</output>
+        <output data-testid="required-complex-status">{{ requiredStructuredForm.get('required-complex')?.status }}</output>
+        <pre data-testid="required-structured-values">{{ requiredStructuredForm.value | json }}</pre>
+      </section>
+    }
     @if (showPaletteDispatch) {
       <ccd-field-read data-testid="palette-unsupported-read" [caseField]="unsupported" />
       <ccd-field-write data-testid="palette-unsupported-write" [caseField]="unsupported" [formGroup]="paletteDispatchForm" />
@@ -82,6 +91,11 @@ class ToolkitFieldControlsGallery {
       field('complex-city', 'City', 'Text', null, 'OPTIONAL'),
       field('complex-country', 'Country', 'Text', null, 'OPTIONAL')
     ])
+  ]);
+  readonly showRequiredStructuredField = new URLSearchParams(window.location.search).has('required-structured-field');
+  readonly requiredStructuredForm = new FormGroup<Record<string, AbstractControl>>({});
+  readonly requiredStructuredField = complexField('required-complex', 'Required complex field', [
+    field('required-line', 'Required line', 'Text')
   ]);
   readonly showPaletteDispatch = new URLSearchParams(window.location.search).has('palette-dispatch');
   readonly unsupported = field('unsupported', 'Unsupported', 'Unsupported', null, 'READONLY');

@@ -3427,6 +3427,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "Core complex writer propagates a nested required field’s validity to its parent form",
+        "feature": "toolkit-field-controls",
+        "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "Workbasket date range normalizes both selected days and survives a case-type change",
         "feature": "workbasket-filters",
         "file": "tests/browser/workbasket-filters/date-picker-range.spec.mjs"
@@ -4561,6 +4567,11 @@
       {
         "projectName": "chromium",
         "title": "shows a selection error when proceeding without choosing a case flag",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case edit review shows each page answer once in configured order and opens its editor page",
         "file": "tests/editor/runner.spec.mjs"
       },
       {

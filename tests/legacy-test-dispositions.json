@@ -23,7 +23,12 @@
         {
           "path": "e2e/accessibility/accessibility-shell.spec.ts",
           "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "sourceSpecSha256": "809f22cc93f6a4ea2c8ac6ae9f38f4bfe977d519bc1952e6844dfd0e1d234aa6",
+          "caseInventory": {
+            "active": 37,
+            "skipped": 0
+          },
+          "rationale": "One parameterized declaration exercises 37 CommonLib demo route and query variants. The demo AppShellComponent owns the skip link and the route templates own the focusable main target. Each scenario asserts route readiness, native Tab and Enter focus, and full-page Axe plus WAVE-like and screen-reader-like heuristics. Core has no equivalent demo shell focus contract or matching route audit. Consuming app shell and accessibility owners retain acceptance."
         },
         {
           "path": "e2e/accessibility/demo.spec.ts",
@@ -43,7 +48,12 @@
         {
           "path": "e2e/accessibility/lighthouse.spec.ts",
           "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "sourceSpecSha256": "ef85dbba9d86b5fb2b34366b0c9f70c44a3ba820381233eb1d57c5b24c01cd11",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "rationale": "One parameterized declaration audits the CommonLib demo home and filter pages using the separate Lighthouse CDP runner. It requires route-specific readiness, an accessibility score of at least 90, no failed non-manual audit and native reporting evidence. Core gallery Axe tests cover a different engine and scope. Lighthouse replay and any consuming-app thresholds remain with the accessibility assurance owner."
         },
         {
           "path": "e2e/accessibility/remaining-states.spec.ts",
@@ -58,7 +68,12 @@
         {
           "path": "e2e/accessibility/self-check/scanner.spec.ts",
           "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "sourceSpecSha256": "95e9a923309c11b16e0ccd9705c7e63158e7efc452970df52e05edff0a3af9e0",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "rationale": "Two direct declarations plus three parameterized description states exercise CommonLib scanner and report tooling with page.setContent fixtures. The four injected faults and missing-control setup error are assertions within one recovery case. No library component or app is mounted. Core rendered description contracts cover component behaviour separately. Cross-runner tooling equivalence and retirement remain unverified."
         },
         {
           "path": "e2e/src/additional-coverage.spec.ts",
@@ -915,11 +930,12 @@
         {
           "path": "projects/exui-common-lib/src/lib/services/http-global-interceptors/http-global-interceptor.spec.ts",
           "disposition": "unassessed",
+          "sourceSpecSha256": "af87e863ded8ba2c4afd7873ae48af0dbec86279abb791dc783d66e4d3a00f61",
           "caseInventory": {
             "active": 2,
             "skipped": 0
           },
-          "rationale": "Both assertions test assignErrorMessage on an internal class absent from the pinned package public-api.ts exports; the only usage found in the checked workspace is the coverage-demo harness. This is a retirement candidate, not a verified retirement: package-owner confirmation and a broader external-consumer search remain outstanding. No Core behavior mapping is claimed."
+          "rationale": "Two direct cases call assignErrorMessage for the outer message and the nested error message. The class is outside the package export chain and only the checked CommonLib demo creates it. No checked AO, MO or Webapp app or API source references it. Core TaskService status propagation proves a separate contract. The capability owner still needs to confirm external usage and decide retirement or app-owned wiring."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/loading/loading.service.spec.ts",
@@ -988,7 +1004,12 @@
         {
           "path": "src/app/app.component.spec.ts",
           "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "sourceSpecSha256": "1d732d7145efb7cf1bb970b3eec988464ae27e500b410ef8bc7006d05f717ec1",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "rationale": "Three direct unit cases exercise the CommonLib demo home component: construction, the rpx-xui-common-lib title property, and a rendered ExUI Common Lib Test Page heading. AppShellComponent separately owns bootstrap and the skip link. The component is not a package entry. Core gallery headings and wrapper title contracts exercise different components and do not provide a matching test."
         }
       ],
       "reviewedChanges": [
@@ -1750,8 +1771,8 @@
         },
         {
           "path": "playwright_tests/tests/structured-fields.negative.spec.ts",
-          "disposition": "partial",
-          "rationale": "The nested clearing case maps to the optional Complex writer. The mandatory nested validity case remains unassessed.",
+          "disposition": "mapped",
+          "rationale": "Both source cases map to required Core Chromium tests. One observes validity through the mandatory child and its parent groups. The other verifies clearing a nested optional value while preserving its sibling and outer value.",
           "sourceSpecSha256": "dce7b35f77bbdf8b753d29e65be04185c2d803c2353a68624272038a36d9f874",
           "caseInventory": {
             "active": 2,
@@ -5457,7 +5478,12 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
           "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement.",
+          "sourceSpecSha256": "023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         }
       ],
       "sourceOverlays": [
@@ -5857,6 +5883,26 @@
               }
             },
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts",
+              "sourceSpecSha256": "c046d5c559425ca7ee875b4d7bc092a315943e2bb59a2dda1b12db0cc51b73bf",
+              "caseInventory": {
+                "active": 7,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "All current assertions map to required Core adapter tests using a CCPay child stub. See toolkit-current-payment-field-adapters."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/waystopay/waystopay-field.component.spec.ts",
+              "sourceSpecSha256": "48417b234ea2e870629a8a20715229a39e7342d8a11cf95941e4201372a1c17d",
+              "caseInventory": {
+                "active": 6,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "All current assertions map to required Core adapter tests using a CCPay child stub. See toolkit-current-payment-field-adapters."
+            },
+            {
               "path": "playwright_tests/tests/palette-dispatch.negative.spec.ts",
               "disposition": "mapped",
               "rationale": "The single rendered fallback scenario maps to the required Core Chromium contract in toolkit-palette-unsupported-dispatch.",
@@ -5945,9 +5991,19 @@
               }
             },
             {
-              "path": "playwright_tests/tests/structured-fields.negative.spec.ts",
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
+              "sourceSpecSha256": "46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0",
+              "caseInventory": {
+                "active": 29,
+                "skipped": 0
+              },
               "disposition": "partial",
-              "rationale": "The nested clearing case maps to the optional Complex writer. The mandatory nested validity case remains unassessed.",
+              "rationale": "The current source declarations are reconciled in toolkit-current-shared-utils. Related role evidence and unresolved work allocation and enforcement outcomes retain their distinct dispositions."
+            },
+            {
+              "path": "playwright_tests/tests/structured-fields.negative.spec.ts",
+              "disposition": "mapped",
+              "rationale": "Both source cases map to required Core Chromium tests. One observes validity through the mandatory child and its parent groups. The other verifies clearing a nested optional value while preserving its sibling and outer value.",
               "sourceSpecSha256": "dce7b35f77bbdf8b753d29e65be04185c2d803c2353a68624272038a36d9f874",
               "caseInventory": {
                 "active": 2,
@@ -27517,6 +27573,431 @@
       ]
     },
     {
+      "id": "toolkit-current-shared-utils",
+      "family": "toolkit",
+      "contract": "Core directly proves selected current Toolkit JSON parsing, access-role category and role-name outcomes.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at current source 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0",
+          "caseInventory": {
+            "active": 29,
+            "skipped": 0
+          },
+          "scenarios": [
+            "returns fallback when value is null",
+            "parses valid JSON",
+            "returns fallback when value is invalid JSON",
+            "is false when no user details",
+            "is true when user has no roles",
+            "is false when user has case manager role",
+            "is false when user has judge role",
+            "is true when user has some other role that is not a judge or case manager",
+            "is false when user has an enforcement role name",
+            "is false when no user details",
+            "is false when user has no roles",
+            "is false when user has case manager role",
+            "is false when user has no specified work allocation role",
+            "is true when user has a specified work allocation role",
+            "should return a role category when role category is present",
+            "should return a role category when role category is not present",
+            "should return LEGAL_OPERATIONS as default",
+            "should return ADMIN as response",
+            "should return CITIZEN as response",
+            "should return CTSC as response",
+            "should return multiple categories as response",
+            "should return ENFORCEMENT role category when role keyword is present",
+            "should return judicial role name",
+            "should return citizen role name",
+            "should return professional role name",
+            "should return legal-ops role name",
+            "should return admin role name",
+            "should return ctsc role name",
+            "should return enforcement role name"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "returns fallback when value is null",
+              "sourceContext": "safeJsonParse",
+              "sourceLine": 7,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "safeJsonParse returns the supplied fallback for missing and invalid input"
+              ]
+            },
+            {
+              "sourceScenario": "parses valid JSON",
+              "sourceContext": "safeJsonParse",
+              "sourceLine": 12,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "safeJsonParse preserves valid JSON values including primitives"
+              ]
+            },
+            {
+              "sourceScenario": "returns fallback when value is invalid JSON",
+              "sourceContext": "safeJsonParse",
+              "sourceLine": 17,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "safeJsonParse returns the supplied fallback for missing and invalid input"
+              ]
+            },
+            {
+              "sourceScenario": "is false when no user details",
+              "sourceContext": "isInternalUser",
+              "sourceLine": 26,
+              "sourceOccurrence": 1,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "No direct required Core assertion checks the internal-user classification when stored details are absent."
+            },
+            {
+              "sourceScenario": "is true when user has no roles",
+              "sourceContext": "isInternalUser",
+              "sourceLine": 31,
+              "sourceOccurrence": 1,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "The related Core query test checks judiciary classification with an empty roles array. It does not assert the internal-user result for that input."
+            },
+            {
+              "sourceScenario": "is false when user has case manager role",
+              "sourceContext": "isInternalUser",
+              "sourceLine": 36,
+              "sourceOccurrence": 1,
+              "status": "partial",
+              "coreIds": [
+                "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+              ],
+              "note": "The Core query wrapper exercises the same case-manager exclusion. Direct coverage of this public utility remains unverified."
+            },
+            {
+              "sourceScenario": "is false when user has judge role",
+              "sourceContext": "isInternalUser",
+              "sourceLine": 41,
+              "sourceOccurrence": 1,
+              "status": "partial",
+              "coreIds": [
+                "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+              ],
+              "note": "The Core query wrapper exercises a different judge-role fixture. The direct utility and this exact source fixture remain unverified."
+            },
+            {
+              "sourceScenario": "is true when user has some other role that is not a judge or case manager",
+              "sourceContext": "isInternalUser",
+              "sourceLine": 46,
+              "sourceOccurrence": 1,
+              "status": "partial",
+              "coreIds": [
+                "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+              ],
+              "note": "The Core query wrapper covers an ordinary internal caseworker. The source fixture uses a different role value."
+            },
+            {
+              "sourceScenario": "is false when user has an enforcement role name",
+              "sourceContext": "isInternalUser",
+              "sourceLine": 51,
+              "sourceOccurrence": 1,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "The literal title says false, while the assertion expects a truthy result. Resolve the intended enforcement policy with the owner before mapping this case."
+            },
+            {
+              "sourceScenario": "is false when no user details",
+              "sourceContext": "isWorkAllocationUser",
+              "sourceLine": 60,
+              "sourceOccurrence": 2,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "The current Toolkit CaseResolver uses a work-allocation predicate that has no equivalent public Core boundary. The missing-user branch remains unverified."
+            },
+            {
+              "sourceScenario": "is false when user has no roles",
+              "sourceContext": "isWorkAllocationUser",
+              "sourceLine": 65,
+              "sourceOccurrence": 1,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "The current Toolkit work-allocation predicate has no equivalent public Core boundary for empty roles."
+            },
+            {
+              "sourceScenario": "is false when user has case manager role",
+              "sourceContext": "isWorkAllocationUser",
+              "sourceLine": 70,
+              "sourceOccurrence": 2,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "The current Toolkit work-allocation predicate has no equivalent public Core boundary for the case-manager exclusion."
+            },
+            {
+              "sourceScenario": "is false when user has no specified work allocation role",
+              "sourceContext": "isWorkAllocationUser",
+              "sourceLine": 75,
+              "sourceOccurrence": 1,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "The current Toolkit work-allocation predicate has no equivalent public Core boundary for a role outside the listed work-allocation roles."
+            },
+            {
+              "sourceScenario": "is true when user has a specified work allocation role",
+              "sourceContext": "isWorkAllocationUser",
+              "sourceLine": 80,
+              "sourceOccurrence": 1,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "The current Toolkit work-allocation predicate has no equivalent public Core boundary for the five listed roles. Its case-resolver effect is owner-gated."
+            },
+            {
+              "sourceScenario": "should return a role category when role category is present",
+              "sourceContext": "getMappedRoleCategories",
+              "sourceLine": 100,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils maps caseworker role categories"
+              ]
+            },
+            {
+              "sourceScenario": "should return a role category when role category is not present",
+              "sourceContext": "getMappedRoleCategories",
+              "sourceLine": 109,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils maps solicitor role categories"
+              ]
+            },
+            {
+              "sourceScenario": "should return LEGAL_OPERATIONS as default",
+              "sourceContext": "getMappedRoleCategories",
+              "sourceLine": 118,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils retains the legal operations default mapping"
+              ],
+              "note": "This repeats the role-category fixture and result from source line 100. Both declarations are retained."
+            },
+            {
+              "sourceScenario": "should return ADMIN as response",
+              "sourceContext": "getMappedRoleCategories",
+              "sourceLine": 127,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils maps admin and caseworker categories together"
+              ]
+            },
+            {
+              "sourceScenario": "should return CITIZEN as response",
+              "sourceContext": "getMappedRoleCategories",
+              "sourceLine": 136,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils maps citizen role categories"
+              ]
+            },
+            {
+              "sourceScenario": "should return CTSC as response",
+              "sourceContext": "getMappedRoleCategories",
+              "sourceLine": 145,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils maps CTSC role categories"
+              ]
+            },
+            {
+              "sourceScenario": "should return multiple categories as response",
+              "sourceContext": "getMappedRoleCategories",
+              "sourceLine": 154,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils maps multiple role categories in source order"
+              ]
+            },
+            {
+              "sourceScenario": "should return ENFORCEMENT role category when role keyword is present",
+              "sourceContext": "getMappedRoleCategories",
+              "sourceLine": 164,
+              "sourceOccurrence": 1,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "Core CaseAccessUtils does not map the enforcement keyword to an access role category. The unrelated find-person role is not a substitute."
+            },
+            {
+              "sourceScenario": "should return judicial role name",
+              "sourceContext": "getAMRoleName",
+              "sourceLine": 177,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils creates the judicial access role name"
+              ]
+            },
+            {
+              "sourceScenario": "should return citizen role name",
+              "sourceContext": "getAMRoleName",
+              "sourceLine": 182,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils creates the citizen access role name"
+              ]
+            },
+            {
+              "sourceScenario": "should return professional role name",
+              "sourceContext": "getAMRoleName",
+              "sourceLine": 187,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils creates the professional access role name"
+              ]
+            },
+            {
+              "sourceScenario": "should return legal-ops role name",
+              "sourceContext": "getAMRoleName",
+              "sourceLine": 192,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils creates the legal operations access role name"
+              ]
+            },
+            {
+              "sourceScenario": "should return admin role name",
+              "sourceContext": "getAMRoleName",
+              "sourceLine": 197,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils creates the admin access role name"
+              ]
+            },
+            {
+              "sourceScenario": "should return ctsc role name",
+              "sourceContext": "getAMRoleName",
+              "sourceLine": 202,
+              "sourceOccurrence": 1,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit Case Edit support parity CaseAccessUtils creates the CTSC access role name"
+              ]
+            },
+            {
+              "sourceScenario": "should return enforcement role name",
+              "sourceContext": "getAMRoleName",
+              "sourceLine": 207,
+              "sourceOccurrence": 1,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "Core CaseAccessUtils does not provide an enforcement access-manager role name. Any expansion depends on the access owner."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "safeJsonParse returns the supplied fallback for missing and invalid input"
+        },
+        {
+          "lane": "unit",
+          "id": "safeJsonParse preserves valid JSON values including primitives"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils maps caseworker role categories"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils maps solicitor role categories"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils retains the legal operations default mapping"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils maps admin and caseworker categories together"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils maps citizen role categories"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils maps CTSC role categories"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils maps multiple role categories in source order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils creates the judicial access role name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils creates the citizen access role name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils creates the professional access role name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils creates the legal operations access role name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils creates the admin access role name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit Case Edit support parity CaseAccessUtils creates the CTSC access role name"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/util/json",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "The current file has 16 mapped, three partial and ten unmapped declarations. Existing required Core evidence covers the directly mapped outcomes. Related wrapper evidence is retained for three internal-user cases.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts#L6-L211",
+        "tests/json/safe-json-parse.test.mjs",
+        "tests/editor/case-edit-support-parity.spec.ts",
+        "tests/editor/read-query-management-field.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case access and work allocation maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source case about internal-user enforcement behavior has a contradictory title and assertion. The intended outcome needs an owner decision.",
+        "Work-allocation routing and enforcement access policies remain open. Existing utility and query wrappers do not establish owner acceptance or consumer authorization.",
+        "Live session storage, authenticated application integration, release and human acceptance remain open."
+      ]
+    },
+    {
       "id": "toolkit-payment-field-adapter-parity",
       "family": "toolkit",
       "contract": "Payment history and WaysToPay field adapters forward configured payment inputs and preserve source URL and user-detail fallbacks.",
@@ -27724,6 +28205,237 @@
       "gaps": [
         "The `ccpay-payment-lib` TestBed stub proves Core adapter values only; payment library integration, consuming application configuration, payment flows, release approval and human acceptance remain unverified.",
         "Source `getUserRoles` and `getUserEmail` fallback cases are tested with missing session user details, but authenticated consumer storage behavior is not established."
+      ]
+    },
+    {
+      "id": "toolkit-current-payment-field-adapters",
+      "family": "toolkit",
+      "contract": "Core payment field adapters pass the configured input values to the payment child and preserve URL and user-detail fallbacks.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at current source 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "c046d5c559425ca7ee875b4d7bc092a315943e2bb59a2dda1b12db0cc51b73bf",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render Payments web component",
+            "Returns correct base url",
+            "returns correct bulkscan url",
+            "returns correct refunds url",
+            "returns correct notification url",
+            "returns empty roles when not initialized",
+            "returns empty email when not initialized"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render Payments web component",
+              "sourceLine": 80,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract passes every configured history input and fallback value through to payment"
+              ],
+              "note": "The existing child stub test checks the refunds and notification URLs, transaction view, take-payment flag and service-request flag along with the original bindings."
+            },
+            {
+              "sourceScenario": "Returns correct base url",
+              "sourceLine": 98,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns the configured history payment base URL"
+              ]
+            },
+            {
+              "sourceScenario": "returns correct bulkscan url",
+              "sourceLine": 102,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns the configured history bulk-scan URL"
+              ]
+            },
+            {
+              "sourceScenario": "returns correct refunds url",
+              "sourceLine": 106,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns the configured history refunds URL"
+              ]
+            },
+            {
+              "sourceScenario": "returns correct notification url",
+              "sourceLine": 110,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns the configured history notification URL"
+              ]
+            },
+            {
+              "sourceScenario": "returns empty roles when not initialized",
+              "sourceLine": 114,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns empty history roles when user details are not initialized"
+              ]
+            },
+            {
+              "sourceScenario": "returns empty email when not initialized",
+              "sourceLine": 118,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns an empty history email when user details are not initialized"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/waystopay/waystopay-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at current source 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "48417b234ea2e870629a8a20715229a39e7342d8a11cf95941e4201372a1c17d",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "Returns correct base url",
+            "returns correct bulkscan url",
+            "returns correct refunds url",
+            "returns empty roles when not initialized",
+            "returns empty email when not initialized",
+            "should render and configure the Payments web component for a logged-in user"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "Returns correct base url",
+              "sourceLine": 142,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns the configured ways-to-pay payment base URL"
+              ]
+            },
+            {
+              "sourceScenario": "returns correct bulkscan url",
+              "sourceLine": 146,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns the configured ways-to-pay bulk-scan URL"
+              ]
+            },
+            {
+              "sourceScenario": "returns correct refunds url",
+              "sourceLine": 150,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns the configured ways-to-pay refunds URL"
+              ]
+            },
+            {
+              "sourceScenario": "returns empty roles when not initialized",
+              "sourceLine": 154,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns empty ways-to-pay roles when user details are not initialized"
+              ]
+            },
+            {
+              "sourceScenario": "returns empty email when not initialized",
+              "sourceLine": 158,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract returns an empty ways-to-pay email when user details are not initialized"
+              ]
+            },
+            {
+              "sourceScenario": "should render and configure the Payments web component for a logged-in user",
+              "sourceLine": 162,
+              "status": "mapped",
+              "coreIds": [
+                "Payment bindings migration contract passes the existing ways-to-pay input values through to payment"
+              ],
+              "note": "The existing child stub test checks the configured URLs, case reference, synthetic user roles, return URL, transaction view and both mode flags."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract passes every configured history input and fallback value through to payment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns the configured history payment base URL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns the configured history bulk-scan URL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns the configured history refunds URL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns the configured history notification URL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns empty history roles when user details are not initialized"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns an empty history email when user details are not initialized"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns the configured ways-to-pay payment base URL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns the configured ways-to-pay bulk-scan URL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns the configured ways-to-pay refunds URL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns empty ways-to-pay roles when user details are not initialized"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract returns an empty ways-to-pay email when user details are not initialized"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Payment bindings migration contract passes the existing ways-to-pay input values through to payment"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/payment-read"
+      ],
+      "disposition": "reuse",
+      "rationale": "The existing Core adapter tests cover the seven current PaymentHistory cases and six current WaysToPay cases. The historical source mappings retain their exact older pins.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts#L80-L120",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/waystopay/waystopay-field.component.spec.ts#L142-L182",
+        "tests/editor/payment-bindings.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit payment field maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The CCPay child stub establishes input forwarding only. Real payment history, vendor behavior, consumer configuration, and payment flows are outside this evidence.",
+        "The WaysToPay roles come from a synthetic stored user. Authenticated consumer storage behavior remains unverified.",
+        "Angular 22 and GOV.UK Frontend 6.4 vendor compatibility, consumer adoption, release and human acceptance remain open."
       ]
     },
     {
@@ -60210,7 +60922,7 @@
     {
       "id": "toolkit-complex-writer-nested-clearing",
       "family": "toolkit",
-      "contract": "The public Complex writer binds nested Text values and clearing City preserves Country and the outer Text value.",
+      "contract": "The public Complex writer binds nested Text values, clears an optional value without losing its sibling or outer value, and propagates required child validity to the Complex group and its owner.",
       "legacy": [
         {
           "path": "playwright_tests/tests/structured-fields.positive.spec.ts",
@@ -60256,9 +60968,16 @@
             {
               "sourceScenario": "validates a mandatory nested complex field",
               "sourceLine": 5,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "The Core fixture mounts only the optional source complex subtree. It does not mount the mandatory peer field or assert validity transitions."
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "Core complex writer propagates a nested required field’s validity to its parent form",
+                  "feature": "toolkit-field-controls",
+                  "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The required Chromium contract fills, clears and corrects Required line through the public Complex writer. It observes initial invalidity, the transitions of both its Complex group and owning form, the child control's rendered validity class, and the exact nested values. The controlled variant drops required validation at the child registration and stops at the initial Complex group status."
             },
             {
               "sourceScenario": "clears a nested value without losing its sibling or parent values",
@@ -60286,15 +61005,25 @@
             "feature": "toolkit-field-controls",
             "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Core complex writer propagates a nested required field’s validity to its parent form",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "One required Chromium contract checks both the initial binding and the nested clearing outcome through the actual public wrapper and its FormGroup.",
+      "rationale": "Two required Chromium contracts cover the Toolkit source outcomes through public wrappers. The optional fixture verifies binding and nested clearing. The mandatory fixture exercises the child validation transitions and owning FormGroup values.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/structured-fields.positive.spec.ts#L5-L15",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/structured-fields.negative.spec.ts#L5-L17",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/structured-fields.negative.spec.ts#L19-L31",
         "apps/test-host/toolkit-field-controls.ts",
         "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs",
@@ -60308,7 +61037,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source mandatory nested validity transitions and its separate required Complex field remain unassessed in this slice.",
+        "The optional and mandatory writer behaviors are exercised in separate synthetic forms. The source demo also mounts both under one FormGroup.",
         "The synthetic form witnesses local FormGroup values. CCD submission and consumer app integration and adoption remain open."
       ]
     }

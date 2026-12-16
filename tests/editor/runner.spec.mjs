@@ -1807,6 +1807,30 @@ test.describe('Wizard page browser contract', () => {
     expect(state.validPageIds).toEqual(['details', 'review']);
   });
 
+  test('case edit review shows each page answer once in configured order and opens its editor page', async ({ page }) => {
+    const errors = await open(page, 'Send synthetic event', { reviewPageProjection: true });
+    await page.getByRole('textbox', { name: /^Unrelated note/ }).fill('Edited detail');
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await continueTo(page, 'Review details', 'review');
+    await page.getByRole('textbox', { name: /^Final note/ }).fill('Edited final note');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+
+    const review = page.getByRole('table', { name: 'check your answers table', exact: true });
+    const rows = review.locator('tbody tr');
+    await expect(rows.locator('th')).toHaveText(['Show extra details', 'Unrelated note', 'Final note']);
+    await expect(rows.filter({ hasText: 'Unrelated note' }).locator('td.case-field-content')).toHaveText('Edited detail');
+    await expect(rows.filter({ hasText: 'Final note' }).locator('td.case-field-content')).toHaveText('Edited final note');
+
+    await review.getByRole('link', { name: 'Change Final note', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Review details', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: /^Final note/ })).toHaveValue('Edited final note');
+    const state = await page.evaluate(() => globalThis.readWizardSubmissionState());
+    expect(state.unexpectedRequests).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
   test('case edit review disables its actions while submission is in progress', async ({ page }) => {
     const errors = await open(page);
     await page.getByRole('radio', { name: 'No', exact: true }).check();
