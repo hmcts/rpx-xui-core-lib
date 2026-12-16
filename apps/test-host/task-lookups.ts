@@ -104,12 +104,15 @@ class TaskLookupsGallery implements AfterViewInit {
   }
 }
 export function startTaskLookupsGallery() {
-  return bootstrapApplication(TaskLookupsGallery, { providers: [
-    importProvidersFrom(RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false })),
-    { provide: TaskService, useValue: {
+  const taskServiceProviders = new URLSearchParams(window.location.search).has('http')
+    ? []
+    : [{ provide: TaskService, useValue: {
       getTaskName(service: string) { taskServices.push(service); const subject = new Subject<unknown[]>(); tasks.push(subject); return subject; },
       getTaskNameUncached() { const subject = new Subject<unknown[]>(); tasks.push(subject); return subject; },
       searchWorkTypes(term: string) { workTypeTerms.push(term); const subject = new Subject<unknown[]>(); workTypes.push(subject); return subject; }
-    } }
+    } }];
+  return bootstrapApplication(TaskLookupsGallery, { providers: [
+    importProvidersFrom(RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false })),
+    ...taskServiceProviders
   ] });
 }

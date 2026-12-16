@@ -37839,10 +37839,11 @@
             {
               "sourceScenario": "task name reuses the session cache without a second request",
               "coreIds": [
-                "task names cache is scoped by service and cache hits do not call HTTP"
+                "task names cache is scoped by service and cache hits do not call HTTP",
+                "task name reuses the session cache after reload without another request"
               ],
-              "status": "split-evidence",
-              "note": "TaskService cache behavior is native unit evidence, not a browser page-reload assertion through FindTaskName."
+              "status": "mapped",
+              "note": "The mounted FindTaskName component uses the real TaskService. The browser verifies the exact first service request and stored task names, then reloads the same page and finds a different cached option without a second request."
             },
             {
               "sourceScenario": "task name empty client-filtered results recover to a new pointer selection",
@@ -38105,6 +38106,15 @@
             "feature": "search-location",
             "file": "tests/browser/search-location/search-location.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "task name reuses the session cache after reload without another request",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-name-cache.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -38126,7 +38136,9 @@
         "tests/task-data/task-data.test.mjs",
         "tests/search-location/search-location.test.mjs",
         "tests/hearing-lookups/search-venue.test.mjs",
-        "tests/ref-data/ref-data.test.mjs"
+        "tests/ref-data/ref-data.test.mjs",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/lookups.negative.spec.ts#L78-L90",
+        "tests/browser/task-lookups/task-name-cache.spec.mjs"
       ],
       "owner": {
         "role": "CommonLib lookup capability maintainer and SDET",
@@ -38137,7 +38149,7 @@
       "gaps": [
         "Core accepts numeric SearchLocation input for postcode searches, unlike the pinned CommonLib key guard; owner acceptance for this intentional behavior difference is pending.",
         "Rendered UI coverage remains incomplete for venue nameless-result and empty-result recovery.",
-        "The rendered lookup tests use synthetic component providers; TaskService/ReferenceData transport tests use separate service-level evidence and do not establish a live endpoint, package install, or consuming-application request path.",
+        "Other rendered lookup journeys still use synthetic providers. The task-name reload runs the real TaskService with mocked HTTP, which leaves live endpoints and consuming applications separate.",
         "Consumer imports, application route/form integration, backend behavior and human accessibility acceptance remain separate gates."
       ]
     },
@@ -58392,6 +58404,49 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "CommonLib SafeHtml policy and consumer acceptance are separate from this source construction assertion."
+      ]
+    },
+    {
+      "id": "toolkit-current-wizard-recovery-alert",
+      "family": "toolkit",
+      "contract": "The case editor alerts the user after a rejected attempt to recover from an unknown wizard page.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-edit-wizard.guard.ts",
+          "runner": "Pinned Toolkit runtime at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceFileSha256": "3bfd455e59e7ce020cc606fd1f2f5941fa1fddb6f0bb5c6f06fc7fb3ab3b006f",
+          "scenarios": [
+            "A rejected redirect from an unknown page displays the first-page recovery alert."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity shows the recovery alert only after a stale page redirect rejects"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity forwards unrelated first-page navigation failures to the host error handler"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "The focused Core test checks the recovery alert only after a stale-page navigation rejects. Core also forwards the original error once to its host handler and preserves the separate missing-page error path. The latter two checks are Core diagnostics.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-edit-wizard.guard.ts#L60-L67",
+        "tests/editor/wizard-guard-parity.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit case-editor routing maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Application rollout and user acceptance remain separate from the pinned runtime and focused guard proof."
       ]
     }
   ]

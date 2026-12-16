@@ -2503,6 +2503,8 @@
   "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty",
   "CaseEditWizardGuard Toolkit migration parity falls back to submit with redirect state when every wizard page is hidden",
   "CaseEditWizardGuard Toolkit migration parity raises the unknown-page alert only after the first-page redirect completes",
+  "CaseEditWizardGuard Toolkit migration parity shows the recovery alert only after a stale page redirect rejects",
+  "CaseEditWizardGuard Toolkit migration parity forwards unrelated first-page navigation failures to the host error handler",
   "CaseEditWizardGuard Toolkit migration parity redirects when the route page parameter is empty to the first visible page and marks the internal redirect",
   "CaseEditWizardGuard Toolkit migration parity redirects when the route page parameter is missing to the first visible page and marks the internal redirect",
   "CaseEditWizardGuard Toolkit migration parity resolves a configured page without redirecting",
