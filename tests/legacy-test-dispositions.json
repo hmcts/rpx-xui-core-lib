@@ -4179,8 +4179,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts",
-          "disposition": "mapped",
-          "rationale": "The single construction assertion maps to an existing rendered Core fixture in toolkit-query-detail-and-completion-construction.",
+          "disposition": "partial",
+          "rationale": "Core verifies populated qualification detail. Initial rendering without a supplied detail remains open in toolkit-query-detail-and-completion-construction.",
           "sourceSpecSha256": "b5f06423ca8dc27e846ee241f7279e728384b566ab474236b767c909ad2e63f3",
           "caseInventory": {
             "active": 1,
@@ -5773,8 +5773,8 @@
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts",
-              "disposition": "mapped",
-              "rationale": "The single construction assertion maps to an existing rendered Core fixture in toolkit-query-detail-and-completion-construction.",
+              "disposition": "partial",
+              "rationale": "Core verifies populated qualification detail. Initial rendering without a supplied detail remains open in toolkit-query-detail-and-completion-construction.",
               "sourceSpecSha256": "b5f06423ca8dc27e846ee241f7279e728384b566ab474236b767c909ad2e63f3",
               "caseInventory": {
                 "active": 1,
@@ -59772,8 +59772,8 @@
               "coreIds": [
                 "Query qualification renders Welsh detail and English fallback with the host Markdown renderer"
               ],
-              "status": "mapped",
-              "note": "Core renders the actual detail with configured Markdown through the public qualification module. The source only asserts creation with no detail supplied."
+              "status": "partial",
+              "note": "Core renders populated detail with configured Markdown through the public qualification module. Initial mounting without a supplied detail remains open."
             }
           ]
         },
@@ -59816,7 +59816,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Each pinned source spec has one construction assertion. Existing required Core fixtures mount the respective real components and cover further rendering or wrapper wiring within their own test boundaries.",
+      "rationale": "Core constructs the event-completion wrapper with a stub child and verifies its wiring. The qualification fixture mounts a populated detail. The source construction case without a supplied detail remains partial.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts#L19-L27",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-event-completion/query-event-completion.component.spec.ts#L23-L31",
