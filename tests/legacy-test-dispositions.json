@@ -1335,23 +1335,23 @@
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
       "revision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
       "upstreamSnapshot": {
-        "currentMaster": "1323f52f622aa8ca2f3af9adef120edf8124d089",
+        "currentMaster": "b9ef152b2ea618b1ece97030fb6a00793c3bb931",
         "comparedWithRevision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "testPathCount": 368,
         "testPathManifestSha256": "a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f",
         "addedTestPaths": 3,
         "removedTestPaths": 0,
-        "modifiedTestPaths": 39,
-        "activeTestDeclarations": 3659,
+        "modifiedTestPaths": 41,
+        "activeTestDeclarations": 3666,
         "skippedTestDeclarations": 31,
-        "changedOrAddedTestPaths": 42,
+        "changedOrAddedTestPaths": 44,
         "addedSpecFiles": [
           "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts",
           "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
           "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts"
         ],
         "inventoryMethod": "Git-tracked paths containing .spec. or .test., sorted bytewise and SHA-256 hashed as newline-joined paths with a trailing newline; active declarations count direct it/test declarations, not expanded parameterized executions.",
-        "reviewStatus": "Current source revision and test inventory refreshed. LabelField is the only changed test file since aa05ad3776c691e94d4665b425302c17fb9fb160. Per-case behavior reconciliation is in progress."
+        "reviewStatus": "Current source inventory includes Case List accessibility assertions and the Query CYA and Details fixture updates. Per-case reconciliation and consumer acceptance remain in progress."
       },
       "testFiles": [
         {
@@ -6119,8 +6119,28 @@
         },
         {
           "revision": "b9ef152b2ea618b1ece97030fb6a00793c3bb931",
-          "note": "Change-scoped Toolkit session guard, query fixtures and case-flag writer assessment. The aggregate source inventory is recorded separately.",
+          "note": "Toolkit session guard, query fixtures, Case List and case-flag assessments at this revision. The aggregate source inventory is recorded separately.",
           "testFiles": [
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The current accessibility cases cover native label association, zero and row-number labels, and selection with colliding IDs. Core retains translated list-specific select-all wording and the gallery observes local checked states and selected counts. The literal source wording and exact mouse-driven emitted arrays and call counts remain partial. See toolkit-case-list-selection-rendering.",
+              "sourceSpecSha256": "4c95c3b3372dd9a8f266370464ca5777a6da7dfd2ba929af74a85a97b9a6d4be",
+              "caseInventory": {
+                "active": 25,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Eleven declarations retain the historical crosswalk dispositions. The current external disclosure assertion at line 149 reverses the historical expectation for Not approved and Inactive flags. Core tests that these reasons remain hidden externally. The current disclosure expectation is an owner-gated divergence in toolkit-case-flags-read-workflow.",
+              "sourceSpecSha256": "c55664de8ad3060bfebe5715303484ca4888b9ef5baee18833485da3c20b8a50",
+              "caseInventory": {
+                "active": 12,
+                "skipped": 0
+              }
+            },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
               "disposition": "partial",
@@ -21220,6 +21240,30 @@
               "note": "The rendered contract verifies inactive PF0021 keeps its ordinary label and has no override icon."
             }
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "c55664de8ad3060bfebe5715303484ca4888b9ef5baee18833485da3c20b8a50",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display the flag update comment for external users if the case flag status is \"Not approved\" or \"Inactive\""
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should display the flag update comment for external users if the case flag status is \"Not approved\" or \"Inactive\"",
+              "sourceLine": 149,
+              "coreIds": [
+                "Case flag table rendered contracts shows update reasons to internal users for Inactive and Not approved flags but hides them externally"
+              ],
+              "coreDrivers": [],
+              "status": "owner-gated-divergence",
+              "note": "Toolkit expects both external reasons to be displayed. The required Core rendered contract asserts the opposite for both statuses. Changing external disclosure requires capability-owner approval."
+            }
+          ]
         }
       ],
       "core": [
@@ -21326,7 +21370,8 @@
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
         "tests/editor/case-flags-read-host.ts",
         "tests/editor/runner.spec.mjs",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit case-flags maintainer and SDET",
@@ -21336,7 +21381,8 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles for multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
-        "Table partials remain for the language-interpreter-specific subtype row and exact active PF0021 label markup/capitalization. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions."
+        "Table partials remain for the language-interpreter-specific subtype row and exact active PF0021 label markup/capitalization. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions.",
+        "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
     },
     {
@@ -32149,6 +32195,102 @@
               "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
             }
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "4c95c3b3372dd9a8f266370464ca5777a6da7dfd2ba929af74a85a97b9a6d4be",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should associate the select all checkbox with its label",
+            "should associate each case checkbox with a label containing its configured ID",
+            "should preserve a configured ${typeof configuredId} zero in the checkbox label",
+            "should use the row number in the checkbox label when the configured ID is ${JSON.stringify(configuredId)}",
+            "should activate the correct row label when the second ID is ${JSON.stringify(secondId)}",
+            "should toggle only the case whose associated label is clicked and emit its selection",
+            "should select and deselect all supplied cases through the associated select all label",
+            "should disable the \"select all\" checkbox when there are no shareable Cases"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should associate the select all checkbox with its label",
+              "sourceLine": 105,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances",
+                "case identifiers stay local when translating accessible selection labels"
+              ],
+              "status": "partial",
+              "note": "Core verifies the native label association and translation request. Its English accessible name is “Select all cases in this list” while Toolkit expects “Select all cases”."
+            },
+            {
+              "sourceScenario": "should associate each case checkbox with a label containing its configured ID",
+              "sourceLine": 112,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances"
+              ],
+              "status": "partial",
+              "note": "Core verifies one native label per rendered control and the accessible names of configured case IDs in the gallery. It does not assert the literal label text for every row of the original fixture."
+            },
+            {
+              "sourceScenario": "should preserve a configured ${typeof configuredId} zero in the checkbox label",
+              "sourceLine": 124,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances"
+              ],
+              "status": "mapped",
+              "note": "The positive covers both numeric 0 and string 0 with the accessible name “Select case 0” in separate rows."
+            },
+            {
+              "sourceScenario": "should use the row number in the checkbox label when the configured ID is ${JSON.stringify(configuredId)}",
+              "sourceLine": 135,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances"
+              ],
+              "status": "mapped",
+              "note": "The intentionally absent, null and empty configured IDs use their one-based row numbers 3, 6 and 7 as accessible names in the scoped gallery."
+            },
+            {
+              "sourceScenario": "should activate the correct row label when the second ID is ${JSON.stringify(secondId)}",
+              "sourceLine": 150,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances",
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "partial",
+              "note": "Core exercises native label activation for numeric zero, an absent ID and the reserved all value in collision fixtures. The gallery does not assert the exact two-row Toolkit selected array."
+            },
+            {
+              "sourceScenario": "should toggle only the case whose associated label is clicked and emit its selection",
+              "sourceLine": 164,
+              "coreIds": [
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "partial",
+              "note": "The gallery verifies repeated label activation changes only its own list and observes local checked state and selected counts. It does not assert the exact emitted payload or call count on both clicks."
+            },
+            {
+              "sourceScenario": "should select and deselect all supplied cases through the associated select all label",
+              "sourceLine": 189,
+              "coreIds": [
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "partial",
+              "note": "Core checks native select-all toggles across pages and between lists. It observes checked states and selected counts while the Toolkit spec also checks exact emitted arrays and emission counts."
+            },
+            {
+              "sourceScenario": "should disable the \"select all\" checkbox when there are no shareable Cases",
+              "sourceLine": 252,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances",
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "partial",
+              "note": "Core verifies the labelled checkbox is disabled and empty selection records zero events. It uses its list-specific translated text and does not exercise the Toolkit programmatic disabled-label click."
+            }
+          ]
         }
       ],
       "core": [
@@ -32219,6 +32361,22 @@
             "title": "case list renders the pinned eight-column Toolkit fixture with first-column selection",
             "file": "tests/browser/case-list/case-list.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case list preserves legacy checkbox selectors and namespaces IDs across instances",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case identifiers stay local when translating accessible selection labels",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -32231,7 +32389,8 @@
         "tests/case-list/case-list.test.mjs",
         "tests/browser/case-list/case-list.spec.mjs",
         "tests/contracts.json",
-        "tests/feature-evidence-expanded.test.mjs"
+        "tests/feature-evidence-expanded.test.mjs",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit maintainer and Core SDET",
@@ -32240,7 +32399,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open."
+        "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open.",
+        "The current source accessibility delta is mapped at the rendered boundary. Literal select-all wording, exact mouse-driven output arrays and emission counts, and deployed consumer evidence remain partial."
       ]
     },
     {
