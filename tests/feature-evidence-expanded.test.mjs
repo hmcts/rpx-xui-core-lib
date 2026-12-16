@@ -57,6 +57,43 @@ test('Toolkit current-master caseworker source maps all ten active scenarios', (
   assert.ok([adminId, emptyCacheId].every(id => group?.core.some(contract => contract.id === id)));
 });
 
+test('Toolkit current readonly collection table accounts for all eight source cases without crediting the expansion fix', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts';
+  const sourceHash = 'b5cbc36afa559544b88f9d04b010fd69269239a40a3515b53e0705906c1601a3';
+  const source = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
+    ?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-readonly-collection-table');
+  const legacy = group?.legacy.find(item => item.path === path);
+  const mappings = legacy?.caseMappings ?? [];
+  const prefix = 'Readonly collection table public composition ';
+  const projection = prefix + 'projects declared column order and exact row values through real field readers';
+  const nested = prefix + 'expands distinct nested values and exact formatted case links without mixing persisted rows';
+
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
+    ['partial', sourceHash, { active: 8, skipped: 0 }]);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [sourceHash, source.caseInventory]);
+  assert.deepEqual(mappings.map(item => [item.sourceLine, item.status, item.coreIds]), [
+    [139, 'mapped', [projection]],
+    [148, 'partial', [projection, nested]],
+    [205, 'mapped', [prefix + 'sorts Text rows in both directions through the actual header without losing row data']],
+    [213, 'mapped', [prefix + 'sorts RichTextArea rows in both directions through the actual header without losing row data']],
+    [221, 'mapped', [prefix + 'sorts Number rows numerically in both directions through the actual header without losing row data']],
+    [349, 'partial', [projection, nested]],
+    [381, 'partial', [nested]],
+    [389, 'partial', [nested]]
+  ]);
+  assert.deepEqual(legacy.scenarios, mappings.map(item => item.sourceScenario));
+  const feature = mapping.features.find(item => item.feature === 'Case editor: readonly collection tables');
+  const coreIds = mappings.flatMap(item => item.coreIds);
+  assert.ok(coreIds.every(id => inventory.editorUnit.required.includes(id)
+    && feature?.contracts.editorUnit.includes(id) && group.core.some(item => item.lane === 'editorUnit' && item.id === id)));
+  assert.match(group.rationale, /adds no source-case credit/);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Node userTimeout crosswalk accounts for all eight pinned active source cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'src/common/util/userTimeout.spec.ts';

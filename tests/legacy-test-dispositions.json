@@ -5713,6 +5713,16 @@
                 "should register readonly case field value with form group",
                 "should populate DynamicList field values"
               ]
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+              "sourceSpecSha256": "b5cbc36afa559544b88f9d04b010fd69269239a40a3515b53e0705906c1601a3",
+              "caseInventory": {
+                "active": 8,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "All eight current source cases are enumerated in toolkit-current-readonly-collection-table with scenario-level limits. The Core sort expansion fix is additional behavior with no source-case credit."
             }
           ]
         }
@@ -10859,6 +10869,149 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "No unsupported locale or arbitrary-HTML sort policy is inferred."
+      ]
+    },
+    {
+      "id": "toolkit-current-readonly-collection-table",
+      "family": "toolkit",
+      "contract": "Readonly collection tables render the supplied title, preserve row data when sorted, and expose row-specific nested values and links.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+          "runner": "Karma/Jasmine via ccd-case-ui-toolkit-lib test target at Toolkit master 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "b5cbc36afa559544b88f9d04b010fd69269239a40a3515b53e0705906c1601a3",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a panel with a header for the complex type",
+            "should render a table with a row containing 2 columns for each simple type and 3 columns for each row",
+            "should sort rows based on column name",
+            "should sort rows based on a RichTextArea column",
+            "should sort rows based on Number type",
+            "should render all ccd-field-read elements",
+            "should render all case links",
+            "should render all case link values"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render a panel with a header for the complex type",
+              "coreIds": [
+                "Readonly collection table public composition projects declared column order and exact row values through real field readers"
+              ],
+              "status": "mapped",
+              "note": "Both assert the supplied field label in the panel heading. The Toolkit fixture uses Complex Field; Core uses Companies.",
+              "sourceLine": 139
+            },
+            {
+              "sourceScenario": "should render a table with a row containing 2 columns for each simple type and 3 columns for each row",
+              "coreIds": [
+                "Readonly collection table public composition projects declared column order and exact row values through real field readers",
+                "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows"
+              ],
+              "status": "partial",
+              "note": "Core asserts ordered simple headings and values in each row and distinct nested values. The exact expanded header and renderer counts and order, initial sort widgets and vertical metadata are outside these assertions.",
+              "sourceLine": 148
+            },
+            {
+              "sourceScenario": "should sort rows based on column name",
+              "coreIds": [
+                "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data"
+              ],
+              "status": "mapped",
+              "note": "The rendered sort header proves both directions for a Text column and preserves the row objects and sibling values.",
+              "sourceLine": 205
+            },
+            {
+              "sourceScenario": "should sort rows based on a RichTextArea column",
+              "coreIds": [
+                "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data"
+              ],
+              "status": "mapped",
+              "note": "Core proves the same ascending order and adds the reverse direction through the real header.",
+              "sourceLine": 213
+            },
+            {
+              "sourceScenario": "should sort rows based on Number type",
+              "coreIds": [
+                "Readonly collection table public composition sorts Number rows numerically in both directions through the actual header without losing row data"
+              ],
+              "status": "mapped",
+              "note": "Core exercises the numeric comparator in both directions through the real header while retaining each row object and value.",
+              "sourceLine": 221
+            },
+            {
+              "sourceScenario": "should render all ccd-field-read elements",
+              "coreIds": [
+                "Readonly collection table public composition projects declared column order and exact row values through real field readers",
+                "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows"
+              ],
+              "status": "partial",
+              "note": "Core renders distinguishable simple and nested values through real readers. The source count of 13 mock readers and its per-position ID/value checks remain unproven.",
+              "sourceLine": 349
+            },
+            {
+              "sourceScenario": "should render all case links",
+              "coreIds": [
+                "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows"
+              ],
+              "status": "partial",
+              "note": "Core checks the exact destination of the link in each persisted row. The source also asserts the exact total of two links. That count remains outside the Core per-row destination assertions.",
+              "sourceLine": 381
+            },
+            {
+              "sourceScenario": "should render all case link values",
+              "coreIds": [
+                "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows"
+              ],
+              "status": "partial",
+              "note": "Core checks each public formatted reference and retains the raw reference in the href. The Toolkit identity formatting stub expects raw reference text.",
+              "sourceLine": 389
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition projects declared column order and exact row values through real field readers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition sorts Number rows numerically in both directions through the actual header without losing row data"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "redesign",
+      "rationale": "Real Core readers verify the supplied heading, sort orders and row-specific projection. Expansion following the same row through sorting corrects inherited behavior. The current Toolkit cases sort without first expanding a row, so this correction adds no source-case credit.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+        "tests/editor/readonly-table-contracts.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Open evidence includes exact source header and reader counts and order, vertical label metadata, the total number of case links and raw reference text.",
+        "Live consumer navigation, keyboard focus and accessibility are separate acceptance gates."
       ]
     },
     {
