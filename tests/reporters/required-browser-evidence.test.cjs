@@ -434,6 +434,7 @@ reference-writers|reference writers reject all four malformed CaseLinks and reco
 reference-writers|reference writers recover an unmatched organisation search and select, clear and replace both identity fields
 reference-writers|reference writers show unavailable organisation data without search or selection and retain empty identity fields
 reference-writers|reference writers submit the replacement staff identity after real Material reselection
+reference-writers|reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity
 reference-writers|reference writers recover a judicial lookup error and submit both selected identity fields
 reference-writers|reference writers preserve manual and looked-up address values through the real complex child controls
 reference-writers|reference writers submit UK and global addresses together through real complex child controls
@@ -471,6 +472,7 @@ query-writer|an empty response is rejected while the original query remains visi
 search-filters|Case Search gallery discards legacy criteria on reload while retaining saved preferences
 search-filters|Case Search gallery clears legacy criteria before a jurisdiction is selected
 reference-writers|reference writers retain a saved judicial identity after focus blur and autocomplete dismissal
+reference-writers|reference writers clear both judicial identity fields after deleting a fresh mandatory selection
 hearing-lookups|judge lookup retains unselected text during parent validation and clears on reset
 hearing-lookups|venue lookup retains unselected text during parent validation and clears on reset
 hearing-lookups|lookup disabled inputs lock the native fields and can be enabled again

@@ -2135,6 +2135,20 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
     }
   }
 
+  const identity = ledger.groups.find(group => group.id === 'toolkit-public-caselink-writer-formats');
+  for (const [file, active, mapped] of [
+    ['identity-writer.positive.spec.ts', 6, 6],
+    ['identity-writer.negative.spec.ts', 8, 6],
+  ]) {
+    const path = `playwright_tests/tests/${file}`;
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = identity?.legacy.find(item => item.path === path);
+    assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(record?.disposition, active === mapped ? 'mapped' : 'partial', path);
+    assert.equal(source?.caseMappings.length, active, path);
+    assert.equal(source.caseMappings.filter(item => item.status === 'mapped').length, mapped, path);
+  }
+
   const fieldsUtilsPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils.spec.ts';
   const fieldsUtilsRecord = ledger.sources.toolkit.testFiles.find(record => record.path === fieldsUtilsPath);
   const fieldsUtilsGroup = ledger.groups.find(group => group.id === 'toolkit-fields-utils');

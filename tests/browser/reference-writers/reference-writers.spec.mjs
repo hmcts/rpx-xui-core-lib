@@ -60,6 +60,44 @@ test('reference writers submit the replacement staff identity after real Materia
   expect(await submission(page)).not.toHaveProperty('staff_staffUserControl');
 });
 
+test('reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity', async ({ page }) => {
+  await openWriters(page, '/reference-writers?mixed-staff');
+  const writer = page.getByRole('region', { name: 'Staff writer', exact: true });
+  const input = writer.getByRole('combobox', { name: 'Assigned staff', exact: true });
+  const note = page.getByRole('textbox', { name: 'Unrelated note', exact: true });
+  const status = page.getByTestId('reference-writer-identity-status');
+  await expect(input).toHaveValue('');
+  await expect(input).toHaveClass(/\bng-invalid\b/);
+  await note.fill('Keep the staff note');
+  await submit(page);
+  await expect(status).toHaveText('INVALID');
+
+  await input.fill('Alex');
+  const listbox = page.getByRole('listbox');
+  await expect(listbox.getByRole('option')).toHaveText([
+    'Alex Staff (alex.staff@example.invalid)',
+    'Alex Judge (alex.judge@example.invalid)'
+  ]);
+  await listbox.getByRole('option', { name: 'Alex Staff (alex.staff@example.invalid)', exact: true }).click();
+  await expect(input).toHaveValue('Alex Staff');
+  await expect(input).toHaveClass(/\bng-valid\b/);
+  await submit(page);
+  await expect(status).toHaveText('VALID');
+  await expect.poll(async () => (await submission(page))?.staff).toEqual({ idamId: 'shared-user' });
+
+  await input.press('ControlOrMeta+A');
+  await input.press('Backspace');
+  await note.click();
+  await expect(input).toHaveValue('');
+  await expect(input).toHaveClass(/\bng-invalid\b/);
+  await submit(page);
+  await expect(status).toHaveText('INVALID');
+  await expect.poll(async () => (await submission(page))?.staff).toEqual({ idamId: null });
+  const payload = await submission(page);
+  expect(payload).toHaveProperty('safe', 'Keep the staff note');
+  expect(payload).not.toHaveProperty('staff_staffUserControl');
+});
+
 test('reference writers retain a saved judicial identity after focus blur and autocomplete dismissal', async ({ page }) => {
   await openWriters(page, '/reference-writers?saved-judicial');
   const input = page.getByRole('region', { name: 'Judicial writer', exact: true }).getByRole('combobox', { name: /^Assigned judicial user/ });
@@ -74,6 +112,44 @@ test('reference writers retain a saved judicial identity after focus blur and au
     judicial: { idamId: 'judge-one', personalCode: 'JUDGE-ONE' }, safe: 'Keep the edited note'
   });
   expect(await submission(page)).not.toHaveProperty('judicial_judicialUserControl');
+});
+
+test('reference writers clear both judicial identity fields after deleting a fresh mandatory selection', async ({ page }) => {
+  await openWriters(page, '/reference-writers?mandatory-judicial');
+  const writer = page.getByRole('region', { name: 'Judicial writer', exact: true });
+  const input = writer.getByRole('combobox', { name: 'Assigned judicial user', exact: true });
+  const note = page.getByRole('textbox', { name: 'Unrelated note', exact: true });
+  const status = page.getByTestId('reference-writer-identity-status');
+  await expect(input).toHaveValue('');
+  await expect(input).toHaveClass(/\bng-invalid\b/);
+  await note.fill('Keep the judicial note');
+  await submit(page);
+  await expect(status).toHaveText('INVALID');
+
+  await input.fill('Taylor');
+  await page.getByRole('listbox').getByRole('option', { name: 'Judge Taylor (judge@example.invalid)', exact: true }).click();
+  await expect(input).toHaveValue('Judge Taylor (judge@example.invalid)');
+  await expect(input).toHaveClass(/\bng-valid\b/);
+  await submit(page);
+  await expect(status).toHaveText('VALID');
+  await expect.poll(async () => (await submission(page))?.judicial).toEqual({
+    idamId: 'judge-one', personalCode: 'JUDGE-ONE'
+  });
+
+  await input.press('ControlOrMeta+A');
+  await input.press('Backspace');
+  await note.click();
+  await expect(input).toHaveValue('');
+  await expect(input).toHaveClass(/\bng-invalid\b/);
+  await submit(page);
+  await expect(status).toHaveText('INVALID');
+
+  await expect.poll(async () => (await submission(page))?.judicial).toEqual({
+    idamId: null, personalCode: null
+  });
+  const payload = await submission(page);
+  expect(payload).toHaveProperty('safe', 'Keep the judicial note');
+  expect(payload).not.toHaveProperty('judicial_judicialUserControl');
 });
 
 test('reference writers recover a judicial lookup error and submit both selected identity fields', async ({ page }) => {

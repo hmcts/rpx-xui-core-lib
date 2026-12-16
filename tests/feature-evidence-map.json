@@ -6009,6 +6009,21 @@
       }
     },
     {
+      "feature": "Toolkit identity writers",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reference writers clear both judicial identity fields after deleting a fresh mandatory selection"
+          }
+        ]
+      }
+    },
+    {
       "feature": "Toolkit editor shell modules",
       "contracts": {
         "browser": [

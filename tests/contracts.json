@@ -2795,6 +2795,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity",
+        "feature": "reference-writers",
+        "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "reference writers recover a judicial lookup error and submit both selected identity fields",
         "feature": "reference-writers",
         "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
@@ -2958,6 +2964,12 @@
       {
         "projectName": "chromium",
         "title": "reference writers retain a saved judicial identity after focus blur and autocomplete dismissal",
+        "feature": "reference-writers",
+        "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference writers clear both judicial identity fields after deleting a fresh mandatory selection",
         "feature": "reference-writers",
         "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
       },
