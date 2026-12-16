@@ -1956,6 +1956,7 @@
   "Case field predicates migration contract does not match a field against a different display context",
   "Case field predicates migration contract recognises label fields and safely rejects absent or non-label field types",
   "migrated read-only identity fields shows the caseworker name and clears the loading state",
+  "Toolkit reference identity read parity renders the selected organisation, judicial identity and independent staff fallback together",
   "migrated read-only identity fields falls back to judicial full name when the staff lookup misses",
   "migrated read-only identity fields uses known-as when a judicial full name is absent",
   "migrated read-only identity fields does not request a staff identity when the saved value has no idam id",

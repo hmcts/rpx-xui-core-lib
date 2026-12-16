@@ -209,11 +209,27 @@ describe('Query qualification', () => {
 
     fixture.destroy();
     expect(language$.observed).toBe(false);
+    const initiallyWelsh = TestBed.createComponent(QualificationHost);
+    initiallyWelsh.componentInstance.detail = bilingual;
+    await renderChanges(initiallyWelsh);
+    await expect.poll(() => root(initiallyWelsh).querySelector('ccd-markdown h2')?.textContent)
+      .toBe('Canllawiau yn Gymraeg');
+    initiallyWelsh.destroy();
+
     const fallback = TestBed.createComponent(QualificationHost);
     fallback.componentInstance.detail = englishOnly;
     await renderChanges(fallback);
     await expect.poll(() => root(fallback).querySelector('ccd-markdown h2')?.textContent).toBe('English fallback');
     fallback.destroy();
+
+    const nullWelsh = TestBed.createComponent(QualificationHost);
+    nullWelsh.componentInstance.detail = {
+      ...englishOnly, markdown: '## English guidance with a null Welsh value', markdown_cy: null
+    };
+    await renderChanges(nullWelsh);
+    await expect.poll(() => root(nullWelsh).querySelector('ccd-markdown h2')?.textContent)
+      .toBe('English guidance with a null Welsh value');
+    nullWelsh.destroy();
 
     const absent = TestBed.createComponent(QualifyingQuestionDetailComponent);
     await renderChanges(absent);

@@ -129,6 +129,35 @@ test('Toolkit organisation writer and close-query construction cases map to the 
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('Toolkit Welsh Markdown source maps language changes and the explicit null fallback', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/directives/welsh-translated-markdown/welsh-translated-markdown.directive.spec.ts';
+  const hash = '7688c3811c00617961d9838b2d1272886834b69afb29bfc154a832ddee84b85c';
+  const id = 'Query qualification renders Welsh detail and English fallback with the host Markdown renderer';
+  const group = ledger.groups.find(item => item.id === 'toolkit-welsh-translated-markdown');
+  const source = group?.legacy[0];
+  const inventoryRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+
+  assert.deepEqual([source?.path, source?.sourceSpecSha256, source?.caseInventory],
+    [path, hash, { active: 4, skipped: 0 }]);
+  assert.deepEqual([inventoryRecord?.disposition, inventoryRecord?.sourceSpecSha256, inventoryRecord?.caseInventory],
+    ['mapped', hash, { active: 4, skipped: 0 }]);
+  assert.deepEqual(source.caseMappings.map(row => [row.sourceScenario, row.sourceLine]), [
+    ['should display English markdown by default', 58],
+    ['should display Welsh markdown when language is "cy"', 64],
+    ['should fall back to English if markdown_cy is missing', 72],
+    ['should update content when language changes dynamically', 85]
+  ]);
+  assert.ok(source.caseMappings.every(row => row.status === 'mapped' && row.coreIds.length === 1 && row.coreIds[0] === id));
+  assert.match(source.caseMappings[2].note, /explicit null/);
+  assert.deepEqual(group.core, [{ lane: 'editorUnit', id }]);
+  assert.ok(inventory.editorUnit.required.includes(id) && required.includes(id));
+  assert.ok(mapping.features.find(item => item.feature === 'Query qualification')?.contracts.editorUnit.includes(id));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit query detail and completion construction map to existing rendered Core fixtures', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
