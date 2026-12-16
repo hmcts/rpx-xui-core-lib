@@ -1666,6 +1666,18 @@
           {
             "projectName": "chromium",
             "title": "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+          },
+          {
+            "projectName": "chromium",
+            "title": "LocationService sends the location search GET and exposes the returned location",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "LocationService exposes a location search GET 502 and clears stale results",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
           }
         ],
         "package": [
@@ -2038,6 +2050,22 @@
           {
             "projectName": "chromium",
             "title": "FindPerson HTTP 500 replaces stale results with the empty contract",
+            "feature": "find-person"
+          },
+          {
+            "projectName": "chromium",
+            "title": "FindAPersonService excludes the assigned caseworker from the HTTP results",
+            "feature": "find-person"
+          },
+          {
+            "projectName": "chromium",
+            "title": "FindPerson waits for both all-role lookups before showing judicial-first results",
+            "feature": "find-person",
+            "file": "tests/browser/find-person/person.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "FindAPersonService exposes a caseworker network failure after a successful search",
             "feature": "find-person"
           },
           {
@@ -3536,6 +3564,26 @@
           },
           {
             "projectName": "chromium",
+            "title": "selects Step-free access and moves the flag writer to comments"
+          },
+          {
+            "projectName": "chromium",
+            "title": "writes the activation reason to the case flag while retaining the original comment"
+          },
+          {
+            "projectName": "chromium",
+            "title": "requires a flag type and clears the rendered warning after a valid selection"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders unavailable flag reference data with no flag type choices"
+          },
+          {
+            "projectName": "chromium",
+            "title": "requires a reason to reject a requested flag and clears the reason error after correction"
+          },
+          {
+            "projectName": "chromium",
             "title": "blocks typed interpreter search and submits the selected English fallback in Welsh"
           },
           {
@@ -4997,7 +5045,8 @@
         "editorUnit": [
           "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
           "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
-          "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
+          "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
+          "Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply"
         ],
         "browser": [
           {
@@ -5092,7 +5141,8 @@
           "FindService leaves the selected services unchanged when the removed option is absent",
           "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy",
           "search service filters by unselected key and case-insensitive label and emits the configured option",
-          "default service selection clears and repopulates the FormArray through public transitions"
+          "default service selection clears and repopulates the FormArray through public transitions",
+          "FindService stages an option without changing or emitting the populated form before Add"
         ],
         "browser": [
           {
@@ -6074,6 +6124,8 @@
           "Search result pagination summary reports the final local page for a result set without drafts",
           "Search result pagination summary retains the server draft offset on a delegated partial final page",
           "Search result pagination summary does not display a range for an empty delegated result",
+          "Search result pagination summary preserves selected case states when paging and treats an empty selection as unfiltered",
+          "Search result pagination summary preserves legacy scalar query values and skips unusable array entries",
           "Search result field rendering renders structured, rich text, linked case and document values using the real field outlets",
           "Search result field rendering renders activity for the matching result after the host authorizes and returns batched case activity",
           "Search result field rendering uses the caller HTTP interceptor and Markdown configuration inside a standalone results table",
@@ -6914,6 +6966,22 @@
           {
             "projectName": "chromium",
             "title": "query management hides follow-up from judiciary users"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management sorts subjects in both directions and restores the list after hearing details"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management permits another follow-up for a configured service while the previous one awaits a response"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management withholds follow-up while a hearing query awaits its first response"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management withholds follow-up while a previous follow-up awaits a response"
           }
         ],
         "editorUnit": [
@@ -8466,6 +8534,23 @@
       "contracts": {
         "editorUnit": [
           "Toolkit NavigationNotifierService parity emits the DRAFT_DELETED origin unchanged on the public navigation stream"
+        ]
+      }
+    },
+    {
+      "feature": "WaysToPay HTTP response rendering",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "shows WaysToPay empty-state guidance without actions after an empty payment groups response",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         ]
       }
     }

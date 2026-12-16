@@ -60,7 +60,7 @@ export class SearchResultComponent implements OnChanges, OnInit {
   public caseType: CaseType;
 
   @Input()
-  public caseState: CaseState;
+  public caseState: CaseState | CaseState[];
 
   @Input()
   public caseFilterFG: FormGroup;
@@ -117,7 +117,7 @@ export class SearchResultComponent implements OnChanges, OnInit {
     init?: boolean,
     jurisdiction?: Jurisdiction,
     caseType?: CaseType,
-    caseState?: CaseState,
+    caseState?: CaseState | CaseState[],
     formGroup?: FormGroup,
     metadataFields?: string[],
     page?: number
@@ -318,7 +318,7 @@ export class SearchResultComponent implements OnChanges, OnInit {
     const queryParams: Record<string, string> = {};
     queryParams[SearchResultComponent.PARAM_JURISDICTION] = this.selected.jurisdiction ? this.selected.jurisdiction.id : null;
     queryParams[SearchResultComponent.PARAM_CASE_TYPE] = this.selected.caseType ? this.selected.caseType.id : null;
-    queryParams[SearchResultComponent.PARAM_CASE_STATE] = this.selected.caseState ? this.selected.caseState.id : null;
+    queryParams[SearchResultComponent.PARAM_CASE_STATE] = this.getCaseStateQueryParam(this.selected.caseState);
     this.changePage.emit({
       selected: this.selected,
       queryParams
@@ -331,6 +331,19 @@ export class SearchResultComponent implements OnChanges, OnInit {
       }
       topContainer.focus();
     }
+  }
+
+  public hasSelectedCaseState(): boolean {
+    return Array.isArray(this.caseState) ? this.caseState.length > 0 : !!this.caseState;
+  }
+
+  private getCaseStateQueryParam(caseState: CaseState | CaseState[]): string {
+    if (!Array.isArray(caseState)) {
+      return caseState ? caseState.id : null;
+    }
+
+    const stateIds = caseState.map(state => state?.id).filter(id => typeof id === 'string' && id.trim().length > 0);
+    return stateIds.length > 0 ? stateIds.join(',') : null;
   }
 
   public buildCaseField(col: SearchResultViewColumn, result: SearchResultViewItem): CaseField {

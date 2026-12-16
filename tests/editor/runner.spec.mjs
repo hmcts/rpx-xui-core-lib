@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { emptyPaymentGroups, openWaysToPay, unpaidServiceRequest } from './payment-read-browser-fixture.mjs';
 
 test('loads the editor browser host without errors', async ({ page }) => {
   const errors = [];
@@ -7,6 +8,39 @@ test('loads the editor browser host without errors', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('Editor browser host');
   expect(errors).toEqual([]);
+});
+
+test.describe('Public WaysToPay response rendering', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('shows WaysToPay empty-state guidance without actions after an empty payment groups response', async ({ page, baseURL }) => {
+    const { payment, response, unexpectedRequests, browserErrors } = await openWaysToPay(page, baseURL, emptyPaymentGroups);
+    expect(await response.json()).toEqual(emptyPaymentGroups);
+    await expect(payment).toHaveCount(1);
+    await expect(payment.getByRole('heading', {
+      name: 'If you are expecting to pay and are not able to see a service request,'
+    })).toBeVisible();
+    await expect(payment.getByText('please refresh and try in some time.', { exact: true })).toBeVisible();
+    await expect(payment.getByRole('link', { name: 'Review', exact: true })).toHaveCount(0);
+    await expect(payment.getByRole('link', { name: 'Pay now', exact: true })).toHaveCount(0);
+    expect(unexpectedRequests).toEqual([]);
+    expect(browserErrors).toEqual([]);
+  });
+
+  test('renders the unpaid WaysToPay service request amount and Review action from payment groups', async ({ page, baseURL }) => {
+    const { payment, response, unexpectedRequests, browserErrors } = await openWaysToPay(page, baseURL, unpaidServiceRequest);
+    expect(await response.json()).toEqual(unpaidServiceRequest);
+    await expect(payment).toHaveCount(1);
+    const row = payment.getByRole('row', { name: /SR-001/ });
+    await expect(row).toContainText('Not paid');
+    await expect(row).toContainText('£125.50');
+    await expect(row.getByRole('link', { name: 'Review', exact: true })).toBeVisible();
+    await expect(payment.getByRole('heading', {
+      name: 'If you are expecting to pay and are not able to see a service request,'
+    })).toHaveCount(0);
+    expect(unexpectedRequests).toEqual([]);
+    expect(browserErrors).toEqual([]);
+  });
 });
 
 test('clears a stale staff identity after unmatched replacement text loses focus', async ({ page }) => {
@@ -1386,6 +1420,115 @@ test('writes a new case flag through the real wizard while preserving persisted 
   expect((await evidence()).submission).not.toHaveProperty('snapshotDetails');
   expect((await evidence()).submission.caseCacheRemovals).toBe(1);
   expect(errors).toEqual([]);
+});
+
+test('selects Step-free access and moves the flag writer to comments', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.mountFlagWriterStepsHost('create'));
+  const host = page.getByTestId('flag-writer-steps');
+  const next = host.getByRole('button', { name: 'Continue flag journey' });
+  await host.getByRole('radio', { name: 'Fictional party' }).check();
+  await next.click();
+
+  await host.getByRole('radio', { name: 'Step-free access', exact: true }).check();
+  await next.click();
+
+  await expect(host.getByRole('heading', { name: 'Add comments for this flag' })).toBeVisible();
+  expect(JSON.parse(await host.getByTestId('flag-writer-steps-evidence').textContent())).toMatchObject({
+    selectedType: { flagCode: 'RA0001', name: 'Step-free access' }, errorMessages: []
+  });
+});
+
+test('requires a flag type and clears the rendered warning after a valid selection', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.mountFlagWriterStepsHost('create'));
+  const host = page.getByTestId('flag-writer-steps');
+  const next = host.getByRole('button', { name: 'Continue flag journey' });
+  await host.getByRole('radio', { name: 'Fictional party' }).check();
+  await next.click();
+
+  await next.click();
+  const warning = host.locator('#flag-type-not-selected-error-message');
+  const summary = host.getByRole('alert');
+  await expect(warning).toContainText('Please select a flag type');
+  await expect(summary.getByRole('link', { name: 'Please select a flag type' }))
+    .toHaveAttribute('href', '#conditional-radios-list');
+
+  await host.getByRole('radio', { name: 'Step-free access', exact: true }).check();
+  await next.click();
+  await expect(warning).toHaveCount(0);
+  await expect(summary).toHaveCount(0);
+  await expect(host.getByRole('heading', { name: 'Add comments for this flag' })).toBeVisible();
+  expect(JSON.parse(await host.getByTestId('flag-writer-steps-evidence').textContent()).errorMessages).toEqual([]);
+});
+
+test('renders unavailable flag reference data with no flag type choices', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.mountFlagWriterStepsHost('refdata-unavailable'));
+  const host = page.getByTestId('flag-writer-steps');
+  await host.getByRole('radio', { name: 'Fictional party' }).check();
+  await host.getByRole('button', { name: 'Continue flag journey' }).click();
+
+  await expect(host.getByRole('alert').getByRole('link', { name: 'Flag reference data unavailable' }))
+    .toHaveAttribute('href', '#conditional-radios-list');
+  await expect(host.getByRole('radio')).toHaveCount(0);
+  await expect(host.getByRole('heading', { name: 'Add comments for this flag' })).toHaveCount(0);
+  expect(JSON.parse(await host.getByTestId('flag-writer-steps-evidence').textContent())).toMatchObject({
+    errorMessages: [{ description: 'Flag reference data unavailable', fieldId: 'conditional-radios-list' }],
+    reviewRequested: false
+  });
+});
+
+test('requires a reason to reject a requested flag and clears the reason error after correction', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.mountFlagWriterStepsHost('update'));
+  const host = page.getByTestId('flag-writer-steps');
+  const next = host.getByRole('button', { name: 'Continue flag journey' });
+  await host.getByRole('radio', { name: /Step-free access/ }).check();
+  await next.click();
+
+  await host.getByRole('radio', { name: 'Not approved', exact: true }).check();
+  await next.click();
+  const message = 'Comments and/or the name of the person approving the decision should be entered';
+  const warning = host.locator('#update-flag-status-reason-not-entered-error-message');
+  const summary = host.getByRole('alert');
+  await expect(warning).toContainText(message);
+  await expect(summary.getByRole('link', { name: message })).toHaveAttribute('href', '#flagStatusReasonChange');
+  expect(JSON.parse(await host.getByTestId('flag-writer-steps-evidence').textContent())).toMatchObject({
+    reviewRequested: false, valid: false, details: [{ id: 'flag-1', value: { status: 'Requested' } }]
+  });
+
+  await host.locator('#flagStatusReasonChange').fill('Request withdrawn');
+  await next.click();
+  await expect(warning).toHaveCount(0);
+  await expect(summary).toHaveCount(0);
+  expect(JSON.parse(await host.getByTestId('flag-writer-steps-evidence').textContent())).toMatchObject({
+    errorMessages: [], reviewRequested: true, valid: true,
+    details: [{ id: 'flag-1', value: { status: 'Not approved', flagUpdateComment: 'Request withdrawn' } }]
+  });
+});
+
+test('writes the activation reason to the case flag while retaining the original comment', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.mountFlagWriterStepsHost('update'));
+  const host = page.getByTestId('flag-writer-steps');
+  const next = host.getByRole('button', { name: 'Continue flag journey' });
+  await host.getByRole('radio', { name: /Step-free access/ }).check();
+  await next.click();
+
+  await expect(host.getByRole('textbox', { name: 'Update flag "Step-free access" comments', exact: true })).toHaveValue('Needs step-free access');
+  await host.getByRole('radio', { name: 'Active', exact: true }).check();
+  await host.locator('#flagStatusReasonChange').fill('Access arranged');
+  await next.click();
+
+  expect(JSON.parse(await host.getByTestId('flag-writer-steps-evidence').textContent())).toMatchObject({
+    errorMessages: [], reviewRequested: true, valid: true,
+    details: [{
+      id: 'flag-1',
+      value: { status: 'Active', flagUpdateComment: 'Access arranged', flagComment: 'Needs step-free access' }
+    }],
+    originalDetails: [{ id: 'flag-1', value: { status: 'Requested', flagComment: 'Needs step-free access' } }]
+  });
 });
 
 async function openWelshInterpreter(page) {

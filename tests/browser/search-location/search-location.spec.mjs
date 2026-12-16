@@ -181,3 +181,64 @@ test('blank opt-in preserves the external name and explicit text takes precedenc
   await expect(input).toHaveAccessibleName('Override location');
   await expect(input).toHaveAttribute('aria-label', 'Override location');
 });
+
+const locationServiceRoute = '**/api/prd/location/getLocations?*';
+const locationQuery = { serviceIds: 'CIVIL', locationType: 'hearing', searchTerm: 'London' };
+const hearingCentre = { site_name: 'London Hearing Centre', epimms_id: 'location-1' };
+
+test('LocationService sends the location search GET and exposes the returned location', async ({ page }) => {
+  await page.route(locationServiceRoute, route => route.fulfill({ json: [hearingCentre] }));
+  await page.goto('/search-location?location-service');
+
+  const responsePromise = page.waitForResponse(locationServiceRoute);
+  await page.getByRole('button', { name: 'Search locations', exact: true }).click();
+  const response = await responsePromise;
+
+  expect(response.request().method()).toBe('GET');
+  expect(Object.fromEntries(new URL(response.url()).searchParams)).toEqual(locationQuery);
+  expect(response.status()).toBe(200);
+  await expect(page.getByTestId('location-service-state')).toHaveText('ready');
+  const results = page.getByTestId('location-service-results');
+  await expect.poll(async () => JSON.parse(await results.innerText())).toEqual([hearingCentre]);
+});
+
+test('LocationService exposes a location search GET 502 and clears stale results', async ({ page }) => {
+  await page.route(locationServiceRoute, route => route.fulfill({ json: [hearingCentre] }), { times: 1 });
+  await page.goto('/search-location?location-service');
+  const search = page.getByRole('button', { name: 'Search locations', exact: true });
+  const state = page.getByTestId('location-service-state');
+  const results = page.getByTestId('location-service-results');
+  await search.click();
+  await expect(state).toHaveText('ready');
+  await expect(results).toContainText(hearingCentre.site_name);
+
+  /** @type {(route: import('@playwright/test').Route) => void} */
+  let holdLookup = () => {};
+  /** @type {Promise<import('@playwright/test').Route>} */
+  const pendingLookup = new Promise(resolve => { holdLookup = resolve; });
+  let releaseLookup = () => {};
+  const allowedToRespond = new Promise(resolve => { releaseLookup = () => resolve(undefined); });
+  await page.route(locationServiceRoute, async route => {
+    holdLookup(route);
+    await allowedToRespond;
+    await route.fulfill({ status: 502, body: 'location service unavailable' });
+  }, { times: 1 });
+
+  try {
+    await search.click();
+    const route = await pendingLookup;
+    expect(route.request().method()).toBe('GET');
+    expect(Object.fromEntries(new URL(route.request().url()).searchParams)).toEqual(locationQuery);
+    await expect(state).toHaveText('loading');
+    await expect(results).toContainText(hearingCentre.site_name);
+
+    const response = page.waitForResponse(candidate => candidate.request() === route.request());
+    releaseLookup();
+    expect((await response).status()).toBe(502);
+    await expect(state).toHaveText('error');
+    await expect(results).toHaveText('[]');
+  } finally {
+    releaseLookup();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+});

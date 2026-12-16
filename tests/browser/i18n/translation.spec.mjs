@@ -145,28 +145,54 @@ test('a malformed Welsh response falls back without caching and retries successf
 });
 
 test('a late Welsh response preserves English and is reused after switching back', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
   const held = await holdWelshTranslation(page);
-  await page.goto('/translation');
-  await expect(page.getByTestId('translation')).toHaveText('Hello world');
-  await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
-  const requested = page.waitForRequest('**/translations/cy');
-  await page.getByRole('button', { name: 'Cymraeg' }).click();
-  await requested;
-  await expect(page.getByTestId('translation')).toContainText('[Translation in progress]');
-  await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
-  await expect(page.getByTestId('language')).toHaveText('cy');
-  await page.getByRole('button', { name: 'English' }).click();
-  await expect(page.getByTestId('translation')).toHaveText('Hello world');
-  await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
-  held.release();
-  await expect.poll(() => cachedTranslations(page)).toEqual([
-    expect.objectContaining({ phrase: 'Hello world', lang: 'cy', translation: { translation: 'Helo byd' } }),
-  ]);
-  await expect(page.getByTestId('language')).toHaveText('en');
-  await expect(page.getByTestId('translation')).toHaveText('Hello world');
-  await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
-  await page.getByRole('button', { name: 'Cymraeg' }).click();
-  await expect(page.getByTestId('translation')).toHaveText('Helo byd');
-  await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'cy');
-  expect(held.requests).toEqual([{ phrases: ['Hello world'] }]);
+
+  try {
+    await page.goto('/translation');
+    await expect(page.getByTestId('translation')).toHaveText('Hello world');
+    await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
+    const [originalRequest] = await Promise.all([
+      page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/translations/cy'),
+      page.getByRole('button', { name: 'Cymraeg' }).click(),
+    ]);
+    await expect(page.getByTestId('translation')).toContainText('[Translation in progress]');
+    await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
+    await expect(page.getByTestId('language')).toHaveText('cy');
+    await page.getByRole('button', { name: 'English' }).click();
+    await expect(page.getByTestId('translation')).toHaveText('Hello world');
+    await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
+    await expect(page.getByTestId('language')).toHaveText('en');
+    const response = page.waitForResponse(candidate => candidate.request() === originalRequest);
+    held.release();
+    const delivered = await response;
+    expect(delivered.status()).toBe(200);
+    expect(await delivered.finished()).toBeNull();
+    await expect.poll(() => cachedTranslations(page)).toEqual([
+      expect.objectContaining({ phrase: 'Hello world', lang: 'cy', translation: { translation: 'Helo byd' } }),
+    ]);
+    await expect(page.getByTestId('language')).toHaveText('en');
+    await expect(page.getByTestId('translation')).toHaveText('Hello world');
+    await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
+    await expect(page.getByText('Helo byd', { exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Cymraeg' }).click();
+    await expect(page.getByTestId('language')).toHaveText('cy');
+    await expect(page.getByTestId('translation')).toHaveText('Helo byd');
+    await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'cy');
+
+    // Use the pinned source's observation window to catch requests queued after cache reuse.
+    const unexpectedRequest = page.waitForRequest(request => request.method() === 'POST'
+      && new URL(request.url()).pathname === '/translations/cy', { timeout: 700 })
+      .catch(error => error.name === 'TimeoutError' ? null : error);
+    expect(await unexpectedRequest, 'cached Welsh reuse sends no second request').toBeNull();
+    expect(held.requests).toEqual([{ phrases: ['Hello world'] }]);
+    expect(errors, 'unexpected page or console errors').toEqual([]);
+  } finally {
+    held.release();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
 });

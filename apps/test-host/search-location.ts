@@ -11,6 +11,7 @@ import type { FilterFieldConfig } from '@hmcts/rpx-xui-core-lib/ui/search-locati
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 
+const locationServiceMode = new URLSearchParams(window.location.search).has('location-service');
 const locationRequests: Array<{ serviceIds: string; locationType: string; searchTerm: string }> = [];
 const cachedLocationRequests: string[] = [];
 const cachedLocations: LocationByEPIMMSModel[] = [
@@ -25,7 +26,11 @@ window.locationHarness = {
 };
 
 @Component({ selector:'core-search-location-host', imports:[JsonPipe, SearchLocationModule], template:`<main><h1>Location search</h1>
-@if (cacheMode) {
+@if (locationServiceMode) {
+<button type="button" (click)="searchLocations()">Search locations</button>
+<output data-testid="location-service-state">{{locationServiceState}}</output>
+<pre data-testid="location-service-results">{{locationServiceResults | json}}</pre>
+} @else if (cacheMode) {
 <label for="cached-location">Cached location</label>
 <exui-search-location inputId="cached-location" accessibleLabel="Cached location" [form]="cacheForm" [field]="cacheField" [selectedLocations]="cachedSelection" (locationSelected)="pendingCachedLocation=$event"></exui-search-location>
 <button type="button" (click)="addCachedLocation()">Add cached location</button>
@@ -41,6 +46,9 @@ window.locationHarness = {
 class SearchGallery {
   selected = ''; selectedId = ''; label = new URLSearchParams(window.location.search).has('label'); contract = new URLSearchParams(window.location.search).has('contract');
   readonly cacheMode = new URLSearchParams(window.location.search).has('cache');
+  readonly locationServiceMode = locationServiceMode;
+  locationServiceState = 'idle';
+  locationServiceResults: LocationByEPIMMSModel[] = [];
   readonly lookupRecovery = new URLSearchParams(window.location.search).has('lookup-recovery');
   name: string | null = 'Booking location';
   externalName: string | null = null;
@@ -48,13 +56,28 @@ class SearchGallery {
   readonly cacheField: FilterFieldConfig = { name: 'locations', type: 'find-location', minSelected: 0, maxSelected: 5, options: [], servicesField: 'services' };
   cachedSelection: LocationByEPIMMSModel[] = [];
   pendingCachedLocation?: LocationByEPIMMSModel;
-  constructor(public translation: RpxTranslationService) {}
+  constructor(public translation: RpxTranslationService, private readonly locationService: LocationService) {}
+
+  searchLocations(): void {
+    this.locationServiceState = 'loading';
+    this.locationService.searchLocations('CIVIL', 'hearing', 'London').subscribe({
+      next: (locations) => {
+        this.locationServiceResults = locations;
+        this.locationServiceState = 'ready';
+      },
+      error: () => {
+        this.locationServiceResults = [];
+        this.locationServiceState = 'error';
+      }
+    });
+  }
+
   addCachedLocation() {
     if (this.pendingCachedLocation) this.cachedSelection = [...this.cachedSelection, this.pendingCachedLocation];
   }
 }
 export function startSearchLocationGallery() {
-  const useRealLocationService = new URLSearchParams(window.location.search).has('lookup-http-failure');
+  const useRealLocationService = locationServiceMode || new URLSearchParams(window.location.search).has('lookup-http-failure');
   return bootstrapApplication(SearchGallery, {providers:[
     importProvidersFrom(RpxTranslationModule.forRoot({baseUrl:'/translations', debounceTimeMs:20, validity:{days:1}, testMode:false})),
     ...(useRealLocationService ? [provideHttpClient()] : [{provide:LocationService,useValue:{getAllLocations: (_url: string, serviceIds: string, locationType: string, searchTerm: string) => {
