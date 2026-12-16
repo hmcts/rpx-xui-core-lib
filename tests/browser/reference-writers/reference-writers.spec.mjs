@@ -60,6 +60,44 @@ test('reference writers submit the replacement staff identity after real Materia
   expect(await submission(page)).not.toHaveProperty('staff_staffUserControl');
 });
 
+test('reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity', async ({ page }) => {
+  await openWriters(page, '/reference-writers?mixed-staff');
+  const writer = page.getByRole('region', { name: 'Staff writer', exact: true });
+  const input = writer.getByRole('combobox', { name: 'Assigned staff', exact: true });
+  const note = page.getByRole('textbox', { name: 'Unrelated note', exact: true });
+  const status = page.getByTestId('reference-writer-identity-status');
+  await expect(input).toHaveValue('');
+  await expect(input).toHaveClass(/\bng-invalid\b/);
+  await note.fill('Keep the staff note');
+  await submit(page);
+  await expect(status).toHaveText('INVALID');
+
+  await input.fill('Alex');
+  const listbox = page.getByRole('listbox');
+  await expect(listbox.getByRole('option')).toHaveText([
+    'Alex Staff (alex.staff@example.invalid)',
+    'Alex Judge (alex.judge@example.invalid)'
+  ]);
+  await listbox.getByRole('option', { name: 'Alex Staff (alex.staff@example.invalid)', exact: true }).click();
+  await expect(input).toHaveValue('Alex Staff');
+  await expect(input).toHaveClass(/\bng-valid\b/);
+  await submit(page);
+  await expect(status).toHaveText('VALID');
+  await expect.poll(async () => (await submission(page))?.staff).toEqual({ idamId: 'shared-user' });
+
+  await input.press('ControlOrMeta+A');
+  await input.press('Backspace');
+  await note.click();
+  await expect(input).toHaveValue('');
+  await expect(input).toHaveClass(/\bng-invalid\b/);
+  await submit(page);
+  await expect(status).toHaveText('INVALID');
+  await expect.poll(async () => (await submission(page))?.staff).toEqual({ idamId: null });
+  const payload = await submission(page);
+  expect(payload).toHaveProperty('safe', 'Keep the staff note');
+  expect(payload).not.toHaveProperty('staff_staffUserControl');
+});
+
 test('reference writers retain a saved judicial identity after focus blur and autocomplete dismissal', async ({ page }) => {
   await openWriters(page, '/reference-writers?saved-judicial');
   const input = page.getByRole('region', { name: 'Judicial writer', exact: true }).getByRole('combobox', { name: /^Assigned judicial user/ });
@@ -76,6 +114,44 @@ test('reference writers retain a saved judicial identity after focus blur and au
   expect(await submission(page)).not.toHaveProperty('judicial_judicialUserControl');
 });
 
+test('reference writers clear both judicial identity fields after deleting a fresh mandatory selection', async ({ page }) => {
+  await openWriters(page, '/reference-writers?mandatory-judicial');
+  const writer = page.getByRole('region', { name: 'Judicial writer', exact: true });
+  const input = writer.getByRole('combobox', { name: 'Assigned judicial user', exact: true });
+  const note = page.getByRole('textbox', { name: 'Unrelated note', exact: true });
+  const status = page.getByTestId('reference-writer-identity-status');
+  await expect(input).toHaveValue('');
+  await expect(input).toHaveClass(/\bng-invalid\b/);
+  await note.fill('Keep the judicial note');
+  await submit(page);
+  await expect(status).toHaveText('INVALID');
+
+  await input.fill('Taylor');
+  await page.getByRole('listbox').getByRole('option', { name: 'Judge Taylor (judge@example.invalid)', exact: true }).click();
+  await expect(input).toHaveValue('Judge Taylor (judge@example.invalid)');
+  await expect(input).toHaveClass(/\bng-valid\b/);
+  await submit(page);
+  await expect(status).toHaveText('VALID');
+  await expect.poll(async () => (await submission(page))?.judicial).toEqual({
+    idamId: 'judge-one', personalCode: 'JUDGE-ONE'
+  });
+
+  await input.press('ControlOrMeta+A');
+  await input.press('Backspace');
+  await note.click();
+  await expect(input).toHaveValue('');
+  await expect(input).toHaveClass(/\bng-invalid\b/);
+  await submit(page);
+  await expect(status).toHaveText('INVALID');
+
+  await expect.poll(async () => (await submission(page))?.judicial).toEqual({
+    idamId: null, personalCode: null
+  });
+  const payload = await submission(page);
+  expect(payload).toHaveProperty('safe', 'Keep the judicial note');
+  expect(payload).not.toHaveProperty('judicial_judicialUserControl');
+});
+
 test('reference writers recover a judicial lookup error and submit both selected identity fields', async ({ page }) => {
   await openWriters(page);
   const input = page.getByRole('region', { name: 'Judicial writer', exact: true }).getByRole('combobox', { name: /^Assigned judicial user/ });
@@ -88,6 +164,106 @@ test('reference writers recover a judicial lookup error and submit both selected
   await submit(page);
   await expect.poll(() => submission(page)).toMatchObject({ judicial: { idamId: 'judge-one', personalCode: 'JUDGE-ONE' }, safe: 'Keep this note' });
   expect(await submission(page)).not.toHaveProperty('judicial_judicialUserControl');
+});
+
+const caseReferenceError = 'Please use a valid 16 Digit Case Reference';
+const validPlainCaseReference = '1234567812345678';
+
+async function expectCaseReferenceSnapshot(writer, reference, valid) {
+  await writer.getByRole('button', { name: 'Capture case reference', exact: true }).click();
+  await expect.poll(async () => JSON.parse(await writer.getByTestId('reference-writer-case-link').innerText())).toEqual({
+    payload: { 'writer-link': { CaseReference: reference } },
+    valid
+  });
+}
+
+test('reference writers open a mandatory CaseLink cleanly and keep each valid reference format', async ({ page }) => {
+  await openWriters(page, '/reference-writers?case-link=empty');
+  const writer = page.getByRole('region', { name: 'Case reference writer', exact: true });
+  const input = writer.getByRole('textbox', { name: 'Related case reference', exact: true });
+  const error = writer.getByText(caseReferenceError, { exact: true });
+
+  await expect(input).toHaveValue('');
+  await expect(error).toBeHidden();
+  await expectCaseReferenceSnapshot(writer, null, true);
+  for (const reference of [validPlainCaseReference, '1234-5678-1234-5678', '1234 5678 1234 5678']) {
+    await input.fill(reference);
+    await expectCaseReferenceSnapshot(writer, reference, true);
+    await expect(input).toHaveValue(reference);
+    await expect(error).toBeHidden();
+  }
+
+  await input.fill('');
+  await expect(error).toBeVisible();
+  await expectCaseReferenceSnapshot(writer, '', false);
+});
+
+test('reference writers reject all four malformed CaseLinks and recover on the same control', async ({ page }) => {
+  await openWriters(page, '/reference-writers?case-link=empty');
+  const writer = page.getByRole('region', { name: 'Case reference writer', exact: true });
+  const input = writer.getByRole('textbox', { name: 'Related case reference', exact: true });
+  const error = writer.getByText(caseReferenceError, { exact: true });
+
+  for (const malformed of ['123456781234567', '12345678123456789', '1234/5678/1234/5678', 'abcd567812345678']) {
+    await input.fill(malformed);
+    await expect(error).toBeVisible();
+    await expectCaseReferenceSnapshot(writer, malformed, false);
+
+    await input.fill(validPlainCaseReference);
+    await expect(error).toBeHidden();
+    await expectCaseReferenceSnapshot(writer, validPlainCaseReference, true);
+  }
+});
+
+async function expectOrganisationPayload(writer, id, name) {
+  await writer.getByRole('button', { name: 'Capture organisation', exact: true }).click();
+  await expect.poll(async () => JSON.parse(await writer.getByTestId('reference-writer-organisation').innerText())).toEqual({
+    'writer-org': { OrganisationID: id, OrganisationName: name }
+  });
+}
+
+test('reference writers recover an unmatched organisation search and select, clear and replace both identity fields', async ({ page }) => {
+  await openWriters(page, '/reference-writers?organisation=available');
+  const writer = page.getByRole('region', { name: 'Organisation writer', exact: true });
+  const search = writer.getByRole('textbox', {
+    name: 'You can only search for organisations already registered with MyHMCTS. For example, you can search by organisation name or address.',
+    exact: true
+  });
+  const selection = writer.getByRole('link', { name: 'Select', exact: true });
+  const noResults = writer.getByText('No results found.', { exact: true });
+
+  await search.pressSequentially('missing organisation');
+  await expect(noResults).toBeVisible();
+  await expect(selection).toHaveCount(0);
+  await expectOrganisationPayload(writer, null, null);
+
+  await search.fill('sw1a1aa');
+  await expect(noResults).toBeHidden();
+  await expect(writer.getByRole('heading', { name: 'Alpha Legal', exact: true })).toBeVisible();
+  await selection.click();
+  await expect(search).toBeDisabled();
+  await expect(search).toHaveValue('');
+  await expectOrganisationPayload(writer, 'ORG-A', 'Alpha Legal');
+
+  await writer.getByRole('link', { name: 'Clear', exact: true }).click();
+  await expect(search).toBeEnabled();
+  await expect(search).toHaveValue('');
+  await expectOrganisationPayload(writer, null, null);
+
+  await search.fill('Beta');
+  await expect(writer.getByRole('heading', { name: 'Beta Legal', exact: true })).toBeVisible();
+  await selection.click();
+  await expectOrganisationPayload(writer, 'ORG-B', 'Beta Legal');
+});
+
+test('reference writers show unavailable organisation data without search or selection and retain empty identity fields', async ({ page }) => {
+  await openWriters(page, '/reference-writers?organisation=unavailable');
+  const writer = page.getByRole('region', { name: 'Organisation writer', exact: true });
+
+  await expect(writer.getByText('Organisation search is currently unavailable.', { exact: true })).toBeVisible();
+  await expect(writer.getByRole('textbox')).toHaveCount(0);
+  await expect(writer.getByRole('link', { name: 'Select', exact: true })).toHaveCount(0);
+  await expectOrganisationPayload(writer, null, null);
 });
 
 test('reference writers preserve manual and looked-up address values through the real complex child controls', async ({ page }) => {

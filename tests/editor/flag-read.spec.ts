@@ -1,10 +1,10 @@
 import { FormControl, FormGroup } from '@angular/forms';
+import { ReadCaseFlagFieldComponent } from '@hmcts/rpx-xui-core-lib/case/flags-read';
 import { CaseField, CaseFlagDisplayContextParameter, CaseFlagStatus } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { PaletteContext } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseFlagSummaryListComponent } from '../../projects/core-lib/case/flags-read/lib/case-flag/components/case-flag-summary-list/case-flag-summary-list.component';
 import { CaseFlagSummaryListDisplayMode } from '../../projects/core-lib/case/flags-read/lib/case-flag/enums/case-flag-summary-list-display-mode.enum';
-import { ReadCaseFlagFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/read-case-flag-field.component';
 
 export const registered = true;
 
@@ -107,22 +107,78 @@ describe('Case flag summary migration contract', () => {
 
   it('cleans unsaved navigation additions and displays the newly added nested flag in create context', () => {
     const { component, launcher } = makeComponent(PaletteContext.CHECK_YOUR_ANSWER, CaseFlagDisplayContextParameter.CREATE);
-    const persisted = { id: 'saved', value: { flagCode: 'SAVED' } };
-    const transient = { value: { flagCode: 'NEW' } };
-    const otherField = makeField('other', { type: 'Complex' }, { details: [persisted, transient] });
-    Object.assign(otherField, { formatted_value: { details: [persisted, transient] } });
-    component.formGroup.addControl('other', Object.assign(new FormControl(null), { caseField: otherField }));
+    const savedFirst = { id: 'saved-first', value: { flagCode: 'FIRST' } };
+    const savedLast = { id: 'saved-last', value: { flagCode: 'LAST' } };
+    const rawOnlySaved = { id: 'raw-only', value: { flagCode: 'RAW' } };
+    const formattedOnlySaved = { id: 'formatted-only', value: { flagCode: 'FORMATTED' } };
+    const explicitEmptyId = { id: '', value: { flagCode: 'EMPTY-ID' } };
+    const explicitNullId: { id: null; value: { flagCode: string } } = { id: null, value: { flagCode: 'NULL-ID' } };
+    const formattedEmptyId = { id: '', value: { flagCode: 'FORMATTED-EMPTY-ID' } };
+    const draft = { value: { flagCode: 'ABANDONED' } };
+    const flagFieldType = { type: 'Complex', id: 'Flags' } as CaseField['field_type'];
+    const addFieldControl = (id: string, rawDetails: unknown[] | null, formattedDetails: unknown[] | null,
+      fieldType = flagFieldType) => {
+      const caseField = Object.assign(new CaseField(), {
+        id, field_type: fieldType, value: { details: rawDetails }, formatted_value: { details: formattedDetails }
+      });
+      component.formGroup.addControl(id, Object.assign(new FormControl(null), { caseField }));
+      return caseField;
+    };
+
+    const sharedDetails = [savedFirst, draft];
+    const sharedField = addFieldControl('sharedFlags', sharedDetails, sharedDetails);
+    const rawDetails = [savedFirst, draft, rawOnlySaved, explicitEmptyId, explicitNullId, savedLast];
+    const formattedDetails = [draft, savedFirst, formattedEmptyId, formattedOnlySaved, savedLast];
+    const distinctField = addFieldControl('distinctFlags', rawDetails, formattedDetails);
+    const unmatchedRawDetails = [draft, savedLast];
+    const savedFormattedDetails = [savedLast, formattedEmptyId];
+    addFieldControl('rawDraftOnly', unmatchedRawDetails, savedFormattedDetails);
+    const ordinaryDetails = [draft, savedFirst];
+    addFieldControl('ordinary', ordinaryDetails, ordinaryDetails, { type: 'Complex', id: 'Other' } as CaseField['field_type']);
+    const activeDraft = { value: { flagCode: 'NEW' } };
+    const activeFormattedDraft = { value: { flagCode: 'NEW' } };
+    const selectedDetails = [savedFirst, activeDraft];
+    const selectedFormattedDetails = [savedFirst, activeFormattedDraft];
     const flagField = makeField('root', { type: 'Complex' }, { parent: { flags: {
-      partyName: 'Jordan', details: [{ id: 'saved', value: { flagCode: 'OLD' } }, { value: { flagCode: 'NEW' } }]
+      partyName: 'Jordan', details: selectedDetails
     } } });
+    flagField.formatted_value = { parent: { flags: { details: selectedFormattedDetails } } };
+    const abandonedFormattedDetails = [draft, savedLast];
+    const rawAlias = addFieldControl('rawAlias', selectedDetails, abandonedFormattedDetails);
+    const otherRawDetails = [draft, savedLast];
+    const formattedAlias = addFieldControl('formattedAlias', otherRawDetails, selectedFormattedDetails);
     (launcher.component as { selectedFlagsLocation?: unknown }).selectedFlagsLocation = {
       pathToFlagsFormGroup: 'root.parent.flags', caseField: flagField
     };
 
     component.ngOnInit();
 
-    expect(otherField.value.details).toEqual([persisted]);
-    expect(otherField.formatted_value.details).toEqual([persisted]);
+    expect(sharedField.value.details).toBe(sharedDetails);
+    expect(sharedField.formatted_value.details).toBe(sharedDetails);
+    expect(sharedDetails).toHaveLength(1);
+    expect(sharedDetails[0]).toBe(savedFirst);
+    expect(distinctField.value.details).toBe(rawDetails);
+    expect(distinctField.formatted_value.details).toBe(formattedDetails);
+    expect(rawDetails.map(row => 'id' in row ? row.id : undefined))
+      .toEqual(['saved-first', 'raw-only', '', null, 'saved-last']);
+    expect(formattedDetails.map(row => 'id' in row ? row.id : undefined))
+      .toEqual(['saved-first', '', 'formatted-only', 'saved-last']);
+    expect(rawDetails[1]).toBe(rawOnlySaved);
+    expect(rawDetails[2]).toBe(explicitEmptyId);
+    expect(rawDetails[3]).toBe(explicitNullId);
+    expect(formattedDetails[1]).toBe(formattedEmptyId);
+    expect(formattedDetails[2]).toBe(formattedOnlySaved);
+    expect(unmatchedRawDetails).toEqual([draft, savedLast]);
+    expect(savedFormattedDetails).toEqual([savedLast, formattedEmptyId]);
+    expect(ordinaryDetails).toEqual([draft, savedFirst]);
+    expect(rawAlias.value.details).toBe(selectedDetails);
+    expect(selectedDetails).toHaveLength(2);
+    expect(selectedDetails[1]).toBe(activeDraft);
+    expect(abandonedFormattedDetails).toEqual([savedLast]);
+    expect(formattedAlias.formatted_value.details).toBe(selectedFormattedDetails);
+    expect(selectedFormattedDetails).toHaveLength(2);
+    expect(selectedFormattedDetails[1]).toBe(activeFormattedDraft);
+    expect(otherRawDetails).toEqual([draft, savedLast]);
     expect(component.pathToFlagsFormGroup).toBe('root.parent.flags');
     expect(component.flagForSummaryDisplay).toEqual({ partyName: 'Jordan', flagDetail: { flagCode: 'NEW' } });
   });
@@ -142,9 +198,27 @@ describe('Case flag summary migration contract', () => {
       })
     };
     (launcher.component as { selectedFlagsLocation?: unknown }).selectedFlagsLocation = selectedFlagsLocation;
+    const selectedField = selectedFlagsLocation.caseField;
+    const selectedDetails = selectedField.value.details;
+    selectedField.formatted_value = { details: selectedDetails };
+    component.formGroup.addControl('partyFlags', Object.assign(new FormControl(null), { caseField: selectedField }));
+    const formattedOnlySaved = { id: 'saved', value: { name: 'Saved flag' } };
+    const formattedOnlyDetails = [{ value: { name: 'Abandoned draft' } }, formattedOnlySaved];
+    const formattedOnlyField = makeField('otherFlags', { type: 'Complex', id: 'Flags' }, { details: null });
+    formattedOnlyField.formatted_value = { details: formattedOnlyDetails };
+    component.formGroup.addControl('otherFlags', Object.assign(new FormControl(null), { caseField: formattedOnlyField }));
+    component.formGroup.addControl('ordinaryControlWithoutField', new FormControl(null));
 
     component.ngOnInit();
 
+    expect(formattedOnlyField.value.details).toBeNull();
+    expect(formattedOnlyDetails).toEqual([formattedOnlySaved]);
+    expect(selectedField.value.details).toBe(selectedDetails);
+    expect(selectedField.formatted_value.details).toBe(selectedDetails);
+    expect(selectedDetails).toEqual([
+      { id: 'persisted-flag', value: { name: 'Existing flag' } },
+      { value: { name: 'New flag', flagCode: 'NEW' } }
+    ]);
     expect(component.flagForSummaryDisplay).toEqual({
       partyName: 'Ann Peterson', flagDetail: { name: 'New flag', flagCode: 'NEW' }
     });

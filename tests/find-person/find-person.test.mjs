@@ -3,7 +3,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Injector, InjectionToken } from '@angular/core';
 import { defer, of, Subject, throwError } from 'rxjs';
-import { FindAPersonService, PersonRole, RoleCategory } from '@hmcts/rpx-xui-core-lib/ui/find-person';
+import {
+  FindAPersonService,
+  getPersonRole,
+  getPersonRoleForAllocateRole,
+  getPersonRoleForTaskAssignment,
+  getPersonRoleForWorkAllocation,
+  getRoleCategory,
+  getRoleCategoryForWorkAllocation,
+  getRoleCategoryTitle,
+  PersonRole,
+  RoleCategory,
+} from '@hmcts/rpx-xui-core-lib/ui/find-person';
 
 const asHttp = fake => /** @type {import('@angular/common/http').HttpClient} */ (/** @type {unknown} */ (fake));
 const storage = getItem => ({ getItem, setItem() {}, removeItem() {}, clear() {} });
@@ -18,6 +29,97 @@ const people = [
   { idamId: 'a', firstName: 'Alex', lastName: 'A', email: 'a@example.test', roleCategories: [] },
   { idamId: 'b', firstName: 'Blair', lastName: 'B', email: 'b@example.test', roleCategories: [] },
 ];
+
+test('find-person PersonModel preserves role category titles for case-role empty states', () => {
+  const categories = [
+    RoleCategory.LEGAL_OPERATIONS,
+    RoleCategory.CTSC,
+    RoleCategory.JUDICIAL,
+    RoleCategory.ADMIN,
+    RoleCategory.ENFORCEMENT,
+    RoleCategory.PROFESSIONAL,
+    RoleCategory.CITIZEN,
+    RoleCategory.ALL,
+  ];
+
+  assert.deepEqual(categories.map(getRoleCategoryTitle), [
+    'legal Ops', 'CTSC', 'judicial', 'admin', 'enforcement', 'legal Ops', 'legal Ops', 'legal Ops',
+  ]);
+  assert.equal(getRoleCategoryTitle(/** @type {RoleCategory} */ ('UNKNOWN_CATEGORY')), 'legal Ops');
+});
+
+test('find-person PersonModel maps general person roles with the All fallback', () => {
+  assert.equal(getRoleCategory(PersonRole.ALL), RoleCategory.ALL);
+  assert.equal(getRoleCategory(PersonRole.LEGAL_OPERATIONS), RoleCategory.LEGAL_OPERATIONS);
+  assert.equal(getRoleCategory(PersonRole.ADMIN), RoleCategory.ADMIN);
+  assert.equal(getRoleCategory(PersonRole.CTSC), RoleCategory.CTSC);
+  assert.equal(getRoleCategory(PersonRole.JUDICIAL), RoleCategory.ALL);
+  assert.equal(getRoleCategory(PersonRole.ENFORCEMENT), RoleCategory.ENFORCEMENT);
+  assert.equal(getRoleCategory(/** @type {PersonRole} */ ('Missing Role')), RoleCategory.ALL);
+});
+
+test('find-person PersonModel maps work allocation categories with the null fallback', () => {
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.JUDICIAL), RoleCategory.JUDICIAL);
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.LEGAL_OPERATIONS), RoleCategory.LEGAL_OPERATIONS);
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.ADMIN), RoleCategory.ADMIN);
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.CTSC), RoleCategory.CTSC);
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.ENFORCEMENT), RoleCategory.ENFORCEMENT);
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.ALL), null);
+  assert.equal(getRoleCategoryForWorkAllocation(/** @type {PersonRole} */ ('Missing Role')), null);
+});
+
+test('find-person PersonModel resolves combined category precedence and the Legal Ops default', () => {
+  assert.equal(getPersonRole(['UNKNOWN']), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRole([RoleCategory.JUDICIAL]), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRole([RoleCategory.PROFESSIONAL]), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRole([RoleCategory.CITIZEN]), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRole([]), PersonRole.LEGAL_OPERATIONS);
+
+  const categories = [RoleCategory.ENFORCEMENT];
+  assert.equal(getPersonRole(categories), PersonRole.ENFORCEMENT);
+  categories.push(RoleCategory.LEGAL_OPERATIONS);
+  assert.equal(getPersonRole(categories), PersonRole.LEGAL_OPERATIONS);
+  categories.push(RoleCategory.CTSC);
+  assert.equal(getPersonRole(categories), PersonRole.CTSC);
+  categories.push(RoleCategory.ADMIN);
+  assert.equal(getPersonRole(categories), PersonRole.ADMIN);
+  assert.equal(getPersonRole([...categories].reverse()), PersonRole.ADMIN);
+});
+
+test('find-person PersonModel maps work allocation roles and throws the legacy invalid category error', () => {
+  assert.equal(getPersonRoleForWorkAllocation(RoleCategory.LEGAL_OPERATIONS), 'Legal Ops');
+  assert.equal(getPersonRoleForWorkAllocation(RoleCategory.ADMIN), 'Admin');
+  assert.equal(getPersonRoleForWorkAllocation(RoleCategory.JUDICIAL), 'Judicial');
+  assert.equal(getPersonRoleForWorkAllocation(RoleCategory.CTSC), 'CTSC');
+  assert.equal(getPersonRoleForWorkAllocation(RoleCategory.ENFORCEMENT), 'Enforcement');
+  assert.throws(() => getPersonRoleForWorkAllocation(/** @type {RoleCategory} */ ('some')), {
+    name: 'Error',
+    message: 'Invalid roleCategory some',
+  });
+});
+
+test('find-person PersonModel maps Allocate Role categories with the null fallback', () => {
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.LEGAL_OPERATIONS), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.ADMIN), PersonRole.ADMIN);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.CTSC), PersonRole.CTSC);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.ENFORCEMENT), PersonRole.ENFORCEMENT);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.JUDICIAL), null);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.PROFESSIONAL), null);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.CITIZEN), null);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.ALL), null);
+  assert.equal(getPersonRoleForAllocateRole(/** @type {RoleCategory} */ ('UNKNOWN')), null);
+});
+
+test('find-person PersonModel maps task assignment roles with the All fallback', () => {
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.JUDICIAL), PersonRole.JUDICIAL);
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.LEGAL_OPERATIONS), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.ADMIN), PersonRole.ADMIN);
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.ENFORCEMENT), PersonRole.ENFORCEMENT);
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.CTSC), PersonRole.ALL);
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.ALL), PersonRole.ALL);
+  assert.equal(getPersonRoleForTaskAssignment(/** @type {RoleCategory} */ ('UNKNOWN')), PersonRole.ALL);
+  assert.equal(getPersonRoleForTaskAssignment(/** @type {RoleCategory} */ (/** @type {unknown} */ (null))), PersonRole.ALL);
+});
 
 test('find-person overlapping caseworker requests retain their own assigned-user filters', () => {
   const { service, calls } = fixture(); const received = [];
@@ -34,6 +136,11 @@ test('find-person preserves public mapping state and role precedence', () => {
   const workers = [{...people[0], roleCategories: [RoleCategory.ADMIN, RoleCategory.CTSC]}, people[1]];
   assert.deepEqual(service.mapCaseworkers(workers, RoleCategory.CTSC).map(person => [person.id, person.domain]), [['a', PersonRole.ADMIN], ['b', PersonRole.LEGAL_OPERATIONS]]);
   assert.deepEqual(service.searchInCaseworkers(workers, options('ignored')).map(person => person.id), ['b']);
+
+  service.userId = '';
+  assert.deepEqual(service.searchInCaseworkers(workers, {
+    ...options([]), userRole: PersonRole.JUDICIAL,
+  }).map(person => person.id), ['b']);
 });
 
 test('find-person Enforcement role filters categories and preserves source role precedence', () => {
@@ -246,6 +353,94 @@ test('find-person repeated cold subscriptions retain their request snapshot', ()
   assert.equal(subscriptions, 2);
   assert.deepEqual(results, [['b'], ['b']]);
   assert.equal(service.assignedUser, 'b');
+});
+
+test('find-person role lookup forwards options to both All branches and preserves result order and duplicates', t => {
+  const { service, calls } = fixture();
+  const judicialSearch = t.mock.method(service, 'find');
+  const caseworkerSearch = t.mock.method(service, 'findCaseworkers');
+  const assignedUser = ['assigned'];
+  const searchOptions = { searchTerm: 'Alex', userRole: PersonRole.ALL, services: ['IA'], userIncluded: true, assignedUser };
+  const judicial = { id: 'shared', name: 'Alex Judicial', email: 'judicial@example.test', domain: PersonRole.JUDICIAL };
+  const worker = { idamId: 'shared', firstName: 'Alex', lastName: 'Caseworker', email: 'worker@example.test', roleCategories: [] };
+  const received = [];
+
+  service.findByPersonRole('Alex', PersonRole.ALL, [judicial], 'IA', true, assignedUser).subscribe(value => received.push(value));
+
+  assert.deepEqual(judicialSearch.mock.calls.map(call => call.arguments), [[searchOptions]]);
+  assert.deepEqual(caseworkerSearch.mock.calls.map(call => call.arguments), [[searchOptions]]);
+  assert.deepEqual(calls.map(({ url, body }) => ({ url, body })), [
+    { url: '/workallocation/findPerson', body: { searchOptions } },
+    { url: '/workallocation/caseworker/getUsersByServiceName', body: { services: ['IA'], term: 'Alex' } }
+  ]);
+
+  calls[1].response.next([worker, { ...worker, idamId: 'assigned' }]);
+  assert.deepEqual(received, []);
+  calls[0].response.next([judicial, { ...judicial, id: 'assigned' }]);
+  assert.deepEqual(received, [[judicial, {
+    id: 'shared', name: 'Alex Caseworker', email: 'worker@example.test', domain: PersonRole.LEGAL_OPERATIONS
+  }]]);
+});
+
+test('find-person role lookup sends only the selected branch and empty fallback requests nothing', t => {
+  const { service, calls } = fixture();
+  const judicialSearch = t.mock.method(service, 'find');
+  const caseworkerSearch = t.mock.method(service, 'findCaseworkers');
+  const assignedUser = ['assigned'];
+  const target = { id: 'selected-extra', name: 'Alex Judicial', email: 'judicial@example.test', domain: PersonRole.JUDICIAL };
+  const received = [];
+  service.findByPersonRole('Alex', PersonRole.JUDICIAL, [{ ...target, id: 'selected' }], 'IA', true, assignedUser)
+    .subscribe(value => received.push(value));
+
+  assert.deepEqual(judicialSearch.mock.calls.map(call => call.arguments), [[{
+    searchTerm: 'Alex', userRole: PersonRole.JUDICIAL, services: ['IA'], userIncluded: true, assignedUser
+  }]]);
+  assert.equal(caseworkerSearch.mock.callCount(), 0);
+  assert.equal(calls.length, 1);
+  calls[0].response.next([target, { ...target, id: 'selected' }, { ...target, id: 'assigned' }]);
+  assert.deepEqual(received, [[target]]);
+
+  const workerCases = [
+    { role: PersonRole.CTSC, category: RoleCategory.CTSC },
+    { role: PersonRole.LEGAL_OPERATIONS, category: RoleCategory.LEGAL_OPERATIONS },
+    { role: PersonRole.ADMIN, category: RoleCategory.ADMIN },
+    { role: PersonRole.ENFORCEMENT, category: RoleCategory.ENFORCEMENT }
+  ];
+  for (const { role, category } of workerCases) {
+    const worker = { idamId: 'available', firstName: 'Alex', lastName: 'Worker', email: 'alex@example.test', roleCategories: [category] };
+    let result;
+    service.findByPersonRole('Alex', role, [], 'IA', true, assignedUser).subscribe(value => result = value);
+    const request = calls.at(-1);
+    assert.equal(request.url, '/workallocation/caseworker/getUsersByServiceName');
+    assert.deepEqual(request.body, { services: ['IA'], term: 'Alex' });
+    request.response.next([worker, { ...worker, idamId: 'assigned' }]);
+    assert.deepEqual(result, [{ id: 'available', name: 'Alex Worker', email: 'alex@example.test', domain: role }]);
+  }
+  assert.deepEqual(caseworkerSearch.mock.calls.map(call => call.arguments), workerCases.map(({ role }) => [{
+    searchTerm: 'Alex', userRole: role, services: ['IA'], userIncluded: true, assignedUser
+  }]));
+  assert.equal(judicialSearch.mock.callCount(), 1);
+  assert.equal(calls.length, 5);
+
+  const unknownRole = /** @type {PersonRole} */ (/** @type {unknown} */ (undefined));
+  service.findByPersonRole('Alex', unknownRole, [], 'IA').subscribe(value => received.push(value));
+  assert.deepEqual(received, [[target], []]);
+  assert.equal(calls.length, 5);
+});
+
+test('find-person All role lookup propagates the original branch error without emitting results', () => {
+  const { service, calls } = fixture();
+  const received = [];
+  const errors = [];
+  const failure = new Error('Synthetic caseworker search failure');
+  service.findByPersonRole('Alex', PersonRole.ALL, [], 'IA')
+    .subscribe({ next: value => received.push(value), error: error => errors.push(error) });
+
+  calls[0].response.next([{ id: 'judicial' }]);
+  calls[1].response.error(failure);
+  assert.deepEqual(received, []);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0], failure);
 });
 
 test('judicial search forwards its request and response', () => {

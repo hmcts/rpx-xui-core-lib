@@ -44,3 +44,32 @@ test('spinner start and stop controls track the mounted component state', async 
   await expect(start).toBeVisible();
   await expect(stop).toHaveCount(0);
 });
+
+test('spinner stays visible until the last registered loading operation finishes', async ({ page }) => {
+  await page.goto('/spinner?operations=1');
+  const register = page.getByRole('button', { name: 'Register loading', exact: true });
+  const unregister = page.getByRole('button', { name: 'Unregister loading', exact: true });
+  const count = page.getByTestId('loading-token-count');
+  const spinner = page.locator('xuilib-loading-spinner');
+  const status = spinner.getByRole('status');
+
+  await expect(count).toHaveText('0');
+  await expect(spinner).toHaveCount(0);
+
+  await register.click();
+  await expect(count).toHaveText('1');
+  await expect(status).toBeVisible();
+  await expect(status).toHaveText('Loading');
+
+  await register.click();
+  await expect(count).toHaveText('2');
+  await expect(status).toBeVisible();
+
+  await unregister.click();
+  await expect(count).toHaveText('1');
+  await expect(status).toBeVisible();
+
+  await unregister.click();
+  await expect(count).toHaveText('0');
+  await expect(spinner).toHaveCount(0);
+});

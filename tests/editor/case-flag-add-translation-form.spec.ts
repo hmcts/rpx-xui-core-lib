@@ -17,6 +17,34 @@ class TranslateStub implements PipeTransform {
   transform(value: unknown): unknown { return value; }
 }
 
+function savedFlag(flagCode: string) {
+  return { flagDetailDisplay: { flagDetail: {
+    flagCode,
+    otherDescription: 'Original description', otherDescription_cy: 'Disgrifiad',
+    flagComment: 'Original comment', flagComment_cy: 'Sylw'
+  } } };
+}
+
+async function configureTranslationForm() {
+  const journey = { journeyEndPageNumber: 4 };
+  await TestBed.configureTestingModule({
+    imports: [CommonModule, ReactiveFormsModule],
+    declarations: [UpdateFlagAddTranslationFormComponent, TranslateStub],
+    providers: [{
+      provide: MultipageComponentStateService,
+      useValue: { addTojourneyCollection: vi.fn(), getJourneyCollectionMainObject: () => journey }
+    }]
+  }).compileComponents();
+}
+
+function renderTranslationForm(selectedFlag: ReturnType<typeof savedFlag> | null) {
+  const formGroup: FormGroup = new FormGroup({ selectedManageCaseLocation: new FormControl(selectedFlag) });
+  const fixture = TestBed.createComponent(UpdateFlagAddTranslationFormComponent);
+  fixture.componentRef.setInput('formGroup', formGroup);
+  fixture.detectChanges();
+  return { fixture, formGroup };
+}
+
 describe('Case flag translation form', () => {
   const makeComponent = (values = {}) => {
     const journey = { journeyEndPageNumber: 4 };
@@ -24,10 +52,7 @@ describe('Case flag translation form', () => {
       addTojourneyCollection: vi.fn(),
       getJourneyCollectionMainObject: () => journey
     };
-    const selectedFlag = { flagDetailDisplay: { flagDetail: {
-      otherDescription: 'Original description', otherDescription_cy: 'Disgrifiad',
-      flagComment: 'Original comment', flagComment_cy: 'Sylw'
-    } } };
+    const selectedFlag = savedFlag('OT0001');
     const formGroup = new FormGroup({
       selectedManageCaseLocation: new FormControl(selectedFlag),
       ...values
@@ -107,24 +132,8 @@ describe('Case flag translation form', () => {
   });
 
   it('renders all four translation fields and their character-limit errors at 201 but not 200', async () => {
-    const mainJourney = { journeyEndPageNumber: 4 };
-    await TestBed.configureTestingModule({
-      imports: [CommonModule, ReactiveFormsModule],
-      declarations: [UpdateFlagAddTranslationFormComponent, TranslateStub],
-      providers: [{
-        provide: MultipageComponentStateService,
-        useValue: { addTojourneyCollection: vi.fn(), getJourneyCollectionMainObject: () => mainJourney }
-      }]
-    }).compileComponents();
-
-    const selectedFlag = { flagDetailDisplay: { flagDetail: {
-      otherDescription: 'Original description', otherDescription_cy: 'Disgrifiad',
-      flagComment: 'Original comment', flagComment_cy: 'Sylw'
-    } } };
-    const formGroup = new FormGroup({ selectedManageCaseLocation: new FormControl(selectedFlag) });
-    const fixture = TestBed.createComponent(UpdateFlagAddTranslationFormComponent);
-    fixture.componentRef.setInput('formGroup', formGroup);
-    fixture.detectChanges();
+    await configureTranslationForm();
+    const { fixture } = renderTranslationForm(savedFlag('OT0001'));
 
     const fields = [
       CaseFlagFormFields.OTHER_FLAG_DESCRIPTION,
@@ -166,5 +175,55 @@ describe('Case flag translation form', () => {
     fixture.changeDetectorRef.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.govuk-error-message')).toHaveLength(0);
     fixture.destroy();
+  });
+
+  it('hides both Other description fields for a different flag or no selection', async () => {
+    await configureTranslationForm();
+    for (const selectedFlag of [savedFlag('FL1'), null]) {
+      const { fixture } = renderTranslationForm(selectedFlag);
+      try {
+        const root = fixture.nativeElement as HTMLElement;
+        expect(Array.from(root.querySelectorAll('textarea'), textarea => textarea.id)).toEqual([
+          CaseFlagFormFields.COMMENTS,
+          CaseFlagFormFields.COMMENTS_WELSH
+        ]);
+        expect(root.querySelector(`label[for="${CaseFlagFormFields.OTHER_FLAG_DESCRIPTION}"]`)).toBeNull();
+        expect(root.querySelector(`label[for="${CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH}"]`)).toBeNull();
+      } finally {
+        fixture.destroy();
+      }
+    }
+  });
+
+  it('lets comment translation advance with unused overlength Other descriptions', async () => {
+    await configureTranslationForm();
+    const { fixture, formGroup } = renderTranslationForm(savedFlag('FL1'));
+    const component = fixture.componentInstance;
+    const other = formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION)!;
+    const otherWelsh = formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH)!;
+    const childNext = vi.fn();
+    component.childJourney = { next: childNext } as never;
+    component.journeyEndPageNumber = 1;
+    const sourceDescription = 'x'.repeat(201);
+    const welshDescription = 'y'.repeat(201);
+
+    try {
+      other.setValue(sourceDescription);
+      otherWelsh.setValue(welshDescription);
+      const root = fixture.nativeElement as HTMLElement;
+      const welshComment = root.querySelector<HTMLTextAreaElement>(`#${CaseFlagFormFields.COMMENTS_WELSH}`)!;
+      welshComment.value = 'Sylw newydd';
+      welshComment.dispatchEvent(new Event('input', { bubbles: true }));
+
+      component.next();
+
+      expect(component.errorMessages).toEqual([]);
+      expect(childNext).toHaveBeenCalledOnce();
+      expect(formGroup.get(CaseFlagFormFields.COMMENTS_WELSH)?.value).toBe('Sylw newydd');
+      expect(other.value).toBe(sourceDescription);
+      expect(otherWelsh.value).toBe(welshDescription);
+    } finally {
+      fixture.destroy();
+    }
   });
 });

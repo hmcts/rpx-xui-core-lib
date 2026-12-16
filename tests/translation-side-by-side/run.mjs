@@ -227,7 +227,7 @@ try {
     builds: { legacyInputs: legacyInputs.filter(path => path.includes('rpx-xui-translation')), coreInputs: coreInputs.filter(path => path.includes(packedCoreI18nPath)) },
     browser: { report: 'playwright.json', executed: outcomes.length, passed: outcomes.filter(item => item.results.some(result => result.status === 'passed')).length },
     comparison: {
-      success: 'language selection, request payload, cookie preference and persisted cache agree in separate contexts',
+      success: 'language selection, request payload, cookie preference and persisted cache agree in separate contexts; each packed reader also refreshes its own expired Welsh row after reload',
       failure: 'both render test-mode fallback; legacy persists it and Core deliberately does not'
     },
     acceptanceBoundary: 'Synthetic packed-consumer comparison only; does not prove registry publication, live endpoint, real application integration, document language, assistive-technology acceptance, or release approval.'

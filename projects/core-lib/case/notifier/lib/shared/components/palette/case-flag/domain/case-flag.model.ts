@@ -17,6 +17,7 @@ export interface FlagDetail {
   flagComment?: string;
   flagComment_cy?: string;
   flagUpdateComment?: string;
+  flagUpdateComment_cy?: string | null;
   flagStatusReasonChange?: string;
   dateTimeModified?: Date | string;
   dateTimeCreated: Date | string;

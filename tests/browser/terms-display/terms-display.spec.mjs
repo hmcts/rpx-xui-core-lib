@@ -19,15 +19,35 @@ test('terms display renders sanitized HTML and excludes unsafe attributes', asyn
 
 test('terms display treats plain text as text and handles unsupported MIME types', async ({page}) => {
   await page.goto('/terms-display');
-  await page.getByRole('button', {name: 'Plain text'}).click();
+  const content = page.locator('xuilib-terms-and-conditions');
+  const html = content.locator('xuilib-tc-display-html');
+  const plain = content.locator('xuilib-tc-display-plain');
+  const error = content.getByText('An error occured. Please try again.', { exact: true });
+  await expect(html).toHaveCount(1);
+  await expect(plain).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Plain text', exact: true }).click();
   const projection = page.locator('xuilib-tc-display-plain > p[data-testid="projected-plain"]');
   await expect(projection).toHaveText('Projected text');
   await expect(projection.locator('strong')).toHaveText('Projected text');
-  const content = page.locator('xuilib-terms-and-conditions');
-  await expect(content).toContainText('<strong>Synthetic text</strong>');
+  await expect(html).toHaveCount(0);
+  await expect(plain).toHaveCount(1);
+  await expect(plain).toHaveText('<strong>Synthetic text</strong>');
   await expect(content.locator('strong')).toHaveCount(0);
-  await page.getByRole('button', {name: 'Unsupported'}).click();
-  await expect(content).toContainText('An error occured. Please try again.');
+
+  await page.getByRole('button', { name: 'Unsupported', exact: true }).click();
+  await expect(error).toBeVisible();
+  await expect(html).toHaveCount(0);
+  await expect(plain).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'HTML', exact: true }).click();
+  await expect(html).toHaveCount(1);
+  await expect(plain).toHaveCount(0);
+  await expect(error).toHaveCount(0);
+  await expect(html.getByRole('heading', { name: 'HTML terms', exact: true })).toBeVisible();
+  await expect(html.locator('strong')).toHaveText('Synthetic terms');
+  await expect(html.locator('a')).toHaveAttribute('href', /^unsafe:/);
+  await expect(html.locator('script')).toHaveCount(0);
 });
 
 test('terms display uses the shared translation service for language changes', async ({page}) => {

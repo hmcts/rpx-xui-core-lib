@@ -1,4 +1,4 @@
-import { Directive, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Directive, Input, OnDestroy, OnInit, Optional } from '@angular/core';
 import { AbstractControl, FormGroup } from '@angular/forms';
 
 import { CaseField, FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
@@ -20,6 +20,7 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   @Input() public formGroup: FormGroup | AbstractControl | undefined;
   @Input() public elementsToSubstitute: string[] = ['label', 'hint_text'];
   @Input() public escapeMarkdownValues = false;
+  @Input() public refreshCachedLabelOnInit = true;
 
   private initialLabel: string;
   private initialHintText: string;
@@ -29,7 +30,8 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
     private readonly fieldsUtils: FieldsUtils,
     private readonly placeholderService: PlaceholderService,
     private readonly rpxTranslationPipe: RpxTranslatePipe,
-    private readonly rpxTranslationService: RpxTranslationService
+    private readonly rpxTranslationService: RpxTranslationService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef
   ) {}
 
   public ngOnInit(): void {
@@ -58,10 +60,8 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
       // This regex matches ${...} and removes [NOCACHE] only within those patterns
       this.caseField.noCacheLabel = this.caseField.label.replace(/\$\{([^}]*)\[NOCACHE\]([^}]*)\}/g, '${$1$2}');
       this.caseField.label = this.caseField.noCacheLabel;
-    } else if (this.caseField?.noCacheLabel) {
-      if (this.formGroup !== undefined) {
-        this.caseField.label = this.caseField?.noCacheLabel;
-      }
+    } else if (this.refreshCachedLabelOnInit && this.caseField?.noCacheLabel && this.formGroup !== undefined) {
+      this.caseField.label = this.caseField.noCacheLabel;
     }
   }
 
@@ -167,6 +167,8 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   private onLanguageChange(): void {
     this.resetToInitialValues(true);
     this.applySubstitutions(true);
+    // An already translated label has no translation pipe to schedule a render.
+    this.changeDetectorRef?.markForCheck();
   }
 
   private resetToInitialValues(isLanguageChange = false): void {
@@ -216,7 +218,7 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   }
 
   private getFormFieldsValuesIncludingDisabled(): object {
-    return this.formGroup.getRawValue();
+    return this.formGroup?.getRawValue() ?? {};
   }
 
   private resolvePlaceholders(fields: object, stringToResolve: string, escapeMarkdownValues = this.escapeMarkdownValues): string {

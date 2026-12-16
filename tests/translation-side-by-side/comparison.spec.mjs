@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { expect, test } from '@playwright/test';
-import { readCache } from '../cache-upgrade/cache.mjs';
+import { expireCachedTranslation, readCache } from '../cache-upgrade/cache.mjs';
+import { delayWelshTranslation } from '../browser/find-person/translation-route.mjs';
 
 const implementations = [
   { name: 'legacy', path: '/legacy/' },
@@ -73,6 +74,63 @@ test('pinned translation demo journeys match for language switching, reload and 
     assert.deepEqual(outcomes[0].cookie, outcomes[1].cookie);
     assert.deepEqual(outcomes[0].requests, outcomes[1].requests);
     assert.deepEqual(outcomes[0].cache, outcomes[1].cache);
+
+    await test.step('each packed reader refreshes its own expired Welsh cache after reload', async () => {
+      for (const { name, page } of pair) {
+        const comparisonUrl = page.url();
+        // Leave the app before updating IndexedDB so its live observers cannot consume the fixture.
+        const fixtureUrl = new URL('/translation-cache-fixture', comparisonUrl).href;
+        await page.route(fixtureUrl, route => route.fulfill({
+          contentType: 'text/html', body: '<!doctype html><title>Translation cache setup</title>'
+        }), { times: 1 });
+        await page.goto(fixtureUrl);
+        await expireCachedTranslation(page);
+        expect((await readCache(page)).rows).toEqual([
+          expect.objectContaining({
+            phrase: 'Hello world', lang: 'cy', validity: '2000-01-01T00:00:00.000Z',
+            translation: { translation: 'Helo byd' }
+          })
+        ]);
+
+        const refreshUrl = new URL('/translations/cy', comparisonUrl).href;
+        await page.unroute('**/translations/cy');
+        const refreshRequests = [];
+        const pageErrors = [];
+        const recordRequest = request => {
+          if (new URL(request.url()).pathname === '/translations/cy') refreshRequests.push(request);
+        };
+        const recordError = error => pageErrors.push(error.message);
+        const release = await delayWelshTranslation(page, route =>
+          route.fulfill({ json: { translations: { 'Hello world': 'Helo newydd' } } }));
+        page.on('request', recordRequest);
+        page.on('pageerror', recordError);
+        try {
+          await page.goto(comparisonUrl);
+          await expect(page.getByTestId('language')).toHaveText('cy');
+          await expect.poll(() => refreshRequests.map(request => ({
+            url: request.url(), method: request.method(), body: request.postDataJSON()
+          })), { message: `${name} must make one same-origin Welsh refresh POST` })
+            .toEqual([{ url: refreshUrl, method: 'POST', body: { phrases: ['Hello world'] } }]);
+          await expect(page.getByTestId('translation'), `${name} must not render the expired Welsh text`)
+            .toHaveText('Hello world [Translation in progress]');
+
+          const refreshResponse = page.waitForResponse(response => response.request() === refreshRequests[0]);
+          release();
+          expect((await refreshResponse).status()).toBe(200);
+          await expect(page.getByTestId('translation')).toHaveText('Helo newydd');
+          await expect.poll(async () => (await readCache(page)).rows.map(({ phrase, lang, translation, validity }) => ({
+            phrase, lang, translation: translation.translation, valid: Date.parse(validity) > Date.now()
+          }))).toEqual([{ phrase: 'Hello world', lang: 'cy', translation: 'Helo newydd', valid: true }]);
+          expect(refreshRequests).toHaveLength(1);
+          expect(pageErrors).toEqual([]);
+        } finally {
+          release();
+          await page.unrouteAll({ behavior: 'wait' });
+          page.off('request', recordRequest);
+          page.off('pageerror', recordError);
+        }
+      }
+    });
   } finally {
     await closePair(pair);
   }

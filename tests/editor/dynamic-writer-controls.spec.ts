@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
@@ -181,9 +182,16 @@ describe('Dynamic writer real control contracts', () => {
     const fixture = await mount(host => { host.multi.value = { value: [options()[2], options()[0]], list_items: options() }; });
     const host = fixture.componentInstance;
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector<HTMLInputElement>('#primary_choices_a')!.checked).toBe(true);
-    expect(element.querySelector<HTMLInputElement>('#primary_choices_b')!.checked).toBe(false);
-    expect(element.querySelector<HTMLInputElement>('#primary_choices_c')!.checked).toBe(true);
+    const writer: WriteDynamicMultiSelectListFieldComponent =
+      fixture.debugElement.query(By.directive(WriteDynamicMultiSelectListFieldComponent)).componentInstance;
+    const checkboxes = Array.from(element.querySelectorAll<HTMLInputElement>('ccd-write-dynamic-multi-select-list-field input[type="checkbox"]'));
+
+    expect(writer.checkboxes).toBeInstanceOf(FormArray);
+    expect(writer.checkboxes.getRawValue()).toEqual([options()[2], options()[0]]);
+    expect(host.form.controls.choices).toBe(writer.dynamicListFormControl);
+    expect(checkboxes.map(checkbox => checkbox.value)).toEqual(['a', 'b', 'c']);
+    expect(checkboxes.map(checkbox => checkbox.id)).toEqual(['primary_choices_a', 'primary_choices_b', 'primary_choices_c']);
+    expect(checkboxes.filter(checkbox => checkbox.checked).map(checkbox => checkbox.value)).toEqual(['a', 'c']);
     const beforeOther = host.other.getRawValue();
     element.querySelector<HTMLInputElement>('#primary_choices_a')!.click();
     fixture.detectChanges();

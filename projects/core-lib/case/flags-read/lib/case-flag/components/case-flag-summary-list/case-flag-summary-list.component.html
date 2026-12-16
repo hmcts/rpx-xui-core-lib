@@ -97,4 +97,13 @@
       </a>
     </dd>
   </div>
+  <div class="govuk-summary-list__row govuk-summary-list__row--no-actions"
+       *ngIf="is2Point1Update && flagUpdateCommentsWelsh as welshReason">
+    <dt class="govuk-summary-list__key">
+      {{'Reason for change (Welsh)' | rpxTranslate}}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{welshReason}}
+    </dd>
+  </div>
 </dl>

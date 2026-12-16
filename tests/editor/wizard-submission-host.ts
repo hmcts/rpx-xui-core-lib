@@ -34,6 +34,7 @@ interface WizardSubmissionHostOptions {
   showEventNotes?: boolean | null;
   profileRoles?: string[];
   caseFlagSubmission?: boolean;
+  reviewPageProjection?: boolean;
 }
 
 function field(id: string, label: string, type: string, value: unknown): CaseField {
@@ -51,17 +52,24 @@ function page(id: string, label: string, order: number, fields: CaseField[], con
     parsedShowCondition: ShowCondition.getInstance(condition)
   });
 }
-function eventTrigger(endButtonLabel: string | null, showEventNotes: boolean | null | undefined, caseFlagSubmission: boolean): CaseEventTrigger {
+function eventTrigger(endButtonLabel: string | null, options: WizardSubmissionHostOptions): CaseEventTrigger {
   const note = field('note', 'Unrelated note', 'Text', 'Saved note');
   const showExtra = field('showExtra', 'Show extra details', 'YesOrNo', 'No');
   const extra = field('extra', 'Extra detail', 'Text', '');
   const finalNote = field('finalNote', 'Final note', 'Text', '');
   const flagLauncher = field('flagLauncher', 'Flag', 'FlagLauncher', '');
+  if (options.reviewPageProjection) {
+    Object.assign(note, { order: 2, show_summary_change_option: true });
+    Object.assign(showExtra, { order: 1, show_summary_change_option: true });
+    Object.assign(extra, { show_summary_change_option: true, value: 'Stored hidden detail' });
+    Object.assign(finalNote, { order: 0, show_summary_change_option: true, value: 'Stored final note' });
+  }
+  const showEventNotes = Object.hasOwn(options, 'showEventNotes') ? options.showEventNotes : false;
   return Object.assign(new CaseEventTrigger(), {
     id: 'update', name: 'Synthetic wizard event', event_token: 'synthetic-wizard-token',
     show_summary: true, show_event_notes: showEventNotes, can_save_draft: false,
     ...(endButtonLabel === null ? {} : { end_button_label: endButtonLabel }),
-    case_fields: [note, showExtra, extra, finalNote, ...(caseFlagSubmission ? [flagLauncher] : [])],
+    case_fields: [note, showExtra, extra, finalNote, ...(options.caseFlagSubmission ? [flagLauncher] : [])],
     wizard_pages: [page('details', 'Details', 1, [note, showExtra]),
       page('extra', 'Extra details', 2, [extra], 'showExtra="Yes"'),
       page('review', 'Review details', 3, [finalNote])]
@@ -136,8 +144,7 @@ export async function createWizardSubmissionHost(
   if (!document.querySelector('base')) {
     const base = document.createElement('base'); base.href = '/'; document.head.prepend(base);
   }
-  const showEventNotes = Object.hasOwn(options, 'showEventNotes') ? options.showEventNotes : false;
-  const trigger = eventTrigger(endButtonLabel, showEventNotes, options.caseFlagSubmission ?? false);
+  const trigger = eventTrigger(endButtonLabel, options);
   await TestBed.configureTestingModule({
     imports: [CommonModule, MatDialogModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CaseEditorModule, SearchFiltersModule, LoadingModule,
       RpxTranslationModule.forRoot({ baseUrl: '/synthetic-translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false }),

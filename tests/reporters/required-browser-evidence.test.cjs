@@ -66,6 +66,7 @@ toolkit-shell|Toolkit Header entry renders solicitor branding and projected navi
 toolkit-shell|Toolkit Header entry preserves case-worker title and clears profile state before sign-out output
 toolkit-shell|Toolkit footer renders solicitor content, projected links and the content information landmark
 toolkit-shell|Toolkit footer renders case-worker contact values and projected links
+toolkit-shell|Toolkit callback error shows warning styling through the alert service and clears
 toolkit-shell|Toolkit alert entry renders its configured state and notification banner emits its link action
 toolkit-shell|Toolkit shell entries have no serious automated accessibility violations
 service-messages|a corrupt dismissal cookie does not hide service messages
@@ -103,6 +104,7 @@ i18n|local gallery demonstrates a synthetic service failure
 i18n|local translation endpoint validates requests
 spinner|spinner displays default, updated and translated text
 spinner|spinner start and stop controls track the mounted component state
+spinner|spinner stays visible until the last registered loading operation finishes
 contact|contact details show optional fields and translate labels
 case-reference|case reference formatting preserves links and handles drafts
 contact|contact links are keyboard reachable and remain accessible through data changes
@@ -154,6 +156,7 @@ session-error|session error page renders default content
 session-error|session error page renders provided input values
 session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
+search-location|Gallery booking-and-base search sends stored base locations instead of bookable locations
 search-location|location empty results recover to a new keyboard selection
 search-location|location server failure clears stale results
 search-location|LocationService sends the location search GET and exposes the returned location
@@ -241,6 +244,7 @@ selected-cases|sharing cancellation returns to the case list without losing a pe
 selected-cases|sharing can remove a selected existing user from all cases
 selected-cases|sharing does not change when Remove is clicked without a selection
 selected-cases|sharing renders the empty case state and keeps Add disabled after selecting a person
+selected-cases|sharing shows an empty access list and emits only the deselected case
 selected-cases|sharing user lookup has its visible label and accessible description
 selected-cases|sharing cannot add a person before an autocomplete selection
 selected-cases|selected cases keep user identifiers unique across multiple cases
@@ -292,6 +296,7 @@ address|blank postcode shows an error without issuing a lookup
 address|an empty lookup is not selectable and emits no address selection
 address|manual international entry updates the form and switches country and postcode fields
 address|address entry has no automated accessibility violations
+address|manual address input errors follow the selected UK or international mode
 invitation|invitation emits submit and displays parent validation
 invitation|invitation emits entered details and selected permissions
 invitation|invitation form supports keyboard selection and passes axe
@@ -345,6 +350,7 @@ advanced-filter|advanced filter conditional submission persists its controlling 
 advanced-filter|advanced filter grouped skills are restricted to the selected service
 advanced-filter|advanced filter nested skills retain selected identity when a service is added
 advanced-filter|advanced filter session persistence restores a changed selection after reload
+advanced-filter|advanced filter replays session settings after reload and clears the displayed stream
 advanced-filter|advanced filter memory persistence does not survive a reload
 advanced-filter|advanced filter local persistence is isolated when the owner changes
 advanced-filter|advanced filter cancel restores defaults and clear removes persisted state
@@ -408,6 +414,7 @@ create-case-filters|Create Case gallery loads real definitions and resets inelig
 create-case-filters|Create Case gallery submits the single eligible selection and shows shared jurisdiction state
 create-case-filters|Create Case gallery clears a selected event when the case type is cleared
 create-case-filters|Create Case gallery clears dependent choices when the jurisdiction is cleared
+public-field-routing|public read and write field wrappers route the supported categories
 search-filters|Case Search gallery applies list choices and clears stored filters on Reset
 search-filters|Case Search gallery applies a collection item and focuses the chosen result heading
 search-filters|Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection
@@ -422,7 +429,12 @@ input-visual|preserves cy error label, hint and control layout
 gov-controls|radio controls with equal configured keys retain independent ownership forms
 gov-controls|radio controls with equal configured keys retain independent ownership noforms
 reference-writers|reference writers restore formatted dynamic choices and submit edited codes without losing a sibling
+reference-writers|reference writers open a mandatory CaseLink cleanly and keep each valid reference format
+reference-writers|reference writers reject all four malformed CaseLinks and recover on the same control
+reference-writers|reference writers recover an unmatched organisation search and select, clear and replace both identity fields
+reference-writers|reference writers show unavailable organisation data without search or selection and retain empty identity fields
 reference-writers|reference writers submit the replacement staff identity after real Material reselection
+reference-writers|reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity
 reference-writers|reference writers recover a judicial lookup error and submit both selected identity fields
 reference-writers|reference writers preserve manual and looked-up address values through the real complex child controls
 reference-writers|reference writers submit UK and global addresses together through real complex child controls
@@ -460,6 +472,7 @@ query-writer|an empty response is rejected while the original query remains visi
 search-filters|Case Search gallery discards legacy criteria on reload while retaining saved preferences
 search-filters|Case Search gallery clears legacy criteria before a jurisdiction is selected
 reference-writers|reference writers retain a saved judicial identity after focus blur and autocomplete dismissal
+reference-writers|reference writers clear both judicial identity fields after deleting a fresh mandatory selection
 hearing-lookups|judge lookup retains unselected text during parent validation and clears on reset
 hearing-lookups|venue lookup retains unselected text during parent validation and clears on reset
 hearing-lookups|lookup disabled inputs lock the native fields and can be enabled again
@@ -471,9 +484,11 @@ pagination|HMCTS paginator reports a zero range for an empty result set
 pagination|CCD pagination exposes the current page as non-interactive current-page text
 search-location|location search accepts punctuation, digits and Welsh characters and supports editing keys
 task-lookups|task-name legacy focus id remains stable after the component is recreated
+task-lookups|task name reuses the session cache after reload without another request
 i18n|switches English and Welsh with the keyboard after replacing the language control
 i18n|has no Axe violations in English and translated Welsh states
 i18n|uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback
+i18n|refreshes a Welsh cache entry written by Core when it has expired
 i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
 i18n|keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback
 selected-cases|sharing can remove one assignee when another remains assigned
@@ -487,6 +502,7 @@ task-lookups|work-type empty results recover to a new keyboard selection
 task-lookups|SearchWorkType supports Home, End and Delete while editing
 task-lookups|FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor
 task-lookups|FindWorkType parent clears unmatched draft on submit while retaining committed selection
+task-lookups|FindWorkType single clears on typing and submits only the keyboard replacement
 task-lookups|FindTaskName parent selects and emits the exact nested task record
 ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contract
 date-input|date input keeps an incomplete mandatory value invalid before accepting a complete date
@@ -560,6 +576,10 @@ reviewedContracts.push(...[
   ['chromium', 'Core mandatory Multi select field remains invalid until a choice is selected', 'toolkit-field-controls'],
   ['chromium', 'Core text field trims both the visible and bound values on blur', 'toolkit-field-controls'],
   ['chromium', 'Core mandatory multi select becomes invalid when its selection is removed and recovers when restored', 'toolkit-field-controls'],
+  ['chromium', 'Core complex writer clears a nested value while retaining its sibling and parent values', 'toolkit-field-controls'],
+  ['chromium', 'Core complex writer propagates a nested required field’s validity to its parent form', 'toolkit-field-controls'],
+  ['chromium', 'Core required rich text validates supplied document body text without counting its title', 'toolkit-field-controls'],
+  ['chromium', 'Core renders the palette fallback for unsupported types and unknown launchers in both modes', 'toolkit-field-controls'],
   ['chromium', 'Workbasket date range normalizes both selected days and survives a case-type change', 'workbasket-filters'],
   ['chromium', 'Workbasket date range reports an inverted range and does not persist invalid filters', 'workbasket-filters'],
 ]);

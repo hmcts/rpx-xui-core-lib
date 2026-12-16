@@ -3,13 +3,16 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, NavigationEnd, Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, Routes, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { MediaViewerModule } from '@hmcts/media-viewer';
-import { CaseFullAccessViewComponent, CaseViewerModule, DraftService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import {
+  CaseFullAccessViewComponent, CaseNotifier, CaseViewerComponent, CaseViewerModule, DraftService, viewerRouting
+} from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { AbstractAppConfig, AuthService, CaseField, CaseTab, CaseView, FieldType, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
@@ -42,23 +45,28 @@ function details(): CaseView {
     ]
   });
 }
-async function mount(caseDetails = details(), options: {
+interface ViewerFixtureOptions {
   print?: boolean;
   selector?: boolean;
   activityEnabled?: boolean;
   prependedTabs?: CaseTab[];
   appendedTabs?: CaseTab[];
-} = {}) {
+  welshLabels?: Readonly<Record<string, string>>;
+  routes?: Routes;
+}
+
+async function configureViewer(caseDetails: CaseView, options: ViewerFixtureOptions = {}) {
   const errors = new Subject<unknown>();
   const routes = new Subject<NavigationEnd>();
   const navigate = vi.fn().mockResolvedValue(true);
   const announceError = vi.fn((value: unknown) => errors.next(value));
   const activity = new Subject();
+  const language = options.welshLabels ? 'cy' : 'en';
   // Retained viewer/payment integration is outside this viewer-only fixture; real viewer children stay compiled.
   TestBed.overrideModule(MediaViewerModule, { set: { imports: [], declarations: [], exports: [], providers: [] } });
   await TestBed.configureTestingModule({
     imports: [CaseViewerModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), provideNoopAnimations(), provideCoreMarkdown(), RpxTranslatePipe,
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideCoreMarkdown(), RpxTranslatePipe,
       AuthService, HttpService, HttpErrorService, LoadingService,
       { provide: AbstractAppConfig, useValue: {
         getEventsToHide: () => ['hidden'],
@@ -68,12 +76,15 @@ async function mount(caseDetails = details(), options: {
         getActivityNexPollRequestMs: () => 60_000,
         getActivityRetry: () => 0
       } },
-      { provide: ActivatedRoute, useValue: { snapshot: { data: { case: caseDetails }, params: {}, queryParams: {} } } },
-      { provide: Router, useValue: { events: routes, navigate, createUrlTree: (): null => null, serializeUrl: () => '' } },
-      { provide: Location, useValue: { path: () => '/cases#Overview', subscribe: () => ({ unsubscribe: (): void => undefined }) } },
+      ...(options.routes ? [provideRouter(options.routes, withComponentInputBinding())] : [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { data: { case: caseDetails }, params: {}, queryParams: {} } } },
+        { provide: Router, useValue: { events: routes, navigate, createUrlTree: (): null => null, serializeUrl: () => '' } },
+        { provide: Location, useValue: { path: () => '/cases#Overview', subscribe: () => ({ unsubscribe: (): void => undefined }) } }
+      ]),
       { provide: RpxTranslationService, useValue: {
-        language$: new BehaviorSubject('en'), language: 'en',
-        getTranslation$: (value: string) => of(value),
+        language$: new BehaviorSubject(language), language,
+        getTranslation$: (value: string) => of(options.welshLabels?.[value] ?? value),
         getTranslationWithReplacements$: (value: string, replacements: Record<string, string> = {}, literals: Record<string, string> = {}) =>
           of(value.replace(/%([\w]+)%/g, (_token: string, key: string) => literals[key] ?? replacements[key] ?? `%${key}%`))
       } },
@@ -94,6 +105,17 @@ async function mount(caseDetails = details(), options: {
     activityService.verifyUserIsAuthorized();
     http.expectOne('/activity/cases/0/activity').flush([]);
   }
+  return {
+    errors,
+    routes,
+    navigate,
+    announceError,
+    activityHttp: options.activityEnabled ? http : undefined
+  };
+}
+
+async function mount(caseDetails = details(), options: ViewerFixtureOptions = {}) {
+  const environment = await configureViewer(caseDetails, options);
   fixture = TestBed.createComponent(CaseFullAccessViewComponent);
   fixture.componentRef.setInput('caseDetails', caseDetails);
   fixture.componentRef.setInput('hasPrint', options.print ?? true);
@@ -103,14 +125,10 @@ async function mount(caseDetails = details(), options: {
   document.body.appendChild(fixture.nativeElement);
   await render();
   return {
+    ...environment,
     view: fixture.componentInstance,
     root: fixture.nativeElement as HTMLElement,
-    errors,
-    routes,
-    navigate,
-    announceError,
-    activityPolling: options.activityEnabled ? TestBed.inject(ActivityPollingService) : undefined,
-    activityHttp: options.activityEnabled ? http : undefined
+    activityPolling: options.activityEnabled ? TestBed.inject(ActivityPollingService) : undefined
   };
 }
 async function render() {
@@ -121,6 +139,51 @@ async function render() {
 }
 
 describe('Full-access case viewer rendered contracts', () => {
+  it('uses supplied case details before route data and renders later supplied tab changes', async () => {
+    const routeDetails = details();
+    routeDetails.case_type.id = 'RouteCaseType';
+    routeDetails.metadataFields = [textField('[ACCESS_PROCESS]', 'STANDARD'), textField('[ACCESS_GRANTED]', 'BASIC')];
+    const suppliedDetails = details();
+    suppliedDetails.case_type.id = 'InputCaseType';
+    suppliedDetails.metadataFields = [textField('[ACCESS_PROCESS]', 'CHALLENGED'), textField('[ACCESS_GRANTED]', 'SPECIFIC')];
+    suppliedDetails.tabs = [
+      Object.assign(new CaseTab(), { id: 'input-overview', label: 'Input overview', order: 1, fields: [] }),
+      Object.assign(new CaseTab(), { id: 'input-extra', label: 'Input extra tab', order: 2, fields: [] })
+    ];
+    TestBed.overrideProvider(CaseNotifier, { useValue: { caseView: new Subject<CaseView>().asObservable() } });
+    await configureViewer(routeDetails);
+    const viewer = TestBed.createComponent(CaseViewerComponent);
+    const root = viewer.nativeElement as HTMLElement;
+    const tabLabels = () => Array.from(root.querySelectorAll('[role="tab"]')).map(tab => tab.textContent.trim());
+
+    try {
+      viewer.componentRef.setInput('caseDetails', suppliedDetails);
+      viewer.componentRef.setInput('hasPrint', false);
+      viewer.componentRef.setInput('hasEventSelector', false);
+      viewer.detectChanges();
+      await viewer.whenStable();
+      viewer.detectChanges();
+
+      expect(viewer.componentInstance.caseDetails).toBe(suppliedDetails);
+      expect(viewer.componentInstance.caseDetails.case_type.id).toBe('InputCaseType');
+      expect(viewer.componentInstance.caseDetails.tabs[0].id).toBe('input-overview');
+      expect(viewer.componentInstance.userAccessType).toBe('CHALLENGED');
+      expect(viewer.componentInstance.accessGranted).toBe(true);
+      expect(tabLabels()).toEqual(['Input overview', 'Input extra tab']);
+
+      const updatedDetails = { ...suppliedDetails, tabs: [suppliedDetails.tabs[0]] };
+      viewer.componentRef.setInput('caseDetails', updatedDetails);
+      viewer.detectChanges();
+      await viewer.whenStable();
+      viewer.detectChanges();
+
+      expect(viewer.componentInstance.caseDetails).toBe(updatedDetails);
+      expect(tabLabels()).toEqual(['Input overview']);
+    } finally {
+      viewer.destroy();
+    }
+  });
+
   it('renders active activity banners after the initial viewer render and a batched poll response', async () => {
     const caseDetails = details();
     const { root, activityPolling, activityHttp } = await mount(caseDetails, { activityEnabled: true });
@@ -241,6 +304,154 @@ describe('Full-access case viewer rendered contracts', () => {
     expect(errors.observed).toBe(false);
     routes.next(new NavigationEnd(8, '/cases#Overview', '/cases#Overview'));
     expect(view.selectedTabIndex).toBe(1);
+  });
+
+  it('selects a visible Welsh case tab from its English fragment and prefers a rendered label', async () => {
+    const caseDetails = details();
+    caseDetails.tabs[0].label = 'Case notes';
+    caseDetails.tabs.push(Object.assign(new CaseTab(), {
+      id: 'related-notes', label: 'Nodiadau achos', order: 3, fields: [textField('related', 'Related notes value')]
+    }));
+    const { root, routes, view } = await mount(caseDetails, {
+      welshLabels: { 'Case notes': 'Nodiadau achos', 'Nodiadau achos': 'Nodiadau eraill' }
+    });
+
+    const headers = Array.from(root.querySelectorAll<HTMLElement>('[role="tab"]'));
+    expect(headers.map(header => header.textContent?.trim())).toEqual(['Overview', 'Nodiadau achos', 'Nodiadau eraill']);
+    const [overview, notes, related] = headers;
+    expect(overview.getAttribute('aria-selected')).toBe('true');
+
+    routes.next(new NavigationEnd(7, '/cases#Conditional%20tab', '/cases#Conditional%20tab'));
+    await render();
+    expect(overview.getAttribute('aria-selected')).toBe('true');
+
+    routes.next(new NavigationEnd(8, '/cases#Case%20notes', '/cases#Case%20notes'));
+    await render();
+    expect(notes.getAttribute('aria-selected')).toBe('true');
+    expect(notes.id).toMatch(/^mat-tab-group-[\w-]+-label-\d+$/);
+    const notesPanel = Array.from(root.querySelectorAll('[role="tabpanel"]'))
+      .find(panel => panel.id === notes.getAttribute('aria-controls'));
+    expect(notesPanel?.textContent).toContain('Second tab value');
+
+    routes.next(new NavigationEnd(9, '/cases#Overview', '/cases#Overview'));
+    await render();
+    expect(overview.getAttribute('aria-selected')).toBe('true');
+
+    routes.next(new NavigationEnd(10, '/cases#Nodiadau%20achos', '/cases#Nodiadau%20achos'));
+    await render();
+    expect(notes.getAttribute('aria-selected')).toBe('true');
+    expect(related.getAttribute('aria-selected')).toBe('false');
+
+    routes.next(new NavigationEnd(11, '/cases#Overview', '/cases#Overview'));
+    await render();
+    expect(overview.getAttribute('aria-selected')).toBe('true');
+
+    vi.spyOn(TestBed.inject(Location), 'path').mockReturnValue('/cases#Case%20notes');
+    view.organiseTabPosition();
+    await render();
+    expect(notes.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('keeps the fragment on the selected case tab when two Welsh labels match', async () => {
+    const caseDetails = details();
+    caseDetails.tabs[0].label = 'Case notes';
+    caseDetails.tabs.push(Object.assign(new CaseTab(), {
+      id: 'contact-notes', label: 'Contact notes', order: 3, fields: [textField('contact', 'Contact notes value')]
+    }));
+    const { root, routes, navigate, view } = await mount(caseDetails, {
+      welshLabels: { 'Case notes': 'Nodiadau achos', 'Contact notes': 'Nodiadau achos' }
+    });
+
+    const [overview, caseNotes, contactNotes] = Array.from(root.querySelectorAll<HTMLElement>('[role="tab"]'));
+    expect([overview, caseNotes, contactNotes].map(header => header.textContent?.trim()))
+      .toEqual(['Overview', 'Nodiadau achos', 'Nodiadau achos']);
+    expect(overview.getAttribute('aria-selected')).toBe('true');
+
+    const location = TestBed.inject(Location);
+    const path = vi.spyOn(location, 'path');
+    const tabChanged = vi.spyOn(view, 'tabChanged');
+    const casePath = '/cases/case-details/TEST/Synthetic/1234567890123456';
+    const savedFragment = casePath + '#CONTACT%20%20NOTES';
+    let nextNavigationId = 7;
+    let echoedNavigation = Promise.resolve();
+    const relay = (url: string) => {
+      path.mockReturnValue(url);
+      routes.next(new NavigationEnd(nextNavigationId++, url, url));
+    };
+    navigate.mockImplementation((commands: string[], extras?: { fragment?: string }) => {
+      const url = '/' + commands.join('/') + (extras?.fragment ? '#' + encodeURIComponent(extras.fragment) : '');
+      if (url !== location.path(true)) {
+        echoedNavigation = Promise.resolve().then(() => relay(url));
+      }
+      return echoedNavigation.then(() => true);
+    });
+    navigate.mockClear();
+
+    relay(savedFragment);
+    await render();
+    await echoedNavigation;
+    await render();
+
+    expect(tabChanged).toHaveBeenCalledWith(2);
+    expect({
+      path: location.path(true),
+      rewrittenFragments: navigate.mock.calls.map(([, extras]) => extras?.fragment),
+      firstNotesSelected: caseNotes.getAttribute('aria-selected'),
+      secondNotesSelected: contactNotes.getAttribute('aria-selected')
+    }).toEqual({
+      path: savedFragment, rewrittenFragments: [], firstNotesSelected: 'false', secondNotesSelected: 'true'
+    });
+    const panel = Array.from(root.querySelectorAll('[role="tabpanel"]'))
+      .find(candidate => candidate.id === contactNotes.getAttribute('aria-controls'));
+    expect(panel?.textContent).toContain('Contact notes value');
+
+    relay(casePath);
+    contactNotes.focus();
+    expect(document.activeElement).toBe(contactNotes);
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(document.activeElement).toBe(overview);
+    await userEvent.keyboard('{Enter}');
+    await render();
+    await echoedNavigation;
+    await render();
+    expect(navigate).toHaveBeenCalledWith(
+      ['cases', 'case-details', 'TEST', 'Synthetic', '1234567890123456'],
+      { fragment: 'Overview' }
+    );
+    expect(location.path(true)).toBe(casePath + '#Overview');
+    expect(overview.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('links Print to the printer for the current case', async () => {
+    const caseDetails = details();
+    await configureViewer(caseDetails, {
+      routes: [{
+        path: 'cases/case-details/:jurisdiction/:caseType/:cid',
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            component: CaseFullAccessViewComponent,
+            data: {
+              case: caseDetails,
+              caseDetails,
+              hasPrint: true,
+              hasEventSelector: true,
+              prependedTabs: [],
+              appendedTabs: []
+            }
+          },
+          ...viewerRouting
+        ]
+      }]
+    });
+    const harness = await RouterTestingHarness.create();
+    const casePath = '/cases/case-details/TEST/Synthetic/1234567890123456';
+    await harness.navigateByUrl(casePath, CaseFullAccessViewComponent);
+
+    const print = harness.routeNativeElement?.querySelector<HTMLAnchorElement>('#case-viewer-control-print');
+    expect(print?.textContent.trim()).toBe('Print');
+    expect(print?.getAttribute('href')).toBe(casePath + '/print');
   });
 
   it('renders print only when both host and case configuration allow it and the case is not a draft', async () => {

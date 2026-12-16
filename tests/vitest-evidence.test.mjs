@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collectVitestResults } from './reporters/vitest-evidence-reporter.mjs';
+import VitestEvidenceReporter, { collectVitestResults } from './reporters/vitest-evidence-reporter.mjs';
 import { vitestOutcomes } from '../scripts/check-contracts.mjs';
 
 const passing = () => collectVitestResults([{ filepath: 'example.spec.ts', result: { state: 'pass' }, tasks: [{ type: 'suite', name: 'Translation', tasks: [
@@ -47,6 +47,52 @@ test('Vitest collection failures cannot hide behind passing collected tests', ()
   const report = collectVitestResults([{ filepath: 'example.spec.ts', result: { state: 'fail', errors: [{ message: 'import failed' }] }, tasks: [
     { type: 'test', name: 'collected before import failure', result: { state: 'pass' } }
   ] }], [], [], 'passed');
+  assert.equal(report.complete, false);
+  assert.throws(() => vitestOutcomes(JSON.stringify(report)));
+});
+
+test('native Vitest retains serialized module and run errors in an incomplete receipt', () => {
+  const moduleError = Object.assign(Object.create(null), { message: 'import failed' });
+  const runError = Object.assign(Object.create(null), { message: 'browser disconnected' });
+  const report = collectVitestResults([
+    { filepath: 'example.spec.ts', result: { state: 'fail', errors: [moduleError] }, tasks: [] }
+  ], [runError], [], 'failed');
+
+  assert.deepEqual(report.modules, [{ file: 'example.spec.ts', state: 'fail', errors: ['import failed'] }]);
+  assert.deepEqual(report.errors, ['browser disconnected']);
+  assert.equal(report.complete, false);
+  assert.throws(() => vitestOutcomes(JSON.stringify(report)));
+});
+
+test('native Vitest bounds error messages without inspecting other error contents', () => {
+  const oversizedMessage = 'x'.repeat(5_000);
+  let getterCalls = 0;
+  const throwOnRead = () => {
+    getterCalls++;
+    throw new Error('The reporter must not execute this getter');
+  };
+  const unreadableError = Object.defineProperties({}, {
+    name: { get: throwOnRead },
+    message: { get: throwOnRead }
+  });
+  const unreadableNativeName = Object.defineProperty(new TypeError('keeps its message'), 'name', { get: throwOnRead });
+  const report = collectVitestResults([
+    { filepath: 'example.spec.ts', result: { state: 'pass' }, tasks: [
+      { type: 'test', name: 'would otherwise pass', result: { state: 'pass' } }
+    ] }
+  ], [
+    new TypeError('ordinary failure'),
+    new Error(),
+    unreadableNativeName,
+    { message: oversizedMessage, context: 'not part of the diagnostic' },
+    unreadableError
+  ], [], 'passed');
+
+  assert.equal(getterCalls, 0);
+  assert.deepEqual(report.errors, [
+    'TypeError: ordinary failure', 'Error', 'TypeError: keeps its message', 'x'.repeat(2_048), 'Vitest error without a message'
+  ]);
+  assert.doesNotMatch(JSON.stringify(report), /not part of the diagnostic/);
   assert.equal(report.complete, false);
   assert.throws(() => vitestOutcomes(JSON.stringify(report)));
 });
@@ -107,6 +153,89 @@ function screenshotFixture(t) {
   const receipt = join(root, 'test-results/editor/vitest.json');
   return { root, outputRoot, module, shot, receipt };
 }
+
+async function initializeEvidenceReporter(t, f) {
+  const previousReceipt = process.env.XUI_VITEST_RECEIPT;
+  process.env.XUI_VITEST_RECEIPT = f.receipt;
+  t.after(() => {
+    if (previousReceipt === undefined) delete process.env.XUI_VITEST_RECEIPT;
+    else process.env.XUI_VITEST_RECEIPT = previousReceipt;
+  });
+  const reporter = new VitestEvidenceReporter();
+  reporter.screenshots = prepareNativeFailureScreenshots(f.root, f.receipt);
+  // Vitest's JUnit hooks use only these context fields in the exercised paths.
+  const context = { config: { root: f.root }, logger: { log() {} } };
+  await reporter.onInit(/** @type {Parameters<VitestEvidenceReporter['onInit']>[0]} */ (/** @type {unknown} */ (context)));
+
+  // The pinned JUnit reporter leaves its file open when finalization throws.
+  const output = /** @type {{ fileFd?: import('node:fs/promises').FileHandle }} */ (/** @type {unknown} */ (reporter));
+  const closeJUnitOutput = async () => {
+    await output.fileFd?.close();
+    output.fileFd = undefined;
+  };
+  t.after(closeJUnitOutput);
+  return { reporter, closeJUnitOutput };
+}
+
+for (const screenshotFails of [false, true]) {
+  test(`native Vitest preserves collection failure evidence when JUnit fails${screenshotFails ? ' alongside screenshot retention' : ''}`, async t => {
+    const f = screenshotFixture(t);
+    const { reporter } = await initializeEvidenceReporter(t, f);
+    const failed = f.module('failed-import.spec.js');
+    f.shot(failed);
+    const moduleError = Object.assign(Object.create(null), { message: 'import failed', details: 'private fixture detail' });
+    const module = {
+      task: { filepath: failed.filepath, name: 'failed-import.spec.js', result: { state: 'fail', errors: [moduleError] }, tasks: [] },
+      project: { config: { root: screenshotFails ? f.root : f.outputRoot } }
+    };
+
+    // Vitest JUnit creates a synthetic task with no file when collection fails before registering any tests.
+    await assert.rejects(reporter.onTestRunEnd([module], [new Error('runner failed')], 'failed'), {
+      name: 'TypeError',
+      message: /reading 'name'/
+    });
+
+    const receipt = readFileSync(f.receipt, 'utf8');
+    const report = JSON.parse(receipt);
+    assert.equal(report.complete, false);
+    assert.match(report.junitError, /^TypeError: .*reading 'name'/);
+    assert.deepEqual(report.modules, [{ file: failed.filepath, state: 'fail', errors: ['import failed'] }]);
+    assert.deepEqual(report.errors, ['Error: runner failed']);
+    assert.doesNotMatch(receipt, /private fixture detail/);
+    assert.throws(() => vitestOutcomes(receipt), /unsuccessful native Vitest report/);
+    if (screenshotFails) {
+      assert.match(report.failureScreenshotError, /outside its owned output root/);
+    } else {
+      assert.equal(report.failureScreenshotError, undefined);
+      assert.equal(report.failureScreenshots.files.length, 1);
+      assert.deepEqual(readFileSync(join(dirname(f.receipt), report.failureScreenshots.files[0].path)), failurePng);
+    }
+  });
+}
+
+test('native Vitest marks otherwise passing results incomplete when the JUnit destination fails', async t => {
+  const f = screenshotFixture(t);
+  const { reporter, closeJUnitOutput } = await initializeEvidenceReporter(t, f);
+  await closeJUnitOutput();
+  rmSync(`${f.receipt}.xml`);
+  mkdirSync(`${f.receipt}.xml`);
+  const passed = f.module('passed.spec.js', 'pass');
+  const task = { filepath: passed.filepath, name: 'passed.spec.js', result: { state: 'pass' }, tasks: [] };
+  task.tasks.push({
+    type: 'test', id: 'passing-test', name: 'passes a collected test', result: { state: 'pass' }, mode: 'run', file: task, annotations: []
+  });
+  const module = { task, project: { config: { root: f.outputRoot } } };
+
+  await assert.rejects(reporter.onTestRunEnd([module], [], 'passed'), { code: 'EISDIR' });
+
+  const receipt = readFileSync(f.receipt, 'utf8');
+  const report = JSON.parse(receipt);
+  assert.equal(report.reason, 'passed');
+  assert.equal(report.complete, false);
+  assert.match(report.junitError, /EISDIR/);
+  assert.deepEqual(report.tests.map(test => test.status), ['pass']);
+  assert.throws(() => vitestOutcomes(receipt), /unsuccessful native Vitest report/);
+});
 
 test('native failure PNGs retain paths and hashes after compiled output is deleted', t => {
   const f = screenshotFixture(t); const failed = f.module('failed.spec.js'); const passed = f.module('passed.spec.js', 'pass');

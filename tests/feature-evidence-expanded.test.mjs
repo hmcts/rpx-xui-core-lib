@@ -57,6 +57,180 @@ test('Toolkit current-master caseworker source maps all ten active scenarios', (
   assert.ok([adminId, emptyCacheId].every(id => group?.core.some(contract => contract.id === id)));
 });
 
+test('Toolkit current readonly collection table accounts for all eight source cases without crediting the expansion fix', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts';
+  const sourceHash = 'b5cbc36afa559544b88f9d04b010fd69269239a40a3515b53e0705906c1601a3';
+  const source = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
+    ?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-readonly-collection-table');
+  const legacy = group?.legacy.find(item => item.path === path);
+  const mappings = legacy?.caseMappings ?? [];
+  const prefix = 'Readonly collection table public composition ';
+  const projection = prefix + 'projects declared column order and exact row values through real field readers';
+  const nested = prefix + 'expands distinct nested values and exact formatted case links without mixing persisted rows';
+
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
+    ['partial', sourceHash, { active: 8, skipped: 0 }]);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [sourceHash, source.caseInventory]);
+  assert.deepEqual(mappings.map(item => [item.sourceLine, item.status, item.coreIds]), [
+    [139, 'mapped', [projection]],
+    [148, 'partial', [projection, nested]],
+    [205, 'mapped', [prefix + 'sorts Text rows in both directions through the actual header without losing row data']],
+    [213, 'mapped', [prefix + 'sorts RichTextArea rows in both directions through the actual header without losing row data']],
+    [221, 'mapped', [prefix + 'sorts Number rows numerically in both directions through the actual header without losing row data']],
+    [349, 'partial', [projection, nested]],
+    [381, 'partial', [nested]],
+    [389, 'partial', [nested]]
+  ]);
+  assert.deepEqual(legacy.scenarios, mappings.map(item => item.sourceScenario));
+  const feature = mapping.features.find(item => item.feature === 'Case editor: readonly collection tables');
+  const coreIds = mappings.flatMap(item => item.coreIds);
+  assert.ok(coreIds.every(id => inventory.editorUnit.required.includes(id)
+    && feature?.contracts.editorUnit.includes(id) && group.core.some(item => item.lane === 'editorUnit' && item.id === id)));
+  assert.match(group.rationale, /adds no source-case credit/);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit organisation writer and close-query construction cases map to the registered Core fixtures', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const current = toolkit.sourceOverlays.find(item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089');
+  const group = ledger.groups.find(item => item.id === 'toolkit-writer-and-close-query-construction');
+  const palettePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/';
+  const expected = [
+    ['organisation/write-organisation-complex-field.component.spec.ts', '42cbe198f57fa1d28274664e1df4f44ba211f34f7bfed5458e8ef9d82abb4c89', 28,
+      'Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields', 'Case editor: fields and forms'],
+    ['query-management/components/close-query/close-query.component.spec.ts', '19993d37f3f0d4927a7a43928d3380387a34ae73ef53006f15134ef7973fc011', 31,
+      'Migrated Toolkit component parity binds the close-query checkbox to the supplied form and renders its warning', 'Case editor: documents and queries']
+  ];
+
+  assert.equal(group?.legacy.length, expected.length);
+  assert.deepEqual(group.core, expected.map(([, , , id]) => ({ lane: 'editorUnit', id })));
+  for (const [suffix, sourceHash, line, id, featureName] of expected) {
+    const path = palettePath + suffix;
+    const source = group.legacy.find(item => item.path === path);
+    const baseline = toolkit.testFiles.find(item => item.path === path);
+    const overlay = current?.testFiles.find(item => item.path === path);
+    for (const record of [source, baseline, overlay]) {
+      assert.deepEqual([record?.sourceSpecSha256, record?.caseInventory], [sourceHash, { active: 1, skipped: 0 }]);
+    }
+    assert.deepEqual([baseline.disposition, overlay.disposition], ['mapped', 'mapped']);
+    assert.deepEqual(source.scenarios, ['should create']);
+    assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+      [['should create', line, 'mapped', [id]]]);
+    assert.ok(inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id));
+    assert.ok(mapping.features.find(item => item.feature === featureName)?.contracts.editorUnit.includes(id));
+  }
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit Welsh Markdown source maps language changes and the explicit null fallback', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/directives/welsh-translated-markdown/welsh-translated-markdown.directive.spec.ts';
+  const hash = '7688c3811c00617961d9838b2d1272886834b69afb29bfc154a832ddee84b85c';
+  const id = 'Query qualification renders Welsh detail and English fallback with the host Markdown renderer';
+  const group = ledger.groups.find(item => item.id === 'toolkit-welsh-translated-markdown');
+  const source = group?.legacy[0];
+  const inventoryRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+
+  assert.deepEqual([source?.path, source?.sourceSpecSha256, source?.caseInventory],
+    [path, hash, { active: 4, skipped: 0 }]);
+  assert.deepEqual([inventoryRecord?.disposition, inventoryRecord?.sourceSpecSha256, inventoryRecord?.caseInventory],
+    ['mapped', hash, { active: 4, skipped: 0 }]);
+  assert.deepEqual(source.caseMappings.map(row => [row.sourceScenario, row.sourceLine]), [
+    ['should display English markdown by default', 58],
+    ['should display Welsh markdown when language is "cy"', 64],
+    ['should fall back to English if markdown_cy is missing', 72],
+    ['should update content when language changes dynamically', 85]
+  ]);
+  assert.ok(source.caseMappings.every(row => row.status === 'mapped' && row.coreIds.length === 1 && row.coreIds[0] === id));
+  assert.match(source.caseMappings[2].note, /explicit null/);
+  assert.deepEqual(group.core, [{ lane: 'editorUnit', id }]);
+  assert.ok(inventory.editorUnit.required.includes(id) && required.includes(id));
+  assert.ok(mapping.features.find(item => item.feature === 'Query qualification')?.contracts.editorUnit.includes(id));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit query detail and completion construction map to existing rendered Core fixtures', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const historical = '64356ad3baa57f6dbb5b40bd946eda80317e2f8a';
+  const overlay = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-detail-and-completion-construction');
+  const folder = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/';
+  const expected = [
+    ['qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts',
+      'b5f06423ca8dc27e846ee241f7279e728384b566ab474236b767c909ad2e63f3', 25,
+      'Query qualification renders Welsh detail and English fallback with the host Markdown renderer', 'Query qualification'],
+    ['query-event-completion/query-event-completion.component.spec.ts',
+      'fc565dd5ee5789ad661de8251c2d787d51ab5ffa90113b6f94c6853e8912c260', 29,
+      'Migrated Toolkit component parity passes completion parameters to the child and forwards its callback to the handler',
+      'Case editor: documents and queries']
+  ];
+
+  assert.equal(toolkit.revision, historical);
+  assert.equal(group?.legacy.length, expected.length);
+  assert.deepEqual(group.core, expected.map(([, , , id]) => ({ lane: 'editorUnit', id })));
+  for (const [suffix, hash, line, id, feature] of expected) {
+    const path = folder + suffix;
+    const source = group.legacy.find(item => item.path === path);
+    const baseline = toolkit.testFiles.filter(item => item.path === path);
+    const current = overlay?.testFiles.filter(item => item.path === path);
+    for (const records of [baseline, current]) {
+      assert.deepEqual(records?.map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
+        [['mapped', hash, { active: 1, skipped: 0 }]]);
+    }
+    assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
+      [hash, { active: 1, skipped: 0 }, ['should create']]);
+    assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+      [['should create', line, 'mapped', [id]]]);
+    assert.ok(inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id));
+    assert.ok(mapping.features.find(item => item.feature === feature)?.contracts.editorUnit.includes(id));
+  }
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit case-edit generic errors maps only the pinned construction assertion', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-generic-errors/case-edit-generic-errors.component.spec.ts';
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const hash = '424cf6e839b4e4f768072dc2ceda1e60f4eb16d2a1b85ab2c570c0307eaacbeb';
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-generic-errors-construction');
+  const id = 'Editor error summary accessibility renders generic and detailed event errors while suppressing the generic fallback for callback errors or warnings';
+  const counts = { active: 1, skipped: 0 };
+
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
+  for (const records of [toolkit.testFiles, current?.testFiles]) {
+    assert.deepEqual(records?.filter(item => item.path === path)
+      .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
+  }
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios],
+    [path, hash, counts, ['should initialize']]);
+  assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+    [['should initialize', 4, 'mapped', [id]]]);
+  assert.deepEqual(group.core, [{ lane: 'editorUnit', id }]);
+  assert.ok(inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id));
+  assert.ok(mapping.features.find(item => item.feature === 'Case editor: editor and services')?.contracts.editorUnit.includes(id));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Node userTimeout crosswalk accounts for all eight pinned active source cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'src/common/util/userTimeout.spec.ts';
@@ -138,7 +312,12 @@ test('CommonLib spinner and loading lifecycle mappings preserve their partial so
   assert.ok(spinner?.gaps.some(gap => /other 37 active journeys/i.test(gap)));
   const loadingLegacy = loading?.legacy.find(item => item.path === 'e2e/src/remaining-coverage.spec.ts');
   assert.equal(loadingLegacy?.caseMappings?.[0]?.status, 'partial-subscenario');
-  assert.deepEqual(loadingLegacy?.caseMappings?.[0]?.coreIds, ['package.loading-state-behavior']);
+  const loadingSpinnerId = 'spinner stays visible until the last registered loading operation finishes';
+  assert.deepEqual(loadingLegacy?.caseMappings?.[0]?.coreIds, ['package.loading-state-behavior', loadingSpinnerId]);
+  assert.ok(loading?.core.some(item => item.lane === 'browser' && item.id.title === loadingSpinnerId));
+  assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === loadingSpinnerId && item.file === 'tests/browser/spinner/spinner.spec.mjs'));
+  assert.equal(loading?.consumerAcceptance, 'pending');
+  assert.ok(loading?.gaps.some(gap => /AO application wiring.*adoption remain pending/i.test(gap)));
   assert.match(loadingLegacy?.caseMappings?.[0]?.note ?? '', /cookie and case-sharing assertions are not covered/i);
   assert.ok(loading?.gaps.some(gap => /cookie and case-sharing transitions/i.test(gap)));
   const transitions = ledger.groups.find(item => item.id === 'common-cookie-case-sharing-state-transitions');
@@ -261,8 +440,8 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 8);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 9);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 9);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 8);
   assert.equal(mappings.filter(item => item.status === 'unmapped').length, 2);
   assert.ok(mappings.filter(item => item.status === 'unmapped').every(item => item.coreIds.length === 0));
   assert.ok(mappings.filter(item => item.status !== 'unmapped').every(item => item.coreIds.length > 0));
@@ -270,6 +449,12 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.equal(replacement?.status, 'mapped');
   assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
+  const address = mappings.find(item => item.sourceScenario === 'renders UK address-input validation and switches to the international contract');
+  const addressId = { projectName: 'chromium', title: 'manual address input errors follow the selected UK or international mode', feature: 'address', file: 'tests/browser/address/address.spec.mjs' };
+  assert.deepEqual([address?.sourceLine, address?.status, address?.coreIds], [82, 'mapped', [addressId.title]]);
+  assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === addressId.title));
+  assert.ok(inventory.browser.required.some(item => item.projectName === addressId.projectName && item.title === addressId.title && item.file === addressId.file && item.feature === addressId.feature));
+  assert.match(address?.note ?? '', /MO registration wiring.*consumer acceptance remain open/);
   assert.equal(group.consumerAcceptance, 'pending');
   assert.ok(group.gaps.some(gap => /terms display scenarios have no equivalent public Core display API/i.test(gap)));
 });
@@ -413,6 +598,7 @@ test('CommonLib Advanced Filter source cases map to exact required browser IDs w
     ['advanced filter — exceeding one selected category displays an error and blocks persistence until corrected', 'advanced filter maximum selection reports a field error and does not persist invalid values'],
     ['advanced filter — required text and email reject empty and malformed values before persisting valid input', 'advanced filter required text and email reject invalid input before saving valid values'],
     ['advanced filter — grouped skills are sorted and filtered by the selected service', 'advanced filter grouped skills are restricted to the selected service'],
+    ['advanced filter — local settings reload for the same owner hash and reject another owner in the same context', 'advanced filter local persistence is isolated when the owner changes'],
     ['advanced filter — conditional requiredness emits an error and blocks persistence until corrected or hidden', 'advanced filter conditional detail becomes required only when enabled'],
   ]) {
     const mapping = mappings.find(item => item.legacy === source);
@@ -623,13 +809,15 @@ test('CommonLib current-source overlay records verified wave-five and template-d
   const overlay = ledger.sources.common.sourceOverlays.find(item => item.revision === '1594ec65f6262368fb7e013c773961dd59aecf81');
   const currentSnapshot = ledger.sources.common.currentSnapshot;
   const expected = new Map([
+    ['e2e/src/address.spec.ts', ['0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea', { active: 6, skipped: 0 }, 'mapped']],
     ['e2e/src/lifecycle.spec.ts', ['3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7', { active: 17, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts', ['39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts', ['50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5', { active: 3, skipped: 0 }, 'mapped']],
-    ['projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts', ['e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5', { active: 1, skipped: 0 }, 'unassessed']],
+    ['projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts', ['e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5', { active: 1, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts', ['cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7', { active: 2, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts', ['099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9', { active: 23, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts', ['d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82', { active: 3, skipped: 0 }, 'partial']],
@@ -659,13 +847,64 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     const source = overlay?.testFiles.find(item => item.path === path);
     assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [hash, cases, disposition], path);
   }
+
+  const addressGroup = ledger.groups.find(item => item.id === 'common-address-browser-journeys');
+  const addressSource = addressGroup?.legacy.find(item => item.path === 'e2e/src/address.spec.ts');
+  const firstResult = 'address lookup uses the external endpoint and writes the selected public model';
+  assert.deepEqual(addressSource?.caseMappings.map(item => [item.sourceLine, item.status, item.coreIds[0]]), [
+    [5, 'mapped', 'blank postcode shows an error without issuing a lookup'],
+    [19, 'mapped', firstResult],
+    [32, 'mapped', firstResult],
+    [46, 'mapped', 'an empty lookup is not selectable and emits no address selection'],
+    [56, 'mapped', 'address lookup presents the empty state after an unsuccessful request'],
+    [71, 'mapped', 'manual international entry updates the form and switches country and postcode fields']
+  ]);
+  assert.deepEqual(addressSource.scenarios, addressSource.caseMappings.map(item => item.sourceScenario));
+  assert.equal(addressSource.sourceSpecSha256, expected.get('e2e/src/address.spec.ts')[0]);
+  assert.deepEqual(addressSource.caseInventory, { active: 6, skipped: 0 });
+  assert.deepEqual(
+    new Set(addressGroup.core.map(item => item.id.title)),
+    new Set(addressSource.caseMappings.flatMap(item => item.coreIds))
+  );
+  assert.ok(addressGroup.core.every(({ lane, id }) => lane === 'browser' && inventory.browser.required.some(item =>
+    item.projectName === id.projectName && item.title === id.title && item.file === 'tests/browser/address/address.spec.mjs')));
+  assert.equal(addressGroup.disposition, 'redesign');
+  assert.equal(addressGroup.owner.acceptance, 'pending');
+  assert.equal(addressGroup.consumerAcceptance, 'pending');
+});
+
+test('CommonLib SearchLocation adds the booking request branch without promoting the source case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts';
+  const sourceHash = 'b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39';
+  const group = ledger.groups.find(item => item.id === 'common-search-location-scenario-parity');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const sourceFile = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
+  const booking = source?.caseMappings.find(item => item.sourceLine === 466 && item.occurrence === 2);
+  const fallback = 'reset and booking session inputs retain source behavior';
+  const browserTitle = 'keyboard search presents and selects a location';
+  const baseBookingTitle = 'Gallery booking-and-base search sends stored base locations instead of bookable locations';
+
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 22, skipped: 0 }]);
+  assert.deepEqual([sourceFile?.sourceSpecSha256, sourceFile?.caseInventory, sourceFile?.disposition],
+    [sourceHash, { active: 22, skipped: 0 }, 'partial']);
+  assert.equal(booking?.sourceScenario, 'should call get locations with the correct parameters');
+  assert.equal(booking.status, 'partial');
+  assert.deepEqual(booking.coreIds, [fallback, browserTitle, baseBookingTitle]);
+  assert.ok(group.core.some(item => item.lane === 'unit' && item.id === fallback) && inventory.unit.required.includes(fallback));
+  for (const title of [browserTitle, baseBookingTitle]) {
+    assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === title)
+      && inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === title
+        && item.file === 'tests/browser/search-location/search-location.spec.mjs'));
+  }
+  assert.equal(group.consumerAcceptance, 'pending');
 });
 
 test('source inventories record the latest fetched masters without overwriting their behavioral baseline pins', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {
     common: ['1594ec65f6262368fb7e013c773961dd59aecf81', 124, 'ee8aee229f254a318fc78a8b35fb314973689a088f839917c02036c6faa3b2d7'],
-    toolkit: ['aa05ad3776c691e94d4665b425302c17fb9fb160', 368, 'a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f'],
+    toolkit: ['1323f52f622aa8ca2f3af9adef120edf8124d089', 368, 'a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f'],
     translation: ['b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88', 11, '03c7e3b6736e5015b626c0c2c163667736a9f14fa20d28d7de5af419ac47d6ac'],
     node: ['1e404174151e4c341f527a71d13b61c705cfe039', 17, 'e4c0b6f34ef4063e40fc734fe7510d6afb030098c2b0e5e99314dfe2f84e7c48']
   };
@@ -689,14 +928,15 @@ test('source inventories record the latest fetched masters without overwriting t
 
   const toolkit = ledger.sources.toolkit;
   const toolkitCurrent = toolkit.upstreamSnapshot;
-  const toolkitOverlay = toolkit.sourceOverlays.find(item => item.revision === toolkitCurrent.currentMaster);
+  const historicalToolkitOverlay = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160');
   assert.deepEqual([
     toolkitCurrent.addedTestPaths,
     toolkitCurrent.removedTestPaths,
     toolkitCurrent.modifiedTestPaths,
+    toolkitCurrent.changedOrAddedTestPaths,
     toolkitCurrent.activeTestDeclarations,
     toolkitCurrent.skippedTestDeclarations
-  ], [3, 0, 38, 3658, 31]);
+  ], [3, 0, 39, 42, 3659, 31]);
   /** @type {Array<[string, string, number, string]>} */
   const toolkitOverlayExpectations = [
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts', '0402d1306e8eacc85809f990b9138e8eb4e89422388fc782f66bb628af61582a', 12, 'mapped'],
@@ -704,7 +944,7 @@ test('source inventories record the latest fetched masters without overwriting t
     ['projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts', 'b9a9da6f689eb2877675236d29933abc70522659b8cd1e1d60535c7c8fd7461f', 7, 'unassessed']
   ];
   for (const [path, hash, active, disposition] of toolkitOverlayExpectations) {
-    const record = toolkitOverlay?.testFiles.find(item => item.path === path);
+    const record = historicalToolkitOverlay?.testFiles.find(item => item.path === path);
     assert.deepEqual([record?.sourceSpecSha256, record?.caseInventory, record?.disposition],
       [hash, { active, skipped: 0 }, disposition], path);
   }
@@ -719,7 +959,10 @@ test('source inventories record the latest fetched masters without overwriting t
   assert.ok(dateRange?.gaps.some(gap => /native date inputs instead of Toolkit's paired ccd-datetime-picker/i.test(gap)));
   assert.ok(dateRange?.gaps.some(gap => /translated labels\/errors and error markers produced by a real picker are not demonstrated/i.test(gap)));
   const currentTemplates = ledger.groups.find(item => item.id === 'common-current-template-deltas');
-  assert.equal(currentTemplates?.core.length, 4);
+  assert.equal(currentTemplates?.core.filter(item => item.lane === 'editorUnit').length, 4);
+  assert.ok(currentTemplates?.core.some(item => item.lane === 'browser' &&
+    item.id.title === 'selected case removal can be cancelled and reflected in confirmation' &&
+    item.id.file === 'tests/browser/selected-cases/selected-cases.spec.mjs'));
   assert.ok(currentTemplates?.gaps.some(gap => /source specs listed here do not directly assert/i.test(gap)));
 });
 
@@ -878,6 +1121,9 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   const allDomain = mappings.find(item => item.sourceScenario === scenarios[1]);
   assert.equal(allDomain?.status, 'split-evidence');
   assert.ok(allDomain?.coreIds.some(id => JSON.stringify(id) === JSON.stringify(combinedBrowser)));
+  const directAll = 'find-person role lookup forwards options to both All branches and preserves result order and duplicates';
+  const directSingle = 'find-person role lookup sends only the selected branch and empty fallback requests nothing';
+  const directFailure = 'find-person All role lookup propagates the original branch error without emitting results';
   const currentOverlay = ledger.sources.common.sourceOverlays.find(
     overlay => overlay.revision === '1594ec65f6262368fb7e013c773961dd59aecf81'
   );
@@ -891,9 +1137,49 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
     assert.equal(exactSource.sourceSpecSha256, currentInventory.sourceSpecSha256);
     assert.deepEqual(exactSource.caseInventory, currentInventory.caseInventory);
     const sourceCase = exactSource.caseMappings.find(item => item.sourceScenario === scenario);
-    assert.equal(sourceCase?.status, 'partial');
-    assert.deepEqual(sourceCase?.coreIds, [combinedBrowser]);
+    const directService = sourcePath.endsWith('/services/find-person/find-person.service.spec.ts');
+    assert.equal(sourceCase?.status, directService ? 'mapped' : 'partial');
+    assert.deepEqual(sourceCase?.coreIds, directService ? [directAll, combinedBrowser] : [combinedBrowser]);
+    if (directService) assert.equal(sourceCase?.sourceLine, 294);
   }
+  const repeatSelection = {
+    projectName: 'chromium',
+    title: 'resumed typing clears the selected person while retaining selection history',
+    feature: 'find-person',
+    file: 'tests/browser/find-person/person.spec.mjs'
+  };
+  const judicialUnit = 'judicial search excludes already selected people and forwards search options';
+  const servicePath = 'projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts';
+  const judicialCase = 'should return judicial or CTSC people for judicial person roles';
+  const service = group?.legacy.find(item => item.path === servicePath);
+  const serviceInventory = currentOverlay?.testFiles.find(item => item.path === servicePath);
+  assert.equal(serviceInventory?.disposition, 'mapped');
+  assert.deepEqual([serviceInventory?.sourceSpecSha256, serviceInventory?.caseInventory], [
+    '2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }
+  ]);
+  const repeatCase = service?.caseMappings.find(item => item.sourceScenario === judicialCase);
+  assert.deepEqual([repeatCase?.sourceLine, repeatCase?.status, repeatCase?.coreIds], [324, 'mapped', [directSingle, judicialUnit, repeatSelection]]);
+  assert.equal(ledger.groups.flatMap(item => item.legacy.filter(record => record.path === servicePath))
+    .filter(record => record.scenarios?.includes(judicialCase)).length, 1);
+  assert.ok(inventory.unit.required.includes(judicialUnit));
+  assert.ok(group.core.some(item => item.lane === 'unit' && item.id === judicialUnit));
+  assert.ok(group.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(repeatSelection)));
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === repeatSelection.title), [repeatSelection]);
+  const personFeature = mapping.features.find(item => item.feature === 'Find person');
+  for (const id of [directAll, directSingle, directFailure]) {
+    assert.ok(inventory.unit.required.includes(id));
+    assert.ok(personFeature?.contracts.unit.includes(id));
+    assert.ok(group.core.some(contract => contract.lane === 'unit' && contract.id === id));
+  }
+  const enforcement = ledger.groups.find(item => item.id === 'common-find-person-enforcement-role');
+  const workerCase = enforcement?.legacy.find(item => item.path === servicePath)?.caseMappings[0];
+  assert.deepEqual([workerCase?.sourceLine, workerCase?.status, workerCase?.coreIds[0]], [346, 'mapped', directSingle]);
+  assert.ok(enforcement?.core.some(contract => contract.lane === 'unit' && contract.id === directSingle));
+  assert.deepEqual(personFeature?.contracts.browser.filter(item => item.title === repeatSelection.title), [{
+    projectName: repeatSelection.projectName,
+    title: repeatSelection.title,
+    feature: repeatSelection.feature
+  }]);
   assert.ok(group?.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(combinedBrowser)));
   assert.ok(inventory.browser.required.some(item => JSON.stringify(item) === JSON.stringify(combinedBrowser)));
   assert.ok(mapping.features.find(item => item.feature === 'Find person')?.contracts.browser.some(
@@ -1045,7 +1331,7 @@ test('Toolkit AuthService maps only the pinned sign-in redirect construction cas
   const source = group?.legacy.find(item => item.path === path);
   const feature = featureEvidence.features.find(item => item.feature === 'Toolkit AuthService sign-in redirect construction');
 
-  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'aa05ad3776c691e94d4665b425302c17fb9fb160');
+  assert.ok(source?.runner.endsWith('aa05ad3776c691e94d4665b425302c17fb9fb160'));
   assert.deepEqual([sourceInventory?.disposition, sourceInventory?.sourceSpecSha256, sourceInventory?.caseInventory],
     ['mapped', hash, { active: 1, skipped: 0 }]);
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
@@ -1179,6 +1465,12 @@ test('CommonLib negative search and selected-case mappings retain exact source i
   assert.equal(negative.consumerAcceptance, 'pending');
   const selected = ledger.groups.find(item => item.id === 'common-selected-case-e2e-selection-contract');
   assert.ok(selected.gaps.some(gap => /Real consumer routing/.test(gap)));
+  const emptyAccess = selected.legacy[0].caseMappings.find(item => item.sourceScenario === 'selected case list exposes no-user state and unselect output');
+  const browserRef = { projectName: 'chromium', title: 'sharing shows an empty access list and emits only the deselected case', feature: 'selected-cases', file: 'tests/browser/selected-cases/share-case.spec.mjs' };
+  assert.equal(emptyAccess?.status, 'split-evidence');
+  assert.equal(emptyAccess?.sourceLine, 5);
+  assert.deepEqual(emptyAccess?.coreIds.at(-1), browserRef);
+  assert.equal(selected.consumerAcceptance, 'pending');
 });
 
 test('rendered lookup report exposes inherited accessibility and cache limitations', () => {
@@ -1663,6 +1955,35 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   }
 });
 
+test('pinned Translation same-reader expiry links to the required Core Gallery Chromium case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'playwright_tests/smoke/translation-demo.spec.ts';
+  const revision = 'b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88';
+  const sourceHash = 'b202baf1981c3f6f1ba11a6caa3b07282955025ac63115c1d006da21931d5f37';
+  const group = ledger.groups.find(item => item.id === 'translation-native-and-browser-source-crosswalk');
+  const persistence = ledger.groups.find(item => item.id === 'translation-browser-persistence-and-expiry');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const expiry = source?.scenarioMappings.find(item => item.sourceScenario === 'refreshes an expired Welsh cache entry instead of rendering its stale translation');
+  const feature = mapping.features.find(item => item.feature === 'Translation');
+  const browserId = {
+    projectName: 'chromium',
+    title: 'refreshes a Welsh cache entry written by Core when it has expired',
+    feature: 'i18n'
+  };
+  const contract = { lane: 'browser', id: { ...browserId, file: 'tests/browser/i18n/parity.spec.mjs' } };
+
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 7, skipped: 0 }]);
+  assert.ok(group.evidence.includes(`https://github.com/hmcts/rpx-xui-translation/blob/${revision}/${sourcePath}#L161-L195`));
+  assert.deepEqual([expiry?.sourceLine, expiry?.status, expiry?.core[0]], [161, 'mapped', contract]);
+  assert.deepEqual(inventory.browser.required.find(item => item.title === browserId.title), contract.id);
+  assert.deepEqual(feature?.contracts.browser.find(item => item.title === browserId.title), browserId);
+  assert.deepEqual(group.core.find(item => item.id.title === browserId.title), contract);
+  assert.deepEqual(persistence?.core.find(item => item.id.title === browserId.title), contract);
+  assert.equal(expiry.core[1]?.lane, 'cacheBrowser');
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('pinned Translation pipe and service cases link explicitly to required Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const crosswalks = [
@@ -1743,6 +2064,22 @@ test('Toolkit Activity polling source cases map to required public Core contract
   assert.equal(rendered?.legacy[0]?.caseInventory?.skipped, 0);
 });
 
+test('pinned source digests are complete SHA-256 values', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const inventories = Object.values(ledger.sources).flatMap(source => [
+    ...source.testFiles,
+    ...(source.sourceOverlays ?? []).flatMap(overlay => overlay.testFiles)
+  ]);
+  const references = ledger.groups.flatMap(group => group.legacy);
+  for (const record of [...inventories, ...references]) {
+    for (const field of ['sourceSpecSha256', 'sourceFileSha256']) {
+      if (Object.hasOwn(record, field)) {
+        assert.match(record[field], /^[a-f0-9]{64}$/, record.path + ' ' + field);
+      }
+    }
+  }
+});
+
 test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and supporting files', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {
@@ -1798,6 +2135,20 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
     }
   }
 
+  const identity = ledger.groups.find(group => group.id === 'toolkit-public-caselink-writer-formats');
+  for (const [file, active, mapped] of [
+    ['identity-writer.positive.spec.ts', 6, 6],
+    ['identity-writer.negative.spec.ts', 8, 6],
+  ]) {
+    const path = `playwright_tests/tests/${file}`;
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = identity?.legacy.find(item => item.path === path);
+    assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(record?.disposition, active === mapped ? 'mapped' : 'partial', path);
+    assert.equal(source?.caseMappings.length, active, path);
+    assert.equal(source.caseMappings.filter(item => item.status === 'mapped').length, mapped, path);
+  }
+
   const fieldsUtilsPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils.spec.ts';
   const fieldsUtilsRecord = ledger.sources.toolkit.testFiles.find(record => record.path === fieldsUtilsPath);
   const fieldsUtilsGroup = ledger.groups.find(group => group.id === 'toolkit-fields-utils');
@@ -1818,6 +2169,26 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
     assert.equal(group?.legacy[0]?.path, path);
     assert.equal(group?.core.length, upstreamCaseCount, `${path}: all upstream cases map to required Core outcomes`);
   }
+});
+
+test('Toolkit Workbasket Reset maps the current saved-route-state source case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const overlay = ledger.sources.toolkit.sourceOverlays.find(
+    item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089'
+  );
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts';
+  const record = overlay?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-workbasket-reset-clears-route-state');
+  const source = group?.legacy.find(item => item.path === path);
+  const id = 'selective Workbasket Filters entry resets the state filter to Any when the URL still supplies a case state';
+  assert.equal(record?.sourceSpecSha256, '6a4572ece88ce3de22472fc1dc4f1a0d6b135accabdd88eea3b62e7974f5b424');
+  assert.deepEqual(record?.caseInventory, { active: 51, skipped: 0 });
+  assert.equal(record?.disposition, 'partial');
+  assert.equal(source?.sourceSpecSha256, record.sourceSpecSha256);
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.coreIds, item.status]),
+    [['should reset the state filter to Any when the current route has a saved state', [id], 'mapped']]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
+  assert.ok(inventory.editorUnit.required.includes(id));
 });
 
 test('Toolkit SearchResult maps multi-state paging at the reviewed source revision', () => {
@@ -1843,6 +2214,71 @@ test('Toolkit SearchResult maps multi-state paging at the reviewed source revisi
     assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === id), id);
     assert.ok(inventory.editorUnit.required.includes(id), id);
     assert.ok(feature?.contracts.editorUnit.includes(id), id);
+  }
+});
+
+test('Toolkit fixed and dynamic multiselect writer cases retain exact source and Editor links', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const current = toolkit.sourceOverlays.find(overlay => overlay.revision === revision);
+  const palette = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/';
+  const expected = [
+    {
+      groupId: 'toolkit-dynamic-choice-write-parity',
+      path: palette + 'dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts',
+      historic: '240c7d3ed85288b51f1f2fca7094747ae72addd58f5f8bd34161767ec9b84298',
+      digest: '1c6658581416153f3f56e1795ae2ede42b1f33faf34dcd4049c0a550b4b56565',
+      status: 'mapped',
+      lines: [130, 134, 140, 150, 193, 199, 231, 237],
+    },
+    {
+      groupId: 'toolkit-multi-select-list-writer-parity',
+      path: palette + 'multi-select-list/write-multi-select-list-field.component.spec.ts',
+      historic: '3587b748939e05b6e3bbc6ba3fcd98cdebb4198ce81cb2e209f8e5155af9e294',
+      digest: '861c6def1791b065ffd68f7660d54fa93092e57d95d82ebff6da44ac57395487',
+      status: 'mapped',
+      lines: [79, 83, 89, 99, 109, 120],
+    },
+  ];
+  for (const entry of expected) {
+    const counts = { active: entry.lines.length, skipped: 0 };
+    const prior = toolkit.testFiles.find(item => item.path === entry.path);
+    const now = current?.testFiles.find(item => item.path === entry.path);
+    const group = ledger.groups.find(item => item.id === entry.groupId);
+    const spec = group?.legacy.find(item => item.path === entry.path);
+    assert.deepEqual([prior?.sourceSpecSha256, prior?.caseInventory], [entry.historic, counts], entry.path);
+    assert.equal(prior.disposition, entry.status, entry.path);
+    assert.deepEqual([now?.disposition, now?.sourceSpecSha256, now?.caseInventory],
+      [entry.status, entry.digest, counts], entry.path);
+    assert.deepEqual([spec?.sourceSpecSha256, spec?.caseInventory, spec?.skippedScenarios],
+      [entry.digest, counts, []], entry.path);
+    assert.ok(spec?.runner.endsWith(revision));
+    assert.deepEqual(spec?.caseMappings.map(item => item.sourceLine), entry.lines);
+    assert.deepEqual(spec.caseMappings.map(item => item.sourceScenario), spec.scenarios);
+    assert.deepEqual(spec.caseMappings.map(item => item.status),
+      entry.lines.map((_, index) => index === 0 ? entry.status : 'mapped'));
+    assert.ok(group.evidence.some(item => item.endsWith('/' + toolkit.revision + '/' + entry.path)));
+    assert.ok(group.evidence.some(item => item.endsWith('/' + revision + '/' + entry.path)));
+    for (const item of spec.caseMappings) {
+      assert.ok(item.coreIds.length > 0, item.sourceScenario);
+      for (const id of item.coreIds) {
+        assert.ok(group.core.some(contract => contract.lane === 'editorUnit' && contract.id === id), id);
+        assert.ok(requiredSpecs.includes(id) && inventory.editorUnit.required.includes(id), id);
+      }
+    }
+    assert.equal(group.owner.acceptance, 'pending');
+    assert.equal(group.consumerAcceptance, 'pending');
+    if (entry.groupId === 'toolkit-dynamic-choice-write-parity') {
+      const added = spec.caseMappings.filter(item => item.sourceScenario === 'should add value to checkbox when selected');
+      assert.deepEqual(added.map(item => [item.sourceLine, item.sourceContext, item.coreIds]), [
+        [199, 'Null Value Dynamic Case Field',
+          ['Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option']],
+        [237, 'Object Value Dynamic Case Field',
+          ['Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option']],
+      ]);
+    }
   }
 });
 
@@ -1984,6 +2420,33 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.equal(group?.core.length, 74);
   assert.ok(group?.gaps.some(gap => /Case-by-case assertion parity .* remains open/.test(gap)));
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+});
+
+test('Toolkit current flag translation maps Other selection and keeps update reasons partial', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-current-translation-form');
+  const source = group?.legacy[0];
+  const overlay = ledger.sources.toolkit.sourceOverlays.find(
+    item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089');
+  const record = overlay?.testFiles.find(item => item.path === source?.path);
+  const hash = '51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9';
+  const hides = 'Case flag translation form hides both Other description fields for a different flag or no selection';
+  const advances = 'Case flag translation form lets comment translation advance with unused overlength Other descriptions';
+
+  assert.deepEqual([record?.disposition, record?.sourceSpecSha256, record?.caseInventory],
+    ['partial', hash, { active: 10, skipped: 0 }]);
+  assert.equal(source?.sourceSpecSha256, hash);
+  assert.deepEqual(source?.caseInventory, record?.caseInventory);
+  assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.status]), [
+    [94, 'mapped'], [98, 'mapped'], [104, 'mapped'], [111, 'mapped'], [118, 'partial'],
+    [126, 'partial'], [137, 'partial'], [146, 'partial'], [210, 'partial'], [230, 'mapped']
+  ]);
+  assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 104)?.coreIds, [hides, advances]);
+  assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 111)?.coreIds, [hides]);
+  assert.ok([hides, advances].every(id => inventory.editorUnit.required.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });
 
 test('Toolkit case-flag workflow inventory pins eight source specs and accounts for all active and skipped cases', () => {
@@ -2219,6 +2682,80 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   assert.equal(group.legacy.find(item => item.path.endsWith('search-language-interpreter.component.spec.ts')).skippedScenarios.length, 1);
 });
 
+test('Toolkit current shared utilities retain exact case mappings and unresolved access policy', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts';
+  const hash = '46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0';
+  const counts = { active: 29, skipped: 0 };
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-shared-utils');
+  const caseEdit = 'Toolkit Case Edit support parity CaseAccessUtils ';
+  const relatedRole = 'ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values';
+  const expected = [
+    [7, "safeJsonParse", "returns fallback when value is null", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
+    [12, "safeJsonParse", "parses valid JSON", 1, "mapped", ["safeJsonParse preserves valid JSON values including primitives"]],
+    [17, "safeJsonParse", "returns fallback when value is invalid JSON", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
+    [26, "isInternalUser", "is false when no user details", 1, "unmapped", []],
+    [31, "isInternalUser", "is true when user has no roles", 1, "unmapped", []],
+    [36, "isInternalUser", "is false when user has case manager role", 1, "partial", [relatedRole]],
+    [41, "isInternalUser", "is false when user has judge role", 1, "partial", [relatedRole]],
+    [46, "isInternalUser", "is true when user has some other role that is not a judge or case manager", 1, "partial", [relatedRole]],
+    [51, "isInternalUser", "is false when user has an enforcement role name", 1, "unmapped", []],
+    [60, "isWorkAllocationUser", "is false when no user details", 2, "unmapped", []],
+    [65, "isWorkAllocationUser", "is false when user has no roles", 1, "unmapped", []],
+    [70, "isWorkAllocationUser", "is false when user has case manager role", 2, "unmapped", []],
+    [75, "isWorkAllocationUser", "is false when user has no specified work allocation role", 1, "unmapped", []],
+    [80, "isWorkAllocationUser", "is true when user has a specified work allocation role", 1, "unmapped", []],
+    [100, "getMappedRoleCategories", "should return a role category when role category is present", 1, "mapped", [caseEdit + "maps caseworker role categories"]],
+    [109, "getMappedRoleCategories", "should return a role category when role category is not present", 1, "mapped", [caseEdit + "maps solicitor role categories"]],
+    [118, "getMappedRoleCategories", "should return LEGAL_OPERATIONS as default", 1, "mapped", [caseEdit + "retains the legal operations default mapping"]],
+    [127, "getMappedRoleCategories", "should return ADMIN as response", 1, "mapped", [caseEdit + "maps admin and caseworker categories together"]],
+    [136, "getMappedRoleCategories", "should return CITIZEN as response", 1, "mapped", [caseEdit + "maps citizen role categories"]],
+    [145, "getMappedRoleCategories", "should return CTSC as response", 1, "mapped", [caseEdit + "maps CTSC role categories"]],
+    [154, "getMappedRoleCategories", "should return multiple categories as response", 1, "mapped", [caseEdit + "maps multiple role categories in source order"]],
+    [164, "getMappedRoleCategories", "should return ENFORCEMENT role category when role keyword is present", 1, "unmapped", []],
+    [177, "getAMRoleName", "should return judicial role name", 1, "mapped", [caseEdit + "creates the judicial access role name"]],
+    [182, "getAMRoleName", "should return citizen role name", 1, "mapped", [caseEdit + "creates the citizen access role name"]],
+    [187, "getAMRoleName", "should return professional role name", 1, "mapped", [caseEdit + "creates the professional access role name"]],
+    [192, "getAMRoleName", "should return legal-ops role name", 1, "mapped", [caseEdit + "creates the legal operations access role name"]],
+    [197, "getAMRoleName", "should return admin role name", 1, "mapped", [caseEdit + "creates the admin access role name"]],
+    [202, "getAMRoleName", "should return ctsc role name", 1, "mapped", [caseEdit + "creates the CTSC access role name"]],
+    [207, "getAMRoleName", "should return enforcement role name", 1, "unmapped", []]
+  ];
+
+  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
+  assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
+    .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
+  [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  assert.deepEqual(current?.testFiles.filter(item => item.path === path)
+    .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['partial', hash, counts]]);
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.match(source.runner, new RegExp(revision));
+  assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios],
+    [path, hash, counts, expected.map(item => item[2])]);
+  assert.deepEqual(source.caseMappings.map(item => [
+    item.sourceLine, item.sourceContext, item.sourceScenario, item.sourceOccurrence, item.status, item.coreIds
+  ]), expected);
+  assert.deepEqual(Object.fromEntries(['mapped', 'partial', 'unmapped'].map(status =>
+    [status, source.caseMappings.filter(item => item.status === status).length])),
+  { mapped: 16, partial: 3, unmapped: 10 });
+  assert.match(source.caseMappings.find(item => item.sourceLine === 51)?.note ?? '', /title says false.*truthy/);
+  const ids = new Set(source.caseMappings.flatMap(item => item.coreIds));
+  assert.deepEqual(group.core.map(item => item.id), [...ids]);
+  for (const { lane, id } of group.core) {
+    assert.equal(lane, id.startsWith('safeJsonParse ') ? 'unit' : 'editorUnit', id);
+    assert.ok(inventory[lane].required.includes(id), id);
+    if (lane === 'editorUnit') assert.ok(requiredSpecs.includes(id), id);
+  }
+  assert.ok(group.gaps.some(gap => /Work-allocation routing and enforcement access policies remain open/.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to required Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
@@ -2326,6 +2863,75 @@ test('Toolkit payment field adapters map both pinned source inventories to requi
   assert.ok(group.gaps.some(gap => /payment library integration/.test(gap)));
 });
 
+test('Toolkit current payment field adapters map exactly thirteen source assertions at the stub boundary', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-payment-field-adapters');
+  const prefix = 'Payment bindings migration contract ';
+  /** @type {{path: string, hash: string, historicalHash: string, cases: [number, string, string][] }[]} */
+  const expected = [
+    {
+      path: "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts",
+      hash: "c046d5c559425ca7ee875b4d7bc092a315943e2bb59a2dda1b12db0cc51b73bf",
+      historicalHash: "3f1e3e29b34561ea3669b0581d81dee4be3ddedf776ecb5d6128dbeeaab2837d",
+      cases: [
+        [80, "should render Payments web component", "passes every configured history input and fallback value through to payment"],
+        [98, "Returns correct base url", "returns the configured history payment base URL"],
+        [102, "returns correct bulkscan url", "returns the configured history bulk-scan URL"],
+        [106, "returns correct refunds url", "returns the configured history refunds URL"],
+        [110, "returns correct notification url", "returns the configured history notification URL"],
+        [114, "returns empty roles when not initialized", "returns empty history roles when user details are not initialized"],
+        [118, "returns empty email when not initialized", "returns an empty history email when user details are not initialized"]
+      ]
+    },
+    {
+      path: "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/waystopay/waystopay-field.component.spec.ts",
+      hash: "48417b234ea2e870629a8a20715229a39e7342d8a11cf95941e4201372a1c17d",
+      historicalHash: "097e1376f538175027f0a59e3cec0ec6f76586056adc69db004808d3d7141129",
+      cases: [
+        [142, "Returns correct base url", "returns the configured ways-to-pay payment base URL"],
+        [146, "returns correct bulkscan url", "returns the configured ways-to-pay bulk-scan URL"],
+        [150, "returns correct refunds url", "returns the configured ways-to-pay refunds URL"],
+        [154, "returns empty roles when not initialized", "returns empty ways-to-pay roles when user details are not initialized"],
+        [158, "returns empty email when not initialized", "returns an empty ways-to-pay email when user details are not initialized"],
+        [162, "should render and configure the Payments web component for a logged-in user", "passes the existing ways-to-pay input values through to payment"]
+      ]
+    }
+  ];
+  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
+  assert.equal(group?.legacy.length, 2);
+  let caseCount = 0;
+  const expectedCore = [];
+  for (const { path, hash, historicalHash, cases } of expected) {
+    const counts = { active: cases.length, skipped: 0 };
+    assert.deepEqual(current?.testFiles.filter(item => item.path === path)
+      .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]], path);
+    assert.equal(toolkit.testFiles.find(item => item.path === path)?.sourceSpecSha256, historicalHash, path);
+    const source = group.legacy.find(item => item.path === path);
+    assert.match(source?.runner ?? '', new RegExp(revision));
+    assert.deepEqual([source.sourceSpecSha256, source.caseInventory, source.scenarios],
+      [hash, counts, cases.map(([, scenario]) => scenario)], path);
+    assert.deepEqual(source.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]),
+      cases.map(([line, scenario, id]) => [line, scenario, 'mapped', [prefix + id]]), path);
+    for (const [, , id] of cases) {
+      expectedCore.push({ lane: 'editorUnit', id: prefix + id });
+      assert.ok(inventory.editorUnit.required.includes(prefix + id), id);
+      assert.ok(requiredSpecs.includes(prefix + id), id);
+    }
+    caseCount += cases.length;
+  }
+  assert.equal(caseCount, 13);
+  assert.deepEqual(group.core, expectedCore);
+  assert.ok(group.gaps.some(gap => /CCPay child stub/.test(gap) && /Real payment history/.test(gap)));
+  assert.ok(group.gaps.some(gap => /Authenticated consumer/.test(gap)));
+  assert.ok(group.gaps.some(gap => /Angular 22/.test(gap) && /6[.]4/.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit collection writer maps permission journeys and leaves native-only gaps explicit', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-collection-writer-permissions-and-retention');
@@ -2383,6 +2989,44 @@ test('Toolkit case-flag source inventory matches its pinned group evidence', () 
     assert.equal(legacy?.sourceSpecSha256, record?.sourceSpecSha256, String(path));
     assert.deepEqual(legacy?.caseInventory, record?.caseInventory, String(path));
   }
+});
+
+test('current Toolkit case-flag summary preserves source pins and separates display from unproven journeys', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts';
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const hash = 'cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a';
+  const id = 'Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state';
+  const source = ledger.sources.toolkit;
+  const overlay = source.sourceOverlays.find(item => item.revision === revision);
+  const records = overlay?.testFiles.filter(item => item.path === sourcePath) ?? [];
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-summary-presentation');
+  const current = group?.legacy.find(item => item.path === sourcePath && item.runner.includes(revision));
+  const cases = current?.caseMappings ?? [];
+  const at = line => cases.find(item => item.sourceLine === line);
+
+  assert.equal(records.length, 1);
+  assert.deepEqual([records[0].disposition, records[0].sourceSpecSha256, records[0].caseInventory], [
+    'partial', hash, { active: 40, skipped: 0 }
+  ]);
+  assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory], [hash, records[0].caseInventory]);
+  assert.equal(new Set(cases.map(item => item.sourceLine)).size, 40);
+  assert.deepEqual(cases.map(item => item.sourceScenario), current?.scenarios);
+  assert.equal(cases.filter(item => item.status === 'mapped').length, 32);
+  assert.deepEqual(cases.filter(item => item.status === 'partial').map(item => item.sourceLine),
+    [190, 204, 217, 235, 320, 351, 495, 593]);
+  for (const line of [251, 274]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [id]]);
+  assert.deepEqual([at(522)?.status, at(522)?.coreIds], ['mapped', [
+    'Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions'
+  ]]);
+  assert.ok(cases.every(item => item.coreIds.every(coreId =>
+    group.core.some(contract => contract.lane === 'editorUnit' && contract.id === coreId) &&
+    inventory.editorUnit.required.includes(coreId))));
+  const feature = mapping.features.find(item => item.feature === 'Case editor: flags and language');
+  assert.ok(requiredSpecs.includes(id) && feature?.contracts.editorUnit.includes(id));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });
 
 test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts and active counts', () => {
@@ -2473,6 +3117,35 @@ test('Toolkit field display pipe crosswalk maps every active source scenario to 
   assert.ok(coreIds.every(id => contracts.editorUnit.required.includes(id) && requiredSpecs.includes(id)));
   const feature = featureMap.features.find(item => item.feature === 'Toolkit field display pipes');
   assert.deepEqual(feature?.contracts.editorUnit, coreIds);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit mixed identity controls maps each pinned source case to the one required Editor contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const path = 'playwright_tests/tests/identity-controls.positive.spec.ts';
+  const hash = 'a8e539aa756d53059ec1ae255c4501d57f073c14b9bfb92deaeac979b610b83b';
+  const id = 'Toolkit identity controls public composition edits and clears an optional note while retaining the read-only identity controls';
+  const toolkit = ledger.sources.toolkit;
+  const source = toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-identity-controls-composition');
+  const legacy = group?.legacy.find(item => item.path === path);
+  const cases = [
+    ['renders read-only identity controls and keeps mixed form editable', 5, 'mapped', [id]],
+    ['clears an optional editable value without changing the read-only case link', 17, 'mapped', [id]]
+  ];
+
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.match(legacy?.runner ?? '', /1323f52f622aa8ca2f3af9adef120edf8124d089/);
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
+    ['mapped', hash, { active: 2, skipped: 0 }]);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory, legacy?.scenarios],
+    [hash, source.caseInventory, cases.map(([title]) => title)]);
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]), cases);
+  assert.deepEqual(group?.core, [{ lane: 'editorUnit', id }]);
+  const feature = mapping.features.find(item => item.feature === 'Case editor: fields and forms');
+  assert.ok(inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id) && feature?.contracts.editorUnit.includes(id));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -2969,6 +3642,13 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   const workTypeEmptyRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'work type empty results recover to a new keyboard selection');
   assert.equal(workTypeEmptyRecovery.status, 'mapped');
   assert.ok(workTypeEmptyRecovery.coreIds.includes('work-type empty results recover to a new keyboard selection'));
+  const taskCache = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'task name reuses the session cache without a second request');
+  assert.equal(taskCache.status, 'mapped');
+  assert.ok(taskCache.coreIds.includes('task name reuses the session cache after reload without another request'));
+  assert.ok(inventory.browser.required.some(testCase => testCase.title === 'task name reuses the session cache after reload without another request' && testCase.file === 'tests/browser/task-lookups/task-name-cache.spec.mjs'));
+  assert.ok(mapping.features.some(feature => feature.contracts.browser?.some(testCase => testCase.title === 'task name reuses the session cache after reload without another request' && testCase.feature === 'task-lookups')));
+  assert.ok(gate.includes('task name reuses the session cache after reload without another request'));
+  assert.ok(reporter.includes('task-lookups|task name reuses the session cache after reload without another request'));
   assert.ok(group.gaps.some(gap => /Core accepts numeric SearchLocation input/.test(gap)));
   assert.ok(group.gaps.some(gap => /Rendered UI coverage remains incomplete/.test(gap)));
   assert.ok(group.gaps.every(gap => !/location empty-to-success|location HTTP 500 stale-result clearing/.test(gap)));
@@ -2976,6 +3656,7 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   const newBrowserTitles = [
     'FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor',
     'FindWorkType parent clears unmatched draft on submit while retaining committed selection',
+    'FindWorkType single clears on typing and submits only the keyboard replacement',
     'FindTaskName parent selects and emits the exact nested task record',
     'work-type empty results recover to a new keyboard selection'
   ];
@@ -3033,7 +3714,33 @@ test('Toolkit query-management workflow maps its four pinned cases to rendered C
   assert.ok(group?.gaps.some(gap => /synthetic roles, query messages, and CaseNotifier data/.test(gap)));
 });
 
-test('Toolkit workflow case inventory keeps linked-case gaps visible beside query parity', () => {
+test('Toolkit media viewer source records the rendered PDF evidence and annotation boundary', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'playwright_tests/tests/case-file-media.positive.spec.ts';
+  const hash = 'f64adcfb68f016923368ca5bd60f2f1fef859c4301a0725bfe08f84f106f0307';
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-file-view-field-parity');
+  const legacy = group?.legacy.find(item => item.path === path);
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const title = 'opens a selected PDF in the media viewer and exposes its document actions';
+  const scenario = 'opens a document in the media viewer and exposes document actions';
+  const core = { projectName: 'chromium', title, file: 'tests/editor/case-file-media.spec.mjs' };
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
+    ['mapped', hash, { active: 1, skipped: 0 }]);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory, legacy?.scenarios],
+    [hash, source.caseInventory, [scenario]]);
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreId]),
+    [[scenario, 10, 'mapped', title]]);
+  assert.ok(group?.core.some(item => item.lane === 'editorDrivers' && item.id.title === title));
+  assert.ok(inventory.editorDrivers.required.some(item => item.projectName === core.projectName
+    && item.title === core.title && item.file === core.file));
+  assert.ok(mapping.features.find(item => item.feature === 'Case editor: migrated case-file folders')
+    ?.contracts.editorDrivers.some(item => item.title === title));
+  assert.match(legacy.caseMappings[0].note, /neither asserts annotation requests or interaction/);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit workflow case inventory maps query and linked-case browser outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-query-read-sort-and-followup-workflows');
   /** @type {Array<[string, string, number]>} */
@@ -3046,16 +3753,29 @@ test('Toolkit workflow case inventory keeps linked-case gaps visible beside quer
     const source = group?.legacy.find(item => item.path === path);
     const inventoryRow = ledger.sources.toolkit.testFiles.find(item => item.path === path);
     assert.deepEqual([inventoryRow?.disposition, inventoryRow?.sourceSpecSha256, inventoryRow?.caseInventory],
-      ['partial', hash, { active, skipped: 0 }]);
+      ['mapped', hash, { active, skipped: 0 }]);
     assert.deepEqual(source?.caseInventory, inventoryRow.caseInventory);
     assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), inventoryRow.scenarios);
-    assert.equal(source?.caseMappings.filter(item => item.status === 'mapped').length, 2);
-    assert.equal(source?.caseMappings.filter(item => item.status === 'unmapped' && item.coreIds.length === 0).length, active - 2);
+    assert.equal(source?.caseMappings.filter(item => item.status === 'mapped').length, active);
+    assert.ok(source?.caseMappings.every(item => group?.core.some(core => core.id.title === item.coreId)));
   }
-  assert.equal(group?.core.length, 4);
+  const linkedCases = [
+    ['incoming links can be hidden and reopened without losing their case destination', 32, 'linked-case reader renders outgoing cases and reveals incoming cases on request'],
+    ['empty linked case collections show None without a disclosure action', 16, 'linked-case reader renders empty rows for both tables'],
+    ['linked-from service failure reports unavailable information instead of an empty result', 24, 'linked-case browser reports an incoming lookup failure without failing the outgoing table'],
+  ];
+  const linkedFeature = mapping.features.find(item => item.feature === 'Case editor: linked cases');
+  for (const [scenario, line, title] of linkedCases) {
+    const linked = group?.legacy.flatMap(item => item.caseMappings).find(item => item.sourceScenario === scenario);
+    assert.deepEqual([linked?.sourceLine, linked?.status, linked?.coreId], [line, 'mapped', title]);
+    assert.ok(linkedFeature?.contracts.editorDrivers.some(item => item.title === title));
+  }
+  assert.deepEqual(group?.core.map(item => item.lane), [
+    'browser', 'browser', 'browser', 'browser', 'editorDrivers', 'editorDrivers', 'editorDrivers'
+  ]);
   for (const { lane, id } of group.core) {
-    assert.equal(lane, 'browser');
-    assert.ok(inventory.browser.required.some(item => item.projectName === id.projectName && item.title === id.title && item.file === id.file));
+    const required = lane === 'browser' ? inventory.browser.required : inventory.editorDrivers.required;
+    assert.ok(required.some(item => item.projectName === id.projectName && item.title === id.title && item.file === id.file));
   }
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
@@ -3068,9 +3788,13 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
   const linked = new Set(group.core.map(item => item.id));
   assert.equal(group.legacy.length, 7);
   const counts = { mapped: 0, partial: 0, unmapped: 0 };
+  const toolkit = ledger.sources.toolkit;
+  const currentFilterPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts';
+  const currentFilterOverlay = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160');
 
   for (const source of group.legacy) {
-    const row = ledger.sources.toolkit.testFiles.find(item => item.path === source.path);
+    const rows = source.path === currentFilterPath ? currentFilterOverlay.testFiles : toolkit.testFiles;
+    const row = rows.find(item => item.path === source.path);
     assert.equal(row.sourceSpecSha256, source.sourceSpecSha256);
     assert.deepEqual(row.caseInventory, source.caseInventory);
     assert.equal(source.caseMappings.length, source.caseInventory.active);
@@ -3106,7 +3830,10 @@ test('Toolkit current ReadFieldsFilter source additions retain exact mappings an
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts';
   const group = ledger.groups.find(item => item.id === 'toolkit-complex-field-render-and-filter-parity');
   const source = group.legacy.find(item => item.path === sourcePath);
-  const inventory = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const toolkit = ledger.sources.toolkit;
+  const baseline = toolkit.testFiles.find(item => item.path === sourcePath);
+  const current = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160')
+    ?.testFiles.find(item => item.path === sourcePath);
   const expectedIds = [
     'Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=true',
     'Read field filtering migration contract isolated collection show-condition context parity evaluates DATE_RANGE collection conditions with applicantFirst=false',
@@ -3121,7 +3848,11 @@ test('Toolkit current ReadFieldsFilter source additions retain exact mappings an
   ];
   const sourceHash = '974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559';
   assert.equal(source.sourceSpecSha256, sourceHash);
-  assert.equal(inventory.sourceSpecSha256, sourceHash);
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.deepEqual([baseline?.sourceSpecSha256, baseline?.caseInventory, baseline?.disposition],
+    ['e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67', { active: 23, skipped: 0 }, 'partial']);
+  assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory, current?.disposition],
+    [sourceHash, { active: 32, skipped: 0 }, 'partial']);
   assert.equal(source.caseInventory.active, 32);
   assert.equal(source.caseMappings.length, 32);
   assert.ok(expectedIds.every(id => group.core.some(item => item.id === id)));
@@ -3388,7 +4119,15 @@ test('Toolkit SearchService maps active transport cases and retains the six disa
     assert.ok(item.coreIds.every(id => group.core.some(core => core.id === id)), item.sourceScenario);
     assert.ok(item.coreIds.every(id => inventory.editorUnit.required.includes(id)), item.sourceScenario);
   }
-  assert.equal(source?.caseMappings.filter(item => item.status === 'partial').length, 2);
+  const wireScenario = 'should call backend with right URL, authorization and method for search input';
+  const wireId = 'Case Search filters renders ordered CCD writers with a conditional nested control and preserves Apply and Reset';
+  const wire = source?.caseMappings.find(item => item.sourceScenario === wireScenario);
+  assert.deepEqual([wire?.sourceLine, wire?.status, wire?.coreIds], [208, 'mapped', [wireId]]);
+  assert.ok(mapping.features.find(item => item.feature === 'Case Search filter writers and saved selections')
+    ?.contracts.editorUnit.includes(wireId));
+  assert.deepEqual(source?.caseMappings.filter(item => item.status === 'partial').map(item => item.sourceScenario), [
+    'should call requestOptionsBuilder with right meta, case criteria and view arguments'
+  ]);
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });
@@ -4365,7 +5104,11 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   const legacy = group?.legacy.find(item => item.path === readPath);
   assert.deepEqual(source?.skippedScenarios, [disabled]);
   assert.deepEqual(legacy?.skippedScenarios, [disabled]);
-  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*multiple FlagLauncher instance selection.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  const launcher = legacy?.caseMappings.find(item => item.sourceScenario === 'should extract the correct flags-related data for a given FlagLauncher field instance');
+  const launcherId = 'Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs';
+  assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'partial', [launcherId]]);
+  assert.match(launcher?.note ?? '', /raw 9-to-1 count, field identifiers and role assertions remain uncovered/);
+  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles for multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter-specific subtype row.*exact active PF0021 label markup\/capitalization/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
@@ -4544,6 +5287,120 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit palette maps the pinned unsupported fallback through both public wrappers', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const path = 'playwright_tests/tests/palette-dispatch.negative.spec.ts';
+  const hash = '304c3169b5f8864b6d94d54cd33424388c84b6f8928725fd3805537ace81dc7a';
+  const counts = { active: 1, skipped: 0 };
+  const scenario = 'shows the unsupported fallback for unknown field types and launcher arguments in both modes';
+  const group = ledger.groups.find(item => item.id === 'toolkit-palette-unsupported-dispatch');
+  const core = {
+    projectName: 'chromium',
+    title: 'Core renders the palette fallback for unsupported types and unknown launchers in both modes',
+    feature: 'toolkit-field-controls',
+    file: 'tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs'
+  };
+
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  for (const records of [toolkit.testFiles, current?.testFiles]) {
+    assert.deepEqual(records?.filter(item => item.path === path)
+      .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
+  }
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios], [path, hash, counts, [scenario]]);
+  assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+    [[scenario, 5, 'mapped', [core.title]]]);
+  assert.deepEqual(group.core, [{ lane: 'browser', id: core }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === core.title), [core]);
+  const feature = mapping.features.find(item => item.feature === 'Toolkit field controls');
+  assert.deepEqual(feature?.contracts.browser.filter(item => item.title === core.title), [core]);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit palette maps the pinned READONLY Case file launcher through both public wrappers', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const path = 'playwright_tests/tests/palette-dispatch.positive.spec.ts';
+  const hash = '84319f50092c05fbf61994b8a43aa759d5629219661fcde7b4caa10b7dfc5d43';
+  const counts = { active: 1, skipped: 0 };
+  const scenario = 'uses ComponentLauncher arguments for read and write dispatch';
+  const group = ledger.groups.find(item => item.id === 'toolkit-palette-case-file-dispatch');
+  const core = {
+    projectName: 'chromium',
+    title: 'renders the READONLY Case file launcher through both public field wrappers',
+    file: 'tests/editor/file-view-read.spec.mjs'
+  };
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+
+  for (const records of [toolkit.testFiles, current?.testFiles]) {
+    assert.deepEqual(records?.filter(item => item.path === path)
+      .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
+  }
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios], [path, hash, counts, [scenario]]);
+  assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+    [[scenario, 5, 'mapped', [core.title]]]);
+  assert.deepEqual(group.core, [{ lane: 'editorDrivers', id: core }]);
+  assert.deepEqual(inventory.editorDrivers.required.filter(item => item.title === core.title), [core]);
+  const feature = mapping.features.find(item => item.feature === 'Case editor: migrated case-file folders');
+  assert.deepEqual(feature?.contracts.editorDrivers.filter(item => item.title === core.title),
+    [{ projectName: core.projectName, title: core.title }]);
+  assert.ok(group.gaps.some(gap => /synthetic categories/i.test(gap) && /HTTP-backed rendering/i.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit Complex writer links binding, nested clearing and mandatory validation to two browser contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-complex-writer-nested-clearing');
+  const core = {
+    projectName: 'chromium',
+    title: 'Core complex writer clears a nested value while retaining its sibling and parent values',
+    feature: 'toolkit-field-controls',
+    file: 'tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs'
+  };
+  const mandatory = { ...core, title: 'Core complex writer propagates a nested required field’s validity to its parent form' };
+  const sources = [
+    ['positive', '84b9c4ae21c35385ec0101c5a6f83d26e1b76910619706eff5bac730be5464ee', 'mapped', [
+      [5, 'renders and binds a complex field control', 'mapped', [core]]
+    ]],
+    ['negative', 'dce7b35f77bbdf8b753d29e65be04185c2d803c2353a68624272038a36d9f874', 'mapped', [
+      [5, 'validates a mandatory nested complex field', 'mapped', [mandatory]],
+      [19, 'clears a nested value without losing its sibling or parent values', 'mapped', [core]]
+    ]]
+  ];
+  for (const [mode, hash, disposition, cases] of sources) {
+    const path = 'playwright_tests/tests/structured-fields.' + mode + '.spec.ts';
+    const counts = { active: cases.length, skipped: 0 };
+    const source = group?.legacy.find(item => item.path === path);
+    for (const records of [toolkit.testFiles, current?.testFiles]) {
+      assert.deepEqual(records?.filter(item => item.path === path)
+        .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [[disposition, hash, counts]]);
+    }
+    assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [hash, counts]);
+    assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), cases);
+  }
+  assert.deepEqual(group.core, [core, mandatory].map(id => ({ lane: 'browser', id })));
+  const feature = mapping.features.find(item => item.feature === 'Toolkit field controls');
+  for (const contract of [core, mandatory]) {
+    assert.deepEqual(inventory.browser.required.filter(item => item.title === contract.title), [contract]);
+    assert.deepEqual(feature?.contracts.browser.filter(item => item.title === contract.title), [contract]);
+  }
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenarios and preserves read-boundary gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
@@ -4627,12 +5484,48 @@ test('Toolkit Case Flag location crosswalk records rendered party and case-level
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit ReadComplexField pins all six declarations and distinguishes repeated render titles', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts';
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const digest = 'e306281d3e23cadbe1d4c9b002aa450c71c05b460638a048bf39701880883fb1';
+  const current = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
+    ?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-read-complex-dynamic-hydration');
+  const legacy = group?.legacy[0];
+  const ids = [
+    'Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization',
+    'Toolkit ReadComplexField wrapper parity honours a table display parameter and forwards the field and table context to the collection table',
+    'Toolkit ReadComplexField wrapper parity registers the readonly complex value by identity in the supplied form group',
+    'Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children',
+  ];
+
+  assert.deepEqual([current?.disposition, current?.caseInventory, current?.sourceSpecSha256], ['mapped', { active: 6, skipped: 0 }, digest]);
+  assert.deepEqual([legacy?.path, legacy?.caseInventory, legacy?.sourceSpecSha256], [path, current?.caseInventory, digest]);
+  assert.ok(legacy?.runner.endsWith(revision));
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.status, item.coreIds]), [
+    [102, 'mapped', [ids[0]]], [114, 'mapped', [ids[0]]], [126, 'mapped', [ids[0]]],
+    [186, 'mapped', [ids[1]]], [273, 'mapped', [ids[2]]], [387, 'mapped', [ids[3]]],
+  ]);
+  const repeated = legacy?.caseMappings.filter(item => item.sourceScenario === 'should render complex field as table by default');
+  assert.deepEqual(repeated?.map(item => item.sourceOccurrence), [1, 2, 3, 4]);
+  assert.equal(new Set(repeated?.map(item => item.sourceContext)).size, 4);
+  assert.deepEqual(group?.core.map(item => [item.lane, item.id]), ids.map(id => ['editorUnit', id]));
+  const feature = mapping.features.find(item => item.feature === 'Toolkit Complex read fields');
+  assert.ok(ids.every(id => requiredSpecs.includes(id) && inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit DocumentUrlPipe maps four unique behaviors and records its duplicate source case', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts';
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-document-url-pipe-formatting-crosswalk');
+  const sourceSpecSha256 = '7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a0';
+  const legacy = group?.legacy[0];
   const ids = [
     'Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint',
     'Document URL pipe migration contracts preserves the legacy formatting contract for Document Management endpoint',
@@ -4640,9 +5533,20 @@ test('Toolkit DocumentUrlPipe maps four unique behaviors and records its duplica
     'Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Hearing Recording origin',
   ];
   assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
-  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a', { active: 5, skipped: 0 }, 'partial']);
-  assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'partial', 'mapped', 'mapped']);
-  assert.match(group?.legacy[0]?.caseMappings[2]?.note ?? '', /duplicate HRS rewrite assertion/i);
+  assert.match(source?.sourceSpecSha256 ?? '', /^[a-f0-9]{64}$/);
+  assert.equal(source?.sourceSpecSha256, sourceSpecSha256);
+  assert.equal(legacy?.sourceSpecSha256, sourceSpecSha256);
+  assert.equal(legacy?.path, path);
+  assert.equal(source?.disposition, 'partial');
+  assert.deepEqual(source?.caseInventory, { active: 5, skipped: 0 });
+  assert.deepEqual(legacy?.caseInventory, source?.caseInventory);
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.status, item.coreIds[0]]), [
+    [29, 'mapped', ids[0]], [36, 'mapped', ids[1]], [43, 'partial', ids[0]],
+    [50, 'mapped', ids[2]], [57, 'mapped', ids[3]],
+  ]);
+  assert.deepEqual(legacy?.caseMappings.filter(item => item.sourceScenario === 'should be replaced with a relative HRS URL')
+    .map(item => item.sourceOccurrence), [1, 2]);
+  assert.match(legacy?.caseMappings[2]?.note ?? '', /duplicate HRS rewrite assertion/i);
   assert.deepEqual(group?.core.map(item => item.id), ids);
   assert.ok(ids.every(id => contracts.editorUnit.required.includes(id)));
   assert.equal(group?.owner.acceptance, 'pending');
@@ -4683,10 +5587,42 @@ test('CommonLib and Node source revisions record reviewed workflow-only deltas',
 });
 
 
+test('Toolkit FullAccessView keeps its historical inventory separate from two current tab mappings', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts';
+  const baseline = toolkit.testFiles.find(item => item.path === path);
+  const overlay = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160');
+  const current = overlay?.testFiles.find(item => item.path === path);
+  const historical = ledger.groups.find(item => item.id === 'toolkit-full-access-case-viewer-composition')?.legacy.find(item => item.path === path);
+  const specialTabs = ledger.groups.find(item => item.id === 'toolkit-full-access-special-tab-ordering')?.legacy.find(item => item.path === path);
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.deepEqual([baseline?.sourceSpecSha256, baseline?.caseInventory, baseline?.disposition],
+    ['bc7367ebc1f4e06a6ba2f9973fa5d4d87169682bf0c4dc52187126623b9c646c', { active: 81, skipped: 9 }, 'partial']);
+  assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory, current?.disposition],
+    ['9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45', { active: 83, skipped: 9 }, 'partial']);
+  assert.equal(historical?.sourceSpecSha256, baseline?.sourceSpecSha256);
+  assert.deepEqual(historical?.caseMappings.map(({ sourceScenario, sourceLine, status }) => [sourceScenario, sourceLine, status]),
+    [
+      ['should contain a print link', 1185, 'mapped'],
+      ['should not set error or emit value for 401/403 status codes', 978, 'partial']
+    ]);
+  assert.ok(historical?.caseMappings[0]?.coreIds.includes('Full-access case viewer rendered contracts links Print to the printer for the current case'));
+  assert.equal(specialTabs?.sourceSpecSha256, current?.sourceSpecSha256);
+  assert.deepEqual(specialTabs?.caseInventory, current?.caseInventory);
+  assert.deepEqual(specialTabs?.caseMappings.map(({ sourceScenario, status }) => [sourceScenario, status]), [
+    ['should retain CCD special-tab positions and only prepend missing special tabs', 'mapped'],
+    ['should render all CCD-supplied special tabs in their CCD order without fallback duplicates', 'mapped'],
+  ]);
+});
+
 test('Toolkit current-master DateTimePicker cases retain exact rendered mappings and source gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts';
-  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const toolkit = ledger.sources.toolkit;
+  const baseline = toolkit.testFiles.find(item => item.path === path);
+  const source = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160')
+    ?.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-datetime-picker-rendered-parity');
   const mappings = group?.legacy[0]?.caseMappings ?? [];
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
@@ -4703,7 +5639,12 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   ];
   const spec = readFileSync(new URL('./editor/datetime-picker-rendered-parity.spec.ts', import.meta.url), 'utf8');
   const overlaySpec = readFileSync(new URL('./editor/datetime-picker-selection-parity.spec.ts', import.meta.url), 'utf8');
-  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23', { active: 19, skipped: 2 }, 'partial']);
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.deepEqual([baseline?.sourceSpecSha256, baseline?.caseInventory, baseline?.disposition],
+    ['25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50', { active: 18, skipped: 2 }, 'partial']);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition],
+    ['833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23', { active: 19, skipped: 2 }, 'partial']);
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, source?.sourceSpecSha256);
   assert.equal(mappings.length, 21);
   const mappingFor = (scenario, occurrence = 0) => mappings.filter(item => item.sourceScenario === scenario)[occurrence];
   const assertMapped = (scenario, ids) => {
@@ -4925,7 +5866,7 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   }
 });
 
-test('CommonLib malformed-start and Toolkit FieldTypeSanitiser additions map only their pinned source cases', () => {
+test('CommonLib service-message dates and Toolkit FieldTypeSanitiser map only their pinned source cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -4938,9 +5879,21 @@ test('CommonLib malformed-start and Toolkit FieldTypeSanitiser additions map onl
   assert.deepEqual([commonSource?.disposition, commonSource?.sourceSpecSha256, commonSource?.caseInventory], [
     'partial', '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }
   ]);
-  assert.deepEqual(commonPinned?.caseMappings.map(item => [item.sourceScenario, item.status, item.coreIds]), [[
-    'should show error message if start date or end date is not well formed', 'mapped', [commonId]
-  ]]);
+  const featureBrowserId = {
+    projectName: 'chromium',
+    title: 'L1 date windows exclude future, expired and exact-start messages while including the exact end',
+    feature: 'service-messages'
+  };
+  const dateWindowBrowser = { ...featureBrowserId, file: 'tests/browser/service-messages/service-messages.spec.mjs' };
+  assert.deepEqual(commonPinned?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]), [
+    ['should show error message if start date or end date is not well formed', undefined, 'mapped', [commonId]],
+    ['should filter out message if start date is in the future', 88, 'mapped', [dateWindowBrowser]],
+    ['should filter out message if end date is in the past', 156, 'mapped', [dateWindowBrowser]]
+  ]);
+  assert.deepEqual(commonGroup?.core.filter(item => item.lane === 'browser').map(item => item.id), [dateWindowBrowser]);
+  assert.deepEqual(required.browser.required.filter(item => item.title === dateWindowBrowser.title), [dateWindowBrowser]);
+  const serviceMessages = featureMap.features.find(item => item.feature === 'Service messages');
+  assert.deepEqual(serviceMessages?.contracts.browser.filter(item => item.title === dateWindowBrowser.title), [featureBrowserId]);
 
   const fieldPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts';
   const fieldGroup = ledger.groups.find(item => item.id === 'toolkit-field-type-sanitiser-scalar-and-nested-parity');
@@ -5019,4 +5972,41 @@ test('Toolkit LoadingService maps shared-spinner cleanup without claiming observ
   assert.deepEqual(feature?.contracts.editorUnit, [id]);
   assert.match(group?.gaps.join(' ') ?? '', /three isLoading observable assertions remain unmapped/i);
   assert.match(legacy?.caseMappings[3]?.note ?? '', /does not subscribe to isLoading|checks only hasSharedSpinner/i);
+});
+
+test('Toolkit LabelField pins current form-helper semantics without awarding parity to raw anchors or cached initialization', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts';
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const digest = '0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95';
+  const current = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
+    ?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-label-field-rendering-parity');
+  const legacy = group?.legacy[0];
+  const prefix = 'Markdown links in substituted case labels ';
+  const additiveIds = [
+    prefix + 'keeps a cached read-only label on initialization with an omitted form group',
+    prefix + 'keeps a cached read-only label on initialization with an empty form group',
+    prefix + 'keeps a cached read-only label on initialization with a form group with only unrelated controls',
+  ];
+  const formId = prefix + 'keeps disabled form-only label text literal through repeated language switches';
+  const contextId = prefix + 'keeps template links but renders interpolated Markdown as literal text';
+
+  assert.deepEqual([current?.disposition, current?.caseInventory, current?.sourceSpecSha256],
+    ['partial', { active: 3, skipped: 0 }, digest]);
+  assert.deepEqual([legacy?.path, legacy?.caseInventory, legacy?.sourceSpecSha256], [path, current?.caseInventory, digest]);
+  assert.ok(legacy?.runner.endsWith(revision));
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), [
+    [82, 'keeps event document links when switching languages with a helper value only in the form', 'partial', [formId]],
+    [124, 'Should render a table with the field label in the markdown tag in the header', 'partial', [contextId]],
+    [140, 'Should render label after substitution of fields in label', 'mapped', [contextId]],
+  ]);
+  assert.deepEqual(group?.core.map(item => item.id), [contextId, formId]);
+  assert.ok(group?.gaps.some(item => /Raw form-helper anchor activation/.test(item)));
+  const feature = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
+  assert.ok([...additiveIds, formId].every(id =>
+    requiredSpecs.includes(id) && inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });

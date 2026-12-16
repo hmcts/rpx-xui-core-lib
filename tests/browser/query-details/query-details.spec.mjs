@@ -53,17 +53,28 @@ test('query management preserves internal response details and blocks follow-up 
 });
 
 test('query management keeps follow-up available to professional users and withholds responder identity', async ({ page }) => {
-  await openQueryManagementWrapper(page);
-  await page.getByRole('button', { name: 'Use professional user view', exact: true }).click();
-  const evidenceRow = page.getByRole('table').getByRole('row', { name: /Evidence request/ });
-  await expect(evidenceRow).toContainText('Responded');
-  await evidenceRow.getByRole('button', { name: 'Evidence request', exact: true }).click();
+  const sequentialId = 'ask-follow-up-question';
+  const externalId = 'ask-follow-up-question-external';
+  for (const [scenario, expectedId, otherId] of [
+    ['legacy-sequential', sequentialId, externalId],
+    ['', externalId, sequentialId]
+  ]) {
+    await openQueryManagementWrapper(page, scenario);
+    await page.getByRole('button', { name: 'Use professional user view', exact: true }).click();
+    const evidenceRow = page.getByRole('table').getByRole('row', { name: /Evidence request/ });
+    await expect(evidenceRow).toContainText('Responded');
+    await evidenceRow.getByRole('button', { name: 'Evidence request', exact: true }).click();
 
-  const response = page.getByRole('table').nth(1);
-  await expect(response).toContainText('The response is complete');
-  await expect(response).not.toContainText('Caseworker name');
-  await expect(response).not.toContainText('Caseworker Rowan');
-  await expect(page.getByRole('button', { name: 'Ask a follow-up question' })).toBeVisible();
+    const response = page.getByRole('table').nth(1);
+    await expect(response).toContainText('The response is complete');
+    await expect(response).not.toContainText('Caseworker name');
+    await expect(response).not.toContainText('Caseworker Rowan');
+    const followUp = page.getByRole('button', { name: 'Ask a follow-up question', exact: true });
+    await expect(followUp).toBeVisible();
+    await expect(followUp).toHaveAttribute('id', expectedId);
+    await expect(page.locator(`#${expectedId}`)).toHaveCount(1);
+    await expect(page.locator(`#${otherId}`)).toHaveCount(0);
+  }
 });
 
 test('query management hides follow-up from judiciary users', async ({ page }) => {

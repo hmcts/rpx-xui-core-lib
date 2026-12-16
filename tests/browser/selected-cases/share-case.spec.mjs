@@ -128,6 +128,29 @@ test('sharing renders the empty case state and keeps Add disabled after selectin
   await expect(add).toBeDisabled();
 });
 
+test('sharing shows an empty access list and emits only the deselected case', async ({ page }) => {
+  await page.goto('/share-case?twoCases=1&noCaseUsers=1');
+  const firstCase = page.locator('#govuk-accordion__section-case-one');
+  const secondCase = page.locator('#govuk-accordion__section-case-two');
+  const unselectedCases = page.getByTestId('unselected-case-ids');
+
+  await expect(firstCase.getByRole('heading', { name: 'Synthetic case', exact: true })).toBeVisible();
+  await expect(secondCase.getByRole('heading', { name: 'Second synthetic case', exact: true })).toBeVisible();
+  await expect(unselectedCases).toBeEmpty();
+
+  // GOV.UK Accordion moves the original button ID to its generated text span.
+  const accordion = firstCase.locator('button.govuk-accordion__section-button');
+  await accordion.click();
+  await expect(accordion).toHaveAttribute('aria-expanded', 'true');
+  await expect(firstCase.getByText('No users from your organisation currently have access to this case.', { exact: true })).toBeVisible();
+  await expect(firstCase.getByRole('table', { includeHidden: true })).toHaveCount(0);
+
+  await firstCase.getByRole('button', { name: 'Deselect case', exact: true }).click();
+  await expect(firstCase).toHaveCount(0);
+  await expect(secondCase.getByRole('heading', { name: 'Second synthetic case', exact: true })).toBeVisible();
+  await expect(unselectedCases).toHaveText('case-one');
+});
+
 test('sharing can remove one assignee when another remains assigned', async ({ page }) => {
   await page.goto('/share-case?multipleAssignees=1');
   await page.locator('#remove-user-input').selectOption({ label: 'Alex Example - alex@example.invalid' });

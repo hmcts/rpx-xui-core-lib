@@ -191,6 +191,13 @@ export function startQueryManagementGallery() {
   const scenario = new URLSearchParams(window.location.search).get('scenario');
   const workflow = scenario === 'workflow' || scenario === 'workflow-multi-followup';
   const multiFollowupServices = scenario === 'workflow' ? [] : ['CIVIL'];
+  const messages = workflow ? workflowMessages : wrapperMessages;
+  // One legacy reply without a message type exercises the sequential follow-up fallback.
+  const caseMessages = scenario === 'legacy-sequential'
+    ? messages.map(item => item.id === 'evidence-response'
+      ? { ...item, value: { ...item.value, messageType: undefined } }
+      : item)
+    : messages;
   window.sessionStorage.setItem(USER_DETAILS, JSON.stringify({ roles: [workflow ? 'pui-case-manager' : 'caseworker'] }));
 
   const queryCollection = Object.assign(new CaseField(), {
@@ -199,7 +206,7 @@ export function startQueryManagementGallery() {
     value: {
       partyName: 'Applicant Ada',
       roleOnCase: 'Applicant',
-      caseMessages: workflow ? workflowMessages : wrapperMessages
+      caseMessages
     }
   });
   const caseDetails = { tabs: [{ fields: [wrapperQueryField, queryCollection] }] };

@@ -863,6 +863,33 @@ test('Toolkit case flag read workflow renders external support without case-leve
   expect(errors).toEqual([]);
 });
 
+test('Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsReadHost('internal', 'primary'));
+
+  const workflow = page.getByTestId('case-flags-workflow');
+  await expect(workflow.getByRole('heading', { name: 'Case flags', exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Applicant One', exact: true })
+    .getByText('Active non-PVP flag', { exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Case level flags', exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Support Applicant', exact: true })).toHaveCount(0);
+
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsReadHost('internal', 'secondary'));
+
+  await expect(workflow.getByRole('heading', { name: 'Case flags', exact: true })).toBeVisible();
+  const supportFlags = workflow.getByRole('table', { name: 'Support Applicant', exact: true });
+  await expect(supportFlags).toBeVisible();
+  await expect(workflow.getByRole('table')).toHaveCount(1);
+  await expect(supportFlags.locator('tbody > tr')).toHaveCount(1);
+  await expect(supportFlags.getByRole('cell', { name: 'Communication support', exact: true })).toBeVisible();
+  await expect(supportFlags.getByRole('cell', { name: 'Telephone interpreter requested', exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Applicant One', exact: true })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('Toolkit case edit form validation accepts corrected required values and preserves optional values', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createCaseEditFormValidationHost());
@@ -1285,6 +1312,15 @@ test('linked-case browser reports an incoming lookup failure without failing the
   expect(state.fromFailure).toBe(true);
   expect(state.retryLinks).toEqual(['Reload the Linked cases tab']);
   expect(state.toRows).toContain('Linked case');
+
+  const reader = page.getByTestId('linked-cases-reader');
+  const incoming = reader.locator('ccd-linked-cases-from-table');
+  await expect(reader.getByText('Some case information is not available at the moment', { exact: true })).toBeVisible();
+  await expect(reader.getByRole('link', { name: 'Reload the Linked cases tab', exact: true })).toBeVisible();
+  await expect(incoming).toBeAttached();
+  await expect(incoming.locator('table[aria-label="table to display cases linked from"] > tbody')).toHaveCount(0);
+  await expect(incoming.getByText('None', { exact: true })).toHaveCount(0);
+  await expect(incoming.getByRole('button', { name: /^(Show|Hide)$/ })).toHaveCount(0);
 });
 
 test('linked-case browser retries both failed lookups without changing the route', async ({ page }) => {
@@ -1314,13 +1350,25 @@ test('linked-case reader renders outgoing cases and reveals incoming cases on re
   await expect(page.locator('table[aria-label="table to display cases linked TO"]'))
     .toContainText('Linked case');
   const incomingCases = page.locator('table[aria-label="table to display cases linked from"]');
+  const incomingCase = incomingCases.getByRole('link', { name: /^Incoming linked case/ });
+  const destination = 'cases/case-details/family/civil/CASE-789';
   await expect(incomingCases).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Show' }).click();
+  await page.getByRole('button', { name: 'Show', exact: true }).click();
   await expect(incomingCases).toContainText('Incoming linked case');
+  await expect(incomingCase).toBeVisible();
+  await expect(incomingCase).toHaveAttribute('href', destination);
+  await expect(incomingCase).toHaveAttribute('target', '_blank');
+  await expect(incomingCase).toHaveAttribute('rel', 'noopener');
 
-  await page.getByRole('button', { name: 'Hide' }).click();
+  await page.getByRole('button', { name: 'Hide', exact: true }).click();
   await expect(incomingCases).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Show', exact: true }).click();
+  await expect(incomingCase).toBeVisible();
+  await expect(incomingCase).toHaveAttribute('href', destination);
+  await expect(incomingCase).toHaveAttribute('target', '_blank');
+  await expect(incomingCase).toHaveAttribute('rel', 'noopener');
 });
 
 test('linked-case reader renders multiple outgoing and incoming rows from separate lookups', async ({ page }) => {
@@ -1342,8 +1390,15 @@ test('linked-case reader renders empty rows for both tables', async ({ page }) =
   await page.goto('/');
   await page.evaluate(() => globalThis.createLinkedCasesHost('empty'));
 
-  await expect(page.locator('table[aria-label="table to display cases linked TO"]')).toContainText('None');
-  await expect(page.locator('table[aria-label="table to display cases linked from"]')).toContainText('None');
+  const reader = page.getByTestId('linked-cases-reader');
+  const outgoing = reader.locator('table[aria-label="table to display cases linked TO"]');
+  const incoming = reader.locator('table[aria-label="table to display cases linked from"]');
+  await expect(outgoing.locator('tbody > tr')).toHaveCount(1);
+  await expect(incoming.locator('tbody > tr')).toHaveCount(1);
+  await expect(outgoing.getByRole('cell', { name: 'None', exact: true })).toBeVisible();
+  await expect(incoming.getByRole('cell', { name: 'None', exact: true })).toBeVisible();
+  await expect(reader.getByRole('button', { name: /^(Show|Hide)$/ })).toHaveCount(0);
+  await expect(reader.getByText('Some case information is not available at the moment', { exact: true })).toHaveCount(0);
 });
 
 test('linked-case introduction renders lead-case and manage-links guidance', async ({ page }) => {
@@ -1531,6 +1586,55 @@ test('writes the activation reason to the case flag while retaining the original
   });
 });
 
+test('restricts external flag choices and records the required reason for making support inactive', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.mountFlagWriterStepsHost('create-external'));
+  const host = page.getByTestId('flag-writer-steps');
+  const next = host.getByRole('button', { name: 'Continue flag journey' });
+  await host.getByRole('radio', { name: 'Applicant', exact: true }).check();
+  await next.click();
+
+  const selector = host.locator('ccd-select-flag-type');
+  await expect(selector.getByRole('radio', { name: 'Step-free access', exact: true })).toBeVisible();
+  await expect(selector.getByRole('radio', { name: 'Other', exact: true })).toHaveCount(0);
+
+  await page.goto('/');
+  await page.evaluate(() => globalThis.mountFlagWriterStepsHost('update-external'));
+  await host.getByRole('radio', { name: /Step-free access/ }).check();
+  await next.click();
+
+  const editor = host.locator('ccd-update-flag');
+  await expect(editor.getByRole('heading', { name: 'Tell us why the support is no longer needed' })).toBeVisible();
+  await expect(editor.getByRole('radio')).toHaveCount(0);
+  const reason = editor.locator('#flagStatusReasonChange');
+  await expect(reason).toHaveValue('');
+  await next.click();
+
+  const warning = editor.locator('#update-flag-status-reason-not-entered-error-message');
+  const summary = host.getByRole('alert');
+  const message = 'You must explain why the support is no longer needed';
+  await expect(warning).toContainText(message);
+  await expect(summary.getByRole('link', { name: message })).toHaveAttribute('href', '#flagStatusReasonChange');
+  const evidence = async () => JSON.parse(await host.getByTestId('flag-writer-steps-evidence').textContent());
+  expect(await evidence()).toMatchObject({
+    reviewRequested: false, valid: false,
+    details: [{ id: 'flag-1', value: { status: 'Requested', flagUpdateComment: '', flagComment: 'Needs step-free access' } }]
+  });
+
+  await reason.fill('Support no longer needed');
+  await next.click();
+  await expect(warning).toHaveCount(0);
+  await expect(summary).toHaveCount(0);
+  expect(await evidence()).toMatchObject({
+    errorMessages: [], reviewRequested: true, valid: true,
+    details: [{
+      id: 'flag-1',
+      value: { status: 'Inactive', flagUpdateComment: 'Support no longer needed', flagComment: 'Needs step-free access' }
+    }],
+    originalDetails: [{ id: 'flag-1', value: { status: 'Requested', flagUpdateComment: '', flagComment: 'Needs step-free access' } }]
+  });
+});
+
 async function openWelshInterpreter(page) {
   await page.goto('/');
   await page.evaluate(() => globalThis.mountFlagWriterHost('cy'));
@@ -1701,6 +1805,30 @@ test.describe('Wizard page browser contract', () => {
     expect(state.validationCallbacks.map(value => value.pageId)).toEqual(['details', 'details', 'details', 'review']);
     expect(state.validationCallbacks.every(value => value.pageId !== 'extra')).toBe(true);
     expect(state.validPageIds).toEqual(['details', 'review']);
+  });
+
+  test('case edit review shows each page answer once in configured order and opens its editor page', async ({ page }) => {
+    const errors = await open(page, 'Send synthetic event', { reviewPageProjection: true });
+    await page.getByRole('textbox', { name: /^Unrelated note/ }).fill('Edited detail');
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await continueTo(page, 'Review details', 'review');
+    await page.getByRole('textbox', { name: /^Final note/ }).fill('Edited final note');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+
+    const review = page.getByRole('table', { name: 'check your answers table', exact: true });
+    const rows = review.locator('tbody tr');
+    await expect(rows.locator('th')).toHaveText(['Show extra details', 'Unrelated note', 'Final note']);
+    await expect(rows.filter({ hasText: 'Unrelated note' }).locator('td.case-field-content')).toHaveText('Edited detail');
+    await expect(rows.filter({ hasText: 'Final note' }).locator('td.case-field-content')).toHaveText('Edited final note');
+
+    await review.getByRole('link', { name: 'Change Final note', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Review details', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: /^Final note/ })).toHaveValue('Edited final note');
+    const state = await page.evaluate(() => globalThis.readWizardSubmissionState());
+    expect(state.unexpectedRequests).toEqual([]);
+    expect(errors).toEqual([]);
   });
 
   test('case edit review disables its actions while submission is in progress', async ({ page }) => {

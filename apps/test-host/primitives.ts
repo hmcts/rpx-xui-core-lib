@@ -32,7 +32,7 @@ import { GovInputModule } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
     <xuilib-gov-label [config]="{label:'Synthetic name', name:'translatedName', id:'translated-label', isPageHeading:false, classes:'govuk-label'}" [translateLabel]="true" />
     <input id="translated-label" />
     <xuilib-gov-uk-input [config]="inputConfig" [group]="inputGroup" />
-    <xuilib-gov-uk-form-group-wrapper data-testid="form-group-demo" group="wrapped-options" [config]="wrappedOptionsConfig" [error]="wrappedOptionsError">
+    <xuilib-gov-uk-form-group-wrapper data-testid="form-group-demo" group="wrapped-options-form-group" [config]="wrappedOptionsConfig" [error]="wrappedOptionsError">
       <label><input type="checkbox"> Wrapped option</label>
     </xuilib-gov-uk-form-group-wrapper>
   </main>`,

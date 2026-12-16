@@ -39,9 +39,15 @@ for (const role of [PersonRole.ADMIN, PersonRole.CTSC, PersonRole.LEGAL_OPERATIO
   });
 }
 test('unknown domain and short term return empty results', async t => {
-  const { component } = setup(t);
-  component.domain = /** @type {import('@hmcts/rpx-xui-core-lib/ui/find-person').PersonRole} */ (/** @type {unknown} */ ('not-a-domain')); assert.deepEqual(await firstValueFrom(component.filter('worker')), []);
-  component.domain = PersonRole.ALL; assert.deepEqual(await firstValueFrom(component.filter('ab')), []);
+  const { component, calls } = setup(t);
+  component.domain = PersonRole.ALL;
+  for (const term of ['', 'ab']) {
+    assert.deepEqual(await firstValueFrom(component.filter(term)), []);
+    assert.deepEqual(calls, [], `Invalid search term ${JSON.stringify(term)} must not reach either lookup`);
+  }
+
+  component.domain = /** @type {PersonRole} */ (/** @type {unknown} */ ('not-a-domain'));
+  assert.deepEqual(await firstValueFrom(component.filter('worker')), []);
 });
 
 test('ENFORCEMENT domain forwards its role to caseworker lookup', async t => {

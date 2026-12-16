@@ -460,6 +460,7 @@ const i18nJourneys = [
   "contact details show optional fields and translate labels",
   "spinner displays default, updated and translated text",
   "spinner start and stop controls track the mounted component state",
+  "spinner stays visible until the last registered loading operation finishes",
   "a late Welsh response preserves English and is reused after switching back",
   "defaults to English and switches to Welsh with one translation request",
   "locale switches reuse persisted translations across English and page reloads",
@@ -471,6 +472,7 @@ const i18nJourneys = [
   "switches English and Welsh with the keyboard after replacing the language control",
   "has no Axe violations in English and translated Welsh states",
   "uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback",
+  "refreshes a Welsh cache entry written by Core when it has expired",
   "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
   "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback"
 ];
@@ -551,6 +553,7 @@ const browserFixtureFiles = Object.fromEntries([
     'FindPerson waits for both all-role lookups before showing judicial-first results',
   ].map(title => [title, 'tests/browser/find-person/person.spec.mjs']),
   ...locationTransportJourneys.map(title => [title, 'tests/browser/search-location/search-location.spec.mjs']),
+  ['refreshes a Welsh cache entry written by Core when it has expired', 'tests/browser/i18n/parity.spec.mjs'],
   ['SearchJudicials selects the visible result with a pointer action and records the exact model', 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs'],
   ['radio replacement preserves sibling request values in the parent form', 'tests/browser/gov-controls/additional-coverage.spec.mjs'],
 ]);
@@ -582,6 +585,7 @@ addedBrowserJourneys.push(
   'Toolkit Header entry preserves case-worker title and clears profile state before sign-out output',
   'Toolkit footer renders solicitor content, projected links and the content information landmark',
   'Toolkit footer renders case-worker contact values and projected links',
+  'Toolkit callback error shows warning styling through the alert service and clears',
   'Toolkit alert entry renders its configured state and notification banner emits its link action',
   'Toolkit shell entries have no serious automated accessibility violations',
 );
@@ -616,6 +620,10 @@ addedBrowserJourneys.push(
   "Core mandatory Multi select field remains invalid until a choice is selected",
   "Core text field trims both the visible and bound values on blur",
   "Core mandatory multi select becomes invalid when its selection is removed and recovers when restored",
+  "Core complex writer clears a nested value while retaining its sibling and parent values",
+  "Core complex writer propagates a nested required field’s validity to its parent form",
+  "Core required rich text validates supplied document body text without counting its title",
+  "Core renders the palette fallback for unsupported types and unknown launchers in both modes",
 );
 const packageIds = [
   'package.physical-secondary-declaration', 'package.strict-node', 'package.strict-bundler',
@@ -682,7 +690,11 @@ addedBrowserJourneys.push("session error page renders default content", "session
 unitNames.push('search requires three characters and cancels previous in-flight request', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
 unitNames.push('constructor uses the supplied location and session instances without copying', 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup');
 unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', );
-addedBrowserJourneys.push('keyboard search presents and selects a location', 'a caller supplied label gives the location search an accessible name');
+addedBrowserJourneys.push(
+  'keyboard search presents and selects a location',
+  'Gallery booking-and-base search sends stored base locations instead of bookable locations',
+  'a caller supplied label gives the location search an accessible name'
+);
 addedBrowserJourneys.push('location empty results recover to a new keyboard selection', 'location server failure clears stale results', 'location cached lookup deduplicates matching site names and reuses one service request');
 addedBrowserJourneys.push('address lookup recovers after an unavailable service and a later successful lookup');
 addedBrowserJourneys.push('unlabelled booking-style host exposes the existing accessible-name gap');
@@ -765,6 +777,20 @@ addedBrowserJourneys.push('checkbox list instances keep labels and selections in
 packageIds.push('package.checkbox-list-graph');
 
 unitNames.push("judicial search excludes already selected people and forwards search options", "all-domain search joins both people lists in legacy order", "Admin domain returns caseworkers", "CTSC domain returns caseworkers", "Legal Ops domain returns caseworkers", "unknown domain and short term return empty results", "display names and field-change event preserve the component contract", "new input \"bob\" immediately cancels stale lookup", "new input \"\" immediately cancels stale lookup", "new input \"bo\" immediately cancels stale lookup", "destroy cancels a pending lookup", "latest lookup displays the new options and emits the cleared selection after debounce", "a failed lookup clears results and a later input still works", "an empty lookup clears previous results and a later input still works", "selection emits a person and sets display text without starting another search", "selection during pending debounce cancels search and emits only the selected person", "selection during an active lookup closes options and cancels its response", "find-person overlapping caseworker requests retain their own assigned-user filters", "find-person preserves public mapping state and role precedence", "find-person requests specific caseworkers and preserves role mapping and current-user retention", "find-person preserves empty results and forwards request failures", "find-person explicit injection alias shares a service and child override stays distinct", "find-person snapshots an assigned-user array before a judicial response", "find-person forwards options and excludes only exact assigned judicial IDs", "find-person snapshots role, search term, current user and assigned array for each delayed response", "find-person retains prior user ID if session details are absent", "find-person asynchronous mapping dispatches through public overrides", "find-person nested response restores outer context and retains public mutations", "find-person exception unwinds request context before a direct mapping call", "find-person synchronous responses leave public mapping state intact", "find-person repeated cold subscriptions retain their request snapshot", "judicial search forwards its request and response");
+unitNames.push(
+  "find-person role lookup forwards options to both All branches and preserves result order and duplicates",
+  "find-person role lookup sends only the selected branch and empty fallback requests nothing",
+  "find-person All role lookup propagates the original branch error without emitting results",
+);
+unitNames.push(
+  "find-person PersonModel preserves role category titles for case-role empty states",
+  "find-person PersonModel maps general person roles with the All fallback",
+  "find-person PersonModel maps work allocation categories with the null fallback",
+  "find-person PersonModel resolves combined category precedence and the Legal Ops default",
+  "find-person PersonModel maps work allocation roles and throws the legacy invalid category error",
+  "find-person PersonModel maps Allocate Role categories with the null fallback",
+  "find-person PersonModel maps task assignment roles with the All fallback"
+);
 addedBrowserJourneys.push("new input suppresses stale response and keyboard selection keeps latest person", "a default lookup and explicitly identified instances keep input and description ids unique");
 packageIds.push("package.find-person-behavior", "package.find-person-graph");
 
@@ -780,7 +806,7 @@ addedBrowserJourneys.push("retained parent control drives lookup before and afte
 unitNames.push(...["let directive exposes and updates both template context aliases", "let directive retains one context while its value becomes null and is restored", "task-name selection preserves the source control and event contract", "task-name cancels earlier response when input changes", "work-type cancels earlier response when input changes", "disabling work-type clears all selected values", "disabling work-type resets search and clears the disabled state", "task-name reports request failure and can search again", "task-name reuses an existing parent control on recreation", "task-name handles synchronous malformed cache and recovers on next input", "task-name handles synchronous storage exception and recovers on next input", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers", "task-name reports malformed task payload and accepts a later valid response"]);
 unitNames.push(...["work-type keyboard guard allows letters and blocks numeric input", "work-type keyboard guard allows normal editing and autocomplete navigation keys", "work-type keyboard guard falls back to alphabetic and numeric key codes"]);
 addedBrowserJourneys.push(...["task-name lookup rejects an old response after input changes", "work-type lookup rejects an old response after input changes", "task-name shows no-results only after an empty successful response", "task-name reports a service failure and recovers on later input", "work-type parent initializes disabled without an Angular error", "task-name retained parent control emits after recreation", "task-name uses its stable default and explicit ids while work-type retains legacy IDs", "task-name exposes its hint as an accessible description", "task-name descriptions follow rendered group errors and hints", "task-name exposes the existing submitted control invalid state", "task-name renders parent validation after an empty search without selecting a task", "task-name accessible name follows the selected language", "task-name reports a malformed response and accepts a later valid result", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers"]);
-addedBrowserJourneys.push("FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor", "FindWorkType parent clears unmatched draft on submit while retaining committed selection", "FindTaskName parent selects and emits the exact nested task record");
+addedBrowserJourneys.push("FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor", "FindWorkType parent clears unmatched draft on submit while retaining committed selection", "FindWorkType single clears on typing and submits only the keyboard replacement", "FindTaskName parent selects and emits the exact nested task record");
 addedBrowserJourneys.push('SearchWorkType waits for the minimum term and prevents numeric input', 'SearchWorkType supports Home, End and Delete while editing', 'GOV.UK form-group wrapper exposes its group and described-by contract');
 packageIds.push(...["package.task-lookups-behavior", "package.find-task-name-graph", "package.search-work-type-graph", "package.find-work-type-graph"]);
 
@@ -844,7 +870,7 @@ addedBrowserJourneys.push('selected case removal can be cancelled and reflected 
   'selected case accordion references its own content', 'selected case accordion can be operated with the keyboard',
   'selected case controls have no automated accessibility violations', 'sharing requires a change and adds a selected user',
   'sharing can remove a selected existing user from all cases', 'sharing does not change when Remove is clicked without a selection',
-  'sharing renders the empty case state and keeps Add disabled after selecting a person', 'sharing user lookup has its visible label and accessible description',
+  'sharing renders the empty case state and keeps Add disabled after selecting a person', 'sharing shows an empty access list and emits only the deselected case', 'sharing user lookup has its visible label and accessible description',
   'sharing cannot add a person before an autocomplete selection', 'selected cases keep user identifiers unique across multiple cases', 'sharing preserves a caller supplied user lookup label', 'sharing refreshes a typed search when users finish loading',
   'sharing gallery starts without Angular routing errors', 'selected cases gallery starts without Angular routing errors',
   'simultaneous sharing forms retain separate cases', 'simultaneous sharing forms retain their own accessible labels', 'prefixed sharing forms have unique IDs and show their own errors', 'sharing error links work with valid ID prefixes containing punctuation', 'sharing forms distinguish the same case in each accordion');
@@ -859,6 +885,7 @@ addedBrowserJourneys.push(
   'blank postcode shows an error without issuing a lookup',
   'an empty lookup is not selectable and emits no address selection',
   'manual international entry updates the form and switches country and postcode fields',
+  'manual address input errors follow the selected UK or international mode',
   'address entry has no automated accessibility violations'
 );
 addedBrowserJourneys.push('invitation submits exact details and two selected permissions once', 'invitation removes an unchecked permission before keyboard submission', 'invitation clears parent validation after correction and retains the name hint');
@@ -1163,11 +1190,13 @@ test('Toolkit editor shell checks are assigned to their feature report', () => {
       { projectName: 'chromium', title: 'Toolkit Header entry preserves case-worker title and clears profile state before sign-out output', feature: 'toolkit-shell' },
       { projectName: 'chromium', title: 'Toolkit footer renders solicitor content, projected links and the content information landmark', feature: 'toolkit-shell' },
       { projectName: 'chromium', title: 'Toolkit footer renders case-worker contact values and projected links', feature: 'toolkit-shell' },
+      { projectName: 'chromium', title: 'Toolkit callback error shows warning styling through the alert service and clears', feature: 'toolkit-shell' },
       { projectName: 'chromium', title: 'Toolkit alert entry renders its configured state and notification banner emits its link action', feature: 'toolkit-shell' },
       { projectName: 'chromium', title: 'Toolkit shell entries have no serious automated accessibility violations', feature: 'toolkit-shell' },
     ],
     editorUnit: [
       'Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries',
+      'Toolkit shell consumer renders the configured title through the public header module',
       'Editor Header profile integration keeps the editor cleanup tokens bound to its existing service instances',
       'Editor Header profile integration clears cache then profile state when sign-out is requested',
       'Editor Header profile integration still handles sign-out when the optional profile providers are absent',
@@ -1223,6 +1252,7 @@ addedBrowserJourneys.push(...[
   "Create Case gallery submits the single eligible selection and shows shared jurisdiction state",
   "Create Case gallery clears a selected event when the case type is cleared",
   "Create Case gallery clears dependent choices when the jurisdiction is cleared",
+  "public read and write field wrappers route the supported categories",
   "Case Search gallery applies list choices and clears stored filters on Reset",
   "Case Search gallery applies a collection item and focuses the chosen result heading",
   "Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection",
@@ -1272,7 +1302,12 @@ addedBrowserJourneys.push(
   'a new query shows required-field errors and only emits after correction',
   'an empty response is rejected while the original query remains visible',
   'reference writers restore formatted dynamic choices and submit edited codes without losing a sibling',
+  'reference writers open a mandatory CaseLink cleanly and keep each valid reference format',
+  'reference writers reject all four malformed CaseLinks and recover on the same control',
+  'reference writers recover an unmatched organisation search and select, clear and replace both identity fields',
+  'reference writers show unavailable organisation data without search or selection and retain empty identity fields',
   'reference writers submit the replacement staff identity after real Material reselection',
+  'reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity',
   'reference writers recover a judicial lookup error and submit both selected identity fields',
   'reference writers preserve manual and looked-up address values through the real complex child controls',
   'reference writers submit UK and global addresses together through real complex child controls',
@@ -1293,6 +1328,7 @@ addedBrowserJourneys.push(
 );
 
 addedBrowserJourneys.push('reference writers retain a saved judicial identity after focus blur and autocomplete dismissal');
+addedBrowserJourneys.push('reference writers clear both judicial identity fields after deleting a fresh mandatory selection');
 
 unitNames.push(...[
   "judicial preserves typed text on unchanged FormControl validation and clears it on reset",
@@ -1326,7 +1362,7 @@ addedBrowserJourneys.push(...[
 ]);
 
 unitNames.push(...["address service encodes postcode delimiters as a query parameter value", "address component removes all postcode whitespace before lookup", "address component ignores a stale postcode response after a newer lookup starts", "postcode formatter capitalizes each word token without changing later substrings", "analytics loaders do not append external scripts when the host has no CSP nonce", "case selection uses the configured row ID when case_id is absent", "an invalid role pattern skips only its own message", "null and later valid emissions clear stale banners and validation errors", "work-type disable state honors the field-level flag regardless of input binding order"]);
-addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 24-hour periods", "legacy error-summary focus id remains stable after a previous picker is removed", "GOV.UK controls preserve CommonLib raw labels when the language changes", "HMCTS paginator reports a zero range for an empty result set", "CCD pagination exposes the current page as non-interactive current-page text", "location search accepts punctuation, digits and Welsh characters and supports editing keys", "task-name legacy focus id remains stable after the component is recreated"]);
+addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 24-hour periods", "legacy error-summary focus id remains stable after a previous picker is removed", "GOV.UK controls preserve CommonLib raw labels when the language changes", "HMCTS paginator reports a zero range for an empty result set", "CCD pagination exposes the current page as non-interactive current-page text", "location search accepts punctuation, digits and Welsh characters and supports editing keys", "task-name legacy focus id remains stable after the component is recreated", "task name reuses the session cache after reload without another request"]);
 addedBrowserJourneys.push(...[
   'task-name cache invalidation requests and renders fresh data',
   'TaskService propagates task-name 408 to its caller',
@@ -1358,6 +1394,7 @@ addedBrowserJourneys.push(
   'advanced filter grouped skills are restricted to the selected service',
   'advanced filter nested skills retain selected identity when a service is added',
   'advanced filter session persistence restores a changed selection after reload',
+  'advanced filter replays session settings after reload and clears the displayed stream',
   'advanced filter memory persistence does not survive a reload',
   'advanced filter local persistence is isolated when the owner changes',
   'advanced filter cancel restores defaults and clear removes persisted state'
@@ -1645,7 +1682,7 @@ for (const replacement of [[], [{ title: 'a different passing journey', tests: [
   });
 }
 
-for (const title of i18nJourneys.slice(-3)) {
+for (const title of i18nJourneys.slice(-4)) {
   test(`rejects a missing ${title} result`, (t) => {
     const files = reports();
     files['browser.json'].suites[0].specs = files['browser.json'].suites[0].specs.filter((spec) => spec.title !== title);

@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -16,6 +17,7 @@ import {
   LoadingService,
   SessionStorageService
 } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { PaletteModule } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { CaseFileViewFieldComponent, FileViewReadModule } from '@hmcts/rpx-xui-core-lib/case/file-view-read';
 import { RpxTranslationModule as LegacyRpxTranslationModule } from 'rpx-xui-translation';
 import {
@@ -57,6 +59,26 @@ class FileViewReadBrowserHost implements OnInit {
   public ngOnInit(): void {
     this.fileView.createComponent(CaseFileViewFieldComponent).instance.caseField = this.caseField;
   }
+}
+
+@Component({
+  standalone: false,
+  template: `
+    <ccd-field-read [caseField]="caseField"></ccd-field-read>
+    <ccd-field-write [caseField]="caseField" [formGroup]="formGroup"></ccd-field-write>
+  `
+})
+class CaseFilePaletteBrowserHost {
+  readonly formGroup = new FormGroup({});
+  readonly caseField = Object.assign(new CaseField(), {
+    id: 'launcher',
+    label: 'Case file',
+    display_context: 'OPTIONAL',
+    display_context_parameter: '#ARGUMENT(CaseFileView,READONLY)',
+    field_type: { id: 'ComponentLauncher', type: 'ComponentLauncher' },
+    value: null,
+    acls: []
+  });
 }
 
 function makeDocument(filename: string, path: string, uploaded: string): CaseFileViewDocument {
@@ -135,6 +157,8 @@ function applyDocumentMove(attributePath: string, newCategory: string): void {
 
 export async function createFileViewReadHost(): Promise<void> {
   TestBed.resetTestingModule();
+  const rendersPalette = new URLSearchParams(location.search).has('case-file-palette');
+
   const rendersMediaViewer = new URLSearchParams(location.search).has('case-file-media');
   const windowActions: FileViewWindowAction[] = [];
   Object.assign(window, { __coreFileViewWindowActions: windowActions });
@@ -186,6 +210,7 @@ export async function createFileViewReadHost(): Promise<void> {
   await TestBed.configureTestingModule({
     imports: [
       FileViewReadModule,
+      ...(rendersPalette ? [PaletteModule] : []),
       MatDialogModule,
       StoreModule.forRoot({}),
       EffectsModule.forRoot([]),
@@ -196,7 +221,7 @@ export async function createFileViewReadHost(): Promise<void> {
         testMode: false
       })] : [])
     ],
-    declarations: [FileViewReadBrowserHost, MediaViewerStylesHost],
+    declarations: [FileViewReadBrowserHost, MediaViewerStylesHost, ...(rendersPalette ? [CaseFilePaletteBrowserHost] : [])],
     providers: [
       provideRouter([]),
       provideNoopAnimations(),
@@ -224,7 +249,9 @@ export async function createFileViewReadHost(): Promise<void> {
     mediaViewerStylesFixture.detectChanges();
   }
 
-  const fixture = TestBed.createComponent(FileViewReadBrowserHost);
+  const fixture = rendersPalette
+    ? TestBed.createComponent(CaseFilePaletteBrowserHost)
+    : TestBed.createComponent(FileViewReadBrowserHost);
   document.body.appendChild(fixture.nativeElement);
   fixture.detectChanges();
   await Promise.resolve();

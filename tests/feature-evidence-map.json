@@ -108,7 +108,9 @@
           "Rich text visible-markup validation recognizes rejected tag text across narrow and medium mathematical spaces without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation recognizes rejected tag text across ideographic space and byte-order mark without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation accepts supported formatting and literal Welsh comparisons without treating every angle bracket as unsafe",
+          "Rich text visible-markup validation preserves leading whitespace and formatting in a fragment without a title",
           "Rich text visible-markup validation removes unsafe element subtrees while retaining safe siblings and their supported formatting",
+          "Rich text visible-markup validation uses the body of a document whose metadata starts after a byte-order mark",
           "Rich text visible-markup validation strips unsupported attributes and elements without losing valid formatted sibling content",
           "Rich text visible-markup validation propagates encoded obfuscated text invalidity to the real parent form and recovers without dropping safe sibling values",
           "Rich text migration contract pastes Word table rows as readable rich text while keeping supported emphasis and removing Word markup",
@@ -674,6 +676,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "refreshes a Welsh cache entry written by Core when it has expired",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
             "title": "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
             "feature": "i18n"
           },
@@ -869,6 +876,11 @@
           {
             "projectName": "chromium",
             "title": "spinner start and stop controls track the mounted component state",
+            "feature": "spinner"
+          },
+          {
+            "projectName": "chromium",
+            "title": "spinner stays visible until the last registered loading operation finishes",
             "feature": "spinner"
           }
         ]
@@ -1625,6 +1637,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "Gallery booking-and-base search sends stored base locations instead of bookable locations",
+            "feature": "search-location"
+          },
+          {
+            "projectName": "chromium",
             "title": "location empty results recover to a new keyboard selection",
             "feature": "search-location"
           },
@@ -2003,8 +2020,18 @@
           "selection emits a person and sets display text without starting another search",
           "find-person overlapping caseworker requests retain their own assigned-user filters",
           "find-person preserves public mapping state and role precedence",
+          "find-person PersonModel preserves role category titles for case-role empty states",
+          "find-person PersonModel maps general person roles with the All fallback",
+          "find-person PersonModel maps work allocation categories with the null fallback",
+          "find-person PersonModel resolves combined category precedence and the Legal Ops default",
+          "find-person PersonModel maps work allocation roles and throws the legacy invalid category error",
+          "find-person PersonModel maps Allocate Role categories with the null fallback",
+          "find-person PersonModel maps task assignment roles with the All fallback",
           "find-person requests specific caseworkers and preserves role mapping and current-user retention",
           "find-person preserves empty results and forwards request failures",
+          "find-person role lookup forwards options to both All branches and preserves result order and duplicates",
+          "find-person role lookup sends only the selected branch and empty fallback requests nothing",
+          "find-person All role lookup propagates the original branch error without emitting results",
           "find-person explicit injection alias shares a service and child override stays distinct",
           "find-person snapshots an assigned-user array before a judicial response",
           "find-person forwards options and excludes only exact assigned judicial IDs",
@@ -2278,12 +2305,23 @@
           },
           {
             "projectName": "chromium",
+            "title": "FindWorkType single clears on typing and submits only the keyboard replacement",
+            "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
             "title": "FindTaskName parent selects and emits the exact nested task record",
             "feature": "task-lookups"
           },
           {
             "projectName": "chromium",
             "title": "task-name legacy focus id remains stable after the component is recreated"
+          },
+          {
+            "projectName": "chromium",
+            "title": "task name reuses the session cache after reload without another request",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-name-cache.spec.mjs"
           },
           {
             "projectName": "chromium",
@@ -3064,6 +3102,7 @@
           "FieldWriteComponent should inject component instance as child",
           "FieldWriteComponent should refresh child inputs when host inputs change",
           "FieldWriteComponent should set ignoreMandatory on AddressGlobal child components",
+          "Toolkit identity controls public composition edits and clears an optional note while retaining the read-only identity controls",
           "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing an empty object",
           "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing only an undefined value",
           "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing only null and empty string values",
@@ -3572,6 +3611,10 @@
           },
           {
             "projectName": "chromium",
+            "title": "restricts external flag choices and records the required reason for making support inactive"
+          },
+          {
+            "projectName": "chromium",
             "title": "requires a flag type and clears the rendered warning after a valid selection"
           },
           {
@@ -3700,12 +3743,15 @@
           "Case flag summary migration contract navigates to the case flag form and stores the requested field state",
           "Case flag summary migration contract selects summary headers and display modes for every supported flag context",
           "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+          "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state",
           "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally",
           "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
           "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases",
           "Case flag summary migration contract uses the selected update flag and overlays the current status and form values",
           "Case flag summary migration contract uses the state service selection when the v2.1 update component has no selected flag",
           "Case flag translation form accepts the 200 character limit and advances after a clean submission",
+          "Case flag translation form hides both Other description fields for a different flag or no selection",
+          "Case flag translation form lets comment translation advance with unused overlength Other descriptions",
           "Case flag translation form reports all four overlength entries and does not advance the child journey",
           "Case flag translation form restores the selected flag translations and balances the parent journey page",
           "Case flag writer migration contract chooses the matching external collection for an externally visible internal-user flag",
@@ -4115,6 +4161,11 @@
         "editorDrivers": [
           {
             "projectName": "chromium",
+            "title": "case edit review shows each page answer once in configured order and opens its editor page",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
             "title": "skips a hidden conditional page and emits exact sibling fields to the consumer submission callback",
             "file": "tests/editor/runner.spec.mjs"
           },
@@ -4250,6 +4301,11 @@
           {
             "projectName": "chromium",
             "title": "sharing renders the empty case state and keeps Add disabled after selecting a person",
+            "feature": "selected-cases"
+          },
+          {
+            "projectName": "chromium",
+            "title": "sharing shows an empty access list and emits only the deselected case",
             "feature": "selected-cases"
           },
           {
@@ -4676,6 +4732,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "manual address input errors follow the selected UK or international mode",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
             "title": "address entry has no automated accessibility violations",
             "feature": "address"
           }
@@ -4686,7 +4747,8 @@
         ],
         "editorUnit": [
           "Address lookup migration contract preserves every postcode result in service order while normalizing each record",
-          "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+          "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
+          "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
         ]
       }
     },
@@ -5403,7 +5465,11 @@
           "Case viewer migration contract uses the notifier when route data is missing and releases the subscription on destroy",
           "Specific access request help exposes help to assistive technology only while the keyboard disclosure is open",
           "Full-access case viewer rendered contracts sorts and filters tabs using actual case values and renders the selected real field reader",
+          "Full-access case viewer rendered contracts uses supplied case details before route data and renders later supplied tab changes",
           "Full-access case viewer rendered contracts selects the rendered tab after route navigation and releases route listeners on destroy",
+          "Full-access case viewer rendered contracts selects a visible Welsh case tab from its English fragment and prefers a rendered label",
+          "Full-access case viewer rendered contracts keeps the fragment on the selected case tab when two Welsh labels match",
+          "Full-access case viewer rendered contracts links Print to the printer for the current case",
           "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft",
           "Full-access case viewer rendered contracts filters hidden events and disables the real Go button for callback errors until the selection changes",
           "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case",
@@ -5910,6 +5976,54 @@
       }
     },
     {
+      "feature": "Toolkit CaseLink writer",
+      "contracts": {
+        "editorUnit": [
+          "Case link rendered initialization mounts a mandatory empty CaseLink with its registered control and no initial error"
+        ],
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "reference writers open a mandatory CaseLink cleanly and keep each valid reference format"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reference writers reject all four malformed CaseLinks and recover on the same control"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit Organisation writer",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "reference writers recover an unmatched organisation search and select, clear and replace both identity fields"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reference writers show unavailable organisation data without search or selection and retain empty identity fields"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit identity writers",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reference writers clear both judicial identity fields after deleting a fresh mandatory selection"
+          }
+        ]
+      }
+    },
+    {
       "feature": "Toolkit editor shell modules",
       "contracts": {
         "browser": [
@@ -5940,6 +6054,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "Toolkit callback error shows warning styling through the alert service and clears",
+            "feature": "toolkit-shell"
+          },
+          {
+            "projectName": "chromium",
             "title": "Toolkit alert entry renders its configured state and notification banner emits its link action",
             "feature": "toolkit-shell"
           },
@@ -5951,6 +6070,7 @@
         ],
         "editorUnit": [
           "Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries",
+          "Toolkit shell consumer renders the configured title through the public header module",
           "Editor Header profile integration keeps the editor cleanup tokens bound to its existing service instances",
           "Editor Header profile integration clears cache then profile state when sign-out is requested",
           "Editor Header profile integration still handles sign-out when the optional profile providers are absent",
@@ -5970,6 +6090,7 @@
         "editorUnit": [
           "selective Workbasket Filters entry orders dynamic filter inputs numerically and leaves unordered fields stable at the end",
           "selective Workbasket Filters entry clears selected filters when reset is used without configured defaults",
+          "selective Workbasket Filters entry resets the state filter to Any when the URL still supplies a case state",
           "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract",
           "selective Workbasket Filters entry persists current filters without stale or judicial-user-only values",
           "selective Workbasket Filters entry uses URL query values ahead of configured defaults",
@@ -6533,6 +6654,10 @@
           "Markdown service-owned provider policy keeps an explicit custom parser factory authoritative after stock adapter registration",
           "Markdown explicit-link presence compatibility preserves legacy edge cases and scans long bracket-only content without backtracking",
           "Markdown service-owned provider policy fails during component initialization when stock Markdown lacks the Core adapter",
+          "Markdown links in substituted case labels keeps a cached read-only label on initialization with an omitted form group",
+          "Markdown links in substituted case labels keeps a cached read-only label on initialization with an empty form group",
+          "Markdown links in substituted case labels keeps a cached read-only label on initialization with a form group with only unrelated controls",
+          "Markdown links in substituted case labels keeps disabled form-only label text literal through repeated language switches",
           "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text",
           "Markdown links in substituted case labels keeps interpolated link text inert when the label template is translated to Welsh",
           "Markdown links in substituted case labels renders an interpolated HTML anchor as text rather than a clickable external link",
@@ -7107,6 +7232,10 @@
           },
           {
             "projectName": "chromium",
+            "title": "renders the READONLY Case file launcher through both public field wrappers"
+          },
+          {
+            "projectName": "chromium",
             "title": "downloads the selected case document with its original filename and bytes"
           },
           {
@@ -7338,6 +7467,7 @@
       "contracts": {
         "editorUnit": [
           "migrated read-only identity fields shows the caseworker name and clears the loading state",
+          "Toolkit reference identity read parity renders the selected organisation, judicial identity and independent staff fallback together",
           "migrated read-only identity fields falls back to judicial full name when the staff lookup misses",
           "migrated read-only identity fields uses known-as when a judicial full name is absent",
           "migrated read-only identity fields does not request a staff identity when the saved value has no idam id",
@@ -7612,6 +7742,8 @@
           "CaseEditWizardGuard Toolkit migration parity falls back to submit with redirect state when every wizard page is hidden",
           "CaseEditWizardGuard Toolkit migration parity resolves a configured page without redirecting",
           "CaseEditWizardGuard Toolkit migration parity raises the unknown-page alert only after the first-page redirect completes",
+          "CaseEditWizardGuard Toolkit migration parity shows the recovery alert only after a stale page redirect rejects",
+          "CaseEditWizardGuard Toolkit migration parity forwards unrelated first-page navigation failures to the host error handler",
           "Wizard model original assertion parity distinguishes a present page from a missing page",
           "Wizard model original assertion parity throws the stable page-not-found error for lookup and navigation",
           "Wizard model original assertion parity returns no adjacent page at the visible boundaries and reports prior-page state",
@@ -7664,6 +7796,11 @@
           {
             "projectName": "chromium",
             "title": "Toolkit case flag read workflow renders external support without case-level flags or change controls",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs",
             "file": "tests/editor/runner.spec.mjs"
           }
         ]
@@ -7806,6 +7943,10 @@
           {
             "projectName": "chromium",
             "title": "advanced filter session persistence restores a changed selection after reload"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter replays session settings after reload and clears the displayed stream"
           },
           {
             "projectName": "chromium",
@@ -8063,9 +8204,21 @@
       }
     },
     {
+      "feature": "Toolkit public read and write field routing",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "public read and write field wrappers route the supported categories"
+          }
+        ]
+      }
+    },
+    {
       "feature": "Case editor: CaseEditDataService",
       "contracts": {
         "editorUnit": [
+          "CaseEditDataModule Toolkit parity provides the public case edit data service through forRoot",
           "CaseEditDataService Toolkit parity publishes the case title through the observable",
           "CaseEditDataService Toolkit parity publishes the event trigger name through the observable",
           "CaseEditDataService Toolkit parity publishes the supplied form validation errors",
@@ -8243,6 +8396,30 @@
             "title": "Core mandatory multi select becomes invalid when its selection is removed and recovers when restored",
             "feature": "toolkit-field-controls",
             "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core renders the palette fallback for unsupported types and unknown launchers in both modes",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core complex writer clears a nested value while retaining its sibling and parent values",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core complex writer propagates a nested required field’s validity to its parent form",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core required rich text validates supplied document body text without counting its title",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
           }
         ]
       }
@@ -8336,6 +8513,9 @@
           "Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested",
           "Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild",
           "Complex field form binding renders populated parent-owned raw children and omits a child with no parent value",
+          "Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization",
+          "Toolkit ReadComplexField wrapper parity honours a table display parameter and forwards the field and table context to the collection table",
+          "Toolkit ReadComplexField wrapper parity registers the readonly complex value by identity in the supplied form group",
           "Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children"
         ]
       }
@@ -8509,6 +8689,7 @@
       "feature": "QueryCaseDetailsHeader standalone rendering parity",
       "contracts": {
         "editorUnit": [
+          "QueryCaseDetailsHeader case reference rendering renders the formatted case reference when the query case title is empty",
           "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper"
         ]
       }

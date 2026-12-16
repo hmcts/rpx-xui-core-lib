@@ -17,7 +17,7 @@ declare global {
       emptyTask(index: number): void;
       malformedTask(index: number): void;
       failTask(index: number): void;
-      answerWork(index: number, label: string): void;
+      answerWork(index: number, label: string, key?: string): void;
       answerWorkChoices(index: number): void;
       emptyWork(index: number): void;
       failWork(index: number): void;

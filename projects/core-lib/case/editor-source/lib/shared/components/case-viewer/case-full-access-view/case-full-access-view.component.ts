@@ -212,14 +212,20 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
     return (label || '').toString().replace(/\s+/g, '').toLowerCase();
   }
 
-  private getAbsoluteTabIndexByLabel(label: string): number {
+  private getAbsoluteTabIndexByLabel(label: string, matchCanonicalLabel = false): number {
     const normalized = this.normalizeLabel(label);
     const tabs = this.tabGroup?._tabs?.toArray?.() ?? [];
-    return tabs.findIndex((tab) => this.normalizeLabel(tab?.textLabel) === normalized);
+    const renderedIndex = tabs.findIndex((tab) => this.normalizeLabel(tab?.textLabel) === normalized);
+    if (renderedIndex !== -1 || !matchCanonicalLabel || !normalized || this.viewerTabs?.length !== tabs.length) {
+      return renderedIndex;
+    }
+
+    // Material tab order matches the filtered viewerTabs rendered by the template.
+    return this.viewerTabs.findIndex(({ tab }) => this.normalizeLabel(tab.label) === normalized);
   }
 
-  private selectTabByLabel(label: string): void {
-    const index = this.getAbsoluteTabIndexByLabel(label);
+  private selectTabByLabel(label: string, matchCanonicalLabel = false): void {
+    const index = this.getAbsoluteTabIndexByLabel(label, matchCanonicalLabel);
     if (index > -1) {
       this.selectedTabIndex = index;
       if (this.tabGroup) {
@@ -263,7 +269,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
           const tabUrl = url ? url.split('#') : null;
           const tab = tabUrl && tabUrl.length > 1 ? tabUrl[tabUrl.length - 1].replaceAll('%20', ' ') : '';
           // Use absolute index rather than relative position
-          this.selectTabByLabel(tab);
+          this.selectTabByLabel(tab, true);
         }
       }
     }));
@@ -444,7 +450,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
       } else if (hashValue.includes('roles-and-access') || hashValue.includes('tasks')) {
         hashValue = hashValue.includes('roles-and-access') ? 'roles and access' : 'tasks';
       }
-      this.selectTabByLabel(hashValue);
+      this.selectTabByLabel(hashValue, hasHash);
       if (!hasHash && isSpecialTabPath) {
         const tabIndex = this.getAbsoluteTabIndexByLabel(hashValue);
         const tabLabel = tabIndex > -1 ? this.tabGroup?._tabs?.toArray?.()[tabIndex]?.textLabel : null;
@@ -467,11 +473,21 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
     return unOrderedTabsInSortedTabs.length ? unOrderedTabsInSortedTabs[0] : this.sortedTabs[0];
   }
 
-  // Refactored under EXUI-110 to address infinite tab loop to use tabIndexChanged instead
   public tabChanged(tabIndexChanged: number): void {
-    void tabIndexChanged;
     const matTab = this.tabGroup._tabs.find((tab) => tab.isActive);
     const tabLabel = matTab?.textLabel;
+    const normalizedLabel = this.normalizeLabel(tabLabel);
+    const renderedTabs = this.tabGroup._tabs.toArray?.() ?? [];
+
+    if (normalizedLabel && renderedTabs[tabIndexChanged] === matTab
+      && renderedTabs.some((tab, index) => index !== tabIndexChanged && this.normalizeLabel(tab.textLabel) === normalizedLabel)) {
+      const fragment = this.location.path(true).split('#').slice(1).at(-1)?.replaceAll('%20', ' ');
+      if (fragment && this.getAbsoluteTabIndexByLabel(fragment, true) === tabIndexChanged) {
+        // The current fragment already identifies this tab. A shared label loses that distinction.
+        return;
+      }
+    }
+
     this.router.navigate(['cases', 'case-details', this.caseDetails.case_type.jurisdiction.id, this.caseDetails.case_type.id, this.caseDetails.case_id], { fragment: tabLabel });
   }
 

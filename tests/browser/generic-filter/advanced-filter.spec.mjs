@@ -5,13 +5,26 @@ const errors = page => page.getByTestId('errors');
 
 test('advanced filter select-all persists concrete keys and supports deselection', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=default');
-  await page.getByRole('checkbox', { name: 'All categories', exact: true }).check();
-  await page.getByRole('button', { name: 'Apply' }).click();
-  await expect(result(page)).toContainText('civil');
-  await page.getByRole('checkbox', { name: 'Family category', exact: true }).uncheck();
-  await page.getByRole('button', { name: 'Apply' }).click();
-  await expect(result(page)).toContainText('civil');
-  await expect(result(page)).not.toContainText('family');
+  const allCategories = page.getByRole('checkbox', { name: 'All categories', exact: true });
+  const civil = page.getByRole('checkbox', { name: 'Civil category', exact: true });
+  const family = page.getByRole('checkbox', { name: 'Family category', exact: true });
+  const apply = page.getByRole('button', { name: 'Apply', exact: true });
+
+  await allCategories.check();
+  await expect(allCategories).toBeChecked();
+  await expect(civil).toBeChecked();
+  await expect(family).toBeChecked();
+  await apply.click();
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields)
+    .toEqual([{ name: 'categories', value: ['all', 'civil', 'family'] }]);
+
+  await family.uncheck();
+  await expect(allCategories).not.toBeChecked();
+  await expect(civil).toBeChecked();
+  await expect(family).not.toBeChecked();
+  await apply.click();
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields)
+    .toEqual([{ name: 'categories', value: ['civil'] }]);
 });
 
 test('advanced filter maximum selection reports a field error and does not persist invalid values', async ({ page }) => {
@@ -275,6 +288,43 @@ test('advanced filter session persistence restores a changed selection after rel
   await expect(family).toBeChecked();
 });
 
+test('advanced filter replays session settings after reload and clears the displayed stream', async ({ page }) => {
+  const filterKey = 'core-generic-filter-advanced-choices';
+  const saved = { id: filterKey, fields: [{ name: 'categories', value: ['family'] }], reset: false };
+  await page.goto('/generic-filter?mode=advanced&feature=choices&persistence=session');
+
+  const civil = page.getByRole('checkbox', { name: 'Civil category', exact: true });
+  const family = page.getByRole('checkbox', { name: 'Family category', exact: true });
+  const persisted = result(page);
+  await expect(persisted).toHaveText('null');
+
+  await civil.uncheck();
+  await family.check();
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect.poll(async () => JSON.parse(await persisted.innerText())).toEqual(saved);
+  await expect.poll(() => page.evaluate(key => ({
+    session: JSON.parse(sessionStorage.getItem(key) ?? 'null'),
+    local: localStorage.getItem(key),
+  }), filterKey)).toEqual({ session: saved, local: null });
+
+  await page.reload();
+  await expect.poll(async () => JSON.parse(await persisted.innerText())).toEqual(saved);
+  await expect(family).toBeChecked();
+  await expect(civil).not.toBeChecked();
+
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect.poll(() => page.evaluate(key => ({
+    session: sessionStorage.getItem(key),
+    local: localStorage.getItem(key),
+  }), filterKey)).toEqual({ session: null, local: null });
+  await expect(persisted, 'the filter stream publishes null after the session filter is cleared').toHaveText('null');
+
+  await page.reload();
+  await expect(persisted).toHaveText('null');
+  await expect(civil).toBeChecked();
+  await expect(family).not.toBeChecked();
+});
+
 test('advanced filter memory persistence does not survive a reload', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=choices&persistence=memory');
   await page.getByRole('checkbox', { name: 'Civil category', exact: true }).uncheck();
@@ -290,13 +340,41 @@ test('advanced filter memory persistence does not survive a reload', async ({ pa
 });
 
 test('advanced filter local persistence is isolated when the owner changes', async ({ page }) => {
-  await page.goto('/generic-filter?mode=advanced&feature=choices&owner=first');
-  await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
+  const filterPath = '/generic-filter?mode=advanced&feature=choices';
+  const filterId = 'core-generic-filter-advanced-choices';
+  const civil = page.getByRole('checkbox', { name: 'Civil category', exact: true });
+  const family = page.getByRole('checkbox', { name: 'Family category', exact: true });
+  const savedSetting = {
+    id: filterId,
+    fields: [{ name: 'categories', value: ['family'] }],
+    reset: false,
+    ownerHash: 'a'.repeat(64),
+  };
+
+  await page.goto(filterPath + '&owner=first');
+  await expect(civil).toBeChecked();
+  await expect(family).not.toBeChecked();
+  await civil.uncheck();
+  await family.check();
   await page.getByRole('button', { name: 'Apply' }).click();
-  await expect(result(page)).toContainText('family');
-  await page.goto('/generic-filter?mode=advanced&feature=choices&owner=second');
-  await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).not.toBeChecked();
+
+  await expect.poll(async () => JSON.parse(await result(page).innerText())).toEqual(savedSetting);
+  expect(await page.evaluate(id => JSON.parse(localStorage.getItem(id) ?? 'null'), filterId)).toEqual(savedSetting);
+  expect(await page.evaluate(id => sessionStorage.getItem(id), filterId)).toBeNull();
+
+  await page.reload();
+  await expect(family).toBeChecked();
+  await expect(civil).not.toBeChecked();
+  await expect.poll(async () => JSON.parse(await result(page).innerText())).toEqual(savedSetting);
+  expect(await page.evaluate(id => JSON.parse(localStorage.getItem(id) ?? 'null'), filterId)).toEqual(savedSetting);
+  expect(await page.evaluate(id => sessionStorage.getItem(id), filterId)).toBeNull();
+
+  await page.goto(filterPath + '&owner=second');
+  await expect(civil).toBeChecked();
+  await expect(family).not.toBeChecked();
   await expect(result(page)).toHaveText('null');
+  expect(await page.evaluate(id => localStorage.getItem(id), filterId)).toBeNull();
+  expect(await page.evaluate(id => sessionStorage.getItem(id), filterId)).toBeNull();
 });
 
 test('advanced filter cancel restores defaults and clear removes persisted state', async ({ page }) => {

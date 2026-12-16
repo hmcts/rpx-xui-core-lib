@@ -8,6 +8,7 @@ import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import type { WorkbasketFilterAlerts, WorkbasketFilterStorage, WorkbasketInput, WorkbasketInputSource, WorkbasketJurisdictionAnnouncer } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { Observable, of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
 
 const workbasketInput = {
   label: 'Case reference',
@@ -126,6 +127,32 @@ describe('selective Workbasket Filters entry', () => {
       queryParams: {}
     });
     expect(component.workbasketDefaults).toBe(false);
+  });
+
+  it('resets the state filter to Any when the URL still supplies a case state', async () => {
+    const routeParams = { jurisdiction: 'DIVORCE', 'case-type': 'Divorce', 'case-state': 'Closed' };
+    const source: WorkbasketInputSource = { getWorkbasketInputs: () => of([]) };
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source, routeParams)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+    const view = page.elementLocator(fixture.nativeElement);
+    const state = view.getByRole('button', { name: 'State', exact: true });
+
+    await expect.element(state).toHaveTextContent('Closed');
+    expect(host.applied.at(-1)).toHaveProperty('queryParams', routeParams);
+
+    await view.getByRole('button', { name: 'Reset filter', exact: true }).click();
+    await vi.waitFor(() => expect(host.resets).toEqual([true]));
+
+    const reset = host.applied.at(-1);
+    expect(reset).toHaveProperty('queryParams', { jurisdiction: 'DIVORCE', 'case-type': 'Divorce' });
+    expect(reset).toHaveProperty('selected.caseState', []);
+    await expect.element(state).toHaveTextContent('Any');
   });
 
   it('renders host-provided fields and preserves the filter apply contract', async () => {

@@ -145,3 +145,127 @@ test('Core mandatory multi select becomes invalid when its selection is removed 
   await expect(page.getByTestId('field-status')).toHaveText('VALID');
   await expect.poll(() => values(page)).toMatchObject({ 'mandatory-multi-select': ['blue'] });
 });
+
+test('Core renders the palette fallback for unsupported types and unknown launchers in both modes', async ({ page }) => {
+  await page.goto('/toolkit-field-controls?palette-dispatch');
+  const fallbackIds = [
+    'palette-unsupported-read', 'palette-unsupported-write', 'palette-unknown-launcher-read', 'palette-unknown-launcher-write'
+  ];
+  for (const id of fallbackIds) {
+    const field = page.getByTestId(id);
+    await expect(field.getByText('Field type not supported', { exact: true }), id).toBeVisible({ timeout: controlsReadyTimeoutMs });
+    await expect(field.getByRole('textbox'), id).toHaveCount(0);
+  }
+});
+
+test('Core complex writer clears a nested value while retaining its sibling and parent values', async ({ page }) => {
+  await page.goto('/toolkit-field-controls?structured-fields');
+  const fields = page.getByTestId('structured-fields');
+  await expect(fields.getByRole('heading', { name: 'Structured field controls', exact: true })).toBeVisible({ timeout: controlsReadyTimeoutMs });
+
+  const parentLine = fields.getByRole('textbox', { name: 'Complex line (Optional)', exact: true });
+  const city = fields.getByRole('textbox', { name: 'City (Optional)', exact: true });
+  const country = fields.getByRole('textbox', { name: 'Country (Optional)', exact: true });
+  const values = fields.getByTestId('structured-values');
+  await parentLine.fill('Retained parent');
+  await city.fill('London');
+  await country.fill('UK');
+
+  await expect.poll(async () => JSON.parse(await values.innerText())).toEqual({
+    'structured-complex': {
+      'complex-line': 'Retained parent',
+      'complex-address': { 'complex-city': 'London', 'complex-country': 'UK' }
+    }
+  });
+
+  await city.fill('');
+  await city.blur();
+  await expect.poll(async () => JSON.parse(await values.innerText())).toEqual({
+    'structured-complex': {
+      'complex-line': 'Retained parent',
+      'complex-address': { 'complex-city': '', 'complex-country': 'UK' }
+    }
+  });
+  await expect(city).toHaveValue('');
+  await expect(country).toHaveValue('UK');
+  await expect(parentLine).toHaveValue('Retained parent');
+});
+
+test('Core complex writer propagates a nested required field’s validity to its parent form', async ({ page }) => {
+  await page.goto('/toolkit-field-controls?required-structured-field');
+  const fixture = page.getByTestId('required-structured-field');
+  await expect(fixture.getByRole('heading', { name: 'Mandatory structured field controls', exact: true })).toBeVisible({
+    timeout: controlsReadyTimeoutMs
+  });
+
+  const line = fixture.getByRole('textbox', { name: 'Required line', exact: true });
+  const formStatus = fixture.getByTestId('required-structured-status');
+  const complexStatus = fixture.getByTestId('required-complex-status');
+  const values = fixture.getByTestId('required-structured-values');
+
+  await expect(line).toHaveValue('');
+  await expect(complexStatus).toHaveText('INVALID');
+  await expect(formStatus).toHaveText('INVALID');
+  await expect(line).toHaveClass(/\bng-invalid\b/);
+
+  await line.fill('Required value');
+  await expect(complexStatus).toHaveText('VALID');
+  await expect(formStatus).toHaveText('VALID');
+  await expect(line).toHaveClass(/\bng-valid\b/);
+  await expect.poll(async () => JSON.parse(await values.innerText())).toEqual({
+    'required-complex': { 'required-line': 'Required value' }
+  });
+
+  await line.fill('');
+  await line.blur();
+  await expect(complexStatus).toHaveText('INVALID');
+  await expect(formStatus).toHaveText('INVALID');
+  await expect(line).toHaveClass(/\bng-invalid\b/);
+  await expect.poll(async () => JSON.parse(await values.innerText())).toEqual({
+    'required-complex': { 'required-line': '' }
+  });
+
+  await line.fill('Corrected value');
+  await expect(complexStatus).toHaveText('VALID');
+  await expect(formStatus).toHaveText('VALID');
+  await expect(line).toHaveClass(/\bng-valid\b/);
+  await expect.poll(async () => JSON.parse(await values.innerText())).toEqual({
+    'required-complex': { 'required-line': 'Corrected value' }
+  });
+});
+
+test('Core required rich text validates supplied document body text without counting its title', async ({ page }) => {
+  const fields = page.getByTestId('document-rich-text');
+  const preview = fields.locator('ccd-field-read ccd-read-rich-text-area-field');
+  const notes = fields.getByRole('textbox', { name: 'Required document notes', exact: true });
+  const status = fields.getByTestId('document-notes-status');
+  const value = fields.getByTestId('document-notes-value');
+
+  await test.step('text in the document body satisfies required validation', async () => {
+    await page.goto('/toolkit-field-controls?document-rich-text=body');
+    await expect(fields.getByRole('heading', { name: 'Document rich text', exact: true })).toBeVisible({ timeout: controlsReadyTimeoutMs });
+    await expect(preview.locator('p').filter({ hasText: /\S/u })).toHaveText(['Draft document title', 'Second paragraph']);
+    await expect(notes.locator('p').filter({ hasText: /\S/u })).toHaveText(['Draft document title', 'Second paragraph']);
+    await expect(status).toHaveText('VALID');
+  });
+
+  for (const form of ['blank', 'head', 'title', 'metadata']) {
+    await test.step(`a title alone does not satisfy required validation (${form})`, async () => {
+      await page.goto(`/toolkit-field-controls?document-rich-text=${form}`);
+      await expect(fields.getByRole('heading', { name: 'Document rich text', exact: true })).toBeVisible({ timeout: controlsReadyTimeoutMs });
+      await expect(preview).toBeAttached();
+      await expect(preview).toHaveText('');
+      await expect(notes).toHaveAttribute('aria-required', 'true');
+      await expect(status).toHaveText('INVALID');
+      await expect(notes).toHaveText('');
+      await expect.poll(async () => JSON.parse(await value.innerText())).toEqual({ 'document-notes': '' });
+    });
+  }
+
+  await test.step('an ordinary body fragment keeps both paragraphs', async () => {
+    await page.goto('/toolkit-field-controls?document-rich-text=fragment');
+    await expect(fields.getByRole('heading', { name: 'Document rich text', exact: true })).toBeVisible({ timeout: controlsReadyTimeoutMs });
+    await expect(notes.locator('p')).toHaveText(['Draft document title', 'Second paragraph']);
+    await expect(status).toHaveText('VALID');
+  });
+});

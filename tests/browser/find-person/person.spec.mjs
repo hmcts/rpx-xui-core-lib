@@ -46,7 +46,7 @@ test('new input suppresses stale response and keyboard selection keeps latest pe
 });
 
 test('resumed typing clears the selected person while retaining selection history', async ({ page }) => {
-  await page.goto('/find-person?judicial');
+  await page.goto('/find-person?judicial&exclude-selected');
   const input = page.locator('#inputSelectPersonfirst');
   const alex = { id: 'demo-judge', name: 'Alex Taylor', fullName: 'Judge Alex Taylor', email: 'alex@example.test', domain: 'Judicial' };
 
@@ -65,6 +65,15 @@ test('resumed typing clears the selected person while retaining selection histor
   await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([alex]);
   await expect(page.getByRole('option')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => window.personHarness.count())).toBe(1);
+
+  await input.fill('Alex');
+  await expect.poll(() => page.evaluate(() => window.personHarness.count())).toBe(2);
+  await page.evaluate(people => window.personHarness.answer(1, people), [
+    { ...alex, fullName: 'Judge Alex Taylor KC' },
+    { ...alex, id: 'demo-judge-2', name: 'Alex Morgan', fullName: 'Judge Alex Morgan', email: 'morgan@example.test' }
+  ]);
+  await expect(page.getByRole('option')).toHaveText(['Judge Alex Morgan (morgan@example.test)']);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([alex]);
 });
 
 test('empty search preserves typed text and shows parent validation without selecting a person', async ({ page }) => {
@@ -130,8 +139,11 @@ test('FindPerson empty results recover to a new selection', async ({ page }) => 
     const people = searchTerm === 'Taylor' ? [alex] : searchTerm === 'Morgan' ? [morgan] : [];
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(people) });
   });
-  await page.goto('/find-person?judicial&http');
+  await page.goto('/find-person?judicial&http&assignment');
   const input = page.locator('#inputSelectPersonfirst');
+  const assignmentValue = page.getByTestId('assignment-form-value');
+  const assignmentResult = page.getByTestId('assignment-result');
+  const continueButton = page.getByRole('button', { name: 'Continue', exact: true });
   const expectedRequest = searchTerm => ({
     searchOptions: { searchTerm, userRole: 'Judicial', services: ['IA'], userIncluded: false, assignedUser: 'demo-assigned' }
   });
@@ -151,9 +163,14 @@ test('FindPerson empty results recover to a new selection', async ({ page }) => 
   };
 
   await expect(page.getByRole('heading', { name: 'Find person' })).toBeVisible();
+  await expect(assignmentResult).toHaveText('null');
   await submitSearch('Taylor');
   await expect(page.getByRole('option', { name: 'Judge Alex Taylor (alex@example.test)' })).toBeVisible();
   await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([]);
+  await input.press('Escape');
+  await expect(assignmentValue).toHaveText(JSON.stringify('Taylor'));
+  await continueButton.click();
+  await expect(assignmentResult).toHaveText(JSON.stringify('blocked'));
 
   const emptyResponse = await submitSearch('Nobody');
   await expect(page.getByRole('option', { name: 'No results found' })).toBeVisible();
@@ -172,6 +189,9 @@ test('FindPerson empty results recover to a new selection', async ({ page }) => 
   await expect.poll(() => input.inputValue()).toBe('Judge Sam Morgan (sam.morgan@example.test)');
   await expect.poll(async () => JSON.parse(await page.getByTestId('selected-person').innerText())).toEqual(morgan);
   await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([morgan]);
+  await continueButton.click();
+  await expect.poll(async () => JSON.parse(await assignmentResult.innerText())).toEqual(morgan);
+  await expect.poll(async () => JSON.parse(await assignmentValue.innerText())).toEqual(morgan);
 });
 
 test('FindPerson HTTP 500 replaces stale results with the empty contract', async ({ page }) => {

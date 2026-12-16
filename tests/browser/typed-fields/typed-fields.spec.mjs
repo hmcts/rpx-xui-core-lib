@@ -84,10 +84,11 @@ test('typed choices distinguish a valid negative answer from missing mandatory s
 test('typed dynamic choices bind source options and preserve selected option objects', async ({ page }) => {
   await openFields(page, '?mode=dynamic');
   const list = page.getByRole('combobox', { name: 'Dynamic list', exact: true });
-  const radios = page.locator('ccd-write-dynamic-radio-list-field');
+  const radios = page.getByRole('group', { name: 'Dynamic radio', exact: true });
   const radio = radios.getByRole('radio', { name: 'Two', exact: true });
   const multi = page.getByRole('group', { name: 'Dynamic multi', exact: true });
 
+  await expect(radios).toBeVisible();
   await list.selectOption({ label: 'Two' });
   await radio.check();
   await multi.getByRole('checkbox', { name: 'One', exact: true }).check();

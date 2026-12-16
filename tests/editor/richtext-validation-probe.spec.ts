@@ -68,6 +68,18 @@ describe('Rich text visible-markup validation', () => {
     expect(sanitiseRichTextDocument(documentElement)).toBe(expected);
   });
 
+  it('uses the body of a document whose metadata starts after a byte-order mark', () => {
+    const input = '\uFEFF<meta charset="utf-8"><title>Draft document title</title><p>Body text</p>';
+    expect(sanitiseRichTextValue(input)).toBe('<p>Body text</p>');
+  });
+
+  it('preserves leading whitespace and formatting in a fragment without a title', () => {
+    const input = ' \t<meta charset="utf-8"><p><strong>Fragment</strong></p>';
+    expect(sanitiseRichTextValue(input)).toBe(' \t<p><strong>Fragment</strong></p>');
+    // A legacy CaseField.value can come from JSON as a number.
+    expect(sanitiseRichTextValue(123 as unknown as string)).toBe('123');
+  });
+
   it('propagates encoded obfuscated text invalidity to the real parent form and recovers without dropping safe sibling values', async () => {
     // This is the real editor's programmatic parent-control path, not a clipboard/browser typing claim.
     const visible = 'Cofnod diogel <scr\u2009ipt> testun';

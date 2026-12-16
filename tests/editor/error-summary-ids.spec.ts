@@ -37,6 +37,17 @@ describe('Editor error summary accessibility', () => {
     expect(headingId(fixture.nativeElement)).toBe('edit-case-event_error-summary-heading');
     expect(fixture.nativeElement.textContent).toContain('Something went wrong');
     expect(fixture.nativeElement.textContent).toContain("We're working to fix the problem. Try again shortly.");
+
+    const eventError = 'The selected event is unavailable for this case type.';
+    fixture.componentRef.setInput('error', { message: eventError });
+    fixture.detectChanges();
+    const summaries = fixture.nativeElement.querySelectorAll('.error-summary') as NodeListOf<HTMLElement>;
+    expect(summaries[0]?.querySelector('p')?.textContent?.trim()).toBe(eventError);
+    expect(summaries).toHaveLength(1);
+    expect(summaries[0].querySelector('h3')?.textContent?.trim()).toBe('The event could not be created');
+    expect(summaries[0].querySelector('.error-summary-list')).toBeNull();
+    await expect.element(summaries[0]).toBeVisible();
+
     fixture.componentInstance.error = {
       message: 'There are field validation errors',
       details: { field_errors: [{ message: 'First field error' }, { message: 'Second field error' }] }

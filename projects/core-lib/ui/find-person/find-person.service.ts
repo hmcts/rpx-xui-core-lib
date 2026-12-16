@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of, zip } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
   Caseworker,
+  getPersonRole,
+  getRoleCategory,
   JudicialUserModel,
   Person,
   PersonRole,
@@ -75,7 +77,7 @@ export class FindAPersonService {
         id: caseworker.idamId,
         // EXUI-4758 - If user has admin role, set domain to admin
         // For more specific domain we need service specific role category (or other technique)
-        domain: this.setDomain(caseworker)
+        domain: getPersonRole(caseworker.roleCategories)
         // knownAs can be added if required
       };
       if (caseworker.roleCategories.includes(roleCategory) || roleCategory === RoleCategory.ALL || caseworker.idamId === userId) {
@@ -87,18 +89,7 @@ export class FindAPersonService {
 
   public searchInCaseworkers(caseworkers: Caseworker[], searchOptions: SearchOptions): Person[] {
     const assignedUser = this.requestContexts.at(-1)?.assignedUser ?? this.assignedUser;
-    let roleCategory = RoleCategory.ALL;
-    if (!(searchOptions.userRole === PersonRole.ALL)) {
-      if (searchOptions.userRole === PersonRole.LEGAL_OPERATIONS) {
-        roleCategory = RoleCategory.LEGAL_OPERATIONS;
-      } else if (searchOptions.userRole === PersonRole.ADMIN) {
-        roleCategory = RoleCategory.ADMIN;
-      } else if (searchOptions.userRole === PersonRole.CTSC) {
-        roleCategory = RoleCategory.CTSC;
-      } else if (searchOptions.userRole === PersonRole.ENFORCEMENT) {
-        roleCategory = RoleCategory.ENFORCEMENT;
-      }
-    }
+    const roleCategory = getRoleCategory(searchOptions.userRole);
     const searchTerm = searchOptions && searchOptions.searchTerm ? searchOptions.searchTerm.toLowerCase() : '';
     const people = caseworkers ? this.mapCaseworkers(caseworkers, roleCategory) : [];
     const finalPeopleList = people.filter((person) => person && person.name && person.name.toLowerCase().includes(searchTerm));
@@ -109,26 +100,44 @@ export class FindAPersonService {
     return finalPeopleList.filter((person) => person && !assignedUser.includes(person.id));
   }
 
+  public findByPersonRole(
+    searchTerm: string,
+    personRole: PersonRole,
+    selectedPersons: Person[],
+    services: string,
+    userIncluded?: boolean,
+    assignedUser?: string | string[]
+  ): Observable<Person[]> {
+    const searchOptions = (): SearchOptions => ({
+      searchTerm,
+      userRole: personRole,
+      services: [services],
+      userIncluded,
+      assignedUser
+    });
+
+    switch (personRole) {
+      case PersonRole.JUDICIAL:
+        return this.find(searchOptions()).pipe(map(people => {
+          const selectedIds = selectedPersons.map(({ id }) => id);
+          return people.filter(({ id }) => !selectedIds.includes(id));
+        }));
+      case PersonRole.ALL:
+        return zip(this.find(searchOptions()), this.findCaseworkers(searchOptions())).pipe(
+          map(([judicial, caseworkers]) => judicial.concat(caseworkers))
+        );
+      case PersonRole.CTSC:
+      case PersonRole.LEGAL_OPERATIONS:
+      case PersonRole.ADMIN:
+      case PersonRole.ENFORCEMENT:
+        return this.findCaseworkers(searchOptions());
+      default:
+        return of([]);
+    }
+  }
+
   public searchJudicial(value: string, serviceId: string): Observable<JudicialUserModel[]> {
     return this.http.post<JudicialUserModel[]>('api/prd/judicial/getJudicialUsersSearch',
       { searchString: value, serviceCode: serviceId });
-  }
-
-  // Note: Domain only used internally to set the PersonRole for the Person object
-  private setDomain(caseworker: Caseworker): PersonRole {
-    if (caseworker.roleCategories.includes(RoleCategory.ADMIN)) {
-      return PersonRole.ADMIN;
-    }
-    if (caseworker.roleCategories.includes(RoleCategory.CTSC)) {
-      return PersonRole.CTSC;
-    }
-    if (caseworker.roleCategories.includes(RoleCategory.LEGAL_OPERATIONS)) {
-      return PersonRole.LEGAL_OPERATIONS;
-    }
-    if (caseworker.roleCategories.includes(RoleCategory.ENFORCEMENT)) {
-      return PersonRole.ENFORCEMENT;
-    }
-    // return default role if no match found
-    return PersonRole.LEGAL_OPERATIONS;
   }
 }

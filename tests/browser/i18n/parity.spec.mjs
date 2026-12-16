@@ -1,17 +1,26 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { setCachedTranslationValidity } from '../../cache-upgrade/cache.mjs';
 import { delayWelshTranslation } from '../find-person/translation-route.mjs';
 import { tabKey } from '../keyboard.mjs';
 import { cachedTranslations } from './cache.mjs';
 import { holdWelshTranslation } from './translation-api.mjs';
+import { collectPageDiagnostics, finishPageDiagnostics } from '../diagnostics/font-diagnostics.mjs';
+
+test.afterEach(finishPageDiagnostics);
 
 test('switches English and Welsh with the keyboard after replacing the language control', async ({ page, browserName }) => {
   const requests = [];
+  collectPageDiagnostics(page);
   await page.route('**/translations/cy', async route => {
-    requests.push(route.request().postDataJSON());
+    const request = route.request();
+    requests.push({ method: request.method(), body: request.postDataJSON() });
     await route.fulfill({ json: { translations: { 'Hello world': 'Helo byd' } } });
   });
   await page.goto('/translation');
+  await expect(page.getByRole('heading', { name: 'Translation diagnostic pilot' })).toBeVisible();
+  const language = page.getByTestId('language');
+  await expect(language).toHaveText('en');
 
   const serviceFailureLink = page.getByRole('link', { name: 'Try service failure' });
   const cymraeg = page.getByRole('button', { name: 'Cymraeg' });
@@ -24,6 +33,7 @@ test('switches English and Welsh with the keyboard after replacing the language 
   }
   await expect(cymraeg).toBeFocused();
   await page.keyboard.press('Enter');
+  await expect(language).toHaveText('cy');
   await expect(page.getByTestId('translation')).toHaveText('Helo byd');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'cy');
   await expect(cymraeg).toHaveCount(0);
@@ -37,10 +47,11 @@ test('switches English and Welsh with the keyboard after replacing the language 
   }
   await expect(english).toBeFocused();
   await page.keyboard.press('Space');
+  await expect(language).toHaveText('en');
   await expect(page.getByTestId('translation')).toHaveText('Hello world');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
   await expect(english).toHaveCount(0);
-  expect(requests).toEqual([{ phrases: ['Hello world'] }]);
+  expect(requests).toEqual([{ method: 'POST', body: { phrases: ['Hello world'] } }]);
 });
 
 test('has no Axe violations in English and translated Welsh states', async ({ page }) => {
@@ -101,6 +112,85 @@ test('restores the Welsh preference from a cookie and fetches when IndexedDB is 
     expect(held.requests).toEqual([{ phrases: ['Hello world'] }]);
   } finally {
     held.release();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+});
+
+test('refreshes a Welsh cache entry written by Core when it has expired', async ({ page, baseURL }) => {
+  const translationPath = '/translations/cy';
+  const translationUrl = new URL(translationPath, baseURL).href;
+  const fixtureUrl = new URL('/translation-cache-fixture', baseURL).href;
+  const initialValidity = '2000-01-01T00:00:00.000Z';
+  const sourcePhrase = 'Hello world';
+  const staleText = 'Helo blaenorol';
+  const freshText = 'Helo byd';
+  const language = page.getByTestId('language');
+  const phrase = page.getByTestId('translation');
+  const requests = [];
+  const errors = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === translationPath) requests.push(request);
+  });
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  const requestDetails = () => requests.map(request => ({
+    url: request.url(), method: request.method(), body: request.postDataJSON()
+  }));
+  const expectedRequest = { url: translationUrl, method: 'POST', body: { phrases: [sourcePhrase] } };
+
+  await page.route(translationUrl, route => route.fulfill({ json: {
+    translations: { [sourcePhrase]: staleText }
+  } }), { times: 1 });
+  await page.goto('/translation');
+  await expect(page.getByRole('heading', { name: 'Translation diagnostic pilot' })).toBeVisible();
+  await expect(language).toHaveText('en');
+  expect(await cachedTranslations(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Cymraeg', exact: true }).click();
+  await expect(phrase).toHaveText(staleText);
+  await expect.poll(() => cachedTranslations(page)).toEqual([
+    expect.objectContaining({ phrase: sourcePhrase, lang: 'cy', translation: { translation: staleText } })
+  ]);
+  expect(requestDetails()).toEqual([expectedRequest]);
+
+  // Edit Core's own saved row on an inert same-origin document to avoid the live reader.
+  await page.route(fixtureUrl, route => route.fulfill({
+    contentType: 'text/html', body: '<!doctype html><title>Translation cache setup</title>'
+  }), { times: 1 });
+  await page.goto(fixtureUrl);
+  await expect(page).toHaveTitle('Translation cache setup');
+  await setCachedTranslationValidity(page, { phrase: sourcePhrase, lang: 'cy', validity: initialValidity });
+  expect(await cachedTranslations(page)).toEqual([
+    expect.objectContaining({
+      phrase: sourcePhrase, lang: 'cy', validity: initialValidity, translation: { translation: staleText }
+    })
+  ]);
+
+  const release = await delayWelshTranslation(page, route => route.fulfill({
+    json: { translations: { [sourcePhrase]: freshText } }
+  }), translationUrl);
+  try {
+    await page.goto('/translation');
+    await expect(language).toHaveText('cy');
+    await expect.poll(requestDetails, { message: 'Core must issue exactly one same-origin refresh POST' })
+      .toEqual([expectedRequest, expectedRequest]);
+    await expect(phrase).toHaveText(sourcePhrase + ' [Translation in progress]');
+    await expect(page.getByText(staleText, { exact: true })).toHaveCount(0);
+
+    const refreshing = requests[1];
+    const response = page.waitForResponse(candidate => candidate.request() === refreshing);
+    release();
+    expect((await response).status()).toBe(200);
+    await expect(phrase).toHaveText(freshText);
+    await expect.poll(async () => (await cachedTranslations(page)).map(({ phrase, lang, translation, validity }) => ({
+      phrase, lang, translation: translation.translation, valid: Date.parse(validity) > Date.now()
+    }))).toEqual([{ phrase: sourcePhrase, lang: 'cy', translation: freshText, valid: true }]);
+    await page.evaluate(() => window.whenTranslationStable());
+    expect(requestDetails()).toEqual([expectedRequest, expectedRequest]);
+    expect(errors).toEqual([]);
+  } finally {
+    release();
     await page.unrouteAll({ behavior: 'wait' });
   }
 });

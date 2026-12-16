@@ -62,6 +62,9 @@ export class CaseEditWizardGuard implements Resolve<boolean> {
           const replacements = { PAGEID: pageId };
           this.alertService.error({ phrase: 'No page could be found for %PAGEID%', replacements });
           return false;
+        }, error => {
+          this.alertService.error({ phrase: 'Unable to navigate to the first page' });
+          throw error;
         });
     }
     return Promise.resolve(true);

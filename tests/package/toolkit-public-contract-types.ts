@@ -27,7 +27,7 @@ import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
 import type { StructuredLogEntry, StructuredLogLevel } from '@hmcts/rpx-xui-core-lib/case/logging';
 import { CaseDetails, DRAFT_PREFIX, DRAFT_QUERY_PARAM, Draft, SortOrder } from '@hmcts/rpx-xui-core-lib/case/models';
 import { AbstractAppConfig, AuthService, CCDCaseLinkType, CaseAccessUtils, CaseEditorConfig, CaseEventData, CaseEventTrigger, CaseField, CaseFlagDisplayContextParameter, CaseFlagStatus, CaseLink, CaseLinkResponse, CaseNotifier, CasePrintDocument, CaseTab, CaseView, CaseViewEvent, CaseViewTrigger, CasesService, ESQueryType, FieldType, FieldsUtils, FixedListItem, FormatTranslatorService, HttpError, HttpErrorService, HttpService, LinkCaseReason, LinkDetails, LinkFromReason, LinkReason, LinkedCasesResponse, LoadingModule, LoadingService, OrderService, RetryUtil, SessionStorageService, ShowCondition, Terms, WizardPage, WizardPageField } from '@hmcts/rpx-xui-core-lib/case/notifier';
-import type { AccessManagementBasicViewMockModel, AccessManagementRequestReviewMockModel, ChallengedAccessRequest, FieldTypeEnum, FlagDetail, FlagDetailDisplay, FlagDetailDisplayWithFormGroupPath, FlagPath, Flags, FlagsWithFormGroupPath, OptionsType, Orderable, Predicate, RequestedRole, RequestedRoleNote, ReviewSpecificAccessRequest, RoleAssignmentResponse, RoleCategory, RoleClassification, RoleGrantTypeCategory, RoleRequest, RoleRequestPayload, RoleType, SpecificAccessRequest } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import type { AccessManagementBasicViewMockModel, AccessManagementRequestReviewMockModel, ChallengedAccessRequest, FieldTypeEnum, FlagDetail, FlagDetailDisplay, FlagDetailDisplayWithFormGroupPath, FlagPath, Flags, FlagsWithFormGroupPath, OptionsType, Orderable, Predicate, RequestedRole, RequestedRoleNote, ReviewSpecificAccessRequest, RoleAssignmentInfo, RoleAssignmentResponse, RoleCategory, RoleClassification, RoleGrantTypeCategory, RoleRequest, RoleRequestPayload, RoleType, SpecificAccessRequest } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CasePaymentHistoryViewerFieldComponent, PaymentField, WaysToPayFieldComponent } from '@hmcts/rpx-xui-core-lib/case/payment-read';
 import { QualifyingQuestionDetailComponent, QualifyingQuestionOptionsComponent, QualifyingQuestionService, QualifyingQuestionsErrorMessage, TranslatedMarkdownDirective, TranslatedMarkdownModule } from '@hmcts/rpx-xui-core-lib/case/query-qualification';
 import type { CaseTypeQualifyingQuestions, QualifyingQuestion } from '@hmcts/rpx-xui-core-lib/case/query-qualification';
@@ -514,6 +514,7 @@ export type ToolkitPublicTypes = {
   RequestedRole: RequestedRole;
   RequestedRoleNote: RequestedRoleNote;
   ReviewSpecificAccessRequest: ReviewSpecificAccessRequest;
+  RoleAssignmentInfo: RoleAssignmentInfo;
   RoleAssignmentResponse: RoleAssignmentResponse;
   RoleCategory: RoleCategory;
   RoleClassification: RoleClassification;
@@ -640,3 +641,27 @@ void promiseLikeResult;
 void observableResult;
 void subscribableResult;
 void nullResult;
+
+// RoleAssignmentInfo snapshot from CCD Toolkit 1323f52f622aa8ca2f3af9adef120edf8124d089,
+// shared/domain/user/user-details.model.ts:13–27. The packed fixture needs no legacy package.
+interface LegacyToolkitRoleAssignmentInfo {
+  primaryLocation?: string;
+  baseLocation?: string;
+  jurisdiction?: string;
+  substantive?: string;
+  isCaseAllocator: boolean;
+  bookable?: boolean | string;
+  region?: string;
+  roleType?: string;
+  roleName?: string;
+  roleCategory?: string;
+  beginTime?: string;
+  endTime?: string;
+  caseId?: string;
+}
+
+export type ToolkitRoleAssignmentInfoContracts = [
+  ToolkitContract<RoleAssignmentInfo extends LegacyToolkitRoleAssignmentInfo ? true : false>,
+  ToolkitContract<LegacyToolkitRoleAssignmentInfo extends RoleAssignmentInfo ? true : false>,
+  ToolkitContract<IsEqual<RoleAssignmentInfo, LegacyToolkitRoleAssignmentInfo>>
+];

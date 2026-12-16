@@ -15,7 +15,7 @@ import {
 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import {
   CaseworkerService, FieldTypeSanitiser, FormValueService, JudicialUserModel,
-  JurisdictionService, provideCoreMarkdown
+  JurisdictionService, OrganisationConverter, OrganisationService, OrganisationVm, WindowService, provideCoreMarkdown
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 
@@ -56,6 +56,8 @@ function addressField(id: 'home' | 'international', type: 'AddressUK' | 'Address
 @Injectable()
 class ReferenceWriterFixtures {
   readonly selectedJurisdiction = new BehaviorSubject({ id: 'CIVIL', currentCaseType: { id: 'CIVIL-GALLERY' } });
+  readonly organisationMode = new URLSearchParams(window.location.search).get('organisation');
+  readonly mixedStaffSearch = new URLSearchParams(window.location.search).has('mixed-staff');
   readonly mandatoryAddress = new BehaviorSubject(false);
   readonly caseView = of(null);
   readonly staff = [
@@ -72,14 +74,49 @@ class ReferenceWriterFixtures {
   getSelectedJurisdiction() { return this.selectedJurisdiction; }
   getHmctsServiceDetailsByCaseType() { return of([{ service_code: 'AAA', ccd_service_name: 'Civil Service' }]); }
   getHmctsServiceDetailsByServiceName() { return of([{ service_code: 'AAA', ccd_service_name: 'Civil Service' }]); }
-  searchStaffUsers() { return of(this.staff); }
+  searchStaffUsers(services: string[], term: string, categories: string[]) {
+    if (!this.mixedStaffSearch) {
+      return of(this.staff);
+    }
+    const matchesFixtureSearch = services.length === 1 && services[0] === 'Civil Service'
+      && term.toLowerCase() === 'alex' && categories.length === 1 && categories[0] === 'ADMIN';
+    return of(matchesFixtureSearch
+      ? [{ idamId: 'shared-user', displayName: 'Alex Staff', emailId: 'alex.staff@example.invalid' }]
+      : []);
+  }
   getUserByIdamId() { return of(null); }
   getJudicialUserByIdamId() { return of(null); }
   searchJudicialUsersByPersonalCodes() { return of(this.judicial); }
-  searchJudicialUsers(term: string) {
+  searchJudicialUsers(term: string, serviceCode: string) {
+    if (this.mixedStaffSearch) {
+      const matchesFixtureSearch = term.toLowerCase() === 'alex' && serviceCode === 'AAA';
+      return of(matchesFixtureSearch ? [
+        {
+          ...this.judicial[0], idamId: 'shared-user', personalCode: 'J001', fullName: 'Alex Judicial',
+          knownAs: 'Alex', surname: 'Judicial', emailId: 'alex.judicial@example.invalid'
+        },
+        {
+          ...this.judicial[0], idamId: 'judge-user', personalCode: 'J002', fullName: 'Alex Judge',
+          knownAs: 'Alex', surname: 'Judge', emailId: 'alex.judge@example.invalid'
+        }
+      ] : []);
+    }
     return term.toLowerCase() === 'unavailable'
       ? throwError(() => new Error('Synthetic local judicial lookup failure'))
       : of(this.judicial);
+  }
+  getActiveOrganisations() {
+    const catalogue: OrganisationVm[] = [
+      {
+        organisationIdentifier: 'ORG-A', name: 'Alpha Legal', addressLine1: '10 Example Street',
+        addressLine2: '', addressLine3: '', townCity: 'London', county: '', country: 'UK', postCode: 'SW1A 1AA'
+      },
+      {
+        organisationIdentifier: 'ORG-B', name: 'Beta Legal', addressLine1: '20 Sample Road',
+        addressLine2: '', addressLine3: '', townCity: 'Leeds', county: '', country: 'UK', postCode: 'LS1 1AA'
+      }
+    ];
+    return of(this.organisationMode === 'unavailable' ? [] : catalogue);
   }
   getMandatoryError() { return this.mandatoryAddress.asObservable(); }
   getAddressesForPostcode(postcode: string) {
@@ -88,6 +125,36 @@ class ReferenceWriterFixtures {
     return of(postcode === 'SW1A2AA' ? [] : [Object.assign(new AddressModel(), {
       AddressLine1: '10 Test Street', PostTown: 'Caerdydd', PostCode: 'SW1A 1AA', Country: 'United Kingdom'
     })]);
+  }
+}
+
+@Component({
+  selector: 'reference-organisation-writer',
+  imports: [JsonPipe, PaletteModule],
+  providers: [
+    OrganisationConverter,
+    { provide: OrganisationService, useExisting: ReferenceWriterFixtures },
+    { provide: WindowService, useValue: { getSessionStorage: () => 'null' } satisfies Pick<WindowService, 'getSessionStorage'> }
+  ],
+  template: `<section aria-label="Organisation writer">
+    <ccd-write-organisation-field [caseField]="field" [formGroup]="form" />
+    <button type="button" (click)="capture()">Capture organisation</button>
+    <pre data-testid="reference-writer-organisation">{{ snapshot | json }}</pre>
+  </section>`
+})
+class ReferenceOrganisationWriter {
+  readonly form = new FormGroup({});
+  readonly field = Object.assign(new CaseField(), {
+    id: 'writer-org', label: 'Organisation', display_context: 'MANDATORY',
+    value: null,
+    field_type: {
+      id: 'Organisation', type: 'Complex', complex_fields: [textField('OrganisationID'), textField('OrganisationName')]
+    }
+  });
+  snapshot: unknown = null;
+
+  capture(): void {
+    this.snapshot = this.form.getRawValue();
   }
 }
 
@@ -125,8 +192,21 @@ class ReferenceWriterFixtures {
       </section>
       <button type="submit">Show submission</button>
     </form>
+    @if (showCaseLink) {
+      <section aria-label="Case reference writer">
+        <ccd-write-case-link-field [caseField]="caseLink" [formGroup]="caseLinkForm" />
+        <button type="button" (click)="captureCaseLink()">Capture case reference</button>
+        <pre data-testid="reference-writer-case-link">{{ caseLinkSnapshot | json }}</pre>
+      </section>
+    }
+    @if (fixture.organisationMode === 'available' || fixture.organisationMode === 'unavailable') {
+      <reference-organisation-writer />
+    }
     <h2>Submission payload</h2>
     <pre data-testid="reference-writer-submission">{{ submission | json }}</pre>
+    @if (observedIdentityControl) {
+      <output data-testid="reference-writer-identity-status">{{ submittedIdentityStatus }}</output>
+    }
   </main>`
 })
 class ReferenceWritersGallery {
@@ -139,15 +219,42 @@ class ReferenceWritersGallery {
   readonly international = addressField('international', 'AddressGlobalUK', 'International address');
   readonly fields = [this.dropdown, this.radio, this.multi, this.staff, this.judicial, this.home, this.international, textField('safe')];
   readonly form = new FormGroup({ safe: new FormControl('Keep this note') });
+  readonly showCaseLink = new URLSearchParams(window.location.search).has('case-link');
+  readonly caseLinkForm = new FormGroup({});
+  readonly caseLink = Object.assign(new CaseField(), {
+    id: 'writer-link', label: 'Related case reference', display_context: 'MANDATORY',
+    value: null,
+    field_type: { id: 'CaseLink', type: 'Complex', complex_fields: [textField('CaseReference')] }
+  });
+  caseLinkSnapshot: { payload: unknown; valid: boolean } | null = null;
   submission: object | null = null;
+  observedIdentityControl: string | null = null;
+  submittedIdentityStatus: string | null = null;
 
   constructor(readonly fixture: ReferenceWriterFixtures) {
-    if (new URLSearchParams(window.location.search).has('saved-judicial')) {
+    const query = new URLSearchParams(window.location.search);
+    if (fixture.mixedStaffSearch) {
+      this.staff.display_context = 'MANDATORY';
+      this.observedIdentityControl = 'staff_staffUserControl';
+      this.staff.display_context_parameter = '#ARGUMENT(CATEGORY-ADMIN,CATEGORY-JUDICIAL)';
+    }
+    if (query.has('mandatory-judicial')) {
+      this.judicial.display_context = 'MANDATORY';
+      this.observedIdentityControl = 'judicial_judicialUserControl';
+    }
+    if (query.has('saved-judicial')) {
       this.judicial.value = { idamId: 'judge-one', personalCode: 'JUDGE-ONE' };
     }
   }
 
+  captureCaseLink(): void {
+    this.caseLinkSnapshot = { payload: this.caseLinkForm.getRawValue(), valid: this.caseLinkForm.valid };
+  }
+
   submit(): void {
+    if (this.observedIdentityControl) {
+      this.submittedIdentityStatus = this.form.get(this.observedIdentityControl)?.status ?? null;
+    }
     const service = new FormValueService(new FieldTypeSanitiser());
     const data = structuredClone(this.form.getRawValue());
     service.sanitiseDynamicLists(this.fields, { data });
@@ -158,7 +265,7 @@ class ReferenceWritersGallery {
 
 @NgModule({
   imports: [BrowserModule, JsonPipe, ReactiveFormsModule, NoopAnimationsModule,
-    PaletteModule, StoreModule.forRoot({}), EffectsModule.forRoot([]),
+    PaletteModule, ReferenceOrganisationWriter, StoreModule.forRoot({}), EffectsModule.forRoot([]),
     RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false })],
   declarations: [ReferenceWritersGallery],
   providers: [provideRouter([], withDisabledInitialNavigation()), provideHttpClient(), provideCoreMarkdown(),

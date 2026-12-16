@@ -8,7 +8,7 @@ import { CaseView, FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
   CaseHeaderComponent, QueryCaseDetailsHeaderComponent
 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
-import { CaseReferencePipe } from '@hmcts/rpx-xui-core-lib/case/reference';
+import { CaseReferenceModule, CaseReferencePipe } from '@hmcts/rpx-xui-core-lib/case/reference';
 import {
   FieldReadModule, MarkdownComponent, PlaceholderService, provideCoreMarkdown
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
@@ -71,7 +71,7 @@ async function renderCaseHeader(titleDisplay = '') {
 async function renderQueryCaseDetailsHeader(titleDisplay: string) {
   const language$ = new BehaviorSubject('en');
   await TestBed.configureTestingModule({
-    imports: [CommonModule, FieldReadModule],
+    imports: [CommonModule, FieldReadModule, CaseReferenceModule],
     declarations: [QueryCaseDetailsHeaderComponent, QueryCaseDetailsHeaderParityHost],
     providers: [
       provideRouter([]),
@@ -118,6 +118,16 @@ describe('CaseHeader standalone rendering parity', () => {
 
     expect(title).not.toBeNull();
     expect(title.textContent.trim()).toBe('Synthetic case title');
+  });
+});
+
+describe('QueryCaseDetailsHeader case reference rendering', () => {
+  it('renders the formatted case reference when the query case title is empty', async () => {
+    const fixture = await renderQueryCaseDetailsHeader('');
+    const header = fixture.nativeElement.querySelector('ccd-query-case-details-header');
+
+    expect(header.querySelector('h1')?.textContent.trim()).toBe('#1234-5678-9012-3456');
+    expect(header.querySelector('ccd-label-field')).toBeNull();
   });
 });
 
