@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { HttpError } from '../../projects/core-lib/case/editor-source/lib/shared/domain/http/http-error.model';
+import { HttpError } from '@hmcts/rpx-xui-core-lib/case/notifier';
 
 import { HttpErrorService } from '../../projects/core-lib/case/editor-source/lib/shared/services/http/http-error.service';
 
@@ -22,6 +22,24 @@ describe('Editor HTTP error contract', () => {
     expect(result.status).toBe(400);
     expect(result.error).toBe('Bad request');
     expect(result.message).toBe('Sorry, there is a problem with this service. Please try again later.');
+
+    const partialBody = {
+      status: 422,
+      error: 'Unprocessable Entity',
+      exception: 'ValidationException',
+      path: '/synthetic-error'
+    };
+    const fullBody = {
+      ...partialBody,
+      timestamp: '2026-01-02T03:04:05.678+0000',
+      message: 'Synthetic validation message'
+    };
+    const fullResponse = new HttpErrorResponse({ error: { ...fullBody, additionalContext: 'Synthetic extra field' } });
+    expect(HttpError.from(fullResponse)).toStrictEqual(Object.assign(new HttpError(), fullBody));
+
+    const partialResponse = new HttpErrorResponse({ error: partialBody });
+    const expectedPartial = Object.assign(new HttpError(), partialBody, { timestamp: expect.any(String) });
+    expect(HttpError.from(partialResponse)).toStrictEqual(expectedPartial);
   });
   it('uses the response status for forbidden errors', () => {
     const response = new HttpErrorResponse({ status: 403, statusText: 'Forbidden', error: { status: 400, message: 'body' } });
@@ -29,11 +47,24 @@ describe('Editor HTTP error contract', () => {
     expect(result.status).toBe(403);
     expect(result.error).toBe('Forbidden');
     expect(result.message).toBe(response.message);
+
+    const emptyBody = new HttpErrorResponse({ status: 403, statusText: 'Forbidden', error: {}, url: '/synthetic-error' });
+    expect(HttpError.from(emptyBody)).toStrictEqual(Object.assign(new HttpError(), {
+      timestamp: expect.any(String),
+      status: 403,
+      error: 'Forbidden',
+      message: 'Http failure response for /synthetic-error: 403 Forbidden'
+    }));
   });
   it('provides the rate-limit message when no body overrides it', () => {
-    const result = HttpError.from(new HttpErrorResponse({ status: 429 }));
-    expect(result.status).toBe(429);
-    expect(result.error).toContain('rate limited');
+    const guidance = 'Your request was rate limited. Please wait a few seconds before retrying your document upload';
+    const response = new HttpErrorResponse({ status: 429, statusText: 'Too Many Requests', error: guidance, url: '/documentsv2' });
+    expect(HttpError.from(response)).toStrictEqual(Object.assign(new HttpError(), {
+      timestamp: expect.any(String),
+      status: 429,
+      error: guidance,
+      message: 'Http failure response for /documentsv2: 429 Too Many Requests'
+    }));
   });
 
   it('converts a JSON error response with a charset parameter', () => {
@@ -143,6 +174,11 @@ describe('Editor HTTP error handler contract', () => {
   it('keeps the legacy default when direct model conversion has no body status', () => {
     expect(HttpError.from(new HttpErrorResponse({ status: 404, error: {} })).status).toBe(500);
     expect(HttpError.from(new HttpErrorResponse({ status: 0 })).status).toBe(500);
+
+    const unexpectedOnly = new HttpErrorResponse({ error: { additionalContext: 'Synthetic extra field' } });
+    const defaults = Object.assign(new HttpError(), { status: 500, timestamp: expect.any(String) });
+    expect(HttpError.from(null)).toStrictEqual(defaults);
+    expect(HttpError.from(unexpectedOnly)).toStrictEqual(defaults);
   });
 
   it('converts malformed JSON error bodies to the default HTTP error', () => {

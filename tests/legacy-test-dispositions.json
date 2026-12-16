@@ -4818,8 +4818,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/http/http-error.model.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "sourceSpecSha256": "095039d86830a497554d1fe2c7c0ee6405a01d13a5ffef2710e7aeafcfc133fb",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "disposition": "mapped",
+          "rationale": "All six scenarios link to required public Core HttpError contracts in toolkit-http-error-model-source-crosswalk. The default timestamp is checked for presence as a string."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/profile/profile.model.spec.ts",
@@ -4888,8 +4893,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-page-fields.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "sourceSpecSha256": "47c9ac8c2f0efdd98568ed7279d3a44b4b38c83ca2440a54b98e6fd7a3ff1064",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "disposition": "supporting",
+          "rationale": "The single source case checks constructor truthiness. Core independently checks rendered model and form transformations in tests/editor/page-fields.spec.ts."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
@@ -4903,8 +4913,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-tab-fields.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "sourceSpecSha256": "66000f9a02eebb6d80ac0073ef408712dd3dfd4a69b4a881c48dca32efe2b133",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "disposition": "supporting",
+          "rationale": "The single source case checks constructor truthiness. Core independently checks tab field filtering, ordering and control values in tests/editor/page-fields.spec.ts."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/fields-filter.pipe.spec.ts",
@@ -28613,6 +28628,124 @@
         "The CCPay child stub establishes input forwarding only. Real payment history, vendor behavior, consumer configuration, and payment flows are outside this evidence.",
         "The WaysToPay roles come from a synthetic stored user. Authenticated consumer storage behavior remains unverified.",
         "Angular 22 and GOV.UK Frontend 6.4 vendor compatibility, consumer adoption, release and human acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-http-error-model-source-crosswalk",
+      "family": "toolkit",
+      "contract": "The public HttpError model copies known metadata, preserves constructor defaults and honours the legacy forbidden and rate-limit mappings.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/http/http-error.model.spec.ts",
+          "runner": "Pinned Toolkit Jasmine source at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "095039d86830a497554d1fe2c7c0ee6405a01d13a5ffef2710e7aeafcfc133fb",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return default error when given null",
+            "should copy all known properties from object to error",
+            "should ignore unknown properties from object to error",
+            "should return the error properties for forbidden error",
+            "should ignore additional properties of object",
+            "should return the error properties for Too many requests"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return default error when given null",
+              "sourceLine": 52,
+              "coreIds": [
+                "Editor HTTP error handler contract keeps the legacy default when direct model conversion has no body status"
+              ],
+              "status": "mapped",
+              "note": "A null input retains the full default-bearing error object and the explicit 500 status."
+            },
+            {
+              "sourceScenario": "should copy all known properties from object to error",
+              "sourceLine": 59,
+              "coreIds": [
+                "Editor HTTP error contract maps supplied fields and retains defaults for empty values"
+              ],
+              "status": "mapped",
+              "note": "The full synthetic body preserves its timestamp, status, error, exception, message and path, with unrecognised keys excluded."
+            },
+            {
+              "sourceScenario": "should ignore unknown properties from object to error",
+              "sourceLine": 73,
+              "coreIds": [
+                "Editor HTTP error contract maps supplied fields and retains defaults for empty values"
+              ],
+              "status": "mapped",
+              "note": "The source fixture is a partial known body. Core covers the partial defaults and separately checks an extra synthetic key in the full body."
+            },
+            {
+              "sourceScenario": "should return the error properties for forbidden error",
+              "sourceLine": 85,
+              "coreIds": [
+                "Editor HTTP error contract uses the response status for forbidden errors"
+              ],
+              "status": "mapped",
+              "note": "The source-shaped empty body maps to 403 Forbidden and the literal transport message. The whole object preserves other defaults."
+            },
+            {
+              "sourceScenario": "should ignore additional properties of object",
+              "sourceLine": 96,
+              "coreIds": [
+                "Editor HTTP error handler contract keeps the legacy default when direct model conversion has no body status"
+              ],
+              "status": "mapped",
+              "note": "A body containing only a synthetic unknown key retains the whole default object."
+            },
+            {
+              "sourceScenario": "should return the error properties for Too many requests",
+              "sourceLine": 103,
+              "coreIds": [
+                "Editor HTTP error contract provides the rate-limit message when no body overrides it"
+              ],
+              "status": "mapped",
+              "note": "A source-shaped 429 response retains exact rate-limit guidance and the literal transport message, with the other default fields intact."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor HTTP error handler contract keeps the legacy default when direct model conversion has no body status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor HTTP error contract maps supplied fields and retains defaults for empty values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor HTTP error contract uses the response status for forbidden errors"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor HTTP error contract provides the rate-limit message when no body overrides it"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "Required Core tests exercise the public model with controlled Angular HttpErrorResponse inputs and whole-object assertions. The source and Core default timestamp formatting are separate from these model-default checks.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/domain/http/http-error.model.spec.ts",
+        "tests/editor/http-error.spec.ts",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "Toolkit editor HTTP error capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Deployed HTTP handlers and consumer error page behaviour remain subject to their own tests and acceptance."
       ]
     },
     {
