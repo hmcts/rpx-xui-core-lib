@@ -8,9 +8,9 @@
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults; retained host telemetry/proxy runtime and production API webpack toolchain",
       "resolution_scope": "Exact pre-existing host-owned resolutions; applied graph is not unmodified and native peer errors remain blockers",
       "id": "rpx-xui-webapp",
-      "gitHead": "a7d9a8f8ab60205294b7523200ea43c7025796c7",
+      "gitHead": "4a2916c2e137906bf10a3247a91f803b37c9496c",
       "manager": "4.17.1",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/a7d9a8f8ab60205294b7523200ea43c7025796c7/.yarn/releases/yarn-4.17.1.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/4a2916c2e137906bf10a3247a91f803b37c9496c/.yarn/releases/yarn-4.17.1.cjs",
       "manager_sha256": "471ffb15e0523663865bbf46a69e7d157ecf532412eb436c48dfab6e3f2abe88",
       "manifest_packageManager": "yarn@4.17.1",
       "engine": {
@@ -101,7 +101,7 @@
         "class-transformer": "0.5.1",
         "express": "5.3.0",
         "file-saver": "2.0.5",
-        "global-agent": "4.1.8",
+        "global-agent": "4.1.7",
         "govuk-frontend": "5.13.0",
         "helmet": "8.3.1",
         "launchdarkly-js-client-sdk": "3.9.7",
@@ -184,16 +184,16 @@
         "mermaid/katex": "^0.18.2"
       },
       "source_contract": "source-contract.json",
-      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/a7d9a8f8ab60205294b7523200ea43c7025796c7/yarn.lock",
-      "lock_sha256": "54b8ba656d29dfa29d31d75f351a1af10876881fe912ad809f387ec0aafc9fd9"
+      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/4a2916c2e137906bf10a3247a91f803b37c9496c/yarn.lock",
+      "lock_sha256": "d9546ceca4c359f1fa1a63cd8352df767ef02e8e45c5fd0fd3901888f984295d"
     },
     {
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults",
       "resolution_scope": "Exact committed host-owned resolutions; native peer errors remain blockers",
       "id": "rpx-xui-manage-organisations",
-      "gitHead": "d3620ff3f061aa5a9f712fb5c7ec5b2344729e04",
+      "gitHead": "7c2cbc0ba7881a967df813e510e683f800e40e8a",
       "manager": "4.9.2",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-manage-organisations/d3620ff3f061aa5a9f712fb5c7ec5b2344729e04/.yarn/releases/yarn-4.9.2.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-manage-organisations/7c2cbc0ba7881a967df813e510e683f800e40e8a/.yarn/releases/yarn-4.9.2.cjs",
       "manager_sha256": "ca4310f8ba997b4643a000ce512d9772e01c1485df35511114b325315960acb7",
       "manifest_packageManager": "yarn@4.9.2",
       "engine": {
@@ -248,7 +248,7 @@
         "rxjs": "^7.8.2",
         "session-file-store": "^1.5.0",
         "tslib": "^2.6.1",
-        "zone.js": "0.16.3"
+        "zone.js": "0.16.4"
       },
       "locked_peer_versions": {
         "@angular/animations": "20.3.35",
@@ -298,7 +298,7 @@
         "rxjs": "7.8.2",
         "session-file-store": "1.5.0",
         "tslib": "2.8.1",
-        "zone.js": "0.16.3"
+        "zone.js": "0.16.4"
       },
       "locked_toolchain": {
         "@angular-devkit/build-angular": "20.3.42",
@@ -343,7 +343,7 @@
         "axios@npm:^0.24.0": "npm:1.20.0",
         "axios@npm:^0.27.2": "npm:1.20.0",
         "body-parser": "^2.4.0",
-        "ws": "8.23.1",
+        "ws": "8.23.3",
         "tar": "^7.5.22",
         "unzipper": "0.12.5",
         "source-map-js": "1.2.2",
@@ -355,9 +355,9 @@
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults",
       "resolution_scope": "Exact committed host-owned resolutions; native peer errors remain blockers",
       "id": "rpx-xui-approve-org",
-      "gitHead": "002804d5192f8374ab7fa28ec8f76ee67677440a",
+      "gitHead": "c1f627bb4b1e25acc1ca21a5953d502761339104",
       "manager": "4.19.0",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-approve-org/002804d5192f8374ab7fa28ec8f76ee67677440a/.yarn/releases/yarn-4.19.0.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-approve-org/c1f627bb4b1e25acc1ca21a5953d502761339104/.yarn/releases/yarn-4.19.0.cjs",
       "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
       "manifest_packageManager": "yarn@4.19.0",
       "engine": {
@@ -482,7 +482,7 @@
   ],
   "standalone_mc_api": {
     "id": "mc-api-standalone",
-    "gitHead": "a7d9a8f8ab60205294b7523200ea43c7025796c7",
+    "gitHead": "4a2916c2e137906bf10a3247a91f803b37c9496c",
     "manager": "4.7.0",
     "manager_source_url": "https://repo.yarnpkg.com/4.7.0/packages/yarnpkg-cli/bin/yarn.js",
     "manager_sha256": "293632d8a095d8ea4786eb2c5798c83c37544abed17ed31186a3ec4549a07c06",
@@ -508,7 +508,7 @@
   },
   "core": {
     "id": "core",
-    "gitHead": "aa824e1e804ed22e2763e35be1243b8ac1f9bdd0",
+    "gitHead": "cdefbbb167ec92d06bdf02747a559ec50e19428c",
     "manager": "4.19.0",
     "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
     "manifest_packageManager": "yarn@4.19.0",
