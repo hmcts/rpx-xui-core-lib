@@ -7,6 +7,7 @@ import { CaseFlagStateService, PaletteContext } from '@hmcts/rpx-xui-core-lib/ca
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { BehaviorSubject, of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 const context = CaseFlagDisplayContextParameter;
 const step = CaseFlagFieldState;
@@ -259,7 +260,7 @@ describe('Case flag summary rendered contracts', () => {
     }
   });
 
-  it('renders and emits the exact Change actions for create and manage flag versions', () => {
+  it('renders and emits the exact Change actions for create and manage flag versions', async () => {
     const cases = [
       { mode: context.CREATE, bilingual: false, expected: [step.FLAG_LOCATION, step.FLAG_TYPE, step.FLAG_COMMENTS] },
       { mode: context.CREATE_EXTERNAL, bilingual: false, expected: [step.FLAG_LOCATION, step.FLAG_TYPE, step.FLAG_COMMENTS] },
@@ -286,6 +287,34 @@ describe('Case flag summary rendered contracts', () => {
       expect(eventValues, mode).toEqual(expected);
       subscription.unsubscribe();
       fixture.destroy();
+    }
+
+    const savedEnglish = TestBed.createComponent(CaseFlagSummaryListComponent);
+    const summary = savedEnglish.componentInstance;
+    summary.displayContextParameter = context.UPDATE_2_POINT_1;
+    summary.flagForSummaryDisplay = {
+      partyName: 'Rose Bank', flagsCaseFieldId: 'flags', visibility: '',
+      flagDetail: {
+        name: 'Flag 1', flagComment: 'First flag', dateTimeCreated: '2026-01-02',
+        path: [{ id: '', value: 'Reasonable adjustment' }], hearingRelevant: false,
+        flagCode: 'FL1', status: CaseFlagStatus.ACTIVE, flagUpdateComment: 'Change of status'
+      }
+    };
+    const savedEvents: number[] = [];
+    const savedSubscription = summary.changeButtonEmitter.subscribe(value => savedEvents.push(value));
+    try {
+      savedEnglish.detectChanges();
+      const root = savedEnglish.nativeElement as HTMLElement;
+      expect(summaryRows(root).get('Reason for change')).toBe('Change of status');
+      const savedLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('a.govuk-link'));
+      expect(savedLinks.map(link => link.textContent.trim().replace(/\s+/g, ' '))).toEqual([
+        'Change party name', 'Change flag type', 'Change comments', 'Change status', 'Change Reason for change'
+      ]);
+      await userEvent.click(savedLinks[3]);
+      expect(savedEvents).toEqual([step.FLAG_UPDATE]);
+    } finally {
+      savedSubscription.unsubscribe();
+      savedEnglish.destroy();
     }
   });
 });

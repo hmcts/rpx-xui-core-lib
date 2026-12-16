@@ -8,6 +8,7 @@ import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
 import { AbstractAppConfig, CaseEventTrigger, CaseField, CaseNotifier, CaseView, CasesService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
+  QualifyingQuestionDetailComponent,
   QualifyingQuestionOptionsComponent,
   QualifyingQuestionService,
   QualifyingQuestionsErrorMessage,
@@ -212,6 +213,11 @@ describe('Query qualification', () => {
     fallback.componentInstance.detail = englishOnly;
     await renderChanges(fallback);
     await expect.poll(() => root(fallback).querySelector('ccd-markdown h2')?.textContent).toBe('English fallback');
+    fallback.destroy();
+
+    const absent = TestBed.createComponent(QualifyingQuestionDetailComponent);
+    await renderChanges(absent);
+    expect(root(absent).querySelector('h1, ccd-markdown')).toBeNull();
   });
 
   it('keeps independent qualification module selections', () => {
