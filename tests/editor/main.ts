@@ -1,4 +1,6 @@
 import { mountFlagWriterHost } from './flag-writer-host';
+import { mountFlagWriterStepsHost } from './flag-writer-steps-host';
+import { mountPaymentReadHost } from './payment-read-host';
 import { createCaseFlagsReadHost } from './case-flags-read-host';
 import { createCaseEditFormValidationHost, detectCaseEditFormChanges, readConditionalFieldHidden, readEditorFormValue } from './case-edit-form-validation-host';
 import '@angular/compiler';
@@ -49,6 +51,8 @@ Object.assign(globalThis, {
   refreshDatetimeToggleHost,
   createDialogCloseHost: async (index: number) => { await createDialog(index); return true; },
   mountFlagWriterHost,
+  mountFlagWriterStepsHost,
+  mountPaymentReadHost,
   createCaseFlagsReadHost,
   createCaseEditFormValidationHost,
   detectCaseEditFormChanges,

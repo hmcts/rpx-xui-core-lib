@@ -1,5 +1,25 @@
 import { expect, test } from '@playwright/test';
 
+const caseworkerPath = '/workallocation/caseworker/getUsersByServiceName';
+const caseworkerEndpoint = `**${caseworkerPath}`;
+const caseworkerSearch = { services: ['CIVIL'], term: 'Alex' };
+const caseworkers = [
+  {
+    idamId: 'demo-legal',
+    firstName: 'Alex',
+    lastName: 'Legal',
+    email: 'legal@example.test',
+    roleCategories: ['LEGAL_OPERATIONS']
+  },
+  {
+    idamId: 'demo-assigned',
+    firstName: 'Alex',
+    lastName: 'Assigned',
+    email: 'assigned@example.test',
+    roleCategories: ['LEGAL_OPERATIONS']
+  }
+];
+
 test('new input suppresses stale response and keyboard selection keeps latest person', async ({ page }) => {
   await page.goto('/find-person');
   const first = page.locator('#inputSelectPersonfirst');
@@ -183,4 +203,92 @@ test('FindPerson HTTP 500 replaces stale results with the empty contract', async
   expect((await failedResponse).status()).toBe(500);
   await expect(page.getByRole('option')).toHaveCount(0);
   await expect(page.getByRole('option', { name: 'Judge Alex Taylor (alex@example.test)' })).toHaveCount(0);
+});
+
+test('FindAPersonService excludes the assigned caseworker from the HTTP results', async ({ page }) => {
+  await page.route(caseworkerEndpoint, route => route.fulfill({ json: caseworkers }));
+  await page.goto('/find-person?caseworker-service');
+
+  const responsePromise = page.waitForResponse(caseworkerEndpoint);
+  await page.getByRole('button', { name: 'Find people', exact: true }).click();
+  const response = await responsePromise;
+
+  expect(response.request().method()).toBe('POST');
+  expect(response.request().postDataJSON()).toEqual(caseworkerSearch);
+  expect(response.status()).toBe(200);
+  await expect(page.getByTestId('caseworker-state')).toHaveText('ready');
+  await expect(page.getByTestId('caseworker-results')).toContainText('Alex Legal');
+  await expect(page.getByTestId('caseworker-results')).not.toContainText('Alex Assigned');
+});
+
+test('FindAPersonService exposes a caseworker network failure after a successful search', async ({ page }) => {
+  await page.route(caseworkerEndpoint, route => route.fulfill({ json: caseworkers }), { times: 1 });
+  await page.goto('/find-person?caseworker-service');
+  const findPeople = page.getByRole('button', { name: 'Find people', exact: true });
+  await findPeople.click();
+  await expect(page.getByTestId('caseworker-state')).toHaveText('ready');
+  await expect(page.getByTestId('caseworker-results')).toContainText('Alex Legal');
+
+  await page.route(caseworkerEndpoint, route => route.abort('failed'));
+  const requestFailed = page.waitForEvent('requestfailed', request => new URL(request.url()).pathname === caseworkerPath);
+  await findPeople.click();
+  const failed = await requestFailed;
+
+  expect(failed.method()).toBe('POST');
+  expect(failed.postDataJSON()).toEqual(caseworkerSearch);
+  expect(failed.failure()?.errorText).toContain('ERR_FAILED');
+  await expect(page.getByTestId('caseworker-state')).toHaveText('error');
+  await expect(page.getByTestId('caseworker-results')).toHaveText('[]');
+});
+
+test('FindPerson waits for both all-role lookups before showing judicial-first results', async ({ page }) => {
+  const judge = { id: 'demo-judge', name: 'Alex Judge', fullName: 'Judge Alex Court', email: 'judge@example.test', domain: 'Judicial' };
+  const assignedJudge = { ...judge, id: 'demo-assigned', fullName: 'Judge Alex Assigned' };
+  const worker = { id: 'demo-legal', name: 'Alex Legal', email: 'legal@example.test', domain: 'Legal Ops' };
+  const judgeLabel = 'Judge Alex Court (judge@example.test)';
+  const workerLabel = 'Alex Legal (legal@example.test)';
+
+  const judicialPath = '/workallocation/findPerson';
+  // Fail on a missing request before the outer test timeout so the held route can be released.
+  const requestTimeout = 10_000;
+  let releaseJudicial = () => {};
+  const judicialCanRespond = new Promise(resolve => { releaseJudicial = () => resolve(undefined); });
+
+  try {
+    await page.route(`**${judicialPath}`, async route => {
+      await judicialCanRespond;
+      await route.fulfill({ json: [judge, assignedJudge] });
+    });
+    await page.route(caseworkerEndpoint, route => route.fulfill({ json: caseworkers }));
+    await page.goto('/find-person?all-roles&http');
+    const input = page.locator('#inputSelectPersonfirst');
+    const caseworkersCompleted = page.getByTestId('caseworker-lookup-completed');
+    await expect(caseworkersCompleted).toHaveText('false');
+    const [judicialRequest, caseworkerRequest] = await Promise.all([
+      page.waitForRequest(request => new URL(request.url()).pathname === judicialPath && request.method() === 'POST', { timeout: requestTimeout }),
+      page.waitForRequest(request => new URL(request.url()).pathname === caseworkerPath && request.method() === 'POST', { timeout: requestTimeout }),
+      input.fill('Alex'),
+    ]);
+    await expect(caseworkersCompleted).toHaveText('true');
+
+    expect(judicialRequest.postDataJSON()).toEqual({
+      searchOptions: { searchTerm: 'Alex', userRole: 'All', services: ['IA'], userIncluded: false, assignedUser: 'demo-assigned' },
+    });
+    expect(caseworkerRequest.postDataJSON()).toEqual({ services: ['IA'], term: 'Alex' });
+    const options = page.getByRole('option');
+    await expect(options).toHaveCount(0);
+    await expect(page.getByTestId('selected-history')).toHaveText('[]');
+
+    const response = page.waitForResponse(candidate => candidate.request() === judicialRequest, { timeout: requestTimeout });
+    releaseJudicial();
+    expect((await response).status()).toBe(200);
+    await expect(options).toHaveText([judgeLabel, workerLabel]);
+    await page.getByRole('option', { name: workerLabel, exact: true }).click();
+    await expect(input).toHaveValue(workerLabel);
+    await expect.poll(async () => JSON.parse(await page.getByTestId('selected-person').innerText())).toEqual(worker);
+    await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([worker]);
+  } finally {
+    releaseJudicial();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
 });

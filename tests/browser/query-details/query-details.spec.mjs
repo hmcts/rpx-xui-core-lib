@@ -5,8 +5,8 @@ async function openQueryDetails(page) {
   await expect(page.getByRole('heading', { name: 'Query details test gallery', exact: true })).toBeVisible({ timeout: 30_000 });
 }
 
-async function openQueryManagementWrapper(page) {
-  await page.goto('/query-management-wrapper');
+async function openQueryManagementWrapper(page, scenario = '') {
+  await page.goto(scenario ? `/query-management-wrapper?scenario=${scenario}` : '/query-management-wrapper');
   await expect(page.getByRole('heading', { name: 'Query management wrapper test gallery', exact: true })).toBeVisible({ timeout: 30_000 });
 }
 
@@ -76,3 +76,60 @@ test('query management hides follow-up from judiciary users', async ({ page }) =
   await expect(response).toContainText('Caseworker Rowan - HMCTS');
   await expect(page.getByRole('button', { name: 'Ask a follow-up question' })).toHaveCount(0);
 });
+
+test('query management sorts subjects in both directions and restores the list after hearing details', async ({ page }) => {
+  await openQueryManagementWrapper(page, 'workflow');
+
+  const queries = page.getByRole('table', { name: 'Applicant Ada', exact: true });
+  const subjects = queries.getByRole('button', { name: /^(Awaiting hearing answer|Closed evidence request|Evidence request)$/ });
+  const subjectHeader = queries.getByRole('columnheader', { name: /Query subject/ });
+  const sortBySubject = subjectHeader.getByRole('button');
+  await expect(subjectHeader).toHaveAttribute('aria-sort', 'none');
+  await sortBySubject.click();
+  await expect(subjects).toHaveText(['Awaiting hearing answer', 'Closed evidence request', 'Evidence request']);
+  await expect(subjectHeader).toHaveAttribute('aria-sort', 'ascending');
+  await sortBySubject.click();
+  await expect(subjects).toHaveText(['Evidence request', 'Closed evidence request', 'Awaiting hearing answer']);
+  await expect(subjectHeader).toHaveAttribute('aria-sort', 'descending');
+
+  await queries.getByRole('button', { name: 'Awaiting hearing answer', exact: true }).click();
+  const hearingDate = page.getByRole('row', { name: /What is the date of the hearing/ });
+  await expect(hearingDate).toContainText('12 May 2025');
+  await expect(page.getByRole('button', { name: 'hearing-notice.pdf', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Back to query list', exact: true }).click();
+  await expect(subjects).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'hearing-notice.pdf', exact: true })).toHaveCount(0);
+});
+
+test('query management permits another follow-up for a configured service while the previous one awaits a response', async ({ page }) => {
+  await openQueryManagementWrapper(page, 'workflow-multi-followup');
+  await page.getByRole('button', { name: 'Evidence request', exact: true }).click();
+
+  await expect(page.getByText('Please confirm receipt date', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ask a follow-up question', exact: true })).toBeVisible();
+  await expect(page.getByText('Your query is under review', { exact: true })).toHaveCount(0);
+});
+
+for (const scenario of [
+  {
+    title: 'query management withholds follow-up while a hearing query awaits its first response',
+    subject: 'Awaiting hearing answer',
+    detail: 'Confirm the hearing arrangements'
+  },
+  {
+    title: 'query management withholds follow-up while a previous follow-up awaits a response',
+    subject: 'Evidence request',
+    detail: 'Please confirm receipt date'
+  }
+]) {
+  test(scenario.title, async ({ page }) => {
+    await openQueryManagementWrapper(page, 'workflow');
+    await page.getByRole('button', { name: scenario.subject, exact: true }).click();
+
+    await expect(page.getByText(scenario.detail, { exact: true })).toBeVisible();
+    await expect(page.getByText('Your query is under review', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ask a follow-up question', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('row', { name: /Caseworker name/ })).toHaveCount(0);
+  });
+}
