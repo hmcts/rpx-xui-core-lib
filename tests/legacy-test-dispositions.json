@@ -5718,6 +5718,16 @@
           "note": "Change-scoped assessments at this Toolkit revision. The aggregate test-path inventory is recorded separately.",
           "testFiles": [
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
+              "sourceSpecSha256": "51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "All ten current source cases are accounted for in toolkit-case-flag-current-translation-form. The Other flag discriminator and child navigation are mapped. Update-reason form and persistence behavior remains partial."
+            },
+            {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component.spec.ts",
               "disposition": "mapped",
               "rationale": "The current spec changes only two boolean membership lookups. All six source cases retain their required Core Editor mappings for initial FormArray values, rendered options, checked membership, and checkbox changes.",
@@ -28520,6 +28530,171 @@
         "The CCPay child stub establishes input forwarding only. Real payment history, vendor behavior, consumer configuration, and payment flows are outside this evidence.",
         "The WaysToPay roles come from a synthetic stored user. Authenticated consumer storage behavior remains unverified.",
         "Angular 22 and GOV.UK Frontend 6.4 vendor compatibility, consumer adoption, release and human acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-flag-current-translation-form",
+      "family": "toolkit",
+      "contract": "Flag translation renders and validates Other descriptions only for OT0001 while keeping bilingual comment translation available.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should return true for otherFlagType when selected flag code is OT0001",
+            "should return false for otherFlagType when selected flag code is not OT0001",
+            "should return false for otherFlagType when selected flag is undefined",
+            "should add translation form controls if formGroup exists",
+            "should pre-populate initial values for translation form controls if such values exist in the selected flag",
+            "should have all six textareas based on names",
+            "should show an error message on clicking \"Next\" for each textarea input exceeding a 200-character limit",
+            "should not show an error message for any textarea input equalling a 200-character limit",
+            "should not call super next method when errorMessages length is not 0"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "sourceLine": 94,
+              "status": "mapped",
+              "coreIds": [
+                "Case flag translation form restores the selected flag translations and balances the parent journey page"
+              ],
+              "note": "Core constructs and initializes the translation form and verifies its selected flag and initial state."
+            },
+            {
+              "sourceScenario": "should return true for otherFlagType when selected flag code is OT0001",
+              "sourceLine": 98,
+              "status": "mapped",
+              "coreIds": [
+                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+              ],
+              "note": "The positive OT0001 fixture renders both Other description controls alongside the two comments."
+            },
+            {
+              "sourceScenario": "should return false for otherFlagType when selected flag code is not OT0001",
+              "sourceLine": 104,
+              "status": "mapped",
+              "coreIds": [
+                "Case flag translation form hides both Other description fields for a different flag or no selection",
+                "Case flag translation form lets comment translation advance with unused overlength Other descriptions"
+              ],
+              "note": "The rendered non-Other flag shows only comment controls. Overlength retained Other values do not block its comment journey."
+            },
+            {
+              "sourceScenario": "should return false for otherFlagType when selected flag is undefined",
+              "sourceLine": 111,
+              "status": "mapped",
+              "coreIds": [
+                "Case flag translation form hides both Other description fields for a different flag or no selection"
+              ],
+              "note": "The no-selection Core fixture has a null value and renders only comment controls. Advancement still requires a selected flag in the parent journey."
+            },
+            {
+              "sourceScenario": "should add translation form controls if formGroup exists",
+              "sourceLine": 118,
+              "status": "partial",
+              "coreIds": [
+                "Case flag translation form restores the selected flag translations and balances the parent journey page"
+              ],
+              "note": "Core covers the four description and comment controls. The Toolkit assertion for a Welsh update reason is outside this Core translation child."
+            },
+            {
+              "sourceScenario": "should pre-populate initial values for translation form controls if such values exist in the selected flag",
+              "sourceLine": 126,
+              "status": "partial",
+              "coreIds": [
+                "Case flag translation form restores the selected flag translations and balances the parent journey page"
+              ],
+              "note": "Core restores the two descriptions and bilingual comments. Welsh update-reason restoration is unproven here."
+            },
+            {
+              "sourceScenario": "should have all six textareas based on names",
+              "sourceLine": 137,
+              "status": "partial",
+              "coreIds": [
+                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+              ],
+              "note": "Core renders the four description and comment textareas for Other. The two update-reason textareas are outside this child."
+            },
+            {
+              "sourceScenario": "should show an error message on clicking \"Next\" for each textarea input exceeding a 200-character limit",
+              "sourceLine": 146,
+              "status": "partial",
+              "coreIds": [
+                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200",
+                "Case flag translation form reports all four overlength entries and does not advance the child journey"
+              ],
+              "note": "Core renders the four field-specific errors at 201 characters. Neither update-reason validation nor the combined six-field validation is covered."
+            },
+            {
+              "sourceScenario": "should not show an error message for any textarea input equalling a 200-character limit",
+              "sourceLine": 210,
+              "status": "partial",
+              "coreIds": [
+                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+              ],
+              "note": "Core confirms the four in-scope fields pass at 200 characters. The exact limit on both update reasons remains unproven."
+            },
+            {
+              "sourceScenario": "should not call super next method when errorMessages length is not 0",
+              "sourceLine": 230,
+              "status": "mapped",
+              "coreIds": [
+                "Case flag translation form reports all four overlength entries and does not advance the child journey"
+              ],
+              "note": "Core runs the validation path and observes no child navigation when translation errors remain."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case flag translation form restores the selected flag translations and balances the parent journey page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag translation form reports all four overlength entries and does not advance the child journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag translation form hides both Other description fields for a different flag or no selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag translation form lets comment translation advance with unused overlength Other descriptions"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "The current-source evidence covers selection-specific description rendering and validation. The historical four-field Toolkit workflow remains pinned separately.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
+        "tests/editor/case-flag-add-translation-form.spec.ts",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-flag capability owner and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Welsh update-reason form and bilingual update-reason persistence remain subject to case-flag owner acceptance.",
+        "External flag disclosure policy, real consumer integration and review remain open."
       ]
     },
     {

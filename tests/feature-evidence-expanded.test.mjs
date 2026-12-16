@@ -2365,6 +2365,33 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit current flag translation maps Other selection and keeps update reasons partial', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-current-translation-form');
+  const source = group?.legacy[0];
+  const overlay = ledger.sources.toolkit.sourceOverlays.find(
+    item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089');
+  const record = overlay?.testFiles.find(item => item.path === source?.path);
+  const hash = '51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9';
+  const hides = 'Case flag translation form hides both Other description fields for a different flag or no selection';
+  const advances = 'Case flag translation form lets comment translation advance with unused overlength Other descriptions';
+
+  assert.deepEqual([record?.disposition, record?.sourceSpecSha256, record?.caseInventory],
+    ['partial', hash, { active: 10, skipped: 0 }]);
+  assert.equal(source?.sourceSpecSha256, hash);
+  assert.deepEqual(source?.caseInventory, record?.caseInventory);
+  assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.status]), [
+    [94, 'mapped'], [98, 'mapped'], [104, 'mapped'], [111, 'mapped'], [118, 'partial'],
+    [126, 'partial'], [137, 'partial'], [146, 'partial'], [210, 'partial'], [230, 'mapped']
+  ]);
+  assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 104)?.coreIds, [hides, advances]);
+  assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 111)?.coreIds, [hides]);
+  assert.ok([hides, advances].every(id => inventory.editorUnit.required.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit case-flag workflow inventory pins eight source specs and accounts for all active and skipped cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-workflow-parity');

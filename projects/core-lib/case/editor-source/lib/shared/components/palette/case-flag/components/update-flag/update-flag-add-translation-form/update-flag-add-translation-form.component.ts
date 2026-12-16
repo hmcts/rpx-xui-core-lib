@@ -24,6 +24,7 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
   public selectedFlag: FlagDetailDisplayWithFormGroupPath;
   public updateFlagAddTranslationTitle: CaseFlagWizardStepTitle;
   public errorMessages: ErrorMessage[] = [];
+  public otherFlagType = false;
   public otherFlagDescriptionCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public otherFlagDescriptionWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public flagCommentsCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
@@ -31,6 +32,7 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
   public updateFlagAddTranslationStepEnum = UpdateFlagAddTranslationStep;
   public readonly caseFlagFormFields = CaseFlagFormFields;
   private readonly textMaxCharLimit = 200;
+  private readonly otherFlagTypeCode = 'OT0001';
   private readonly selectedManageCaseLocation = 'selectedManageCaseLocation';
 
   public ngOnInit(): void {
@@ -38,6 +40,7 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
     this.selectedFlag = this.formGroup.get(this.selectedManageCaseLocation).value as FlagDetailDisplayWithFormGroupPath;
     this.multipageComponentStateService.getJourneyCollectionMainObject().journeyEndPageNumber++;
     const flagDetail = this.selectedFlag?.flagDetailDisplay?.flagDetail;
+    this.otherFlagType = flagDetail?.flagCode === this.otherFlagTypeCode;
     this.formGroup.addControl(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION, new FormControl(flagDetail?.otherDescription));
     this.formGroup.addControl(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH, new FormControl(flagDetail?.otherDescription_cy));
 
@@ -132,22 +135,24 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
     this.flagCommentsWelshCharLimitErrorMessage = null;
     this.errorMessages = [];
 
-    if (this.formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION)?.value?.length > this.textMaxCharLimit) {
-      this.otherFlagDescriptionCharLimitErrorMessage = UpdateFlagAddTranslationErrorMessage.DESCRIPTION_CHAR_LIMIT_EXCEEDED;
-      this.errorMessages.push({
-        title: '',
-        description: UpdateFlagAddTranslationErrorMessage.DESCRIPTION_CHAR_LIMIT_EXCEEDED,
-        fieldId: CaseFlagFormFields.OTHER_FLAG_DESCRIPTION
-      });
-    }
+    if (this.otherFlagType) {
+      if (this.formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION)?.value?.length > this.textMaxCharLimit) {
+        this.otherFlagDescriptionCharLimitErrorMessage = UpdateFlagAddTranslationErrorMessage.DESCRIPTION_CHAR_LIMIT_EXCEEDED;
+        this.errorMessages.push({
+          title: '',
+          description: UpdateFlagAddTranslationErrorMessage.DESCRIPTION_CHAR_LIMIT_EXCEEDED,
+          fieldId: CaseFlagFormFields.OTHER_FLAG_DESCRIPTION
+        });
+      }
 
-    if (this.formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH)?.value?.length > this.textMaxCharLimit) {
-      this.otherFlagDescriptionWelshCharLimitErrorMessage = UpdateFlagAddTranslationErrorMessage.DESCRIPTION_CHAR_LIMIT_EXCEEDED;
-      this.errorMessages.push({
-        title: '',
-        description: UpdateFlagAddTranslationErrorMessage.DESCRIPTION_CHAR_LIMIT_EXCEEDED,
-        fieldId: CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH
-      });
+      if (this.formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH)?.value?.length > this.textMaxCharLimit) {
+        this.otherFlagDescriptionWelshCharLimitErrorMessage = UpdateFlagAddTranslationErrorMessage.DESCRIPTION_CHAR_LIMIT_EXCEEDED;
+        this.errorMessages.push({
+          title: '',
+          description: UpdateFlagAddTranslationErrorMessage.DESCRIPTION_CHAR_LIMIT_EXCEEDED,
+          fieldId: CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH
+        });
+      }
     }
 
     if (this.formGroup.get(CaseFlagFormFields.COMMENTS)?.value?.length > this.textMaxCharLimit) {

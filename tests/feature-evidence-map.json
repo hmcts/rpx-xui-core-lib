@@ -3740,6 +3740,8 @@
           "Case flag summary migration contract uses the selected update flag and overlays the current status and form values",
           "Case flag summary migration contract uses the state service selection when the v2.1 update component has no selected flag",
           "Case flag translation form accepts the 200 character limit and advances after a clean submission",
+          "Case flag translation form hides both Other description fields for a different flag or no selection",
+          "Case flag translation form lets comment translation advance with unused overlength Other descriptions",
           "Case flag translation form reports all four overlength entries and does not advance the child journey",
           "Case flag translation form restores the selected flag translations and balances the parent journey page",
           "Case flag writer migration contract chooses the matching external collection for an externally visible internal-user flag",
