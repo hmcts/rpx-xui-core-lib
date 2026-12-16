@@ -776,6 +776,15 @@ addedBrowserJourneys.push('checkbox list instances keep labels and selections in
 packageIds.push('package.checkbox-list-graph');
 
 unitNames.push("judicial search excludes already selected people and forwards search options", "all-domain search joins both people lists in legacy order", "Admin domain returns caseworkers", "CTSC domain returns caseworkers", "Legal Ops domain returns caseworkers", "unknown domain and short term return empty results", "display names and field-change event preserve the component contract", "new input \"bob\" immediately cancels stale lookup", "new input \"\" immediately cancels stale lookup", "new input \"bo\" immediately cancels stale lookup", "destroy cancels a pending lookup", "latest lookup displays the new options and emits the cleared selection after debounce", "a failed lookup clears results and a later input still works", "an empty lookup clears previous results and a later input still works", "selection emits a person and sets display text without starting another search", "selection during pending debounce cancels search and emits only the selected person", "selection during an active lookup closes options and cancels its response", "find-person overlapping caseworker requests retain their own assigned-user filters", "find-person preserves public mapping state and role precedence", "find-person requests specific caseworkers and preserves role mapping and current-user retention", "find-person preserves empty results and forwards request failures", "find-person explicit injection alias shares a service and child override stays distinct", "find-person snapshots an assigned-user array before a judicial response", "find-person forwards options and excludes only exact assigned judicial IDs", "find-person snapshots role, search term, current user and assigned array for each delayed response", "find-person retains prior user ID if session details are absent", "find-person asynchronous mapping dispatches through public overrides", "find-person nested response restores outer context and retains public mutations", "find-person exception unwinds request context before a direct mapping call", "find-person synchronous responses leave public mapping state intact", "find-person repeated cold subscriptions retain their request snapshot", "judicial search forwards its request and response");
+unitNames.push(
+  "find-person PersonModel preserves role category titles for case-role empty states",
+  "find-person PersonModel maps general person roles with the All fallback",
+  "find-person PersonModel maps work allocation categories with the null fallback",
+  "find-person PersonModel resolves combined category precedence and the Legal Ops default",
+  "find-person PersonModel maps work allocation roles and throws the legacy invalid category error",
+  "find-person PersonModel maps Allocate Role categories with the null fallback",
+  "find-person PersonModel maps task assignment roles with the All fallback"
+);
 addedBrowserJourneys.push("new input suppresses stale response and keyboard selection keeps latest person", "a default lookup and explicitly identified instances keep input and description ids unique");
 packageIds.push("package.find-person-behavior", "package.find-person-graph");
 
@@ -1370,6 +1379,7 @@ addedBrowserJourneys.push(
   'advanced filter grouped skills are restricted to the selected service',
   'advanced filter nested skills retain selected identity when a service is added',
   'advanced filter session persistence restores a changed selection after reload',
+  'advanced filter replays session settings after reload and clears the displayed stream',
   'advanced filter memory persistence does not survive a reload',
   'advanced filter local persistence is isolated when the owner changes',
   'advanced filter cancel restores defaults and clear removes persisted state'

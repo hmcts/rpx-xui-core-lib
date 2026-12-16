@@ -3,7 +3,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Injector, InjectionToken } from '@angular/core';
 import { defer, of, Subject, throwError } from 'rxjs';
-import { FindAPersonService, PersonRole, RoleCategory } from '@hmcts/rpx-xui-core-lib/ui/find-person';
+import {
+  FindAPersonService,
+  getPersonRole,
+  getPersonRoleForAllocateRole,
+  getPersonRoleForTaskAssignment,
+  getPersonRoleForWorkAllocation,
+  getRoleCategory,
+  getRoleCategoryForWorkAllocation,
+  getRoleCategoryTitle,
+  PersonRole,
+  RoleCategory,
+} from '@hmcts/rpx-xui-core-lib/ui/find-person';
 
 const asHttp = fake => /** @type {import('@angular/common/http').HttpClient} */ (/** @type {unknown} */ (fake));
 const storage = getItem => ({ getItem, setItem() {}, removeItem() {}, clear() {} });
@@ -18,6 +29,97 @@ const people = [
   { idamId: 'a', firstName: 'Alex', lastName: 'A', email: 'a@example.test', roleCategories: [] },
   { idamId: 'b', firstName: 'Blair', lastName: 'B', email: 'b@example.test', roleCategories: [] },
 ];
+
+test('find-person PersonModel preserves role category titles for case-role empty states', () => {
+  const categories = [
+    RoleCategory.LEGAL_OPERATIONS,
+    RoleCategory.CTSC,
+    RoleCategory.JUDICIAL,
+    RoleCategory.ADMIN,
+    RoleCategory.ENFORCEMENT,
+    RoleCategory.PROFESSIONAL,
+    RoleCategory.CITIZEN,
+    RoleCategory.ALL,
+  ];
+
+  assert.deepEqual(categories.map(getRoleCategoryTitle), [
+    'legal Ops', 'CTSC', 'judicial', 'admin', 'enforcement', 'legal Ops', 'legal Ops', 'legal Ops',
+  ]);
+  assert.equal(getRoleCategoryTitle(/** @type {RoleCategory} */ ('UNKNOWN_CATEGORY')), 'legal Ops');
+});
+
+test('find-person PersonModel maps general person roles with the All fallback', () => {
+  assert.equal(getRoleCategory(PersonRole.ALL), RoleCategory.ALL);
+  assert.equal(getRoleCategory(PersonRole.LEGAL_OPERATIONS), RoleCategory.LEGAL_OPERATIONS);
+  assert.equal(getRoleCategory(PersonRole.ADMIN), RoleCategory.ADMIN);
+  assert.equal(getRoleCategory(PersonRole.CTSC), RoleCategory.CTSC);
+  assert.equal(getRoleCategory(PersonRole.JUDICIAL), RoleCategory.ALL);
+  assert.equal(getRoleCategory(PersonRole.ENFORCEMENT), RoleCategory.ENFORCEMENT);
+  assert.equal(getRoleCategory(/** @type {PersonRole} */ ('Missing Role')), RoleCategory.ALL);
+});
+
+test('find-person PersonModel maps work allocation categories with the null fallback', () => {
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.JUDICIAL), RoleCategory.JUDICIAL);
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.LEGAL_OPERATIONS), RoleCategory.LEGAL_OPERATIONS);
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.ADMIN), RoleCategory.ADMIN);
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.CTSC), RoleCategory.CTSC);
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.ENFORCEMENT), RoleCategory.ENFORCEMENT);
+  assert.equal(getRoleCategoryForWorkAllocation(PersonRole.ALL), null);
+  assert.equal(getRoleCategoryForWorkAllocation(/** @type {PersonRole} */ ('Missing Role')), null);
+});
+
+test('find-person PersonModel resolves combined category precedence and the Legal Ops default', () => {
+  assert.equal(getPersonRole(['UNKNOWN']), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRole([RoleCategory.JUDICIAL]), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRole([RoleCategory.PROFESSIONAL]), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRole([RoleCategory.CITIZEN]), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRole([]), PersonRole.LEGAL_OPERATIONS);
+
+  const categories = [RoleCategory.ENFORCEMENT];
+  assert.equal(getPersonRole(categories), PersonRole.ENFORCEMENT);
+  categories.push(RoleCategory.LEGAL_OPERATIONS);
+  assert.equal(getPersonRole(categories), PersonRole.LEGAL_OPERATIONS);
+  categories.push(RoleCategory.CTSC);
+  assert.equal(getPersonRole(categories), PersonRole.CTSC);
+  categories.push(RoleCategory.ADMIN);
+  assert.equal(getPersonRole(categories), PersonRole.ADMIN);
+  assert.equal(getPersonRole([...categories].reverse()), PersonRole.ADMIN);
+});
+
+test('find-person PersonModel maps work allocation roles and throws the legacy invalid category error', () => {
+  assert.equal(getPersonRoleForWorkAllocation(RoleCategory.LEGAL_OPERATIONS), 'Legal Ops');
+  assert.equal(getPersonRoleForWorkAllocation(RoleCategory.ADMIN), 'Admin');
+  assert.equal(getPersonRoleForWorkAllocation(RoleCategory.JUDICIAL), 'Judicial');
+  assert.equal(getPersonRoleForWorkAllocation(RoleCategory.CTSC), 'CTSC');
+  assert.equal(getPersonRoleForWorkAllocation(RoleCategory.ENFORCEMENT), 'Enforcement');
+  assert.throws(() => getPersonRoleForWorkAllocation(/** @type {RoleCategory} */ ('some')), {
+    name: 'Error',
+    message: 'Invalid roleCategory some',
+  });
+});
+
+test('find-person PersonModel maps Allocate Role categories with the null fallback', () => {
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.LEGAL_OPERATIONS), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.ADMIN), PersonRole.ADMIN);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.CTSC), PersonRole.CTSC);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.ENFORCEMENT), PersonRole.ENFORCEMENT);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.JUDICIAL), null);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.PROFESSIONAL), null);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.CITIZEN), null);
+  assert.equal(getPersonRoleForAllocateRole(RoleCategory.ALL), null);
+  assert.equal(getPersonRoleForAllocateRole(/** @type {RoleCategory} */ ('UNKNOWN')), null);
+});
+
+test('find-person PersonModel maps task assignment roles with the All fallback', () => {
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.JUDICIAL), PersonRole.JUDICIAL);
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.LEGAL_OPERATIONS), PersonRole.LEGAL_OPERATIONS);
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.ADMIN), PersonRole.ADMIN);
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.ENFORCEMENT), PersonRole.ENFORCEMENT);
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.CTSC), PersonRole.ALL);
+  assert.equal(getPersonRoleForTaskAssignment(RoleCategory.ALL), PersonRole.ALL);
+  assert.equal(getPersonRoleForTaskAssignment(/** @type {RoleCategory} */ ('UNKNOWN')), PersonRole.ALL);
+  assert.equal(getPersonRoleForTaskAssignment(/** @type {RoleCategory} */ (/** @type {unknown} */ (null))), PersonRole.ALL);
+});
 
 test('find-person overlapping caseworker requests retain their own assigned-user filters', () => {
   const { service, calls } = fixture(); const received = [];
@@ -34,6 +136,11 @@ test('find-person preserves public mapping state and role precedence', () => {
   const workers = [{...people[0], roleCategories: [RoleCategory.ADMIN, RoleCategory.CTSC]}, people[1]];
   assert.deepEqual(service.mapCaseworkers(workers, RoleCategory.CTSC).map(person => [person.id, person.domain]), [['a', PersonRole.ADMIN], ['b', PersonRole.LEGAL_OPERATIONS]]);
   assert.deepEqual(service.searchInCaseworkers(workers, options('ignored')).map(person => person.id), ['b']);
+
+  service.userId = '';
+  assert.deepEqual(service.searchInCaseworkers(workers, {
+    ...options([]), userRole: PersonRole.JUDICIAL,
+  }).map(person => person.id), ['b']);
 });
 
 test('find-person Enforcement role filters categories and preserves source role precedence', () => {

@@ -782,7 +782,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
   const expected = new Map([
     ['e2e/src/address.spec.ts', ['0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea', { active: 6, skipped: 0 }, 'mapped']],
     ['e2e/src/lifecycle.spec.ts', ['3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7', { active: 17, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'partial']],

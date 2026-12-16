@@ -1053,8 +1053,8 @@
                 "active": 10,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "The current Enforcement role-precedence scenario is crosswalked; other PersonModel helper cases remain outside this slice."
+              "disposition": "mapped",
+              "rationale": "All ten current source assertions map to required direct public helper contracts in common-person-model-public-contract. Consumer and owner acceptance remain open."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
@@ -58292,9 +58292,9 @@
       ]
     },
     {
-      "id": "common-find-person-enforcement-role",
+      "id": "common-person-model-public-contract",
       "family": "common",
-      "contract": "FindPerson filters Enforcement caseworkers and maps source role precedence.",
+      "contract": "The public Core PersonModel helpers preserve case-role labels and the distinct general, work-allocation, allocation and task-assignment role mappings.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/models/person.model.spec.ts",
@@ -58305,20 +58305,168 @@
             "skipped": 0
           },
           "scenarios": [
-            "should return the person role for a set of role categories"
+            "should return the role category title",
+            "should return the role category for a person role",
+            "should return the role category for a person role for work allocation",
+            "should return the person role for a set of role categories",
+            "should return the person role for work allocation",
+            "should return the person role for Allocate Role",
+            "should return JUDICIAL role for JUDICIAL category",
+            "should return LEGAL_OPERATIONS role for LEGAL_OPERATIONS category",
+            "should return ADMIN role for ADMIN category",
+            "should return ALL role for unknown category"
           ],
+          "skippedScenarios": [],
           "caseMappings": [
             {
-              "sourceScenario": "should return the person role for a set of role categories",
+              "sourceScenario": "should return the role category title",
+              "sourceLine": 5,
               "coreIds": [
-                "find-person preserves public mapping state and role precedence",
-                "find-person Enforcement role filters categories and preserves source role precedence"
+                "find-person PersonModel preserves role category titles for case-role empty states"
               ],
-              "status": "split-evidence",
-              "note": "Existing Core coverage proves the pre-existing Admin/CTSC/Legal Ops order; the new Enforcement fixture proves Enforcement-only maps to Enforcement and Enforcement plus Legal Ops resolves to Legal Ops. Other PersonModel helper functions remain outside this slice."
+              "status": "mapped",
+              "note": "The public Core helper returns all five case-sensitive labels and preserves the default for unsupported categories."
+            },
+            {
+              "sourceScenario": "should return the role category for a person role",
+              "sourceLine": 13,
+              "coreIds": [
+                "find-person PersonModel maps general person roles with the All fallback"
+              ],
+              "status": "mapped",
+              "note": "The general mapping retains All for both Judicial and unsupported person roles."
+            },
+            {
+              "sourceScenario": "should return the role category for a person role for work allocation",
+              "sourceLine": 22,
+              "coreIds": [
+                "find-person PersonModel maps work allocation categories with the null fallback"
+              ],
+              "status": "mapped",
+              "note": "The work-allocation inverse includes Judicial and keeps the null fallback."
+            },
+            {
+              "sourceScenario": "should return the person role for a set of role categories",
+              "sourceLine": 31,
+              "coreIds": [
+                "find-person PersonModel resolves combined category precedence and the Legal Ops default"
+              ],
+              "status": "mapped",
+              "note": "The public helper preserves precedence through Enforcement, Legal Ops, CTSC and Admin, and the default for unknown roles."
+            },
+            {
+              "sourceScenario": "should return the person role for work allocation",
+              "sourceLine": 42,
+              "coreIds": [
+                "find-person PersonModel maps work allocation roles and throws the legacy invalid category error"
+              ],
+              "status": "mapped",
+              "note": "The public helper returns all five literal labels and throws the same Error for an invalid category."
+            },
+            {
+              "sourceScenario": "should return the person role for Allocate Role",
+              "sourceLine": 62,
+              "coreIds": [
+                "find-person PersonModel maps Allocate Role categories with the null fallback"
+              ],
+              "status": "mapped",
+              "note": "The public Allocate Role helper supports the four accepted categories and returns null for excluded categories in the pinned spec."
+            },
+            {
+              "sourceScenario": "should return JUDICIAL role for JUDICIAL category",
+              "sourceLine": 74,
+              "coreIds": [
+                "find-person PersonModel maps task assignment roles with the All fallback"
+              ],
+              "status": "mapped",
+              "note": "Task assignment maps Judicial to the explicit Judicial role."
+            },
+            {
+              "sourceScenario": "should return LEGAL_OPERATIONS role for LEGAL_OPERATIONS category",
+              "sourceLine": 80,
+              "coreIds": [
+                "find-person PersonModel maps task assignment roles with the All fallback"
+              ],
+              "status": "mapped",
+              "note": "Task assignment maps Legal Operations to the explicit Legal Ops role."
+            },
+            {
+              "sourceScenario": "should return ADMIN role for ADMIN category",
+              "sourceLine": 86,
+              "coreIds": [
+                "find-person PersonModel maps task assignment roles with the All fallback"
+              ],
+              "status": "mapped",
+              "note": "Task assignment maps Admin to the explicit Admin role."
+            },
+            {
+              "sourceScenario": "should return ALL role for unknown category",
+              "sourceLine": 92,
+              "coreIds": [
+                "find-person PersonModel maps task assignment roles with the All fallback"
+              ],
+              "status": "mapped",
+              "note": "Task assignment maps unknown categories to All. Tests also cover the CTSC distinction and a missing route value."
             }
           ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "find-person PersonModel preserves role category titles for case-role empty states"
         },
+        {
+          "lane": "unit",
+          "id": "find-person PersonModel maps general person roles with the All fallback"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person PersonModel maps work allocation categories with the null fallback"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person PersonModel resolves combined category precedence and the Legal Ops default"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person PersonModel maps work allocation roles and throws the legacy invalid category error"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person PersonModel maps Allocate Role categories with the null fallback"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person PersonModel maps task assignment roles with the All fallback"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-person"
+      ],
+      "disposition": "reuse",
+      "rationale": "All ten pinned cases map to direct tests of the packaged public entry point. Current Webapp case-role, allocation and task-assignment code still imports the corresponding CommonLib functions.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/models/person.model.spec.ts",
+        "tests/find-person/find-person.test.mjs",
+        "tests/fixtures/package/consumer.ts",
+        "https://github.com/hmcts/rpx-xui-webapp/blob/a7d9a8f8ab60205294b7523200ea43c7025796c7/src/role-access/components/case-roles-table/case-roles-table.component.ts#L41-L44"
+      ],
+      "owner": {
+        "role": "CommonLib FindPerson and Webapp Work Allocation capability maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer import cutover, real lookup behavior and application acceptance remain open."
+      ]
+    },
+    {
+      "id": "common-find-person-enforcement-role",
+      "family": "common",
+      "contract": "FindPerson filters Enforcement caseworkers and maps source role precedence.",
+      "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
           "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
@@ -58360,9 +58508,8 @@
         "@hmcts/rpx-xui-core-lib/ui/find-person"
       ],
       "disposition": "reuse",
-      "rationale": "This is a current-source Enforcement slice only. The two mapped source scenarios cover caseworker role routing and role precedence; they do not establish parity for every PersonModel helper or a consuming application journey.",
+      "rationale": "This Enforcement slice links the Caseworker service behavior and its supporting role precedence checks. The public PersonModel assertions are covered in common-person-model-public-contract.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/models/person.model.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
         "tests/find-person/find-person.test.mjs",
         "tests/find-person-component/contracts.test.mjs"
@@ -58374,7 +58521,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core has no direct equivalent for all source PersonModel title and work-allocation helper assertions.",
         "Rendered consumer selection, external identity data and human acceptance remain separate gates."
       ]
     },
