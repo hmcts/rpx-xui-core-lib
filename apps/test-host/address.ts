@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, importProvidersFrom } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideHttpClient } from '@angular/common/http';
 import { AddressService, WriteAddressModule } from '@hmcts/rpx-xui-core-lib/ui/address';
 
@@ -30,7 +30,36 @@ class AddressGallery {
   isInternational?: boolean;
 }
 
+@Component({
+  selector: 'core-test-host',
+  imports: [WriteAddressModule],
+  template: `<main><h1>Manual address inputs</h1>
+    <button type="button" (click)="submissionAttempted = !submissionAttempted">Toggle address errors</button>
+    <button type="button" (click)="international = !international">Toggle international address</button>
+    <xuilib-write-address-inputs [formGroup]="form" [isInternational]="international"
+      [submissionAttempted]="submissionAttempted" />
+  </main>`,
+})
+class AddressInputsGallery {
+  readonly form = new FormGroup({
+    address: new FormGroup({
+      addressLine1: new FormControl('', Validators.required),
+      addressLine2: new FormControl(''),
+      addressLine3: new FormControl(''),
+      postTown: new FormControl('', Validators.required),
+      county: new FormControl(''),
+      postCode: new FormControl('', Validators.required),
+      country: new FormControl('', Validators.required),
+    }),
+  });
+  submissionAttempted = false;
+  international = false;
+}
+
 export function startAddressGallery() {
+  if (new URLSearchParams(window.location.search).get('inputs') === '1') {
+    return bootstrapApplication(AddressInputsGallery);
+  }
   return bootstrapApplication(AddressGallery, {
     providers: [provideHttpClient(), importProvidersFrom(WriteAddressModule), AddressService],
   });

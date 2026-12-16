@@ -261,8 +261,8 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 8);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 9);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 9);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 8);
   assert.equal(mappings.filter(item => item.status === 'unmapped').length, 2);
   assert.ok(mappings.filter(item => item.status === 'unmapped').every(item => item.coreIds.length === 0));
   assert.ok(mappings.filter(item => item.status !== 'unmapped').every(item => item.coreIds.length > 0));
@@ -270,6 +270,12 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.equal(replacement?.status, 'mapped');
   assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
+  const address = mappings.find(item => item.sourceScenario === 'renders UK address-input validation and switches to the international contract');
+  const addressId = { projectName: 'chromium', title: 'manual address input errors follow the selected UK or international mode', feature: 'address', file: 'tests/browser/address/address.spec.mjs' };
+  assert.deepEqual([address?.sourceLine, address?.status, address?.coreIds], [82, 'mapped', [addressId.title]]);
+  assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === addressId.title));
+  assert.ok(inventory.browser.required.some(item => item.projectName === addressId.projectName && item.title === addressId.title && item.file === addressId.file && item.feature === addressId.feature));
+  assert.match(address?.note ?? '', /MO registration wiring.*consumer acceptance remain open/);
   assert.equal(group.consumerAcceptance, 'pending');
   assert.ok(group.gaps.some(gap => /terms display scenarios have no equivalent public Core display API/i.test(gap)));
 });
@@ -4424,7 +4430,11 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   const legacy = group?.legacy.find(item => item.path === readPath);
   assert.deepEqual(source?.skippedScenarios, [disabled]);
   assert.deepEqual(legacy?.skippedScenarios, [disabled]);
-  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*multiple FlagLauncher instance selection.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  const launcher = legacy?.caseMappings.find(item => item.sourceScenario === 'should extract the correct flags-related data for a given FlagLauncher field instance');
+  const launcherId = 'Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs';
+  assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'partial', [launcherId]]);
+  assert.match(launcher?.note ?? '', /raw 9-to-1 count, field identifiers and role assertions remain uncovered/);
+  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles for multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter-specific subtype row.*exact active PF0021 label markup\/capitalization/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');

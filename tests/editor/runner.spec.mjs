@@ -863,6 +863,33 @@ test('Toolkit case flag read workflow renders external support without case-leve
   expect(errors).toEqual([]);
 });
 
+test('Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsReadHost('internal', 'primary'));
+
+  const workflow = page.getByTestId('case-flags-workflow');
+  await expect(workflow.getByRole('heading', { name: 'Case flags', exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Applicant One', exact: true })
+    .getByText('Active non-PVP flag', { exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Case level flags', exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Support Applicant', exact: true })).toHaveCount(0);
+
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsReadHost('internal', 'secondary'));
+
+  await expect(workflow.getByRole('heading', { name: 'Case flags', exact: true })).toBeVisible();
+  const supportFlags = workflow.getByRole('table', { name: 'Support Applicant', exact: true });
+  await expect(supportFlags).toBeVisible();
+  await expect(workflow.getByRole('table')).toHaveCount(1);
+  await expect(supportFlags.locator('tbody > tr')).toHaveCount(1);
+  await expect(supportFlags.getByRole('cell', { name: 'Communication support', exact: true })).toBeVisible();
+  await expect(supportFlags.getByRole('cell', { name: 'Telephone interpreter requested', exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Applicant One', exact: true })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('Toolkit case edit form validation accepts corrected required values and preserves optional values', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createCaseEditFormValidationHost());

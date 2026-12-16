@@ -3044,7 +3044,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
           "disposition": "partial",
-          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 17 active cases and one disabled case have scenario-level mappings. Core directly asserts null-details merging, falsy-value omission and external no-groupId separation. Full grouped merge/date-ordering matrices, multiple launcher selection, journey-version variants and the no-value CaseField behavior remain partial.",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 17 active cases and one disabled case have scenario-level mappings. Core directly asserts null-details merging, falsy-value omission and external no-groupId separation. Full grouped merge/date-ordering matrices, raw counts, field identifiers and roles for multiple launcher instances, journey-version variants and the no-value CaseField behavior remain partial.",
           "sourceSpecSha256": "5d22c46f724b957564eb7100f8a951ea10184891dc63a64ca62839e145e86685",
           "caseInventory": {
             "active": 17,
@@ -10191,9 +10191,10 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "Keep the real IndexedDB/cookie and physically installed cache-cohort journeys. The expiry cases now hold the refresh response, verify the Welsh host is active while expired text stays absent, then release and verify fresh output/cache/request count. This remains controlled transport and the declared cohorts, not deployed service or universal rollback acceptance.",
+      "rationale": "The aligned cache cohort covers legacy-to-Core expiry. A separate synthetic packed comparison reloads each Angular 20 reader against its own expired Welsh row, holds one same-origin refresh POST while the pending text is displayed, then verifies the fresh translation and renewed IndexedDB row. A focused Core-only valid-row control makes no refresh request. The upstream demo, deployed endpoint and consumer acceptance remain outside this evidence.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts",
+        "https://github.com/hmcts/rpx-xui-translation/blob/b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88/playwright_tests/smoke/translation-demo.spec.ts#L161-L195",
         "tests/cache-upgrade/cache.spec.mjs",
         "tests/feature-evidence-map.json",
         "tests/browser/i18n/parity.spec.mjs",
@@ -20237,9 +20238,12 @@
               "coreIds": [
                 "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
               ],
-              "coreDrivers": [],
+              "coreDrivers": [
+                "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs"
+              ],
               "status": "partial",
-              "note": "Core checks the selected launcher’s matching tab and excludes another tab, but not the source scenario’s multiple launcher-instance selection."
+              "note": "The rendered driver mounts each valid launcher against the same two tabs and verifies that flag content stays with its own tab. The source raw 9-to-1 count, field identifiers and role assertions remain uncovered.",
+              "sourceLine": 909
             },
             {
               "sourceScenario": "should not map a Flags case field to a Flags object when the case field value is falsy",
@@ -20481,6 +20485,13 @@
           }
         },
         {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs"
+          }
+        },
+        {
           "lane": "editorUnit",
           "id": "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
         },
@@ -20558,6 +20569,7 @@
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-flags-workflow.spec.ts",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts#L909-L925",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
         "tests/editor/case-flags-read-host.ts",
         "tests/editor/runner.spec.mjs",
@@ -20570,7 +20582,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, multiple FlagLauncher instance selection, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
+        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles for multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
         "Table partials remain for the language-interpreter-specific subtype row and exact active PF0021 label markup/capitalization. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions."
       ]
     },
@@ -39286,7 +39298,7 @@
                   }
                 }
               ],
-              "boundary": "The Core cache-cohort host exercises the real IndexedDB refresh for an expired published legacy row. The pinned legacy demo host is different."
+              "boundary": "The aligned cache cohort covers legacy-to-Core expiry. The packed Angular 20 side-by-side step separately verifies that each reader reloads Welsh with its own expired IndexedDB row, makes one held refresh POST, shows pending text, and stores the fresh translation with renewed validity. The Core-only valid-row control makes no refresh request. The pinned upstream demo and application-owned endpoint behavior remain unverified by these synthetic hosts."
             }
           ]
         },
@@ -39580,7 +39592,8 @@
         "tests/browser/i18n/translation.spec.mjs",
         "tests/browser/i18n/parity.spec.mjs",
         "tests/cache-upgrade/cache.spec.mjs",
-        "tests/i18n/lib"
+        "tests/i18n/lib",
+        "tests/translation-side-by-side/comparison.spec.mjs"
       ],
       "owner": {
         "role": "Translation capability maintainer and SDET",
@@ -49452,11 +49465,11 @@
             {
               "sourceScenario": "renders UK address-input validation and switches to the international contract",
               "coreIds": [
-                "manual international entry updates the form and switches country and postcode fields",
-                "blank postcode shows an error without issuing a lookup"
+                "manual address input errors follow the selected UK or international mode"
               ],
-              "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "status": "mapped",
+              "note": "The public Core address inputs reproduce the pinned UK submission errors and the subsequent international country error and optional postcode treatment in a synthetic host. MO registration wiring, international form validity and consumer acceptance remain open.",
+              "sourceLine": 82
             }
           ]
         },
@@ -49720,6 +49733,15 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "manual address input errors follow the selected UK or international mode",
+            "feature": "address",
+            "file": "tests/browser/address/address.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "blank postcode shows an error without issuing a lookup",
             "feature": "address",
             "file": "tests/browser/address/address.spec.mjs"
@@ -49783,6 +49805,7 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/e2e/src/primitives.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/extended-coverage.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/extended-coverage.spec.ts#L82-L99",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/remaining-component-contracts.spec.ts",
         "tests/browser/gov-controls/gov-controls.spec.mjs",
         "tests/browser/gov-date/gov-date.spec.mjs",
@@ -49790,6 +49813,7 @@
         "tests/browser/hmcts-main-wrapper/hmcts-main-wrapper.spec.mjs",
         "tests/browser/pagination/pagination.spec.mjs",
         "tests/browser/service-selection/service-selection.spec.mjs",
+        "tests/browser/address/address.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -49801,7 +49825,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The two terms display scenarios have no equivalent public Core display API and remain unmapped.",
-        "Several form, error, checkbox, identity, pagination and address scenarios have partial sequences or fixture differences; the precise residual is recorded per case.",
+        "Several form, error, checkbox, identity and pagination scenarios have partial sequences or fixture differences; the precise residual is recorded per case.",
         "The gallery is synthetic. Real consumer wiring, compatibility, adoption, release, owner review and human acceptance remain pending."
       ]
     },

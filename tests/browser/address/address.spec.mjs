@@ -137,6 +137,33 @@ test('manual international entry updates the form and switches country and postc
   await expect(page.getByTestId('selected-count')).toHaveText('0');
 });
 
+test('manual address input errors follow the selected UK or international mode', async ({ page }) => {
+  await page.goto('/address?inputs=1');
+  const address = page.getByRole('group', { name: 'Enter address details', exact: true });
+  const errors = address.locator('.govuk-error-message');
+  const streetError = errors.filter({ hasText: /^Error:\s*Enter building and street$/ });
+  const townError = errors.filter({ hasText: /^Error:\s*Enter town or city$/ });
+  const postcodeError = errors.filter({ hasText: /^Error:\s*Enter a valid postcode$/ });
+  const countryError = errors.filter({ hasText: /^Error:\s*Enter country$/ });
+
+  await expect(address.getByLabel('Country', { exact: true })).toHaveCount(0);
+  await expect(address.getByLabel('Postcode', { exact: true })).toBeVisible();
+  await expect(errors).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Toggle address errors', exact: true }).click();
+  await expect(streetError).toBeVisible();
+  await expect(townError).toBeVisible();
+  await expect(postcodeError).toBeVisible();
+
+  await page.getByRole('button', { name: 'Toggle international address', exact: true }).click();
+  await expect(address.getByLabel('Country', { exact: true })).toBeVisible();
+  await expect(address.getByLabel('Postcode (Optional)', { exact: true })).toBeVisible();
+  await expect(countryError).toBeVisible();
+  await expect(streetError).toBeVisible();
+  await expect(townError).toBeVisible();
+  await expect(postcodeError).toHaveCount(0);
+});
+
 test('address entry has no automated accessibility violations', async ({ page }) => {
   await page.goto('/address');
   await page.getByRole('link', { name: "I can't enter a UK postcode" }).click();

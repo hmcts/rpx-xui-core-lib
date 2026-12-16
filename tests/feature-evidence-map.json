@@ -4682,6 +4682,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "manual address input errors follow the selected UK or international mode",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
             "title": "address entry has no automated accessibility violations",
             "feature": "address"
           }
@@ -7678,6 +7683,11 @@
           {
             "projectName": "chromium",
             "title": "Toolkit case flag read workflow renders external support without case-level flags or change controls",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs",
             "file": "tests/editor/runner.spec.mjs"
           }
         ]

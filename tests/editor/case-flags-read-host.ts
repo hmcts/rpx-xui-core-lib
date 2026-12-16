@@ -77,7 +77,7 @@ class CaseFlagsReadHost {
   }
 }
 
-export async function createCaseFlagsReadHost(mode: 'internal' | 'external') {
+export async function createCaseFlagsReadHost(mode: 'internal' | 'external', selectedLauncher?: 'primary' | 'secondary') {
   const routeLauncher = Object.assign(new CaseField(), {
     ...launcher,
     display_context_parameter: mode === 'external'
@@ -96,12 +96,25 @@ export async function createCaseFlagsReadHost(mode: 'internal' | 'external') {
         details: [flag('CASE001', 'Case-level flag', 'Judge review required', 'Inactive', '2025-01-01T10:00:00.000')]
       })];
 
+  const tabs = [{ id: 'case-flags', fields: routeFields }];
+  if (mode === 'internal' && selectedLauncher) {
+    const supportLauncher = Object.assign(new CaseField(), { ...routeLauncher, id: 'support-flags-workflow' });
+    tabs.push({
+      id: 'support-flags',
+      fields: [supportLauncher, flagsField('supportApplicantFlags', {
+        partyName: 'Support Applicant', roleOnCase: 'Applicant',
+        details: [flag('SUPPORT001', 'Communication support', 'Telephone interpreter requested', 'Active', '2025-01-08T10:00:00.000')]
+      })]
+    });
+    if (selectedLauncher === 'secondary') hostLauncher = supportLauncher;
+  }
+
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule, FlagsReadModule],
     declarations: [CaseFlagsReadHost],
     providers: [
-      { provide: ActivatedRoute, useValue: { snapshot: { data: { case: { tabs: [{ id: 'case-flags', fields: routeFields }] } } } } },
+      { provide: ActivatedRoute, useValue: { snapshot: { data: { case: { tabs } } } } },
       { provide: Router, useValue: { navigate: () => Promise.resolve(true) } },
       { provide: CaseFlagStateService, useValue: {} },
       { provide: RpxTranslationService, useValue: { language: 'en', language$: of('en'), getTranslation$: (phrase: string) => of(phrase) } }

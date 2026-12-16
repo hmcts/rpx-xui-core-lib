@@ -859,6 +859,7 @@ addedBrowserJourneys.push(
   'blank postcode shows an error without issuing a lookup',
   'an empty lookup is not selectable and emits no address selection',
   'manual international entry updates the form and switches country and postcode fields',
+  'manual address input errors follow the selected UK or international mode',
   'address entry has no automated accessibility violations'
 );
 addedBrowserJourneys.push('invitation submits exact details and two selected permissions once', 'invitation removes an unchecked permission before keyboard submission', 'invitation clears parent validation after correction and retains the name hint');
