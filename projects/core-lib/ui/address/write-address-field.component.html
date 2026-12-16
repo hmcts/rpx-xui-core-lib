@@ -5,7 +5,8 @@
   @if (postcodeLookupVisible()) {
     <div>
       <span class="govuk-label"><strong>Provide address details</strong></span>
-      <div class="govuk-body postcode-lookup" [class.govuk-form-group--error]="missingPostcode || postcodeErrorPresent(true)">
+      <div class="govuk-body postcode-lookup" [attr.id]="lookupTargetId || null" [attr.tabindex]="lookupTargetId ? -1 : null"
+        [class.govuk-form-group--error]="missingPostcode || postcodeErrorPresent(true)">
         <label for="postcodeInput"><span class="govuk-hint">Enter a UK postcode</span></label>
         @if (missingPostcode || postcodeErrorPresent(true)) {
           <p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span>{{ postcodeErrorMessage }}</p>

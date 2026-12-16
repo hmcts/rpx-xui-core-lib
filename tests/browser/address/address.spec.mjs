@@ -11,6 +11,10 @@ test('address lookup uses the external endpoint and writes the selected public m
     ] } });
   });
   await page.goto('/address');
+  const lookup = page.locator('xuilib-write-address-field .postcode-lookup');
+  await expect(lookup).toBeVisible();
+  await expect(lookup).not.toHaveAttribute('id');
+  await expect(lookup).not.toHaveAttribute('tabindex');
   await expect(page.getByRole('link', { name: "I can't enter a UK postcode", exact: true })).toBeVisible();
   await page.getByLabel('Enter a UK postcode').fill('sw1a 2aa');
   await page.getByRole('button', { name: 'Find address' }).click();
@@ -38,16 +42,45 @@ test('blank postcode shows an error without issuing a lookup', async ({ page }) 
   page.on('request', request => {
     if (new URL(request.url()).pathname === '/external/addresses') requests.push(request.url());
   });
-  await page.goto('/address');
+  await page.goto('/address?summary=1');
   await page.route('**/external/addresses?postcode=SW1A2AA', route => route.fulfill({ json: { results: [] } }));
-  await page.getByRole('button', { name: 'Find address' }).click();
-  await expect(page.getByText('Enter a valid postcode')).toBeVisible();
+  const findAddress = page.getByRole('button', { name: 'Find address', exact: true });
+  await findAddress.click();
+  await expect(findAddress).toBeFocused();
+  await expect(page.locator('xuilib-write-address-field').getByText('Enter a valid postcode')).toBeVisible();
+  expect(requests).toEqual([]);
+
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: "I can't enter a UK postcode", exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  const summary = page.getByRole('alert', { name: 'There is a problem' });
+  await expect(summary.getByText('Enter a valid postcode', { exact: true })).toBeVisible();
+  const errorLink = summary.getByRole('link', { name: 'Enter a valid postcode', exact: true });
+  await expect(errorLink).toHaveAttribute('href', '#addressLookup');
+  await expect(summary).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(errorLink).toBeFocused();
+  await page.keyboard.press('Enter');
+
+  const lookup = page.locator('#addressLookup');
+  await expect(lookup).toHaveCount(1);
+  await expect(lookup).toBeFocused();
+  const postcode = lookup.getByLabel('Enter a UK postcode', { exact: true });
+  const postcodeError = lookup.getByText('Enter a valid postcode');
+  await expect(postcodeError).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(postcode).toBeFocused();
   expect(requests).toEqual([]);
   await expect(page.getByTestId('address-selectable')).toHaveText('false');
-  await page.getByLabel('Enter a UK postcode').fill('SW1A 2AA');
-  await page.getByRole('button', { name: 'Find address' }).click();
-  await expect(page.getByText('Enter a valid postcode')).toBeHidden();
+  await expect(page.getByTestId('selected-count')).toHaveText('0');
+  await postcode.fill('SW1A 2AA');
+  await findAddress.click();
+  await expect(postcodeError).toBeHidden();
+  await expect(errorLink).toBeVisible();
   await expect(page.getByLabel('Select an address')).toContainText('No address found');
+  await expect(page.getByTestId('selected-count')).toHaveText('0');
   expect(requests).toHaveLength(1);
 });
 

@@ -1006,6 +1006,16 @@
           "note": "Change-scoped current-source records; this overlay is not a full CommonLib inventory refresh.",
           "testFiles": [
             {
+              "path": "e2e/src/address.spec.ts",
+              "sourceSpecSha256": "0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea",
+              "caseInventory": {
+                "active": 6,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "Current source lines 5–16 are explicitly mapped in common-address-browser-journeys. The other five scenarios retain their existing group-level evidence."
+            },
+            {
               "path": "e2e/src/lifecycle.spec.ts",
               "sourceSpecSha256": "3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7",
               "caseInventory": {
@@ -21009,7 +21019,12 @@
       "legacy": [
         {
           "path": "e2e/src/address.spec.ts",
-          "runner": "Playwright against CommonLib address demo (source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e)",
+          "runner": "Playwright against CommonLib address demo (source master commit 1594ec65f6262368fb7e013c773961dd59aecf81)",
+          "sourceSpecSha256": "0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
           "scenarios": [
             "blank postcode shows an error without issuing a lookup",
             "lookup normalizes postcode and emits the parsed selected address once",
@@ -21017,6 +21032,17 @@
             "empty lookup has no selectable address and emits no selection",
             "HTTP 500 lookup clears address options and preserves the empty contract",
             "manual international entry updates real nested controls and toggles country and postcode labels"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "blank postcode shows an error without issuing a lookup",
+              "sourceLine": 5,
+              "coreIds": [
+                "blank postcode shows an error without issuing a lookup"
+              ],
+              "status": "mapped",
+              "note": "CommonLib checks the postcode validation text inside #addressLookup, no lookup request and zero address selections. The Core host opts into that anchor with lookupTargetId=\"addressLookup\". The keyboard error-summary journey adds proof for the composition of the two Core components."
+            }
           ]
         }
       ],
@@ -21064,6 +21090,7 @@
       "rationale": "Core verifies the public address component in its installed test host with controlled HTTP responses, exact normalized request values, emitted selection state, empty and failed results, and international form inputs. It uses a redesigned standalone component and synthetic address data; live address-provider responses and consuming-application integration are not asserted.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/address.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/address.spec.ts#L5-L16",
         "tests/browser/address/address.spec.mjs",
         "apps/test-host/address.ts",
         "tests/contracts.json",
@@ -21076,7 +21103,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The local test host uses synthetic address-provider responses; consuming-application wiring, live provider behavior, and production Welsh content remain separate acceptance checks."
+        "The local test host uses synthetic address-provider responses; consuming-application wiring, live provider behavior, and production Welsh content remain separate acceptance checks.",
+        "Manage Organisations must wire lookupTargetId to addressLookup when it imports the Core component and validate the registration journey in the app."
       ]
     },
     {
