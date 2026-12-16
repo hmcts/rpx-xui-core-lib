@@ -79,6 +79,39 @@
           {{updateFlagAddTranslationStepEnum.CHARACTER_LIMIT_INFO | rpxTranslate}}
         </div>
       </div>
+      <ng-container *ngIf="selectedFlag?.flagDetailDisplay?.flagDetail">
+        <div class="govuk-!-margin-bottom-4">
+          <label [for]="caseFlagFormFields.STATUS_CHANGE_REASON" class="govuk-label govuk-label--s">{{'Reason for change' | rpxTranslate}}</label>
+          <div id="add-translation-status-reason-error" class="govuk-error-message" *ngIf="statusReasonCharLimitErrorMessage">
+            <span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{statusReasonCharLimitErrorMessage | rpxTranslate}}
+          </div>
+          <textarea class="govuk-textarea" rows="5"
+                    [id]="caseFlagFormFields.STATUS_CHANGE_REASON"
+                    [name]="caseFlagFormFields.STATUS_CHANGE_REASON"
+                    [formControlName]="caseFlagFormFields.STATUS_CHANGE_REASON"
+                    aria-describedby="add-translation-status-reason-info add-translation-status-reason-error">
+          </textarea>
+          <div id="add-translation-status-reason-info" class="govuk-hint govuk-character-count__message">
+            {{updateFlagAddTranslationStepEnum.CHARACTER_LIMIT_INFO | rpxTranslate}}
+          </div>
+        </div>
+
+        <div class="govuk-!-margin-bottom-4">
+          <label [for]="caseFlagFormFields.STATUS_CHANGE_REASON_WELSH" class="govuk-label govuk-label--s">{{'Reason for change (Welsh)' | rpxTranslate}}</label>
+          <div id="add-translation-status-reason-welsh-error" class="govuk-error-message" *ngIf="statusReasonWelshCharLimitErrorMessage">
+            <span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{statusReasonWelshCharLimitErrorMessage | rpxTranslate}}
+          </div>
+          <textarea class="govuk-textarea" rows="5"
+                    [id]="caseFlagFormFields.STATUS_CHANGE_REASON_WELSH"
+                    [name]="caseFlagFormFields.STATUS_CHANGE_REASON_WELSH"
+                    [formControlName]="caseFlagFormFields.STATUS_CHANGE_REASON_WELSH"
+                    aria-describedby="add-translation-status-reason-welsh-info add-translation-status-reason-welsh-error">
+          </textarea>
+          <div id="add-translation-status-reason-welsh-info" class="govuk-hint govuk-character-count__message">
+            {{updateFlagAddTranslationStepEnum.CHARACTER_LIMIT_INFO | rpxTranslate}}
+          </div>
+        </div>
+      </ng-container>
     </div>
   </div>
 </ng-container>

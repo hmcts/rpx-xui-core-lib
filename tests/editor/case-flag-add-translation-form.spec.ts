@@ -147,7 +147,8 @@ describe('Case flag translation form', () => {
       '#add-translation-flag-comments-char-limit-error',
       '#add-translation-flag-comments-welsh-char-limit-error'
     ];
-    const textareas = Array.from(fixture.nativeElement.querySelectorAll('textarea')) as HTMLTextAreaElement[];
+    const textareas = (Array.from(fixture.nativeElement.querySelectorAll('textarea')) as HTMLTextAreaElement[])
+      .filter(textarea => fields.some(field => field === textarea.id));
     expect(textareas.map(textarea => textarea.name)).toEqual(fields);
     expect(textareas.map(textarea => textarea.id)).toEqual(fields);
 
@@ -177,6 +178,34 @@ describe('Case flag translation form', () => {
     fixture.destroy();
   });
 
+  it('renders and validates both status reason translation inputs', async () => {
+    await configureTranslationForm();
+    const { fixture, formGroup } = renderTranslationForm(savedFlag('FL1'));
+    try {
+      const root = fixture.nativeElement as HTMLElement;
+      const fields = [
+        { name: CaseFlagFormFields.STATUS_CHANGE_REASON, label: 'Reason for change' },
+        { name: CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH, label: 'Reason for change (Welsh)' }
+      ];
+      for (const { name, label } of fields) {
+        expect(root.querySelector(`label[for="${name}"]`)?.textContent).toBe(label);
+        const input = root.querySelector<HTMLTextAreaElement>(`#${name}`)!;
+        expect(input.name).toBe(name);
+        input.value = 'x'.repeat(201);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(formGroup.get(name)?.value).toBe(input.value);
+      }
+      fixture.componentInstance.onNext();
+      fixture.changeDetectorRef.detectChanges();
+
+      expect(fixture.componentInstance.errorMessages.map(error => error.fieldId)).toEqual(fields.map(field => field.name));
+      expect(root.querySelector('#add-translation-status-reason-error')).not.toBeNull();
+      expect(root.querySelector('#add-translation-status-reason-welsh-error')).not.toBeNull();
+    } finally {
+      fixture.destroy();
+    }
+  });
+
   it('hides both Other description fields for a different flag or no selection', async () => {
     await configureTranslationForm();
     for (const selectedFlag of [savedFlag('FL1'), null]) {
@@ -185,7 +214,8 @@ describe('Case flag translation form', () => {
         const root = fixture.nativeElement as HTMLElement;
         expect(Array.from(root.querySelectorAll('textarea'), textarea => textarea.id)).toEqual([
           CaseFlagFormFields.COMMENTS,
-          CaseFlagFormFields.COMMENTS_WELSH
+          CaseFlagFormFields.COMMENTS_WELSH,
+          ...(selectedFlag ? [CaseFlagFormFields.STATUS_CHANGE_REASON, CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH] : [])
         ]);
         expect(root.querySelector(`label[for="${CaseFlagFormFields.OTHER_FLAG_DESCRIPTION}"]`)).toBeNull();
         expect(root.querySelector(`label[for="${CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH}"]`)).toBeNull();

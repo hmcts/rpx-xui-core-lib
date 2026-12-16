@@ -68,10 +68,12 @@
         <div id="update-flag-status-reason-char-limit-error" class="govuk-error-message" *ngIf="statusReasonCharLimitErrorMessage">
           <span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{statusReasonCharLimitErrorMessage | rpxTranslate}}
         </div>
-        <textarea class="govuk-textarea"
+        <textarea *ngIf="statusReasonControl() as reasonControl"
+                  class="govuk-textarea"
                   [id]="caseFlagFormFields.STATUS_CHANGE_REASON"
                   [name]="caseFlagFormFields.STATUS_CHANGE_REASON"
-                  [formControlName]="caseFlagFormFields.STATUS_CHANGE_REASON"
+                  [formControl]="reasonControl"
+                  [attr.lang]="statusReasonLanguage"
                   rows="5"
                   aria-describedby="update-flag-comments-hint-external update-flag-status-hint update-flag-status-reason-char-limit-info
                   update-flag-status-reason-char-limit-error">

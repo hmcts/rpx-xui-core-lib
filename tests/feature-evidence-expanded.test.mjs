@@ -213,13 +213,13 @@ test('Toolkit case-edit generic errors maps only the pinned construction asserti
   const counts = { active: 1, skipped: 0 };
 
   assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
-  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
   for (const records of [toolkit.testFiles, current?.testFiles]) {
     assert.deepEqual(records?.filter(item => item.path === path)
       .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
   }
   assert.equal(group?.legacy.length, 1);
   const [source] = group.legacy;
+  assert.match(source.runner, new RegExp(revision));
   assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios],
     [path, hash, counts, ['should initialize']]);
   assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
@@ -904,9 +904,9 @@ test('source inventories record the latest fetched masters without overwriting t
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {
     common: ['1594ec65f6262368fb7e013c773961dd59aecf81', 124, 'ee8aee229f254a318fc78a8b35fb314973689a088f839917c02036c6faa3b2d7'],
-    toolkit: ['1323f52f622aa8ca2f3af9adef120edf8124d089', 368, 'a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f'],
+    toolkit: ['b9ef152b2ea618b1ece97030fb6a00793c3bb931', 368, 'a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f'],
     translation: ['b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88', 11, '03c7e3b6736e5015b626c0c2c163667736a9f14fa20d28d7de5af419ac47d6ac'],
-    node: ['1e404174151e4c341f527a71d13b61c705cfe039', 17, 'e4c0b6f34ef4063e40fc734fe7510d6afb030098c2b0e5e99314dfe2f84e7c48']
+    node: ['15e12928c0c838aa4d830427bdca53e918725e65', 17, 'e4c0b6f34ef4063e40fc734fe7510d6afb030098c2b0e5e99314dfe2f84e7c48']
   };
 
   for (const [family, [head, count, manifestHash]] of Object.entries(expected)) {
@@ -936,7 +936,7 @@ test('source inventories record the latest fetched masters without overwriting t
     toolkitCurrent.changedOrAddedTestPaths,
     toolkitCurrent.activeTestDeclarations,
     toolkitCurrent.skippedTestDeclarations
-  ], [3, 0, 39, 42, 3659, 31]);
+  ], [3, 0, 41, 44, 3666, 31]);
   /** @type {Array<[string, string, number, string]>} */
   const toolkitOverlayExpectations = [
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts', '0402d1306e8eacc85809f990b9138e8eb4e89422388fc782f66bb628af61582a', 12, 'mapped'],
@@ -964,6 +964,59 @@ test('source inventories record the latest fetched masters without overwriting t
     item.id.title === 'selected case removal can be cancelled and reflected in confirmation' &&
     item.id.file === 'tests/browser/selected-cases/selected-cases.spec.mjs'));
   assert.ok(currentTemplates?.gaps.some(gap => /source specs listed here do not directly assert/i.test(gap)));
+});
+
+test('Toolkit current Case List and flag table keep accessibility limits and external disclosure explicit', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const { toolkit } = ledger.sources;
+  const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
+  const overlay = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const root = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/';
+  const listPath = root + 'case-list/case-list.component.spec.ts';
+  const flagPath = root + 'palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts';
+  const listGroup = ledger.groups.find(item => item.id === 'toolkit-case-list-selection-rendering');
+  const flagGroup = ledger.groups.find(item => item.id === 'toolkit-case-flags-read-workflow');
+  const listHash = '4c95c3b3372dd9a8f266370464ca5777a6da7dfd2ba929af74a85a97b9a6d4be';
+  const flagHash = 'c55664de8ad3060bfebe5715303484ca4888b9ef5baee18833485da3c20b8a50';
+
+  const assertCurrentSpec = (path, hash, active, group) => {
+    const records = overlay?.testFiles.filter(item => item.path === path);
+    const counts = { active, skipped: 0 };
+    assert.deepEqual(records?.map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
+      [['partial', hash, counts]]);
+    const spec = group.legacy.find(item => item.path === path && item.runner.includes(revision));
+    assert.equal(spec?.sourceSpecSha256, hash);
+    assert.deepEqual(spec?.caseInventory, counts);
+    assert.deepEqual(spec.scenarios, spec.caseMappings.map(item => item.sourceScenario));
+    assert.equal(group.owner.acceptance, 'pending');
+    assert.equal(group.consumerAcceptance, 'pending');
+    return spec.caseMappings;
+  };
+
+  const caseList = assertCurrentSpec(listPath, listHash, 25, listGroup);
+  assert.deepEqual(caseList.map(item => [item.sourceLine, item.status]), [
+    [105, 'partial'], [112, 'partial'], [124, 'mapped'], [135, 'mapped'],
+    [150, 'partial'], [164, 'partial'], [189, 'partial'], [252, 'partial']
+  ]);
+  assert.match(caseList[0].note, /“Select all cases in this list”.*“Select all cases”/);
+  assert.match(caseList[5].note, /exact emitted payload or call count/);
+  assert.match(caseList[6].note, /exact emitted arrays and emission counts/);
+  assert.match(caseList[7].note, /disabled-label click/);
+  for (const id of new Set(caseList.flatMap(item => item.coreIds))) {
+    const isCaseList = item => item.projectName === 'chromium' && item.title === id &&
+      item.file === 'tests/browser/case-list/case-list.spec.mjs';
+    assert.ok(inventory.browser.required.some(isCaseList), id);
+    assert.ok(listGroup.core.some(item => item.lane === 'browser' && isCaseList(item.id)), id);
+  }
+
+  const flagTable = assertCurrentSpec(flagPath, flagHash, 12, flagGroup);
+  const externalPrivacyId = 'Case flag table rendered contracts shows update reasons to internal users for Inactive and Not approved flags but hides them externally';
+  assert.deepEqual(flagTable.map(item => [item.sourceLine, item.status, item.coreIds]), [
+    [149, 'owner-gated-divergence', [externalPrivacyId]]
+  ]);
+  assert.match(flagTable[0].note, /required Core rendered contract asserts the opposite/);
+  assert.ok(inventory.editorUnit.required.includes(externalPrivacyId));
+  assert.ok(flagGroup.core.some(item => item.lane === 'editorUnit' && item.id === externalPrivacyId));
 });
 
 test('Toolkit case viewer access crosswalk pins source inventories and keeps parity gaps explicit', () => {
@@ -1512,7 +1565,7 @@ test('Toolkit profile and staff-search configuration crosswalk maps the pinned s
 });
 
 test('all migrated Node server cases have named feature groups', () => {
-  assert.equal(inventory.nodeServerUnit.required.length, 255);
+  assert.equal(inventory.nodeServerUnit.required.length, 257);
   assert.equal(mapping.suiteGroups.filter(group => group.lane === 'nodeServerUnit').length, 10);
   const html = renderMatrix('verified', mapping, {}, inventory);
   for (const feature of ['Node logger namespaces', 'Node HTTP session middleware', 'Node content security policy', 'Node authentication strategy', 'Node login handler failure completion', 'Node OIDC authentication', 'Node token refresh integration',
@@ -1523,7 +1576,7 @@ test('all migrated Node server cases have named feature groups', () => {
   assert.match(html, /62 required cases passed/);
   assert.match(html, /21 required cases passed/);
   const auth = parse(html).querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text === 'Node authentication strategy');
-  assert.match(auth.text, /31 required cases passed/);
+  assert.match(auth.text, /33 required cases passed/);
   const loginFailures = parse(html).querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text === 'Node login handler failure completion');
   assert.match(loginFailures.text, /5 required cases passed/);
 });
@@ -1776,6 +1829,43 @@ test('the pinned Node-lib test-file inventory is mapped or explicitly retired', 
   for (const group of nodeGroups) {
     for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
   }
+});
+
+test('Node Strategy current source maps both login session rotation variants', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const revision = '15e12928c0c838aa4d830427bdca53e918725e65';
+  const path = 'src/auth/models/strategy.class.spec.ts';
+  const hash = '6c28e5058e13322624dcbc05db6e3a37396eee94d59a381feb0220915768e110';
+  const node = ledger.sources.node;
+  const records = node.sourceOverlays.find(overlay => overlay.revision === revision)?.testFiles;
+  const group = ledger.groups.find(item => item.id === 'node-strategy-login-session-rotation');
+  const source = group?.legacy[0];
+  const historical = ledger.groups.find(item => item.id === 'node-log-extension-privacy');
+  const corePath = 'projects/core-lib/node/server/auth/models/strategy.class.spec.ts';
+  const cases = [false, true].map(reauthentication => ({
+    sourceScenario: `rotates the session and rejects the old cookie on login (reauthentication: ${reauthentication})`,
+    coreId: `${corePath} rotates session state on successful login (reauthentication: ${reauthentication})`
+  }));
+  const caseInventory = { active: 6, skipped: 0 };
+
+  assert.equal(records?.length, 1, 'only the changed Node source spec is overlaid');
+  assert.deepEqual([records?.[0]?.path, records?.[0]?.sourceSpecSha256, records?.[0]?.caseInventory, records?.[0]?.disposition],
+    [path, hash, caseInventory, 'mapped']);
+  assert.deepEqual([source?.path, source?.runner, source?.sourceSpecSha256, source?.caseInventory],
+    [path, `Pinned Node Lib Jest source at ${revision}`, hash, caseInventory]);
+  assert.deepEqual(source.scenarios, cases.map(({ sourceScenario }) => sourceScenario));
+  assert.deepEqual(source.caseMappings, cases.map(({ sourceScenario, coreId }) => ({
+    sourceScenario, sourceLine: 136, status: 'mapped', coreIds: [coreId]
+  })));
+  assert.deepEqual(group.core, cases.map(({ coreId }) => ({ lane: 'nodeServerUnit', id: coreId })));
+  assert.equal(historical?.legacy?.[0]?.scenarios.length, 4, 'unchanged privacy and SSO source cases retain their group');
+  assert.ok(cases.every(({ coreId }) => inventory.nodeServerUnit.required.includes(coreId)));
+  const feature = mapping.suiteGroups.find(item => item.feature === 'Node authentication strategy');
+  assert.equal(feature?.lane, 'nodeServerUnit');
+  assert.ok(feature.suiteTokens.includes(corePath));
+  assert.match(group.gaps.join(' '), /in-memory session storage.*deployed session stores.*consumer acceptance/);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
 });
 
 test('Node CSP provider mapping uses direct and packed policy identity evidence', () => {
@@ -2422,6 +2512,58 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit current case-flag writer records only the evidenced internal Welsh status-reason saves', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';
+  const hash = 'e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05';
+  const overlay = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-current-welsh-status-reason');
+  const source = group?.legacy.find(item => item.path === path);
+  const records = overlay?.testFiles.filter(item => item.path === path);
+  const writer = 'Case flag writer collection contracts ';
+  /** @type {Array<[string, number, 'mapped' | 'partial', string]>} */
+  const expected = [
+    ['should update flag in collection when updating a case flag', 753, 'partial',
+      writer + 'persists both status reasons from the translation form'],
+    ['should set only flagUpdateComment_cy when language is Welsh and only one update is made', 813, 'mapped',
+      writer + 'persists a Welsh-only status reason from the update form without replacing English'],
+    ['should set flagUpdateComment_cy to null when Welsh reason is blank and language is not Welsh', 847, 'mapped',
+      writer + 'stores a blank Welsh status reason as null when the translation form explicitly clears it']
+  ];
+  const coreOnly = [
+    writer + 'never populates the external Welsh status reason with saved internal text',
+    writer + 'keeps the default status reason control for legacy internal updates in Welsh',
+    writer + 'leaves an absent Welsh status reason absent when the empty input is untouched',
+    writer + 'discards only the English translation draft after returning to a Welsh update and deselecting translation',
+    writer + 'keeps the English reason accepted after correcting Welsh on Next and reopening the shared review form',
+    writer + 'restores saved status reasons on selecting another collection and keeps drafts only for the same flag',
+    'Case flag translation form renders and validates both status reason translation inputs',
+    'Flag update dynamic display text switches status reason languages in the open form and validates both ordinary drafts on Next'
+  ];
+  const inventoryCounts = { active: 69, skipped: 1 };
+  assert.deepEqual(records?.map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
+    [['partial', hash, inventoryCounts]]);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [hash, inventoryCounts]);
+  assert.deepEqual(source.scenarios, expected.map(([title]) => title));
+  assert.deepEqual(source.skippedScenarios, [
+    'should move the Case Flag field to the next state, and update the validity if it is at the final state (FLAG_SUMMARY)'
+  ]);
+  assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, ...item.coreIds]), expected);
+  assert.deepEqual(group.core, expected.map(([, , , id]) => ({ lane: 'editorUnit', id })));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+
+  const feature = mapping.features.find(item => item.feature === 'Case editor: flags and language');
+  for (const id of [...expected.map(([, , , coreId]) => coreId), ...coreOnly]) {
+    assert.ok(inventory.editorUnit.required.includes(id), id);
+    assert.ok(required.includes(id), id);
+    assert.ok(feature?.contracts.editorUnit.includes(id), id);
+  }
+});
+
+
 test('Toolkit current flag translation maps Other selection and keeps update reasons partial', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-current-translation-form');
@@ -2726,7 +2868,6 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
     [207, "getAMRoleName", "should return enforcement role name", 1, "unmapped", []]
   ];
 
-  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
   assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
   [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
@@ -2901,7 +3042,6 @@ test('Toolkit current payment field adapters map exactly thirteen source asserti
       ]
     }
   ];
-  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
   assert.equal(group?.legacy.length, 2);
   let caseCount = 0;
   const expectedCore = [];
@@ -5364,7 +5504,6 @@ test('Toolkit palette maps the pinned unsupported fallback through both public w
   };
 
   assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
-  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
   const current = toolkit.sourceOverlays.find(item => item.revision === revision);
   for (const records of [toolkit.testFiles, current?.testFiles]) {
     assert.deepEqual(records?.filter(item => item.path === path)
@@ -5372,6 +5511,7 @@ test('Toolkit palette maps the pinned unsupported fallback through both public w
   }
   assert.equal(group?.legacy.length, 1);
   const [source] = group.legacy;
+  assert.match(source.runner, new RegExp(revision));
   assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios], [path, hash, counts, [scenario]]);
   assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
     [[scenario, 5, 'mapped', [core.title]]]);
@@ -6067,6 +6207,37 @@ test('Toolkit LabelField pins current form-helper semantics without awarding par
   const feature = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
   assert.ok([...additiveIds, formId].every(id =>
     requiredSpecs.includes(id) && inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit session guard privacy uses the exact current source and retains the navigation difference', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts';
+  const sourceHash = '6ce0a3e8b3163f30bb2eb703425459082d41dec9faae15ef6d345b4f0c3af525';
+  const privacyId = 'SessionStorageGuard scrubs legacy authentication fields once while preserving the stored user profile';
+  const navigationId = 'SessionStorageGuard keeps accepting non-object JSON without rewriting it';
+  const writeFailureId = 'SessionStorageGuard continues navigation and retries cleanup after a storage write fails';
+  const group = ledger.groups.find(item => item.id === 'toolkit-session-storage-guard-activation');
+  const [historical, current] = group?.legacy ?? [];
+  const overlay = ledger.sources.toolkit.sourceOverlays
+    .find(item => item.revision === revision)?.testFiles.find(item => item.path === sourcePath);
+  const privacy = current?.caseMappings.find(item => item.sourceScenario === 'removes sensitive fields left in session storage by an older app version');
+  const feature = mapping.features.find(item => item.feature === 'Session guard and storage diagnostics');
+
+  assert.deepEqual([historical?.caseInventory, historical?.scenarios.length], [{ active: 4, skipped: 0 }, 4]);
+  assert.deepEqual([current?.path, current?.sourceSpecSha256, current?.caseInventory], [sourcePath, sourceHash, { active: 5, skipped: 0 }]);
+  assert.deepEqual([overlay?.sourceSpecSha256, overlay?.caseInventory, overlay?.disposition], [sourceHash, { active: 5, skipped: 0 }, 'partial']);
+  assert.deepEqual(current?.caseMappings.map(item => item.sourceScenario), current?.scenarios);
+  assert.equal(current?.caseMappings.length, 5);
+  assert.deepEqual([privacy?.sourceLine, privacy?.status, privacy?.coreIds], [30, 'mapped', [privacyId]]);
+  for (const id of [privacyId, navigationId, writeFailureId]) {
+    assert.ok(inventory.editorUnit.required.includes(id));
+    assert.ok(feature?.contracts.editorUnit.includes(id));
+    assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
+  }
+  assert.ok(group?.gaps.some(gap => /rejects arrays and primitive JSON.*session capability-owner decision/.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

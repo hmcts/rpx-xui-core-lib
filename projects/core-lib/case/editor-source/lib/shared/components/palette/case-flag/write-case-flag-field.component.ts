@@ -522,6 +522,12 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
             flagDetail.value.flagComment = originalFlagDetail.value?.flagComment || null;
             flagDetail.value.flagComment_cy = originalFlagDetail.value?.flagComment_cy || null;
             flagDetail.value.flagUpdateComment = originalFlagDetail.value?.flagUpdateComment || null;
+            const originalWelshReason = originalFlagDetail.value?.flagUpdateComment_cy;
+            if (originalWelshReason === undefined) {
+              delete flagDetail.value.flagUpdateComment_cy;
+            } else {
+              flagDetail.value.flagUpdateComment_cy = originalWelshReason;
+            }
             flagDetail.value.status = originalFlagDetail.value?.status;
             flagDetail.value.dateTimeModified = originalFlagDetail.value?.dateTimeModified || null;
           }
@@ -607,7 +613,15 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
             flagDetailToUpdate.value.flagComment = commentsControl.value;
           }
         }
-        flagDetailToUpdate.value.flagUpdateComment = this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value;
+        const statusReasonControl = this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON);
+        const welshStatusReasonControl = this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH);
+        if (statusReasonControl || !welshStatusReasonControl) {
+          flagDetailToUpdate.value.flagUpdateComment = statusReasonControl?.value;
+        }
+        if (welshStatusReasonControl &&
+            (welshStatusReasonControl.value || welshStatusReasonControl.dirty || flagDetailToUpdate.value.flagUpdateComment_cy)) {
+          flagDetailToUpdate.value.flagUpdateComment_cy = welshStatusReasonControl.value || null;
+        }
         flagDetailToUpdate.value.status = CaseFlagStatus[this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS)?.value as keyof typeof CaseFlagStatus];
         flagDetailToUpdate.value.dateTimeModified = new Date().toISOString();
       }
@@ -728,7 +742,8 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
   }
 
   public get manageFlagFinalState() {
-    return this.caseFlagParentFormGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.value
+    return !this.isDisplayContextParameterExternal &&
+      this.caseFlagParentFormGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.value
       ? CaseFlagFieldState.FLAG_UPDATE_WELSH_TRANSLATION : CaseFlagFieldState.FLAG_UPDATE;
   }
 
