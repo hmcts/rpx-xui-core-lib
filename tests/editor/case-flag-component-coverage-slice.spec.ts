@@ -1,7 +1,7 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
-  ManageCaseFlagsComponent, UpdateFlagAddTranslationFormComponent, UpdateFlagComponent
+  ManageCaseFlagsComponent, MultipageComponentStateService, UpdateFlagAddTranslationFormComponent, UpdateFlagComponent
 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { Observable, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -17,7 +17,7 @@ import {
 import { WriteCaseFlagFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/write-case-flag-field.component';
 import type { FlagType } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-flag';
 import { RefdataCaseFlagType } from '../../projects/core-lib/case/editor-source/lib/shared/services/case-flag/refdata-case-flag-type.enum';
-import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services/journey/multipage-component-state.service';
+import { MultipageComponentStateService as SourceMultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services/journey/multipage-component-state.service';
 
 export const registered = true;
 
@@ -26,7 +26,7 @@ function setupWriter(language: 'en' | 'cy' = 'en') {
   const flagState = new CaseFlagStateService();
   const writer = new WriteCaseFlagFieldComponent(
     null, editData, flagState, { language } as ConstructorParameters<typeof WriteCaseFlagFieldComponent>[3],
-    null, null, new MultipageComponentStateService()
+    null, null, new SourceMultipageComponentStateService()
   );
   writer.isDisplayContextParameterExternal = false;
   writer.isDisplayContextParameter2Point1Enabled = false;
@@ -48,7 +48,7 @@ function flagType(name: string, flagCode: string, Path: string[], childFlags: Fl
 function selectType(root: FlagType, savedSelection: FlagType | null, external: boolean) {
   const getCaseFlagsRefdata = () => of([root]);
   const component = new SelectFlagTypeComponent(
-    { getCaseFlagsRefdata } as unknown as ConstructorParameters<typeof SelectFlagTypeComponent>[0], new MultipageComponentStateService()
+    { getCaseFlagsRefdata } as unknown as ConstructorParameters<typeof SelectFlagTypeComponent>[0], new SourceMultipageComponentStateService()
   );
   component.hmctsServiceId = 'service-1';
   component.isDisplayContextParameterExternal = external;
@@ -59,7 +59,7 @@ function selectType(root: FlagType, savedSelection: FlagType | null, external: b
 }
 
 function selectLocation(flagsData: FlagsWithFormGroupPath[], selectedLocation: FlagsWithFormGroupPath | null = null) {
-  const component = new SelectFlagLocationComponent(new MultipageComponentStateService());
+  const component = new SelectFlagLocationComponent(new SourceMultipageComponentStateService());
   component.formGroup = new FormGroup({ selectedLocation: new FormControl(selectedLocation) });
   component.flagsData = flagsData;
   return component;
@@ -84,7 +84,7 @@ function selectTypeWithRefdata(
     getHmctsServiceDetailsByServiceName: options.getHmctsServiceDetailsByServiceName ?? vi.fn(() => of([{ service_code: 'service-from-jurisdiction' }]))
   };
   const component = new SelectFlagTypeComponent(
-    refdata as unknown as ConstructorParameters<typeof SelectFlagTypeComponent>[0], new MultipageComponentStateService()
+    refdata as unknown as ConstructorParameters<typeof SelectFlagTypeComponent>[0], new SourceMultipageComponentStateService()
   );
   component.hmctsServiceId = options.hmctsServiceId ?? '';
   component.caseTypeId = options.caseTypeId ?? 'case-type-1';
