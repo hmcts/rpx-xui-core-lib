@@ -14,6 +14,10 @@ import {
 import { CaseFlagStateService, AbstractFieldReadComponent, PaletteContext } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { prioritisePvpParties } from './utils/case-flag-priority.utils';
 
+function isDraftFlag(detail: unknown): boolean {
+  return detail !== null && typeof detail === 'object' && !Object.hasOwn(detail, 'id');
+}
+
 type FlagLauncherControl = AbstractControl & {
   component?: {
     caseField: CaseField;
@@ -156,39 +160,52 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
     }
   }
 
-  private cleanupNavigationFormAdditions(selectedFlagsLocation: FlagsWithFormGroupPath): void{
-    const path = selectedFlagsLocation.pathToFlagsFormGroup;
-    Object.keys(this.formGroup.controls).forEach((controlName) => {
-      const control = this.formGroup.get(controlName) as AbstractControl & { caseField?: CaseField };
-      if ((controlName !== path)) {
-        if (control['caseField'].formatted_value?.details) {
-          // we want to loop through the current flag details to ensure that there are no additional data from the usre restarting the flow that have been added.
-          for (const value in control['caseField'].formatted_value?.details) {
-            // if the id is undefined then the user has added this as part of their current flow and we should remove it so it doesnt get added to the case
-            if (!control['caseField'].formatted_value?.details[value].id) {
-              control['caseField'].value.details.pop();
-              control['caseField'].formatted_value.details.pop();
+  private cleanupNavigationFormAdditions(selectedFlagsLocation: FlagsWithFormGroupPath): void {
+    const { caseField: selectedField, pathToFlagsFormGroup: selectedPath } = selectedFlagsLocation;
+    // A different CaseField wrapper can still share the selected location's data.
+    const selectedDetails = new Set([
+      this.getFlagsValueAtPath(selectedField?.value, selectedPath)?.details,
+      this.getFlagsValueAtPath(selectedField?.formatted_value, selectedPath)?.details
+    ]);
+
+    for (const [controlName, control] of Object.entries(this.formGroup.controls)) {
+      const caseField = (control as AbstractControl & { caseField?: CaseField }).caseField;
+      if (controlName === selectedPath || caseField === selectedField || !FieldsUtils.isFlagsCaseField(caseField)) {
+        continue;
+      }
+
+      const formattedDetails = caseField.formatted_value?.details;
+      if (!Array.isArray(formattedDetails) || selectedDetails.has(formattedDetails) || !formattedDetails.some(isDraftFlag)) {
+        continue;
+      }
+
+      // The submit component can share one details array between the raw and formatted values.
+      for (const details of new Set([formattedDetails, caseField.value?.details])) {
+        if (Array.isArray(details) && !selectedDetails.has(details)) {
+          for (let index = details.length - 1; index >= 0; index--) {
+            if (isDraftFlag(details[index])) {
+              details.splice(index, 1);
             }
           }
         }
       }
-    });
+    }
+  }
+
+  private getFlagsValueAtPath(value: CaseField['value'], path: string): CaseField['value'] {
+    // The first segment is the root CaseField ID, not a property of its value.
+    const separator = path.indexOf('.');
+    return separator < 0 ? value : path.slice(separator + 1).split('.').reduce((current, part) => current?.[part], value);
   }
 
   private extractNewFlagToFlagDetailDisplayObject(selectedFlagsLocation: FlagsWithFormGroupPath): FlagDetailDisplay {
-    // Use the pathToFlagsFormGroup property from the selected flag location to drill down to the correct part of the
-    // CaseField value containing the new flag
-    let flagsCaseFieldValue = selectedFlagsLocation.caseField?.value;
-    const path = selectedFlagsLocation.pathToFlagsFormGroup;
-    // Root-level Flags CaseFields don't have a dot-delimited path - just the CaseField ID itself - so don't drill down
-    if (path.indexOf('.') > -1) {
-      path.slice(path.indexOf('.') + 1).split('.').forEach(part => flagsCaseFieldValue = flagsCaseFieldValue[part]);
-    }
+    const flagsCaseFieldValue = this.getFlagsValueAtPath(
+      selectedFlagsLocation.caseField?.value, selectedFlagsLocation.pathToFlagsFormGroup);
     if (flagsCaseFieldValue) {
       return {
         partyName: flagsCaseFieldValue.partyName,
         // Look in the details array for the object that does *not* have an id - this indicates it is the new flag
-        flagDetail: flagsCaseFieldValue.details?.find((element: { id?: string; value: unknown }) => !element.hasOwnProperty('id'))?.value
+        flagDetail: flagsCaseFieldValue.details?.find(isDraftFlag)?.value
       } as FlagDetailDisplay;
     }
 
