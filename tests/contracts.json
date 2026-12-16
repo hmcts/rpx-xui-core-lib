@@ -7992,6 +7992,8 @@
       "ConditionalShowRegistrarService migration contract registers each conditional-show directive",
       "ConditionalShowRegistrarService migration contract clears registered directives on reset",
       "Toolkit QueryListData parity preserves the collection roleOnCase through the public model",
+      "Toolkit QueryListData parity retains the collection party and exposes only the root query",
+      "Toolkit QueryListData parity links nested replies by domain message IDs across CCD collection items",
       "Migrated Toolkit component parity sets table context when an organisation field has a display context parameter",
       "QueryCaseDetailsHeader case reference rendering renders the formatted case reference when the query case title is empty",
       "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper",

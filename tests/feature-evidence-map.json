@@ -8673,7 +8673,9 @@
       "feature": "QueryListData public model parity",
       "contracts": {
         "editorUnit": [
-          "Toolkit QueryListData parity preserves the collection roleOnCase through the public model"
+          "Toolkit QueryListData parity preserves the collection roleOnCase through the public model",
+          "Toolkit QueryListData parity retains the collection party and exposes only the root query",
+          "Toolkit QueryListData parity links nested replies by domain message IDs across CCD collection items"
         ]
       }
     },

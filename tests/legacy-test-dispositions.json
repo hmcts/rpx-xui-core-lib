@@ -4414,8 +4414,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-data/query-list-data.model.spec.ts",
-          "disposition": "partial",
-          "rationale": "The roleOnCase assertion is mapped; partyName, query count and child-query nesting remain uncovered.",
+          "disposition": "mapped",
+          "rationale": "Both pinned source cases map to the public Core model for collection party fields, root count and first reply identity. See toolkit-query-list-data-role-on-case.",
           "sourceSpecSha256": "1e94ac1d04f0cb5b691b9256ef91399316521f1bb094a972f8f42e0cef7557e9",
           "caseInventory": {
             "active": 2,
@@ -59714,7 +59714,7 @@
     {
       "id": "toolkit-query-list-data-role-on-case",
       "family": "toolkit",
-      "contract": "QueryListData preserves the query collection roleOnCase while constructing its public model.",
+      "contract": "QueryListData preserves collection party fields, root selection and first reply identity through its public model.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-data/query-list-data.model.spec.ts",
@@ -59732,16 +59732,18 @@
             {
               "sourceScenario": "should create an instance with the appropriate fields",
               "coreIds": [
-                "Toolkit QueryListData parity preserves the collection roleOnCase through the public model"
+                "Toolkit QueryListData parity retains the collection party and exposes only the root query"
               ],
-              "status": "partial",
-              "note": "Core covers roleOnCase only; source also checks query count and partyName."
+              "status": "mapped",
+              "note": "The public model preserves partyName and roleOnCase and exposes exactly one root query from the threaded collection."
             },
             {
               "sourceScenario": "should set children queries appropriately",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "Child query nesting and child identity are not asserted by this Core candidate."
+              "coreIds": [
+                "Toolkit QueryListData parity links nested replies by domain message IDs across CCD collection items"
+              ],
+              "status": "mapped",
+              "note": "The public model exposes exactly one child of the root with domain message ID 222-222. Assertions for deeper descendants are additive Core evidence."
             }
           ]
         }
@@ -59750,13 +59752,21 @@
         {
           "lane": "editorUnit",
           "id": "Toolkit QueryListData parity preserves the collection roleOnCase through the public model"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit QueryListData parity retains the collection party and exposes only the root query"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit QueryListData parity links nested replies by domain message IDs across CCD collection items"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/query-read"
       ],
       "disposition": "reuse",
-      "rationale": "The candidate covers the public roleOnCase field only; other source model fields and child query construction remain open.",
+      "rationale": "Both pinned Toolkit declarations map to the public model. Core also asserts the complete descendant chain with distinct CCD item and domain message IDs.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-data/query-list-data.model.spec.ts",
         "tests/editor/toolkit-query-list-role-parity.spec.ts",
@@ -59769,10 +59779,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "Source partyName and query-count assertions are not mapped.",
-        "Source child-query nesting and identity assertion is not mapped."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-organisation-field-display-context",
