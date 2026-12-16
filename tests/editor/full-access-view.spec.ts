@@ -3,13 +3,16 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, NavigationEnd, Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, Routes, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { MediaViewerModule } from '@hmcts/media-viewer';
-import { CaseFullAccessViewComponent, CaseNotifier, CaseViewerComponent, CaseViewerModule, DraftService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import {
+  CaseFullAccessViewComponent, CaseNotifier, CaseViewerComponent, CaseViewerModule, DraftService, viewerRouting
+} from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { AbstractAppConfig, AuthService, CaseField, CaseTab, CaseView, FieldType, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
@@ -49,6 +52,7 @@ interface ViewerFixtureOptions {
   prependedTabs?: CaseTab[];
   appendedTabs?: CaseTab[];
   welshLabels?: Readonly<Record<string, string>>;
+  routes?: Routes;
 }
 
 async function configureViewer(caseDetails: CaseView, options: ViewerFixtureOptions = {}) {
@@ -62,7 +66,7 @@ async function configureViewer(caseDetails: CaseView, options: ViewerFixtureOpti
   TestBed.overrideModule(MediaViewerModule, { set: { imports: [], declarations: [], exports: [], providers: [] } });
   await TestBed.configureTestingModule({
     imports: [CaseViewerModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), provideNoopAnimations(), provideCoreMarkdown(), RpxTranslatePipe,
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideCoreMarkdown(), RpxTranslatePipe,
       AuthService, HttpService, HttpErrorService, LoadingService,
       { provide: AbstractAppConfig, useValue: {
         getEventsToHide: () => ['hidden'],
@@ -72,9 +76,12 @@ async function configureViewer(caseDetails: CaseView, options: ViewerFixtureOpti
         getActivityNexPollRequestMs: () => 60_000,
         getActivityRetry: () => 0
       } },
-      { provide: ActivatedRoute, useValue: { snapshot: { data: { case: caseDetails }, params: {}, queryParams: {} } } },
-      { provide: Router, useValue: { events: routes, navigate, createUrlTree: (): null => null, serializeUrl: () => '' } },
-      { provide: Location, useValue: { path: () => '/cases#Overview', subscribe: () => ({ unsubscribe: (): void => undefined }) } },
+      ...(options.routes ? [provideRouter(options.routes, withComponentInputBinding())] : [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { data: { case: caseDetails }, params: {}, queryParams: {} } } },
+        { provide: Router, useValue: { events: routes, navigate, createUrlTree: (): null => null, serializeUrl: () => '' } },
+        { provide: Location, useValue: { path: () => '/cases#Overview', subscribe: () => ({ unsubscribe: (): void => undefined }) } }
+      ]),
       { provide: RpxTranslationService, useValue: {
         language$: new BehaviorSubject(language), language,
         getTranslation$: (value: string) => of(options.welshLabels?.[value] ?? value),
@@ -413,6 +420,38 @@ describe('Full-access case viewer rendered contracts', () => {
     );
     expect(location.path(true)).toBe(casePath + '#Overview');
     expect(overview.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('links Print to the printer for the current case', async () => {
+    const caseDetails = details();
+    await configureViewer(caseDetails, {
+      routes: [{
+        path: 'cases/case-details/:jurisdiction/:caseType/:cid',
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            component: CaseFullAccessViewComponent,
+            data: {
+              case: caseDetails,
+              caseDetails,
+              hasPrint: true,
+              hasEventSelector: true,
+              prependedTabs: [],
+              appendedTabs: []
+            }
+          },
+          ...viewerRouting
+        ]
+      }]
+    });
+    const harness = await RouterTestingHarness.create();
+    const casePath = '/cases/case-details/TEST/Synthetic/1234567890123456';
+    await harness.navigateByUrl(casePath, CaseFullAccessViewComponent);
+
+    const print = harness.routeNativeElement?.querySelector<HTMLAnchorElement>('#case-viewer-control-print');
+    expect(print?.textContent.trim()).toBe('Print');
+    expect(print?.getAttribute('href')).toBe(casePath + '/print');
   });
 
   it('renders print only when both host and case configuration allow it and the case is not a draft', async () => {
