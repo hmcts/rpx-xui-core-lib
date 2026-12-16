@@ -4889,6 +4889,16 @@
         "projectName": "chromium",
         "title": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
         "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "renders the populated Payment History reference, amount, status and date",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "shows the empty Payment History and recent-payment warning",
+        "file": "tests/editor/runner.spec.mjs"
       }
     ]
   },

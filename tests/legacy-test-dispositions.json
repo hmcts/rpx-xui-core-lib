@@ -1737,8 +1737,8 @@
         },
         {
           "path": "playwright_tests/tests/payment-contract.negative.spec.ts",
-          "disposition": "partial",
-          "rationale": "The WaysToPay response is mapped. The distinct payment-history journey remains unassessed.",
+          "disposition": "mapped",
+          "rationale": "Both active WaysToPay and Payment History scenarios map to required Core Editor contracts. This source file is byte-identical at the Toolkit baseline and the verified source revision.",
           "sourceSpecSha256": "2eaa767e1692ab938d6d3598afc58ca00fc017df54c6cd21ef8c8c2ba662311c",
           "caseInventory": {
             "active": 2,
@@ -1747,8 +1747,8 @@
         },
         {
           "path": "playwright_tests/tests/payment-contract.positive.spec.ts",
-          "disposition": "partial",
-          "rationale": "The WaysToPay response is mapped. The distinct payment-history journey remains unassessed.",
+          "disposition": "mapped",
+          "rationale": "Both active WaysToPay and Payment History scenarios map to required Core Editor contracts. This source file is byte-identical at the Toolkit baseline and the verified source revision.",
           "sourceSpecSha256": "dae30a7f874f383eb0b13f62b3d01b9b2517978c5678c76822032c6fd8b153ee",
           "caseInventory": {
             "active": 2,
@@ -60751,11 +60751,11 @@
     {
       "id": "toolkit-payment-rendered-ways-to-pay",
       "family": "toolkit",
-      "contract": "The public WaysToPay reader shows the expected guidance without payment actions for an empty response and shows the unpaid amount and Review action when populated.",
+      "contract": "The public WaysToPay reader renders empty guidance and unpaid service requests. The public Payment History reader renders returned payment details and the empty-history state with its warning.",
       "legacy": [
         {
           "path": "playwright_tests/tests/payment-contract.negative.spec.ts",
-          "runner": "Pinned Toolkit Playwright source at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Pinned Toolkit Playwright source at b9ef152b2ea618b1ece97030fb6a00793c3bb931",
           "sourceSpecSha256": "2eaa767e1692ab938d6d3598afc58ca00fc017df54c6cd21ef8c8c2ba662311c",
           "caseInventory": {
             "active": 2,
@@ -60768,20 +60768,23 @@
           "caseMappings": [
             {
               "sourceScenario": "shows WaysToPay empty-state guidance after an empty service-request response",
+              "sourceLine": 6,
               "coreId": "shows WaysToPay empty-state guidance without actions after an empty payment groups response",
               "status": "mapped",
               "note": "The Core host reproduces the pinned Toolkit host with Zone.js and synthetic same-origin payment routes."
             },
             {
               "sourceScenario": "shows an empty payment history without a populated payment row",
-              "status": "unmapped",
-              "note": "The separate history consumer is outside the WaysToPay host."
+              "sourceLine": 18,
+              "coreId": "shows the empty Payment History and recent-payment warning",
+              "status": "mapped",
+              "note": "The synthetic empty payment groups response renders the empty history and recent-payment warning through the actual CCPay child."
             }
           ]
         },
         {
           "path": "playwright_tests/tests/payment-contract.positive.spec.ts",
-          "runner": "Pinned Toolkit Playwright source at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Pinned Toolkit Playwright source at b9ef152b2ea618b1ece97030fb6a00793c3bb931",
           "sourceSpecSha256": "dae30a7f874f383eb0b13f62b3d01b9b2517978c5678c76822032c6fd8b153ee",
           "caseInventory": {
             "active": 2,
@@ -60794,13 +60797,16 @@
           "caseMappings": [
             {
               "sourceScenario": "renders an unpaid WaysToPay service request with its amount and review action",
+              "sourceLine": 6,
               "coreId": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
               "status": "mapped"
             },
             {
               "sourceScenario": "renders a populated payment response with reference, amount and status",
-              "status": "unmapped",
-              "note": "The separate history consumer is outside the WaysToPay host."
+              "sourceLine": 18,
+              "coreId": "renders the populated Payment History reference, amount, status and date",
+              "status": "mapped",
+              "note": "The actual CCPay row renders the returned reference, amount, status and date. Changing only the synthetic amount made the existing row fail the amount assertion."
             }
           ]
         }
@@ -60821,16 +60827,32 @@
             "title": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
             "file": "tests/editor/runner.spec.mjs"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders the populated Payment History reference, amount, status and date",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "shows the empty Payment History and recent-payment warning",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/payment-read"
       ],
       "disposition": "reuse",
-      "rationale": "The editor host mounts the public payment reader and the installed CCPay component against intercepted synthetic payment responses.",
+      "rationale": "The Editor mounts both public Core payment readers and the installed CCPay 6.5.28 component with intercepted synthetic same-origin responses.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/payment-contract.negative.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/payment-contract.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/payment-contract.negative.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/payment-contract.positive.spec.ts",
         "tests/editor/payment-read-host.ts",
         "tests/editor/payment-read-browser-fixture.mjs",
         "tests/editor/runner.spec.mjs"
@@ -60842,7 +60864,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Payment history, Review navigation, deployed payment providers and the separate Angular 22 CCPay cohort remain outside this proof."
+        "Review navigation, payment and refund actions, and deployed consumer routes, authorization and provider wiring remain outside this proof.",
+        "The combined Order Summary and Payment History view remains separate from these individual payment-reader contracts.",
+        "CCPay 6.5.28-v6 and the Angular 22 and GOV.UK Frontend 6.4 consumer cohorts remain outside this proof."
       ]
     },
     {
