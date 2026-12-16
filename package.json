@@ -71,7 +71,7 @@
     "@axe-core/playwright": "4.14.1",
     "@edium/fsm": "3.0.2",
     "@hmcts/ccpay-web-component": "6.5.28",
-    "@hmcts/media-viewer": "4.2.49",
+    "@hmcts/media-viewer": "4.2.50",
     "@ng-idle/core": "16.0.0",
     "@ng-idle/keepalive": "16.0.0",
     "@ngrx/effects": "20.1.0",
@@ -135,7 +135,7 @@
   },
   "resolutions": {
     "prosemirror-history": "1.5.3",
-    "tar": "npm:tar@8.1.8",
+    "tar": "npm:tar@8.1.9",
     "cross-spawn": "7.1.2",
     "engine.io-client@npm:6.6.8/ws": "8.23.2",
     "@hmcts/media-viewer@npm:4.2.49": "patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch",
