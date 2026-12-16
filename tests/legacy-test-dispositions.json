@@ -1012,8 +1012,8 @@
                 "active": 6,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "Current source lines 5–16 are explicitly mapped in common-address-browser-journeys. The other five scenarios retain their existing group-level evidence."
+              "disposition": "mapped",
+              "rationale": "All six cases in this pinned CommonLib address browser spec have direct behavioral mappings to the Core gallery. This credit applies to this spec only. Accessibility scanner evidence, live address-provider behavior and Manage Organisations adoption remain separate."
             },
             {
               "path": "e2e/src/lifecycle.spec.ts",
@@ -21081,6 +21081,51 @@
               ],
               "status": "mapped",
               "note": "CommonLib checks the postcode validation text inside #addressLookup, no lookup request and zero address selections. The Core host opts into that anchor with lookupTargetId=\"addressLookup\". The keyboard error-summary journey adds proof for the composition of the two Core components."
+            },
+            {
+              "sourceScenario": "lookup normalizes postcode and emits the parsed selected address once",
+              "sourceLine": 19,
+              "coreIds": [
+                "address lookup uses the external endpoint and writes the selected public model"
+              ],
+              "status": "mapped",
+              "note": "Core repeats the normalized lookup, verifies the ordered count and labels, selects a distinguishable later result and checks both the rendered Building and Street field and exact public model with one selection."
+            },
+            {
+              "sourceScenario": "successful lookup marks the address list selectable and maps the first result",
+              "sourceLine": 32,
+              "coreIds": [
+                "address lookup uses the external endpoint and writes the selected public model"
+              ],
+              "status": "mapped",
+              "note": "Core verifies selectable state, selection of the first ordered result, the exact seven-field public model and one emission using synthetic address data."
+            },
+            {
+              "sourceScenario": "empty lookup has no selectable address and emits no selection",
+              "sourceLine": 46,
+              "coreIds": [
+                "an empty lookup is not selectable and emits no address selection"
+              ],
+              "status": "mapped",
+              "note": "After a successful empty lookup, Core verifies the sole No address found option, false selectable state, zero selections and the exact all-null address model."
+            },
+            {
+              "sourceScenario": "HTTP 500 lookup clears address options and preserves the empty contract",
+              "sourceLine": 56,
+              "coreIds": [
+                "address lookup presents the empty state after an unsuccessful request"
+              ],
+              "status": "mapped",
+              "note": "Core observes the HTTP 500 for the subsequent lookup, replaces the prior ordered options with the sole No address found option, and verifies false selectable state, zero selections and the all-null model. Recovery after a 500 is covered separately in Core."
+            },
+            {
+              "sourceScenario": "manual international entry updates real nested controls and toggles country and postcode labels",
+              "sourceLine": 71,
+              "coreIds": [
+                "manual international entry updates the form and switches country and postcode fields"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the exact nested model while optional values remain untouched, then verifies separately populated optional fields. Switching modes hides Country, changes the postcode label, retains the street and emits no selection."
             }
           ]
         }

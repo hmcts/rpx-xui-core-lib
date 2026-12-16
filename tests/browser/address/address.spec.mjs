@@ -1,40 +1,51 @@
 import { test, expect } from '@playwright/test';
 
-test('address lookup uses the external endpoint and writes the selected public model', async ({ page }) => {
-  let requestedUrl;
+test('address lookup uses the external endpoint and writes the selected public model', async ({ page, baseURL }) => {
+  const requests = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/external/addresses') {
+      requests.push({ url: request.url(), method: request.method() });
+    }
+  });
   await page.route('**/external/addresses?postcode=SW1A2AA', async route => {
-    requestedUrl = new URL(route.request().url()).pathname + new URL(route.request().url()).search;
     await route.fulfill({ json: { results: [
       { DPA: { CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '10', THOROUGHFARE_NAME: 'DOWNING STREET', POST_TOWN: 'LONDON', POSTCODE: 'SW1A 2AA' } },
-      { DPA: { CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '11', THOROUGHFARE_NAME: 'DOWNING STREET', POST_TOWN: 'LONDON', POSTCODE: 'SW1A 2AA' } },
+      { DPA: { CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '11', THOROUGHFARE_NAME: 'MILL ROAD', POST_TOWN: 'WESTMINSTER', POSTCODE: 'SW1A 2AB' } },
       { DPA: { CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '12', THOROUGHFARE_NAME: 'DOWNING STREET', POST_TOWN: 'LONDON', POSTCODE: 'SW1A 2AA' } },
     ] } });
   });
-  await page.goto('/address');
-  const lookup = page.locator('xuilib-write-address-field .postcode-lookup');
-  await expect(lookup).toBeVisible();
-  await expect(lookup).not.toHaveAttribute('id');
-  await expect(lookup).not.toHaveAttribute('tabindex');
-  await expect(page.getByRole('link', { name: "I can't enter a UK postcode", exact: true })).toBeVisible();
-  await page.getByLabel('Enter a UK postcode').fill('sw1a 2aa');
-  await page.getByRole('button', { name: 'Find address' }).click();
-  await expect(page.getByLabel('Select an address')).toContainText('3 addresses found');
-  await expect(page.getByLabel('Select an address').locator('option')).toHaveText([
-    '3 addresses found', '10 Downing Street, London', '11 Downing Street, London', '12 Downing Street, London',
-  ]);
-  await expect(page.getByLabel('Select an address')).toContainText('10 Downing Street, London');
-  await expect(page.getByLabel('Select an address')).toBeFocused();
-  await expect(page.getByTestId('address-selectable')).toHaveText('true');
-  await page.getByLabel('Select an address').selectOption({ label: '10 Downing Street, London' });
 
-  const selectedAddress = JSON.parse(await page.getByTestId('address-value').innerText());
-  expect(selectedAddress).toEqual({
-    addressLine1: '10 Downing Street', addressLine2: '', addressLine3: '', postTown: 'London',
-    county: null, postCode: 'SW1A 2AA', country: 'United Kingdom',
-  });
-  await expect(page.getByTestId('selected-count')).toHaveText('1');
-  await expect(page.getByTestId('reset-count')).toHaveText('1');
-  expect(requestedUrl).toBe('/external/addresses?postcode=SW1A2AA');
+  for (const { addressLine1, postTown, postCode } of [
+    { addressLine1: '10 Downing Street', postTown: 'London', postCode: 'SW1A 2AA' },
+    { addressLine1: '11 Mill Road', postTown: 'Westminster', postCode: 'SW1A 2AB' },
+  ]) {
+    await page.goto('/address');
+    const lookup = page.locator('xuilib-write-address-field .postcode-lookup');
+    await expect(lookup).toBeVisible();
+    await expect(lookup).not.toHaveAttribute('id');
+    await expect(lookup).not.toHaveAttribute('tabindex');
+    await expect(page.getByRole('link', { name: "I can't enter a UK postcode", exact: true })).toBeVisible();
+    await page.getByLabel('Enter a UK postcode', { exact: true }).fill('sw1a 2aa');
+    await page.getByRole('button', { name: 'Find address', exact: true }).click();
+    const selectAddress = page.getByLabel('Select an address', { exact: true });
+    await expect(selectAddress.locator('option')).toHaveText([
+      '3 addresses found', '10 Downing Street, London', '11 Mill Road, Westminster', '12 Downing Street, London',
+    ]);
+    await expect(selectAddress).toBeFocused();
+    await expect(page.getByTestId('address-selectable')).toHaveText('true');
+    await selectAddress.selectOption({ label: `${addressLine1}, ${postTown}` });
+
+    await expect(page.getByLabel('Building and Street', { exact: true })).toHaveValue(addressLine1);
+    const selectedAddress = JSON.parse(await page.getByTestId('address-value').innerText());
+    expect(selectedAddress).toEqual({
+      addressLine1, addressLine2: '', addressLine3: '', postTown,
+      county: null, postCode, country: 'United Kingdom',
+    });
+    await expect(page.getByTestId('selected-count')).toHaveText('1');
+    await expect(page.getByTestId('reset-count')).toHaveText('1');
+  }
+  const expectedRequest = { url: new URL('/external/addresses?postcode=SW1A2AA', baseURL).href, method: 'GET' };
+  expect(requests).toEqual([expectedRequest, expectedRequest]);
 });
 
 test('blank postcode shows an error without issuing a lookup', async ({ page }) => {
@@ -88,22 +99,33 @@ test('address lookup presents the empty state after an unsuccessful request', as
   let failLookup = false;
   await page.route('**/external/addresses?postcode=*', route => failLookup
     ? route.fulfill({ status: 500, body: 'unavailable' })
-    : route.fulfill({ json: { results: [{ DPA: {
-      CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '10', THOROUGHFARE_NAME: 'DOWNING STREET', POST_TOWN: 'LONDON', POSTCODE: 'SW1A 2AA',
-    } }] } }));
+    : route.fulfill({ json: { results: [
+      { DPA: { CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '10', THOROUGHFARE_NAME: 'DOWNING STREET', POST_TOWN: 'LONDON', POSTCODE: 'SW1A 2AA' } },
+      { DPA: { CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '11', THOROUGHFARE_NAME: 'MILL ROAD', POST_TOWN: 'WESTMINSTER', POSTCODE: 'SW1A 2AB' } },
+    ] } }));
   await page.goto('/address');
-  await page.getByLabel('Enter a UK postcode').fill('SW1A 2AA');
-  await page.getByRole('button', { name: 'Find address' }).click();
-  await expect(page.getByLabel('Select an address')).toContainText('10 Downing Street, London');
+  const postcode = page.getByLabel('Enter a UK postcode', { exact: true });
+  const findAddress = page.getByRole('button', { name: 'Find address', exact: true });
+  const options = page.getByLabel('Select an address', { exact: true }).locator('option');
+  await postcode.fill('SW1A 2AA');
+  await findAddress.click();
+  await expect(options).toHaveText(['2 addresses found', '10 Downing Street, London', '11 Mill Road, Westminster']);
   await expect(page.getByTestId('address-selectable')).toHaveText('true');
 
   failLookup = true;
-  await page.getByLabel('Enter a UK postcode').fill('ZZ1 1ZZ');
-  await page.getByRole('button', { name: 'Find address' }).click();
-  await expect(page.getByLabel('Select an address')).toContainText('No address found');
-  await expect(page.getByLabel('Select an address')).not.toContainText('10 Downing Street');
+  await postcode.fill('ZZ1 1ZZ');
+  const failure = page.waitForResponse(response => {
+    const url = new URL(response.url());
+    return url.pathname === '/external/addresses' && url.searchParams.get('postcode') === 'ZZ11ZZ';
+  });
+  await findAddress.click();
+  expect((await failure).status()).toBe(500);
+  await expect(options).toHaveText(['No address found']);
   await expect(page.getByTestId('address-selectable')).toHaveText('false');
   await expect(page.getByTestId('selected-count')).toHaveText('0');
+  expect(JSON.parse(await page.getByTestId('address-value').innerText())).toEqual({
+    addressLine1: null, addressLine2: null, addressLine3: null, postTown: null, county: null, postCode: null, country: null,
+  });
 });
 
 test('address lookup recovers after an unavailable service and a later successful lookup', async ({ page }) => {
@@ -133,7 +155,7 @@ test('an empty lookup is not selectable and emits no address selection', async (
   await page.goto('/address');
   await page.getByLabel('Enter a UK postcode').fill('ZZ1 1ZZ');
   await page.getByRole('button', { name: 'Find address' }).click();
-  await expect(page.getByLabel('Select an address')).toContainText('No address found');
+  await expect(page.getByLabel('Select an address', { exact: true }).locator('option')).toHaveText(['No address found']);
   await expect(page.getByTestId('address-selectable')).toHaveText('false');
   await expect(page.getByTestId('selected-count')).toHaveText('0');
   expect(JSON.parse(await page.getByTestId('address-value').innerText())).toEqual({
@@ -150,12 +172,17 @@ test('manual international entry updates the form and switches country and postc
   await expect(page.getByLabel('County/ State/ Province (Optional)', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Country', { exact: true })).toBeVisible();
   await page.getByLabel('Building and Street', { exact: true }).fill('20 Example Avenue');
-  await page.getByLabel('Address line 2 (Optional)', { exact: true }).fill('Apartment 4');
   await page.getByLabel('Town or City', { exact: true }).fill('Paris');
-  await page.getByLabel('County/ State/ Province (Optional)', { exact: true }).fill('Ile-de-France');
-  await page.getByLabel('Postcode (Optional)', { exact: true }).fill('75001');
   await page.getByLabel('Country', { exact: true }).fill('France');
   await expect(page.getByLabel('Postcode (Optional)', { exact: true })).toBeVisible();
+  expect(JSON.parse(await page.getByTestId('address-value').innerText())).toEqual({
+    addressLine1: '20 Example Avenue', addressLine2: '', addressLine3: '',
+    postTown: 'Paris', county: '', postCode: '', country: 'France',
+  });
+
+  await page.getByLabel('Address line 2 (Optional)', { exact: true }).fill('Apartment 4');
+  await page.getByLabel('County/ State/ Province (Optional)', { exact: true }).fill('Ile-de-France');
+  await page.getByLabel('Postcode (Optional)', { exact: true }).fill('75001');
   expect(JSON.parse(await page.getByTestId('address-value').innerText())).toEqual({
     addressLine1: '20 Example Avenue', addressLine2: 'Apartment 4', addressLine3: '',
     postTown: 'Paris', county: 'Ile-de-France', postCode: '75001', country: 'France',

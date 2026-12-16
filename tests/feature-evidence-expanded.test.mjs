@@ -707,7 +707,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
   const overlay = ledger.sources.common.sourceOverlays.find(item => item.revision === '1594ec65f6262368fb7e013c773961dd59aecf81');
   const currentSnapshot = ledger.sources.common.currentSnapshot;
   const expected = new Map([
-    ['e2e/src/address.spec.ts', ['0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea', { active: 6, skipped: 0 }, 'partial']],
+    ['e2e/src/address.spec.ts', ['0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea', { active: 6, skipped: 0 }, 'mapped']],
     ['e2e/src/lifecycle.spec.ts', ['3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7', { active: 17, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
@@ -744,6 +744,30 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     const source = overlay?.testFiles.find(item => item.path === path);
     assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [hash, cases, disposition], path);
   }
+
+  const addressGroup = ledger.groups.find(item => item.id === 'common-address-browser-journeys');
+  const addressSource = addressGroup?.legacy.find(item => item.path === 'e2e/src/address.spec.ts');
+  const firstResult = 'address lookup uses the external endpoint and writes the selected public model';
+  assert.deepEqual(addressSource?.caseMappings.map(item => [item.sourceLine, item.status, item.coreIds[0]]), [
+    [5, 'mapped', 'blank postcode shows an error without issuing a lookup'],
+    [19, 'mapped', firstResult],
+    [32, 'mapped', firstResult],
+    [46, 'mapped', 'an empty lookup is not selectable and emits no address selection'],
+    [56, 'mapped', 'address lookup presents the empty state after an unsuccessful request'],
+    [71, 'mapped', 'manual international entry updates the form and switches country and postcode fields']
+  ]);
+  assert.deepEqual(addressSource.scenarios, addressSource.caseMappings.map(item => item.sourceScenario));
+  assert.equal(addressSource.sourceSpecSha256, expected.get('e2e/src/address.spec.ts')[0]);
+  assert.deepEqual(addressSource.caseInventory, { active: 6, skipped: 0 });
+  assert.deepEqual(
+    new Set(addressGroup.core.map(item => item.id.title)),
+    new Set(addressSource.caseMappings.flatMap(item => item.coreIds))
+  );
+  assert.ok(addressGroup.core.every(({ lane, id }) => lane === 'browser' && inventory.browser.required.some(item =>
+    item.projectName === id.projectName && item.title === id.title && item.file === 'tests/browser/address/address.spec.mjs')));
+  assert.equal(addressGroup.disposition, 'redesign');
+  assert.equal(addressGroup.owner.acceptance, 'pending');
+  assert.equal(addressGroup.consumerAcceptance, 'pending');
 });
 
 test('source inventories record the latest fetched masters without overwriting their behavioral baseline pins', () => {
