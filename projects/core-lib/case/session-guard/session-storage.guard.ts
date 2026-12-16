@@ -3,6 +3,9 @@ import { CanActivate, Router } from '@angular/router';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 
+const USER_DETAILS_KEY = 'userDetails';
+const LEGACY_AUTH_FIELDS = ['token', 'iss', 'ssoProvider', 'sub', 'subname'];
+
 export type SessionJsonErrorLogger = (error: unknown) => void;
 
 export const SessionErrorRoute = new InjectionToken<string>('SessionErrorRoute');
@@ -22,7 +25,7 @@ export class SessionStorageGuard implements CanActivate {
   ) {}
 
   public canActivate(): boolean {
-    const userInfoStr = this.sessionStorageService.getItem('userDetails');
+    const userInfoStr = this.sessionStorageService.getItem(USER_DETAILS_KEY);
     if (!userInfoStr) {
       return true;
     }
@@ -37,6 +40,9 @@ export class SessionStorageGuard implements CanActivate {
       parsed = null;
     }
     if (parsed !== null) {
+      if (typeof parsed === 'object' && !Array.isArray(parsed)) {
+        this.scrubStoredUserDetails(parsed as Record<string, unknown>);
+      }
       return true;
     }
 
@@ -48,5 +54,22 @@ export class SessionStorageGuard implements CanActivate {
     }
     this.router.navigate([this.errorRoute || '/session-error']);
     return false;
+  }
+
+  private scrubStoredUserDetails(userDetails: Record<string, unknown>): void {
+    const fieldsToRemove = LEGACY_AUTH_FIELDS.filter(field => Object.hasOwn(userDetails, field));
+    if (fieldsToRemove.length === 0) {
+      return;
+    }
+
+    for (const field of fieldsToRemove) {
+      delete userDetails[field];
+    }
+
+    try {
+      this.sessionStorageService.setItem(USER_DETAILS_KEY, JSON.stringify(userDetails));
+    } catch {
+      // A failed cleanup write must not change navigation for otherwise valid stored details.
+    }
   }
 }

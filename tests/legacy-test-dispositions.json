@@ -1335,23 +1335,23 @@
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
       "revision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
       "upstreamSnapshot": {
-        "currentMaster": "1323f52f622aa8ca2f3af9adef120edf8124d089",
+        "currentMaster": "b9ef152b2ea618b1ece97030fb6a00793c3bb931",
         "comparedWithRevision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "testPathCount": 368,
         "testPathManifestSha256": "a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f",
         "addedTestPaths": 3,
         "removedTestPaths": 0,
-        "modifiedTestPaths": 39,
-        "activeTestDeclarations": 3659,
+        "modifiedTestPaths": 41,
+        "activeTestDeclarations": 3666,
         "skippedTestDeclarations": 31,
-        "changedOrAddedTestPaths": 42,
+        "changedOrAddedTestPaths": 44,
         "addedSpecFiles": [
           "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts",
           "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
           "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts"
         ],
         "inventoryMethod": "Git-tracked paths containing .spec. or .test., sorted bytewise and SHA-256 hashed as newline-joined paths with a trailing newline; active declarations count direct it/test declarations, not expanded parameterized executions.",
-        "reviewStatus": "Current source revision and test inventory refreshed. LabelField is the only changed test file since aa05ad3776c691e94d4665b425302c17fb9fb160. Per-case behavior reconciliation is in progress."
+        "reviewStatus": "Current source inventory includes Case List accessibility assertions and the Query CYA and Details fixture updates. Per-case reconciliation and consumer acceptance remain in progress."
       },
       "testFiles": [
         {
@@ -4414,8 +4414,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-data/query-list-data.model.spec.ts",
-          "disposition": "partial",
-          "rationale": "The roleOnCase assertion is mapped; partyName, query count and child-query nesting remain uncovered.",
+          "disposition": "mapped",
+          "rationale": "Both pinned source cases map to the public Core model for collection party fields, root count and first reply identity. See toolkit-query-list-data-role-on-case.",
           "sourceSpecSha256": "1e94ac1d04f0cb5b691b9256ef91399316521f1bb094a972f8f42e0cef7557e9",
           "caseInventory": {
             "active": 2,
@@ -6116,6 +6116,72 @@
               }
             }
           ]
+        },
+        {
+          "revision": "b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "note": "Toolkit session guard, query fixtures, Case List and case-flag assessments at this revision. The aggregate source inventory is recorded separately.",
+          "testFiles": [
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The current accessibility cases cover native label association, zero and row-number labels, and selection with colliding IDs. Core retains translated list-specific select-all wording and the gallery observes local checked states and selected counts. The literal source wording and exact mouse-driven emitted arrays and call counts remain partial. See toolkit-case-list-selection-rendering.",
+              "sourceSpecSha256": "4c95c3b3372dd9a8f266370464ca5777a6da7dfd2ba929af74a85a97b9a6d4be",
+              "caseInventory": {
+                "active": 25,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Eleven declarations retain the historical crosswalk dispositions. The current external disclosure assertion at line 149 reverses the historical expectation for Not approved and Inactive flags. Core tests that these reasons remain hidden externally. The current disclosure expectation is an owner-gated divergence in toolkit-case-flags-read-workflow.",
+              "sourceSpecSha256": "c55664de8ad3060bfebe5715303484ca4888b9ef5baee18833485da3c20b8a50",
+              "caseInventory": {
+                "active": 12,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The toolkit-case-flag-current-welsh-status-reason group maps two internal saves and the two status-reason assertions in an existing broader update case. The rest of this current inventory remains outside this mapping.",
+              "sourceSpecSha256": "e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05",
+              "caseInventory": {
+                "active": 69,
+                "skipped": 1
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The attachment fixture URLs are relative at this revision. Declarations, assertions and source line positions are unchanged. The existing 27 mapped and four partial cases retain their dispositions in toolkit-query-check-your-answers-parity.",
+              "sourceSpecSha256": "a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97",
+              "caseInventory": {
+                "active": 31,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-details/query-details.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The attachment fixture URLs are relative at this revision. Declarations, assertions and source line positions are unchanged. The existing ten-scenario comparison in toolkit-query-details-display-and-response-policy retains its original scope; the 27 declarations are the file inventory.",
+              "sourceSpecSha256": "020f10f8954171e6dcc1f5501ebc91c1f149e5670466c56b29243654881145fb",
+              "caseInventory": {
+                "active": 27,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
+              "disposition": "partial",
+              "rationale": "All five source assertions are linked to required Core contracts, including the new privacy rewrite. Runtime parity remains partial because Core accepts existing non-object JSON and Toolkit requires an object profile.",
+              "sourceSpecSha256": "6ce0a3e8b3163f30bb2eb703425459082d41dec9faae15ef6d345b4f0c3af525",
+              "caseInventory": {
+                "active": 5,
+                "skipped": 0
+              }
+            }
+          ]
         }
       ]
     },
@@ -6123,9 +6189,9 @@
       "repository": "https://github.com/hmcts/rpx-xui-node-lib",
       "revision": "1e404174151e4c341f527a71d13b61c705cfe039",
       "upstreamSnapshot": {
-        "currentMaster": "1e404174151e4c341f527a71d13b61c705cfe039",
+        "currentMaster": "15e12928c0c838aa4d830427bdca53e918725e65",
         "comparedWithRevision": "1e404174151e4c341f527a71d13b61c705cfe039",
-        "reviewStatus": "Current origin/master matches the existing source inventory pin."
+        "reviewStatus": "The changed Strategy spec is reconciled. Packed and deployed consumer acceptance remain in progress."
       },
       "testFiles": [
         {
@@ -6292,6 +6358,24 @@
             ".github/workflows/codex-review.yml"
           ],
           "assessment": "Workflow-only upstream delta; no library behavior changes. pull_request_target, permissions, and secret handling require separate security ownership review."
+        }
+      ],
+      "sourceOverlays": [
+        {
+          "revision": "15e12928c0c838aa4d830427bdca53e918725e65",
+          "note": "Only the Strategy spec changed since the pinned Node source revision. Historical source hashes and skipped cases are retained.",
+          "testFiles": [
+            {
+              "path": "src/auth/models/strategy.class.spec.ts",
+              "disposition": "mapped",
+              "rationale": "Six active executions comprise four unchanged privacy and SSO assertions and the two variants of one parameterized session rotation declaration. The existing privacy and logout group retains the historical mappings.",
+              "sourceSpecSha256": "6c28e5058e13322624dcbc05db6e3a37396eee94d59a381feb0220915768e110",
+              "caseInventory": {
+                "active": 6,
+                "skipped": 0
+              }
+            }
+          ]
         }
       ]
     }
@@ -7985,6 +8069,72 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "node-strategy-login-session-rotation",
+      "family": "node",
+      "contract": "Successful login and reauthentication issue a fresh session, discard prior-session state and reject an earlier cookie.",
+      "legacy": [
+        {
+          "path": "src/auth/models/strategy.class.spec.ts",
+          "runner": "Pinned Node Lib Jest source at 15e12928c0c838aa4d830427bdca53e918725e65",
+          "sourceSpecSha256": "6c28e5058e13322624dcbc05db6e3a37396eee94d59a381feb0220915768e110",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "rotates the session and rejects the old cookie on login (reauthentication: false)",
+            "rotates the session and rejects the old cookie on login (reauthentication: true)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "rotates the session and rejects the old cookie on login (reauthentication: false)",
+              "sourceLine": 136,
+              "status": "mapped",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/models/strategy.class.spec.ts rotates session state on successful login (reauthentication: false)"
+              ]
+            },
+            {
+              "sourceScenario": "rotates the session and rejects the old cookie on login (reauthentication: true)",
+              "sourceLine": 136,
+              "status": "mapped",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/models/strategy.class.spec.ts rotates session state on successful login (reauthentication: true)"
+              ]
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts rotates session state on successful login (reauthentication: false)"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts rotates session state on successful login (reauthentication: true)"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "reuse",
+      "rationale": "Both variants run through Core Strategy and real Passport and Express session middleware with synthetic users. The tests check session and cookie replacement, persisted prior-session removal, rejection of earlier session credentials and acceptance of the replacement. The four unchanged assertions stay in the existing privacy and logout group.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/15e12928c0c838aa4d830427bdca53e918725e65/src/auth/models/strategy.class.spec.ts",
+        "projects/core-lib/node/server/auth/models/strategy.class.spec.ts"
+      ],
+      "owner": {
+        "role": "Node library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The loopback tests use in-memory session storage. Live identity providers, deployed session stores, packed consumer wiring and consumer acceptance remain separate."
+      ]
     },
     {
       "id": "node-oidc-disabled-verification",
@@ -21090,6 +21240,30 @@
               "note": "The rendered contract verifies inactive PF0021 keeps its ordinary label and has no override icon."
             }
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "c55664de8ad3060bfebe5715303484ca4888b9ef5baee18833485da3c20b8a50",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display the flag update comment for external users if the case flag status is \"Not approved\" or \"Inactive\""
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should display the flag update comment for external users if the case flag status is \"Not approved\" or \"Inactive\"",
+              "sourceLine": 149,
+              "coreIds": [
+                "Case flag table rendered contracts shows update reasons to internal users for Inactive and Not approved flags but hides them externally"
+              ],
+              "coreDrivers": [],
+              "status": "owner-gated-divergence",
+              "note": "Toolkit expects both external reasons to be displayed. The required Core rendered contract asserts the opposite for both statuses. Changing external disclosure requires capability-owner approval."
+            }
+          ]
         }
       ],
       "core": [
@@ -21196,7 +21370,8 @@
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
         "tests/editor/case-flags-read-host.ts",
         "tests/editor/runner.spec.mjs",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit case-flags maintainer and SDET",
@@ -21206,7 +21381,8 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles for multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
-        "Table partials remain for the language-interpreter-specific subtype row and exact active PF0021 label markup/capitalization. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions."
+        "Table partials remain for the language-interpreter-specific subtype row and exact active PF0021 label markup/capitalization. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions.",
+        "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
     },
     {
@@ -23158,6 +23334,93 @@
       "gaps": [
         "Case-by-case assertion parity between the 66 active Toolkit cases and the 74 Core outcomes remains open; this scenario-level cross-reference does not prove every original expectation has an equivalent assertion.",
         "Synthetic Core coverage does not replace consumer application integration, backend behavior or human accessibility acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-flag-current-welsh-status-reason",
+      "family": "toolkit",
+      "contract": "The internal v2.1 case-flag writer persists Welsh and English status reasons from the update and translation forms.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05",
+          "caseInventory": {
+            "active": 69,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should update flag in collection when updating a case flag",
+            "should set only flagUpdateComment_cy when language is Welsh and only one update is made",
+            "should set flagUpdateComment_cy to null when Welsh reason is blank and language is not Welsh"
+          ],
+          "skippedScenarios": [
+            "should move the Case Flag field to the next state, and update the validity if it is at the final state (FLAG_SUMMARY)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should update flag in collection when updating a case flag",
+              "sourceLine": 753,
+              "status": "partial",
+              "coreIds": [
+                "Case flag writer collection contracts persists both status reasons from the translation form"
+              ],
+              "note": "Core verifies the two status reasons written to the selected flag, corresponding to source lines 777–780. The broader fields, timestamps and other source collection assertions remain outside this mapping."
+            },
+            {
+              "sourceScenario": "should set only flagUpdateComment_cy when language is Welsh and only one update is made",
+              "sourceLine": 813,
+              "status": "mapped",
+              "coreIds": [
+                "Case flag writer collection contracts persists a Welsh-only status reason from the update form without replacing English"
+              ],
+              "note": "The actual internal update component and writer store the Welsh reason and preserve the saved English reason, corresponding to source lines 826–827."
+            },
+            {
+              "sourceScenario": "should set flagUpdateComment_cy to null when Welsh reason is blank and language is not Welsh",
+              "sourceLine": 847,
+              "status": "mapped",
+              "coreIds": [
+                "Case flag writer collection contracts stores a blank Welsh status reason as null when the translation form explicitly clears it"
+              ],
+              "note": "An explicitly present blank Welsh translation reason is saved as null while the supplied English reason remains, corresponding to source lines 860–861."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts persists both status reasons from the translation form"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts persists a Welsh-only status reason from the update form without replacing English"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts stores a blank Welsh status reason as null when the translation form explicitly clears it"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Only the three source rows listed here have current status-reason evidence. The L830 ordinary Welsh comment case retains its existing Core contract. Other Core-only coverage adds no source-case credit.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+        "tests/editor/case-flag-component-coverage-slice.spec.ts",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-flag capability owner and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The remaining current writer cases and the broader multi-field assertions at source line 753 are outside the scoped mapping.",
+        "Case-flag reader behavior, real consumer review and capability-owner acceptance remain open."
       ]
     },
     {
@@ -26471,7 +26734,7 @@
     {
       "id": "toolkit-session-storage-guard-activation",
       "family": "toolkit",
-      "contract": "SessionStorageGuard allows absent or valid session data and blocks malformed JSON through the default or injected error route while keeping logged data sanitized.",
+      "contract": "SessionStorageGuard allows absent or valid session data, removes legacy authentication fields from stored profile objects, and reports malformed JSON without logging stored user details.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
@@ -26487,6 +26750,69 @@
             "should log via injected logger and navigate to custom route on invalid JSON",
             "should log to console and navigate to default route on invalid JSON without logger"
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit pin b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "6ce0a3e8b3163f30bb2eb703425459082d41dec9faae15ef6d345b4f0c3af525",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should allow activation when no userDetails are present",
+            "should allow activation when userDetails contains valid JSON",
+            "removes sensitive fields left in session storage by an older app version",
+            "should log via injected logger and navigate to custom route on invalid JSON",
+            "should log to console and navigate to default route on invalid JSON without logger"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should allow activation when no userDetails are present",
+              "sourceLine": 14,
+              "coreIds": [
+                "SessionStorageGuard allows navigation when user details are absent or valid JSON"
+              ],
+              "status": "mapped",
+              "note": "An absent session profile leaves navigation allowed without redirecting."
+            },
+            {
+              "sourceScenario": "should allow activation when userDetails contains valid JSON",
+              "sourceLine": 22,
+              "coreIds": [
+                "SessionStorageGuard allows navigation when user details are absent or valid JSON"
+              ],
+              "status": "mapped",
+              "note": "A JSON object profile leaves navigation allowed without redirecting. The source assertion does not cover other JSON shapes."
+            },
+            {
+              "sourceScenario": "removes sensitive fields left in session storage by an older app version",
+              "sourceLine": 30,
+              "coreIds": [
+                "SessionStorageGuard scrubs legacy authentication fields once while preserving the stored user profile"
+              ],
+              "status": "mapped",
+              "note": "Core observes the rewrite of the same storage key, retains profile fields and role assignments, removes the five legacy authentication fields, and performs no second rewrite."
+            },
+            {
+              "sourceScenario": "should log via injected logger and navigate to custom route on invalid JSON",
+              "sourceLine": 38,
+              "coreIds": [
+                "SessionStorageGuard uses the configured error route and logger for malformed JSON"
+              ],
+              "status": "mapped",
+              "note": "Malformed JSON invokes the injected diagnostic and redirects to the configured route."
+            },
+            {
+              "sourceScenario": "should log to console and navigate to default route on invalid JSON without logger",
+              "sourceLine": 48,
+              "coreIds": [
+                "SessionStorageGuard redirects malformed user details without logging the stored value"
+              ],
+              "status": "mapped",
+              "note": "Malformed JSON redirects to the default route and records structured console diagnostics without logging the stored value."
+            }
+          ]
         }
       ],
       "core": [
@@ -26501,15 +26827,28 @@
         {
           "lane": "editorUnit",
           "id": "SessionStorageGuard uses the configured error route and logger for malformed JSON"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard scrubs legacy authentication fields once while preserving the stored user profile"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard keeps accepting non-object JSON without rewriting it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard continues navigation and retries cleanup after a storage write fails"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/session-guard"
       ],
       "disposition": "redesign",
-      "rationale": "Core tests cover both allowed states, malformed JSON with default and injected error routes/logging, and compatibility entry identity. Core deliberately logs sanitized error metadata instead of exposing the stored session payload; a separate JSON-null rejection contract is also retained.",
+      "rationale": "The original four outcomes remain linked to required Core contracts. The current source adds the successful privacy rewrite, verified by the direct Core storage call and idempotence assertion. Core retains its existing non-object JSON navigation behavior and separately verifies that a refused cleanup write can be retried without redirecting or logging. Malformed JSON still receives sanitized diagnostics and JSON null is still rejected.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts#L30-L35",
         "tests/editor/session-storage-guard.spec.ts",
         "tests/contracts.json"
       ],
@@ -26520,7 +26859,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core's sanitized structured logging is intentionally safer than the source logger behavior; owner acceptance remains pending."
+        "Core's sanitized structured logging is intentionally safer than the source logger behavior; owner acceptance remains pending.",
+        "Toolkit now rejects arrays and primitive JSON as an invalid stored profile. Core retains acceptance for parsed non-null JSON without rewriting non-object values. Aligning those navigation rules requires a session capability-owner decision.",
+        "Core allows navigation when storage rejects the cleanup write and attempts the rewrite on the next guard call. Toolkit's successful rewrite assertion establishes neither write-failure parity nor consumer acceptance."
       ]
     },
     {
@@ -31854,6 +32195,102 @@
               "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
             }
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "4c95c3b3372dd9a8f266370464ca5777a6da7dfd2ba929af74a85a97b9a6d4be",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should associate the select all checkbox with its label",
+            "should associate each case checkbox with a label containing its configured ID",
+            "should preserve a configured ${typeof configuredId} zero in the checkbox label",
+            "should use the row number in the checkbox label when the configured ID is ${JSON.stringify(configuredId)}",
+            "should activate the correct row label when the second ID is ${JSON.stringify(secondId)}",
+            "should toggle only the case whose associated label is clicked and emit its selection",
+            "should select and deselect all supplied cases through the associated select all label",
+            "should disable the \"select all\" checkbox when there are no shareable Cases"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should associate the select all checkbox with its label",
+              "sourceLine": 105,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances",
+                "case identifiers stay local when translating accessible selection labels"
+              ],
+              "status": "partial",
+              "note": "Core verifies the native label association and translation request. Its English accessible name is “Select all cases in this list” while Toolkit expects “Select all cases”."
+            },
+            {
+              "sourceScenario": "should associate each case checkbox with a label containing its configured ID",
+              "sourceLine": 112,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances"
+              ],
+              "status": "partial",
+              "note": "Core verifies one native label per rendered control and the accessible names of configured case IDs in the gallery. It does not assert the literal label text for every row of the original fixture."
+            },
+            {
+              "sourceScenario": "should preserve a configured ${typeof configuredId} zero in the checkbox label",
+              "sourceLine": 124,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances"
+              ],
+              "status": "mapped",
+              "note": "The positive covers both numeric 0 and string 0 with the accessible name “Select case 0” in separate rows."
+            },
+            {
+              "sourceScenario": "should use the row number in the checkbox label when the configured ID is ${JSON.stringify(configuredId)}",
+              "sourceLine": 135,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances"
+              ],
+              "status": "mapped",
+              "note": "The intentionally absent, null and empty configured IDs use their one-based row numbers 3, 6 and 7 as accessible names in the scoped gallery."
+            },
+            {
+              "sourceScenario": "should activate the correct row label when the second ID is ${JSON.stringify(secondId)}",
+              "sourceLine": 150,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances",
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "partial",
+              "note": "Core exercises native label activation for numeric zero, an absent ID and the reserved all value in collision fixtures. The gallery does not assert the exact two-row Toolkit selected array."
+            },
+            {
+              "sourceScenario": "should toggle only the case whose associated label is clicked and emit its selection",
+              "sourceLine": 164,
+              "coreIds": [
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "partial",
+              "note": "The gallery verifies repeated label activation changes only its own list and observes local checked state and selected counts. It does not assert the exact emitted payload or call count on both clicks."
+            },
+            {
+              "sourceScenario": "should select and deselect all supplied cases through the associated select all label",
+              "sourceLine": 189,
+              "coreIds": [
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "partial",
+              "note": "Core checks native select-all toggles across pages and between lists. It observes checked states and selected counts while the Toolkit spec also checks exact emitted arrays and emission counts."
+            },
+            {
+              "sourceScenario": "should disable the \"select all\" checkbox when there are no shareable Cases",
+              "sourceLine": 252,
+              "coreIds": [
+                "case list preserves legacy checkbox selectors and namespaces IDs across instances",
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "partial",
+              "note": "Core verifies the labelled checkbox is disabled and empty selection records zero events. It uses its list-specific translated text and does not exercise the Toolkit programmatic disabled-label click."
+            }
+          ]
         }
       ],
       "core": [
@@ -31924,6 +32361,22 @@
             "title": "case list renders the pinned eight-column Toolkit fixture with first-column selection",
             "file": "tests/browser/case-list/case-list.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case list preserves legacy checkbox selectors and namespaces IDs across instances",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case identifiers stay local when translating accessible selection labels",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -31936,7 +32389,8 @@
         "tests/case-list/case-list.test.mjs",
         "tests/browser/case-list/case-list.spec.mjs",
         "tests/contracts.json",
-        "tests/feature-evidence-expanded.test.mjs"
+        "tests/feature-evidence-expanded.test.mjs",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit maintainer and Core SDET",
@@ -31945,7 +32399,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open."
+        "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open.",
+        "The current source accessibility delta is mapped at the rendered boundary. Literal select-all wording, exact mouse-driven output arrays and emission counts, and deployed consumer evidence remain partial."
       ]
     },
     {
@@ -59714,7 +60169,7 @@
     {
       "id": "toolkit-query-list-data-role-on-case",
       "family": "toolkit",
-      "contract": "QueryListData preserves the query collection roleOnCase while constructing its public model.",
+      "contract": "QueryListData preserves collection party fields, root selection and first reply identity through its public model.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-data/query-list-data.model.spec.ts",
@@ -59732,16 +60187,18 @@
             {
               "sourceScenario": "should create an instance with the appropriate fields",
               "coreIds": [
-                "Toolkit QueryListData parity preserves the collection roleOnCase through the public model"
+                "Toolkit QueryListData parity retains the collection party and exposes only the root query"
               ],
-              "status": "partial",
-              "note": "Core covers roleOnCase only; source also checks query count and partyName."
+              "status": "mapped",
+              "note": "The public model preserves partyName and roleOnCase and exposes exactly one root query from the threaded collection."
             },
             {
               "sourceScenario": "should set children queries appropriately",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "Child query nesting and child identity are not asserted by this Core candidate."
+              "coreIds": [
+                "Toolkit QueryListData parity links nested replies by domain message IDs across CCD collection items"
+              ],
+              "status": "mapped",
+              "note": "The public model exposes exactly one child of the root with domain message ID 222-222. Assertions for deeper descendants are additive Core evidence."
             }
           ]
         }
@@ -59750,13 +60207,21 @@
         {
           "lane": "editorUnit",
           "id": "Toolkit QueryListData parity preserves the collection roleOnCase through the public model"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit QueryListData parity retains the collection party and exposes only the root query"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit QueryListData parity links nested replies by domain message IDs across CCD collection items"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/query-read"
       ],
       "disposition": "reuse",
-      "rationale": "The candidate covers the public roleOnCase field only; other source model fields and child query construction remain open.",
+      "rationale": "Both pinned Toolkit declarations map to the public model. Core also asserts the complete descendant chain with distinct CCD item and domain message IDs.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-data/query-list-data.model.spec.ts",
         "tests/editor/toolkit-query-list-role-parity.spec.ts",
@@ -59769,10 +60234,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "Source partyName and query-count assertions are not mapped.",
-        "Source child-query nesting and identity assertion is not mapped."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-organisation-field-display-context",

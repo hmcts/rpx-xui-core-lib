@@ -1,6 +1,8 @@
-import { Router } from 'express'
+import express, { Router } from 'express'
 import { Request, Response } from 'express'
-import passport from 'passport'
+import session from 'express-session'
+import passport, { Passport } from 'passport'
+import { createServer } from 'node:http'
 import { XuiLogger } from '../../common/util/debug.logger'
 import { http } from '../../common/http'
 import { Strategy } from './strategy.class'
@@ -314,6 +316,77 @@ test('logout and access-denied callbacks log safe error names instead of raw err
     expect(next).toHaveBeenNthCalledWith(2, error)
     consoleError.mockRestore()
     deleteRequest.mockRestore()
+})
+
+test.each([false, true])('rotates session state on successful login (reauthentication: %s)', async (reauthenticate) => {
+    const app = express()
+    const loginPassport = new Passport()
+    const strategy = new TestStrategy(getMockLogger())
+    const store = new session.MemoryStore()
+    const priorMarker = 'synthetic-prior-session-value'
+    const user = { userinfo: { uid: 'local-test-user', roles: ['caseworker'] } }
+
+    loginPassport.serializeUser((value, done) => done(null, value))
+    loginPassport.deserializeUser((value: Express.User, done) => done(null, value))
+    app.use(session({ secret: 'synthetic-login-test-secret', resave: false, saveUninitialized: false, store }))
+    app.use(loginPassport.initialize(), loginPassport.session())
+    app.post('/session-marker', (req, res) => {
+        Object.assign(req.session, { priorMarker })
+        res.json({ sessionId: req.sessionID })
+    })
+    strategy.on(AUTH.EVENT.AUTHENTICATE_SUCCESS, (req: Request, res: Response) => {
+        const data = req.session as session.Session & { priorMarker?: string }
+        res.json({ sessionId: req.sessionID, priorMarker: data.priorMarker })
+    })
+    app.post('/login', (req, res, next) => strategy.verifyLogin(req, user, next, res))
+    app.get('/private', (req, res) => {
+        res.sendStatus(req.isAuthenticated() ? 200 : 401)
+    })
+
+    const server = createServer(app)
+    await new Promise<void>((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject))
+    try {
+        const address = server.address()
+        if (!address || typeof address === 'string') throw new Error('Test server did not bind a TCP port')
+        const origin = `http://127.0.0.1:${address.port}`
+        const request = (path: string, method: 'GET' | 'POST', cookie?: string) => fetch(origin + path, {
+            method, redirect: 'manual', headers: cookie ? { cookie } : undefined,
+        })
+        const readSession = async (response: Awaited<ReturnType<typeof fetch>>) => {
+            expect(response.status).toBe(200)
+            const cookie = response.headers.getSetCookie().find(value => value.startsWith('connect.sid='))?.split(';', 1)[0]
+            if (!cookie) throw new Error('Test server did not issue a session cookie')
+            const data = await response.json() as { sessionId: string; priorMarker?: string }
+            expect(data.sessionId).toEqual(expect.any(String))
+            return { cookie, ...data }
+        }
+        const readStoredSession = (sessionId: string) => new Promise<session.SessionData | null | undefined>((resolve, reject) => {
+            store.get(sessionId, (error, data) => error ? reject(error) : resolve(data))
+        })
+
+        let previous = await readSession(await request('/session-marker', 'POST'))
+        if (reauthenticate) {
+            previous = await readSession(await request('/login', 'POST', previous.cookie))
+            expect((await request('/private', 'GET', previous.cookie)).status).toBe(200)
+            const marked = await request('/session-marker', 'POST', previous.cookie)
+            expect(marked.status).toBe(200)
+            expect(await marked.json()).toEqual({ sessionId: previous.sessionId })
+        }
+        expect(await readStoredSession(previous.sessionId)).toMatchObject({ priorMarker })
+
+        const authenticated = await readSession(await request('/login', 'POST', previous.cookie))
+        expect(authenticated.sessionId).not.toBe(previous.sessionId)
+        expect(authenticated.cookie).not.toBe(previous.cookie)
+        expect(authenticated.priorMarker).toBeUndefined()
+        expect(await readStoredSession(previous.sessionId)).toBeFalsy()
+        expect((await request('/private', 'GET', previous.cookie)).status).toBe(401)
+        expect((await request('/private', 'GET', authenticated.cookie)).status).toBe(200)
+    } finally {
+        await new Promise<void>((resolve, reject) => {
+            server.close(error => error ? reject(error) : resolve())
+            server.closeAllConnections()
+        })
+    }
 })
 
 test('verifyLogin does not log user profile data on access denial', () => {

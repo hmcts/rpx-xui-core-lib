@@ -10,6 +10,7 @@ import {
   UpdateFlagAddTranslationStep
 } from '../../../enums';
 import { AbstractJourneyComponent } from '../../../../base-field';
+import type { FlagStatusReasonControl } from '../update-flag.component';
 
 @Component({
   selector: 'ccd-update-flag-add-translation-form',
@@ -29,6 +30,8 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
   public otherFlagDescriptionWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public flagCommentsCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public flagCommentsWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
+  public statusReasonCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
+  public statusReasonWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public updateFlagAddTranslationStepEnum = UpdateFlagAddTranslationStep;
   public readonly caseFlagFormFields = CaseFlagFormFields;
   private readonly textMaxCharLimit = 200;
@@ -107,6 +110,22 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
     sourceCommentsControl.initialDisplayValue = sourceComments;
     this.formGroup.setControl(CaseFlagFormFields.COMMENTS, sourceCommentsControl);
     this.formGroup.setControl(CaseFlagFormFields.COMMENTS_WELSH, new FormControl(welshComments));
+    this.setTranslationReasonControl(CaseFlagFormFields.STATUS_CHANGE_REASON, flagDetail?.flagUpdateComment);
+    this.setTranslationReasonControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH, flagDetail?.flagUpdateComment_cy);
+  }
+
+  private setTranslationReasonControl(field: CaseFlagFormFields, savedReason?: string | null): void {
+    const existing = this.formGroup.get(field) as FlagStatusReasonControl | null;
+    if (existing?.ordinaryReason !== undefined) {
+      return;
+    }
+
+    const control = new FormControl(existing ? existing.value : savedReason) as FlagStatusReasonControl;
+    control.ordinaryReason = existing ? { value: existing.value, dirty: existing.dirty } : null;
+    if (existing?.dirty) {
+      control.markAsDirty();
+    }
+    this.formGroup.setControl(field, control);
   }
 
   public ngOnDestroy(): void {
@@ -133,6 +152,8 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
     this.otherFlagDescriptionWelshCharLimitErrorMessage = null;
     this.flagCommentsCharLimitErrorMessage = null;
     this.flagCommentsWelshCharLimitErrorMessage = null;
+    this.statusReasonCharLimitErrorMessage = null;
+    this.statusReasonWelshCharLimitErrorMessage = null;
     this.errorMessages = [];
 
     if (this.otherFlagType) {
@@ -170,6 +191,24 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
         title: '',
         description: UpdateFlagAddTranslationErrorMessage.COMMENTS_CHAR_LIMIT_EXCEEDED,
         fieldId: CaseFlagFormFields.COMMENTS_WELSH
+      });
+    }
+
+    if (this.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value?.length > this.textMaxCharLimit) {
+      this.statusReasonCharLimitErrorMessage = UpdateFlagAddTranslationErrorMessage.COMMENTS_CHAR_LIMIT_EXCEEDED;
+      this.errorMessages.push({
+        title: '',
+        description: this.statusReasonCharLimitErrorMessage,
+        fieldId: CaseFlagFormFields.STATUS_CHANGE_REASON
+      });
+    }
+
+    if (this.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)?.value?.length > this.textMaxCharLimit) {
+      this.statusReasonWelshCharLimitErrorMessage = UpdateFlagAddTranslationErrorMessage.COMMENTS_CHAR_LIMIT_EXCEEDED;
+      this.errorMessages.push({
+        title: '',
+        description: this.statusReasonWelshCharLimitErrorMessage,
+        fieldId: CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH
       });
     }
   }

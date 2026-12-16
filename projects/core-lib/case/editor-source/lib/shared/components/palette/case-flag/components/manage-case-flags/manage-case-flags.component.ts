@@ -52,11 +52,13 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
     this.manageCaseFlagTitle = this.setManageCaseFlagTitle(this.displayContextParameter);
     let originalStatus: string;
     let originalIdToFlag: string;
+    let originalFlagsCollection: string | undefined;
     // if the user has progressed to CYA and then navigated away, the flag they selected will be set as inactive, we need to reset this
     const locationControl = this.formGroup.get(this.selectedControlName);
     if (locationControl) {
       originalStatus = locationControl?.value?.originalStatus;
       originalIdToFlag = locationControl?.value?.flagDetailDisplay.flagDetail.id;
+      originalFlagsCollection = locationControl.value?.pathToFlagsFormGroup;
       this.cachedControls = cloneDeep(this.formGroup.controls);
       Object.keys(this.formGroup.controls).forEach((controlName) => {
         if (controlName !== this.selectedControlName) {
@@ -74,7 +76,9 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
         if (flagsInstance.flags.details && flagsInstance.flags.details.length > 0) {
           displayData = [
             ...displayData,
-            ...flagsInstance.flags.details.map((detail) => this.mapFlagDetailForDisplay(detail, flagsInstance, originalStatus, originalIdToFlag))
+            ...flagsInstance.flags.details.map((detail) => this.mapFlagDetailForDisplay(
+              detail, flagsInstance, originalStatus, originalIdToFlag, originalFlagsCollection
+            ))
           ];
         }
         return displayData;
@@ -95,7 +99,7 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
     this.formGroup.get(this.selectedControlName).setValue(selectedFlag);
 
     const flagDisplayMap = new Map(
-      this.flagsDisplayData.map((fd) => [this.getFlagID(fd), fd])
+      this.flagsDisplayData.map(flag => [this.flagSelectionKey(flag.pathToFlagsFormGroup, this.getFlagID(flag)), flag])
     );
 
     this.updateFlagDetails(flagDisplayMap);
@@ -104,10 +108,11 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
   private updateFlagDetails(flagDisplayMap: Map<string, FlagDetailDisplayWithFormGroupPath>): void {
     const updateDetails = (
       details: MutableFlagDetail[],
+      pathToFlagsFormGroup: string,
       valueAccessor: ((detail: MutableFlagDetail) => { status?: string }) | null = (detail) => detail.value
     ) => {
       details.forEach((detail) => {
-        const matching = flagDisplayMap.get(detail.id);
+        const matching = flagDisplayMap.get(this.flagSelectionKey(pathToFlagsFormGroup, detail.id));
         if (matching) {
           if (valueAccessor) {
             valueAccessor(detail).status = matching.originalStatus;
@@ -120,18 +125,30 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
 
     // Iterate over each flagData item and update the corresponding flag details
     for (const flagData of this.flagsData) {
-      const { caseField, flags } = flagData;
+      const { caseField, flags, pathToFlagsFormGroup } = flagData;
       if (caseField) {
-        this.updateCaseFieldDetails(caseField, updateDetails);
+        this.updateCaseFieldDetails(caseField, pathToFlagsFormGroup,
+          (details, valueAccessor) => updateDetails(details, pathToFlagsFormGroup, valueAccessor));
       }
-      // If flags.details exists at the root of flagData, update directly (status is not nested under value)
       if (flags?.details) {
-        updateDetails(flags.details, null);
+        updateDetails(flags.details, pathToFlagsFormGroup, null);
       }
     }
   }
 
-  private updateCaseFieldDetails(caseField: CaseField, updateDetails: UpdateFlagDetails): void {
+  private updateCaseFieldDetails(caseField: CaseField, pathToFlagsFormGroup: string, updateDetails: UpdateFlagDetails): void {
+    if (pathToFlagsFormGroup) {
+      // Each Flags entry identifies a single raw/formatted collection, including indexed collection paths.
+      const path = pathToFlagsFormGroup.split('.').slice(1);
+      for (const snapshot of [caseField._value, caseField.formatted_value]) {
+        const value = path.reduce((entry, property) => entry?.[property], snapshot);
+        if (value?.details) {
+          updateDetails(value.details);
+        }
+      }
+      return;
+    }
+    // Retain the legacy traversal for callers that supply no collection path.
     // For caseField._value.flags.details
     if (caseField._value?.flags?.details) {
       updateDetails(caseField._value.flags.details);
@@ -168,14 +185,24 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
 
   isSelected(flagDisplay: FlagDetailDisplayWithFormGroupPath): boolean {
     const selectedFlag = this.formGroup.get(this.selectedControlName)?.value;
-    return selectedFlag && this.getFlagID(selectedFlag) === this.getFlagID(flagDisplay);
+    return this.isSameFlag(selectedFlag, flagDisplay);
   }
 
   getFlagID(flag: FlagDetailDisplayWithFormGroupPath) {
     return flag?.flagDetailDisplay?.flagDetail?.id || '';
   }
 
-  public mapFlagDetailForDisplay(flagDetail: FlagDetail, flagsInstance: FlagsWithFormGroupPath, originalStatusFromFG: string, originalPathToFlag: string): FlagDetailDisplayWithFormGroupPath {
+  private flagSelectionKey(path: string | undefined, id: string | undefined): string {
+    return JSON.stringify([path, id]);
+  }
+
+  private isSameFlag(first: FlagDetailDisplayWithFormGroupPath | undefined, second: FlagDetailDisplayWithFormGroupPath | undefined): boolean {
+    const firstId = this.getFlagID(first);
+    return !!firstId && firstId === this.getFlagID(second) && first?.pathToFlagsFormGroup === second?.pathToFlagsFormGroup;
+  }
+
+  public mapFlagDetailForDisplay(flagDetail: FlagDetail, flagsInstance: FlagsWithFormGroupPath, originalStatusFromFG: string,
+      originalPathToFlag: string, originalFlagsCollection?: string): FlagDetailDisplayWithFormGroupPath {
     // Reset the flag status with the original persisted status. This is needed because ngOnInit() needs to filter
     // out any "Inactive" or "Not approved" flags based on their status *before* modification. If the user changes a
     // flag's status then decides to return to the start of the flag update journey, the flag's status would no
@@ -199,11 +226,20 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
     if (formattedValue && FieldsUtils.isNonEmptyObject(formattedValue)) {
       const originalFlagDetail = formattedValue.details?.find((detail: CaseField) => detail.id === flagDetail.id);
       if (originalFlagDetail) {
-        originalStatus = this.getStatusToUse(flagsInstance, originalPathToFlag, originalStatusFromFG, originalFlagDetail);
+        originalStatus = this.getStatusToUse(
+          flagsInstance, originalPathToFlag, originalStatusFromFG, originalFlagDetail, originalFlagsCollection
+        );
         flagDetail.flagComment = originalFlagDetail.value?.flagComment;
         flagDetail.flagComment_cy = originalFlagDetail.value?.flagComment_cy;
         flagDetail.otherDescription = originalFlagDetail.value?.otherDescription;
         flagDetail.otherDescription_cy = originalFlagDetail.value?.otherDescription_cy;
+        flagDetail.flagUpdateComment = originalFlagDetail.value?.flagUpdateComment;
+        const originalWelshReason = originalFlagDetail.value?.flagUpdateComment_cy;
+        if (originalWelshReason === undefined) {
+          delete flagDetail.flagUpdateComment_cy;
+        } else {
+          flagDetail.flagUpdateComment_cy = originalWelshReason;
+        }
       }
     }
     let returnObj = {
@@ -224,9 +260,11 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
     return returnObj;
   }
 
-  public getStatusToUse(_flagsInstance: FlagsWithFormGroupPath, originalPathToFlag: string, originalStatusFromFG: string, originalFlagDetail: CaseField): string{
+  public getStatusToUse(flagsInstance: FlagsWithFormGroupPath, originalPathToFlag: string, originalStatusFromFG: string,
+      originalFlagDetail: CaseField, originalFlagsCollection?: string): string {
     let statusToUse = '';
-    if (originalFlagDetail.id === originalPathToFlag) {
+    if (originalFlagDetail.id === originalPathToFlag &&
+        (originalFlagsCollection === undefined || originalFlagsCollection === flagsInstance.pathToFlagsFormGroup)) {
       if (originalStatusFromFG) {
         statusToUse = originalStatusFromFG === originalFlagDetail.value?.status ? originalFlagDetail.value?.status : originalStatusFromFG;
       } else {
@@ -294,8 +332,9 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
 
   public next() {
     this.onNext();
-    const cachedControl = this.cachedControls?.[this.selectedControlName];
-    if (cachedControl && this.getFlagID(cachedControl.value) === this.getFlagID(this.formGroup.value[this.selectedControlName])) {
+    const cachedFlag = this.cachedControls?.[this.selectedControlName]?.value as FlagDetailDisplayWithFormGroupPath | undefined;
+    const selectedFlag = this.formGroup.get(this.selectedControlName)?.value as FlagDetailDisplayWithFormGroupPath | undefined;
+    if (this.isSameFlag(cachedFlag, selectedFlag)) {
       this.reapplyCachedControls();
     }
 

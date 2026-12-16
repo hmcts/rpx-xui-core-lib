@@ -1,9 +1,11 @@
+import { TestBed } from '@angular/core/testing';
 import { FormControl, UntypedFormGroup } from '@angular/forms';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { UpdateFlagComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component';
 import { WriteCaseFlagFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/write-case-flag-field.component';
 import { FlagDetailDisplayWithFormGroupPath } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/domain';
 import { CaseFlagDisplayContextParameter, CaseFlagFieldState, CaseFlagFormFields, CaseFlagStatus, UpdateFlagErrorMessage } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
+import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services/journey/multipage-component-state.service';
 
 const selectedFlag = (status: string, extras: Record<string, unknown> = {}) => ({
   flagDetailDisplay: {
@@ -25,19 +27,14 @@ const selectedFlag = (status: string, extras: Record<string, unknown> = {}) => (
 const createUpdate = (status = CaseFlagStatus.ACTIVE, context = CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, extras: Record<string, unknown> = {}) => {
   const selected = selectedFlag(status, extras);
   const formGroup = new UntypedFormGroup({ selectedManageCaseLocation: new FormControl(selected) });
-  const component = Object.assign(Object.create(UpdateFlagComponent.prototype), {
-    formGroup,
-    displayContextParameter: context,
-    rpxTranslationService: { language: 'en' },
-    caseFlagStateEmitter: { emit: vi.fn() },
-    selectedManageCaseLocation: 'selectedManageCaseLocation',
-    textMaxCharLimit: 200,
-    errorMessages: [],
-    commentsNotEnteredErrorMessage: null,
-    commentsCharLimitErrorMessage: null,
-    statusReasonNotEnteredErrorMessage: null,
-    statusReasonCharLimitErrorMessage: null
-  }) as UpdateFlagComponent;
+  const component = TestBed.runInInjectionContext(() => new UpdateFlagComponent(
+    { language: 'en' } as ConstructorParameters<typeof UpdateFlagComponent>[0],
+    new MultipageComponentStateService()
+  ));
+  component.formGroup = formGroup;
+  component.displayContextParameter = context;
+  vi.spyOn(component.caseFlagStateEmitter, 'emit');
+  onTestFinished(() => component.ngOnDestroy());
   component.ngOnInit();
   return { component, selected, formGroup };
 };
@@ -46,6 +43,7 @@ describe('Case flag update contracts', () => {
   it('uses the original persisted status to determine allowed updates after an unsaved status change', () => {
     const { component } = createUpdate(CaseFlagStatus.ACTIVE, CaseFlagDisplayContextParameter.UPDATE_2_POINT_1);
     component.selectedFlag.originalStatus = CaseFlagStatus.REQUESTED;
+    component.ngOnDestroy();
     component.ngOnInit();
     expect(component.validStatusProgressions).toEqual(Object.keys(CaseFlagStatus));
   });

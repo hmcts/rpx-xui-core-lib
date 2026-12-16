@@ -1,5 +1,4 @@
 {
-  "scope": "Current checked-in core library and root development cohort; separate from the synthetic prospective host and historical consumer source snapshots.",
   "packageManager": "yarn@4.19.0",
   "engine": {
     "node": ">=24.22.2 <25"
@@ -913,5 +912,6 @@
     "tslib": "2.9.1",
     "@types/express": "5.0.6",
     "@types/express-serve-static-core": "5.1.4"
-  }
+  },
+  "scope": "Current checked-in core library and root development cohort; separate from the synthetic prospective host and historical consumer source snapshots."
 }

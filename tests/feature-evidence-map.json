@@ -3754,6 +3754,7 @@
           "Case flag translation form lets comment translation advance with unused overlength Other descriptions",
           "Case flag translation form reports all four overlength entries and does not advance the child journey",
           "Case flag translation form restores the selected flag translations and balances the parent journey page",
+          "Case flag translation form renders and validates both status reason translation inputs",
           "Case flag writer migration contract chooses the matching external collection for an externally visible internal-user flag",
           "Case flag writer migration contract classifies case flag create, update, external and version 2.1 display contexts",
           "Case flag writer migration contract clears flag errors and continues only after valid state emissions",
@@ -3798,6 +3799,15 @@
           "Case flag writer collection contracts replaces a draft flag when changing nested locations and initializes empty details",
           "Case flag writer collection contracts blocks review when an internal-only flag has no matching collection",
           "Case flag writer collection contracts updates Welsh comments in the chosen nested flag and restores a previous draft edit",
+          "Case flag writer collection contracts persists a Welsh-only status reason from the update form without replacing English",
+          "Case flag writer collection contracts persists both status reasons from the translation form",
+          "Case flag writer collection contracts stores a blank Welsh status reason as null when the translation form explicitly clears it",
+          "Case flag writer collection contracts never populates the external Welsh status reason with saved internal text",
+          "Case flag writer collection contracts keeps the default status reason control for legacy internal updates in Welsh",
+          "Case flag writer collection contracts leaves an absent Welsh status reason absent when the empty input is untouched",
+          "Case flag writer collection contracts discards only the English translation draft after returning to a Welsh update and deselecting translation",
+          "Case flag writer collection contracts keeps the English reason accepted after correcting Welsh on Next and reopening the shared review form",
+          "Case flag writer collection contracts restores saved status reasons on selecting another collection and keeps drafts only for the same flag",
           "Case flag type selection contracts distinguishes a missing external support type from a missing child option",
           "Case flag type selection contracts restores a saved child after navigating back to the parent flag type",
           "Case flag final-step decisions finishes external support journeys after comments or an update",
@@ -3822,6 +3832,7 @@
           "Manual language entry re-entry restores the checked toggle and input value when the language page is recreated",
           "Flag update dynamic display text shows free-text language details without sending them through translation",
           "Flag update dynamic display text shows free-text flag descriptions without sending them through translation",
+          "Flag update dynamic display text switches status reason languages in the open form and validates both ordinary drafts on Next",
           "Case flag writer rendered journey moves focus from the error summary to the location radios",
           "Case flag writer rendered journey moves focus from the error summary to the flag-type radios",
           "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading",
@@ -5434,6 +5445,9 @@
       "contracts": {
         "editorUnit": [
           "SessionStorageGuard allows navigation when user details are absent or valid JSON",
+          "SessionStorageGuard scrubs legacy authentication fields once while preserving the stored user profile",
+          "SessionStorageGuard keeps accepting non-object JSON without rewriting it",
+          "SessionStorageGuard continues navigation and retries cleanup after a storage write fails",
           "SessionStorageGuard redirects malformed user details without logging the stored value",
           "SessionStorageGuard uses the configured error route and logger for JSON null",
           "SessionStorageGuard uses the configured error route and logger for malformed JSON",
@@ -8673,7 +8687,9 @@
       "feature": "QueryListData public model parity",
       "contracts": {
         "editorUnit": [
-          "Toolkit QueryListData parity preserves the collection roleOnCase through the public model"
+          "Toolkit QueryListData parity preserves the collection roleOnCase through the public model",
+          "Toolkit QueryListData parity retains the collection party and exposes only the root query",
+          "Toolkit QueryListData parity links nested replies by domain message IDs across CCD collection items"
         ]
       }
     },
