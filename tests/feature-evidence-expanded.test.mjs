@@ -171,6 +171,37 @@ test('Toolkit query detail and completion construction map to existing rendered 
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('Toolkit case-edit generic errors maps only the pinned construction assertion', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-generic-errors/case-edit-generic-errors.component.spec.ts';
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const hash = '424cf6e839b4e4f768072dc2ceda1e60f4eb16d2a1b85ab2c570c0307eaacbeb';
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-generic-errors-construction');
+  const id = 'Editor error summary accessibility renders generic and detailed event errors while suppressing the generic fallback for callback errors or warnings';
+  const counts = { active: 1, skipped: 0 };
+
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
+  for (const records of [toolkit.testFiles, current?.testFiles]) {
+    assert.deepEqual(records?.filter(item => item.path === path)
+      .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
+  }
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios],
+    [path, hash, counts, ['should initialize']]);
+  assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+    [['should initialize', 4, 'mapped', [id]]]);
+  assert.deepEqual(group.core, [{ lane: 'editorUnit', id }]);
+  assert.ok(inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id));
+  assert.ok(mapping.features.find(item => item.feature === 'Case editor: editor and services')?.contracts.editorUnit.includes(id));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Node userTimeout crosswalk accounts for all eight pinned active source cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'src/common/util/userTimeout.spec.ts';
