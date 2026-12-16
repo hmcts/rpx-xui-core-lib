@@ -6211,14 +6211,11 @@ test('Toolkit LabelField pins current form-helper semantics without awarding par
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
-test('Toolkit session guard privacy uses the exact current source and retains the navigation difference', () => {
+test('Toolkit session guard keeps current source coverage partial while profile cleanup is deferred', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts';
   const sourceHash = '6ce0a3e8b3163f30bb2eb703425459082d41dec9faae15ef6d345b4f0c3af525';
-  const privacyId = 'SessionStorageGuard scrubs legacy authentication fields once while preserving the stored user profile';
-  const navigationId = 'SessionStorageGuard keeps accepting non-object JSON without rewriting it';
-  const writeFailureId = 'SessionStorageGuard continues navigation and retries cleanup after a storage write fails';
   const group = ledger.groups.find(item => item.id === 'toolkit-session-storage-guard-activation');
   const [historical, current] = group?.legacy ?? [];
   const overlay = ledger.sources.toolkit.sourceOverlays
@@ -6231,12 +6228,18 @@ test('Toolkit session guard privacy uses the exact current source and retains th
   assert.deepEqual([overlay?.sourceSpecSha256, overlay?.caseInventory, overlay?.disposition], [sourceHash, { active: 5, skipped: 0 }, 'partial']);
   assert.deepEqual(current?.caseMappings.map(item => item.sourceScenario), current?.scenarios);
   assert.equal(current?.caseMappings.length, 5);
-  assert.deepEqual([privacy?.sourceLine, privacy?.status, privacy?.coreIds], [30, 'mapped', [privacyId]]);
-  for (const id of [privacyId, navigationId, writeFailureId]) {
-    assert.ok(inventory.editorUnit.required.includes(id));
-    assert.ok(feature?.contracts.editorUnit.includes(id));
-    assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
+  assert.deepEqual([privacy?.sourceLine, privacy?.status, privacy?.coreIds], [30, 'unmapped', []]);
+  const mappedCases = current?.caseMappings.filter(item => item.status === 'mapped') ?? [];
+  assert.equal(mappedCases.length, 4);
+  for (const { coreIds } of mappedCases) {
+    assert.ok(coreIds.length > 0);
+    for (const id of coreIds) {
+      assert.ok(inventory.editorUnit.required.includes(id));
+      assert.ok(feature?.contracts.editorUnit.includes(id));
+      assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
+    }
   }
+  assert.ok(group?.gaps.some(gap => /activity and payment callers.*storage-write failure behavior/.test(gap)));
   assert.ok(group?.gaps.some(gap => /rejects arrays and primitive JSON.*session capability-owner decision/.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
