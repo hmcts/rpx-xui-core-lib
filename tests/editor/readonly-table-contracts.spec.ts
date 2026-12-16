@@ -115,6 +115,7 @@ describe('Readonly collection table public composition', () => {
     definition.display_context_parameter = '#TABLE(Amount, Name)';
     const fixture = await mount(definition);
     const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.complex-panel-title dt')?.textContent?.trim()).toBe('Companies');
     const labels = Array.from(root.querySelectorAll('table.complex-panel-table > tbody > tr:first-child > th > span'));
     expect(labels.slice(0, 2).map(label => label.textContent!.trim())).toEqual(['Amount', 'Name']);
     expect(headings(fixture).map(cells)).toEqual([['10', 'Zulu'], ['2', 'Alpha']]);
@@ -131,7 +132,7 @@ describe('Readonly collection table public composition', () => {
     const secondDetail = rows[1].nextElementSibling as HTMLTableRowElement;
     expect(firstDetail.hidden).toBe(true);
     expect(secondDetail.hidden).toBe(true);
-    rows[0].click();
+    await userEvent.click(rows[0]);
     await render(fixture);
     expect(firstDetail.hidden).toBe(false);
     expect(secondDetail.hidden).toBe(true);
@@ -141,7 +142,29 @@ describe('Readonly collection table public composition', () => {
     const firstLink = firstDetail.querySelector<HTMLAnchorElement>('a[href^="/v2/case/"]')!;
     expect(firstLink.getAttribute('href')).toBe('/v2/case/1234567890123456');
     expect(firstLink.textContent!.trim()).toBe('1234-5678-9012-3456');
-    rows[1].click();
+    const originalRows = fixture.componentInstance.rows;
+    const originalExpansion = fixture.componentInstance.isHidden;
+    const sort = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a[aria-label="Sort Name"]')!;
+    await userEvent.click(sort);
+    await render(fixture);
+    const ascending = headings(fixture);
+    expect(ascending.map(cells)).toEqual([['Alpha', '2'], ['Zulu', '10']]);
+    expect((ascending[0].nextElementSibling as HTMLTableRowElement).hidden).toBe(true);
+    const movedDetail = ascending[1].nextElementSibling as HTMLTableRowElement;
+    expect(movedDetail.hidden).toBe(false);
+    expect(movedDetail.textContent).toContain('10 Test Street');
+    expect(movedDetail.querySelector('a[href^="/v2/case/"]')?.getAttribute('href')).toBe('/v2/case/1234567890123456');
+
+    await userEvent.click(sort);
+    await render(fixture);
+    const descending = headings(fixture);
+    expect(descending.map(cells)).toEqual([['Zulu', '10'], ['Alpha', '2']]);
+    expect((descending[0].nextElementSibling as HTMLTableRowElement).hidden).toBe(false);
+    expect((descending[1].nextElementSibling as HTMLTableRowElement).hidden).toBe(true);
+    expect(fixture.componentInstance.rows).toBe(originalRows);
+    expect(fixture.componentInstance.isHidden).toBe(originalExpansion);
+
+    await userEvent.click(descending[1]);
     await render(fixture);
     expect(secondDetail.hidden).toBe(false);
     expect(secondDetail.textContent).toContain('22 Other Road');

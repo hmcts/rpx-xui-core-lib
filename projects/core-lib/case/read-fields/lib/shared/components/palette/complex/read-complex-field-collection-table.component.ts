@@ -105,10 +105,10 @@ export class ReadComplexFieldCollectionTableComponent extends AbstractFieldReadC
       case 'Number':
       case 'MoneyGBP': {
         if (shouldSortInAscendingOrder) {
-          this.rows.sort((a, b) => a[column] - b[column]);
+          this.sortRowsWithExpansion(() => this.rows.sort((a, b) => a[column] - b[column]));
           this.columnsHorizontalLabel[column].sortOrder = SortOrder.ASCENDING;
         } else {
-          this.rows.sort((a, b) => b[column] - a[column]);
+          this.sortRowsWithExpansion(() => this.rows.sort((a, b) => b[column] - a[column]));
           this.columnsHorizontalLabel[column].sortOrder = SortOrder.DESCENDING;
         }
         break;
@@ -125,14 +125,44 @@ export class ReadComplexFieldCollectionTableComponent extends AbstractFieldReadC
       case 'PhoneUK':
       case 'FixedList': {
         if (shouldSortInAscendingOrder) {
-          this.rows.sort((a, b) => a[column] < b[column] ? -1 : a[column] > b[column] ? 1 : 0);
+          this.sortRowsWithExpansion(() => this.rows.sort((a, b) => a[column] < b[column] ? -1 : a[column] > b[column] ? 1 : 0));
           this.columnsHorizontalLabel[column].sortOrder = SortOrder.ASCENDING;
         } else {
-          this.rows.sort((a, b) => a[column] < b[column] ? 1 : a[column] > b[column] ? -1 : 0);
+          this.sortRowsWithExpansion(() => this.rows.sort((a, b) => a[column] < b[column] ? 1 : a[column] > b[column] ? -1 : 0));
           this.columnsHorizontalLabel[column].sortOrder = SortOrder.DESCENDING;
         }
       }
         break;
+    }
+  }
+
+  private sortRowsWithExpansion(sortRows: () => void): void {
+    if (!this.isHidden?.length) {
+      sortRows();
+      return;
+    }
+
+    const previousExpansion = this.isHidden.slice();
+    const previousPositions = new Map<unknown, number[]>();
+    // Reverse insertion lets repeated row references consume their original positions in order.
+    for (let index = this.rows.length - 1; index >= 0; index--) {
+      if (index in this.rows) {
+        const row = this.rows[index];
+        const positions = previousPositions.get(row) ?? [];
+        positions.push(index);
+        previousPositions.set(row, positions);
+      }
+    }
+
+    sortRows();
+
+    for (let index = 0; index < this.rows.length; index++) {
+      const previousIndex = index in this.rows ? previousPositions.get(this.rows[index])?.pop() : undefined;
+      if (previousIndex !== undefined && previousIndex in previousExpansion) {
+        this.isHidden[index] = previousExpansion[previousIndex];
+      } else {
+        delete this.isHidden[index];
+      }
     }
   }
 
