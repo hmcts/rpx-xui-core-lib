@@ -35043,8 +35043,8 @@
               "coreIds": [
                 "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
               ],
-              "status": "mapped",
-              "note": "Checks the status-row link availability in the corresponding real rendered context."
+              "status": "partial",
+              "note": "Core verifies the status action with seven Change links in a bilingual draft fixture. The exact five-link count for the saved English reason fixture remains open."
             },
             {
               "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v1 journey",

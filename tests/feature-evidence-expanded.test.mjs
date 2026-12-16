@@ -2634,9 +2634,9 @@ test('current Toolkit case-flag summary preserves source pins and separates disp
   assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory], [hash, records[0].caseInventory]);
   assert.equal(new Set(cases.map(item => item.sourceLine)).size, 40);
   assert.deepEqual(cases.map(item => item.sourceScenario), current?.scenarios);
-  assert.equal(cases.filter(item => item.status === 'mapped').length, 32);
+  assert.equal(cases.filter(item => item.status === 'mapped').length, 31);
   assert.deepEqual(cases.filter(item => item.status === 'partial').map(item => item.sourceLine),
-    [190, 204, 217, 235, 320, 351, 495, 593]);
+    [190, 204, 217, 235, 320, 351, 495, 522, 593]);
   for (const line of [251, 274]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [id]]);
   assert.ok(cases.every(item => item.coreIds.every(coreId =>
     group.core.some(contract => contract.lane === 'editorUnit' && contract.id === coreId) &&
