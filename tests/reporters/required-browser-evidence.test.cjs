@@ -349,6 +349,7 @@ advanced-filter|advanced filter conditional submission persists its controlling 
 advanced-filter|advanced filter grouped skills are restricted to the selected service
 advanced-filter|advanced filter nested skills retain selected identity when a service is added
 advanced-filter|advanced filter session persistence restores a changed selection after reload
+advanced-filter|advanced filter replays session settings after reload and clears the displayed stream
 advanced-filter|advanced filter memory persistence does not survive a reload
 advanced-filter|advanced filter local persistence is isolated when the owner changes
 advanced-filter|advanced filter cancel restores defaults and clear removes persisted state

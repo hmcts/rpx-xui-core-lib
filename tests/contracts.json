@@ -97,6 +97,13 @@
       "selection during an active lookup closes options and cancels its response",
       "find-person overlapping caseworker requests retain their own assigned-user filters",
       "find-person preserves public mapping state and role precedence",
+      "find-person PersonModel preserves role category titles for case-role empty states",
+      "find-person PersonModel maps general person roles with the All fallback",
+      "find-person PersonModel maps work allocation categories with the null fallback",
+      "find-person PersonModel resolves combined category precedence and the Legal Ops default",
+      "find-person PersonModel maps work allocation roles and throws the legacy invalid category error",
+      "find-person PersonModel maps Allocate Role categories with the null fallback",
+      "find-person PersonModel maps task assignment roles with the All fallback",
       "find-person requests specific caseworkers and preserves role mapping and current-user retention",
       "find-person preserves empty results and forwards request failures",
       "find-person explicit injection alias shares a service and child override stays distinct",
@@ -2222,6 +2229,12 @@
       {
         "projectName": "chromium",
         "title": "advanced filter session persistence restores a changed selection after reload",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter replays session settings after reload and clears the displayed stream",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
       },
@@ -5948,6 +5961,8 @@
       "Case flag summary migration contract uses the selected update flag and overlays the current status and form values",
       "Case flag summary migration contract uses the state service selection when the v2.1 update component has no selected flag",
       "Case flag translation form accepts the 200 character limit and advances after a clean submission",
+      "Case flag translation form hides both Other description fields for a different flag or no selection",
+      "Case flag translation form lets comment translation advance with unused overlength Other descriptions",
       "Case flag translation form reports all four overlength entries and does not advance the child journey",
       "Case flag translation form restores the selected flag translations and balances the parent journey page",
       "Case flag writer migration contract chooses the matching external collection for an externally visible internal-user flag",

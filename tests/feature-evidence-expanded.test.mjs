@@ -782,7 +782,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
   const expected = new Map([
     ['e2e/src/address.spec.ts', ['0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea', { active: 6, skipped: 0 }, 'mapped']],
     ['e2e/src/lifecycle.spec.ts', ['3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7', { active: 17, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'partial']],
@@ -2363,6 +2363,33 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.equal(group?.core.length, 74);
   assert.ok(group?.gaps.some(gap => /Case-by-case assertion parity .* remains open/.test(gap)));
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+});
+
+test('Toolkit current flag translation maps Other selection and keeps update reasons partial', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-current-translation-form');
+  const source = group?.legacy[0];
+  const overlay = ledger.sources.toolkit.sourceOverlays.find(
+    item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089');
+  const record = overlay?.testFiles.find(item => item.path === source?.path);
+  const hash = '51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9';
+  const hides = 'Case flag translation form hides both Other description fields for a different flag or no selection';
+  const advances = 'Case flag translation form lets comment translation advance with unused overlength Other descriptions';
+
+  assert.deepEqual([record?.disposition, record?.sourceSpecSha256, record?.caseInventory],
+    ['partial', hash, { active: 10, skipped: 0 }]);
+  assert.equal(source?.sourceSpecSha256, hash);
+  assert.deepEqual(source?.caseInventory, record?.caseInventory);
+  assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.status]), [
+    [94, 'mapped'], [98, 'mapped'], [104, 'mapped'], [111, 'mapped'], [118, 'partial'],
+    [126, 'partial'], [137, 'partial'], [146, 'partial'], [210, 'partial'], [230, 'mapped']
+  ]);
+  assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 104)?.coreIds, [hides, advances]);
+  assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 111)?.coreIds, [hides]);
+  assert.ok([hides, advances].every(id => inventory.editorUnit.required.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });
 
 test('Toolkit case-flag workflow inventory pins eight source specs and accounts for all active and skipped cases', () => {

@@ -101,9 +101,36 @@ export const defaultLoadingState: HasLoadingState = new DefaultLoadingState();
 export const loadingService: HasLoadingState = new LoadingService();
 export const loadingRegistration: string = loadingService instanceof LoadingService ? loadingService.register() : '';
 
-import { FindPersonModule, FindPersonComponent, FindAPersonService, type SearchOptions, PersonRole } from '@hmcts/rpx-xui-core-lib/ui/find-person';
+import {
+  FindPersonModule,
+  FindPersonComponent,
+  FindAPersonService,
+  getPersonRole,
+  getPersonRoleForAllocateRole,
+  getPersonRoleForTaskAssignment,
+  getPersonRoleForWorkAllocation,
+  getRoleCategory,
+  getRoleCategoryForWorkAllocation,
+  getRoleCategoryTitle,
+  type SearchOptions,
+  PersonRole,
+  RoleCategory,
+} from '@hmcts/rpx-xui-core-lib/ui/find-person';
 export { FindPersonModule, FindPersonComponent, FindAPersonService };
 export const personSearch: SearchOptions = { searchTerm: 'test', userRole: PersonRole.ADMIN, services: ['test'] };
+export const personRoleCategoryTitle: string = getRoleCategoryTitle(RoleCategory.JUDICIAL);
+export const personRoleCategory: RoleCategory = getRoleCategory(PersonRole.JUDICIAL);
+export const workAllocationCategory: RoleCategory | null = getRoleCategoryForWorkAllocation(PersonRole.ALL);
+export const combinedPersonRole: PersonRole = getPersonRole([RoleCategory.ADMIN, RoleCategory.CTSC]);
+export const workAllocationPersonRole: PersonRole = getPersonRoleForWorkAllocation(RoleCategory.ADMIN);
+export const allocatePersonRole: PersonRole | null = getPersonRoleForAllocateRole(RoleCategory.JUDICIAL);
+export const taskAssignmentPersonRole: PersonRole = getPersonRoleForTaskAssignment(RoleCategory.CTSC);
+// @ts-expect-error The role-category title requires RoleCategory rather than an arbitrary string.
+export const invalidCategoryTitle: string = getRoleCategoryTitle('UNKNOWN');
+// @ts-expect-error A work-allocation category is nullable.
+export const invalidWorkAllocationCategory: RoleCategory = getRoleCategoryForWorkAllocation(PersonRole.ALL);
+// @ts-expect-error An Allocate Role person role is nullable.
+export const invalidAllocatePersonRole: PersonRole = getPersonRoleForAllocateRole(RoleCategory.JUDICIAL);
 export * from './node-security-types';
 
 // Existing Webapp subclasses construct the shared service without an SDK factory.
