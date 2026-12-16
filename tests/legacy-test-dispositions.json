@@ -25518,10 +25518,17 @@
               "sourceScenario": "selected case list exposes no-user state and unselect output",
               "coreIds": [
                 "selected case shows no-user access information and hides the table for an empty shared-user list",
-                "list forwards selection and confirmation displays pending changes only"
+                "list forwards selection and confirmation displays pending changes only",
+                {
+                  "projectName": "chromium",
+                  "title": "sharing shows an empty access list and emits only the deselected case",
+                  "feature": "selected-cases",
+                  "file": "tests/browser/selected-cases/share-case.spec.mjs"
+                }
               ],
               "status": "split-evidence",
-              "note": "The native contracts separately check no-user/table visibility and the list unselect output. They do not establish a browser-level journey."
+              "note": "The native contracts check no-user/table visibility and the direct list output. The synthetic public ShareCase browser composition adds empty access, removal of the selected case, the surviving second case and the exact case ID emitted by the outer component. The full emitted object, final-case protection and real consumer routing remain outside this browser evidence.",
+              "sourceLine": 5
             },
             {
               "sourceScenario": "selected case confirmation renders pending access and change link",
@@ -25574,10 +25581,20 @@
         {
           "lane": "editorUnit",
           "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "sharing shows an empty access list and emits only the deselected case",
+            "feature": "selected-cases",
+            "file": "tests/browser/selected-cases/share-case.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/case/selected-case"
+        "@hmcts/rpx-xui-core-lib/case/selected-case",
+        "@hmcts/rpx-xui-core-lib/case/share-case"
       ],
       "disposition": "redesign",
       "rationale": "Existing native and rendered contracts map all five pinned behavior themes, including the no-user state, pending confirmation, emitted outputs and the exact accessible name of the change link. Consumer route behavior remains outside the gallery.",
@@ -25585,7 +25602,9 @@
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/selected-case.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
         "tests/editor/case-sharing-rendered.spec.ts",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/selected-case.spec.ts#L5-L13",
+        "tests/browser/selected-cases/share-case.spec.mjs"
       ],
       "owner": {
         "role": "CommonLib case-sharing maintainer and SDET",

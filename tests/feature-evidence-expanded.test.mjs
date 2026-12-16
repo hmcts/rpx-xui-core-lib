@@ -1195,6 +1195,12 @@ test('CommonLib negative search and selected-case mappings retain exact source i
   assert.equal(negative.consumerAcceptance, 'pending');
   const selected = ledger.groups.find(item => item.id === 'common-selected-case-e2e-selection-contract');
   assert.ok(selected.gaps.some(gap => /Real consumer routing/.test(gap)));
+  const emptyAccess = selected.legacy[0].caseMappings.find(item => item.sourceScenario === 'selected case list exposes no-user state and unselect output');
+  const browserRef = { projectName: 'chromium', title: 'sharing shows an empty access list and emits only the deselected case', feature: 'selected-cases', file: 'tests/browser/selected-cases/share-case.spec.mjs' };
+  assert.equal(emptyAccess?.status, 'split-evidence');
+  assert.equal(emptyAccess?.sourceLine, 5);
+  assert.deepEqual(emptyAccess?.coreIds.at(-1), browserRef);
+  assert.equal(selected.consumerAcceptance, 'pending');
 });
 
 test('rendered lookup report exposes inherited accessibility and cache limitations', () => {
