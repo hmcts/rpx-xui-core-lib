@@ -6119,8 +6119,18 @@
         },
         {
           "revision": "b9ef152b2ea618b1ece97030fb6a00793c3bb931",
-          "note": "Change-scoped Toolkit session guard and query fixture updates. The aggregate source inventory is recorded separately.",
+          "note": "Change-scoped Toolkit session guard, query fixtures and case-flag writer assessment. The aggregate source inventory is recorded separately.",
           "testFiles": [
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The toolkit-case-flag-current-welsh-status-reason group maps two internal saves and the two status-reason assertions in an existing broader update case. The rest of this current inventory remains outside this mapping.",
+              "sourceSpecSha256": "e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05",
+              "caseInventory": {
+                "active": 69,
+                "skipped": 1
+              }
+            },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
               "disposition": "partial",
@@ -23278,6 +23288,93 @@
       "gaps": [
         "Case-by-case assertion parity between the 66 active Toolkit cases and the 74 Core outcomes remains open; this scenario-level cross-reference does not prove every original expectation has an equivalent assertion.",
         "Synthetic Core coverage does not replace consumer application integration, backend behavior or human accessibility acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-flag-current-welsh-status-reason",
+      "family": "toolkit",
+      "contract": "The internal v2.1 case-flag writer persists Welsh and English status reasons from the update and translation forms.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05",
+          "caseInventory": {
+            "active": 69,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should update flag in collection when updating a case flag",
+            "should set only flagUpdateComment_cy when language is Welsh and only one update is made",
+            "should set flagUpdateComment_cy to null when Welsh reason is blank and language is not Welsh"
+          ],
+          "skippedScenarios": [
+            "should move the Case Flag field to the next state, and update the validity if it is at the final state (FLAG_SUMMARY)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should update flag in collection when updating a case flag",
+              "sourceLine": 753,
+              "status": "partial",
+              "coreIds": [
+                "Case flag writer collection contracts persists both status reasons from the translation form"
+              ],
+              "note": "Core verifies the two status reasons written to the selected flag, corresponding to source lines 777–780. The broader fields, timestamps and other source collection assertions remain outside this mapping."
+            },
+            {
+              "sourceScenario": "should set only flagUpdateComment_cy when language is Welsh and only one update is made",
+              "sourceLine": 813,
+              "status": "mapped",
+              "coreIds": [
+                "Case flag writer collection contracts persists a Welsh-only status reason from the update form without replacing English"
+              ],
+              "note": "The actual internal update component and writer store the Welsh reason and preserve the saved English reason, corresponding to source lines 826–827."
+            },
+            {
+              "sourceScenario": "should set flagUpdateComment_cy to null when Welsh reason is blank and language is not Welsh",
+              "sourceLine": 847,
+              "status": "mapped",
+              "coreIds": [
+                "Case flag writer collection contracts stores a blank Welsh status reason as null when the translation form explicitly clears it"
+              ],
+              "note": "An explicitly present blank Welsh translation reason is saved as null while the supplied English reason remains, corresponding to source lines 860–861."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts persists both status reasons from the translation form"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts persists a Welsh-only status reason from the update form without replacing English"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts stores a blank Welsh status reason as null when the translation form explicitly clears it"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Only the three source rows listed here have current status-reason evidence. The L830 ordinary Welsh comment case retains its existing Core contract. Other Core-only coverage adds no source-case credit.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+        "tests/editor/case-flag-component-coverage-slice.spec.ts",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-flag capability owner and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The remaining current writer cases and the broader multi-field assertions at source line 753 are outside the scoped mapping.",
+        "Case-flag reader behavior, real consumer review and capability-owner acceptance remain open."
       ]
     },
     {

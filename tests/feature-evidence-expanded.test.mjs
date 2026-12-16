@@ -2459,6 +2459,57 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit current case-flag writer records only the evidenced internal Welsh status-reason saves', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';
+  const hash = 'e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05';
+  const overlay = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-current-welsh-status-reason');
+  const source = group?.legacy.find(item => item.path === path);
+  const records = overlay?.testFiles.filter(item => item.path === path);
+  const writer = 'Case flag writer collection contracts ';
+  const expected = [
+    ['should update flag in collection when updating a case flag', 753, 'partial',
+      writer + 'persists both status reasons from the translation form'],
+    ['should set only flagUpdateComment_cy when language is Welsh and only one update is made', 813, 'mapped',
+      writer + 'persists a Welsh-only status reason from the update form without replacing English'],
+    ['should set flagUpdateComment_cy to null when Welsh reason is blank and language is not Welsh', 847, 'mapped',
+      writer + 'stores a blank Welsh status reason as null when the translation form explicitly clears it']
+  ];
+  const coreOnly = [
+    writer + 'never populates the external Welsh status reason with saved internal text',
+    writer + 'keeps the default status reason control for legacy internal updates in Welsh',
+    writer + 'leaves an absent Welsh status reason absent when the empty input is untouched',
+    writer + 'discards only the English translation draft after returning to a Welsh update and deselecting translation',
+    writer + 'keeps the English reason accepted after correcting Welsh on Next and reopening the shared review form',
+    writer + 'restores saved status reasons on selecting another collection and keeps drafts only for the same flag',
+    'Case flag translation form renders and validates both status reason translation inputs',
+    'Flag update dynamic display text switches status reason languages in the open form and validates both ordinary drafts on Next'
+  ];
+  const inventoryCounts = { active: 69, skipped: 1 };
+  assert.deepEqual(records?.map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
+    [['partial', hash, inventoryCounts]]);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [hash, inventoryCounts]);
+  assert.deepEqual(source.scenarios, expected.map(([title]) => title));
+  assert.deepEqual(source.skippedScenarios, [
+    'should move the Case Flag field to the next state, and update the validity if it is at the final state (FLAG_SUMMARY)'
+  ]);
+  assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, ...item.coreIds]), expected);
+  assert.deepEqual(group.core, expected.map(([, , , id]) => ({ lane: 'editorUnit', id })));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+
+  const feature = mapping.features.find(item => item.feature === 'Case editor: flags and language');
+  for (const id of [...expected.map(([, , , coreId]) => coreId), ...coreOnly]) {
+    assert.ok(inventory.editorUnit.required.includes(id), id);
+    assert.ok(required.includes(id), id);
+    assert.ok(feature?.contracts.editorUnit.includes(id), id);
+  }
+});
+
+
 test('Toolkit current flag translation maps Other selection and keeps update reasons partial', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-current-translation-form');
