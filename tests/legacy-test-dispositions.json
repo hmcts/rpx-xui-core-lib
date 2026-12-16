@@ -10274,13 +10274,22 @@
             "projectName": "chromium",
             "title": "restores the Welsh preference from a cookie and fetches when IndexedDB is empty"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "refreshes a Welsh cache entry written by Core when it has expired",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/parity.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "The aligned cache cohort covers legacy-to-Core expiry. A separate synthetic packed comparison reloads each Angular 20 reader against its own expired Welsh row, holds one same-origin refresh POST while the pending text is displayed, then verifies the fresh translation and renewed IndexedDB row. A focused Core-only valid-row control makes no refresh request. The upstream demo, deployed endpoint and consumer acceptance remain outside this evidence.",
+      "rationale": "The required Core Gallery Chromium case checks same-reader expiry for a Welsh row written by Core with a controlled same-origin API response. The aligned cache cohort covers legacy-to-Core expiry. A separate synthetic packed comparison reloads each Angular 20 reader against its own expired Welsh row, holds one same-origin refresh POST while the pending text is displayed, then verifies the fresh translation and renewed IndexedDB row. A focused Core-only valid-row control makes no refresh request. The upstream demo, deployed endpoint and consumer acceptance remain outside this evidence.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts",
         "https://github.com/hmcts/rpx-xui-translation/blob/b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88/playwright_tests/smoke/translation-demo.spec.ts#L161-L195",
@@ -40011,8 +40020,18 @@
             },
             {
               "sourceScenario": "refreshes an expired Welsh cache entry instead of rendering its stale translation",
-              "status": "partial",
+              "sourceLine": 161,
+              "status": "mapped",
               "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "refreshes a Welsh cache entry written by Core when it has expired",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/parity.spec.mjs"
+                  }
+                },
                 {
                   "lane": "cacheBrowser",
                   "id": {
@@ -40022,7 +40041,7 @@
                   }
                 }
               ],
-              "boundary": "The required Core cache cohort covers legacy-to-Core expiry, and the packed Angular 20 comparison covers each reader’s own expired row. A separate local replay of the pinned Translation demo at b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88, source lines 161–195, passed this scenario in both sealed Angular 20 builds. The exercised Core artifact was #391 (30592b10ab555076d7282057bf7de62b009afd1b, SHA-256 667fbc5c2e123b21d3a302461e2facff54058a560bd43ce062aa7227f28e72dc). The Core-only future-valid row produced no refresh POST and failed the exact request witness. Sealed replay receipt SHA-256 is 65a4d3275d143f4e285ed06b38c2211c797389ba4f4d2639755e0f393f492930. The six i18n members match #392 by bytes and mode. The demo replay is outside the required Core test inventory. The application-owned endpoint and consumer acceptance remain open."
+              "boundary": "In the local synthetic Core Gallery, Chromium retains the Welsh preference on reload with an expired IndexedDB row written by Core, checks one same-origin refresh POST for the exact phrase with the response held, shows pending English without the stale translation, and verifies fresh Welsh and a renewed row. The required Core cache cohort covers legacy-to-Core expiry, and the packed Angular 20 comparison covers each reader’s own expired row. A separate local replay of the pinned Translation demo at b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88, source lines 161–195, passed this scenario in both sealed Angular 20 builds. The exercised Core artifact was #391 (30592b10ab555076d7282057bf7de62b009afd1b, SHA-256 667fbc5c2e123b21d3a302461e2facff54058a560bd43ce062aa7227f28e72dc). The Core-only future-valid row produced no refresh POST and failed the exact request witness. Sealed replay receipt SHA-256 is 65a4d3275d143f4e285ed06b38c2211c797389ba4f4d2639755e0f393f492930. The six i18n members match #392 by bytes and mode. The demo replay is outside the required Core test inventory. Canonical Translation provider identity inside consumer apps, the application-owned endpoint, cache-policy acceptance and consumer acceptance remain open."
             }
           ]
         },
@@ -40272,6 +40291,15 @@
           }
         },
         {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "refreshes a Welsh cache entry written by Core when it has expired",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/parity.spec.mjs"
+          }
+        },
+        {
           "lane": "cacheBrowser",
           "id": {
             "projectName": "chromium",
@@ -40313,6 +40341,7 @@
       "disposition": "redesign",
       "rationale": "The required tests cover Core helper contracts, request lifetime, cookie and IndexedDB behavior, rendered language changes and keyboard operation. The default-and-switch browser test checks the one Welsh request, both language controls, the language preference cookie and unchanged literal text.",
       "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88/playwright_tests/smoke/translation-demo.spec.ts#L161-L195",
         "tests/browser/i18n/translation.spec.mjs",
         "tests/browser/i18n/parity.spec.mjs",
         "tests/cache-upgrade/cache.spec.mjs",

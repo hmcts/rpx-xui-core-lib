@@ -1723,6 +1723,35 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   }
 });
 
+test('pinned Translation same-reader expiry links to the required Core Gallery Chromium case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'playwright_tests/smoke/translation-demo.spec.ts';
+  const revision = 'b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88';
+  const sourceHash = 'b202baf1981c3f6f1ba11a6caa3b07282955025ac63115c1d006da21931d5f37';
+  const group = ledger.groups.find(item => item.id === 'translation-native-and-browser-source-crosswalk');
+  const persistence = ledger.groups.find(item => item.id === 'translation-browser-persistence-and-expiry');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const expiry = source?.scenarioMappings.find(item => item.sourceScenario === 'refreshes an expired Welsh cache entry instead of rendering its stale translation');
+  const feature = mapping.features.find(item => item.feature === 'Translation');
+  const browserId = {
+    projectName: 'chromium',
+    title: 'refreshes a Welsh cache entry written by Core when it has expired',
+    feature: 'i18n'
+  };
+  const contract = { lane: 'browser', id: { ...browserId, file: 'tests/browser/i18n/parity.spec.mjs' } };
+
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 7, skipped: 0 }]);
+  assert.ok(group.evidence.includes(`https://github.com/hmcts/rpx-xui-translation/blob/${revision}/${sourcePath}#L161-L195`));
+  assert.deepEqual([expiry?.sourceLine, expiry?.status, expiry?.core[0]], [161, 'mapped', contract]);
+  assert.deepEqual(inventory.browser.required.find(item => item.title === browserId.title), contract.id);
+  assert.deepEqual(feature?.contracts.browser.find(item => item.title === browserId.title), browserId);
+  assert.deepEqual(group.core.find(item => item.id.title === browserId.title), contract);
+  assert.deepEqual(persistence?.core.find(item => item.id.title === browserId.title), contract);
+  assert.equal(expiry.core[1]?.lane, 'cacheBrowser');
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('pinned Translation pipe and service cases link explicitly to required Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const crosswalks = [
