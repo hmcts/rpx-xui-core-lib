@@ -5,13 +5,14 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { SearchLocationModule } from '@hmcts/rpx-xui-core-lib/ui/search-location';
-import { LocationService, LocationByEPIMMSModel } from '@hmcts/rpx-xui-core-lib/reference/locations';
+import { BookingCheckType, LocationService, LocationByEPIMMSModel } from '@hmcts/rpx-xui-core-lib/reference/locations';
 import { RefDataDataAccessService } from '@hmcts/rpx-xui-core-lib/reference/ref-data';
 import type { FilterFieldConfig } from '@hmcts/rpx-xui-core-lib/ui/search-location';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 
 const locationServiceMode = new URLSearchParams(window.location.search).has('location-service');
+const bookingSearch = new URLSearchParams(window.location.search).has('booking-search');
 const locationRequests: Array<{ serviceIds: string; locationType: string; searchTerm: string }> = [];
 const cachedLocationRequests: string[] = [];
 const cachedLocations: LocationByEPIMMSModel[] = [
@@ -41,12 +42,19 @@ window.locationHarness = {
 <exui-search-location inputId="work-location" accessibleLabel="Work location" [singleMode]="true"></exui-search-location>
 <button type="button" (click)="externalName='   '">Blank external name</button><button type="button" (click)="externalName='  Override location  '">Override external name</button><label for="external-location">External location</label><exui-search-location inputId="external-location" [accessibleLabel]="externalName" [singleMode]="true"></exui-search-location>
 } @else {
-@if (label) { <label for="inputLocationSearch">Find a location</label> }<exui-search-location [disabled]="false" [singleMode]="true" [serviceIds]="lookupRecovery ? 'SSCS,IA' : ''" [locationType]="lookupRecovery ? 'case-management' : ''" (locationSelected)="selected=$event.site_name ?? ''; selectedId=$event.epimms_id"></exui-search-location>
+@if (label) { <label for="inputLocationSearch">Find a location</label> }
+<exui-search-location [disabled]="false" [singleMode]="true"
+  [serviceIds]="bookingSearch ? 'IA,CIVIL' : (lookupRecovery ? 'SSCS,IA' : '')"
+  [locationType]="lookupRecovery ? 'case-management' : ''"
+  [bookingCheck]="bookingCheck"
+  (locationSelected)="selected=$event.site_name ?? ''; selectedId=$event.epimms_id"></exui-search-location>
 }<p data-testid="selected">{{selected}}</p><p data-testid="selected-id">{{selectedId}}</p></main>` })
 class SearchGallery {
   selected = ''; selectedId = ''; label = new URLSearchParams(window.location.search).has('label'); contract = new URLSearchParams(window.location.search).has('contract');
   readonly cacheMode = new URLSearchParams(window.location.search).has('cache');
   readonly locationServiceMode = locationServiceMode;
+  readonly bookingSearch = bookingSearch;
+  readonly bookingCheck = bookingSearch ? BookingCheckType.POSSIBLE_BOOKINGS : BookingCheckType.NO_CHECK;
   locationServiceState = 'idle';
   locationServiceResults: LocationByEPIMMSModel[] = [];
   readonly lookupRecovery = new URLSearchParams(window.location.search).has('lookup-recovery');
@@ -77,7 +85,7 @@ class SearchGallery {
   }
 }
 export function startSearchLocationGallery() {
-  const useRealLocationService = locationServiceMode || new URLSearchParams(window.location.search).has('lookup-http-failure');
+  const useRealLocationService = locationServiceMode || bookingSearch || new URLSearchParams(window.location.search).has('lookup-http-failure');
   return bootstrapApplication(SearchGallery, {providers:[
     importProvidersFrom(RpxTranslationModule.forRoot({baseUrl:'/translations', debounceTimeMs:20, validity:{days:1}, testMode:false})),
     ...(useRealLocationService ? [provideHttpClient()] : [{provide:LocationService,useValue:{getAllLocations: (_url: string, serviceIds: string, locationType: string, searchTerm: string) => {
@@ -97,6 +105,7 @@ export function startSearchLocationGallery() {
         cachedLocationRequests.push(serviceCode);
         return of({ court_venues: cachedLocations });
       },
-    }}, {provide:SessionStorageService,useValue:{getItem: () => null}}
+    }},
+    ...(bookingSearch ? [] : [{provide:SessionStorageService,useValue:{getItem: () => null}}])
   ]});
 }

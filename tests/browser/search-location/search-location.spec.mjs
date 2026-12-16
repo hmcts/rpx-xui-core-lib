@@ -12,6 +12,39 @@ test('keyboard search presents and selects a location', async ({page}) => {
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('selected')).toHaveText('Synthetic Court');
   await expect(page.getByTestId('selected-id')).toHaveText('1');
+
+  const bookableUserLocations = [
+    { service: 'IA', locations: [{ epimms_id: 'booking-east' }] },
+    { service: 'CIVIL', locations: [{ epimms_id: 'booking-west' }] },
+  ];
+  await page.addInitScript(locations => {
+    if (window.location.pathname === '/search-location' && new URLSearchParams(window.location.search).has('booking-search')) {
+      window.sessionStorage.setItem('bookableServices', JSON.stringify(['SSCS']));
+      window.sessionStorage.setItem('bookableUserLocations', JSON.stringify(locations));
+    }
+  }, bookableUserLocations);
+  const bookingRequests = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/locations/getLocations') {
+      bookingRequests.push({ url: request.url(), method: request.method(), body: request.postDataJSON() });
+    }
+  });
+  await page.route('**/api/locations/getLocations', route =>
+    route.fulfill({ json: [{ site_name: 'Booking Hearing Centre', epimms_id: 'booking-east' }] }));
+
+  await page.goto('/search-location?label=1&booking-search=1');
+  const booking = page.getByRole('combobox', { name: 'Find a location', exact: true });
+  await booking.fill('Booking');
+  await expect(page.getByRole('option')).toHaveText(['Booking Hearing Centre']);
+  await booking.press('ArrowDown');
+  await booking.press('Enter');
+  await expect(page.getByTestId('selected')).toHaveText('Booking Hearing Centre');
+  await expect(page.getByTestId('selected-id')).toHaveText('booking-east');
+  expect(bookingRequests).toEqual([{
+    url: new URL('/api/locations/getLocations', page.url()).href,
+    method: 'POST',
+    body: { serviceIds: 'IA,CIVIL', locationType: '', searchTerm: 'Booking', userLocations: bookableUserLocations },
+  }]);
 });
 
 test('location empty results recover to a new keyboard selection', async ({page}) => {

@@ -843,6 +843,30 @@ test('CommonLib current-source overlay records verified wave-five and template-d
   assert.equal(addressGroup.consumerAcceptance, 'pending');
 });
 
+test('CommonLib SearchLocation adds the booking request branch without promoting the source case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts';
+  const sourceHash = 'b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39';
+  const group = ledger.groups.find(item => item.id === 'common-search-location-scenario-parity');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const sourceFile = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
+  const booking = source?.caseMappings.find(item => item.sourceLine === 466 && item.occurrence === 2);
+  const fallback = 'reset and booking session inputs retain source behavior';
+  const browserTitle = 'keyboard search presents and selects a location';
+
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 22, skipped: 0 }]);
+  assert.deepEqual([sourceFile?.sourceSpecSha256, sourceFile?.caseInventory, sourceFile?.disposition],
+    [sourceHash, { active: 22, skipped: 0 }, 'partial']);
+  assert.equal(booking?.sourceScenario, 'should call get locations with the correct parameters');
+  assert.equal(booking.status, 'partial');
+  assert.deepEqual(booking.coreIds, [fallback, browserTitle]);
+  assert.ok(group.core.some(item => item.lane === 'unit' && item.id === fallback) && inventory.unit.required.includes(fallback));
+  assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === browserTitle)
+    && inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === browserTitle
+      && item.file === 'tests/browser/search-location/search-location.spec.mjs'));
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('source inventories record the latest fetched masters without overwriting their behavioral baseline pins', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {

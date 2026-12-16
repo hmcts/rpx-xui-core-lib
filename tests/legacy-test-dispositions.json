@@ -24428,10 +24428,11 @@
             {
               "sourceScenario": "should call get locations with the correct parameters",
               "coreIds": [
-                "reset and booking session inputs retain source behavior"
+                "reset and booking session inputs retain source behavior",
+                "keyboard search presents and selects a location"
               ],
               "status": "partial",
-              "note": "Core covers supported booking/session inputs, but not every source variant for empty or malformed stored values.",
+              "note": "For the POSSIBLE_BOOKINGS branch at source lines 478–483, the Core gallery checks that the browser sends explicit service codes instead of stored fallback codes and forwards both booking-location groups in a local POST. The native test still verifies fallback when no explicit codes are supplied. Other booking and session variants remain outside this link.",
               "sourceLine": 466,
               "occurrence": 2
             },
@@ -24571,6 +24572,7 @@
       "rationale": "The 22-case pinned source file is inventoried at CommonLib revision eb3300b6. Core has 15 mapped scenarios after adding the rendered 299/300ms boundary; six remain partial and keyCode fallback remains unassessed. Core intentionally allows digits while the source rejects them, so keyboard parity remains owner-gated.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L478-L483",
         "tests/search-location/search-location.test.mjs",
         "tests/browser/search-location/search-location.spec.mjs",
         "tests/contracts.json"
