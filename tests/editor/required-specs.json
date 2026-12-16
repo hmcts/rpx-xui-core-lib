@@ -2605,6 +2605,7 @@
   "Document control initialization and teardown preserves an existing document after a failed replacement and writes a later successful upload",
   "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values",
   "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+  "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state",
   "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally",
   "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
   "Staff-user search configuration parity parses a single staff category",

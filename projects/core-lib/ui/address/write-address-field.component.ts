@@ -20,6 +20,8 @@ export class WriteAddressFieldComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   @Input() public formGroup!: FormGroup;
+  /** Unique postcode section ID for links from a host error summary. */
+  @Input() public lookupTargetId?: string;
   @Input() public internationalMode = false;
   @Input() public isInternational?: boolean;
   @Input() public submissionAttempted = false;

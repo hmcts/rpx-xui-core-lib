@@ -53,15 +53,20 @@ test('GOV.UK form-group wrapper exposes its group and described-by contract', as
   const group = wrapper.locator('.govuk-form-group');
   const fieldset = wrapper.getByRole('group', { name: 'Wrapped options' });
 
-  await expect(group).toHaveAttribute('formgroupname', 'wrapped-options');
+  await expect(group).toHaveAttribute('formgroupname', 'wrapped-options-form-group');
   await expect(fieldset).toHaveAccessibleName('Wrapped options');
-  await expect(fieldset).toHaveAccessibleDescription(/The wrapper owns this hint/);
+  await expect(fieldset).toHaveAccessibleDescription(/The wrapper owns this hint.*Choose at least one option/);
   await expect(fieldset).toHaveAttribute('aria-describedby', 'wrapped-options-hint wrapped-options-error');
+  await expect(page.locator('#wrapped-options-hint')).toHaveCount(1);
+  await expect(page.locator('#wrapped-options-error')).toHaveCount(1);
   await expect(wrapper.getByText('The wrapper owns this hint.', { exact: true })).toBeVisible();
   const checkbox = wrapper.getByRole('checkbox', { name: 'Wrapped option' });
   await expect(checkbox).toBeVisible();
   await expect(wrapper.locator('#wrapped-options-error')).toContainText('Choose at least one option');
-  await checkbox.focus();
+  const previousControl = page.locator('xuilib-gov-uk-input').getByRole('textbox', { name: 'Synthetic name', exact: true });
+  await previousControl.focus();
+  await expect(previousControl).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(checkbox).toBeFocused();
   await page.keyboard.press('Space');
   await expect(checkbox).toBeChecked();

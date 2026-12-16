@@ -3,15 +3,24 @@ import { Component, importProvidersFrom } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideHttpClient } from '@angular/common/http';
-import { AddressService, WriteAddressModule } from '@hmcts/rpx-xui-core-lib/ui/address';
+import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
+import { AddressMessageEnum, AddressService, WriteAddressModule } from '@hmcts/rpx-xui-core-lib/ui/address';
+import { HmctsErrorSummaryModule, type HmctsErrorMessage } from '@hmcts/rpx-xui-core-lib/ui/hmcts-error-summary';
 
 @Component({
   selector: 'core-test-host',
-  imports: [CommonModule, ReactiveFormsModule, WriteAddressModule],
+  imports: [CommonModule, ReactiveFormsModule, WriteAddressModule, HmctsErrorSummaryModule],
   template: `<main><h1>Address lookup</h1>
+    @if (lookupTargetId) {
+      <xuilib-hmcts-error-summary [errorMessages]="addressErrors" header="There is a problem" />
+    }
     <xuilib-write-address-field [formGroup]="form" [internationalMode]="true" [startedInternational]="startedInternational" [isInternational]="isInternational"
       (internationalModeStart)="startedInternational = true" (ukAddressOptionSelected)="isInternational = $event"
-      (canSelectAddress)="selectable = $event" (resetSubmission)="resetCount = resetCount + 1" (postcodeOptionSelected)="selectedCount = selectedCount + 1" />
+      [submissionAttempted]="submissionAttempted" [lookupTargetId]="lookupTargetId"
+      (canSelectAddress)="selectable = $event" (resetSubmission)="resetSubmission()" (postcodeOptionSelected)="selectedCount = selectedCount + 1" />
+    @if (lookupTargetId) {
+      <button type="button" (click)="validateAddressSelection()">Continue</button>
+    }
     <output data-testid="address-value">{{ form.get('address')?.value | json }}</output>
     <output data-testid="selected-count">{{ selectedCount }}</output>
     <output data-testid="reset-count">{{ resetCount }}</output>
@@ -28,6 +37,23 @@ class AddressGallery {
   selectable = false;
   startedInternational = false;
   isInternational?: boolean;
+  readonly lookupTargetId = new URLSearchParams(window.location.search).has('summary') ? 'addressLookup' : undefined;
+  addressErrors: HmctsErrorMessage[] = [];
+  submissionAttempted = false;
+
+  validateAddressSelection(): void {
+    if (!this.lookupTargetId || this.selectedCount > 0 || this.startedInternational) return;
+    this.addressErrors = [{
+      id: this.selectable ? 'selectAddress' : this.lookupTargetId,
+      message: this.selectable ? AddressMessageEnum.SELECT_ADDRESS : AddressMessageEnum.NO_POSTCODE_SELECTED,
+    }];
+    this.submissionAttempted = true;
+  }
+
+  resetSubmission(): void {
+    this.resetCount += 1;
+    this.submissionAttempted = false;
+  }
 }
 
 @Component({
@@ -61,6 +87,12 @@ export function startAddressGallery() {
     return bootstrapApplication(AddressInputsGallery);
   }
   return bootstrapApplication(AddressGallery, {
-    providers: [provideHttpClient(), importProvidersFrom(WriteAddressModule), AddressService],
+    providers: [
+      provideHttpClient(),
+      importProvidersFrom(WriteAddressModule, RpxTranslationModule.forRoot({
+        baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false,
+      })),
+      AddressService,
+    ],
   });
 }

@@ -148,7 +148,19 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
           // TODO: not the best solution, the caseFlagStateService should have all the fields, then we can delete a lot of the transformations here
           // in Create Case Flag it already has all fields
           const caseFlagFormGroupValue = this.caseFlagStateService.formGroup?.value;
-          if (caseFlagFormGroupValue) {
+          if (this.displayContextParameter === CaseFlagDisplayContextParameter.UPDATE_2_POINT_1) {
+            const draft = { ...caseFlagFormGroupValue };
+            if (draft.flagUpdateComment_cy === undefined) {
+              delete draft.flagUpdateComment_cy;
+            }
+            if (Object.hasOwn(draft, 'status')) {
+              draft.status = CaseFlagStatus[draft.status as keyof typeof CaseFlagStatus];
+            }
+            this.flagForSummaryDisplay = {
+              ...this.flagForSummaryDisplay,
+              flagDetail: { ...this.flagForSummaryDisplay.flagDetail, ...draft }
+            };
+          } else if (caseFlagFormGroupValue) {
             caseFlagFormGroupValue.status = CaseFlagStatus[caseFlagFormGroupValue.status as keyof typeof CaseFlagStatus];
             this.flagForSummaryDisplay.flagDetail = {
               ...this.flagForSummaryDisplay.flagDetail,

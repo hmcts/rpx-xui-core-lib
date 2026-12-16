@@ -472,6 +472,7 @@ const i18nJourneys = [
   "switches English and Welsh with the keyboard after replacing the language control",
   "has no Axe violations in English and translated Welsh states",
   "uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback",
+  "refreshes a Welsh cache entry written by Core when it has expired",
   "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
   "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback"
 ];
@@ -552,6 +553,7 @@ const browserFixtureFiles = Object.fromEntries([
     'FindPerson waits for both all-role lookups before showing judicial-first results',
   ].map(title => [title, 'tests/browser/find-person/person.spec.mjs']),
   ...locationTransportJourneys.map(title => [title, 'tests/browser/search-location/search-location.spec.mjs']),
+  ['refreshes a Welsh cache entry written by Core when it has expired', 'tests/browser/i18n/parity.spec.mjs'],
   ['SearchJudicials selects the visible result with a pointer action and records the exact model', 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs'],
   ['radio replacement preserves sibling request values in the parent form', 'tests/browser/gov-controls/additional-coverage.spec.mjs'],
 ]);
@@ -1647,7 +1649,7 @@ for (const replacement of [[], [{ title: 'a different passing journey', tests: [
   });
 }
 
-for (const title of i18nJourneys.slice(-3)) {
+for (const title of i18nJourneys.slice(-4)) {
   test(`rejects a missing ${title} result`, (t) => {
     const files = reports();
     files['browser.json'].suites[0].specs = files['browser.json'].suites[0].specs.filter((spec) => spec.title !== title);

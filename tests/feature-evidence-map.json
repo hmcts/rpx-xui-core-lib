@@ -674,6 +674,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "refreshes a Welsh cache entry written by Core when it has expired",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
             "title": "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
             "feature": "i18n"
           },
@@ -3721,6 +3726,7 @@
           "Case flag summary migration contract navigates to the case flag form and stores the requested field state",
           "Case flag summary migration contract selects summary headers and display modes for every supported flag context",
           "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+          "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state",
           "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally",
           "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
           "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases",

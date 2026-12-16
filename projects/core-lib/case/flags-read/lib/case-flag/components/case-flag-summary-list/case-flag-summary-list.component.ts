@@ -24,6 +24,7 @@ export class CaseFlagSummaryListComponent implements OnInit {
   public otherDescription: string;
   public otherDescriptionWelsh: string;
   public flagUpdateComments: string;
+  public flagUpdateCommentsWelsh?: string | null;
   public summaryListDisplayMode: CaseFlagSummaryListDisplayMode;
   public addUpdateFlagHeaderText: string;
   public caseFlagFieldState = CaseFlagFieldState;
@@ -44,15 +45,17 @@ export class CaseFlagSummaryListComponent implements OnInit {
       this.flagDescriptionWelsh = flagDetail.otherDescription_cy;
       this.flagComments = flagDetail.flagComment;
       this.flagCommentsWelsh = flagDetail.flagComment_cy;
-      // Flag update comments will be coming from the flagStatusReasonChange property instead of flagUpdateComment
-      // because these haven't been persisted yet
-      this.flagUpdateComments = flagDetail['flagStatusReasonChange'];
       this.flagStatus = flagDetail.status;
       this.addUpdateFlagHeaderText = this.getAddUpdateFlagHeaderText();
       this.flagTypeHeaderText = this.getFlagTypeHeaderText();
       this.summaryListDisplayMode = this.getSummaryListDisplayMode();
       this.is2Point1Enabled = this.getDisplayContextParameter2Point1Enabled();
       this.is2Point1Update = this.displayContextParameter === CaseFlagDisplayContextParameter.UPDATE_2_POINT_1;
+      const draftReason = flagDetail.flagStatusReasonChange;
+      this.flagUpdateComments = this.is2Point1Update && draftReason === undefined
+        ? flagDetail.flagUpdateComment
+        : draftReason;
+      this.flagUpdateCommentsWelsh = this.is2Point1Update ? flagDetail.flagUpdateComment_cy : undefined;
       this.externalUserUpdate = this.displayContextParameter === CaseFlagDisplayContextParameter.UPDATE_EXTERNAL;
     }
   }

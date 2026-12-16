@@ -94,6 +94,83 @@ test('Toolkit current readonly collection table accounts for all eight source ca
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('Toolkit organisation writer and close-query construction cases map to the registered Core fixtures', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const current = toolkit.sourceOverlays.find(item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089');
+  const group = ledger.groups.find(item => item.id === 'toolkit-writer-and-close-query-construction');
+  const palettePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/';
+  const expected = [
+    ['organisation/write-organisation-complex-field.component.spec.ts', '42cbe198f57fa1d28274664e1df4f44ba211f34f7bfed5458e8ef9d82abb4c89', 28,
+      'Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields', 'Case editor: fields and forms'],
+    ['query-management/components/close-query/close-query.component.spec.ts', '19993d37f3f0d4927a7a43928d3380387a34ae73ef53006f15134ef7973fc011', 31,
+      'Migrated Toolkit component parity binds the close-query checkbox to the supplied form and renders its warning', 'Case editor: documents and queries']
+  ];
+
+  assert.equal(group?.legacy.length, expected.length);
+  assert.deepEqual(group.core, expected.map(([, , , id]) => ({ lane: 'editorUnit', id })));
+  for (const [suffix, sourceHash, line, id, featureName] of expected) {
+    const path = palettePath + suffix;
+    const source = group.legacy.find(item => item.path === path);
+    const baseline = toolkit.testFiles.find(item => item.path === path);
+    const overlay = current?.testFiles.find(item => item.path === path);
+    for (const record of [source, baseline, overlay]) {
+      assert.deepEqual([record?.sourceSpecSha256, record?.caseInventory], [sourceHash, { active: 1, skipped: 0 }]);
+    }
+    assert.deepEqual([baseline.disposition, overlay.disposition], ['mapped', 'mapped']);
+    assert.deepEqual(source.scenarios, ['should create']);
+    assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+      [['should create', line, 'mapped', [id]]]);
+    assert.ok(inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id));
+    assert.ok(mapping.features.find(item => item.feature === featureName)?.contracts.editorUnit.includes(id));
+  }
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit query detail and completion construction map to existing rendered Core fixtures', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const historical = '64356ad3baa57f6dbb5b40bd946eda80317e2f8a';
+  const overlay = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-detail-and-completion-construction');
+  const folder = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/';
+  const expected = [
+    ['qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts',
+      'b5f06423ca8dc27e846ee241f7279e728384b566ab474236b767c909ad2e63f3', 25,
+      'Query qualification renders Welsh detail and English fallback with the host Markdown renderer', 'Query qualification', 'partial'],
+    ['query-event-completion/query-event-completion.component.spec.ts',
+      'fc565dd5ee5789ad661de8251c2d787d51ab5ffa90113b6f94c6853e8912c260', 29,
+      'Migrated Toolkit component parity passes completion parameters to the child and forwards its callback to the handler',
+      'Case editor: documents and queries', 'mapped']
+  ];
+
+  assert.equal(toolkit.revision, historical);
+  assert.equal(group?.legacy.length, expected.length);
+  assert.deepEqual(group.core, expected.map(([, , , id]) => ({ lane: 'editorUnit', id })));
+  for (const [suffix, hash, line, id, feature, disposition] of expected) {
+    const path = folder + suffix;
+    const source = group.legacy.find(item => item.path === path);
+    const baseline = toolkit.testFiles.filter(item => item.path === path);
+    const current = overlay?.testFiles.filter(item => item.path === path);
+    for (const records of [baseline, current]) {
+      assert.deepEqual(records?.map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
+        [[disposition, hash, { active: 1, skipped: 0 }]]);
+    }
+    assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
+      [hash, { active: 1, skipped: 0 }, ['should create']]);
+    assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+      [['should create', line, disposition, [id]]]);
+    assert.ok(inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id));
+    assert.ok(mapping.features.find(item => item.feature === feature)?.contracts.editorUnit.includes(id));
+  }
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Node userTimeout crosswalk accounts for all eight pinned active source cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'src/common/util/userTimeout.spec.ts';
@@ -672,6 +749,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
   const overlay = ledger.sources.common.sourceOverlays.find(item => item.revision === '1594ec65f6262368fb7e013c773961dd59aecf81');
   const currentSnapshot = ledger.sources.common.currentSnapshot;
   const expected = new Map([
+    ['e2e/src/address.spec.ts', ['0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea', { active: 6, skipped: 0 }, 'mapped']],
     ['e2e/src/lifecycle.spec.ts', ['3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7', { active: 17, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
@@ -708,6 +786,30 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     const source = overlay?.testFiles.find(item => item.path === path);
     assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [hash, cases, disposition], path);
   }
+
+  const addressGroup = ledger.groups.find(item => item.id === 'common-address-browser-journeys');
+  const addressSource = addressGroup?.legacy.find(item => item.path === 'e2e/src/address.spec.ts');
+  const firstResult = 'address lookup uses the external endpoint and writes the selected public model';
+  assert.deepEqual(addressSource?.caseMappings.map(item => [item.sourceLine, item.status, item.coreIds[0]]), [
+    [5, 'mapped', 'blank postcode shows an error without issuing a lookup'],
+    [19, 'mapped', firstResult],
+    [32, 'mapped', firstResult],
+    [46, 'mapped', 'an empty lookup is not selectable and emits no address selection'],
+    [56, 'mapped', 'address lookup presents the empty state after an unsuccessful request'],
+    [71, 'mapped', 'manual international entry updates the form and switches country and postcode fields']
+  ]);
+  assert.deepEqual(addressSource.scenarios, addressSource.caseMappings.map(item => item.sourceScenario));
+  assert.equal(addressSource.sourceSpecSha256, expected.get('e2e/src/address.spec.ts')[0]);
+  assert.deepEqual(addressSource.caseInventory, { active: 6, skipped: 0 });
+  assert.deepEqual(
+    new Set(addressGroup.core.map(item => item.id.title)),
+    new Set(addressSource.caseMappings.flatMap(item => item.coreIds))
+  );
+  assert.ok(addressGroup.core.every(({ lane, id }) => lane === 'browser' && inventory.browser.required.some(item =>
+    item.projectName === id.projectName && item.title === id.title && item.file === 'tests/browser/address/address.spec.mjs')));
+  assert.equal(addressGroup.disposition, 'redesign');
+  assert.equal(addressGroup.owner.acceptance, 'pending');
+  assert.equal(addressGroup.consumerAcceptance, 'pending');
 });
 
 test('source inventories record the latest fetched masters without overwriting their behavioral baseline pins', () => {
@@ -1722,6 +1824,35 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   }
 });
 
+test('pinned Translation same-reader expiry links to the required Core Gallery Chromium case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'playwright_tests/smoke/translation-demo.spec.ts';
+  const revision = 'b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88';
+  const sourceHash = 'b202baf1981c3f6f1ba11a6caa3b07282955025ac63115c1d006da21931d5f37';
+  const group = ledger.groups.find(item => item.id === 'translation-native-and-browser-source-crosswalk');
+  const persistence = ledger.groups.find(item => item.id === 'translation-browser-persistence-and-expiry');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const expiry = source?.scenarioMappings.find(item => item.sourceScenario === 'refreshes an expired Welsh cache entry instead of rendering its stale translation');
+  const feature = mapping.features.find(item => item.feature === 'Translation');
+  const browserId = {
+    projectName: 'chromium',
+    title: 'refreshes a Welsh cache entry written by Core when it has expired',
+    feature: 'i18n'
+  };
+  const contract = { lane: 'browser', id: { ...browserId, file: 'tests/browser/i18n/parity.spec.mjs' } };
+
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 7, skipped: 0 }]);
+  assert.ok(group.evidence.includes(`https://github.com/hmcts/rpx-xui-translation/blob/${revision}/${sourcePath}#L161-L195`));
+  assert.deepEqual([expiry?.sourceLine, expiry?.status, expiry?.core[0]], [161, 'mapped', contract]);
+  assert.deepEqual(inventory.browser.required.find(item => item.title === browserId.title), contract.id);
+  assert.deepEqual(feature?.contracts.browser.find(item => item.title === browserId.title), browserId);
+  assert.deepEqual(group.core.find(item => item.id.title === browserId.title), contract);
+  assert.deepEqual(persistence?.core.find(item => item.id.title === browserId.title), contract);
+  assert.equal(expiry.core[1]?.lane, 'cacheBrowser');
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('pinned Translation pipe and service cases link explicitly to required Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const crosswalks = [
@@ -2478,6 +2609,41 @@ test('Toolkit case-flag source inventory matches its pinned group evidence', () 
     assert.equal(legacy?.sourceSpecSha256, record?.sourceSpecSha256, String(path));
     assert.deepEqual(legacy?.caseInventory, record?.caseInventory, String(path));
   }
+});
+
+test('current Toolkit case-flag summary preserves source pins and separates display from unproven journeys', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts';
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const hash = 'cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a';
+  const id = 'Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state';
+  const source = ledger.sources.toolkit;
+  const overlay = source.sourceOverlays.find(item => item.revision === revision);
+  const records = overlay?.testFiles.filter(item => item.path === sourcePath) ?? [];
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-summary-presentation');
+  const current = group?.legacy.find(item => item.path === sourcePath && item.runner.includes(revision));
+  const cases = current?.caseMappings ?? [];
+  const at = line => cases.find(item => item.sourceLine === line);
+
+  assert.equal(records.length, 1);
+  assert.deepEqual([records[0].disposition, records[0].sourceSpecSha256, records[0].caseInventory], [
+    'partial', hash, { active: 40, skipped: 0 }
+  ]);
+  assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory], [hash, records[0].caseInventory]);
+  assert.equal(new Set(cases.map(item => item.sourceLine)).size, 40);
+  assert.deepEqual(cases.map(item => item.sourceScenario), current?.scenarios);
+  assert.equal(cases.filter(item => item.status === 'mapped').length, 31);
+  assert.deepEqual(cases.filter(item => item.status === 'partial').map(item => item.sourceLine),
+    [190, 204, 217, 235, 320, 351, 495, 522, 593]);
+  for (const line of [251, 274]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [id]]);
+  assert.ok(cases.every(item => item.coreIds.every(coreId =>
+    group.core.some(contract => contract.lane === 'editorUnit' && contract.id === coreId) &&
+    inventory.editorUnit.required.includes(coreId))));
+  const feature = mapping.features.find(item => item.feature === 'Case editor: flags and language');
+  assert.ok(requiredSpecs.includes(id) && feature?.contracts.editorUnit.includes(id));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });
 
 test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts and active counts', () => {

@@ -1006,6 +1006,16 @@
           "note": "Change-scoped current-source records; this overlay is not a full CommonLib inventory refresh.",
           "testFiles": [
             {
+              "path": "e2e/src/address.spec.ts",
+              "sourceSpecSha256": "0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea",
+              "caseInventory": {
+                "active": 6,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "All six cases in this pinned CommonLib address browser spec have direct behavioral mappings to the Core gallery. This credit applies to this spec only. Accessibility scanner evidence, live address-provider behavior and Manage Organisations adoption remain separate."
+            },
+            {
               "path": "e2e/src/lifecycle.spec.ts",
               "sourceSpecSha256": "3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7",
               "caseInventory": {
@@ -4010,8 +4020,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-complex-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The single construction assertion is byte-identical at the current Toolkit pin and maps in toolkit-writer-and-close-query-construction.",
+          "sourceSpecSha256": "42cbe198f57fa1d28274664e1df4f44ba211f34f7bfed5458e8ef9d82abb4c89",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-field.component.spec.ts",
@@ -4154,13 +4169,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/close-query/close-query.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The single construction assertion is byte-identical at the current Toolkit pin and maps in toolkit-writer-and-close-query-construction.",
+          "sourceSpecSha256": "19993d37f3f0d4927a7a43928d3380387a34ae73ef53006f15134ef7973fc011",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Core verifies populated qualification detail. Initial rendering without a supplied detail remains open in toolkit-query-detail-and-completion-construction.",
+          "sourceSpecSha256": "b5f06423ca8dc27e846ee241f7279e728384b566ab474236b767c909ad2e63f3",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-options/qualifying-question-options.component.spec.ts",
@@ -4245,8 +4270,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-event-completion/query-event-completion.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The single construction assertion maps to an existing rendered Core fixture in toolkit-query-detail-and-completion-construction.",
+          "sourceSpecSha256": "fc565dd5ee5789ad661de8251c2d787d51ab5ffa90113b6f94c6853e8912c260",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-list/query-list.component.spec.ts",
@@ -5622,6 +5652,16 @@
           "note": "Change-scoped assessments at this Toolkit revision. The aggregate test-path inventory is recorded separately.",
           "testFiles": [
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
+              "sourceSpecSha256": "cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a",
+              "caseInventory": {
+                "active": 40,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The current 40 cases are reconciled in toolkit-case-flag-summary-presentation. The internal v2.1 saved bilingual rows and empty Welsh row omission are mapped. Composition, localization, external saved-reason and action gaps remain partial."
+            },
+            {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
               "sourceSpecSha256": "287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c",
               "caseInventory": {
@@ -5732,6 +5772,26 @@
               "rationale": "Current source cases are mapped in toolkit-current-date-time-input."
             },
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Core verifies populated qualification detail. Initial rendering without a supplied detail remains open in toolkit-query-detail-and-completion-construction.",
+              "sourceSpecSha256": "b5f06423ca8dc27e846ee241f7279e728384b566ab474236b767c909ad2e63f3",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-event-completion/query-event-completion.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "The single construction assertion maps to an existing rendered Core fixture in toolkit-query-detail-and-completion-construction.",
+              "sourceSpecSha256": "fc565dd5ee5789ad661de8251c2d787d51ab5ffa90113b6f94c6853e8912c260",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
+            },
+            {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
               "sourceSpecSha256": "cec541b061d63747c3f02aee7e1f6ac3584f47c03d72606748006c3a07acb46a",
               "caseInventory": {
@@ -5768,6 +5828,26 @@
               },
               "disposition": "partial",
               "rationale": "All eight current source cases are enumerated in toolkit-current-readonly-collection-table with scenario-level limits. The Core sort expansion fix is additional behavior with no source-case credit."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-complex-field.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "The single construction assertion maps to an existing rendered Core contract in toolkit-writer-and-close-query-construction.",
+              "sourceSpecSha256": "42cbe198f57fa1d28274664e1df4f44ba211f34f7bfed5458e8ef9d82abb4c89",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/close-query/close-query.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "The single construction assertion maps to an existing rendered Core contract in toolkit-writer-and-close-query-construction.",
+              "sourceSpecSha256": "19993d37f3f0d4927a7a43928d3380387a34ae73ef53006f15134ef7973fc011",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
             }
           ]
         }
@@ -10254,13 +10334,22 @@
             "projectName": "chromium",
             "title": "restores the Welsh preference from a cookie and fetches when IndexedDB is empty"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "refreshes a Welsh cache entry written by Core when it has expired",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/parity.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "The aligned cache cohort covers legacy-to-Core expiry. A separate synthetic packed comparison reloads each Angular 20 reader against its own expired Welsh row, holds one same-origin refresh POST while the pending text is displayed, then verifies the fresh translation and renewed IndexedDB row. A focused Core-only valid-row control makes no refresh request. The upstream demo, deployed endpoint and consumer acceptance remain outside this evidence.",
+      "rationale": "The required Core Gallery Chromium case checks same-reader expiry for a Welsh row written by Core with a controlled same-origin API response. The aligned cache cohort covers legacy-to-Core expiry. A separate synthetic packed comparison reloads each Angular 20 reader against its own expired Welsh row, holds one same-origin refresh POST while the pending text is displayed, then verifies the fresh translation and renewed IndexedDB row. A focused Core-only valid-row control makes no refresh request. The upstream demo, deployed endpoint and consumer acceptance remain outside this evidence.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts",
         "https://github.com/hmcts/rpx-xui-translation/blob/b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88/playwright_tests/smoke/translation-demo.spec.ts#L161-L195",
@@ -20999,7 +21088,12 @@
       "legacy": [
         {
           "path": "e2e/src/address.spec.ts",
-          "runner": "Playwright against CommonLib address demo (source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e)",
+          "runner": "Playwright against CommonLib address demo (source master commit 1594ec65f6262368fb7e013c773961dd59aecf81)",
+          "sourceSpecSha256": "0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
           "scenarios": [
             "blank postcode shows an error without issuing a lookup",
             "lookup normalizes postcode and emits the parsed selected address once",
@@ -21007,6 +21101,62 @@
             "empty lookup has no selectable address and emits no selection",
             "HTTP 500 lookup clears address options and preserves the empty contract",
             "manual international entry updates real nested controls and toggles country and postcode labels"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "blank postcode shows an error without issuing a lookup",
+              "sourceLine": 5,
+              "coreIds": [
+                "blank postcode shows an error without issuing a lookup"
+              ],
+              "status": "mapped",
+              "note": "CommonLib checks the postcode validation text inside #addressLookup, no lookup request and zero address selections. The Core host opts into that anchor with lookupTargetId=\"addressLookup\". The keyboard error-summary journey adds proof for the composition of the two Core components."
+            },
+            {
+              "sourceScenario": "lookup normalizes postcode and emits the parsed selected address once",
+              "sourceLine": 19,
+              "coreIds": [
+                "address lookup uses the external endpoint and writes the selected public model"
+              ],
+              "status": "mapped",
+              "note": "Core repeats the normalized lookup, verifies the ordered count and labels, selects a distinguishable later result and checks both the rendered Building and Street field and exact public model with one selection."
+            },
+            {
+              "sourceScenario": "successful lookup marks the address list selectable and maps the first result",
+              "sourceLine": 32,
+              "coreIds": [
+                "address lookup uses the external endpoint and writes the selected public model"
+              ],
+              "status": "mapped",
+              "note": "Core verifies selectable state, selection of the first ordered result, the exact seven-field public model and one emission using synthetic address data."
+            },
+            {
+              "sourceScenario": "empty lookup has no selectable address and emits no selection",
+              "sourceLine": 46,
+              "coreIds": [
+                "an empty lookup is not selectable and emits no address selection"
+              ],
+              "status": "mapped",
+              "note": "After a successful empty lookup, Core verifies the sole No address found option, false selectable state, zero selections and the exact all-null address model."
+            },
+            {
+              "sourceScenario": "HTTP 500 lookup clears address options and preserves the empty contract",
+              "sourceLine": 56,
+              "coreIds": [
+                "address lookup presents the empty state after an unsuccessful request"
+              ],
+              "status": "mapped",
+              "note": "Core observes the HTTP 500 for the subsequent lookup, replaces the prior ordered options with the sole No address found option, and verifies false selectable state, zero selections and the all-null model. Recovery after a 500 is covered separately in Core."
+            },
+            {
+              "sourceScenario": "manual international entry updates real nested controls and toggles country and postcode labels",
+              "sourceLine": 71,
+              "coreIds": [
+                "manual international entry updates the form and switches country and postcode fields"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the exact nested model while optional values remain untouched, then verifies separately populated optional fields. Switching modes hides Country, changes the postcode label, retains the street and emits no selection."
+            }
           ]
         }
       ],
@@ -21054,6 +21204,7 @@
       "rationale": "Core verifies the public address component in its installed test host with controlled HTTP responses, exact normalized request values, emitted selection state, empty and failed results, and international form inputs. It uses a redesigned standalone component and synthetic address data; live address-provider responses and consuming-application integration are not asserted.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/address.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/address.spec.ts#L5-L16",
         "tests/browser/address/address.spec.mjs",
         "apps/test-host/address.ts",
         "tests/contracts.json",
@@ -21066,7 +21217,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The local test host uses synthetic address-provider responses; consuming-application wiring, live provider behavior, and production Welsh content remain separate acceptance checks."
+        "The local test host uses synthetic address-provider responses; consuming-application wiring, live provider behavior, and production Welsh content remain separate acceptance checks.",
+        "Manage Organisations must wire lookupTargetId to addressLookup when it imports the Core component and validate the registration journey in the app."
       ]
     },
     {
@@ -34501,6 +34653,437 @@
               "note": "Core checks actual pinned template behavior, including FLAG_UPDATE from the second link despite the source's cumulative spy check."
             }
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine source at current master 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a",
+          "caseInventory": {
+            "active": 40,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should display the flag summary for a flag with comments, as part of the Create Case Flag journey",
+            "should display the flag summary for a flag without comments, as part of the Create Case Flag journey",
+            "should display the flag summary for the \"Other\" flag type with a description, as part of the Create Case Flag journey",
+            "should display the flag summary for a flag that has a sub-type value, as part of the Create Case Flag journey",
+            "should display the flag summary for a flag with comments, as part of the Create Case Flag journey for an external user",
+            "should display the flag summary for a flag with comments, as part of the Create Case Flag journey with v2.1 enabled",
+            "should display the flag summary for a flag with comments, as part of the Manage Case Flags journey",
+            "should display the flag update comments in the summary, as part of the Manage Case Flags journey for an external user",
+            "should display the flag comments in the summary, as part of the Manage Case Flags journey with v2.1 enabled",
+            "should not display an empty status-change reason row for the Manage Case Flags v2.1 journey",
+            "should display the status-change reason in Welsh mode for the Manage Case Flags v2.1 journey",
+            "should not display an empty Welsh status-change reason row for the Manage Case Flags v2.1 journey",
+            "should display summary details for Welsh",
+            "should not display summary details for Welsh if the flag is being updated by an external user",
+            "should use the stored Welsh values for flag name and sub-type value if the selected language is Welsh",
+            "should return correct flag type header text for \"CREATE\" display context parameter",
+            "should return correct flag type header text for \"CREATE,EXTERNAL\" display context parameter",
+            "should return correct flag type header text for \"CREATE,VERSION2.1\" display context parameter",
+            "should return correct flag type header text for \"UPDATE\" display context parameter",
+            "should return correct flag type header text for \"UPDATE,EXTERNAL\" display context parameter",
+            "should return correct flag type header text for \"UPDATE,VERSION2.1\" display context parameter",
+            "should return correct flag type header text for empty display context parameter",
+            "should return correct add update flag header text for \"CREATE\" display context parameter",
+            "should return correct add update flag header text for \"CREATE,EXTERNAL\" display context parameter",
+            "should return correct add update flag header text for \"CREATE,VERSION2.1\" display context parameter",
+            "should return correct add update flag header text for \"UPDATE\" display context parameter",
+            "should return correct add update flag header text for \"UPDATE,EXTERNAL\" display context parameter",
+            "should return correct add update flag header text for \"UPDATE,VERSION2.1\" display context parameter",
+            "should return correct add update flag header text for empty display context parameter",
+            "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is external",
+            "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is not external",
+            "should display a \"Change\" link for flag status as part of Create Case Flag v2.1 journey for an internal user",
+            "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is external",
+            "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is not external",
+            "should display a \"Change\" link for flag status as part of Manage Case Flags v2.1 journey for an internal user",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v1 journey",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v1 journey",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v2.1 journey",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v2.1 journey"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "sourceLine": 70,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Renders and interacts with the public summary module."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey",
+              "sourceLine": 74,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for this standard Create context."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag without comments, as part of the Create Case Flag journey",
+              "sourceLine": 87,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values and omission of the empty comment row."
+            },
+            {
+              "sourceScenario": "should display the flag summary for the \"Other\" flag type with a description, as part of the Create Case Flag journey",
+              "sourceLine": 112,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the Other description is included in the summary value."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag that has a sub-type value, as part of the Create Case Flag journey",
+              "sourceLine": 138,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the subtype is included in the summary value."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey for an external user",
+              "sourceLine": 164,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for the external Create context."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey with v2.1 enabled",
+              "sourceLine": 177,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+              ],
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for the v2.1 Create context."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Manage Case Flags journey",
+              "sourceLine": 190,
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+            },
+            {
+              "sourceScenario": "should display the flag update comments in the summary, as part of the Manage Case Flags journey for an external user",
+              "sourceLine": 204,
+              "coreIds": [
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "partial",
+              "note": "Core renders the external update reason from the draft field. Current Toolkit reads the saved flagUpdateComment in this fixture, which Core does not verify in the external summary."
+            },
+            {
+              "sourceScenario": "should display the flag comments in the summary, as part of the Manage Case Flags journey with v2.1 enabled",
+              "sourceLine": 217,
+              "coreIds": [
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state",
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "partial",
+              "note": "Core verifies the saved English reason and status through the internal v2.1 summary and checks internal comment rows in a related fixture. The combined source row set is unverified."
+            },
+            {
+              "sourceScenario": "should not display an empty status-change reason row for the Manage Case Flags v2.1 journey",
+              "sourceLine": 235,
+              "coreIds": [
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+              ],
+              "status": "partial",
+              "note": "Core checks omission of a blank English draft reason and of explicitly cleared reasons. Current Toolkit supplies an empty saved flagUpdateComment with no draft and checks the whole summary row count."
+            },
+            {
+              "sourceScenario": "should display the status-change reason in Welsh mode for the Manage Case Flags v2.1 journey",
+              "sourceLine": 251,
+              "coreIds": [
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+              ],
+              "status": "mapped",
+              "note": "The internal v2.1 summary renders the saved English and Welsh reason values in order after Status with the configured Welsh-mode label. This covers display of saved data."
+            },
+            {
+              "sourceScenario": "should not display an empty Welsh status-change reason row for the Manage Case Flags v2.1 journey",
+              "sourceLine": 274,
+              "coreIds": [
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+              ],
+              "status": "mapped",
+              "note": "The internal v2.1 summary omits the empty saved Welsh reason and keeps the saved English reason after Status."
+            },
+            {
+              "sourceScenario": "should display summary details for Welsh",
+              "sourceLine": 291,
+              "coreIds": [
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "mapped",
+              "note": "Internal rows retain Welsh description/comment under the source language setting."
+            },
+            {
+              "sourceScenario": "should not display summary details for Welsh if the flag is being updated by an external user",
+              "sourceLine": 320,
+              "coreIds": [
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "partial",
+              "note": "Core keeps Welsh detail rows out of the external summary and displays its draft reason. Current Toolkit supplies a saved flagUpdateComment for the visible external reason."
+            },
+            {
+              "sourceScenario": "should use the stored Welsh values for flag name and sub-type value if the selected language is Welsh",
+              "sourceLine": 351,
+              "coreIds": [
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "partial",
+              "note": "Checks the Welsh name/subtype together and the dedicated Welsh description in a related context rather than all three in the source context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"CREATE\" display context parameter",
+              "sourceLine": 379,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"CREATE,EXTERNAL\" display context parameter",
+              "sourceLine": 386,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"CREATE,VERSION2.1\" display context parameter",
+              "sourceLine": 393,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"UPDATE\" display context parameter",
+              "sourceLine": 400,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"UPDATE,EXTERNAL\" display context parameter",
+              "sourceLine": 407,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"UPDATE,VERSION2.1\" display context parameter",
+              "sourceLine": 414,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for empty display context parameter",
+              "sourceLine": 421,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"CREATE\" display context parameter",
+              "sourceLine": 428,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"CREATE,EXTERNAL\" display context parameter",
+              "sourceLine": 435,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"CREATE,VERSION2.1\" display context parameter",
+              "sourceLine": 442,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"UPDATE\" display context parameter",
+              "sourceLine": 449,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"UPDATE,EXTERNAL\" display context parameter",
+              "sourceLine": 456,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"UPDATE,VERSION2.1\" display context parameter",
+              "sourceLine": 463,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for empty display context parameter",
+              "sourceLine": 470,
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is external",
+              "sourceLine": 477,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is not external",
+              "sourceLine": 486,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should display a \"Change\" link for flag status as part of Create Case Flag v2.1 journey for an internal user",
+              "sourceLine": 495,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Core checks the status Change action in v2.1 Create. Current Toolkit expects five links with its saved-reason fixture, while this slice adds no Create reason action and does not verify that exact count."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is external",
+              "sourceLine": 504,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is not external",
+              "sourceLine": 513,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should display a \"Change\" link for flag status as part of Manage Case Flags v2.1 journey for an internal user",
+              "sourceLine": 522,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Core verifies the status action with seven Change links in a bilingual draft fixture. The exact five-link count for the saved English reason fixture remains open."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v1 journey",
+              "sourceLine": 531,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Real link clicks check the complete emitted sequence."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v1 journey",
+              "sourceLine": 545,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Core checks actual pinned template behavior. The second link emits FLAG_UPDATE; the source's cumulative spy check could match the first link's FLAG_MANAGE_CASE_FLAGS."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v2.1 journey",
+              "sourceLine": 559,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Real link clicks check the complete emitted sequence, including bilingual fields and status."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v2.1 journey",
+              "sourceLine": 593,
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+              ],
+              "status": "partial",
+              "note": "Core verifies the seven rendered Change outputs with a draft English reason and separately verifies display from a saved English reason. The exact seven-link click journey with the current persisted-reason fixture remains unverified."
+            }
+          ]
         }
       ],
       "entryPoints": [
@@ -34526,10 +35109,18 @@
         {
           "lane": "editorUnit",
           "id": "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
         }
       ],
       "disposition": "reuse",
-      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes.",
+      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes. The current 40-case source reconciles the saved internal bilingual rows and keeps revised external, row-composition and action expectations partial.",
       "owner": {
         "role": "Toolkit case flags maintainer and SDET",
         "acceptance": "pending",
@@ -34537,7 +35128,13 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact unmatched summary-row combinations are marked partial; real consumer host, translation provider and deployed acceptance remain open."
+        "Exact unmatched summary-row combinations are marked partial; real consumer host, translation provider and deployed acceptance remain open.",
+        "The current evidence covers internal v2.1 summary display only. Welsh reason editing, its Change link, persistence, external saved-reason behavior and the exact current Create v2.1 link count remain open."
+      ],
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
+        "tests/editor/case-flag-summary-rendered.spec.ts",
+        "tests/editor/required-specs.json"
       ]
     },
     {
@@ -39528,8 +40125,18 @@
             },
             {
               "sourceScenario": "refreshes an expired Welsh cache entry instead of rendering its stale translation",
-              "status": "partial",
+              "sourceLine": 161,
+              "status": "mapped",
               "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "refreshes a Welsh cache entry written by Core when it has expired",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/parity.spec.mjs"
+                  }
+                },
                 {
                   "lane": "cacheBrowser",
                   "id": {
@@ -39539,7 +40146,7 @@
                   }
                 }
               ],
-              "boundary": "The required Core cache cohort covers legacy-to-Core expiry, and the packed Angular 20 comparison covers each reader’s own expired row. A separate local replay of the pinned Translation demo at b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88, source lines 161–195, passed this scenario in both sealed Angular 20 builds. The exercised Core artifact was #391 (30592b10ab555076d7282057bf7de62b009afd1b, SHA-256 667fbc5c2e123b21d3a302461e2facff54058a560bd43ce062aa7227f28e72dc). The Core-only future-valid row produced no refresh POST and failed the exact request witness. Sealed replay receipt SHA-256 is 65a4d3275d143f4e285ed06b38c2211c797389ba4f4d2639755e0f393f492930. The six i18n members match #392 by bytes and mode. The demo replay is outside the required Core test inventory. The application-owned endpoint and consumer acceptance remain open."
+              "boundary": "In the local synthetic Core Gallery, Chromium retains the Welsh preference on reload with an expired IndexedDB row written by Core, checks one same-origin refresh POST for the exact phrase with the response held, shows pending English without the stale translation, and verifies fresh Welsh and a renewed row. The required Core cache cohort covers legacy-to-Core expiry, and the packed Angular 20 comparison covers each reader’s own expired row. A separate local replay of the pinned Translation demo at b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88, source lines 161–195, passed this scenario in both sealed Angular 20 builds. The exercised Core artifact was #391 (30592b10ab555076d7282057bf7de62b009afd1b, SHA-256 667fbc5c2e123b21d3a302461e2facff54058a560bd43ce062aa7227f28e72dc). The Core-only future-valid row produced no refresh POST and failed the exact request witness. Sealed replay receipt SHA-256 is 65a4d3275d143f4e285ed06b38c2211c797389ba4f4d2639755e0f393f492930. The six i18n members match #392 by bytes and mode. The demo replay is outside the required Core test inventory. Canonical Translation provider identity inside consumer apps, the application-owned endpoint, cache-policy acceptance and consumer acceptance remain open."
             }
           ]
         },
@@ -39789,6 +40396,15 @@
           }
         },
         {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "refreshes a Welsh cache entry written by Core when it has expired",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/parity.spec.mjs"
+          }
+        },
+        {
           "lane": "cacheBrowser",
           "id": {
             "projectName": "chromium",
@@ -39830,6 +40446,7 @@
       "disposition": "redesign",
       "rationale": "The required tests cover Core helper contracts, request lifetime, cookie and IndexedDB behavior, rendered language changes and keyboard operation. The default-and-switch browser test checks the one Welsh request, both language controls, the language preference cookie and unchanged literal text.",
       "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88/playwright_tests/smoke/translation-demo.spec.ts#L161-L195",
         "tests/browser/i18n/translation.spec.mjs",
         "tests/browser/i18n/parity.spec.mjs",
         "tests/cache-upgrade/cache.spec.mjs",
@@ -57572,6 +58189,92 @@
       "gaps": []
     },
     {
+      "id": "toolkit-writer-and-close-query-construction",
+      "family": "toolkit",
+      "contract": "The organisation writer and close-query components construct and render with their supplied inputs.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-complex-field.component.spec.ts",
+          "runner": "Toolkit Karma/Jasmine spec at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "42cbe198f57fa1d28274664e1df4f44ba211f34f7bfed5458e8ef9d82abb4c89",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "sourceLine": 28,
+              "coreIds": [
+                "Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields"
+              ],
+              "status": "mapped",
+              "note": "Core TestBed creates and renders the real writer with a selectedOrg$ input and asserts the two exact hidden field names and values."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/close-query/close-query.component.spec.ts",
+          "runner": "Toolkit Karma/Jasmine spec at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "19993d37f3f0d4927a7a43928d3380387a34ae73ef53006f15134ef7973fc011",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "sourceLine": 31,
+              "coreIds": [
+                "Migrated Toolkit component parity binds the close-query checkbox to the supplied form and renders its warning"
+              ],
+              "status": "mapped",
+              "note": "Core TestBed creates and renders the real CloseQuery component with a supplied FormGroup. It verifies the warning text, initially unchecked checkbox and the form value after the checkbox changes."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity binds the close-query checkbox to the supplied form and renders its warning"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Both source specs assert construction after rendering. The existing Core TestBed contracts instantiate the actual components and also verify local DOM and form behavior. Each component class and template is byte-identical between the two repositories at the reviewed pins.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-complex-field.component.spec.ts#L16-L30",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/close-query/close-query.component.spec.ts#L23-L33",
+        "tests/editor/legacy-subject-parity-coverage.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The organisation writer fixture provides a selected organisation. Lookup, selection workflow and persistence in a consumer app remain outside this mapping.",
+        "The close-query fixture uses an identity translation pipe and a supplied FormGroup. Local form state does not establish translated output, query submission or actual case closure."
+      ]
+    },
+    {
       "id": "toolkit-query-case-details-header-title-display",
       "family": "toolkit",
       "contract": "QueryCaseDetailsHeader renders a configured title display through its label and Markdown child.",
@@ -59044,6 +59747,94 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This fixture checks the labelled group. The source writer spec does not assert the group name. Consumer layout and long hints remain unverified."
+      ]
+    },
+    {
+      "id": "toolkit-query-detail-and-completion-construction",
+      "family": "toolkit",
+      "contract": "The qualifying-question detail and query event completion wrapper construct after initial rendering.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts",
+          "runner": "Toolkit Karma/Jasmine spec at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b5f06423ca8dc27e846ee241f7279e728384b566ab474236b767c909ad2e63f3",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "sourceLine": 25,
+              "coreIds": [
+                "Query qualification renders Welsh detail and English fallback with the host Markdown renderer"
+              ],
+              "status": "partial",
+              "note": "Core renders populated detail with configured Markdown through the public qualification module. Initial mounting without a supplied detail remains open."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-event-completion/query-event-completion.component.spec.ts",
+          "runner": "Toolkit Karma/Jasmine spec at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "fc565dd5ee5789ad661de8251c2d787d51ab5ffa90113b6f94c6853e8912c260",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "sourceLine": 29,
+              "coreIds": [
+                "Migrated Toolkit component parity passes completion parameters to the child and forwards its callback to the handler"
+              ],
+              "status": "mapped",
+              "note": "Core creates the actual query completion wrapper with a stub child, matching the construction boundary in Toolkit. Its existing input and callback assertions describe separate wrapper wiring evidence."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Query qualification renders Welsh detail and English fallback with the host Markdown renderer"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity passes completion parameters to the child and forwards its callback to the handler"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/query-qualification",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core constructs the event-completion wrapper with a stub child and verifies its wiring. The qualification fixture mounts a populated detail. The source construction case without a supplied detail remains partial.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts#L19-L27",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-event-completion/query-event-completion.component.spec.ts#L23-L31",
+        "tests/editor/query-qualification.spec.ts",
+        "tests/editor/legacy-subject-parity-coverage.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit query-management capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The qualifying-question fixture supplies Markdown. Empty or missing Markdown rendering remains unverified by this mapping.",
+        "The completion fixture uses a stub child. Actual event completion, authorization and persistence remain unverified."
       ]
     }
   ]
