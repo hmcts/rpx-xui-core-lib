@@ -166,10 +166,35 @@ class CaseListGallery {
   undefinedSelected: CaseRow[] = [];
 }
 
+@Component({
+  selector: 'core-test-host',
+  imports: [CaseListModule],
+  template: `<main>
+    <h1>Case lists with repeated selection scopes</h1>
+    @for (position of positions; track position) {
+      <ccd-case-list [caption]="position + ' default scope'" [cases]="cases" [tableConfig]="tableConfig"
+        [selectionEnabled]="true"></ccd-case-list>
+      <ccd-case-list [caption]="position + ' named scope'" [cases]="cases" [tableConfig]="tableConfig"
+        idValue="shared" [selectionEnabled]="true"></ccd-case-list>
+    }
+  </main>`,
+})
+class RepeatedScopeCaseListGallery {
+  readonly positions = ['First', 'Second'];
+  readonly cases = [{ case_id: '1234567890123456', reference: '1234567890123456' }];
+  readonly tableConfig: TableConfig = {
+    idField: 'case_id',
+    columnConfigs: [{ header: 'Case reference', key: 'reference' }],
+  };
+}
+
 export function startCaseListGallery() {
-  return bootstrapApplication(CaseListGallery, {
+  const gallery = new URLSearchParams(window.location.search).has('repeated-scopes')
+    ? RepeatedScopeCaseListGallery
+    : CaseListGallery;
+  return bootstrapApplication(gallery, {
     providers: [
-      provideRouter([{ path: 'case-list', component: CaseListGallery }]),
+      provideRouter([{ path: 'case-list', component: gallery }]),
       importProvidersFrom(RpxTranslationModule.forRoot({
         baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false,
       })),

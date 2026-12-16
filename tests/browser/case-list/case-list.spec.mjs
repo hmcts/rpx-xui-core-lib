@@ -13,9 +13,14 @@ test('case list renders configured columns and selects a case once with the keyb
   await expect(checkbox).toBeEnabled();
   await expect(table.locator('tbody tr').first().locator('td').first().getByRole('checkbox')).toBeVisible();
   await expect(nextCheckbox).not.toBeChecked();
+  const decoration = table.locator('#select-case-1001 + .govuk-checkboxes__label');
   await checkbox.focus();
+  await expect.poll(() => decoration.evaluate(element => getComputedStyle(element, '::before').borderTopWidth))
+    .toBe('4px');
   await page.keyboard.press('Space');
   await expect(checkbox).toBeChecked();
+  await expect.poll(() => decoration.evaluate(element => getComputedStyle(element, '::after').opacity))
+    .toBe('1');
   await expect(page.getByTestId('selected-count')).toHaveText('1');
   await page.keyboard.press('Space');
   await expect(checkbox).not.toBeChecked();
@@ -129,7 +134,7 @@ test('case list preserves legacy checkbox selectors and namespaces IDs across in
   const collision = page.getByRole('table', { name: 'Collision cases' });
   const clickLabel = async (table, checkbox) => {
     const id = await checkbox.getAttribute('id');
-    await table.locator(`label[for="${id}"]`).click();
+    await table.locator(`input[id="${id}"] + .govuk-checkboxes__label`).click();
   };
   for (const { table, names } of [
     { table: secondary, names: ['3', '2', 'all', '6', '7'] },
@@ -184,10 +189,13 @@ test('case list preserves legacy checkbox selectors and namespaces IDs across in
     await expect(selectAll).not.toBeChecked();
     await expect(table.locator('tbody tr')).toHaveCount(0);
   }
-  const disabledLabel = emptyTable.locator('label[for="select-all-empty"]');
+  const disabledLabel = emptyTable.locator('label').filter({ hasText: 'Select all cases in this list' });
   expect(await disabledLabel.evaluate(label =>
     label instanceof HTMLLabelElement && label.control instanceof HTMLInputElement && label.control.disabled
   )).toBe(true);
+  const disabledDecoration = disabledLabel.locator('.govuk-checkboxes__label');
+  await expect(disabledDecoration).toHaveCSS('cursor', 'not-allowed');
+  await expect(disabledDecoration).toBeDisabled();
   await expect(page.getByTestId('empty-selection-events')).toHaveText('0');
 
   const { default: AxeBuilder } = await import('@axe-core/playwright');
@@ -213,12 +221,12 @@ test('case selection and select-all remain independent between list instances', 
   const secondary = page.getByRole('table', { name: 'Secondary cases' });
   const pagination = page.getByRole('navigation', { name: 'Pagination' });
 
-  await secondary.locator('label[for="select-secondary-case-2001"]').click();
+  await secondary.locator('#select-secondary-case-2001 + .govuk-checkboxes__label').click();
   await expect(page.getByTestId('secondary-selected-count')).toHaveText('1');
   await expect(page.getByTestId('selected-count')).toHaveText('0');
 
   const primarySelectAll = primary.getByRole('checkbox', { name: 'Select all cases in this list' });
-  const primarySelectAllLabel = primary.locator('label[for="select-all"]');
+  const primarySelectAllLabel = primary.locator('#select-all + .govuk-checkboxes__label');
   await primarySelectAllLabel.click();
   await expect(primarySelectAll).toBeChecked();
   await expect(page.getByTestId('selected-count')).toHaveText('4');
@@ -244,4 +252,46 @@ test('case selection and select-all remain independent between list instances', 
   const empty = page.getByRole('table', { name: 'Empty cases' });
   await expect(empty.getByRole('checkbox', { name: 'Select all cases in this list' })).toBeDisabled();
   await expect(empty.locator('tbody tr')).toHaveCount(0);
+
+  await test.step('native labels target their own controls in repeated default and named scopes', async () => {
+    await page.goto('/case-list?repeated-scopes');
+    const observed = [];
+    for (const { scopeName, rowId, allId } of [
+      { scopeName: 'default scope', rowId: 'select-1234567890123456', allId: 'select-all' },
+      { scopeName: 'named scope', rowId: 'select-shared-1234567890123456', allId: 'select-all-shared' },
+    ]) {
+      const first = page.getByRole('table', { name: `First ${scopeName}`, exact: true });
+      const second = page.getByRole('table', { name: `Second ${scopeName}`, exact: true });
+      const firstRow = first.locator(`input[id="${rowId}"]`);
+      const secondRow = second.locator(`input[id="${rowId}"]`);
+      const firstAll = first.locator(`input[id="${allId}"]`);
+      const secondAll = second.locator(`input[id="${allId}"]`);
+      const rowLabel = second.locator('label').filter({ hasText: 'Select case 1234567890123456' });
+      const allLabel = second.locator('label').filter({ hasText: 'Select all cases in this list' });
+      const association = [];
+      for (const { label, id } of [{ label: rowLabel, id: rowId }, { label: allLabel, id: allId }]) {
+        association.push(await label.evaluate((element, expectedId) => {
+          const control = element instanceof HTMLLabelElement ? element.control : null;
+          return control instanceof HTMLInputElement &&
+            control.id === expectedId &&
+            control.closest('table') === element.closest('table') &&
+            control.labels?.length === 1 &&
+            control.labels[0] === element;
+        }, id));
+      }
+      const decoration = second.locator('label.govuk-checkboxes__label, label > .govuk-checkboxes__label');
+      const rowDecoration = decoration.filter({ hasText: 'Select case 1234567890123456' });
+      await rowDecoration.click();
+      const rowChecked = [await firstRow.isChecked(), await secondRow.isChecked()];
+      await rowDecoration.click();
+      await decoration.filter({ hasText: 'Select all cases in this list' }).click();
+      const allChecked = [await firstAll.isChecked(), await secondAll.isChecked()];
+      observed.push({ scopeName, association, rowChecked, allChecked });
+    }
+
+    expect(observed).toEqual([
+      { scopeName: 'default scope', association: [true, true], rowChecked: [false, true], allChecked: [false, true] },
+      { scopeName: 'named scope', association: [true, true], rowChecked: [false, true], allChecked: [false, true] },
+    ]);
+  });
 });

@@ -3,14 +3,13 @@
   <thead class="govuk-table__head">
     <tr class="govuk-table__row">
       <td class="govuk-table__header" *ngIf="selectionEnabled">
-        <div class="govuk-checkboxes__item">
-          @let checkboxId = selectAllId();
-          <input class="govuk-checkboxes__input" [id]="checkboxId" type="checkbox" (change)="selectAll()"
+        <label class="govuk-checkboxes__item">
+          <input class="govuk-checkboxes__input" [id]="selectAllId()" type="checkbox" (change)="selectAll()"
                  [checked]="allOnPageSelected()" [disabled]="!canAnyBeShared()" />
-          <label class="govuk-label govuk-checkboxes__label" [attr.for]="checkboxId">
+          <span class="govuk-label govuk-checkboxes__label">
             <span class="govuk-visually-hidden">{{'Select all cases in this list' | rpxTranslate}}</span>
-          </label>
-        </div>
+          </span>
+        </label>
       </td>
       <th class="govuk-table__header" scope="col" *ngFor="let h of tableConfig.columnConfigs">{{h.header | rpxTranslate}}</th>
     </tr>
@@ -19,14 +18,13 @@
     <ng-container *ngFor="let c of cases | paginate: { itemsPerPage: pageSize, currentPage: currentPageNo, totalItems: totalResultsCount };  index as i">
       <tr data-selector="table-row" class="govuk-table__row">
         <td data-selector="table-header" class="govuk-table__header" *ngIf="selectionEnabled">
-          <div class="govuk-checkboxes__item">
-            @let checkboxId = caseCheckboxId(c, i);
-            <input class="govuk-checkboxes__input" [id]="checkboxId" type="checkbox" (change)="changeSelection(c)"
+          <label class="govuk-checkboxes__item">
+            <input class="govuk-checkboxes__input" [id]="caseCheckboxId(c, i)" type="checkbox" (change)="changeSelection(c)"
                   [checked]="isSelected(c)" [disabled]="!canBeShared(c)" />
-            <label class="govuk-label govuk-checkboxes__label" [attr.for]="checkboxId">
+            <span class="govuk-label govuk-checkboxes__label">
               <span class="govuk-visually-hidden">{{'Select case' | rpxTranslate}} {{caseCheckboxReference(c, i)}}</span>
-            </label>
-          </div>
+            </span>
+          </label>
         </td>
         <ng-container *ngFor="let col of tableConfig.columnConfigs; first as isFirst">
           <th data-selector="table-header" class="govuk-table__header" scope="row" *ngIf="isFirst && firstCellIsHeader">
