@@ -47,6 +47,48 @@ test('keyboard search presents and selects a location', async ({page}) => {
   }]);
 });
 
+test('Gallery booking-and-base search sends stored base locations instead of bookable locations', async ({ page, baseURL }) => {
+  const searchPath = '/search-location?label=1&booking-search=base';
+  const endpoint = new URL('/api/locations/getLocations', baseURL);
+  const userLocations = [{ service: 'IA', locations: [] }];
+  const bookableUserLocations = [{ service: 'CIVIL', locations: [{ epimms_id: 'bookable-only' }] }];
+
+  await page.addInitScript(({ origin, userLocations, bookableUserLocations }) => {
+    if (window.location.origin === origin && window.location.pathname === '/search-location' &&
+        new URLSearchParams(window.location.search).get('booking-search') === 'base') {
+      window.sessionStorage.setItem('userLocations', JSON.stringify(userLocations));
+      window.sessionStorage.setItem('bookableUserLocations', JSON.stringify(bookableUserLocations));
+      window.sessionStorage.setItem('bookableServices', JSON.stringify(['SSCS']));
+    }
+  }, { origin: endpoint.origin, userLocations, bookableUserLocations });
+
+  const requests = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === endpoint.pathname) requests.push(request);
+  });
+  await page.route(url => url.pathname === endpoint.pathname, route => {
+    if (new URL(route.request().url()).origin !== endpoint.origin) return route.abort('blockedbyclient');
+    return route.fulfill({
+      status: 200,
+      json: [{ site_name: 'My Work Hearing Centre', epimms_id: 'work-location' }],
+    });
+  });
+
+  await page.goto(searchPath);
+  await page.getByRole('combobox', { name: 'Find a location', exact: true }).fill('exampleString2');
+  await expect(page.getByRole('option')).toHaveText(['My Work Hearing Centre']);
+
+  expect(requests.map(request => ({
+    url: request.url(),
+    method: request.method(),
+    body: request.postDataJSON(),
+  }))).toEqual([{
+    url: endpoint.href,
+    method: 'POST',
+    body: { serviceIds: 'IA,CIVIL', locationType: '', searchTerm: 'exampleString2', userLocations },
+  }]);
+});
+
 test('location empty results recover to a new keyboard selection', async ({page}) => {
   await page.goto('/search-location?label=1&lookup-recovery=1');
   const input = page.getByRole('combobox', {name:'Find a location'});

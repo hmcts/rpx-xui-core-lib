@@ -854,17 +854,20 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   const booking = source?.caseMappings.find(item => item.sourceLine === 466 && item.occurrence === 2);
   const fallback = 'reset and booking session inputs retain source behavior';
   const browserTitle = 'keyboard search presents and selects a location';
+  const baseBookingTitle = 'Gallery booking-and-base search sends stored base locations instead of bookable locations';
 
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 22, skipped: 0 }]);
   assert.deepEqual([sourceFile?.sourceSpecSha256, sourceFile?.caseInventory, sourceFile?.disposition],
     [sourceHash, { active: 22, skipped: 0 }, 'partial']);
   assert.equal(booking?.sourceScenario, 'should call get locations with the correct parameters');
   assert.equal(booking.status, 'partial');
-  assert.deepEqual(booking.coreIds, [fallback, browserTitle]);
+  assert.deepEqual(booking.coreIds, [fallback, browserTitle, baseBookingTitle]);
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === fallback) && inventory.unit.required.includes(fallback));
-  assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === browserTitle)
-    && inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === browserTitle
-      && item.file === 'tests/browser/search-location/search-location.spec.mjs'));
+  for (const title of [browserTitle, baseBookingTitle]) {
+    assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === title)
+      && inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === title
+        && item.file === 'tests/browser/search-location/search-location.spec.mjs'));
+  }
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
@@ -3627,7 +3630,33 @@ test('Toolkit query-management workflow maps its four pinned cases to rendered C
   assert.ok(group?.gaps.some(gap => /synthetic roles, query messages, and CaseNotifier data/.test(gap)));
 });
 
-test('Toolkit workflow case inventory keeps linked-case gaps visible beside query parity', () => {
+test('Toolkit media viewer source records the rendered PDF evidence and annotation boundary', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'playwright_tests/tests/case-file-media.positive.spec.ts';
+  const hash = 'f64adcfb68f016923368ca5bd60f2f1fef859c4301a0725bfe08f84f106f0307';
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-file-view-field-parity');
+  const legacy = group?.legacy.find(item => item.path === path);
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const title = 'opens a selected PDF in the media viewer and exposes its document actions';
+  const scenario = 'opens a document in the media viewer and exposes document actions';
+  const core = { projectName: 'chromium', title, file: 'tests/editor/case-file-media.spec.mjs' };
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
+    ['mapped', hash, { active: 1, skipped: 0 }]);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory, legacy?.scenarios],
+    [hash, source.caseInventory, [scenario]]);
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreId]),
+    [[scenario, 10, 'mapped', title]]);
+  assert.ok(group?.core.some(item => item.lane === 'editorDrivers' && item.id.title === title));
+  assert.ok(inventory.editorDrivers.required.some(item => item.projectName === core.projectName
+    && item.title === core.title && item.file === core.file));
+  assert.ok(mapping.features.find(item => item.feature === 'Case editor: migrated case-file folders')
+    ?.contracts.editorDrivers.some(item => item.title === title));
+  assert.match(legacy.caseMappings[0].note, /neither asserts annotation requests or interaction/);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit workflow case inventory maps query and linked-case browser outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-query-read-sort-and-followup-workflows');
   /** @type {Array<[string, string, number]>} */
@@ -3640,16 +3669,29 @@ test('Toolkit workflow case inventory keeps linked-case gaps visible beside quer
     const source = group?.legacy.find(item => item.path === path);
     const inventoryRow = ledger.sources.toolkit.testFiles.find(item => item.path === path);
     assert.deepEqual([inventoryRow?.disposition, inventoryRow?.sourceSpecSha256, inventoryRow?.caseInventory],
-      ['partial', hash, { active, skipped: 0 }]);
+      ['mapped', hash, { active, skipped: 0 }]);
     assert.deepEqual(source?.caseInventory, inventoryRow.caseInventory);
     assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), inventoryRow.scenarios);
-    assert.equal(source?.caseMappings.filter(item => item.status === 'mapped').length, 2);
-    assert.equal(source?.caseMappings.filter(item => item.status === 'unmapped' && item.coreIds.length === 0).length, active - 2);
+    assert.equal(source?.caseMappings.filter(item => item.status === 'mapped').length, active);
+    assert.ok(source?.caseMappings.every(item => group?.core.some(core => core.id.title === item.coreId)));
   }
-  assert.equal(group?.core.length, 4);
+  const linkedCases = [
+    ['incoming links can be hidden and reopened without losing their case destination', 32, 'linked-case reader renders outgoing cases and reveals incoming cases on request'],
+    ['empty linked case collections show None without a disclosure action', 16, 'linked-case reader renders empty rows for both tables'],
+    ['linked-from service failure reports unavailable information instead of an empty result', 24, 'linked-case browser reports an incoming lookup failure without failing the outgoing table'],
+  ];
+  const linkedFeature = mapping.features.find(item => item.feature === 'Case editor: linked cases');
+  for (const [scenario, line, title] of linkedCases) {
+    const linked = group?.legacy.flatMap(item => item.caseMappings).find(item => item.sourceScenario === scenario);
+    assert.deepEqual([linked?.sourceLine, linked?.status, linked?.coreId], [line, 'mapped', title]);
+    assert.ok(linkedFeature?.contracts.editorDrivers.some(item => item.title === title));
+  }
+  assert.deepEqual(group?.core.map(item => item.lane), [
+    'browser', 'browser', 'browser', 'browser', 'editorDrivers', 'editorDrivers', 'editorDrivers'
+  ]);
   for (const { lane, id } of group.core) {
-    assert.equal(lane, 'browser');
-    assert.ok(inventory.browser.required.some(item => item.projectName === id.projectName && item.title === id.title && item.file === id.file));
+    const required = lane === 'browser' ? inventory.browser.required : inventory.editorDrivers.required;
+    assert.ok(required.some(item => item.projectName === id.projectName && item.title === id.title && item.file === id.file));
   }
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
@@ -3993,7 +4035,15 @@ test('Toolkit SearchService maps active transport cases and retains the six disa
     assert.ok(item.coreIds.every(id => group.core.some(core => core.id === id)), item.sourceScenario);
     assert.ok(item.coreIds.every(id => inventory.editorUnit.required.includes(id)), item.sourceScenario);
   }
-  assert.equal(source?.caseMappings.filter(item => item.status === 'partial').length, 2);
+  const wireScenario = 'should call backend with right URL, authorization and method for search input';
+  const wireId = 'Case Search filters renders ordered CCD writers with a conditional nested control and preserves Apply and Reset';
+  const wire = source?.caseMappings.find(item => item.sourceScenario === wireScenario);
+  assert.deepEqual([wire?.sourceLine, wire?.status, wire?.coreIds], [208, 'mapped', [wireId]]);
+  assert.ok(mapping.features.find(item => item.feature === 'Case Search filter writers and saved selections')
+    ?.contracts.editorUnit.includes(wireId));
+  assert.deepEqual(source?.caseMappings.filter(item => item.status === 'partial').map(item => item.sourceScenario), [
+    'should call requestOptionsBuilder with right meta, case criteria and view arguments'
+  ]);
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });

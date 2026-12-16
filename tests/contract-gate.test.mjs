@@ -689,7 +689,11 @@ addedBrowserJourneys.push("session error page renders default content", "session
 unitNames.push('search requires three characters and cancels previous in-flight request', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
 unitNames.push('constructor uses the supplied location and session instances without copying', 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup');
 unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', );
-addedBrowserJourneys.push('keyboard search presents and selects a location', 'a caller supplied label gives the location search an accessible name');
+addedBrowserJourneys.push(
+  'keyboard search presents and selects a location',
+  'Gallery booking-and-base search sends stored base locations instead of bookable locations',
+  'a caller supplied label gives the location search an accessible name'
+);
 addedBrowserJourneys.push('location empty results recover to a new keyboard selection', 'location server failure clears stale results', 'location cached lookup deduplicates matching site names and reuses one service request');
 addedBrowserJourneys.push('address lookup recovers after an unavailable service and a later successful lookup');
 addedBrowserJourneys.push('unlabelled booking-style host exposes the existing accessible-name gap');

@@ -155,6 +155,7 @@ session-error|session error page renders default content
 session-error|session error page renders provided input values
 session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
+search-location|Gallery booking-and-base search sends stored base locations instead of bookable locations
 search-location|location empty results recover to a new keyboard selection
 search-location|location server failure clears stale results
 search-location|LocationService sends the location search GET and exposes the returned location
