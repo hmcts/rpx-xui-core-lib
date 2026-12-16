@@ -11,8 +11,9 @@ import type { FilterFieldConfig } from '@hmcts/rpx-xui-core-lib/ui/search-locati
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 
-const locationServiceMode = new URLSearchParams(window.location.search).has('location-service');
-const bookingSearch = new URLSearchParams(window.location.search).has('booking-search');
+const searchParams = new URLSearchParams(window.location.search);
+const locationServiceMode = searchParams.has('location-service');
+const bookingSearch = searchParams.has('booking-search');
 const locationRequests: Array<{ serviceIds: string; locationType: string; searchTerm: string }> = [];
 const cachedLocationRequests: string[] = [];
 const cachedLocations: LocationByEPIMMSModel[] = [
@@ -54,7 +55,9 @@ class SearchGallery {
   readonly cacheMode = new URLSearchParams(window.location.search).has('cache');
   readonly locationServiceMode = locationServiceMode;
   readonly bookingSearch = bookingSearch;
-  readonly bookingCheck = bookingSearch ? BookingCheckType.POSSIBLE_BOOKINGS : BookingCheckType.NO_CHECK;
+  readonly bookingCheck = searchParams.get('booking-search') === 'base'
+    ? BookingCheckType.BOOKINGS_AND_BASE
+    : (bookingSearch ? BookingCheckType.POSSIBLE_BOOKINGS : BookingCheckType.NO_CHECK);
   locationServiceState = 'idle';
   locationServiceResults: LocationByEPIMMSModel[] = [];
   readonly lookupRecovery = new URLSearchParams(window.location.search).has('lookup-recovery');

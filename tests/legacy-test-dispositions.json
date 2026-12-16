@@ -1432,8 +1432,13 @@
         },
         {
           "path": "playwright_tests/tests/case-file-media.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "f64adcfb68f016923368ca5bd60f2f1fef859c4301a0725bfe08f84f106f0307",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "rationale": "The required Core browser case matches PDF selection, visible viewer canvas and all source document actions. Annotation and consumer integration remain outside this rendered contract."
         },
         {
           "path": "playwright_tests/tests/case-file-search.positive.spec.ts",
@@ -1796,8 +1801,8 @@
         },
         {
           "path": "playwright_tests/tests/workflow-contract.negative.spec.ts",
-          "disposition": "partial",
-          "rationale": "Two query executions map to Core wrapper browser contracts. The source has 3 active declarations and 4 runnable scenarios. The linked-case executions remain unassessed.",
+          "disposition": "mapped",
+          "rationale": "All four runnable cases across three source declarations map to required Core browser contracts for the two query follow-up outcomes, the empty linked-case state, and the incoming lookup failure.",
           "sourceSpecSha256": "ff61424d085e490ecb5aa896647148f1087d3b4858ec764bb73edf91f2c03fc0",
           "caseInventory": {
             "active": 4,
@@ -1812,8 +1817,8 @@
         },
         {
           "path": "playwright_tests/tests/workflow-contract.positive.spec.ts",
-          "disposition": "partial",
-          "rationale": "Two query executions map to Core wrapper browser contracts. The source has 3 active declarations and 3 runnable scenarios. The linked-case executions remain unassessed.",
+          "disposition": "mapped",
+          "rationale": "All three runnable cases map to required Core browser contracts for query sort and restore, configured follow-up, and preserving the incoming case destination across Hide and Show.",
           "sourceSpecSha256": "f99e693e56e357c8ac16f453982b5ab603a0efdb6133a77230224c60bd5b3046",
           "caseInventory": {
             "active": 3,
@@ -2452,7 +2457,7 @@
             "active": 81,
             "skipped": 9
           },
-          "rationale": "Historical full-access viewer evidence covers selected tab, print, event and banner behaviors. The print-link visibility is covered, with its exact source router target unresolved. Later special-tab ordering cases are scoped to the newer source overlay."
+          "rationale": "Historical full-access viewer evidence covers selected tab, print, event and banner behavior. The eligible Print link and its relative print target match the corresponding current source case. Later special-tab ordering cases retain their newer source overlay."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-reject/case-review-specific-access-reject.component.spec.ts",
@@ -4260,7 +4265,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
           "disposition": "partial",
-          "rationale": "Only non-empty configured title rendering is mapped through the public wrapper; create and empty-title cases remain unmapped.",
+          "rationale": "The public wrapper renders configured titles and falls back to the formatted case reference for an empty title. The create-only source scenario adds no distinct behavior.",
           "sourceSpecSha256": "263e5d5c36c12fd3ae934436fce71ae824543549246bb0e4b16ecf4d3cd630b5",
           "caseInventory": {
             "active": 3,
@@ -5422,7 +5427,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/search/search.service.spec.ts",
           "disposition": "partial",
-          "rationale": "Pinned at Toolkit 64356ad3; the Core GET/POST contracts now cover optional views, search-input result shape and loading lifecycle. Complete search-input header parity and one source-only pilot-court fixture remain partial; six disabled cases remain skipped.",
+          "rationale": "The Toolkit source is byte-identical at 64356ad3 and current 1323f52f. Core covers optional views, the search-input request and result, and loading lifecycle. One source-only pilot-court fixture remains partial and six disabled cases remain skipped.",
           "sourceSpecSha256": "918aed0eb88e2363f6c427e675467282590e3de8084ce81a3d2a1e9c96a60c15",
           "caseInventory": {
             "active": 15,
@@ -11817,10 +11822,20 @@
               "sourceScenario": "should contain a print link",
               "sourceLine": 1185,
               "coreIds": [
-                "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft"
+                "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft",
+                "Full-access case viewer rendered contracts links Print to the printer for the current case"
+              ],
+              "status": "mapped",
+              "note": "Core renders the eligible Print link and verifies its resolved href uses the current synthetic case and the public viewer print route. The source assertions are identical at the current Toolkit revision."
+            },
+            {
+              "sourceScenario": "should not set error or emit value for 401/403 status codes",
+              "sourceLine": 978,
+              "coreIds": [
+                "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
               ],
               "status": "partial",
-              "note": "Core verifies the rendered link is present on eligible cases. The source also asserts that the router target is print."
+              "note": "Core verifies that rendered 401 and 403 notifications suppress the denied details and retain the original case. The pinned Toolkit spec also checks the callback subject and private error state, which this rendered contract does not inspect."
             }
           ]
         }
@@ -11837,6 +11852,10 @@
         {
           "lane": "editorUnit",
           "id": "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts links Print to the printer for the current case"
         },
         {
           "lane": "editorUnit",
@@ -11862,6 +11881,7 @@
       "disposition": "redesign",
       "rationale": "Core renders the real full-access viewer and real field reader in TestBed; route, callback, print and flag branches are asserted at the component boundary.",
       "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts#L1185-L1190",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
         "tests/editor/full-access-view.spec.ts",
         "tests/contracts.json",
@@ -24670,10 +24690,11 @@
               "sourceScenario": "should call get locations with the correct parameters",
               "coreIds": [
                 "reset and booking session inputs retain source behavior",
-                "keyboard search presents and selects a location"
+                "keyboard search presents and selects a location",
+                "Gallery booking-and-base search sends stored base locations instead of bookable locations"
               ],
               "status": "partial",
-              "note": "For the POSSIBLE_BOOKINGS branch at source lines 478–483, the Core gallery checks that the browser sends explicit service codes instead of stored fallback codes and forwards both booking-location groups in a local POST. The native test still verifies fallback when no explicit codes are supplied. Other booking and session variants remain outside this link.",
+              "note": "For the POSSIBLE_BOOKINGS branch at source lines 478–483, the Core gallery checks that the browser sends explicit service codes instead of stored fallback codes and forwards both booking-location groups in a local POST. For the BOOKINGS_AND_BASE branch at source lines 471–477, Core uses real browser session storage and verifies the exact POST sends the stored empty IA base group despite contrasting bookable locations. The native test still verifies the fallback when no explicit codes are supplied. Other combinations and live consumer wiring remain outside the rendered tests.",
               "sourceLine": 466,
               "occurrence": 2
             },
@@ -24792,6 +24813,14 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "Gallery booking-and-base search sends stored base locations instead of bookable locations",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
             "file": "tests/browser/search-location/search-location.spec.mjs"
           }
@@ -24814,6 +24843,7 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L478-L483",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L471-L477",
         "tests/search-location/search-location.test.mjs",
         "tests/browser/search-location/search-location.spec.mjs",
         "tests/contracts.json"
@@ -45428,6 +45458,27 @@
               "note": "The empty Core case-file host now explicitly asserts that no MediaViewer is mounted when the service returns no categories or documents."
             }
           ]
+        },
+        {
+          "path": "playwright_tests/tests/case-file-media.positive.spec.ts",
+          "runner": "Toolkit Playwright at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "f64adcfb68f016923368ca5bd60f2f1fef859c4301a0725bfe08f84f106f0307",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "opens a document in the media viewer and exposes document actions"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "opens a document in the media viewer and exposes document actions",
+              "sourceLine": 10,
+              "coreId": "opens a selected PDF in the media viewer and exposes its document actions",
+              "status": "mapped",
+              "note": "The Toolkit launcher reaches the Case File View reader via ccd-field-read. Core drives that same reader directly: selecting Lager under Beers mounts one real Media Viewer with a visible canvas and exposes Open in a new tab, Download and Print. Both fixtures stub annotation, markup, bookmark and metadata endpoints; neither asserts annotation requests or interaction. Core supplies its local PDF and the legacy Translation peer."
+            }
+          ]
         }
       ],
       "core": [
@@ -45519,6 +45570,8 @@
       "rationale": "Core reader tests verify route/service initialization, malformed-session denial, HTML and Media Viewer paths, prior error reset on success, finalization for typed and untyped errors, ICP allow-list boundaries, and each pinned HTTP status. A real browser contract asserts move-error summary rendering. Current Toolkit additions are tracked separately: selected-PDF rendering and document actions are covered in the browser; absence without a document is asserted in the empty-shell journey; exact MediaViewer input configuration remains partial.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/case-file-media.positive.spec.ts",
+        "tests/editor/case-file-media.spec.mjs",
         "tests/editor/case-file-view-folder.spec.ts",
         "tests/editor/file-view-read.spec.mjs",
         "tests/contracts.json"
@@ -54144,7 +54197,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/search/search.service.spec.ts",
-          "runner": "Pinned Toolkit unit source at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned Toolkit unit source at 1323f52f622aa8ca2f3af9adef120edf8124d089 (same test bytes as 64356ad3)",
           "sourceSpecSha256": "918aed0eb88e2363f6c427e675467282590e3de8084ce81a3d2a1e9c96a60c15",
           "caseInventory": {
             "active": 15,
@@ -54210,11 +54263,12 @@
             },
             {
               "sourceScenario": "should call backend with right URL, authorization and method for search input",
+              "sourceLine": 208,
               "coreIds": [
-                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+                "Case Search filters renders ordered CCD writers with a conditional nested control and preserves Apply and Reset"
               ],
-              "status": "partial",
-              "note": "Core verifies the endpoint and returned field ID, but not the complete source Accept/Content-Type/experimental header set."
+              "status": "mapped",
+              "note": "The rendered Case Search triggers the real SearchService GET on the selected case type's /internal/case-types/.../search-inputs endpoint. The HTTP test verifies experimental=true, the exact CCD v2 Accept media type, application/json Content-Type and credential forwarding; the returned body renders the configured fields. The Toolkit title mentions authorization but its assertion specifies no Authorization header or live authentication."
             },
             {
               "sourceScenario": "should return search input results",
@@ -54307,16 +54361,21 @@
         {
           "lane": "editorUnit",
           "id": "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters renders ordered CCD writers with a conditional nested control and preserves Apply and Reset"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/search-data"
       ],
       "disposition": "reuse",
-      "rationale": "Core extends the existing GET/POST transport tests to directly exercise the pinned active source boundaries for optional view arguments, search-input results and token lifecycle. One source search-input header assertion and the source-only preferredDQPilotCourt literal remain partial; all six Toolkit xit cases remain skipped and unclaimed.",
+      "rationale": "Core's required GET/POST transport and rendered Case Search tests cover optional view arguments, the typed search-input request and result, and token lifecycle. The source-only preferredDQPilotCourt fixture remains partial and all six Toolkit xit cases remain skipped.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/search/search.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/services/search/search.service.spec.ts",
         "tests/editor/search-result-data.spec.ts",
+        "tests/editor/search-filters.spec.ts",
         "projects/core-lib/case/search-data/search.service.ts",
         "tests/contracts.json"
       ],
@@ -54327,7 +54386,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The complete search-input Accept, Content-Type and experimental headers, plus the source preferredDQPilotCourt literal, remain partial.",
+        "The source preferredDQPilotCourt fixture remains partial.",
         "Six disabled Toolkit cases for query criteria serialization and direct result data remain skipped and unclaimed.",
         "Consumer endpoint/auth integration, package adoption and owner acceptance remain separate gates."
       ]
@@ -59234,7 +59293,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
-          "runner": "Toolkit unit spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "runner": "Toolkit unit spec at 1323f52f622aa8ca2f3af9adef120edf8124d089",
           "sourceSpecSha256": "263e5d5c36c12fd3ae934436fce71ae824543549246bb0e4b16ecf4d3cd630b5",
           "caseInventory": {
             "active": 3,
@@ -59254,9 +59313,12 @@
             },
             {
               "sourceScenario": "should render a header with case reference when title display is empty",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "The Core CaseHeader empty-title test does not mount QueryCaseDetailsHeader and is not credited here."
+              "sourceLine": 77,
+              "coreIds": [
+                "QueryCaseDetailsHeader case reference rendering renders the formatted case reference when the query case title is empty"
+              ],
+              "status": "mapped",
+              "note": "The public QueryCaseDetailsHeader renders the formatted case reference as its heading when the title is empty. No configured title label is rendered."
             },
             {
               "sourceScenario": "should render a qm header with markdown element when title display is not empty",
@@ -59273,6 +59335,10 @@
         {
           "lane": "editorUnit",
           "id": "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "QueryCaseDetailsHeader case reference rendering renders the formatted case reference when the query case title is empty"
         }
       ],
       "entryPoints": [
@@ -59280,9 +59346,9 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Only the non-empty configured title display scenario is proven through QueryCaseDetailsHeader; the source create and empty-title cases remain unmapped.",
+      "rationale": "The mounted public QueryCaseDetailsHeader proves the non-empty title and the formatted-reference fallback. The source create-only scenario remains uncredited.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
         "tests/editor/case-header-parity.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -59294,7 +59360,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Source component create and empty-title cases remain unmapped."
+        "Source component create-only scenario remains uncredited. Consumer acceptance remains pending."
       ]
     },
     {
@@ -59603,7 +59669,7 @@
     {
       "id": "toolkit-query-read-sort-and-followup-workflows",
       "family": "toolkit",
-      "contract": "The query wrapper sorts and restores the list, presents hearing details, and applies the professional-user follow-up policy for unanswered and configured queries.",
+      "contract": "The query wrapper sorts and restores its list, presents hearing details and applies follow-up rules. The linked-case reader preserves incoming destinations across disclosure and distinguishes empty lookups from failures.",
       "legacy": [
         {
           "path": "playwright_tests/tests/workflow-contract.positive.spec.ts",
@@ -59631,9 +59697,10 @@
             },
             {
               "sourceScenario": "incoming links can be hidden and reopened without losing their case destination",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "Linked-case behaviour is outside this query wrapper slice."
+              "sourceLine": 32,
+              "coreId": "linked-case reader renders outgoing cases and reveals incoming cases on request",
+              "status": "mapped",
+              "note": "The incoming link starts hidden, appears with the fixture case destination and noopener, disappears on Hide and reopens with that same destination and relationship."
             }
           ]
         },
@@ -59664,15 +59731,17 @@
             },
             {
               "sourceScenario": "empty linked case collections show None without a disclosure action",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "Linked-case behaviour is outside this query wrapper slice."
+              "sourceLine": 16,
+              "coreId": "linked-case reader renders empty rows for both tables",
+              "status": "mapped",
+              "note": "Both scoped tables render one None row and the reader has neither a Show or Hide action nor the service-unavailable text."
             },
             {
               "sourceScenario": "linked-from service failure reports unavailable information instead of an empty result",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "Linked-case behaviour is outside this query wrapper slice."
+              "sourceLine": 24,
+              "coreId": "linked-case browser reports an incoming lookup failure without failing the outgoing table",
+              "status": "mapped",
+              "note": "The incoming failure renders the source warning and reload link without showing an incoming None row or disclosure action, while the outgoing row remains available."
             }
           ]
         }
@@ -59709,18 +59778,44 @@
             "title": "query management withholds follow-up while a previous follow-up awaits a response",
             "file": "tests/browser/query-details/query-details.spec.mjs"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case reader renders outgoing cases and reveals incoming cases on request",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case reader renders empty rows for both tables",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case browser reports an incoming lookup failure without failing the outgoing table",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/case/query-read"
+        "@hmcts/rpx-xui-core-lib/case/query-read",
+        "@hmcts/rpx-xui-core-lib/case/linked-cases-read"
       ],
       "disposition": "redesign",
-      "rationale": "Prove the query wrapper's user-visible journey with synthetic case messages and explicit service configuration.",
+      "rationale": "The source query and linked-case journeys map to required rendered Core browser evidence using synthetic case messages, configuration and lookup responses.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/workflow-contract.positive.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/workflow-contract.negative.spec.ts",
         "apps/test-host/query-details.ts",
         "tests/browser/query-details/query-details.spec.mjs",
+        "tests/editor/runner.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -59731,7 +59826,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "One positive and two negative linked-case executions are outside the query slice.",
+        "Linked-case fixtures use local synthetic lookup outcomes and case identifiers. This crosswalk proves rendered disclosure, destination and error states while deployed CCD transport and app adoption remain open.",
         "The local wrapper uses synthetic roles, messages and service configuration. The outer Toolkit Palette launcher, deployed API and download behaviour remain unverified."
       ]
     },
