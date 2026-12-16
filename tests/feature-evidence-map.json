@@ -8147,9 +8147,21 @@
       }
     },
     {
+      "feature": "Toolkit public read and write field routing",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "public read and write field wrappers route the supported categories"
+          }
+        ]
+      }
+    },
+    {
       "feature": "Case editor: CaseEditDataService",
       "contracts": {
         "editorUnit": [
+          "CaseEditDataModule Toolkit parity provides the public case edit data service through forRoot",
           "CaseEditDataService Toolkit parity publishes the case title through the observable",
           "CaseEditDataService Toolkit parity publishes the event trigger name through the observable",
           "CaseEditDataService Toolkit parity publishes the supplied form validation errors",

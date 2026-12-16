@@ -1737,8 +1737,13 @@
         },
         {
           "path": "playwright_tests/tests/public-field-routing.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The current source assertion maps in toolkit-public-field-routing-gallery.",
+          "sourceSpecSha256": "f2f5aa7087ae7f57e97bd872fe000fb94633466e79c65aa0323f4e0993a12e19",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/query-management-workflow.spec.ts",
@@ -2028,8 +2033,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.module.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The current source assertion maps in toolkit-case-edit-data-module-registration.",
+          "sourceSpecSha256": "953a90e2caafc732ccde0a3f99cb69172f98bbd292f951c7d1c7ed99f1c5084c",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.service.spec.ts",
@@ -5507,8 +5517,18 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/test/mock-field-label.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "supporting",
+          "sourceSpecSha256": "f55ac8bdf0544883dc2e50bdb0f087ea277b12736a05820c8f66f282840c5f90",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return label for undefined display_context",
+            "should add OPTIONAL label if display_context field is OPTIONAL",
+            "should return label if display_context field is NOT OPTIONAL"
+          ],
+          "rationale": "These cases instantiate a test-only pipe used by Toolkit writer TestBeds. The same three input cases are covered against the real translated pipe in toolkit-field-display-pipes-parity. Keep the fixture spec in the source inventory without adding duplicate behavior credit."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
@@ -61347,6 +61367,126 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This fixture checks the labelled group. The source writer spec does not assert the group name. Consumer layout and long hints remain unverified."
+      ]
+    },
+    {
+      "id": "toolkit-public-field-routing-gallery",
+      "family": "toolkit",
+      "contract": "Public read and write wrappers render the expected eleven field categories together.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/public-field-routing.spec.ts",
+          "runner": "Toolkit Playwright Chromium at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "f2f5aa7087ae7f57e97bd872fe000fb94633466e79c65aa0323f4e0993a12e19",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders the supported field categories through public read and write wrappers"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "renders the supported field categories through public read and write wrappers",
+              "sourceLine": 5,
+              "status": "mapped",
+              "coreIds": [
+                "public read and write field wrappers route the supported categories"
+              ],
+              "note": "The synthetic gallery exercises the same named text, date, fixed and dynamic list, complex, collection, document, label, case link and Order Summary affordances."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "public read and write field wrappers route the supported categories",
+            "feature": "public-field-routing",
+            "file": "tests/browser/public-field-routing/public-field-routing.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "The synthetic gallery exercises the same named text, date, fixed and dynamic list, complex, collection, document, label, case link and Order Summary affordances.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/public-field-routing.spec.ts#L5-L24",
+        "apps/test-host/public-field-routing.ts",
+        "tests/browser/public-field-routing/public-field-routing.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit field and case-editor capability maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This assures rendered routing. It does not exercise save, upload, payments, live provider data or application acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-data-module-registration",
+      "family": "toolkit",
+      "contract": "The public CaseEditDataModule.forRoot returns the module registration and exposes its service from the owning injector.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.module.spec.ts",
+          "runner": "Toolkit Karma/Jasmine at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "953a90e2caafc732ccde0a3f99cb69172f98bbd292f951c7d1c7ed99f1c5084c",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "shouldto be truthy"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "shouldto be truthy",
+              "sourceLine": 5,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEditDataModule Toolkit parity provides the public case edit data service through forRoot"
+              ],
+              "note": "Core verifies the returned module and the actual service constructor resolved from the child injector. The source asserts that the returned registration exists."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditDataModule Toolkit parity provides the public case edit data service through forRoot"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core verifies the returned module and the actual service constructor resolved from the child injector. The source asserts that the returned registration exists.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.module.spec.ts#L5-L7",
+        "tests/editor/case-edit-data-service-parity.spec.ts",
+        "tests/editor/required-specs.json",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit field and case-editor capability maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The child injector fixture establishes registration. Application provider placement and consumer acceptance remain pending."
       ]
     },
     {

@@ -1244,6 +1244,7 @@ addedBrowserJourneys.push(...[
   "Create Case gallery submits the single eligible selection and shows shared jurisdiction state",
   "Create Case gallery clears a selected event when the case type is cleared",
   "Create Case gallery clears dependent choices when the jurisdiction is cleared",
+  "public read and write field wrappers route the supported categories",
   "Case Search gallery applies list choices and clears stored filters on Reset",
   "Case Search gallery applies a collection item and focuses the chosen result heading",
   "Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection",

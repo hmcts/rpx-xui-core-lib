@@ -2770,6 +2770,7 @@
   "Case flag interpreter parity renders an error when no interpreter language is selected",
   "SearchLocation rendered input contract updates the control and emits both public search events from a real input event",
   "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids",
+  "CaseEditDataModule Toolkit parity provides the public case edit data service through forRoot",
   "CaseEditDataService Toolkit parity publishes the case title through the observable",
   "CaseEditDataService Toolkit parity publishes the event trigger name through the observable",
   "CaseEditDataService Toolkit parity publishes the supplied form validation errors",

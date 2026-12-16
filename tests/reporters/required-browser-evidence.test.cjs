@@ -413,6 +413,7 @@ create-case-filters|Create Case gallery loads real definitions and resets inelig
 create-case-filters|Create Case gallery submits the single eligible selection and shows shared jurisdiction state
 create-case-filters|Create Case gallery clears a selected event when the case type is cleared
 create-case-filters|Create Case gallery clears dependent choices when the jurisdiction is cleared
+public-field-routing|public read and write field wrappers route the supported categories
 search-filters|Case Search gallery applies list choices and clears stored filters on Reset
 search-filters|Case Search gallery applies a collection item and focuses the chosen result heading
 search-filters|Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection

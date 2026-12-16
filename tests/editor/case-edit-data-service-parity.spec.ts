@@ -1,6 +1,8 @@
+import { createEnvironmentInjector, EnvironmentInjector, importProvidersFrom } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { CaseEditDataModule, CaseEditDataService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { CaseEditDataService } from '../../projects/core-lib/case/editor-source/lib/shared/commons/case-edit-data/case-edit-data.service';
 
 describe('CaseEditDataService Toolkit parity', () => {
   it('publishes the case title through the observable', async () => {
@@ -46,5 +48,19 @@ describe('CaseEditDataService Toolkit parity', () => {
     service.clearFormValidationErrors();
 
     await expect(firstValueFrom(service.caseFormValidationErrors$)).resolves.toEqual([]);
+  });
+});
+
+describe('CaseEditDataModule Toolkit parity', () => {
+  it('provides the public case edit data service through forRoot', () => {
+    const registration = CaseEditDataModule.forRoot();
+    expect(registration.ngModule).toBe(CaseEditDataModule);
+    const injector = createEnvironmentInjector([importProvidersFrom(registration)], TestBed.inject(EnvironmentInjector));
+
+    try {
+      expect(injector.get(CaseEditDataService, null, { self: true })).toBeInstanceOf(CaseEditDataService);
+    } finally {
+      injector.destroy();
+    }
   });
 });
