@@ -1286,7 +1286,7 @@ test('linked-case browser reports an incoming lookup failure without failing the
   expect(state.retryLinks).toEqual(['Reload the Linked cases tab']);
   expect(state.toRows).toContain('Linked case');
 
-  const reader = page.locator('ccd-read-linked-cases-field');
+  const reader = page.getByTestId('linked-cases-reader');
   const incoming = reader.locator('ccd-linked-cases-from-table');
   await expect(reader.getByText('Some case information is not available at the moment', { exact: true })).toBeVisible();
   await expect(reader.getByRole('link', { name: 'Reload the Linked cases tab', exact: true })).toBeVisible();
@@ -1363,7 +1363,7 @@ test('linked-case reader renders empty rows for both tables', async ({ page }) =
   await page.goto('/');
   await page.evaluate(() => globalThis.createLinkedCasesHost('empty'));
 
-  const reader = page.locator('ccd-read-linked-cases-field');
+  const reader = page.getByTestId('linked-cases-reader');
   const outgoing = reader.locator('table[aria-label="table to display cases linked TO"]');
   const incoming = reader.locator('table[aria-label="table to display cases linked from"]');
   await expect(outgoing.locator('tbody > tr')).toHaveCount(1);

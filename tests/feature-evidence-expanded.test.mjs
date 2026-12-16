@@ -666,7 +666,7 @@ test('source inventories record the latest fetched masters without overwriting t
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {
     common: ['1594ec65f6262368fb7e013c773961dd59aecf81', 124, 'ee8aee229f254a318fc78a8b35fb314973689a088f839917c02036c6faa3b2d7'],
-    toolkit: ['aa05ad3776c691e94d4665b425302c17fb9fb160', 368, 'a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f'],
+    toolkit: ['1323f52f622aa8ca2f3af9adef120edf8124d089', 368, 'a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f'],
     translation: ['b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88', 11, '03c7e3b6736e5015b626c0c2c163667736a9f14fa20d28d7de5af419ac47d6ac'],
     node: ['1e404174151e4c341f527a71d13b61c705cfe039', 17, 'e4c0b6f34ef4063e40fc734fe7510d6afb030098c2b0e5e99314dfe2f84e7c48']
   };
@@ -690,14 +690,15 @@ test('source inventories record the latest fetched masters without overwriting t
 
   const toolkit = ledger.sources.toolkit;
   const toolkitCurrent = toolkit.upstreamSnapshot;
-  const toolkitOverlay = toolkit.sourceOverlays.find(item => item.revision === toolkitCurrent.currentMaster);
+  const historicalToolkitOverlay = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160');
   assert.deepEqual([
     toolkitCurrent.addedTestPaths,
     toolkitCurrent.removedTestPaths,
     toolkitCurrent.modifiedTestPaths,
+    toolkitCurrent.changedOrAddedTestPaths,
     toolkitCurrent.activeTestDeclarations,
     toolkitCurrent.skippedTestDeclarations
-  ], [3, 0, 38, 3658, 31]);
+  ], [3, 0, 39, 42, 3659, 31]);
   /** @type {Array<[string, string, number, string]>} */
   const toolkitOverlayExpectations = [
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts', '0402d1306e8eacc85809f990b9138e8eb4e89422388fc782f66bb628af61582a', 12, 'mapped'],
@@ -705,7 +706,7 @@ test('source inventories record the latest fetched masters without overwriting t
     ['projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts', 'b9a9da6f689eb2877675236d29933abc70522659b8cd1e1d60535c7c8fd7461f', 7, 'unassessed']
   ];
   for (const [path, hash, active, disposition] of toolkitOverlayExpectations) {
-    const record = toolkitOverlay?.testFiles.find(item => item.path === path);
+    const record = historicalToolkitOverlay?.testFiles.find(item => item.path === path);
     assert.deepEqual([record?.sourceSpecSha256, record?.caseInventory, record?.disposition],
       [hash, { active, skipped: 0 }, disposition], path);
   }
@@ -1049,7 +1050,7 @@ test('Toolkit AuthService maps only the pinned sign-in redirect construction cas
   const source = group?.legacy.find(item => item.path === path);
   const feature = featureEvidence.features.find(item => item.feature === 'Toolkit AuthService sign-in redirect construction');
 
-  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'aa05ad3776c691e94d4665b425302c17fb9fb160');
+  assert.ok(source?.runner.endsWith('aa05ad3776c691e94d4665b425302c17fb9fb160'));
   assert.deepEqual([sourceInventory?.disposition, sourceInventory?.sourceSpecSha256, sourceInventory?.caseInventory],
     ['mapped', hash, { active: 1, skipped: 0 }]);
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
@@ -4685,6 +4686,40 @@ test('Toolkit Case Flag location crosswalk records rendered party and case-level
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit ReadComplexField pins all six declarations and distinguishes repeated render titles', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts';
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const digest = 'e306281d3e23cadbe1d4c9b002aa450c71c05b460638a048bf39701880883fb1';
+  const current = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
+    ?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-read-complex-dynamic-hydration');
+  const legacy = group?.legacy[0];
+  const ids = [
+    'Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization',
+    'Toolkit ReadComplexField wrapper parity honours a table display parameter and forwards the field and table context to the collection table',
+    'Toolkit ReadComplexField wrapper parity registers the readonly complex value by identity in the supplied form group',
+    'Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children',
+  ];
+
+  assert.deepEqual([current?.disposition, current?.caseInventory, current?.sourceSpecSha256], ['mapped', { active: 6, skipped: 0 }, digest]);
+  assert.deepEqual([legacy?.path, legacy?.caseInventory, legacy?.sourceSpecSha256], [path, current?.caseInventory, digest]);
+  assert.ok(legacy?.runner.endsWith(revision));
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.status, item.coreIds]), [
+    [102, 'mapped', [ids[0]]], [114, 'mapped', [ids[0]]], [126, 'mapped', [ids[0]]],
+    [186, 'mapped', [ids[1]]], [273, 'mapped', [ids[2]]], [387, 'mapped', [ids[3]]],
+  ]);
+  const repeated = legacy?.caseMappings.filter(item => item.sourceScenario === 'should render complex field as table by default');
+  assert.deepEqual(repeated?.map(item => item.sourceOccurrence), [1, 2, 3, 4]);
+  assert.equal(new Set(repeated?.map(item => item.sourceContext)).size, 4);
+  assert.deepEqual(group?.core.map(item => [item.lane, item.id]), ids.map(id => ['editorUnit', id]));
+  const feature = mapping.features.find(item => item.feature === 'Toolkit Complex read fields');
+  assert.ok(ids.every(id => requiredSpecs.includes(id) && inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit DocumentUrlPipe maps four unique behaviors and records its duplicate source case', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
@@ -5123,4 +5158,41 @@ test('Toolkit LoadingService maps shared-spinner cleanup without claiming observ
   assert.deepEqual(feature?.contracts.editorUnit, [id]);
   assert.match(group?.gaps.join(' ') ?? '', /three isLoading observable assertions remain unmapped/i);
   assert.match(legacy?.caseMappings[3]?.note ?? '', /does not subscribe to isLoading|checks only hasSharedSpinner/i);
+});
+
+test('Toolkit LabelField pins current form-helper semantics without awarding parity to raw anchors or cached initialization', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts';
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const digest = '0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95';
+  const current = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
+    ?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-label-field-rendering-parity');
+  const legacy = group?.legacy[0];
+  const prefix = 'Markdown links in substituted case labels ';
+  const additiveIds = [
+    prefix + 'keeps a cached read-only label on initialization with an omitted form group',
+    prefix + 'keeps a cached read-only label on initialization with an empty form group',
+    prefix + 'keeps a cached read-only label on initialization with a form group with only unrelated controls',
+  ];
+  const formId = prefix + 'keeps disabled form-only label text literal through repeated language switches';
+  const contextId = prefix + 'keeps template links but renders interpolated Markdown as literal text';
+
+  assert.deepEqual([current?.disposition, current?.caseInventory, current?.sourceSpecSha256],
+    ['partial', { active: 3, skipped: 0 }, digest]);
+  assert.deepEqual([legacy?.path, legacy?.caseInventory, legacy?.sourceSpecSha256], [path, current?.caseInventory, digest]);
+  assert.ok(legacy?.runner.endsWith(revision));
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), [
+    [82, 'keeps event document links when switching languages with a helper value only in the form', 'partial', [formId]],
+    [124, 'Should render a table with the field label in the markdown tag in the header', 'partial', [contextId]],
+    [140, 'Should render label after substitution of fields in label', 'mapped', [contextId]],
+  ]);
+  assert.deepEqual(group?.core.map(item => item.id), [contextId, formId]);
+  assert.ok(group?.gaps.some(item => /Raw form-helper anchor activation/.test(item)));
+  const feature = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
+  assert.ok([...additiveIds, formId].every(id =>
+    requiredSpecs.includes(id) && inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });

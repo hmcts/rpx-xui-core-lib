@@ -1294,23 +1294,23 @@
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
       "revision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
       "upstreamSnapshot": {
-        "currentMaster": "aa05ad3776c691e94d4665b425302c17fb9fb160",
+        "currentMaster": "1323f52f622aa8ca2f3af9adef120edf8124d089",
         "comparedWithRevision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "testPathCount": 368,
         "testPathManifestSha256": "a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f",
         "addedTestPaths": 3,
         "removedTestPaths": 0,
-        "modifiedTestPaths": 38,
-        "activeTestDeclarations": 3658,
+        "modifiedTestPaths": 39,
+        "activeTestDeclarations": 3659,
         "skippedTestDeclarations": 31,
-        "changedOrAddedTestPaths": 41,
+        "changedOrAddedTestPaths": 42,
         "addedSpecFiles": [
           "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts",
           "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
           "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts"
         ],
         "inventoryMethod": "Git-tracked paths containing .spec. or .test., sorted bytewise and SHA-256 hashed as newline-joined paths with a trailing newline; active declarations count direct it/test declarations, not expanded parameterized executions.",
-        "reviewStatus": "Current source revision and test inventory refreshed; per-case behavior delta reconciliation is in progress."
+        "reviewStatus": "Current source revision and test inventory refreshed. LabelField is the only changed test file since aa05ad3776c691e94d4665b425302c17fb9fb160. Per-case behavior reconciliation is in progress."
       },
       "testFiles": [
         {
@@ -3169,8 +3169,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "One of six active cases is mapped to a direct Core ReadComplexFieldComponent.ngOnInit contract; parent identity assertions are supplemental. Other source cases remain unassessed in this batch.",
+          "disposition": "mapped",
+          "rationale": "Six source declarations map to the public wrapper forwarding, readonly registration and dynamic-list hydration checks. Child content assertions are supplemental.",
           "sourceSpecSha256": "e306281d3e23cadbe1d4c9b002aa450c71c05b460638a048bf39701880883fb1",
           "caseInventory": {
             "active": 6,
@@ -5393,7 +5393,7 @@
       "sourceOverlays": [
         {
           "revision": "aa05ad3776c691e94d4665b425302c17fb9fb160",
-          "note": "Current-source behavior records are change-scoped. Supporting paths are test fixtures, tooling tests, or configuration; they do not represent additional library behavior cases.",
+          "note": "Change-scoped assessments at the historical Toolkit revision. Supporting paths are test fixtures, tooling tests, or configuration without additional library behavior cases.",
           "testFiles": [
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
@@ -5614,7 +5614,7 @@
         },
         {
           "revision": "1323f52f622aa8ca2f3af9adef120edf8124d089",
-          "note": "Scoped search-result pagination, CaseList validation and Workbasket Reset assessments. The aggregate Toolkit inventory retains its separate reviewed revision.",
+          "note": "Change-scoped assessments at this Toolkit revision. The aggregate test-path inventory is recorded separately.",
           "testFiles": [
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
@@ -5657,6 +5657,16 @@
               "rationale": "Current source cases are mapped in toolkit-current-case-viewer-input."
             },
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
+              "sourceSpecSha256": "0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95",
+              "caseInventory": {
+                "active": 3,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The new disabled helper case is partly covered by real Core label rendering across language changes. Core keeps interpolated markup literal. Existing plain-label and context-substitution mappings retain their earlier scope."
+            },
+            {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts",
               "sourceSpecSha256": "85d20fa9972ed370e40050a5fbeeefd3d086398be82e7990fc45d2fa69ce52c7",
               "caseInventory": {
@@ -5685,6 +5695,24 @@
               },
               "disposition": "partial",
               "rationale": "The current exact read-wrapper spec includes the external follow-up button and URL. This slice confirms the external button ID for a typed response and the sequential fallback ID. The consumer route is still unverified."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "Six source declarations map to the public wrapper forwarding, readonly registration and dynamic-list hydration checks. Child content assertions are supplemental.",
+              "sourceSpecSha256": "e306281d3e23cadbe1d4c9b002aa450c71c05b460638a048bf39701880883fb1",
+              "caseInventory": {
+                "active": 6,
+                "skipped": 0
+              },
+              "scenarios": [
+                "should render complex field as table by default",
+                "should render complex field as table by default",
+                "should render complex field as table by default",
+                "should render complex field as table by default",
+                "should register readonly case field value with form group",
+                "should populate DynamicList field values"
+              ]
             }
           ]
         }
@@ -53611,11 +53639,11 @@
     {
       "id": "toolkit-read-complex-dynamic-hydration",
       "family": "toolkit",
-      "contract": "ReadComplexFieldComponent hydrates dynamic children with parent list items and selected values.",
+      "contract": "ReadComplexFieldComponent forwards the case field and palette context, registers the readonly value and hydrates dynamic-list children.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at Toolkit revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
           "sourceSpecSha256": "e306281d3e23cadbe1d4c9b002aa450c71c05b460638a048bf39701880883fb1",
           "caseInventory": {
             "active": 6,
@@ -53632,33 +53660,57 @@
           "caseMappings": [
             {
               "sourceScenario": "should render complex field as table by default",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+              "coreIds": [
+                "Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization"
+              ],
+              "status": "mapped",
+              "note": "A null context selects the standard table and forwards the same CaseField and null context.",
+              "sourceContext": "Non-persistable readonly complex field > when context is DEFAULT or CHECK_YOUR_ANSWER",
+              "sourceLine": 102,
+              "sourceOccurrence": 1
             },
             {
               "sourceScenario": "should render complex field as table by default",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+              "coreIds": [
+                "Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization"
+              ],
+              "status": "mapped",
+              "note": "Applying DEFAULT after mount selects the standard table and forwards the same CaseField and DEFAULT context.",
+              "sourceContext": "Non-persistable readonly complex field > when context is DEFAULT or CHECK_YOUR_ANSWER > when context is DEFAULT",
+              "sourceLine": 114,
+              "sourceOccurrence": 2
             },
             {
               "sourceScenario": "should render complex field as table by default",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+              "coreIds": [
+                "Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization"
+              ],
+              "status": "mapped",
+              "note": "Despite the repeated source title, switching to CHECK_YOUR_ANSWER after initialization asserts raw rendering and forwarding.",
+              "sourceContext": "Non-persistable readonly complex field > when context is DEFAULT or CHECK_YOUR_ANSWER > when context is CHECK_YOUR_ANSWER",
+              "sourceLine": 126,
+              "sourceOccurrence": 3
             },
             {
               "sourceScenario": "should render complex field as table by default",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+              "coreIds": [
+                "Toolkit ReadComplexField wrapper parity honours a table display parameter and forwards the field and table context to the collection table"
+              ],
+              "status": "mapped",
+              "note": "The exact #TABLE parameter selects the collection table and forwards the same CaseField and TABLE_VIEW context.",
+              "sourceContext": "Non-persistable readonly complex field > when context is TABLE_VIEW",
+              "sourceLine": 186,
+              "sourceOccurrence": 4
             },
             {
               "sourceScenario": "should register readonly case field value with form group",
-              "coreIds": [],
-              "status": "partial",
-              "note": "This candidate does not assert readonly complex-field form registration."
+              "coreIds": [
+                "Toolkit ReadComplexField wrapper parity registers the readonly complex value by identity in the supplied form group"
+              ],
+              "status": "mapped",
+              "note": "The supplied form group receives the control for the readonly field and retains the same value object.",
+              "sourceContext": "Persistable readonly complex field",
+              "sourceLine": 273
             },
             {
               "sourceScenario": "should populate DynamicList field values",
@@ -53666,12 +53718,26 @@
                 "Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children"
               ],
               "status": "mapped",
-              "note": "Direct Core ReadComplexFieldComponent.ngOnInit test asserts parent list linkage and dynamic child values."
+              "note": "Direct Core ReadComplexFieldComponent.ngOnInit test asserts parent list linkage and dynamic child values.",
+              "sourceContext": "Persistable readonly complex field with dynamic lists",
+              "sourceLine": 387
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadComplexField wrapper parity honours a table display parameter and forwards the field and table context to the collection table"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadComplexField wrapper parity registers the readonly complex value by identity in the supplied form group"
+        },
         {
           "lane": "editorUnit",
           "id": "Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children"
@@ -53681,9 +53747,9 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Only the dynamic-list value hydration case is mapped. Parent linkage identity is an additional Core assertion; the remaining repeated table-render and form-registration cases remain unassessed here.",
+      "rationale": "All six cases in the current Toolkit spec map to four registered Core contracts. Four source render cases keep their repeated literal title and distinct context and line identities.",
       "evidence": [
-        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
         "tests/editor/read-complex-field-dynamic-hydration-parity.spec.ts"
       ],
       "owner": {
@@ -53693,7 +53759,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Five source cases are not mapped by this candidate; no full ReadComplexField file parity claim is made."
+        "The Core raw-text and table-row assertions are supplemental fixture observations.",
+        "Consumer adoption and host-specific integration remain pending."
       ]
     },
     {
@@ -54626,28 +54693,41 @@
     {
       "id": "toolkit-label-field-rendering-parity",
       "family": "toolkit",
-      "contract": "LabelField source rendering and placeholder substitution are crosswalked to the Core rendered label contracts with the plain markdown-label assertion retained as partial.",
+      "contract": "LabelField renders labels, substitutes context fields and re-resolves form-only helper text across language changes.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "b85556d8ed936a812395d4235bc1be6ea6dbbcc41a8e181ff91a0dc2c6540192",
+          "runner": "Karma/Jasmine at Toolkit revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95",
           "caseInventory": {
-            "active": 2,
+            "active": 3,
             "skipped": 0
           },
           "scenarios": [
+            "keeps event document links when switching languages with a helper value only in the form",
             "Should render a table with the field label in the markdown tag in the header",
             "Should render label after substitution of fields in label"
           ],
           "caseMappings": [
+            {
+              "sourceScenario": "keeps event document links when switching languages with a helper value only in the form",
+              "sourceContext": "LabelFieldComponent",
+              "sourceLine": 82,
+              "coreIds": [
+                "Markdown links in substituted case labels keeps disabled form-only label text literal through repeated language switches"
+              ],
+              "status": "partial",
+              "note": "Core resolves the disabled form-only helper before and after repeated language changes as literal text. Activating an interpolated raw document anchor stays outside Core’s Markdown policy."
+            },
             {
               "sourceScenario": "Should render a table with the field label in the markdown tag in the header",
               "coreIds": [
                 "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
               ],
               "status": "partial",
-              "note": "Core renders and sanitizes an actual substituted label; it does not isolate the plain, non-substituted label content assertion."
+              "note": "Core renders and sanitizes an actual substituted label; it does not isolate the plain, non-substituted label content assertion.",
+              "sourceContext": "LabelFieldComponent without label substitution",
+              "sourceLine": 124
             },
             {
               "sourceScenario": "Should render label after substitution of fields in label",
@@ -54655,7 +54735,9 @@
                 "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
               ],
               "status": "mapped",
-              "note": "The Core rendered LabelField test replaces a context-field placeholder in the real label; its content differs but exercises the same substitution path."
+              "note": "The Core rendered LabelField test replaces a context-field placeholder in the real label; its content differs but exercises the same substitution path.",
+              "sourceContext": "LabelFieldComponent with label substitution",
+              "sourceLine": 140
             }
           ]
         }
@@ -54664,18 +54746,23 @@
         {
           "lane": "editorUnit",
           "id": "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Markdown links in substituted case labels keeps disabled form-only label text literal through repeated language switches"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "The source placeholder case maps to an actual Core LabelField rendering test. Plain label-only output is kept partial because current rendered assertions combine substitution and Markdown.",
+      "rationale": "The current Toolkit spec has one directly mapped context-substitution case and two partial cases. Three Core cached-initialization contracts provide additional local regression coverage.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
         "tests/editor/markdown-rendered-probe.spec.ts",
         "tests/contracts.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core label maintainers",
@@ -54684,7 +54771,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Plain non-substituted LabelField output is not isolated in the current Core rendered contract."
+        "Plain non-substituted LabelField output is not isolated in the current Core rendered contract.",
+        "Raw form-helper anchor activation and deployed document-link behavior remain separate from Core’s literal interpolation contract."
       ]
     },
     {
