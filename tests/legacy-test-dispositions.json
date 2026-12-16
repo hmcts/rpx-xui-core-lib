@@ -1033,7 +1033,7 @@
                 "skipped": 0
               },
               "disposition": "partial",
-              "rationale": "Current cases are crosswalked for Enforcement filtering and selection behavior; the full current component assertion delta is not revalidated in this wave."
+              "rationale": "Current cases include selection, Enforcement filtering and rendered All-domain merge behavior. Legacy delegation arguments keep the current file partial."
             },
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
@@ -1043,7 +1043,7 @@
                 "skipped": 0
               },
               "disposition": "partial",
-              "rationale": "The Enforcement caseworker-routing scenario is crosswalked; remaining current service cases are not revalidated in this bounded wave."
+              "rationale": "The Enforcement caseworker-routing scenario is crosswalked, with partial rendered coverage for the All-domain result merge. Legacy service forwarding remains partial."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
@@ -1073,7 +1073,7 @@
                 "skipped": 0
               },
               "disposition": "partial",
-              "rationale": "The current 16-case source file now has direct Core evidence for default-option and FormArray clear/repopulate transitions. Other source cases remain covered only by grouped rendered/unit contracts or remain partial; this source file is not declared fully mapped."
+              "rationale": "The current 16-case source file now has direct Core evidence for default-option, staged selection before Add, and FormArray clear/repopulate transitions. Other source cases remain covered only by grouped rendered/unit contracts or remain partial; this source file is not declared fully mapped."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
@@ -5599,6 +5599,32 @@
                 "selects a flag type and emits a valid selection event",
                 "updates a requested flag to active with an explanation"
               ]
+            }
+          ]
+        },
+        {
+          "revision": "1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "note": "Scoped search-result pagination and case-list validation assessments. The aggregate Toolkit inventory retains its separate reviewed revision.",
+          "testFiles": [
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
+              "sourceSpecSha256": "287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c",
+              "caseInventory": {
+                "active": 43,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "One current multi-state pagination case maps to the real Core paginator; the current full source file has not been assessed in this slice."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
+              "sourceSpecSha256": "a7419b8fbabefbdf94ce4edc1ab54c38aeb8a98f0c35076ba756ac4c8ca15ae8",
+              "caseInventory": {
+                "active": 4,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "All four current wrapper cases map to Core checks for visibility and forwarding of apply, reset and date-range errors."
             }
           ]
         }
@@ -10822,6 +10848,64 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The local browser test validates a synthetic Welsh response, not the completeness of production Welsh translations or application adoption."
+      ]
+    },
+    {
+      "id": "toolkit-search-result-multi-state-pagination",
+      "family": "toolkit",
+      "contract": "Changing page preserves selected workbasket case states and serializes their IDs in selection order.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine source at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c",
+          "caseInventory": {
+            "active": 43,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should preserve all selected case states when changing page"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should preserve all selected case states when changing page",
+              "coreIds": [
+                "Search result pagination summary preserves selected case states when paging and treats an empty selection as unfiltered"
+              ],
+              "status": "mapped",
+              "note": "The real paginator emits the selected CaseState array, preserves its identity, and serializes the two IDs in order. The empty-heading and null-query assertion comes from the pinned runtime, beyond this source spec case."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search result pagination summary preserves selected case states when paging and treats an empty selection as unfiltered"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Search result pagination summary preserves legacy scalar query values and skips unusable array entries"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/search-results"
+      ],
+      "disposition": "reuse",
+      "rationale": "Maps one active current Toolkit source assertion. Older scalar query handling and malformed array filtering are additional Core regression evidence.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
+        "tests/editor/search-result-table.spec.ts",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "Toolkit search-result capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "A synthetic editor host exercises the public event. Application-side filter routes and their own request handling remain consumer validation."
       ]
     },
     {
@@ -17068,6 +17152,7 @@
             "applies a default option",
             "adds a selected service to the form",
             "honours single versus add-button selection rules",
+            "should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1",
             "clears and repopulates the FormArray",
             "does not remove any options if the selected option is not in the form array"
           ],
@@ -17115,6 +17200,14 @@
               ],
               "status": "partial",
               "note": "Existing Core browser contracts cover Add and immediate single selection; full source option and form-state matrix remains partial."
+            },
+            {
+              "sourceScenario": "should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1",
+              "coreIds": [
+                "FindService stages an option without changing or emitting the populated form before Add"
+              ],
+              "status": "mapped",
+              "note": "The source enables both Add and multiple picks. Core uses the same setup and observes an existing FormArray control, both change streams, and the committed value after Add."
             },
             {
               "sourceScenario": "clears and repopulates the FormArray",
@@ -17177,6 +17270,10 @@
         {
           "lane": "unit",
           "id": "default service selection clears and repopulates the FormArray through public transitions"
+        },
+        {
+          "lane": "unit",
+          "id": "FindService stages an option without changing or emitting the populated form before Add"
         },
         {
           "lane": "browser",
@@ -24798,10 +24895,16 @@
               "sourceScenario": "person — All maps both exact requests and combines the consumer domains",
               "coreIds": [
                 "all-domain search joins both people lists in legacy order",
-                "find-person forwards options and excludes only exact assigned judicial IDs"
+                "find-person forwards options and excludes only exact assigned judicial IDs",
+                {
+                  "projectName": "chromium",
+                  "title": "FindPerson waits for both all-role lookups before showing judicial-first results",
+                  "feature": "find-person",
+                  "file": "tests/browser/find-person/person.spec.mjs"
+                }
               ],
               "status": "split-evidence",
-              "note": "The component contract checks both All-domain option objects and concatenation order; the service contract checks endpoint payloads. The source browser journey is not combined in Core."
+              "note": "The Core browser fixture verifies both actual role requests, waits for both response bodies, and renders judicial results first. The fixture uses Core request shapes and a synthetic application; exact source host settings and consumer acceptance stay separate."
             },
             {
               "sourceScenario": "person — Legal Ops maps the exact caseworker request and role-filtered result",
@@ -24874,7 +24977,61 @@
               "note": "The rendered browser journey selects the exact judicial with the keyboard, clears the input with ControlOrMeta+A and Backspace, then verifies the current FormControl resets while the selected-record history remains unchanged and suggestions are absent."
             }
           ],
-          "rationale": "Core unit, component, service and rendered browser contracts provide split or partial evidence for all eight pinned journeys. The two selection-history scenarios lack an equivalent combined consumer browser test."
+          "rationale": "Core has direct rendered evidence for both selection-history scenarios and combined requests and results for the All domain. Other pinned journeys retain their split evidence."
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "can filter through both judicial and caseworkers"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "can filter through both judicial and caseworkers",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "FindPerson waits for both all-role lookups before showing judicial-first results",
+                  "feature": "find-person",
+                  "file": "tests/browser/find-person/person.spec.mjs"
+                }
+              ],
+              "status": "partial",
+              "note": "Core renders results of both role requests and preserves ordering; the older component delegates to a single legacy service method with undefined assignedUser, while the Core fixture uses an assigned ID."
+            }
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
+          "caseInventory": {
+            "active": 16,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return judicial and caseworker people for all person roles"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return judicial and caseworker people for all person roles",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "FindPerson waits for both all-role lookups before showing judicial-first results",
+                  "feature": "find-person",
+                  "file": "tests/browser/find-person/person.spec.mjs"
+                }
+              ],
+              "status": "partial",
+              "note": "The Core browser contract verifies both lookups and combined results through the public component. Legacy findByPersonRole forwarding of true and an assigned-user array to both callers stays unproven."
+            }
+          ]
         }
       ],
       "core": [
@@ -24959,18 +25116,30 @@
             "feature": "find-person",
             "file": "tests/browser/find-person/person.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindPerson waits for both all-role lookups before showing judicial-first results",
+            "feature": "find-person",
+            "file": "tests/browser/find-person/person.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/find-person"
       ],
       "disposition": "reuse",
-      "rationale": "Core unit, component, service and rendered browser contracts provide split or direct evidence for all eight pinned journeys; both selection-history scenarios have direct rendered browser coverage.",
+      "rationale": "Core has combined browser evidence for the All-domain requests and selection-history behavior, plus partial evidence for the pinned component and service cases. Other pinned browser journeys retain their split evidence.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.spec.ts",
         "tests/find-person-component/contracts.test.mjs",
         "tests/find-person/find-person.test.mjs",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+        "tests/browser/find-person/person.spec.mjs"
       ],
       "owner": {
         "role": "CommonLib capability maintainer and SDET",
@@ -29794,20 +29963,21 @@
     {
       "id": "toolkit-case-list-filters-wrapper",
       "family": "toolkit",
-      "contract": "The WorkbasketFilters wrapper renders its child and forwards apply and reset events.",
+      "contract": "The WorkbasketFilters wrapper renders its child and forwards apply, reset and validation events.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "3bc5f394659da41d64a080664933dcf990f167cee8eedf67d7be38aa2564083f",
+          "runner": "Pinned Toolkit Jasmine source at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "a7419b8fbabefbdf94ce4edc1ab54c38aeb8a98f0c35076ba756ac4c8ca15ae8",
           "caseInventory": {
-            "active": 3,
+            "active": 4,
             "skipped": 0
           },
           "scenarios": [
             "should render WorkbasketFilters",
             "should pass on WorkbasketFilters apply event emit",
-            "should pass on WorkbasketFilters reset event emit"
+            "should pass on WorkbasketFilters reset event emit",
+            "should pass on WorkbasketFilters validation errors"
           ],
           "caseMappings": [
             {
@@ -29834,6 +30004,14 @@
               ],
               "status": "mapped",
               "note": "Core editor contract asserts reset payload forwarding."
+            },
+            {
+              "sourceScenario": "should pass on WorkbasketFilters validation errors",
+              "coreIds": [
+                "Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply"
+              ],
+              "status": "mapped",
+              "note": "A real child emits the exact dateTo error through CaseListFilters. Invalid Apply behavior and correction with normalized, persisted dates provide additional Core evidence."
             }
           ]
         }
@@ -29850,15 +30028,20 @@
         {
           "lane": "editorUnit",
           "id": "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply"
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/ui/case-list-filters"
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
       ],
       "disposition": "redesign",
-      "rationale": "All three pinned wrapper scenarios link to Core editor contracts verifying empty/populated visibility and apply/reset payload forwarding.",
+      "rationale": "The four current pinned cases map to public Core wrapper checks. The rendered date-range contract checks the exact forwarded error and recovery.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
         "tests/editor/case-list-filters-contract.spec.ts",
         "tests/feature-evidence-expanded.test.mjs"
       ],
@@ -29869,7 +30052,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core editor contracts prove the wrapper contract in a controlled host; consumer routing, real Workbasket integration, package adoption, release and human acceptance remain separate gates."
+        "Core exercises the real child in a synthetic host. Application routing, persistence in the consuming application, release and human acceptance remain separate gates."
       ]
     },
     {

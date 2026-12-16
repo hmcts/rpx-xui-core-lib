@@ -188,6 +188,38 @@ test('default service selection clears and repopulates the FormArray through pub
   assert.deepEqual(selectedServices.value, [replacement]);
 });
 
+test('FindService stages an option without changing or emitting the populated form before Add', t => {
+  const { component, selectedServices } = setupService({
+    enableAddButton: true,
+    maxSelected: 2,
+    defaultOption: alpha,
+  });
+  component.ngOnInit();
+  const committedControl = selectedServices.at(0);
+  const formChanges = [];
+  const selectionChanges = [];
+  const formSubscription = selectedServices.valueChanges.subscribe(services => formChanges.push(services));
+  const selectionSubscription = component.serviceFieldChanged.subscribe(() => selectionChanges.push(selectedServices.value));
+  t.after(() => {
+    formSubscription.unsubscribe();
+    selectionSubscription.unsubscribe();
+    component.ngOnDestroy();
+  });
+
+  component.onOptionSelected(beta);
+  assert.equal(component.tempSelectedService, beta);
+  assert.equal(selectedServices.at(0), committedControl);
+  assert.deepEqual(selectedServices.value, [alpha]);
+  assert.deepEqual(formChanges, []);
+  assert.deepEqual(selectionChanges, []);
+
+  component.addOption(component.tempSelectedService);
+  assert.equal(component.tempSelectedService, null);
+  assert.deepEqual(selectedServices.value, [alpha, beta]);
+  assert.deepEqual(formChanges, [[alpha, beta]]);
+  assert.deepEqual(selectionChanges, [[alpha, beta]]);
+});
+
 test('FindService leaves the selected services unchanged when the removed option is absent', () => {
   const { component, selectedServices } = setupService();
   selectedServices.push([new FormControl(alpha), new FormControl(beta)]);

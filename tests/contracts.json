@@ -346,7 +346,8 @@
       "selected case cancellation requires the matching IDAM user in that case pending changes",
       "find-person Enforcement role filters categories and preserves source role precedence",
       "ENFORCEMENT domain forwards its role to caseworker lookup",
-      "default service selection clears and repopulates the FormArray through public transitions"
+      "default service selection clears and repopulates the FormArray through public transitions",
+      "FindService stages an option without changing or emitting the populated form before Add"
     ]
   },
   "browser": {
@@ -1219,6 +1220,12 @@
       {
         "projectName": "chromium",
         "title": "FindAPersonService excludes the assigned caseworker from the HTTP results",
+        "feature": "find-person",
+        "file": "tests/browser/find-person/person.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "FindPerson waits for both all-role lookups before showing judicial-first results",
         "feature": "find-person",
         "file": "tests/browser/find-person/person.spec.mjs"
       },
@@ -5392,6 +5399,8 @@
       "Search result pagination summary reports the final local page for a result set without drafts",
       "Search result pagination summary retains the server draft offset on a delegated partial final page",
       "Search result pagination summary does not display a range for an empty delegated result",
+      "Search result pagination summary preserves selected case states when paging and treats an empty selection as unfiltered",
+      "Search result pagination summary preserves legacy scalar query values and skips unusable array entries",
       "Search result field rendering renders structured, rich text, linked case and document values using the real field outlets",
       "Search result field rendering renders activity for the matching result after the host authorizes and returns batched case activity",
       "Search result field rendering uses the caller HTTP interceptor and Markdown configuration inside a standalone results table",
@@ -7285,6 +7294,7 @@
       "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
       "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
       "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
+      "Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply",
       "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
       "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
       "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
