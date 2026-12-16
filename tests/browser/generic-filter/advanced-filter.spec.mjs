@@ -288,6 +288,43 @@ test('advanced filter session persistence restores a changed selection after rel
   await expect(family).toBeChecked();
 });
 
+test('advanced filter replays session settings after reload and clears the displayed stream', async ({ page }) => {
+  const filterKey = 'core-generic-filter-advanced-choices';
+  const saved = { id: filterKey, fields: [{ name: 'categories', value: ['family'] }], reset: false };
+  await page.goto('/generic-filter?mode=advanced&feature=choices&persistence=session');
+
+  const civil = page.getByRole('checkbox', { name: 'Civil category', exact: true });
+  const family = page.getByRole('checkbox', { name: 'Family category', exact: true });
+  const persisted = result(page);
+  await expect(persisted).toHaveText('null');
+
+  await civil.uncheck();
+  await family.check();
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect.poll(async () => JSON.parse(await persisted.innerText())).toEqual(saved);
+  await expect.poll(() => page.evaluate(key => ({
+    session: JSON.parse(sessionStorage.getItem(key) ?? 'null'),
+    local: localStorage.getItem(key),
+  }), filterKey)).toEqual({ session: saved, local: null });
+
+  await page.reload();
+  await expect.poll(async () => JSON.parse(await persisted.innerText())).toEqual(saved);
+  await expect(family).toBeChecked();
+  await expect(civil).not.toBeChecked();
+
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect.poll(() => page.evaluate(key => ({
+    session: sessionStorage.getItem(key),
+    local: localStorage.getItem(key),
+  }), filterKey)).toEqual({ session: null, local: null });
+  await expect(persisted, 'the filter stream publishes null after the session filter is cleared').toHaveText('null');
+
+  await page.reload();
+  await expect(persisted).toHaveText('null');
+  await expect(civil).toBeChecked();
+  await expect(family).not.toBeChecked();
+});
+
 test('advanced filter memory persistence does not survive a reload', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=choices&persistence=memory');
   await page.getByRole('checkbox', { name: 'Civil category', exact: true }).uncheck();

@@ -219,7 +219,7 @@
             "active": 11,
             "skipped": 0
           },
-          "rationale": "Four service transport scenarios are mapped across common-find-person-caseworker-transport and common-location-search-transport. Two other journeys remain partial and five runnable scenarios are unassessed."
+          "rationale": "Five scenarios are mapped across common-find-person-caseworker-transport, common-location-search-transport and common-filter-session-reload-and-clear. Three scenarios retain partial mappings and three are unassessed."
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -5717,6 +5717,26 @@
           "revision": "1323f52f622aa8ca2f3af9adef120edf8124d089",
           "note": "Change-scoped assessments at this Toolkit revision. The aggregate test-path inventory is recorded separately.",
           "testFiles": [
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+              "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
+              "caseInventory": {
+                "active": 140,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The current source test helper parses output HTML before checking tag ancestry. Equivalent quote escaping also changed. Previous scenario mappings still apply where the assertions are equivalent, and the full 140-case inventory remains partial. The separate Core required-document-body contract covers supplied input and validation."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts",
+              "sourceSpecSha256": "884e27a2c06b5134442b60a287562e443071250239a1cbd1f66e7c20a7afe7a4",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              },
+              "disposition": "supporting",
+              "rationale": "The test constructs typed fixtures from literal role categories and identity fields. Current edits add erased casts, so the case adds no executed parser, admission or writer behavior. Core package type contracts and existing rendered StaffUser scenarios provide separate related evidence."
+            },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
               "sourceSpecSha256": "51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9",
@@ -26777,6 +26797,69 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-filter-session-reload-and-clear",
+      "family": "common",
+      "contract": "A browser session reload replays the saved filter, and Clear removes its persisted setting and publishes null before another reload.",
+      "legacy": [
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "filter service persists across reload and clears its stream"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "filter service persists across reload and clears its stream",
+              "sourceLine": 143,
+              "status": "mapped",
+              "coreIds": [
+                "advanced filter replays session settings after reload and clears the displayed stream"
+              ],
+              "note": "Core GenericFilter Apply and the gallery Clear button exercise the real FilterService across session reload and stream clearing with a synthetic Family category and a gallery-specific key."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "advanced filter replays session settings after reload and clears the displayed stream",
+            "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter",
+        "@hmcts/rpx-xui-core-lib/ui/filter-state"
+      ],
+      "disposition": "reuse",
+      "rationale": "The gallery invokes the real FilterService via the controls and checks the observable output before the second reload. Its session key is cleared and no filter entry exists in local storage.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L143-L154",
+        "apps/test-host/generic-filter.ts",
+        "tests/browser/generic-filter/advanced-filter.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib filter capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Populated local-store ownership and clearing a populated in-memory cache are tested independently. This case exercises only the session path.",
+        "Deployed My Work filter-to-query behavior and consumer acceptance remain open."
       ]
     },
     {

@@ -2227,6 +2227,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "advanced filter replays session settings after reload and clears the displayed stream",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "advanced filter memory persistence does not survive a reload",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
