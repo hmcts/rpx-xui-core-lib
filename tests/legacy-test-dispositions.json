@@ -6116,6 +6116,22 @@
               }
             }
           ]
+        },
+        {
+          "revision": "b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "note": "Change-scoped Toolkit session guard assessment. The aggregate source inventory is recorded separately.",
+          "testFiles": [
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
+              "disposition": "partial",
+              "rationale": "All five source assertions are linked to required Core contracts, including the new privacy rewrite. Runtime parity remains partial because Core accepts existing non-object JSON and Toolkit requires an object profile.",
+              "sourceSpecSha256": "6ce0a3e8b3163f30bb2eb703425459082d41dec9faae15ef6d345b4f0c3af525",
+              "caseInventory": {
+                "active": 5,
+                "skipped": 0
+              }
+            }
+          ]
         }
       ]
     },
@@ -26555,7 +26571,7 @@
     {
       "id": "toolkit-session-storage-guard-activation",
       "family": "toolkit",
-      "contract": "SessionStorageGuard allows absent or valid session data and blocks malformed JSON through the default or injected error route while keeping logged data sanitized.",
+      "contract": "SessionStorageGuard allows absent or valid session data, removes legacy authentication fields from stored profile objects, and reports malformed JSON without logging stored user details.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
@@ -26571,6 +26587,69 @@
             "should log via injected logger and navigate to custom route on invalid JSON",
             "should log to console and navigate to default route on invalid JSON without logger"
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit pin b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "6ce0a3e8b3163f30bb2eb703425459082d41dec9faae15ef6d345b4f0c3af525",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should allow activation when no userDetails are present",
+            "should allow activation when userDetails contains valid JSON",
+            "removes sensitive fields left in session storage by an older app version",
+            "should log via injected logger and navigate to custom route on invalid JSON",
+            "should log to console and navigate to default route on invalid JSON without logger"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should allow activation when no userDetails are present",
+              "sourceLine": 14,
+              "coreIds": [
+                "SessionStorageGuard allows navigation when user details are absent or valid JSON"
+              ],
+              "status": "mapped",
+              "note": "An absent session profile leaves navigation allowed without redirecting."
+            },
+            {
+              "sourceScenario": "should allow activation when userDetails contains valid JSON",
+              "sourceLine": 22,
+              "coreIds": [
+                "SessionStorageGuard allows navigation when user details are absent or valid JSON"
+              ],
+              "status": "mapped",
+              "note": "A JSON object profile leaves navigation allowed without redirecting. The source assertion does not cover other JSON shapes."
+            },
+            {
+              "sourceScenario": "removes sensitive fields left in session storage by an older app version",
+              "sourceLine": 30,
+              "coreIds": [
+                "SessionStorageGuard scrubs legacy authentication fields once while preserving the stored user profile"
+              ],
+              "status": "mapped",
+              "note": "Core observes the rewrite of the same storage key, retains profile fields and role assignments, removes the five legacy authentication fields, and performs no second rewrite."
+            },
+            {
+              "sourceScenario": "should log via injected logger and navigate to custom route on invalid JSON",
+              "sourceLine": 38,
+              "coreIds": [
+                "SessionStorageGuard uses the configured error route and logger for malformed JSON"
+              ],
+              "status": "mapped",
+              "note": "Malformed JSON invokes the injected diagnostic and redirects to the configured route."
+            },
+            {
+              "sourceScenario": "should log to console and navigate to default route on invalid JSON without logger",
+              "sourceLine": 48,
+              "coreIds": [
+                "SessionStorageGuard redirects malformed user details without logging the stored value"
+              ],
+              "status": "mapped",
+              "note": "Malformed JSON redirects to the default route and records structured console diagnostics without logging the stored value."
+            }
+          ]
         }
       ],
       "core": [
@@ -26585,15 +26664,28 @@
         {
           "lane": "editorUnit",
           "id": "SessionStorageGuard uses the configured error route and logger for malformed JSON"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard scrubs legacy authentication fields once while preserving the stored user profile"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard keeps accepting non-object JSON without rewriting it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard continues navigation and retries cleanup after a storage write fails"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/session-guard"
       ],
       "disposition": "redesign",
-      "rationale": "Core tests cover both allowed states, malformed JSON with default and injected error routes/logging, and compatibility entry identity. Core deliberately logs sanitized error metadata instead of exposing the stored session payload; a separate JSON-null rejection contract is also retained.",
+      "rationale": "The original four outcomes remain linked to required Core contracts. The current source adds the successful privacy rewrite, verified by the direct Core storage call and idempotence assertion. Core retains its existing non-object JSON navigation behavior and separately verifies that a refused cleanup write can be retried without redirecting or logging. Malformed JSON still receives sanitized diagnostics and JSON null is still rejected.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts#L30-L35",
         "tests/editor/session-storage-guard.spec.ts",
         "tests/contracts.json"
       ],
@@ -26604,7 +26696,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core's sanitized structured logging is intentionally safer than the source logger behavior; owner acceptance remains pending."
+        "Core's sanitized structured logging is intentionally safer than the source logger behavior; owner acceptance remains pending.",
+        "Toolkit now rejects arrays and primitive JSON as an invalid stored profile. Core retains acceptance for parsed non-null JSON without rewriting non-object values. Aligning those navigation rules requires a session capability-owner decision.",
+        "Core allows navigation when storage rejects the cleanup write and attempts the rewrite on the next guard call. Toolkit's successful rewrite assertion establishes neither write-failure parity nor consumer acceptance."
       ]
     },
     {
