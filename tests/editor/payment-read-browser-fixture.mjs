@@ -34,6 +34,10 @@ export function openPaymentHistory(page, baseURL, paymentGroups) {
   return openPaymentRead(page, baseURL, paymentGroups, 'payment-history');
 }
 
+export function openViewerPayment(page, baseURL) {
+  return openPaymentRead(page, baseURL, emptyPaymentGroups, 'viewer-payment');
+}
+
 async function openPaymentRead(page, baseURL, paymentGroups, mode) {
   const origin = new URL(baseURL).origin;
   const unexpectedRequests = [];

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
-  emptyPaymentGroups, openPaymentHistory, openWaysToPay, populatedPaymentGroups, unpaidServiceRequest
+  emptyPaymentGroups, openPaymentHistory, openViewerPayment, openWaysToPay, populatedPaymentGroups, unpaidServiceRequest
 } from './payment-read-browser-fixture.mjs';
 
 test('loads the editor browser host without errors', async ({ page }) => {
@@ -69,6 +69,36 @@ test.describe('Public Payment History response rendering', () => {
     await expect(payment.getByText('No payments recorded', { exact: true })).toBeVisible();
     await expect(payment.getByRole('row', { name: /\bPAY-001\b/ })).toHaveCount(0);
     await expect(host.getByText('Recent payments may take a few minutes to reflect here.')).toBeVisible();
+    expect(unexpectedRequests).toEqual([]);
+    expect(browserErrors).toEqual([]);
+  });
+});
+
+test.describe('Public viewer payment composition', () => {
+  test.use({ serviceWorkers: 'block', timezoneId: 'Europe/London' });
+
+  test('renders Order Summary fee and total alongside empty Payment History through the CCD field readers', async ({ page, baseURL }) => {
+    const { host, payment, response, unexpectedRequests, browserErrors } = await openViewerPayment(page, baseURL);
+    expect(await response.json()).toEqual(emptyPaymentGroups);
+    await expect(host.locator('ccd-field-read')).toHaveCount(2);
+
+    const paymentHistory = host.locator('ccd-field-read ccd-case-payment-history-viewer-field');
+    await expect(paymentHistory.getByText('Recent payments may take a few minutes to reflect here.')).toBeVisible();
+    await expect(payment).toHaveCount(1);
+    await expect(paymentHistory.getByText('Payments', { exact: true })).toBeVisible();
+    await expect(paymentHistory.getByText('No payments recorded', { exact: true })).toBeVisible();
+
+    const summary = host.locator('ccd-field-read ccd-read-order-summary-field');
+    await expect(summary.getByText('Order Summary', { exact: true })).toBeVisible();
+    const table = summary.locator('table[aria-describedby="order summary table"]');
+    await expect(table).toBeVisible();
+    const feeRow = table.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Application fee', exact: true }) });
+    await expect(feeRow.getByRole('cell', { name: 'FEE1', exact: true })).toBeVisible();
+    await expect(feeRow.getByRole('cell', { name: '£100.00', exact: true })).toBeVisible();
+
+    const totalRow = table.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Total', exact: true }) });
+    await expect(totalRow.getByRole('cell', { name: '£100.00', exact: true })).toBeVisible();
+    await expect(table.getByRole('cell', { name: '£100.00', exact: true })).toHaveCount(2);
     expect(unexpectedRequests).toEqual([]);
     expect(browserErrors).toEqual([]);
   });
