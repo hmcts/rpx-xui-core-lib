@@ -11,6 +11,8 @@ import {
   WaysToPayFieldComponent
 } from '@hmcts/rpx-xui-core-lib/case/payment-read';
 import { RpxTranslationModule as CoreRpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
 import { RpxTranslationConfig, RpxTranslationModule } from 'rpx-xui-translation';
 
 @Component({
@@ -60,7 +62,9 @@ export async function mountPaymentReadHost(
   document.head.appendChild(csrfToken);
   await TestBed.configureTestingModule({
     imports: [
-      isViewerPayment ? ViewerPaymentReadHost : PaymentReadModule,
+      ...(isViewerPayment
+        ? [StoreModule.forRoot({}), EffectsModule.forRoot([]), ViewerPaymentReadHost]
+        : [PaymentReadModule]),
       RpxTranslationModule.forRoot(new RpxTranslationConfig()),
       ...(isPaymentHistory || isViewerPayment ? [CoreRpxTranslationModule.forRoot({
         baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: false
