@@ -176,7 +176,8 @@
     "@lmdb/lmdb-linux-arm64": "3.5.12",
     "@lmdb/lmdb-linux-x64": "3.5.12",
     "@lmdb/lmdb-win32-arm64": "3.5.12",
-    "@lmdb/lmdb-win32-x64": "3.5.12"
+    "@lmdb/lmdb-win32-x64": "3.5.12",
+    "vite@npm:7.3.7": "npm:vite@7.3.8"
   },
   "workspaces": [
     "projects/core-lib/node"
