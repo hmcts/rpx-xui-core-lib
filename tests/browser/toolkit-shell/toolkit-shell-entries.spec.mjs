@@ -68,6 +68,24 @@ test('Toolkit alert entry renders its configured state and notification banner e
   await expect(page.getByTestId('banner-action')).toHaveText('profile-view');
 });
 
+test('Toolkit callback error shows warning styling through the alert service and clears', async ({ page }) => {
+  await page.goto('/toolkit-shell-entries');
+  await expect(page.getByRole('heading', { name: 'Toolkit shell entries' })).toBeVisible();
+
+  const error = page.getByTestId('callback-error');
+  await expect(error).toHaveCount(0);
+  await page.getByRole('button', { name: 'Simulate callback error' }).click();
+  await expect(error).toBeVisible();
+  await expect(error).toContainText('The callback failed. Please try again.');
+  await expect(error.locator('.hmcts-banner')).toHaveClass(/\bhmcts-banner--warning\b/);
+
+  await page.getByRole('button', { name: 'Clear callback error' }).click();
+  await expect(error).toHaveCount(0);
+  const success = page.locator('cut-alert .hmcts-banner--success');
+  await expect(success).toBeVisible();
+  await expect(success).toContainText('Profile saved');
+});
+
 test('Toolkit shell entries have no serious automated accessibility violations', async ({ page }) => {
   await page.goto('/toolkit-shell-entries');
   await expect(page.locator('#toolkit-shell-host')).toBeAttached();

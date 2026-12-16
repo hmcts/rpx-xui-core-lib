@@ -90,6 +90,55 @@ test('reference writers recover a judicial lookup error and submit both selected
   expect(await submission(page)).not.toHaveProperty('judicial_judicialUserControl');
 });
 
+const caseReferenceError = 'Please use a valid 16 Digit Case Reference';
+const validPlainCaseReference = '1234567812345678';
+
+async function expectCaseReferenceSnapshot(writer, reference, valid) {
+  await writer.getByRole('button', { name: 'Capture case reference', exact: true }).click();
+  await expect.poll(async () => JSON.parse(await writer.getByTestId('reference-writer-case-link').innerText())).toEqual({
+    payload: { 'writer-link': { CaseReference: reference } },
+    valid
+  });
+}
+
+test('reference writers open a mandatory CaseLink cleanly and keep each valid reference format', async ({ page }) => {
+  await openWriters(page, '/reference-writers?case-link=empty');
+  const writer = page.getByRole('region', { name: 'Case reference writer', exact: true });
+  const input = writer.getByRole('textbox', { name: 'Related case reference', exact: true });
+  const error = writer.getByText(caseReferenceError, { exact: true });
+
+  await expect(input).toHaveValue('');
+  await expect(error).toBeHidden();
+  await expectCaseReferenceSnapshot(writer, null, true);
+  for (const reference of [validPlainCaseReference, '1234-5678-1234-5678', '1234 5678 1234 5678']) {
+    await input.fill(reference);
+    await expectCaseReferenceSnapshot(writer, reference, true);
+    await expect(input).toHaveValue(reference);
+    await expect(error).toBeHidden();
+  }
+
+  await input.fill('');
+  await expect(error).toBeVisible();
+  await expectCaseReferenceSnapshot(writer, '', false);
+});
+
+test('reference writers reject all four malformed CaseLinks and recover on the same control', async ({ page }) => {
+  await openWriters(page, '/reference-writers?case-link=empty');
+  const writer = page.getByRole('region', { name: 'Case reference writer', exact: true });
+  const input = writer.getByRole('textbox', { name: 'Related case reference', exact: true });
+  const error = writer.getByText(caseReferenceError, { exact: true });
+
+  for (const malformed of ['123456781234567', '12345678123456789', '1234/5678/1234/5678', 'abcd567812345678']) {
+    await input.fill(malformed);
+    await expect(error).toBeVisible();
+    await expectCaseReferenceSnapshot(writer, malformed, false);
+
+    await input.fill(validPlainCaseReference);
+    await expect(error).toBeHidden();
+    await expectCaseReferenceSnapshot(writer, validPlainCaseReference, true);
+  }
+});
+
 test('reference writers preserve manual and looked-up address values through the real complex child controls', async ({ page }) => {
   await openWriters(page);
   const address = page.getByRole('region', { name: 'Address writer', exact: true });

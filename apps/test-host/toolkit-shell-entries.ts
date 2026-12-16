@@ -1,10 +1,12 @@
-import { Component, importProvidersFrom } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, importProvidersFrom, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { AlertMessageType, AlertModule } from '@hmcts/rpx-xui-core-lib/case/editor-alert';
 import { BodyModule } from '@hmcts/rpx-xui-core-lib/case/editor-body';
 import { NotificationBannerConfig, NotificationBannerHeaderClass, NotificationBannerModule, NotificationBannerType } from '@hmcts/rpx-xui-core-lib/case/editor-notification-banner';
 import { FootersModule } from '@hmcts/rpx-xui-core-lib/case/editor-footer';
+import { AlertService } from '@hmcts/rpx-xui-core-lib/case/feedback';
 import { HEADER_PROFILE_CACHE, HEADER_PROFILE_NOTIFIER, HeadersModule } from '@hmcts/rpx-xui-core-lib/case/editor-header';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 
@@ -12,7 +14,7 @@ const headerCleanupCalls: string[] = [];
 
 @Component({
   selector: 'core-test-host',
-  imports: [BodyModule, AlertModule, NotificationBannerModule, FootersModule, HeadersModule],
+  imports: [AsyncPipe, BodyModule, AlertModule, NotificationBannerModule, FootersModule, HeadersModule],
   template: `<div id="toolkit-shell-host">
     <cut-header-bar [title]="headerTitle" [username]="username" [isSolicitor]="isSolicitor" (signOutRequest)="signOutAction = 'emitted'"></cut-header-bar>
     <cut-nav-bar [isSolicitor]="isSolicitor">
@@ -26,6 +28,11 @@ const headerCleanupCalls: string[] = [];
         <section rightBody>Right slot</section>
       </cut-body>
       <cut-alert [type]="alertMessageType.SUCCESS">Profile saved</cut-alert>
+      <button type="button" (click)="showCallbackError()">Simulate callback error</button>
+      <button type="button" (click)="alerts.clear()">Clear callback error</button>
+      @if (alerts.errors | async; as callbackError) {
+        <cut-alert [type]="alertMessageType.ERROR" data-testid="callback-error">{{ callbackError.message }}</cut-alert>
+      }
       <ccd-notification-banner [notificationBannerConfig]="banner" (linkClicked)="bannerAction = $event"></ccd-notification-banner>
       <output data-testid="banner-action">{{ bannerAction }}</output>
       <button type="button" (click)="isSolicitor = true">Solicitor footer</button>
@@ -39,6 +46,7 @@ const headerCleanupCalls: string[] = [];
   </div>`,
 })
 class ToolkitShellEntriesGallery {
+  readonly alerts = inject(AlertService);
   readonly alertMessageType = AlertMessageType;
   bannerAction = '';
   email = 'help@example.test';
@@ -59,6 +67,10 @@ class ToolkitShellEntriesGallery {
     triggerOutputEventText: 'profile-view',
     headerClass: NotificationBannerHeaderClass.INFORMATION,
   };
+
+  showCallbackError(): void {
+    this.alerts.error({ phrase: 'The callback failed. Please try again.' });
+  }
 }
 
 export function startToolkitShellEntriesGallery() {
@@ -66,7 +78,7 @@ export function startToolkitShellEntriesGallery() {
     providers: [importProvidersFrom(
       RouterModule.forRoot([{ path: 'toolkit-shell-entries', component: ToolkitShellEntriesGallery }]),
       RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false }),
-    ),
+    ), AlertService,
       { provide: HEADER_PROFILE_CACHE, useValue: { clearProfileCache: () => headerCleanupCalls.push('cache') } },
       { provide: HEADER_PROFILE_NOTIFIER, useValue: { clearProfile: () => headerCleanupCalls.push('notifier') } },
     ],

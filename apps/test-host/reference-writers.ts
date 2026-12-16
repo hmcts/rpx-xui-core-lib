@@ -125,6 +125,13 @@ class ReferenceWriterFixtures {
       </section>
       <button type="submit">Show submission</button>
     </form>
+    @if (showCaseLink) {
+      <section aria-label="Case reference writer">
+        <ccd-write-case-link-field [caseField]="caseLink" [formGroup]="caseLinkForm" />
+        <button type="button" (click)="captureCaseLink()">Capture case reference</button>
+        <pre data-testid="reference-writer-case-link">{{ caseLinkSnapshot | json }}</pre>
+      </section>
+    }
     <h2>Submission payload</h2>
     <pre data-testid="reference-writer-submission">{{ submission | json }}</pre>
   </main>`
@@ -139,12 +146,24 @@ class ReferenceWritersGallery {
   readonly international = addressField('international', 'AddressGlobalUK', 'International address');
   readonly fields = [this.dropdown, this.radio, this.multi, this.staff, this.judicial, this.home, this.international, textField('safe')];
   readonly form = new FormGroup({ safe: new FormControl('Keep this note') });
+  readonly showCaseLink = new URLSearchParams(window.location.search).has('case-link');
+  readonly caseLinkForm = new FormGroup({});
+  readonly caseLink = Object.assign(new CaseField(), {
+    id: 'writer-link', label: 'Related case reference', display_context: 'MANDATORY',
+    value: null,
+    field_type: { id: 'CaseLink', type: 'Complex', complex_fields: [textField('CaseReference')] }
+  });
+  caseLinkSnapshot: { payload: unknown; valid: boolean } | null = null;
   submission: object | null = null;
 
   constructor(readonly fixture: ReferenceWriterFixtures) {
     if (new URLSearchParams(window.location.search).has('saved-judicial')) {
       this.judicial.value = { idamId: 'judge-one', personalCode: 'JUDGE-ONE' };
     }
+  }
+
+  captureCaseLink(): void {
+    this.caseLinkSnapshot = { payload: this.caseLinkForm.getRawValue(), valid: this.caseLinkForm.valid };
   }
 
   submit(): void {
