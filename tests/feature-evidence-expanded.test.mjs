@@ -377,9 +377,9 @@ test('CommonLib address crosswalk maps only observed service behavior and retain
     'should expect addressLine1 and addressLine2 to be in capital case'
   ];
   const serviceMappings = [
-    ['partial', 'Address lookup migration contract uses the postcode lookup and formats returned address lines'],
+    ['mapped', 'CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller'],
     ['mapped', 'Address lookup migration contract preserves every postcode result in service order while normalizing each record'],
-    ['partial', 'Address lookup migration contract preserves every postcode result in service order while normalizing each record'],
+    ['mapped', 'CommonLib AddressService postcode transport returns all 20 postcode lookup records in response order'],
     ['mapped', 'Address lookup migration contract preserves every postcode result in service order while normalizing each record'],
     ['mapped', 'Address lookup migration contract shifts remaining lines upward and removes null or empty source fields'],
     ['mapped', 'Address lookup migration contract preserves every postcode result in service order while normalizing each record'],
@@ -395,7 +395,7 @@ test('CommonLib address crosswalk maps only observed service behavior and retain
     sourceScenarios.map((scenario, index) => [scenario, serviceMappings[index][0], serviceMappings[index][1]]));
   assert.deepEqual(Object.fromEntries(['mapped', 'partial', 'unmapped'].map(status =>
     [status, serviceLegacy?.caseMappings?.filter(item => item.status === status).length])),
-  { mapped: 6, partial: 2, unmapped: 1 });
+  { mapped: 8, partial: 0, unmapped: 1 });
   for (const [, id] of serviceMappings) {
     if (!id) continue;
     assert.ok(inventory.editorUnit.required.includes(id), `required Core AddressService contract exists: ${id}`);
@@ -403,7 +403,13 @@ test('CommonLib address crosswalk maps only observed service behavior and retain
   }
   assert.ok(serviceLegacy?.caseMappings?.at(-1)?.note.includes('returns a function'));
   assert.ok(serviceLegacy?.caseMappings?.[0]?.note.includes('TestBed injector registration'));
-  assert.ok(serviceLegacy?.caseMappings?.[2]?.note.includes('literal 20-result count'));
+  assert.deepEqual([serviceLegacy?.caseMappings?.[0]?.sourceLine, serviceLegacy?.caseMappings?.[2]?.sourceLine], [31, 40]);
+  assert.ok(serviceLegacy?.caseMappings?.[2]?.note.includes('20 synthetic DPA records'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const addressFeature = mapping.features.find(item => item.feature === 'Address lookup');
+  for (const [, id] of [serviceMappings[0], serviceMappings[2]]) {
+    assert.ok(requiredSpecs.includes(id) && addressFeature?.contracts.editorUnit.includes(id), id);
+  }
   const welshId = 'Address lookup migration contract preserves RD06 address lines and the Welsh country name';
   assert.ok(inventory.editorUnit.required.includes(welshId));
   assert.ok(group?.core.some(ref => ref.lane === 'editorUnit' && ref.id === welshId));
@@ -411,11 +417,10 @@ test('CommonLib address crosswalk maps only observed service behavior and retain
   assert.ok(group?.entryPoints.includes('@hmcts/rpx-xui-core-lib/case/editor-source'));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
-  assert.ok(group?.gaps.some(gap => /20-result fixture count/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /live provider behavior, consuming-application integration/.test(gap)));
   assert.ok(group?.gaps.some(gap => /capitalization assertion is defective/.test(gap)));
   assert.ok(group?.gaps.some(gap => /errorsPresent/.test(gap)));
   assert.ok(!group?.gaps.some(gap => /line-shifting behavior.*not claimed/.test(gap)));
-  assert.equal(serviceLegacy?.caseMappings?.filter(item => item.status === 'mapped').length, 6);
 });
 
 test('CommonLib primitive component source scenarios retain pinned per-case Core dispositions', () => {
@@ -3078,7 +3083,7 @@ test('Toolkit current payment field adapters map exactly thirteen source asserti
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
-test('Toolkit rendered payment readers map all four pinned response scenarios to required Core contracts', () => {
+test('Toolkit rendered payment readers map all five pinned scenarios to required Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-payment-rendered-ways-to-pay');
   const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
@@ -3104,6 +3109,14 @@ test('Toolkit rendered payment readers map all four pinned response scenarios to
         [18, 'renders a populated payment response with reference, amount and status',
           'renders the populated Payment History reference, amount, status and date']
       ]
+    },
+    {
+      path: 'playwright_tests/tests/viewer-payment.positive.spec.ts',
+      hash: '618327c1b23e002e47ced6a85d66a83b8656eddb6457c15c32b6ec940d4d4857',
+      cases: [
+        [5, 'renders order summary values and payment warning',
+          'renders Order Summary fee and total alongside empty Payment History through the CCD field readers']
+      ]
     }
   ];
 
@@ -3111,7 +3124,7 @@ test('Toolkit rendered payment readers map all four pinned response scenarios to
   for (const { path, hash, cases } of expected) {
     const source = group.legacy.find(item => item.path === path);
     const sourceInventory = ledger.sources.toolkit.testFiles.find(item => item.path === path);
-    const caseInventory = { active: 2, skipped: 0 };
+    const caseInventory = { active: cases.length, skipped: 0 };
     assert.deepEqual([sourceInventory?.disposition, sourceInventory?.sourceSpecSha256, sourceInventory?.caseInventory],
       ['mapped', hash, caseInventory], path);
     assert.deepEqual([source?.runner, source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
@@ -3124,7 +3137,7 @@ test('Toolkit rendered payment readers map all four pinned response scenarios to
   const ids = expected.flatMap(({ cases }) => cases.map(([, , title]) => ({ projectName: 'chromium', title, file: runner })));
   const titles = ids.map(id => id.title);
   const orderedIds = contracts => [...contracts].sort((left, right) => left.title.localeCompare(right.title));
-  assert.equal(group.core.length, 4);
+  assert.equal(group.core.length, 5);
   assert.ok(group.core.every(contract => contract.lane === 'editorDrivers'));
   assert.deepEqual(orderedIds(group.core.map(contract => contract.id)), orderedIds(ids));
   assert.deepEqual(orderedIds(inventory.editorDrivers.required.filter(id => titles.includes(id.title))), orderedIds(ids));
@@ -3132,7 +3145,6 @@ test('Toolkit rendered payment readers map all four pinned response scenarios to
   assert.deepEqual(orderedIds(feature?.contracts.editorDrivers ?? []), orderedIds(ids));
 
   assert.ok(group.gaps.some(gap => /deployed consumer routes, authorization and provider wiring/.test(gap)));
-  assert.ok(group.gaps.some(gap => /combined Order Summary and Payment History/.test(gap)));
   assert.ok(group.gaps.some(gap => /CCPay 6[.]5[.]28-v6/.test(gap) && /Angular 22/.test(gap) && /6[.]4/.test(gap)));
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');

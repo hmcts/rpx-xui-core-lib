@@ -4759,7 +4759,8 @@
         "editorUnit": [
           "Address lookup migration contract preserves every postcode result in service order while normalizing each record",
           "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
-          "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
+          "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller",
+          "CommonLib AddressService postcode transport returns all 20 postcode lookup records in response order"
         ]
       }
     },
@@ -8755,6 +8756,11 @@
           {
             "projectName": "chromium",
             "title": "shows the empty Payment History and recent-payment warning",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders Order Summary fee and total alongside empty Payment History through the CCD field readers",
             "file": "tests/editor/runner.spec.mjs"
           }
         ]

@@ -874,7 +874,7 @@
             "should expect both addressLine1 and addressLine2 populated",
             "should expect addressLine1 and addressLine2 to be in capital case"
           ],
-          "rationale": "Six of nine active assertions map to required Core AddressService/AddressParser contracts for multiple ordered results, populated normalized lines and postcodes, null/empty cleanup, and line shifting; service construction and exact source-fixture cardinality remain partial, and the capitalization helper is defective and unclaimed. A supplementary Core contract checks Welsh output even though the source AddressService file does not assert it."
+          "rationale": "Eight of nine active assertions map to required Core contracts, including public AddressService injection through Angular TestBed and the source cardinality of 20 with synthetic postcode records. The defective capitalization helper stays unmapped. Welsh output is supplementary Core evidence."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/case-sharing-state/case-sharing-state.service.spec.ts",
@@ -1831,8 +1831,16 @@
         },
         {
           "path": "playwright_tests/tests/viewer-payment.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "618327c1b23e002e47ced6a85d66a83b8656eddb6457c15c32b6ec940d4d4857",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders order summary values and payment warning"
+          ],
+          "rationale": "The sole source case maps to a required Core Editor browser contract for the public CCD field readers composing the Order Summary and empty Payment History with the CCPay child."
         },
         {
           "path": "playwright_tests/tests/workflow-contract.negative.spec.ts",
@@ -21440,11 +21448,12 @@
           "caseMappings": [
             {
               "sourceScenario": "should be created with all the dependencies",
+              "sourceLine": 31,
               "coreIds": [
-                "Address lookup migration contract uses the postcode lookup and formats returned address lines"
+                "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
               ],
-              "status": "partial",
-              "note": "The Core test constructs AddressesService with HTTP and configuration dependencies and verifies a real service response; it does not exercise TestBed injector registration as the source construction smoke does."
+              "status": "mapped",
+              "note": "Angular TestBed injector registration resolves Core's public AddressService with HttpClient and a synthetic HTTP testing backend. The 503 contract exercises the injected service."
             },
             {
               "sourceScenario": "should return least one addresses from a given postcode",
@@ -21456,11 +21465,12 @@
             },
             {
               "sourceScenario": "should return all addresses from a given postcode location",
+              "sourceLine": 40,
               "coreIds": [
-                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+                "CommonLib AddressService postcode transport returns all 20 postcode lookup records in response order"
               ],
-              "status": "partial",
-              "note": "Core asserts the order and cardinality of a controlled three-record response; it does not reproduce the source fixture's literal 20-result count."
+              "status": "mapped",
+              "note": "Core's public AddressService receives 20 synthetic DPA records through the Angular HTTP testing backend and retains all 20 in order, matching the source fixture's result count."
             },
             {
               "sourceScenario": "should return addresses with either addressLine1 or addressLine2 populated",
@@ -21556,6 +21566,14 @@
         {
           "lane": "editorUnit",
           "id": "Address lookup migration contract preserves RD06 address lines and the Welsh country name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib AddressService postcode transport returns all 20 postcode lookup records in response order"
         }
       ],
       "entryPoints": [
@@ -21563,7 +21581,11 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. For the pinned CommonLib AddressService suite, Core's direct service tests cover multiple ordered results, normalized address lines and postcodes, null/empty cleanup, and line shifting. Constructor wiring is partial because the Core test constructs the service directly rather than through TestBed. A separate Core parser test also verifies Welsh country output, but the AddressService source file does not assert Welsh output. The source's literal 20-result count remains partial, and its capitalization helper is defective. The pinned CommonLib component helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
+      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. For the pinned CommonLib AddressService suite, Core's direct service tests cover multiple ordered results, normalized address lines and postcodes, null/empty cleanup, and line shifting. The injected public AddressService also preserves all 20 synthetic postcode results. The separate Core parser check for Welsh country output is supplementary. The source capitalization helper is defective. The pinned CommonLib component helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/address/address.service.spec.ts#L31-L43",
+        "tests/editor/common-address-service-transport.spec.ts"
+      ],
       "owner": {
         "role": "CommonLib address capability maintainer and SDET",
         "acceptance": "pending",
@@ -21571,11 +21593,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source service's exact 20-result fixture count is not asserted by the three-result browser fixture.",
         "The source service capitalization assertion is defective: its helper returns a function and the test checks that function's truthiness; no legacy capitalization parity is claimed.",
-        "The Core service construction test bypasses Angular TestBed injector registration.",
         "The source write-address-inputs errorsPresent property is internal-only and is not asserted through the public host.",
-        "The three-result Core service fixture does not reproduce the source service fixture's 20-result cardinality.",
         "Synthetic provider responses do not establish live provider behavior, consuming-application integration or production Welsh content."
       ]
     },
@@ -61207,7 +61226,7 @@
     {
       "id": "toolkit-payment-rendered-ways-to-pay",
       "family": "toolkit",
-      "contract": "The public WaysToPay reader renders empty guidance and unpaid service requests. The public Payment History reader renders returned payment details and the empty-history state with its warning.",
+      "contract": "The public WaysToPay reader renders empty guidance and unpaid service requests. The public Payment History reader renders returned details and the empty-history warning. Public CCD field readers can display that empty history alongside Order Summary fee and total values.",
       "legacy": [
         {
           "path": "playwright_tests/tests/payment-contract.negative.spec.ts",
@@ -61265,6 +61284,27 @@
               "note": "The actual CCPay row renders the returned reference, amount, status and date. Changing only the synthetic amount made the existing row fail the amount assertion."
             }
           ]
+        },
+        {
+          "path": "playwright_tests/tests/viewer-payment.positive.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "618327c1b23e002e47ced6a85d66a83b8656eddb6457c15c32b6ec940d4d4857",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders order summary values and payment warning"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "renders order summary values and payment warning",
+              "sourceLine": 5,
+              "coreId": "renders Order Summary fee and total alongside empty Payment History through the CCD field readers",
+              "status": "mapped",
+              "note": "Public CCD field readers render the Order Summary table, Application fee and Total at £100.00 each, and one actual CCPay child with Payments, the warning and No payments recorded after an intercepted synthetic empty response."
+            }
+          ]
         }
       ],
       "core": [
@@ -61299,16 +61339,26 @@
             "title": "shows the empty Payment History and recent-payment warning",
             "file": "tests/editor/runner.spec.mjs"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders Order Summary fee and total alongside empty Payment History through the CCD field readers",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/case/payment-read"
+        "@hmcts/rpx-xui-core-lib/case/payment-read",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The Editor mounts both public Core payment readers and the installed CCPay 6.5.28 component with intercepted synthetic same-origin responses.",
+      "rationale": "The Editor exercises public Core payment readers, including the combined public CCD field-reader view with the installed CCPay 6.5.28 component and intercepted synthetic same-origin responses.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/payment-contract.negative.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/payment-contract.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/viewer-payment.positive.spec.ts",
         "tests/editor/payment-read-host.ts",
         "tests/editor/payment-read-browser-fixture.mjs",
         "tests/editor/runner.spec.mjs"
@@ -61321,7 +61371,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Review navigation, payment and refund actions, and deployed consumer routes, authorization and provider wiring remain outside this proof.",
-        "The combined Order Summary and Payment History view remains separate from these individual payment-reader contracts.",
         "CCPay 6.5.28-v6 and the Angular 22 and GOV.UK Frontend 6.4 consumer cohorts remain outside this proof."
       ]
     },

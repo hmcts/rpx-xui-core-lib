@@ -3009,6 +3009,7 @@
   "Address lookup migration contract preserves every postcode result in service order while normalizing each record",
   "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
   "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller",
+  "CommonLib AddressService postcode transport returns all 20 postcode lookup records in response order",
   "Toolkit ReadRichTextArea rendered parity renders supplied rich text HTML through the public read field",
   "Toolkit ReadRichTextArea rendered parity renders indentation, nested lists and matching read typography",
   "Toolkit ReadRichTextArea rendered parity preserves lettered, Roman and continued list numbering",
