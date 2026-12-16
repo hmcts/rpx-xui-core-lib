@@ -1901,13 +1901,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hmcts/media-viewer@npm:4.2.49":
-  version: 4.2.49
-  resolution: "@hmcts/media-viewer@npm:4.2.49"
+"@hmcts/media-viewer@npm:4.2.50":
+  version: 4.2.50
+  resolution: "@hmcts/media-viewer@npm:4.2.50"
   dependencies:
-    "@swimlane/ngx-datatable": "npm:^23.0.1"
+    "@swimlane/ngx-datatable": "npm:23.0.1"
     moment-timezone: "npm:^0.6.2"
-    mutable-div: "npm:^2.0.0"
     pdfjs-dist: "npm:^4.10.38"
     socket.io-client: "npm:^4.8.0"
     tslib: "npm:^2.3.0"
@@ -1926,17 +1925,16 @@ __metadata:
     ngx-chips: 3.0.0
     rpx-xui-translation: 1.2.18
     rxjs: ^7.8.2
-  checksum: 10c0/624e270fc093f6d441b057ed43e8264dffcc92498e1e815492fd165e692b9915282d76d7ce532b95588858f79dcc079f865b9606fd9cb9dc8d672d49c65e757c
+  checksum: 10c0/6abd57608a230d0e45fc4b32ed9b74b22aeabe71ccdcd0d3910dc20c0443e0d9324506636c9181827351cbbc63dbaf270c1e53786b409ef4f371d02910936f18
   languageName: node
   linkType: hard
 
-"@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch":
-  version: 4.2.49
-  resolution: "@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch::version=4.2.49&hash=0fea68"
+"@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.50#~/.yarn/patches/hmcts-media-viewer-4.2.50-date-pipe-types.patch":
+  version: 4.2.50
+  resolution: "@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.50#~/.yarn/patches/hmcts-media-viewer-4.2.50-date-pipe-types.patch::version=4.2.50&hash=0fea68"
   dependencies:
-    "@swimlane/ngx-datatable": "npm:^23.0.1"
+    "@swimlane/ngx-datatable": "npm:23.0.1"
     moment-timezone: "npm:^0.6.2"
-    mutable-div: "npm:^2.0.0"
     pdfjs-dist: "npm:^4.10.38"
     socket.io-client: "npm:^4.8.0"
     tslib: "npm:^2.3.0"
@@ -1955,7 +1953,7 @@ __metadata:
     ngx-chips: 3.0.0
     rpx-xui-translation: 1.2.18
     rxjs: ^7.8.2
-  checksum: 10c0/2023224e13f8fea0c1d9a6e39e4fbd0428c6eb1727b930a38a98a46388201ca4f8176162a08332431b9f5b67698812c5afb5511a5ba262c89af49e2710660dc3
+  checksum: 10c0/f29803deff64327cc866f8eb7e954da86d9522c35d25ce607f5974e9fb11c90c74484a2f76dc3683c34e96e3439df3b84f989d851f58b58c534a0f7083283535
   languageName: node
   linkType: hard
 
@@ -1979,7 +1977,7 @@ __metadata:
     "@axe-core/playwright": "npm:4.14.1"
     "@edium/fsm": "npm:3.0.2"
     "@hmcts/ccpay-web-component": "npm:6.5.28"
-    "@hmcts/media-viewer": "npm:4.2.49"
+    "@hmcts/media-viewer": "npm:4.2.50"
     "@ng-idle/core": "npm:16.0.0"
     "@ng-idle/keepalive": "npm:16.0.0"
     "@ngrx/effects": "npm:20.1.0"
@@ -4372,7 +4370,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swimlane/ngx-datatable@npm:^23.0.1":
+"@swimlane/ngx-datatable@npm:23.0.1":
   version: 23.0.1
   resolution: "@swimlane/ngx-datatable@npm:23.0.1"
   dependencies:
@@ -10466,19 +10464,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mutable-div@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "mutable-div@npm:2.0.0"
-  dependencies:
-    tslib: "npm:^2.0.0"
-  peerDependencies:
-    "@angular/common": ^16.2.12
-    "@angular/core": ^16.2.12
-    hammerjs: ^2.0.8
-  checksum: 10c0/fca0b26372ae5ddd627a1e3483b39619c5c2f0dd2e9490b537d690663e996166e874315019dd1e0d08d36aec9c07a3c08761e0ece15b0aa87a3508c2267c50bf
-  languageName: node
-  linkType: hard
-
 "mute-stream@npm:^2.0.0":
   version: 2.0.0
   resolution: "mute-stream@npm:2.0.0"
@@ -12332,15 +12317,6 @@ __metadata:
   version: 1.1.2
   resolution: "select@npm:1.1.2"
   checksum: 10c0/5dbd871c03a52aa70ce29ab46e9115d26cb34404717e7e705e678b3b4d535bacfa0a4c4c2d32262acec7b6fdfb6827e8980ea4ef969a8681f8a0b752331a0a02
-  languageName: node
-  linkType: hard
-
-"semver@npm:7.7.2":
-  version: 7.7.2
-  resolution: "semver@npm:7.7.2"
-  bin:
-    semver: bin/semver.js
-  checksum: 10c0/aca305edfbf2383c22571cb7714f48cadc7ac95371b4b52362fb8eeffdfbc0de0669368b82b2b15978f8848f01d7114da65697e56cd8c37b0dab8c58e543f9ea
   languageName: node
   linkType: hard
 

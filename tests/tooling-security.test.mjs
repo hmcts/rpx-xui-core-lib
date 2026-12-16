@@ -37,8 +37,9 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'prosemirror-history': '1.5.3',
     tar: 'npm:tar@8.1.8',
     'cross-spawn': '7.1.2',
+    'semver@npm:7.7.2': 'npm:7.8.6',
     'engine.io-client@npm:6.6.8/ws': '8.23.2',
-    '@hmcts/media-viewer@npm:4.2.49': 'patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch',
+    '@hmcts/media-viewer@npm:4.2.50': 'patch:@hmcts/media-viewer@npm%3A4.2.50#~/.yarn/patches/hmcts-media-viewer-4.2.50-date-pipe-types.patch',
     '@ngxmc/datetime-picker@npm:20.1.0': 'patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-core-lifecycle.patch',
     'ng-packagr@npm:20.3.2': 'patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch',
     'eslint@npm:10.17.0/minimatch': '11.0.13',
@@ -79,6 +80,8 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     '@lmdb/lmdb-win32-arm64': '3.5.12',
     '@lmdb/lmdb-win32-x64': '3.5.12',
   });
+  const angularBuild = createRequire(require.resolve('@angular/build/package.json'));
+  for (const parent of [angularBuild, cli]) assert.equal(parent('semver/package.json').version, '7.8.6');
   for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.13');
   const htmlParser = createRequire(require.resolve('node-html-parser'));
   const beasties = createRequire(require.resolve('beasties'));
