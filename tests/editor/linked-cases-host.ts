@@ -136,6 +136,7 @@ export async function createLinkedCasesHost(scenario: 'to' | 'from' | 'both' | '
   }).compileComponents();
 
   fixture = TestBed.createComponent(ReadLinkedCasesFieldComponent);
+  fixture.nativeElement.setAttribute('data-testid', 'linked-cases-reader');
   document.body.appendChild(fixture.nativeElement);
   fixture.detectChanges();
 }

@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, Output, Pipe, PipeTransform, Type } fro
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseField, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
@@ -261,10 +261,10 @@ const organisation = {
   organisationIdentifier: 'ORG-42',
   name: 'Example Chambers',
   addressLine1: '1 Court Road',
-  addressLine2: '',
-  addressLine3: '',
+  addressLine2: 'Example Building',
+  addressLine3: 'Court Quarter',
   townCity: 'London',
-  county: '',
+  county: 'Greater London',
   country: 'England',
   postCode: 'SW1A 1AA'
 };
@@ -277,23 +277,35 @@ const decoyOrganisation = {
   postCode: 'ZZ1 1ZZ'
 };
 
-async function expectOrganisationReader(componentType: Type<object>): Promise<void> {
+async function expectOrganisationReader(
+  componentType: Type<ReadOrganisationFieldRawComponent | ReadOrganisationFieldTableComponent>
+): Promise<void> {
   const fixture = TestBed.createComponent(componentType);
   const field = new CaseField();
   field.id = 'respondentOrganisation';
   field.label = 'Respondent organisation';
   field.value = { OrganisationID: organisation.organisationIdentifier, OrganisationName: 'stale caller name' };
   field.field_type = Object.assign(new FieldType(), { id: 'Organisation', type: 'Complex', complex_fields: [] });
-  const component = fixture.componentInstance as unknown as { caseField: CaseField; caseFields: CaseField[] };
+  const component = fixture.componentInstance;
   component.caseField = field;
   component.caseFields = [field];
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
 
-  expect(fixture.nativeElement.textContent).toContain('Example Chambers');
-  expect(fixture.nativeElement.textContent).not.toContain('Decoy Chambers');
-  expect(fixture.nativeElement.textContent).toContain('1 Court Road');
-  expect(fixture.nativeElement.textContent).not.toContain('99 Wrong Road');
-  expect(fixture.nativeElement.querySelector('[data-test="organisation-address"]')?.textContent).toContain('SW1A 1AA');
+  const expected = {
+    organisationIdentifier: 'ORG-42',
+    name: 'Example Chambers',
+    address: '1 Court Road<br>Example Building<br>Court Quarter<br>London<br>Greater London<br>England<br>SW1A 1AA<br>'
+  };
+  expect(await firstValueFrom(component.selectedOrg$)).toEqual(expected);
+
+  const host: HTMLElement = fixture.nativeElement;
+  const tables = host.querySelectorAll<HTMLTableElement>('table[aria-describedby="selected organisation field table"]');
+  expect(tables).toHaveLength(1);
+  const rows = Array.from(tables[0].rows, row => Array.from(row.querySelectorAll('td'), cell => cell.textContent?.trim()));
+  expect(rows).toEqual([
+    ['Name:', expected.name],
+    ['Address:', expected.address]
+  ]);
 }

@@ -1294,23 +1294,23 @@
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
       "revision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
       "upstreamSnapshot": {
-        "currentMaster": "aa05ad3776c691e94d4665b425302c17fb9fb160",
+        "currentMaster": "1323f52f622aa8ca2f3af9adef120edf8124d089",
         "comparedWithRevision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "testPathCount": 368,
         "testPathManifestSha256": "a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f",
         "addedTestPaths": 3,
         "removedTestPaths": 0,
-        "modifiedTestPaths": 38,
-        "activeTestDeclarations": 3658,
+        "modifiedTestPaths": 39,
+        "activeTestDeclarations": 3659,
         "skippedTestDeclarations": 31,
-        "changedOrAddedTestPaths": 41,
+        "changedOrAddedTestPaths": 42,
         "addedSpecFiles": [
           "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts",
           "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
           "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts"
         ],
         "inventoryMethod": "Git-tracked paths containing .spec. or .test., sorted bytewise and SHA-256 hashed as newline-joined paths with a trailing newline; active declarations count direct it/test declarations, not expanded parameterized executions.",
-        "reviewStatus": "Current source revision and test inventory refreshed; per-case behavior delta reconciliation is in progress."
+        "reviewStatus": "Current source revision and test inventory refreshed. LabelField is the only changed test file since aa05ad3776c691e94d4665b425302c17fb9fb160. Per-case behavior reconciliation is in progress."
       },
       "testFiles": [
         {
@@ -2375,13 +2375,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
-          "disposition": "mapped",
-          "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+          "disposition": "partial",
+          "sourceSpecSha256": "bc7367ebc1f4e06a6ba2f9973fa5d4d87169682bf0c4dc52187126623b9c646c",
           "caseInventory": {
-            "active": 83,
+            "active": 81,
             "skipped": 9
           },
-          "rationale": "Current Toolkit origin/master has 83 active and 9 skipped declarations in this spec. The two newly crosswalked active CCD special-tab ordering assertions are mapped in toolkit-full-access-special-tab-ordering; other cases retain their separate dispositions."
+          "rationale": "Historical full-access viewer evidence covers selected tab, print, event and banner behaviors. The print-link visibility is covered, with its exact source router target unresolved. Later special-tab ordering cases are scoped to the newer source overlay."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-reject/case-review-specific-access-reject.component.spec.ts",
@@ -3044,7 +3044,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
           "disposition": "partial",
-          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 17 active cases and one disabled case have scenario-level mappings. Core directly asserts null-details merging, falsy-value omission and external no-groupId separation. Full grouped merge/date-ordering matrices, multiple launcher selection, journey-version variants and the no-value CaseField behavior remain partial.",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 17 active cases and one disabled case have scenario-level mappings. Core directly asserts null-details merging, falsy-value omission and external no-groupId separation. Full grouped merge/date-ordering matrices, raw counts, field identifiers and roles for multiple launcher instances, journey-version variants and the no-value CaseField behavior remain partial.",
           "sourceSpecSha256": "5d22c46f724b957564eb7100f8a951ea10184891dc63a64ca62839e145e86685",
           "caseInventory": {
             "active": 17,
@@ -3169,8 +3169,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "One of six active cases is mapped to a direct Core ReadComplexFieldComponent.ngOnInit contract; parent identity assertions are supplemental. Other source cases remain unassessed in this batch.",
+          "disposition": "mapped",
+          "rationale": "Six source declarations map to the public wrapper forwarding, readonly registration and dynamic-list hydration checks. Child content assertions are supplemental.",
           "sourceSpecSha256": "e306281d3e23cadbe1d4c9b002aa450c71c05b460638a048bf39701880883fb1",
           "caseInventory": {
             "active": 6,
@@ -3218,10 +3218,10 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
           "disposition": "partial",
-          "rationale": "Current Toolkit master contains 19 active and 2 skipped DateTimePicker cases. Core has exact rendered coverage for picker open, format refresh, accessible name/description, min/max bounds, date/seconds selection and year/month navigation; constructor-only and malformed-format gaps remain, and the strengthened source focusOut dateChange output is partial.",
-          "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
+          "rationale": "Historical DateTimePicker inventory before the later accessibility assertion and changed focusOut case. Selected rendered behavior has Core coverage. Source gaps and the two skipped cases remain.",
+          "sourceSpecSha256": "25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50",
           "caseInventory": {
-            "active": 19,
+            "active": 18,
             "skipped": 2
           }
         },
@@ -3229,7 +3229,7 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts",
           "disposition": "partial",
           "rationale": "Four unique source behaviors map to existing required Core formatting contracts; the second identical HRS rewrite case is explicitly recorded as duplicate. No additional runtime contract is needed.",
-          "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a",
+          "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a0",
           "caseInventory": {
             "active": 5,
             "skipped": 0
@@ -4798,10 +4798,10 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
           "disposition": "partial",
-          "rationale": "Current Toolkit master adds collection-local condition contexts and nonmutation cases. Seven added behaviors have direct Core mappings; the combined qualified-condition/hidden-field and empty-parent nonmutation assertions remain partial.",
-          "sourceSpecSha256": "974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559",
+          "rationale": "Historical ReadFieldsFilter inventory before the later collection-context and nonmutation cases. Selected read-filter behaviors have Core evidence. See the newer source overlay for the current per-case dispositions.",
+          "sourceSpecSha256": "e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67",
           "caseInventory": {
-            "active": 32,
+            "active": 23,
             "skipped": 0
           }
         },
@@ -5393,8 +5393,18 @@
       "sourceOverlays": [
         {
           "revision": "aa05ad3776c691e94d4665b425302c17fb9fb160",
-          "note": "Current-source behavior records are change-scoped. Supporting paths are test fixtures, tooling tests, or configuration; they do not represent additional library behavior cases.",
+          "note": "Change-scoped assessments at the historical Toolkit revision. Supporting paths are test fixtures, tooling tests, or configuration without additional library behavior cases.",
           "testFiles": [
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The two current special-tab ordering cases map to toolkit-full-access-special-tab-ordering. The remaining current declarations are outside that exact two-case mapping. Earlier composition and control evidence retains its historical source scope.",
+              "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+              "caseInventory": {
+                "active": 83,
+                "skipped": 9
+              }
+            },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
               "disposition": "partial",
@@ -5408,7 +5418,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
               "disposition": "partial",
-              "rationale": "Current master adds nested/date condition contexts and ordering/nonmutation assertions; existing Core contracts substantially overlap, but each added source case still needs crosswalk.",
+              "rationale": "The current crosswalk maps 29 active cases, with three partial cases retained. Seven of the nine added declarations have direct mappings.",
               "sourceSpecSha256": "974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559",
               "caseInventory": {
                 "active": 32,
@@ -5428,7 +5438,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
               "disposition": "partial",
-              "rationale": "Current master adds accessible field-name/format description coverage and seconds behavior. Core date/time behavior exists; the accessible description assertion remains to check.",
+              "rationale": "The current crosswalk maps 14 active cases, with three partial cases, two gaps and two skipped cases retained.",
               "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
               "caseInventory": {
                 "active": 19,
@@ -5604,7 +5614,7 @@
         },
         {
           "revision": "1323f52f622aa8ca2f3af9adef120edf8124d089",
-          "note": "Scoped search-result pagination, CaseList validation and Workbasket Reset assessments. The aggregate Toolkit inventory retains its separate reviewed revision.",
+          "note": "Change-scoped assessments at this Toolkit revision. The aggregate test-path inventory is recorded separately.",
           "testFiles": [
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
@@ -5647,6 +5657,16 @@
               "rationale": "Current source cases are mapped in toolkit-current-case-viewer-input."
             },
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
+              "sourceSpecSha256": "0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95",
+              "caseInventory": {
+                "active": 3,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The new disabled helper case is partly covered by real Core label rendering across language changes. Core keeps interpolated markup literal. Existing plain-label and context-substitution mappings retain their earlier scope."
+            },
+            {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts",
               "sourceSpecSha256": "85d20fa9972ed370e40050a5fbeeefd3d086398be82e7990fc45d2fa69ce52c7",
               "caseInventory": {
@@ -5675,6 +5695,24 @@
               },
               "disposition": "partial",
               "rationale": "The current exact read-wrapper spec includes the external follow-up button and URL. This slice confirms the external button ID for a typed response and the sequential fallback ID. The consumer route is still unverified."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "Six source declarations map to the public wrapper forwarding, readonly registration and dynamic-list hydration checks. Child content assertions are supplemental.",
+              "sourceSpecSha256": "e306281d3e23cadbe1d4c9b002aa450c71c05b460638a048bf39701880883fb1",
+              "caseInventory": {
+                "active": 6,
+                "skipped": 0
+              },
+              "scenarios": [
+                "should render complex field as table by default",
+                "should render complex field as table by default",
+                "should render complex field as table by default",
+                "should render complex field as table by default",
+                "should register readonly case field value with form group",
+                "should populate DynamicList field values"
+              ]
             }
           ]
         }
@@ -8293,10 +8331,11 @@
             {
               "sourceScenario": "cookie, loading and case-sharing state preserve their transitions",
               "coreIds": [
-                "package.loading-state-behavior"
+                "package.loading-state-behavior",
+                "spinner stays visible until the last registered loading operation finishes"
               ],
               "status": "partial-subscenario",
-              "note": "Maps only the two overlapping registered loading tokens keeping the state active until the final unregister. The combined source case's cookie and case-sharing assertions are not covered by this link, and the Core evidence is a direct installed-package contract rather than a rendered consumer journey."
+              "note": "The installed-package state checks and synthetic browser spinner cover only the two overlapping loading tokens, including the visible status after the first release and removal after the final release. The combined source case’s cookie and case-sharing assertions are not covered by this link. AO application wiring and deployed acceptance remain pending."
             }
           ]
         }
@@ -8305,17 +8344,29 @@
         {
           "lane": "package",
           "id": "package.loading-state-behavior"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "spinner stays visible until the last registered loading operation finishes",
+            "feature": "spinner",
+            "file": "tests/browser/spinner/spinner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/ui/loading-state"
+        "@hmcts/rpx-xui-core-lib/ui/loading-state",
+        "@hmcts/rpx-xui-core-lib/ui/loading-spinner"
       ],
       "disposition": "redesign",
-      "rationale": "Installed-package check executes loading behavior tests, including collision/stale-token neighbors. Reuse that package contract; do not count nested tests as independent required IDs.",
+      "rationale": "The installed-package contract covers loading state, including collision and stale-token cases. The synthetic browser contract adds the mounted spinner behavior for the existing two-token source subscenario. Nested package tests do not count as independent required IDs.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/loading/loading.service.spec.ts",
         "tests/loading-state/loading-state.test.mjs",
-        "tests/feature-evidence-map.json"
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L123-L132",
+        "tests/browser/spinner/spinner.spec.mjs"
       ],
       "owner": {
         "role": "CommonLib capability maintainer and SDET",
@@ -8324,7 +8375,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source Playwright case also exercises cookie and case-sharing transitions; those assertions are not covered by the loading-only mapping."
+        "The source Playwright case also exercises cookie and case-sharing transitions; those assertions are not covered by the loading-only mapping.",
+        "AO application wiring, real request lifecycle and adoption remain pending."
       ]
     },
     {
@@ -10153,9 +10205,10 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "Keep the real IndexedDB/cookie and physically installed cache-cohort journeys. The expiry cases now hold the refresh response, verify the Welsh host is active while expired text stays absent, then release and verify fresh output/cache/request count. This remains controlled transport and the declared cohorts, not deployed service or universal rollback acceptance.",
+      "rationale": "The aligned cache cohort covers legacy-to-Core expiry. A separate synthetic packed comparison reloads each Angular 20 reader against its own expired Welsh row, holds one same-origin refresh POST while the pending text is displayed, then verifies the fresh translation and renewed IndexedDB row. A focused Core-only valid-row control makes no refresh request. The upstream demo, deployed endpoint and consumer acceptance remain outside this evidence.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts",
+        "https://github.com/hmcts/rpx-xui-translation/blob/b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88/playwright_tests/smoke/translation-demo.spec.ts#L161-L195",
         "tests/cache-upgrade/cache.spec.mjs",
         "tests/feature-evidence-map.json",
         "tests/browser/i18n/parity.spec.mjs",
@@ -11295,7 +11348,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
           "scenarios": [
             "should render the correct tabs based on show_condition",
             "should render tabs in ascending order",
@@ -11305,6 +11358,22 @@
             "should pass flag to disable button when form valid but callback errors exist",
             "should not set error or emit value for 401/403 status codes",
             "should display active Case Flags banner message if at least one of the Case Flags is active"
+          ],
+          "sourceSpecSha256": "bc7367ebc1f4e06a6ba2f9973fa5d4d87169682bf0c4dc52187126623b9c646c",
+          "caseInventory": {
+            "active": 81,
+            "skipped": 9
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should contain a print link",
+              "sourceLine": 1185,
+              "coreIds": [
+                "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft"
+              ],
+              "status": "partial",
+              "note": "Core verifies the rendered link is present on eligible cases. The source also asserts that the router target is print."
+            }
           ]
         }
       ],
@@ -20183,9 +20252,12 @@
               "coreIds": [
                 "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
               ],
-              "coreDrivers": [],
+              "coreDrivers": [
+                "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs"
+              ],
               "status": "partial",
-              "note": "Core checks the selected launcher’s matching tab and excludes another tab, but not the source scenario’s multiple launcher-instance selection."
+              "note": "The rendered driver mounts each valid launcher against the same two tabs and verifies that flag content stays with its own tab. The source raw 9-to-1 count, field identifiers and role assertions remain uncovered.",
+              "sourceLine": 909
             },
             {
               "sourceScenario": "should not map a Flags case field to a Flags object when the case field value is falsy",
@@ -20427,6 +20499,13 @@
           }
         },
         {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs"
+          }
+        },
+        {
           "lane": "editorUnit",
           "id": "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
         },
@@ -20504,6 +20583,7 @@
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-flags-workflow.spec.ts",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts#L909-L925",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
         "tests/editor/case-flags-read-host.ts",
         "tests/editor/runner.spec.mjs",
@@ -20516,7 +20596,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, multiple FlagLauncher instance selection, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
+        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles for multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
         "Table partials remain for the language-interpreter-specific subtype row and exact active PF0021 label markup/capitalization. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions."
       ]
     },
@@ -39232,7 +39312,7 @@
                   }
                 }
               ],
-              "boundary": "The Core cache-cohort host exercises the real IndexedDB refresh for an expired published legacy row. The pinned legacy demo host is different."
+              "boundary": "The aligned cache cohort covers legacy-to-Core expiry. The packed Angular 20 side-by-side step separately verifies that each reader reloads Welsh with its own expired IndexedDB row, makes one held refresh POST, shows pending text, and stores the fresh translation with renewed validity. The Core-only valid-row control makes no refresh request. The pinned upstream demo and application-owned endpoint behavior remain unverified by these synthetic hosts."
             }
           ]
         },
@@ -39526,7 +39606,8 @@
         "tests/browser/i18n/translation.spec.mjs",
         "tests/browser/i18n/parity.spec.mjs",
         "tests/cache-upgrade/cache.spec.mjs",
-        "tests/i18n/lib"
+        "tests/i18n/lib",
+        "tests/translation-side-by-side/comparison.spec.mjs"
       ],
       "owner": {
         "role": "Translation capability maintainer and SDET",
@@ -49398,11 +49479,11 @@
             {
               "sourceScenario": "renders UK address-input validation and switches to the international contract",
               "coreIds": [
-                "manual international entry updates the form and switches country and postcode fields",
-                "blank postcode shows an error without issuing a lookup"
+                "manual address input errors follow the selected UK or international mode"
               ],
-              "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "status": "mapped",
+              "note": "The public Core address inputs reproduce the pinned UK submission errors and the subsequent international country error and optional postcode treatment in a synthetic host. MO registration wiring, international form validity and consumer acceptance remain open.",
+              "sourceLine": 82
             }
           ]
         },
@@ -49666,6 +49747,15 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "manual address input errors follow the selected UK or international mode",
+            "feature": "address",
+            "file": "tests/browser/address/address.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "blank postcode shows an error without issuing a lookup",
             "feature": "address",
             "file": "tests/browser/address/address.spec.mjs"
@@ -49729,6 +49819,7 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/e2e/src/primitives.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/extended-coverage.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/extended-coverage.spec.ts#L82-L99",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/remaining-component-contracts.spec.ts",
         "tests/browser/gov-controls/gov-controls.spec.mjs",
         "tests/browser/gov-date/gov-date.spec.mjs",
@@ -49736,6 +49827,7 @@
         "tests/browser/hmcts-main-wrapper/hmcts-main-wrapper.spec.mjs",
         "tests/browser/pagination/pagination.spec.mjs",
         "tests/browser/service-selection/service-selection.spec.mjs",
+        "tests/browser/address/address.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -49747,7 +49839,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The two terms display scenarios have no equivalent public Core display API and remain unmapped.",
-        "Several form, error, checkbox, identity, pagination and address scenarios have partial sequences or fixture differences; the precise residual is recorded per case.",
+        "Several form, error, checkbox, identity and pagination scenarios have partial sequences or fixture differences; the precise residual is recorded per case.",
         "The gallery is synthetic. Real consumer wiring, compatibility, adoption, release, owner review and human acceptance remain pending."
       ]
     },
@@ -51157,7 +51249,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts",
           "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a",
+          "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a0",
           "caseInventory": {
             "active": 5,
             "skipped": 0
@@ -51165,13 +51257,16 @@
           "scenarios": [
             "should be replaced with a relative HRS URL",
             "should be replaced with the Document Management endpoint URL of the API Gateway",
-            "should be replaced with a relative HRS URL (duplicate source case)",
-            "should be left unchanged (Document Management URL does not match configured origin)",
-            "should be left unchanged (HRS URL does not match configured origin)"
+            "should be replaced with a relative HRS URL",
+            "should be left unchanged",
+            "should be left unchanged"
           ],
           "caseMappings": [
             {
               "sourceScenario": "should be replaced with a relative HRS URL",
+              "sourceContext": "given a document URL matching the remote HRS api",
+              "sourceLine": 29,
+              "sourceOccurrence": 1,
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint"
               ],
@@ -51179,13 +51274,18 @@
             },
             {
               "sourceScenario": "should be replaced with the Document Management endpoint URL of the API Gateway",
+              "sourceContext": "given the Document Management URL is the one in the app config",
+              "sourceLine": 36,
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for Document Management endpoint"
               ],
               "status": "mapped"
             },
             {
-              "sourceScenario": "should be replaced with a relative HRS URL (duplicate source case)",
+              "sourceScenario": "should be replaced with a relative HRS URL",
+              "sourceContext": "given a document URL matching the remote HRS api",
+              "sourceLine": 43,
+              "sourceOccurrence": 2,
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint"
               ],
@@ -51193,14 +51293,18 @@
               "note": "Duplicate HRS rewrite assertion repeats the same input and expected output; counted in the five active cases but adds no unique behavior."
             },
             {
-              "sourceScenario": "should be left unchanged (Document Management URL does not match configured origin)",
+              "sourceScenario": "should be left unchanged",
+              "sourceContext": "given the Document Management URL is NOT the one in the app config",
+              "sourceLine": 50,
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Document Management origin"
               ],
               "status": "mapped"
             },
             {
-              "sourceScenario": "should be left unchanged (HRS URL does not match configured origin)",
+              "sourceScenario": "should be left unchanged",
+              "sourceContext": "given a document URL not matching the remote HRS api",
+              "sourceLine": 57,
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Hearing Recording origin"
               ],
@@ -51231,7 +51335,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The four unique Toolkit pipe behaviors map directly to existing required Core formatting contracts. The repeated HRS rewrite assertion is documented as a duplicate; the pipe is covered without new runtime behavior.",
+      "rationale": "The four unique Toolkit pipe behaviors map directly to existing required Core formatting contracts. Both endpoint replacement cases exercise the literal Toolkit destinations alongside relative destinations. The repeated HRS assertion is a duplicate, and the pinned source file remains byte-identical at Toolkit 1323f52f622aa8ca2f3af9adef120edf8124d089.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts",
         "tests/editor/document-url-pipe-parity.spec.ts"
@@ -53573,11 +53677,11 @@
     {
       "id": "toolkit-read-complex-dynamic-hydration",
       "family": "toolkit",
-      "contract": "ReadComplexFieldComponent hydrates dynamic children with parent list items and selected values.",
+      "contract": "ReadComplexFieldComponent forwards the case field and palette context, registers the readonly value and hydrates dynamic-list children.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at Toolkit revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
           "sourceSpecSha256": "e306281d3e23cadbe1d4c9b002aa450c71c05b460638a048bf39701880883fb1",
           "caseInventory": {
             "active": 6,
@@ -53594,33 +53698,57 @@
           "caseMappings": [
             {
               "sourceScenario": "should render complex field as table by default",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+              "coreIds": [
+                "Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization"
+              ],
+              "status": "mapped",
+              "note": "A null context selects the standard table and forwards the same CaseField and null context.",
+              "sourceContext": "Non-persistable readonly complex field > when context is DEFAULT or CHECK_YOUR_ANSWER",
+              "sourceLine": 102,
+              "sourceOccurrence": 1
             },
             {
               "sourceScenario": "should render complex field as table by default",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+              "coreIds": [
+                "Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization"
+              ],
+              "status": "mapped",
+              "note": "Applying DEFAULT after mount selects the standard table and forwards the same CaseField and DEFAULT context.",
+              "sourceContext": "Non-persistable readonly complex field > when context is DEFAULT or CHECK_YOUR_ANSWER > when context is DEFAULT",
+              "sourceLine": 114,
+              "sourceOccurrence": 2
             },
             {
               "sourceScenario": "should render complex field as table by default",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+              "coreIds": [
+                "Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization"
+              ],
+              "status": "mapped",
+              "note": "Despite the repeated source title, switching to CHECK_YOUR_ANSWER after initialization asserts raw rendering and forwarding.",
+              "sourceContext": "Non-persistable readonly complex field > when context is DEFAULT or CHECK_YOUR_ANSWER > when context is CHECK_YOUR_ANSWER",
+              "sourceLine": 126,
+              "sourceOccurrence": 3
             },
             {
               "sourceScenario": "should render complex field as table by default",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The source table inputs are not exercised by this dynamic-child hydration contract."
+              "coreIds": [
+                "Toolkit ReadComplexField wrapper parity honours a table display parameter and forwards the field and table context to the collection table"
+              ],
+              "status": "mapped",
+              "note": "The exact #TABLE parameter selects the collection table and forwards the same CaseField and TABLE_VIEW context.",
+              "sourceContext": "Non-persistable readonly complex field > when context is TABLE_VIEW",
+              "sourceLine": 186,
+              "sourceOccurrence": 4
             },
             {
               "sourceScenario": "should register readonly case field value with form group",
-              "coreIds": [],
-              "status": "partial",
-              "note": "This candidate does not assert readonly complex-field form registration."
+              "coreIds": [
+                "Toolkit ReadComplexField wrapper parity registers the readonly complex value by identity in the supplied form group"
+              ],
+              "status": "mapped",
+              "note": "The supplied form group receives the control for the readonly field and retains the same value object.",
+              "sourceContext": "Persistable readonly complex field",
+              "sourceLine": 273
             },
             {
               "sourceScenario": "should populate DynamicList field values",
@@ -53628,12 +53756,26 @@
                 "Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children"
               ],
               "status": "mapped",
-              "note": "Direct Core ReadComplexFieldComponent.ngOnInit test asserts parent list linkage and dynamic child values."
+              "note": "Direct Core ReadComplexFieldComponent.ngOnInit test asserts parent list linkage and dynamic child values.",
+              "sourceContext": "Persistable readonly complex field with dynamic lists",
+              "sourceLine": 387
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadComplexField wrapper parity honours a table display parameter and forwards the field and table context to the collection table"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadComplexField wrapper parity registers the readonly complex value by identity in the supplied form group"
+        },
         {
           "lane": "editorUnit",
           "id": "Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children"
@@ -53643,9 +53785,9 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Only the dynamic-list value hydration case is mapped. Parent linkage identity is an additional Core assertion; the remaining repeated table-render and form-registration cases remain unassessed here.",
+      "rationale": "All six cases in the current Toolkit spec map to four registered Core contracts. Four source render cases keep their repeated literal title and distinct context and line identities.",
       "evidence": [
-        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
         "tests/editor/read-complex-field-dynamic-hydration-parity.spec.ts"
       ],
       "owner": {
@@ -53655,7 +53797,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Five source cases are not mapped by this candidate; no full ReadComplexField file parity claim is made."
+        "The Core raw-text and table-row assertions are supplemental fixture observations.",
+        "Consumer adoption and host-specific integration remain pending."
       ]
     },
     {
@@ -54588,28 +54731,41 @@
     {
       "id": "toolkit-label-field-rendering-parity",
       "family": "toolkit",
-      "contract": "LabelField source rendering and placeholder substitution are crosswalked to the Core rendered label contracts with the plain markdown-label assertion retained as partial.",
+      "contract": "LabelField renders labels, substitutes context fields and re-resolves form-only helper text across language changes.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "b85556d8ed936a812395d4235bc1be6ea6dbbcc41a8e181ff91a0dc2c6540192",
+          "runner": "Karma/Jasmine at Toolkit revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95",
           "caseInventory": {
-            "active": 2,
+            "active": 3,
             "skipped": 0
           },
           "scenarios": [
+            "keeps event document links when switching languages with a helper value only in the form",
             "Should render a table with the field label in the markdown tag in the header",
             "Should render label after substitution of fields in label"
           ],
           "caseMappings": [
+            {
+              "sourceScenario": "keeps event document links when switching languages with a helper value only in the form",
+              "sourceContext": "LabelFieldComponent",
+              "sourceLine": 82,
+              "coreIds": [
+                "Markdown links in substituted case labels keeps disabled form-only label text literal through repeated language switches"
+              ],
+              "status": "partial",
+              "note": "Core resolves the disabled form-only helper before and after repeated language changes as literal text. Activating an interpolated raw document anchor stays outside Core’s Markdown policy."
+            },
             {
               "sourceScenario": "Should render a table with the field label in the markdown tag in the header",
               "coreIds": [
                 "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
               ],
               "status": "partial",
-              "note": "Core renders and sanitizes an actual substituted label; it does not isolate the plain, non-substituted label content assertion."
+              "note": "Core renders and sanitizes an actual substituted label; it does not isolate the plain, non-substituted label content assertion.",
+              "sourceContext": "LabelFieldComponent without label substitution",
+              "sourceLine": 124
             },
             {
               "sourceScenario": "Should render label after substitution of fields in label",
@@ -54617,7 +54773,9 @@
                 "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
               ],
               "status": "mapped",
-              "note": "The Core rendered LabelField test replaces a context-field placeholder in the real label; its content differs but exercises the same substitution path."
+              "note": "The Core rendered LabelField test replaces a context-field placeholder in the real label; its content differs but exercises the same substitution path.",
+              "sourceContext": "LabelFieldComponent with label substitution",
+              "sourceLine": 140
             }
           ]
         }
@@ -54626,18 +54784,23 @@
         {
           "lane": "editorUnit",
           "id": "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Markdown links in substituted case labels keeps disabled form-only label text literal through repeated language switches"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "The source placeholder case maps to an actual Core LabelField rendering test. Plain label-only output is kept partial because current rendered assertions combine substitution and Markdown.",
+      "rationale": "The current Toolkit spec has one directly mapped context-substitution case and two partial cases. Three Core cached-initialization contracts provide additional local regression coverage.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
         "tests/editor/markdown-rendered-probe.spec.ts",
         "tests/contracts.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core label maintainers",
@@ -54646,7 +54809,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Plain non-substituted LabelField output is not isolated in the current Core rendered contract."
+        "Plain non-substituted LabelField output is not isolated in the current Core rendered contract.",
+        "Raw form-helper anchor activation and deployed document-link behavior remain separate from Core’s literal interpolation contract."
       ]
     },
     {

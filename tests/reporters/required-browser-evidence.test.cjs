@@ -103,6 +103,7 @@ i18n|local gallery demonstrates a synthetic service failure
 i18n|local translation endpoint validates requests
 spinner|spinner displays default, updated and translated text
 spinner|spinner start and stop controls track the mounted component state
+spinner|spinner stays visible until the last registered loading operation finishes
 contact|contact details show optional fields and translate labels
 case-reference|case reference formatting preserves links and handles drafts
 contact|contact links are keyboard reachable and remain accessible through data changes
@@ -292,6 +293,7 @@ address|blank postcode shows an error without issuing a lookup
 address|an empty lookup is not selectable and emits no address selection
 address|manual international entry updates the form and switches country and postcode fields
 address|address entry has no automated accessibility violations
+address|manual address input errors follow the selected UK or international mode
 invitation|invitation emits submit and displays parent validation
 invitation|invitation emits entered details and selected permissions
 invitation|invitation form supports keyboard selection and passes axe

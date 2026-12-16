@@ -460,6 +460,7 @@ const i18nJourneys = [
   "contact details show optional fields and translate labels",
   "spinner displays default, updated and translated text",
   "spinner start and stop controls track the mounted component state",
+  "spinner stays visible until the last registered loading operation finishes",
   "a late Welsh response preserves English and is reused after switching back",
   "defaults to English and switches to Welsh with one translation request",
   "locale switches reuse persisted translations across English and page reloads",
@@ -859,6 +860,7 @@ addedBrowserJourneys.push(
   'blank postcode shows an error without issuing a lookup',
   'an empty lookup is not selectable and emits no address selection',
   'manual international entry updates the form and switches country and postcode fields',
+  'manual address input errors follow the selected UK or international mode',
   'address entry has no automated accessibility violations'
 );
 addedBrowserJourneys.push('invitation submits exact details and two selected permissions once', 'invitation removes an unchecked permission before keyboard submission', 'invitation clears parent validation after correction and retains the name hint');

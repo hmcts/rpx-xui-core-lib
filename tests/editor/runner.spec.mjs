@@ -863,6 +863,33 @@ test('Toolkit case flag read workflow renders external support without case-leve
   expect(errors).toEqual([]);
 });
 
+test('Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsReadHost('internal', 'primary'));
+
+  const workflow = page.getByTestId('case-flags-workflow');
+  await expect(workflow.getByRole('heading', { name: 'Case flags', exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Applicant One', exact: true })
+    .getByText('Active non-PVP flag', { exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Case level flags', exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Support Applicant', exact: true })).toHaveCount(0);
+
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsReadHost('internal', 'secondary'));
+
+  await expect(workflow.getByRole('heading', { name: 'Case flags', exact: true })).toBeVisible();
+  const supportFlags = workflow.getByRole('table', { name: 'Support Applicant', exact: true });
+  await expect(supportFlags).toBeVisible();
+  await expect(workflow.getByRole('table')).toHaveCount(1);
+  await expect(supportFlags.locator('tbody > tr')).toHaveCount(1);
+  await expect(supportFlags.getByRole('cell', { name: 'Communication support', exact: true })).toBeVisible();
+  await expect(supportFlags.getByRole('cell', { name: 'Telephone interpreter requested', exact: true })).toBeVisible();
+  await expect(workflow.getByRole('table', { name: 'Applicant One', exact: true })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('Toolkit case edit form validation accepts corrected required values and preserves optional values', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createCaseEditFormValidationHost());
@@ -1285,6 +1312,15 @@ test('linked-case browser reports an incoming lookup failure without failing the
   expect(state.fromFailure).toBe(true);
   expect(state.retryLinks).toEqual(['Reload the Linked cases tab']);
   expect(state.toRows).toContain('Linked case');
+
+  const reader = page.getByTestId('linked-cases-reader');
+  const incoming = reader.locator('ccd-linked-cases-from-table');
+  await expect(reader.getByText('Some case information is not available at the moment', { exact: true })).toBeVisible();
+  await expect(reader.getByRole('link', { name: 'Reload the Linked cases tab', exact: true })).toBeVisible();
+  await expect(incoming).toBeAttached();
+  await expect(incoming.locator('table[aria-label="table to display cases linked from"] > tbody')).toHaveCount(0);
+  await expect(incoming.getByText('None', { exact: true })).toHaveCount(0);
+  await expect(incoming.getByRole('button', { name: /^(Show|Hide)$/ })).toHaveCount(0);
 });
 
 test('linked-case browser retries both failed lookups without changing the route', async ({ page }) => {
@@ -1314,13 +1350,25 @@ test('linked-case reader renders outgoing cases and reveals incoming cases on re
   await expect(page.locator('table[aria-label="table to display cases linked TO"]'))
     .toContainText('Linked case');
   const incomingCases = page.locator('table[aria-label="table to display cases linked from"]');
+  const incomingCase = incomingCases.getByRole('link', { name: /^Incoming linked case/ });
+  const destination = 'cases/case-details/family/civil/CASE-789';
   await expect(incomingCases).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Show' }).click();
+  await page.getByRole('button', { name: 'Show', exact: true }).click();
   await expect(incomingCases).toContainText('Incoming linked case');
+  await expect(incomingCase).toBeVisible();
+  await expect(incomingCase).toHaveAttribute('href', destination);
+  await expect(incomingCase).toHaveAttribute('target', '_blank');
+  await expect(incomingCase).toHaveAttribute('rel', 'noopener');
 
-  await page.getByRole('button', { name: 'Hide' }).click();
+  await page.getByRole('button', { name: 'Hide', exact: true }).click();
   await expect(incomingCases).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Show', exact: true }).click();
+  await expect(incomingCase).toBeVisible();
+  await expect(incomingCase).toHaveAttribute('href', destination);
+  await expect(incomingCase).toHaveAttribute('target', '_blank');
+  await expect(incomingCase).toHaveAttribute('rel', 'noopener');
 });
 
 test('linked-case reader renders multiple outgoing and incoming rows from separate lookups', async ({ page }) => {
@@ -1342,8 +1390,15 @@ test('linked-case reader renders empty rows for both tables', async ({ page }) =
   await page.goto('/');
   await page.evaluate(() => globalThis.createLinkedCasesHost('empty'));
 
-  await expect(page.locator('table[aria-label="table to display cases linked TO"]')).toContainText('None');
-  await expect(page.locator('table[aria-label="table to display cases linked from"]')).toContainText('None');
+  const reader = page.getByTestId('linked-cases-reader');
+  const outgoing = reader.locator('table[aria-label="table to display cases linked TO"]');
+  const incoming = reader.locator('table[aria-label="table to display cases linked from"]');
+  await expect(outgoing.locator('tbody > tr')).toHaveCount(1);
+  await expect(incoming.locator('tbody > tr')).toHaveCount(1);
+  await expect(outgoing.getByRole('cell', { name: 'None', exact: true })).toBeVisible();
+  await expect(incoming.getByRole('cell', { name: 'None', exact: true })).toBeVisible();
+  await expect(reader.getByRole('button', { name: /^(Show|Hide)$/ })).toHaveCount(0);
+  await expect(reader.getByText('Some case information is not available at the moment', { exact: true })).toHaveCount(0);
 });
 
 test('linked-case introduction renders lead-case and manage-links guidance', async ({ page }) => {

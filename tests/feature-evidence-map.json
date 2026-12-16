@@ -870,6 +870,11 @@
             "projectName": "chromium",
             "title": "spinner start and stop controls track the mounted component state",
             "feature": "spinner"
+          },
+          {
+            "projectName": "chromium",
+            "title": "spinner stays visible until the last registered loading operation finishes",
+            "feature": "spinner"
           }
         ]
       }
@@ -4682,6 +4687,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "manual address input errors follow the selected UK or international mode",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
             "title": "address entry has no automated accessibility violations",
             "feature": "address"
           }
@@ -6541,6 +6551,10 @@
           "Markdown service-owned provider policy keeps an explicit custom parser factory authoritative after stock adapter registration",
           "Markdown explicit-link presence compatibility preserves legacy edge cases and scans long bracket-only content without backtracking",
           "Markdown service-owned provider policy fails during component initialization when stock Markdown lacks the Core adapter",
+          "Markdown links in substituted case labels keeps a cached read-only label on initialization with an omitted form group",
+          "Markdown links in substituted case labels keeps a cached read-only label on initialization with an empty form group",
+          "Markdown links in substituted case labels keeps a cached read-only label on initialization with a form group with only unrelated controls",
+          "Markdown links in substituted case labels keeps disabled form-only label text literal through repeated language switches",
           "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text",
           "Markdown links in substituted case labels keeps interpolated link text inert when the label template is translated to Welsh",
           "Markdown links in substituted case labels renders an interpolated HTML anchor as text rather than a clickable external link",
@@ -7675,6 +7689,11 @@
             "projectName": "chromium",
             "title": "Toolkit case flag read workflow renders external support without case-level flags or change controls",
             "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs",
+            "file": "tests/editor/runner.spec.mjs"
           }
         ]
       }
@@ -8346,6 +8365,9 @@
           "Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested",
           "Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild",
           "Complex field form binding renders populated parent-owned raw children and omits a child with no parent value",
+          "Toolkit ReadComplexField wrapper parity forwards the same field to the table for null and default contexts, then switches to raw after initialization",
+          "Toolkit ReadComplexField wrapper parity honours a table display parameter and forwards the field and table context to the collection table",
+          "Toolkit ReadComplexField wrapper parity registers the readonly complex value by identity in the supplied form group",
           "Toolkit ReadComplexField dynamic-list hydration parity copies parent list items and selected values into dynamic complex children"
         ]
       }

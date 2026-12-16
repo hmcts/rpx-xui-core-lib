@@ -1,7 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { provideHttpClient, withInterceptors, type HttpInterceptorFn } from '@angular/common/http';
 import { Component, importProvidersFrom, signal } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormGroup, type FormControl } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { of, Subject, tap } from 'rxjs';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
@@ -51,6 +51,11 @@ window.personHarness = { count: () => pending.length, answer: (index, people) =>
     <button type="button" (click)="firstId = 'renamed'">Change first ID</button>
     <button type="button" (click)="markChildren()">Mark children invalid</button>
     <button type="button" (click)="submitPersonForm()">Submit person form</button>
+    @if (assignmentMode) {
+      <button type="button" (click)="continueAssignment()">Continue</button>
+      <pre data-testid="assignment-form-value">{{first.value.findPersonControl | json}}</pre>
+      <output data-testid="assignment-result">{{assignmentResult | json}}</output>
+    }
     <button type="button" (click)="markErrors()">Show errors</button>
     <button type="button" (click)="clearErrors()">Clear errors</button>
     <button type="button" (click)="hint = ''">Hide hints</button>
@@ -67,7 +72,8 @@ class FindPersonGallery {
   readonly caseworkerServiceMode = caseworkerServiceMode;
   caseworkerState = 'idle';
   caseworkerResults: Person[] = [];
-  readonly first = new FormGroup({});
+  readonly first = new FormGroup<{ findPersonControl?: FormControl<Person | string | null> }>({});
+  readonly assignmentMode = new URLSearchParams(window.location.search).has('assignment');
   readonly second = new FormGroup({});
   readonly third = new FormGroup({});
   readonly fourth = new FormGroup({});
@@ -79,7 +85,10 @@ class FindPersonGallery {
   showTarget = false;
   firstId = "first";
   hint = "Type the name of the person and select them.";
-  markChildren() { for (const group of [this.first, this.second, this.third, this.fourth]) group.get("findPersonControl")?.setErrors({ required: true }); }
+  markChildren() {
+    const groups: FormGroup[] = [this.first, this.second, this.third, this.fourth];
+    for (const group of groups) group.get("findPersonControl")?.setErrors({ required: true });
+  }
   markErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors({ error: "Example error" }); }
   submitPersonForm() { if (!this.selectedPerson) this.first.setErrors({ error: 'Choose a demo person' }); }
   clearErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors(null); }
@@ -91,6 +100,12 @@ class FindPersonGallery {
   selected = '';
   selectedPerson: Person | null = null;
   selectedHistory: Person[] = [];
+  assignmentResult: Person | 'blocked' | null = null;
+
+  continueAssignment(): void {
+    const person = this.first.value.findPersonControl;
+    this.assignmentResult = typeof person === 'object' && person?.email ? this.selectedPerson : 'blocked';
+  }
 
   findPeople(): void {
     this.caseworkerState = 'loading';
