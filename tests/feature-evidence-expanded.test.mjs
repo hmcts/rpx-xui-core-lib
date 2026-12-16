@@ -129,6 +129,49 @@ test('Toolkit organisation writer and close-query construction cases map to the 
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('Toolkit query detail and completion construction map to existing rendered Core fixtures', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const historical = '64356ad3baa57f6dbb5b40bd946eda80317e2f8a';
+  const overlay = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-detail-and-completion-construction');
+  const folder = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/';
+  const expected = [
+    ['qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts',
+      'b5f06423ca8dc27e846ee241f7279e728384b566ab474236b767c909ad2e63f3', 25,
+      'Query qualification renders Welsh detail and English fallback with the host Markdown renderer', 'Query qualification'],
+    ['query-event-completion/query-event-completion.component.spec.ts',
+      'fc565dd5ee5789ad661de8251c2d787d51ab5ffa90113b6f94c6853e8912c260', 29,
+      'Migrated Toolkit component parity passes completion parameters to the child and forwards its callback to the handler',
+      'Case editor: documents and queries']
+  ];
+
+  assert.equal(toolkit.revision, historical);
+  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
+  assert.equal(group?.legacy.length, expected.length);
+  assert.deepEqual(group.core, expected.map(([, , , id]) => ({ lane: 'editorUnit', id })));
+  for (const [suffix, hash, line, id, feature] of expected) {
+    const path = folder + suffix;
+    const source = group.legacy.find(item => item.path === path);
+    const baseline = toolkit.testFiles.filter(item => item.path === path);
+    const current = overlay?.testFiles.filter(item => item.path === path);
+    for (const records of [baseline, current]) {
+      assert.deepEqual(records?.map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
+        [['mapped', hash, { active: 1, skipped: 0 }]]);
+    }
+    assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
+      [hash, { active: 1, skipped: 0 }, ['should create']]);
+    assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+      [['should create', line, 'mapped', [id]]]);
+    assert.ok(inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id));
+    assert.ok(mapping.features.find(item => item.feature === feature)?.contracts.editorUnit.includes(id));
+  }
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Node userTimeout crosswalk accounts for all eight pinned active source cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'src/common/util/userTimeout.spec.ts';
