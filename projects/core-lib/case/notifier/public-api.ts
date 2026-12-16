@@ -53,6 +53,7 @@ export * from './lib/shared/domain/order/orderable.model';
 export * from './lib/shared/components/case-editor/domain/wizard-page-field.model';
 export * from './lib/shared/components/case-editor/domain/wizard-page-field-complex-override.model';
 export * from './lib/shared/domain/user/user-info.model';
+export type { RoleAssignmentInfo } from './lib/shared/domain/user/role-assignment-info.model';
 export * from './lib/shared/domain/definition/access-control-list.model';
 export { default as conditionParser } from './lib/shared/directives/conditional-show/services/condition.peg';
 export * from './lib/shared/services/loading/loading.module';
