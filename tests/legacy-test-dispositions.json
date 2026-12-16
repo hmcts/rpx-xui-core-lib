@@ -4184,8 +4184,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "Core verifies populated qualification detail. Initial rendering without a supplied detail remains open in toolkit-query-detail-and-completion-construction.",
+          "disposition": "mapped",
+          "rationale": "Core mounts the public detail component without an input and verifies that it renders no heading or Markdown. See toolkit-query-detail-and-completion-construction.",
           "sourceSpecSha256": "b5f06423ca8dc27e846ee241f7279e728384b566ab474236b767c909ad2e63f3",
           "caseInventory": {
             "active": 1,
@@ -5664,7 +5664,7 @@
                 "skipped": 0
               },
               "disposition": "partial",
-              "rationale": "The current 40 cases are reconciled in toolkit-case-flag-summary-presentation. The internal v2.1 saved bilingual rows and empty Welsh row omission are mapped. Composition, localization, external saved-reason and action gaps remain partial."
+              "rationale": "The current 40 cases are reconciled in toolkit-case-flag-summary-presentation. The internal v2.1 saved bilingual rows, empty Welsh row omission and five-link status action for a saved English reason are mapped. Composition, localization, external saved-reason and other action gaps remain partial."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
@@ -5788,8 +5788,8 @@
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts",
-              "disposition": "partial",
-              "rationale": "Core verifies populated qualification detail. Initial rendering without a supplied detail remains open in toolkit-query-detail-and-completion-construction.",
+              "disposition": "mapped",
+              "rationale": "Core mounts the public detail component without an input and verifies that it renders no heading or Markdown. See toolkit-query-detail-and-completion-construction.",
               "sourceSpecSha256": "b5f06423ca8dc27e846ee241f7279e728384b566ab474236b767c909ad2e63f3",
               "caseInventory": {
                 "active": 1,
@@ -35058,8 +35058,8 @@
               "coreIds": [
                 "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
               ],
-              "status": "partial",
-              "note": "Core verifies the status action with seven Change links in a bilingual draft fixture. The exact five-link count for the saved English reason fixture remains open."
+              "status": "mapped",
+              "note": "The matching internal v2.1 fixture renders the saved English reason and exactly five Change links. Clicking Change status emits FLAG_UPDATE once."
             },
             {
               "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v1 journey",
@@ -35135,7 +35135,7 @@
         }
       ],
       "disposition": "reuse",
-      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes. The current 40-case source reconciles the saved internal bilingual rows and keeps revised external, row-composition and action expectations partial.",
+      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes. The current 40-case source has 32 mapped and 8 partial cases. It covers the saved internal bilingual rows and the five-link status action with a saved English reason. The remaining external, composition, localization and action scenarios are partial.",
       "owner": {
         "role": "Toolkit case flags maintainer and SDET",
         "acceptance": "pending",
@@ -59787,8 +59787,8 @@
               "coreIds": [
                 "Query qualification renders Welsh detail and English fallback with the host Markdown renderer"
               ],
-              "status": "partial",
-              "note": "Core renders populated detail with configured Markdown through the public qualification module. Initial mounting without a supplied detail remains open."
+              "status": "mapped",
+              "note": "Core creates the public detail component directly, supplies no input and runs change detection. The empty render has no heading or Markdown."
             }
           ]
         },
@@ -59831,7 +59831,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Core constructs the event-completion wrapper with a stub child and verifies its wiring. The qualification fixture mounts a populated detail. The source construction case without a supplied detail remains partial.",
+      "rationale": "The required Core contracts cover both pinned construction assertions. Core mounts the qualifying-question detail without an input, and mounts the event-completion wrapper with a stub child as in Toolkit.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts#L19-L27",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-event-completion/query-event-completion.component.spec.ts#L23-L31",
@@ -59848,7 +59848,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The qualifying-question fixture supplies Markdown. Empty or missing Markdown rendering remains unverified by this mapping.",
+        "The no-input detail fixture establishes initial rendering. A supplied detail object with empty or missing Markdown and real consumer integration remain outside this mapping.",
         "The completion fixture uses a stub child. Actual event completion, authorization and persistence remain unverified."
       ]
     },
