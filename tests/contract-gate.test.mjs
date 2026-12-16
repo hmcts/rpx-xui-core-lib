@@ -845,7 +845,7 @@ addedBrowserJourneys.push('selected case removal can be cancelled and reflected 
   'selected case accordion references its own content', 'selected case accordion can be operated with the keyboard',
   'selected case controls have no automated accessibility violations', 'sharing requires a change and adds a selected user',
   'sharing can remove a selected existing user from all cases', 'sharing does not change when Remove is clicked without a selection',
-  'sharing renders the empty case state and keeps Add disabled after selecting a person', 'sharing user lookup has its visible label and accessible description',
+  'sharing renders the empty case state and keeps Add disabled after selecting a person', 'sharing shows an empty access list and emits only the deselected case', 'sharing user lookup has its visible label and accessible description',
   'sharing cannot add a person before an autocomplete selection', 'selected cases keep user identifiers unique across multiple cases', 'sharing preserves a caller supplied user lookup label', 'sharing refreshes a typed search when users finish loading',
   'sharing gallery starts without Angular routing errors', 'selected cases gallery starts without Angular routing errors',
   'simultaneous sharing forms retain separate cases', 'simultaneous sharing forms retain their own accessible labels', 'prefixed sharing forms have unique IDs and show their own errors', 'sharing error links work with valid ID prefixes containing punctuation', 'sharing forms distinguish the same case in each accordion');

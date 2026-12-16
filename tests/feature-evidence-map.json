@@ -4265,6 +4265,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "sharing shows an empty access list and emits only the deselected case",
+            "feature": "selected-cases"
+          },
+          {
+            "projectName": "chromium",
             "title": "sharing user lookup has its visible label and accessible description",
             "feature": "selected-cases"
           },

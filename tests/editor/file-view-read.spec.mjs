@@ -113,11 +113,23 @@ test('opens the selected document through the action menu with Enter', async ({ 
 });
 
 test('opens the move-folder dialog from an authorized document menu', async ({ page }) => {
-  await openDocumentActions(page, 'Lager encyclopedia\\.pdf');
+  const controls = await openDocumentActions(page, 'Lager encyclopedia\\.pdf');
   await page.getByText('Change folder', { exact: true }).click();
 
   const dialog = page.locator('mat-dialog-container');
   await expect(dialog.getByRole('heading', { name: 'Move File' })).toBeVisible();
+  await dialog.getByRole('radio', { name: 'Folder icon Wines', exact: true }).check();
+
+  const close = dialog.getByRole('button', { name: 'Close', exact: true });
+  await close.focus();
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Space');
+
+  await expect(dialog).toBeHidden();
+  const sourceFolderToggle = page.getByRole('button', { name: 'Beers folder, 3 documents', exact: true });
+  const sourceFolder = controls.getByRole('treeitem').filter({ has: sourceFolderToggle });
+  await expect(sourceFolder.getByRole('button', { name: 'Lager encyclopedia.pdf', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('core-file-view-moves') ?? '[]'))).toEqual([]);
 });
 
 test('moves the selected document to its destination folder after the reader reloads', async ({ page }) => {
