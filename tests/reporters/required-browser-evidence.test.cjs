@@ -478,6 +478,7 @@ task-lookups|task name reuses the session cache after reload without another req
 i18n|switches English and Welsh with the keyboard after replacing the language control
 i18n|has no Axe violations in English and translated Welsh states
 i18n|uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback
+i18n|refreshes a Welsh cache entry written by Core when it has expired
 i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
 i18n|keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback
 selected-cases|sharing can remove one assignee when another remains assigned

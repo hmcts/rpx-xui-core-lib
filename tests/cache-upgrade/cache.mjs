@@ -22,7 +22,11 @@ export async function readCache(page) {
 }
 
 export async function expireCachedTranslation(page) {
-  await page.evaluate(() => new Promise((resolve, reject) => {
+  await setCachedTranslationValidity(page, { phrase: 'Hello world', lang: 'cy', validity: '2000-01-01T00:00:00.000Z' });
+}
+
+export async function setCachedTranslationValidity(page, { phrase, lang, validity }) {
+  await page.evaluate(target => new Promise((resolve, reject) => {
     const open = indexedDB.open('RpxTranslations');
     open.onerror = () => reject(new Error('Failed to open translation cache', { cause: open.error }));
     open.onsuccess = () => {
@@ -34,10 +38,10 @@ export async function expireCachedTranslation(page) {
         read.onsuccess = () => {
           let row;
           for (const item of read.result) {
-            if (item.phrase === 'Hello world' && item.lang === 'cy') { row = item; break; }
+            if (item.phrase === target.phrase && item.lang === target.lang) { row = item; break; }
           }
           if (!row) { transaction.abort(); return; }
-          row.validity = '2000-01-01T00:00:00.000Z';
+          row.validity = target.validity;
           store.put(row);
         };
         transaction.oncomplete = () => { db.close(); resolve(undefined); };
@@ -47,5 +51,5 @@ export async function expireCachedTranslation(page) {
         reject(new Error('Failed to expire translation cache row', { cause: error }));
       }
     };
-  }));
+  }), { phrase, lang, validity });
 }

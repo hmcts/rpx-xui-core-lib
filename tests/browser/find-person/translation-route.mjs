@@ -1,7 +1,7 @@
-export async function delayWelshTranslation(page, response) {
+export async function delayWelshTranslation(page, response, target = '**/translations/cy') {
   let release = () => {};
   const gate = new Promise(resolve => { release = () => resolve(undefined); });
-  await page.route('**/translations/cy', async route => {
+  await page.route(target, async route => {
     await gate;
     await response(route);
   });

@@ -674,6 +674,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "refreshes a Welsh cache entry written by Core when it has expired",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
             "title": "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
             "feature": "i18n"
           },
