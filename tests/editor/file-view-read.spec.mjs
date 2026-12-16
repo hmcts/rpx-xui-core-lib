@@ -210,3 +210,16 @@ test('renders an empty case-file shell when no categories or documents are retur
   await expect(page.locator('ccd-case-file-view-field').getByRole('treeitem')).toHaveCount(0);
   await expect(page.locator('mv-media-viewer')).toHaveCount(0);
 });
+
+test('renders the READONLY Case file launcher through both public field wrappers', async ({ page }) => {
+  await page.goto('/?file-view-read&case-file-palette');
+
+  for (const mode of ['read', 'write']) {
+    await test.step(`render case file through the public ${mode} wrapper`, async () => {
+      const viewer = page.locator(`ccd-field-${mode} ccd-case-file-view-field`);
+      await expect(viewer.getByRole('heading', { name: 'Case file', exact: true })).toBeVisible();
+      const documentTree = viewer.getByRole('tree', { name: 'Case documents', exact: true });
+      await expect(documentTree.getByRole('button', { name: 'Beers folder, 3 documents', exact: true })).toBeVisible();
+    });
+  }
+});

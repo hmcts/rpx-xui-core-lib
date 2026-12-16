@@ -1104,6 +1104,35 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
     assert.equal(sourceCase?.status, 'partial');
     assert.deepEqual(sourceCase?.coreIds, [combinedBrowser]);
   }
+  const repeatSelection = {
+    projectName: 'chromium',
+    title: 'resumed typing clears the selected person while retaining selection history',
+    feature: 'find-person',
+    file: 'tests/browser/find-person/person.spec.mjs'
+  };
+  const judicialUnit = 'judicial search excludes already selected people and forwards search options';
+  const servicePath = 'projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts';
+  const judicialCase = 'should return judicial or CTSC people for judicial person roles';
+  const service = group?.legacy.find(item => item.path === servicePath);
+  const serviceInventory = currentOverlay?.testFiles.find(item => item.path === servicePath);
+  assert.equal(serviceInventory?.disposition, 'partial');
+  assert.deepEqual([serviceInventory?.sourceSpecSha256, serviceInventory?.caseInventory], [
+    '2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }
+  ]);
+  const repeatCase = service?.caseMappings.find(item => item.sourceScenario === judicialCase);
+  assert.deepEqual([repeatCase?.sourceLine, repeatCase?.status, repeatCase?.coreIds], [324, 'partial', [judicialUnit, repeatSelection]]);
+  assert.equal(ledger.groups.flatMap(item => item.legacy.filter(record => record.path === servicePath))
+    .filter(record => record.scenarios?.includes(judicialCase)).length, 1);
+  assert.ok(inventory.unit.required.includes(judicialUnit));
+  assert.ok(group.core.some(item => item.lane === 'unit' && item.id === judicialUnit));
+  assert.ok(group.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(repeatSelection)));
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === repeatSelection.title), [repeatSelection]);
+  const personFeature = mapping.features.find(item => item.feature === 'Find person');
+  assert.deepEqual(personFeature?.contracts.browser.filter(item => item.title === repeatSelection.title), [{
+    projectName: repeatSelection.projectName,
+    title: repeatSelection.title,
+    feature: repeatSelection.feature
+  }]);
   assert.ok(group?.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(combinedBrowser)));
   assert.ok(inventory.browser.required.some(item => JSON.stringify(item) === JSON.stringify(combinedBrowser)));
   assert.ok(mapping.features.find(item => item.feature === 'Find person')?.contracts.browser.some(
@@ -2124,6 +2153,71 @@ test('Toolkit SearchResult maps multi-state paging at the reviewed source revisi
     assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === id), id);
     assert.ok(inventory.editorUnit.required.includes(id), id);
     assert.ok(feature?.contracts.editorUnit.includes(id), id);
+  }
+});
+
+test('Toolkit fixed and dynamic multiselect writer cases retain exact source and Editor links', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const current = toolkit.sourceOverlays.find(overlay => overlay.revision === revision);
+  const palette = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/';
+  const expected = [
+    {
+      groupId: 'toolkit-dynamic-choice-write-parity',
+      path: palette + 'dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts',
+      historic: '240c7d3ed85288b51f1f2fca7094747ae72addd58f5f8bd34161767ec9b84298',
+      digest: '1c6658581416153f3f56e1795ae2ede42b1f33faf34dcd4049c0a550b4b56565',
+      status: 'mapped',
+      lines: [130, 134, 140, 150, 193, 199, 231, 237],
+    },
+    {
+      groupId: 'toolkit-multi-select-list-writer-parity',
+      path: palette + 'multi-select-list/write-multi-select-list-field.component.spec.ts',
+      historic: '3587b748939e05b6e3bbc6ba3fcd98cdebb4198ce81cb2e209f8e5155af9e294',
+      digest: '861c6def1791b065ffd68f7660d54fa93092e57d95d82ebff6da44ac57395487',
+      status: 'mapped',
+      lines: [79, 83, 89, 99, 109, 120],
+    },
+  ];
+  for (const entry of expected) {
+    const counts = { active: entry.lines.length, skipped: 0 };
+    const prior = toolkit.testFiles.find(item => item.path === entry.path);
+    const now = current?.testFiles.find(item => item.path === entry.path);
+    const group = ledger.groups.find(item => item.id === entry.groupId);
+    const spec = group?.legacy.find(item => item.path === entry.path);
+    assert.deepEqual([prior?.sourceSpecSha256, prior?.caseInventory], [entry.historic, counts], entry.path);
+    assert.equal(prior.disposition, entry.status, entry.path);
+    assert.deepEqual([now?.disposition, now?.sourceSpecSha256, now?.caseInventory],
+      [entry.status, entry.digest, counts], entry.path);
+    assert.deepEqual([spec?.sourceSpecSha256, spec?.caseInventory, spec?.skippedScenarios],
+      [entry.digest, counts, []], entry.path);
+    assert.ok(spec?.runner.endsWith(revision));
+    assert.deepEqual(spec?.caseMappings.map(item => item.sourceLine), entry.lines);
+    assert.deepEqual(spec.caseMappings.map(item => item.sourceScenario), spec.scenarios);
+    assert.deepEqual(spec.caseMappings.map(item => item.status),
+      entry.lines.map((_, index) => index === 0 ? entry.status : 'mapped'));
+    assert.ok(group.evidence.some(item => item.endsWith('/' + toolkit.revision + '/' + entry.path)));
+    assert.ok(group.evidence.some(item => item.endsWith('/' + revision + '/' + entry.path)));
+    for (const item of spec.caseMappings) {
+      assert.ok(item.coreIds.length > 0, item.sourceScenario);
+      for (const id of item.coreIds) {
+        assert.ok(group.core.some(contract => contract.lane === 'editorUnit' && contract.id === id), id);
+        assert.ok(requiredSpecs.includes(id) && inventory.editorUnit.required.includes(id), id);
+      }
+    }
+    assert.equal(group.owner.acceptance, 'pending');
+    assert.equal(group.consumerAcceptance, 'pending');
+    if (entry.groupId === 'toolkit-dynamic-choice-write-parity') {
+      const added = spec.caseMappings.filter(item => item.sourceScenario === 'should add value to checkbox when selected');
+      assert.deepEqual(added.map(item => [item.sourceLine, item.sourceContext, item.coreIds]), [
+        [199, 'Null Value Dynamic Case Field',
+          ['Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option']],
+        [237, 'Object Value Dynamic Case Field',
+          ['Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option']],
+      ]);
+    }
   }
 });
 
@@ -4920,7 +5014,6 @@ test('Toolkit palette maps the pinned unsupported fallback through both public w
   const toolkit = ledger.sources.toolkit;
   const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
   const path = 'playwright_tests/tests/palette-dispatch.negative.spec.ts';
-  const positivePath = 'playwright_tests/tests/palette-dispatch.positive.spec.ts';
   const hash = '304c3169b5f8864b6d94d54cd33424388c84b6f8928725fd3805537ace81dc7a';
   const counts = { active: 1, skipped: 0 };
   const scenario = 'shows the unsupported fallback for unknown field types and launcher arguments in both modes';
@@ -4939,8 +5032,6 @@ test('Toolkit palette maps the pinned unsupported fallback through both public w
     assert.deepEqual(records?.filter(item => item.path === path)
       .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
   }
-  assert.equal(toolkit.testFiles.find(item => item.path === positivePath)?.disposition, 'unassessed');
-  assert.ok(!current.testFiles.some(item => item.path === positivePath));
   assert.equal(group?.legacy.length, 1);
   const [source] = group.legacy;
   assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios], [path, hash, counts, [scenario]]);
@@ -4950,6 +5041,41 @@ test('Toolkit palette maps the pinned unsupported fallback through both public w
   assert.deepEqual(inventory.browser.required.filter(item => item.title === core.title), [core]);
   const feature = mapping.features.find(item => item.feature === 'Toolkit field controls');
   assert.deepEqual(feature?.contracts.browser.filter(item => item.title === core.title), [core]);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit palette maps the pinned READONLY Case file launcher through both public wrappers', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const path = 'playwright_tests/tests/palette-dispatch.positive.spec.ts';
+  const hash = '84319f50092c05fbf61994b8a43aa759d5629219661fcde7b4caa10b7dfc5d43';
+  const counts = { active: 1, skipped: 0 };
+  const scenario = 'uses ComponentLauncher arguments for read and write dispatch';
+  const group = ledger.groups.find(item => item.id === 'toolkit-palette-case-file-dispatch');
+  const core = {
+    projectName: 'chromium',
+    title: 'renders the READONLY Case file launcher through both public field wrappers',
+    file: 'tests/editor/file-view-read.spec.mjs'
+  };
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+
+  for (const records of [toolkit.testFiles, current?.testFiles]) {
+    assert.deepEqual(records?.filter(item => item.path === path)
+      .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
+  }
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios], [path, hash, counts, [scenario]]);
+  assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+    [[scenario, 5, 'mapped', [core.title]]]);
+  assert.deepEqual(group.core, [{ lane: 'editorDrivers', id: core }]);
+  assert.deepEqual(inventory.editorDrivers.required.filter(item => item.title === core.title), [core]);
+  const feature = mapping.features.find(item => item.feature === 'Case editor: migrated case-file folders');
+  assert.deepEqual(feature?.contracts.editorDrivers.filter(item => item.title === core.title),
+    [{ projectName: core.projectName, title: core.title }]);
+  assert.ok(group.gaps.some(gap => /synthetic categories/i.test(gap) && /HTTP-backed rendering/i.test(gap)));
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });
