@@ -2572,6 +2572,35 @@ test('Toolkit field display pipe crosswalk maps every active source scenario to 
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit mixed identity controls maps each pinned source case to the one required Editor contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const path = 'playwright_tests/tests/identity-controls.positive.spec.ts';
+  const hash = 'a8e539aa756d53059ec1ae255c4501d57f073c14b9bfb92deaeac979b610b83b';
+  const id = 'Toolkit identity controls public composition edits and clears an optional note while retaining the read-only identity controls';
+  const toolkit = ledger.sources.toolkit;
+  const source = toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-identity-controls-composition');
+  const legacy = group?.legacy.find(item => item.path === path);
+  const cases = [
+    ['renders read-only identity controls and keeps mixed form editable', 5, 'mapped', [id]],
+    ['clears an optional editable value without changing the read-only case link', 17, 'mapped', [id]]
+  ];
+
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.match(legacy?.runner ?? '', /1323f52f622aa8ca2f3af9adef120edf8124d089/);
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
+    ['mapped', hash, { active: 2, skipped: 0 }]);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory, legacy?.scenarios],
+    [hash, source.caseInventory, cases.map(([title]) => title)]);
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]), cases);
+  assert.deepEqual(group?.core, [{ lane: 'editorUnit', id }]);
+  const feature = mapping.features.find(item => item.feature === 'Case editor: fields and forms');
+  assert.ok(inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id) && feature?.contracts.editorUnit.includes(id));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit CaseLink reader crosswalk maps all four pinned source scenarios to Core component contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));

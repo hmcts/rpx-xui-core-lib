@@ -3080,6 +3080,7 @@
           "FieldWriteComponent should inject component instance as child",
           "FieldWriteComponent should refresh child inputs when host inputs change",
           "FieldWriteComponent should set ignoreMandatory on AddressGlobal child components",
+          "Toolkit identity controls public composition edits and clears an optional note while retaining the read-only identity controls",
           "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing an empty object",
           "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing only an undefined value",
           "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing only null and empty string values",

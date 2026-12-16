@@ -2889,6 +2889,7 @@
   "Toolkit field display pipe parity IsCompoundPipe should identify Complex fields and JudicialUser as NOT compound",
   "Toolkit field display pipe parity EnumDisplayDescriptionPipe create an instance",
   "Toolkit field display pipe parity EnumDisplayDescriptionPipe should transform enum to array of descriptions",
+  "Toolkit identity controls public composition edits and clears an optional note while retaining the read-only identity controls",
   "Toolkit ReadCaseLinkFieldComponent parity render provided reference as link",
   "Toolkit ReadCaseLinkFieldComponent parity render undefined value as empty string",
   "Toolkit ReadCaseLinkFieldComponent parity render null value as empty string",
