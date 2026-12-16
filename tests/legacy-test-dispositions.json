@@ -6119,8 +6119,28 @@
         },
         {
           "revision": "b9ef152b2ea618b1ece97030fb6a00793c3bb931",
-          "note": "Change-scoped Toolkit session guard assessment. The aggregate source inventory is recorded separately.",
+          "note": "Change-scoped Toolkit session guard and query fixture updates. The aggregate source inventory is recorded separately.",
           "testFiles": [
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The attachment fixture URLs are relative at this revision. Declarations, assertions and source line positions are unchanged. The existing 27 mapped and four partial cases retain their dispositions in toolkit-query-check-your-answers-parity.",
+              "sourceSpecSha256": "a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97",
+              "caseInventory": {
+                "active": 31,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-details/query-details.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The attachment fixture URLs are relative at this revision. Declarations, assertions and source line positions are unchanged. The existing ten-scenario comparison in toolkit-query-details-display-and-response-policy retains its original scope; the 27 declarations are the file inventory.",
+              "sourceSpecSha256": "020f10f8954171e6dcc1f5501ebc91c1f149e5670466c56b29243654881145fb",
+              "caseInventory": {
+                "active": 27,
+                "skipped": 0
+              }
+            },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
               "disposition": "partial",
