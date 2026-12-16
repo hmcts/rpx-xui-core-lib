@@ -70,7 +70,7 @@
     "@angular/router": "20.3.36",
     "@axe-core/playwright": "4.14.1",
     "@edium/fsm": "3.0.2",
-    "@hmcts/ccpay-web-component": "6.5.28",
+    "@hmcts/ccpay-web-component": "6.6.1",
     "@hmcts/media-viewer": "4.2.50",
     "@ng-idle/core": "16.0.0",
     "@ng-idle/keepalive": "16.0.0",
