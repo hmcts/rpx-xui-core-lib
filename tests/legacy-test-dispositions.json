@@ -38007,10 +38007,11 @@
             {
               "sourceScenario": "work type single — new typing clears the old record and replacement is the sole submitted value",
               "coreIds": [
+                "FindWorkType single clears on typing and submits only the keyboard replacement",
                 "work-type parent single selection and submit respect subscription lifecycle"
               ],
-              "status": "split-evidence",
-              "note": "Native parent coverage checks replacement and submission state; this source case has no equivalent rendered single-parent browser journey."
+              "status": "mapped",
+              "note": "The rendered public single-select parent clears the earlier record on a native input edit, accepts exactly one presented replacement through Enter, and retains the exact submitted value and displayed label."
             },
             {
               "sourceScenario": "location — native digit keys are rejected while letters and Enter select the exact location",
@@ -38260,6 +38261,15 @@
           "id": {
             "projectName": "chromium",
             "title": "FindWorkType parent clears unmatched draft on submit while retaining committed selection",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindWorkType single clears on typing and submits only the keyboard replacement",
             "feature": "task-lookups",
             "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
           }

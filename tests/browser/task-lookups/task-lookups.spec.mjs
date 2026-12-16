@@ -54,6 +54,56 @@ test('FindWorkType parent clears unmatched draft on submit while retaining commi
   await expect.poll(() => readJsonOutput(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'review', label: 'Review case' }] });
 });
 
+test('FindWorkType single clears on typing and submits only the keyboard replacement', async ({ page }) => {
+  collectPageDiagnostics(page);
+  await page.goto('/task-lookups?parent&single-work-type');
+  const picker = page.locator('xuilib-find-work-type');
+  const input = picker.getByRole('combobox', { name: 'Search for a work type by name', exact: true });
+  const workForm = page.getByTestId('work-form');
+  const review = { key: 'review', label: 'Review case' };
+  const create = { key: 'create', label: 'Create task' };
+
+  async function answerSearch(term, workType) {
+    await expect.poll(() => page.evaluate(
+      query => window.lookupHarness.workTypeTerms().filter(requested => requested === query).length,
+      term
+    )).toBe(1);
+    await page.evaluate(({ query, option }) => {
+      const index = window.lookupHarness.workTypeTerms().indexOf(query);
+      window.lookupHarness.answerWork(index, option.label, option.key);
+    }, { query: term, option: workType });
+  }
+
+  await expect(picker.getByRole('link', { name: 'Add work type', exact: true })).toHaveCount(0);
+  await input.fill('Review');
+  await answerSearch('Review', review);
+  await page.getByRole('option', { name: review.label, exact: true }).click();
+  await expect(input).toHaveValue(review.label);
+  await expect.poll(() => readJsonOutput(workForm)).toEqual({ workTypes: [review] });
+
+  await input.selectText();
+  await input.press('c');
+  await expect(input).toHaveValue('c');
+  await expect.poll(() => readJsonOutput(workForm), {
+    message: 'Typing a new work type must clear the committed single selection before replacement',
+  }).toEqual({ workTypes: [] });
+
+  await input.fill('Create');
+  await answerSearch('Create', create);
+  await expect(page.getByRole('option')).toHaveText([create.label]);
+  const replacement = page.getByRole('option', { name: create.label, exact: true });
+  await expect(replacement).toBeVisible();
+  const activeId = await replacement.getAttribute('id');
+  expect(activeId).toBeTruthy();
+  await expect(input).toHaveAttribute('aria-activedescendant', activeId);
+  await input.press('Enter');
+  await expect.poll(() => readJsonOutput(workForm)).toEqual({ workTypes: [create] });
+
+  await page.getByRole('button', { name: 'Submit work form', exact: true }).click();
+  await expect(input).toHaveValue(create.label);
+  await expect.poll(() => readJsonOutput(workForm)).toEqual({ workTypes: [create] });
+});
+
 test('FindTaskName parent selects and emits the exact nested task record', async ({ page }) => {
   await page.goto('/task-lookups');
   const input = page.locator('#inputSelectTaskName');

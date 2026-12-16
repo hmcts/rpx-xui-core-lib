@@ -3078,6 +3078,7 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   const newBrowserTitles = [
     'FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor',
     'FindWorkType parent clears unmatched draft on submit while retaining committed selection',
+    'FindWorkType single clears on typing and submits only the keyboard replacement',
     'FindTaskName parent selects and emits the exact nested task record',
     'work-type empty results recover to a new keyboard selection'
   ];

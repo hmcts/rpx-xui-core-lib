@@ -13,7 +13,7 @@ const tasks: Subject<unknown[]>[] = [];
 const workTypes: Subject<unknown[]>[] = [];
 const workTypeTerms: string[] = [];
 const taskServices: string[] = [];
-declare global { interface Window { lookupHarness: { counts(): number[]; taskServices(): string[]; workTypeTerms(): string[]; taskOptions(): unknown[]; answerTask(index: number, label: string): void; answerTaskRecord(index: number): void; emptyTask(index: number): void; malformedTask(index: number): void; failTask(index: number): void; answerWork(index: number, label: string): void; answerWorkChoices(index: number): void; emptyWork(index: number): void; failWork(index: number): void } } }
+declare global { interface Window { lookupHarness: { counts(): number[]; taskServices(): string[]; workTypeTerms(): string[]; taskOptions(): unknown[]; answerTask(index: number, label: string): void; answerTaskRecord(index: number): void; emptyTask(index: number): void; malformedTask(index: number): void; failTask(index: number): void; answerWork(index: number, label: string, key?: string): void; answerWorkChoices(index: number): void; emptyWork(index: number): void; failWork(index: number): void } } }
 window.lookupHarness = {
   counts: () => [tasks.length, workTypes.length],
   taskServices: () => [...taskServices],
@@ -27,7 +27,7 @@ window.lookupHarness = {
   emptyTask: index => tasks[index].next([]),
   malformedTask: index => tasks[index].next([{ taskId: 1, taskName: 'Flat' }]),
   failTask: index => tasks[index].error(new Error('synthetic lookup failure')),
-  answerWork: (index, label) => workTypes[index].next([{ key: label, label }]),
+  answerWork: (index, label, key = label) => workTypes[index].next([{ key, label }]),
   answerWorkChoices: index => workTypes[index].next([{ key: 'review', label: 'Review case' }, { key: 'create', label: 'Create task' }]),
   emptyWork: index => workTypes[index].next([]),
   failWork: index => workTypes[index].error(new Error('synthetic lookup failure'))
@@ -49,7 +49,8 @@ window.lookupHarness = {
     @if (retained || remountMode) { <button type="button" (click)="showTask = !showTask">Toggle task component</button> }
     @if (parentMode) {
       <xuilib-find-work-type [form]="workForm" [fields]="fields" [field]="field" [services]="services" [workTypeTitle]="workTypeTitle"
-        [formSubmissionEvent$]="submitEvent" [disabled]="workDisabled"></xuilib-find-work-type>
+        [formSubmissionEvent$]="submitEvent" [disabled]="workDisabled"
+        [enableAddWorkTypeButton]="!singleWorkType"></xuilib-find-work-type>
       <button type="button" (click)="workDisabled = !workDisabled">Toggle work disabled</button>
       <button type="button" (click)="submitEvent.next()">Submit work form</button>
       <pre data-testid="work-form">{{ workForm.value | json }}</pre>
@@ -74,6 +75,7 @@ class TaskLookupsGallery implements AfterViewInit {
   readonly retained = new URLSearchParams(window.location.search).has('retained');
   readonly remountMode = new URLSearchParams(window.location.search).has('remount');
   readonly parentMode = new URLSearchParams(window.location.search).has('parent');
+  readonly singleWorkType = this.parentMode && new URLSearchParams(window.location.search).has('single-work-type');
   readonly duplicates = new URLSearchParams(window.location.search).has('duplicates');
   readonly taskA11y = new URLSearchParams(window.location.search).has('taskA11y');
   readonly customWorkTitle = new URLSearchParams(window.location.search).has('customWorkTitle');
@@ -83,7 +85,7 @@ class TaskLookupsGallery implements AfterViewInit {
   readonly submitEvent = new Subject<void>();
   readonly services = ['ia'];
   readonly fields = [{ name: 'services', options: [{ key: 'ia', label: 'IA' }], minSelected: 0, maxSelected: 1, type: 'checkbox' as const }];
-  readonly field = { name: 'workTypes', options: [], minSelected: 0, maxSelected: 2, type: 'find-work-type' as const, findLocationField: 'services', servicesField: new URLSearchParams(window.location.search).has('cached') ? 'services' : undefined };
+  readonly field = { name: 'workTypes', options: [], minSelected: 0, maxSelected: this.singleWorkType ? 1 : 2, type: 'find-work-type' as const, findLocationField: 'services', servicesField: new URLSearchParams(window.location.search).has('cached') ? 'services' : undefined };
   taskServices = 'IA';
   taskSubtitle = 'Type the name of the task name and select them.';
   workDisabled = new URLSearchParams(window.location.search).has('disabled');

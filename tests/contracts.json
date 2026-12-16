@@ -1459,6 +1459,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "FindWorkType single clears on typing and submits only the keyboard replacement",
+        "feature": "task-lookups",
+        "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "FindTaskName parent selects and emits the exact nested task record",
         "feature": "task-lookups",
         "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
@@ -5726,6 +5732,8 @@
       "Full-access case viewer rendered contracts sorts and filters tabs using actual case values and renders the selected real field reader",
       "Full-access case viewer rendered contracts uses supplied case details before route data and renders later supplied tab changes",
       "Full-access case viewer rendered contracts selects the rendered tab after route navigation and releases route listeners on destroy",
+      "Full-access case viewer rendered contracts selects a visible Welsh case tab from its English fragment and prefers a rendered label",
+      "Full-access case viewer rendered contracts keeps the fragment on the selected case tab when two Welsh labels match",
       "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft",
       "Full-access case viewer rendered contracts filters hidden events and disables the real Go button for callback errors until the selection changes",
       "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case",
