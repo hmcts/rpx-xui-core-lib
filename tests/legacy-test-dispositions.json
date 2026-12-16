@@ -1073,8 +1073,8 @@
                 "active": 16,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "Current slices cover Enforcement routing, partial All-domain result merging and exact-ID exclusion of a previously selected judicial result. Legacy service delegation and consumer acceptance remain open."
+              "disposition": "mapped",
+              "rationale": "The 13 unchanged source cases retain their existing evidence. Three added cases exercise direct public service dispatch for All, Judicial and the four individual worker roles. Consumer and owner acceptance remain open."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
@@ -1222,7 +1222,7 @@
         "testSpecPathCount": 11,
         "testSpecPathManifestSha256": "03c7e3b6736e5015b626c0c2c163667736a9f14fa20d28d7de5af419ac47d6ac",
         "testSpecPathChanges": 0,
-        "reviewStatus": "No test-spec path changes; runtime behavior delta review is incomplete at this current package/docs/lock snapshot."
+        "reviewStatus": "Reviewed current delta: README.md, package.json and yarn.lock only. Playwright dev tooling moves from 1.64.1 to 1.66.0 and adds an explicit playwright-core 1.66.0 dev dependency. Runtime sources and test specifications are unchanged. Overall parity and consumer acceptance remain incomplete."
       },
       "testFiles": [
         {
@@ -1356,8 +1356,13 @@
       "testFiles": [
         {
           "path": "packaged-consumer/tests/header.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The packed public header presents the configured title through its translation pipe. See toolkit-packed-header-title.",
+          "sourceSpecSha256": "a059435ea29ebfd41922383963a38a63ceec7cda821bd8122b354fa1cbe3bd8e",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/jenkins/validate.spec.groovy",
@@ -1615,7 +1620,7 @@
         {
           "path": "playwright_tests/tests/identity-writer.negative.spec.ts",
           "disposition": "partial",
-          "rationale": "Four malformed CaseLink cases map. The four organisation, judicial and staff cases remain open. See toolkit-public-caselink-writer-formats.",
+          "rationale": "6 CaseLink and Organisation cases map. The two judicial and staff cases remain open. See toolkit-public-caselink-writer-formats.",
           "sourceSpecSha256": "09fb860b94e1d65d0686732fcb6f93b49b73dce2f189989fd516da784012a09e",
           "caseInventory": {
             "active": 8,
@@ -1625,7 +1630,7 @@
         {
           "path": "playwright_tests/tests/identity-writer.positive.spec.ts",
           "disposition": "partial",
-          "rationale": "Three CaseLink formats map. The three organisation, judicial and staff cases remain open. See toolkit-public-caselink-writer-formats.",
+          "rationale": "4 CaseLink and Organisation cases map. The two judicial and staff cases remain open. See toolkit-public-caselink-writer-formats.",
           "sourceSpecSha256": "30118953f5bdcf77f2e75a16ce9b6a63081f90465a50c3797f1b25e2c4b54427",
           "caseInventory": {
             "active": 6,
@@ -25939,6 +25944,7 @@
             {
               "sourceScenario": "should return judicial and caseworker people for all person roles",
               "coreIds": [
+                "find-person role lookup forwards options to both All branches and preserves result order and duplicates",
                 {
                   "projectName": "chromium",
                   "title": "FindPerson waits for both all-role lookups before showing judicial-first results",
@@ -25946,13 +25952,15 @@
                   "file": "tests/browser/find-person/person.spec.mjs"
                 }
               ],
-              "status": "partial",
-              "note": "The Core browser contract verifies both lookups and combined results through the public component. Legacy findByPersonRole forwarding of true and an assigned-user array to both callers stays unproven."
+              "status": "mapped",
+              "note": "The public service forwards the same search, service, true user flag and assigned-user array to both callers and preserves judicial-first concatenation. The rendered component contract remains additional evidence.",
+              "sourceLine": 294
             },
             {
               "sourceScenario": "should return judicial or CTSC people for judicial person roles",
               "sourceLine": 324,
               "coreIds": [
+                "find-person role lookup sends only the selected branch and empty fallback requests nothing",
                 "judicial search excludes already selected people and forwards search options",
                 {
                   "projectName": "chromium",
@@ -25961,8 +25969,8 @@
                   "file": "tests/browser/find-person/person.spec.mjs"
                 }
               ],
-              "status": "partial",
-              "note": "Core excludes an already selected judicial result by exact ID in the component. The browser test retains the other result despite a shared ID prefix and excludes the prior result even when its display name changes. The native test witnesses the local judicial options. Legacy findByPersonRole delegation, including its true flag and assigned-user array on that service call, and consumer provider wiring remain unverified by the rendered check."
+              "status": "mapped",
+              "note": "The public service forwards all Judicial options, makes no worker lookup and excludes the exact selected ID. Existing component and browser tests prove selection history separately."
             }
           ]
         }
@@ -26058,13 +26066,25 @@
             "feature": "find-person",
             "file": "tests/browser/find-person/person.spec.mjs"
           }
+        },
+        {
+          "lane": "unit",
+          "id": "find-person role lookup forwards options to both All branches and preserves result order and duplicates"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person role lookup sends only the selected branch and empty fallback requests nothing"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person All role lookup propagates the original branch error without emitting results"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/find-person"
       ],
       "disposition": "reuse",
-      "rationale": "Core has combined browser evidence for the All-domain requests and selection-history behavior, plus partial evidence for the pinned component and service cases. Other pinned browser journeys retain their split evidence.",
+      "rationale": "Direct native evidence covers public service forwarding and result order. Rendered browser evidence covers both All-domain requests and selection history, while the pinned component delegation scenario retains partial coverage.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.spec.ts",
         "tests/find-person-component/contracts.test.mjs",
@@ -58665,10 +58685,12 @@
             {
               "sourceScenario": "should return caseworkers or admins or CTSC or Enforcement people for CTSC, LEGAL OPS, ADMIN, ENFORCEMENT person roles",
               "coreIds": [
+                "find-person role lookup sends only the selected branch and empty fallback requests nothing",
                 "find-person Enforcement role filters categories and preserves source role precedence"
               ],
               "status": "mapped",
-              "note": "Core forwards the Enforcement role and exact search/service/user/assigned-user options, returns the Enforcement-only worker, and keeps the existing precedence for a worker also holding Legal Operations. The component forwarding contract is additional Core coverage beyond this source service case."
+              "note": "The public service forwards exact search, role, service, true user flag and assigned-user options for CTSC, Legal Operations, Admin and Enforcement. Existing service and component tests separately verify Enforcement filtering and role precedence.",
+              "sourceLine": 346
             }
           ]
         }
@@ -58685,6 +58707,10 @@
         {
           "lane": "unit",
           "id": "find-person preserves public mapping state and role precedence"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person role lookup sends only the selected branch and empty fallback requests nothing"
         }
       ],
       "entryPoints": [
@@ -61449,7 +61475,7 @@
     {
       "id": "toolkit-public-caselink-writer-formats",
       "family": "toolkit",
-      "contract": "The public CaseLink writer accepts all three pinned formats and recovers from all four malformed values.",
+      "contract": "The public CaseLink writer covers the pinned reference formats. The Organisation writer preserves identity through search, selection, clearing, replacement and empty-catalogue handling.",
       "legacy": [
         {
           "path": "playwright_tests/tests/identity-writer.positive.spec.ts",
@@ -61498,9 +61524,16 @@
             {
               "sourceScenario": "selects, clears and replaces an organisation with exact ID and name",
               "sourceLine": 17,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The remaining identity flow is outside the exact CaseLink checks and stays open for current consumer evidence."
+              "status": "mapped",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "reference writers recover an unmatched organisation search and select, clear and replace both identity fields",
+                  "feature": "reference-writers",
+                  "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+                }
+              ],
+              "note": "The publicly mounted writer selects by postcode, sends the exact organisation ID and name, clears both fields and re-enables search, then captures the replacement selected by name."
             },
             {
               "sourceScenario": "serializes a judicial selection and clears both identity keys on deletion",
@@ -61576,16 +61609,30 @@
             {
               "sourceScenario": "typing an unmatched organisation preserves an empty payload and recovers",
               "sourceLine": 21,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The remaining identity flow is outside the exact CaseLink checks and stays open for current consumer evidence."
+              "status": "mapped",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "reference writers recover an unmatched organisation search and select, clear and replace both identity fields",
+                  "feature": "reference-writers",
+                  "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+                }
+              ],
+              "note": "The publicly mounted writer displays the no-results message and no Select action, and captures two null identity fields. Entering a valid postcode recovers to the expected first exact identity."
             },
             {
               "sourceScenario": "reports unavailable organisation data without allowing a selection",
               "sourceLine": 32,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The remaining identity flow is outside the exact CaseLink checks and stays open for current consumer evidence."
+              "status": "mapped",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "reference writers show unavailable organisation data without search or selection and retain empty identity fields",
+                  "feature": "reference-writers",
+                  "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+                }
+              ],
+              "note": "An empty synthetic catalogue displays the exact unavailable message with no search or Select controls, and both captured identity fields are null."
             },
             {
               "sourceScenario": "Judicial assignee rejects unmatched free text and recovers after a service failure",
@@ -61622,16 +61669,37 @@
             "feature": "reference-writers",
             "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers recover an unmatched organisation search and select, clear and replace both identity fields",
+            "feature": "reference-writers",
+            "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers show unavailable organisation data without search or selection and retain empty identity fields",
+            "feature": "reference-writers",
+            "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The public CaseLink writer accepts all three pinned formats and recovers from all four malformed values.",
+      "rationale": "Rendered Gallery contracts exercise the pinned CaseLink formats and the synthetic Organisation catalogue through real public writer controls and captured form state.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.positive.spec.ts#L9-L14",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.negative.spec.ts#L9-L18",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.positive.spec.ts#L17-L29",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.negative.spec.ts#L21-L29",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.negative.spec.ts#L32-L38",
         "apps/test-host/reference-writers.ts",
         "tests/browser/reference-writers/reference-writers.spec.mjs",
         "tests/contracts.json"
@@ -61643,7 +61711,62 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The two fixture files also assess organisation, judicial and staff inputs. Those seven separate cases remain open in this crosswalk. Application admission and acceptance remain pending."
+        "Four judicial and staff source journeys remain unmapped in this crosswalk. The Organisation catalogue is synthetic. Transport failure, consuming application admission and owner acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-packed-header-title",
+      "family": "toolkit",
+      "contract": "The installed public header displays the title supplied by its consumer.",
+      "legacy": [
+        {
+          "path": "packaged-consumer/tests/header.spec.ts",
+          "runner": "Toolkit installed-package Playwright Chromium at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "a059435ea29ebfd41922383963a38a63ceec7cda821bd8122b354fa1cbe3bd8e",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders a component from the packed toolkit"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "renders a component from the packed toolkit",
+              "sourceLine": 3,
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit shell consumer renders the configured title through the public header module"
+              ],
+              "note": "The installed Header module passes the supplied title through its translation pipe and renders the stubbed translation in the real banner."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit shell consumer renders the configured title through the public header module"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-header"
+      ],
+      "disposition": "reuse",
+      "rationale": "The public Header module renders the configured title from the installed archive using the real header template.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/packaged-consumer/tests/header.spec.ts#L3-L6",
+        "tests/editor/toolkit-shell-identity.spec.ts",
+        "tests/editor/packed.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The Core packed fixture uses the installed public header with linked test tooling and local translation. Application installation, canonical translation identity and adoption remain open."
       ]
     },
     {

@@ -355,6 +355,94 @@ test('find-person repeated cold subscriptions retain their request snapshot', ()
   assert.equal(service.assignedUser, 'b');
 });
 
+test('find-person role lookup forwards options to both All branches and preserves result order and duplicates', t => {
+  const { service, calls } = fixture();
+  const judicialSearch = t.mock.method(service, 'find');
+  const caseworkerSearch = t.mock.method(service, 'findCaseworkers');
+  const assignedUser = ['assigned'];
+  const searchOptions = { searchTerm: 'Alex', userRole: PersonRole.ALL, services: ['IA'], userIncluded: true, assignedUser };
+  const judicial = { id: 'shared', name: 'Alex Judicial', email: 'judicial@example.test', domain: PersonRole.JUDICIAL };
+  const worker = { idamId: 'shared', firstName: 'Alex', lastName: 'Caseworker', email: 'worker@example.test', roleCategories: [] };
+  const received = [];
+
+  service.findByPersonRole('Alex', PersonRole.ALL, [judicial], 'IA', true, assignedUser).subscribe(value => received.push(value));
+
+  assert.deepEqual(judicialSearch.mock.calls.map(call => call.arguments), [[searchOptions]]);
+  assert.deepEqual(caseworkerSearch.mock.calls.map(call => call.arguments), [[searchOptions]]);
+  assert.deepEqual(calls.map(({ url, body }) => ({ url, body })), [
+    { url: '/workallocation/findPerson', body: { searchOptions } },
+    { url: '/workallocation/caseworker/getUsersByServiceName', body: { services: ['IA'], term: 'Alex' } }
+  ]);
+
+  calls[1].response.next([worker, { ...worker, idamId: 'assigned' }]);
+  assert.deepEqual(received, []);
+  calls[0].response.next([judicial, { ...judicial, id: 'assigned' }]);
+  assert.deepEqual(received, [[judicial, {
+    id: 'shared', name: 'Alex Caseworker', email: 'worker@example.test', domain: PersonRole.LEGAL_OPERATIONS
+  }]]);
+});
+
+test('find-person role lookup sends only the selected branch and empty fallback requests nothing', t => {
+  const { service, calls } = fixture();
+  const judicialSearch = t.mock.method(service, 'find');
+  const caseworkerSearch = t.mock.method(service, 'findCaseworkers');
+  const assignedUser = ['assigned'];
+  const target = { id: 'selected-extra', name: 'Alex Judicial', email: 'judicial@example.test', domain: PersonRole.JUDICIAL };
+  const received = [];
+  service.findByPersonRole('Alex', PersonRole.JUDICIAL, [{ ...target, id: 'selected' }], 'IA', true, assignedUser)
+    .subscribe(value => received.push(value));
+
+  assert.deepEqual(judicialSearch.mock.calls.map(call => call.arguments), [[{
+    searchTerm: 'Alex', userRole: PersonRole.JUDICIAL, services: ['IA'], userIncluded: true, assignedUser
+  }]]);
+  assert.equal(caseworkerSearch.mock.callCount(), 0);
+  assert.equal(calls.length, 1);
+  calls[0].response.next([target, { ...target, id: 'selected' }, { ...target, id: 'assigned' }]);
+  assert.deepEqual(received, [[target]]);
+
+  const workerCases = [
+    { role: PersonRole.CTSC, category: RoleCategory.CTSC },
+    { role: PersonRole.LEGAL_OPERATIONS, category: RoleCategory.LEGAL_OPERATIONS },
+    { role: PersonRole.ADMIN, category: RoleCategory.ADMIN },
+    { role: PersonRole.ENFORCEMENT, category: RoleCategory.ENFORCEMENT }
+  ];
+  for (const { role, category } of workerCases) {
+    const worker = { idamId: 'available', firstName: 'Alex', lastName: 'Worker', email: 'alex@example.test', roleCategories: [category] };
+    let result;
+    service.findByPersonRole('Alex', role, [], 'IA', true, assignedUser).subscribe(value => result = value);
+    const request = calls.at(-1);
+    assert.equal(request.url, '/workallocation/caseworker/getUsersByServiceName');
+    assert.deepEqual(request.body, { services: ['IA'], term: 'Alex' });
+    request.response.next([worker, { ...worker, idamId: 'assigned' }]);
+    assert.deepEqual(result, [{ id: 'available', name: 'Alex Worker', email: 'alex@example.test', domain: role }]);
+  }
+  assert.deepEqual(caseworkerSearch.mock.calls.map(call => call.arguments), workerCases.map(({ role }) => [{
+    searchTerm: 'Alex', userRole: role, services: ['IA'], userIncluded: true, assignedUser
+  }]));
+  assert.equal(judicialSearch.mock.callCount(), 1);
+  assert.equal(calls.length, 5);
+
+  const unknownRole = /** @type {PersonRole} */ (/** @type {unknown} */ (undefined));
+  service.findByPersonRole('Alex', unknownRole, [], 'IA').subscribe(value => received.push(value));
+  assert.deepEqual(received, [[target], []]);
+  assert.equal(calls.length, 5);
+});
+
+test('find-person All role lookup propagates the original branch error without emitting results', () => {
+  const { service, calls } = fixture();
+  const received = [];
+  const errors = [];
+  const failure = new Error('Synthetic caseworker search failure');
+  service.findByPersonRole('Alex', PersonRole.ALL, [], 'IA')
+    .subscribe({ next: value => received.push(value), error: error => errors.push(error) });
+
+  calls[0].response.next([{ id: 'judicial' }]);
+  calls[1].response.error(failure);
+  assert.deepEqual(received, []);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0], failure);
+});
+
 test('judicial search forwards its request and response', () => {
   const { service, calls } = fixture();
   let result;

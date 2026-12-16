@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of, zip } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
   Caseworker,
@@ -8,6 +8,7 @@ import {
   getRoleCategory,
   JudicialUserModel,
   Person,
+  PersonRole,
   RoleCategory,
   SearchOptions
 } from './models';
@@ -97,6 +98,42 @@ export class FindAPersonService {
       return finalPeopleList.filter((person) => person && person.id !== assignedUser);
     }
     return finalPeopleList.filter((person) => person && !assignedUser.includes(person.id));
+  }
+
+  public findByPersonRole(
+    searchTerm: string,
+    personRole: PersonRole,
+    selectedPersons: Person[],
+    services: string,
+    userIncluded?: boolean,
+    assignedUser?: string | string[]
+  ): Observable<Person[]> {
+    const searchOptions = (): SearchOptions => ({
+      searchTerm,
+      userRole: personRole,
+      services: [services],
+      userIncluded,
+      assignedUser
+    });
+
+    switch (personRole) {
+      case PersonRole.JUDICIAL:
+        return this.find(searchOptions()).pipe(map(people => {
+          const selectedIds = selectedPersons.map(({ id }) => id);
+          return people.filter(({ id }) => !selectedIds.includes(id));
+        }));
+      case PersonRole.ALL:
+        return zip(this.find(searchOptions()), this.findCaseworkers(searchOptions())).pipe(
+          map(([judicial, caseworkers]) => judicial.concat(caseworkers))
+        );
+      case PersonRole.CTSC:
+      case PersonRole.LEGAL_OPERATIONS:
+      case PersonRole.ADMIN:
+      case PersonRole.ENFORCEMENT:
+        return this.findCaseworkers(searchOptions());
+      default:
+        return of([]);
+    }
   }
 
   public searchJudicial(value: string, serviceId: string): Observable<JudicialUserModel[]> {

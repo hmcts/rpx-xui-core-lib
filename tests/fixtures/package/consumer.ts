@@ -112,12 +112,16 @@ import {
   getRoleCategory,
   getRoleCategoryForWorkAllocation,
   getRoleCategoryTitle,
+  type Person,
   type SearchOptions,
   PersonRole,
   RoleCategory,
 } from '@hmcts/rpx-xui-core-lib/ui/find-person';
 export { FindPersonModule, FindPersonComponent, FindAPersonService };
 export const personSearch: SearchOptions = { searchTerm: 'test', userRole: PersonRole.ADMIN, services: ['test'] };
+export function searchPeopleByRole(service: FindAPersonService, selected: Person[]): import('rxjs').Observable<Person[]> {
+  return service.findByPersonRole('test', PersonRole.ALL, selected, 'test', true, ['assigned']);
+}
 export const personRoleCategoryTitle: string = getRoleCategoryTitle(RoleCategory.JUDICIAL);
 export const personRoleCategory: RoleCategory = getRoleCategory(PersonRole.JUDICIAL);
 export const workAllocationCategory: RoleCategory | null = getRoleCategoryForWorkAllocation(PersonRole.ALL);

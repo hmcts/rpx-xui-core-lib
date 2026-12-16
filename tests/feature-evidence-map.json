@@ -2029,6 +2029,9 @@
           "find-person PersonModel maps task assignment roles with the All fallback",
           "find-person requests specific caseworkers and preserves role mapping and current-user retention",
           "find-person preserves empty results and forwards request failures",
+          "find-person role lookup forwards options to both All branches and preserves result order and duplicates",
+          "find-person role lookup sends only the selected branch and empty fallback requests nothing",
+          "find-person All role lookup propagates the original branch error without emitting results",
           "find-person explicit injection alias shares a service and child override stays distinct",
           "find-person snapshots an assigned-user array before a judicial response",
           "find-person forwards options and excludes only exact assigned judicial IDs",
@@ -5986,6 +5989,21 @@
           {
             "projectName": "chromium",
             "title": "reference writers reject all four malformed CaseLinks and recover on the same control"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit Organisation writer",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "reference writers recover an unmatched organisation search and select, clear and replace both identity fields"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reference writers show unavailable organisation data without search or selection and retain empty identity fields"
           }
         ]
       }

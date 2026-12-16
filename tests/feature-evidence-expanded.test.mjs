@@ -813,7 +813,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     ['e2e/src/lifecycle.spec.ts', ['3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7', { active: 17, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts', ['39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts', ['50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5', { active: 3, skipped: 0 }, 'mapped']],
@@ -1121,6 +1121,9 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   const allDomain = mappings.find(item => item.sourceScenario === scenarios[1]);
   assert.equal(allDomain?.status, 'split-evidence');
   assert.ok(allDomain?.coreIds.some(id => JSON.stringify(id) === JSON.stringify(combinedBrowser)));
+  const directAll = 'find-person role lookup forwards options to both All branches and preserves result order and duplicates';
+  const directSingle = 'find-person role lookup sends only the selected branch and empty fallback requests nothing';
+  const directFailure = 'find-person All role lookup propagates the original branch error without emitting results';
   const currentOverlay = ledger.sources.common.sourceOverlays.find(
     overlay => overlay.revision === '1594ec65f6262368fb7e013c773961dd59aecf81'
   );
@@ -1134,8 +1137,10 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
     assert.equal(exactSource.sourceSpecSha256, currentInventory.sourceSpecSha256);
     assert.deepEqual(exactSource.caseInventory, currentInventory.caseInventory);
     const sourceCase = exactSource.caseMappings.find(item => item.sourceScenario === scenario);
-    assert.equal(sourceCase?.status, 'partial');
-    assert.deepEqual(sourceCase?.coreIds, [combinedBrowser]);
+    const directService = sourcePath.endsWith('/services/find-person/find-person.service.spec.ts');
+    assert.equal(sourceCase?.status, directService ? 'mapped' : 'partial');
+    assert.deepEqual(sourceCase?.coreIds, directService ? [directAll, combinedBrowser] : [combinedBrowser]);
+    if (directService) assert.equal(sourceCase?.sourceLine, 294);
   }
   const repeatSelection = {
     projectName: 'chromium',
@@ -1148,12 +1153,12 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   const judicialCase = 'should return judicial or CTSC people for judicial person roles';
   const service = group?.legacy.find(item => item.path === servicePath);
   const serviceInventory = currentOverlay?.testFiles.find(item => item.path === servicePath);
-  assert.equal(serviceInventory?.disposition, 'partial');
+  assert.equal(serviceInventory?.disposition, 'mapped');
   assert.deepEqual([serviceInventory?.sourceSpecSha256, serviceInventory?.caseInventory], [
     '2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }
   ]);
   const repeatCase = service?.caseMappings.find(item => item.sourceScenario === judicialCase);
-  assert.deepEqual([repeatCase?.sourceLine, repeatCase?.status, repeatCase?.coreIds], [324, 'partial', [judicialUnit, repeatSelection]]);
+  assert.deepEqual([repeatCase?.sourceLine, repeatCase?.status, repeatCase?.coreIds], [324, 'mapped', [directSingle, judicialUnit, repeatSelection]]);
   assert.equal(ledger.groups.flatMap(item => item.legacy.filter(record => record.path === servicePath))
     .filter(record => record.scenarios?.includes(judicialCase)).length, 1);
   assert.ok(inventory.unit.required.includes(judicialUnit));
@@ -1161,6 +1166,15 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   assert.ok(group.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(repeatSelection)));
   assert.deepEqual(inventory.browser.required.filter(item => item.title === repeatSelection.title), [repeatSelection]);
   const personFeature = mapping.features.find(item => item.feature === 'Find person');
+  for (const id of [directAll, directSingle, directFailure]) {
+    assert.ok(inventory.unit.required.includes(id));
+    assert.ok(personFeature?.contracts.unit.includes(id));
+    assert.ok(group.core.some(contract => contract.lane === 'unit' && contract.id === id));
+  }
+  const enforcement = ledger.groups.find(item => item.id === 'common-find-person-enforcement-role');
+  const workerCase = enforcement?.legacy.find(item => item.path === servicePath)?.caseMappings[0];
+  assert.deepEqual([workerCase?.sourceLine, workerCase?.status, workerCase?.coreIds[0]], [346, 'mapped', directSingle]);
+  assert.ok(enforcement?.core.some(contract => contract.lane === 'unit' && contract.id === directSingle));
   assert.deepEqual(personFeature?.contracts.browser.filter(item => item.title === repeatSelection.title), [{
     projectName: repeatSelection.projectName,
     title: repeatSelection.title,

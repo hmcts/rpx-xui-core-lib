@@ -139,6 +139,57 @@ test('reference writers reject all four malformed CaseLinks and recover on the s
   }
 });
 
+async function expectOrganisationPayload(writer, id, name) {
+  await writer.getByRole('button', { name: 'Capture organisation', exact: true }).click();
+  await expect.poll(async () => JSON.parse(await writer.getByTestId('reference-writer-organisation').innerText())).toEqual({
+    'writer-org': { OrganisationID: id, OrganisationName: name }
+  });
+}
+
+test('reference writers recover an unmatched organisation search and select, clear and replace both identity fields', async ({ page }) => {
+  await openWriters(page, '/reference-writers?organisation=available');
+  const writer = page.getByRole('region', { name: 'Organisation writer', exact: true });
+  const search = writer.getByRole('textbox', {
+    name: 'You can only search for organisations already registered with MyHMCTS. For example, you can search by organisation name or address.',
+    exact: true
+  });
+  const selection = writer.getByRole('link', { name: 'Select', exact: true });
+  const noResults = writer.getByText('No results found.', { exact: true });
+
+  await search.pressSequentially('missing organisation');
+  await expect(noResults).toBeVisible();
+  await expect(selection).toHaveCount(0);
+  await expectOrganisationPayload(writer, null, null);
+
+  await search.fill('sw1a1aa');
+  await expect(noResults).toBeHidden();
+  await expect(writer.getByRole('heading', { name: 'Alpha Legal', exact: true })).toBeVisible();
+  await selection.click();
+  await expect(search).toBeDisabled();
+  await expect(search).toHaveValue('');
+  await expectOrganisationPayload(writer, 'ORG-A', 'Alpha Legal');
+
+  await writer.getByRole('link', { name: 'Clear', exact: true }).click();
+  await expect(search).toBeEnabled();
+  await expect(search).toHaveValue('');
+  await expectOrganisationPayload(writer, null, null);
+
+  await search.fill('Beta');
+  await expect(writer.getByRole('heading', { name: 'Beta Legal', exact: true })).toBeVisible();
+  await selection.click();
+  await expectOrganisationPayload(writer, 'ORG-B', 'Beta Legal');
+});
+
+test('reference writers show unavailable organisation data without search or selection and retain empty identity fields', async ({ page }) => {
+  await openWriters(page, '/reference-writers?organisation=unavailable');
+  const writer = page.getByRole('region', { name: 'Organisation writer', exact: true });
+
+  await expect(writer.getByText('Organisation search is currently unavailable.', { exact: true })).toBeVisible();
+  await expect(writer.getByRole('textbox')).toHaveCount(0);
+  await expect(writer.getByRole('link', { name: 'Select', exact: true })).toHaveCount(0);
+  await expectOrganisationPayload(writer, null, null);
+});
+
 test('reference writers preserve manual and looked-up address values through the real complex child controls', async ({ page }) => {
   await openWriters(page);
   const address = page.getByRole('region', { name: 'Address writer', exact: true });

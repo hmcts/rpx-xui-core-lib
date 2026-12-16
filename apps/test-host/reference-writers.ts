@@ -15,7 +15,7 @@ import {
 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import {
   CaseworkerService, FieldTypeSanitiser, FormValueService, JudicialUserModel,
-  JurisdictionService, provideCoreMarkdown
+  JurisdictionService, OrganisationConverter, OrganisationService, OrganisationVm, WindowService, provideCoreMarkdown
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 
@@ -56,6 +56,7 @@ function addressField(id: 'home' | 'international', type: 'AddressUK' | 'Address
 @Injectable()
 class ReferenceWriterFixtures {
   readonly selectedJurisdiction = new BehaviorSubject({ id: 'CIVIL', currentCaseType: { id: 'CIVIL-GALLERY' } });
+  readonly organisationMode = new URLSearchParams(window.location.search).get('organisation');
   readonly mandatoryAddress = new BehaviorSubject(false);
   readonly caseView = of(null);
   readonly staff = [
@@ -81,6 +82,19 @@ class ReferenceWriterFixtures {
       ? throwError(() => new Error('Synthetic local judicial lookup failure'))
       : of(this.judicial);
   }
+  getActiveOrganisations() {
+    const catalogue: OrganisationVm[] = [
+      {
+        organisationIdentifier: 'ORG-A', name: 'Alpha Legal', addressLine1: '10 Example Street',
+        addressLine2: '', addressLine3: '', townCity: 'London', county: '', country: 'UK', postCode: 'SW1A 1AA'
+      },
+      {
+        organisationIdentifier: 'ORG-B', name: 'Beta Legal', addressLine1: '20 Sample Road',
+        addressLine2: '', addressLine3: '', townCity: 'Leeds', county: '', country: 'UK', postCode: 'LS1 1AA'
+      }
+    ];
+    return of(this.organisationMode === 'unavailable' ? [] : catalogue);
+  }
   getMandatoryError() { return this.mandatoryAddress.asObservable(); }
   getAddressesForPostcode(postcode: string) {
     this.lastPostcode = postcode;
@@ -88,6 +102,36 @@ class ReferenceWriterFixtures {
     return of(postcode === 'SW1A2AA' ? [] : [Object.assign(new AddressModel(), {
       AddressLine1: '10 Test Street', PostTown: 'Caerdydd', PostCode: 'SW1A 1AA', Country: 'United Kingdom'
     })]);
+  }
+}
+
+@Component({
+  selector: 'reference-organisation-writer',
+  imports: [JsonPipe, PaletteModule],
+  providers: [
+    OrganisationConverter,
+    { provide: OrganisationService, useExisting: ReferenceWriterFixtures },
+    { provide: WindowService, useValue: { getSessionStorage: () => 'null' } satisfies Pick<WindowService, 'getSessionStorage'> }
+  ],
+  template: `<section aria-label="Organisation writer">
+    <ccd-write-organisation-field [caseField]="field" [formGroup]="form" />
+    <button type="button" (click)="capture()">Capture organisation</button>
+    <pre data-testid="reference-writer-organisation">{{ snapshot | json }}</pre>
+  </section>`
+})
+class ReferenceOrganisationWriter {
+  readonly form = new FormGroup({});
+  readonly field = Object.assign(new CaseField(), {
+    id: 'writer-org', label: 'Organisation', display_context: 'MANDATORY',
+    value: null,
+    field_type: {
+      id: 'Organisation', type: 'Complex', complex_fields: [textField('OrganisationID'), textField('OrganisationName')]
+    }
+  });
+  snapshot: unknown = null;
+
+  capture(): void {
+    this.snapshot = this.form.getRawValue();
   }
 }
 
@@ -131,6 +175,9 @@ class ReferenceWriterFixtures {
         <button type="button" (click)="captureCaseLink()">Capture case reference</button>
         <pre data-testid="reference-writer-case-link">{{ caseLinkSnapshot | json }}</pre>
       </section>
+    }
+    @if (fixture.organisationMode === 'available' || fixture.organisationMode === 'unavailable') {
+      <reference-organisation-writer />
     }
     <h2>Submission payload</h2>
     <pre data-testid="reference-writer-submission">{{ submission | json }}</pre>
@@ -177,7 +224,7 @@ class ReferenceWritersGallery {
 
 @NgModule({
   imports: [BrowserModule, JsonPipe, ReactiveFormsModule, NoopAnimationsModule,
-    PaletteModule, StoreModule.forRoot({}), EffectsModule.forRoot([]),
+    PaletteModule, ReferenceOrganisationWriter, StoreModule.forRoot({}), EffectsModule.forRoot([]),
     RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false })],
   declarations: [ReferenceWritersGallery],
   providers: [provideRouter([], withDisabledInitialNavigation()), provideHttpClient(), provideCoreMarkdown(),

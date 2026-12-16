@@ -431,6 +431,8 @@ gov-controls|radio controls with equal configured keys retain independent owners
 reference-writers|reference writers restore formatted dynamic choices and submit edited codes without losing a sibling
 reference-writers|reference writers open a mandatory CaseLink cleanly and keep each valid reference format
 reference-writers|reference writers reject all four malformed CaseLinks and recover on the same control
+reference-writers|reference writers recover an unmatched organisation search and select, clear and replace both identity fields
+reference-writers|reference writers show unavailable organisation data without search or selection and retain empty identity fields
 reference-writers|reference writers submit the replacement staff identity after real Material reselection
 reference-writers|reference writers recover a judicial lookup error and submit both selected identity fields
 reference-writers|reference writers preserve manual and looked-up address values through the real complex child controls
