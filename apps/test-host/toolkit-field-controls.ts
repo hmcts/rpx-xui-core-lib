@@ -59,6 +59,15 @@ function complexField(id: string, label: string, children: CaseField[]): CaseFie
         <pre data-testid="required-structured-values">{{ requiredStructuredForm.value | json }}</pre>
       </section>
     }
+    @if (suppliedDocument) {
+      <section data-testid="document-rich-text">
+        <h2>Document rich text</h2>
+        <ccd-field-read [caseField]="documentPreview" />
+        <ccd-field-write [caseField]="documentNotes" [formGroup]="documentNotesForm" />
+        <output data-testid="document-notes-status">{{ documentNotesForm.status }}</output>
+        <pre data-testid="document-notes-value">{{ documentNotesForm.value | json }}</pre>
+      </section>
+    }
     @if (showPaletteDispatch) {
       <ccd-field-read data-testid="palette-unsupported-read" [caseField]="unsupported" />
       <ccd-field-write data-testid="palette-unsupported-write" [caseField]="unsupported" [formGroup]="paletteDispatchForm" />
@@ -97,6 +106,18 @@ class ToolkitFieldControlsGallery {
   readonly requiredStructuredField = complexField('required-complex', 'Required complex field', [
     field('required-line', 'Required line', 'Text')
   ]);
+  readonly suppliedDocument = new Map([
+    ['body', '<!doctype html><html><head><title>Draft document title</title></head><body>' +
+      '<p>Draft document title</p><p>&nbsp;</p><p>Second paragraph</p></body></html>'],
+    ['blank', '<!doctype html><html><head><title>Draft document title</title></head><body><p>&nbsp; </p><p><br></p></body></html>'],
+    ['head', '<head><title>Draft document title</title></head><body><p>&nbsp;</p></body>'],
+    ['title', '<title>Draft document title</title><p>&nbsp;</p>'],
+    ['metadata', '<meta charset="utf-8"><title>Draft document title</title><p>&nbsp;</p>'],
+    ['fragment', '<p>Draft document title</p><p>Second paragraph</p>']
+  ]).get(new URLSearchParams(window.location.search).get('document-rich-text') || '') || '';
+  readonly documentPreview = field('document-preview', 'Document preview', 'RichTextArea', this.suppliedDocument, 'READONLY');
+  readonly documentNotes = field('document-notes', 'Required document notes', 'RichTextArea', this.suppliedDocument);
+  readonly documentNotesForm = new FormGroup<Record<string, AbstractControl>>({});
   readonly showPaletteDispatch = new URLSearchParams(window.location.search).has('palette-dispatch');
   readonly unsupported = field('unsupported', 'Unsupported', 'Unsupported', null, 'READONLY');
   readonly unknownLauncher = Object.assign(field('unknown-launcher', 'Unknown launcher', 'ComponentLauncher', null, 'READONLY'), {

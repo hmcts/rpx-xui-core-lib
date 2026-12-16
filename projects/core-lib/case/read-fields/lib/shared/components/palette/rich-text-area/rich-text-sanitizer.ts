@@ -1,5 +1,9 @@
 import { normaliseBlockFormatting, normaliseOrderedListStyles, normaliseSupportedInlineFormatting } from './rich-text-formatting';
 
+const HTML_DOCUMENT_START = /^(?:[\t\n\f\r ]|<!--(?:(?!-->)[\s\S])*-->)*(?:<!doctype[\t\n\f\r ]+html(?=[\t\n\f\r >])|<(?:html|head)(?=[\t\n\f\r />]))/i;
+const LEADING_DOCUMENT_METADATA = new Set(['base', 'link', 'meta', 'style']);
+const HTML_WHITESPACE = /^[\t\n\f\r ]*$/;
+
 const SUPPORTED_RICH_TEXT_TAGS = new Set([
   'b',
   'blockquote',
@@ -241,9 +245,49 @@ export function sanitiseRichTextDocument(documentElement: Document): string {
   return documentElement.body.innerHTML;
 }
 
+function startsWithDocumentTitle(fragment: DocumentFragment): boolean {
+  for (const node of Array.from(fragment.childNodes)) {
+    if (node.nodeType === Node.COMMENT_NODE) {
+      continue;
+    }
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent || '';
+      if (HTML_WHITESPACE.test(node === fragment.firstChild ? text.replace(/^\uFEFF/, '') : text)) {
+        continue;
+      }
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return false;
+    }
+    const tagName = (node as Element).localName;
+    if (tagName === 'title') {
+      return true;
+    }
+    if (!LEADING_DOCUMENT_METADATA.has(tagName)) {
+      return false;
+    }
+  }
+  return false;
+}
+
 export function sanitiseRichTextValue(value: string): string {
+  const raw = String(value || '');
+  const source = raw.replace(/^\uFEFF/, '');
   const template = document.createElement('template');
-  template.innerHTML = value || '';
+  const explicitDocument = HTML_DOCUMENT_START.test(source);
+  if (!explicitDocument) {
+    template.innerHTML = raw;
+  }
+  if (explicitDocument || startsWithDocumentTitle(template.content)) {
+    // The html context separates head and body. Parsing stays inside the template's inert owner document.
+    const documentRoot = template.content.ownerDocument.createElement('html');
+    documentRoot.innerHTML = source;
+    const body = documentRoot.querySelector('body');
+    template.content.replaceChildren();
+    while (body?.firstChild) {
+      template.content.appendChild(body.firstChild);
+    }
+  }
   sanitiseRichTextRoot(template.content, true);
   return template.innerHTML;
 }

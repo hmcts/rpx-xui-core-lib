@@ -108,7 +108,9 @@
           "Rich text visible-markup validation recognizes rejected tag text across narrow and medium mathematical spaces without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation recognizes rejected tag text across ideographic space and byte-order mark without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation accepts supported formatting and literal Welsh comparisons without treating every angle bracket as unsafe",
+          "Rich text visible-markup validation preserves leading whitespace and formatting in a fragment without a title",
           "Rich text visible-markup validation removes unsafe element subtrees while retaining safe siblings and their supported formatting",
+          "Rich text visible-markup validation uses the body of a document whose metadata starts after a byte-order mark",
           "Rich text visible-markup validation strips unsupported attributes and elements without losing valid formatted sibling content",
           "Rich text visible-markup validation propagates encoded obfuscated text invalidity to the real parent form and recovers without dropping safe sibling values",
           "Rich text migration contract pastes Word table rows as readable rich text while keeping supported emphasis and removing Word markup",
@@ -4728,7 +4730,8 @@
         ],
         "editorUnit": [
           "Address lookup migration contract preserves every postcode result in service order while normalizing each record",
-          "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields"
+          "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
+          "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
         ]
       }
     },
@@ -8320,6 +8323,12 @@
           {
             "projectName": "chromium",
             "title": "Core complex writer propagates a nested required field’s validity to its parent form",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core required rich text validates supplied document body text without counting its title",
             "feature": "toolkit-field-controls",
             "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
           }

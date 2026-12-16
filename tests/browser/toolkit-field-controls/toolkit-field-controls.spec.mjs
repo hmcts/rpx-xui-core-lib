@@ -233,3 +233,39 @@ test('Core complex writer propagates a nested required field’s validity to its
     'required-complex': { 'required-line': 'Corrected value' }
   });
 });
+
+test('Core required rich text validates supplied document body text without counting its title', async ({ page }) => {
+  const fields = page.getByTestId('document-rich-text');
+  const preview = fields.locator('ccd-field-read ccd-read-rich-text-area-field');
+  const notes = fields.getByRole('textbox', { name: 'Required document notes', exact: true });
+  const status = fields.getByTestId('document-notes-status');
+  const value = fields.getByTestId('document-notes-value');
+
+  await test.step('text in the document body satisfies required validation', async () => {
+    await page.goto('/toolkit-field-controls?document-rich-text=body');
+    await expect(fields.getByRole('heading', { name: 'Document rich text', exact: true })).toBeVisible({ timeout: controlsReadyTimeoutMs });
+    await expect(preview.locator('p').filter({ hasText: /\S/u })).toHaveText(['Draft document title', 'Second paragraph']);
+    await expect(notes.locator('p').filter({ hasText: /\S/u })).toHaveText(['Draft document title', 'Second paragraph']);
+    await expect(status).toHaveText('VALID');
+  });
+
+  for (const form of ['blank', 'head', 'title', 'metadata']) {
+    await test.step(`a title alone does not satisfy required validation (${form})`, async () => {
+      await page.goto(`/toolkit-field-controls?document-rich-text=${form}`);
+      await expect(fields.getByRole('heading', { name: 'Document rich text', exact: true })).toBeVisible({ timeout: controlsReadyTimeoutMs });
+      await expect(preview).toBeAttached();
+      await expect(preview).toHaveText('');
+      await expect(notes).toHaveAttribute('aria-required', 'true');
+      await expect(status).toHaveText('INVALID');
+      await expect(notes).toHaveText('');
+      await expect.poll(async () => JSON.parse(await value.innerText())).toEqual({ 'document-notes': '' });
+    });
+  }
+
+  await test.step('an ordinary body fragment keeps both paragraphs', async () => {
+    await page.goto('/toolkit-field-controls?document-rich-text=fragment');
+    await expect(fields.getByRole('heading', { name: 'Document rich text', exact: true })).toBeVisible({ timeout: controlsReadyTimeoutMs });
+    await expect(notes.locator('p')).toHaveText(['Draft document title', 'Second paragraph']);
+    await expect(status).toHaveText('VALID');
+  });
+});

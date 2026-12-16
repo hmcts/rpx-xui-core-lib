@@ -621,6 +621,7 @@ addedBrowserJourneys.push(
   "Core mandatory multi select becomes invalid when its selection is removed and recovers when restored",
   "Core complex writer clears a nested value while retaining its sibling and parent values",
   "Core complex writer propagates a nested required field’s validity to its parent form",
+  "Core required rich text validates supplied document body text without counting its title",
   "Core renders the palette fallback for unsupported types and unknown launchers in both modes",
 );
 const packageIds = [

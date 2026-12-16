@@ -21284,6 +21284,60 @@
       ]
     },
     {
+      "id": "common-address-postcode-503-transport",
+      "family": "common",
+      "contract": "The public postcode AddressService forwards an unsuccessful 503 response to its caller with the original status and body.",
+      "legacy": [
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "address service exposes a controlled 5xx failure"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "address service exposes a controlled 5xx failure",
+              "sourceLine": 36,
+              "coreIds": [
+                "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
+              ],
+              "status": "partial-subscenario",
+              "note": "Angular HttpClient testing verifies the exact postcode request and the original error delivered to the caller. The CommonLib demo error display and null address remain outside this contract."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/address"
+      ],
+      "disposition": "redesign",
+      "rationale": "The pinned browser scenario calls the postcode service and renders an error state. Core exercises the public service through Angular DI and its HTTP testing backend.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L36-L46",
+        "tests/editor/common-address-service-transport.spec.ts"
+      ],
+      "owner": {
+        "role": "CommonLib address capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The original demo state, real provider response and consuming-application wiring remain open."
+      ]
+    },
+    {
       "id": "common-address-browser-journeys",
       "family": "common",
       "contract": "The CommonLib address field validates postcode input, normalizes successful lookups, emits selected values, handles empty and failed results, and supports manual international entry.",
