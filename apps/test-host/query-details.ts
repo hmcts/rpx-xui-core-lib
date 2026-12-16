@@ -7,17 +7,27 @@ import {
   AbstractAppConfig,
   CaseField,
   CaseNotifier,
+  CasesService,
+  HttpService,
   SessionStorageService,
   USER_DETAILS
 } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
+  type CaseMessage,
   QueryCreateContext,
   QueryItemResponseStatus,
   QueryListItem,
+  type QueryMessage,
   QueryReadModule
 } from '@hmcts/rpx-xui-core-lib/case/query-read';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
-import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import {
+  DocumentManagementService,
+  provideCoreMarkdown,
+  READ_FIELD_RESOLVER,
+  ReadDocumentFieldComponent,
+  WindowService
+} from '@hmcts/rpx-xui-core-lib/case/read-fields';
 
 const caseView = new BehaviorSubject({ case_type: { jurisdiction: { id: 'CIVIL' } } });
 
@@ -95,12 +105,11 @@ const wrapperQueryField = Object.assign(new CaseField(), {
   value: {}
 });
 
-function wrapperMessage(id: string, subject: string, name: string, body: string, createdOn: string, options: {
-  parentId?: string;
-  messageType?: string;
-  isClosed?: string;
-  isHmctsStaff?: string;
-} = {}) {
+function wrapperMessage(
+  id: string, subject: string, name: string, body: string, createdOn: string,
+  options: Partial<Pick<CaseMessage, 'parentId' | 'messageType' | 'isClosed' | 'isHmctsStaff' |
+    'isHearingRelated' | 'hearingDate' | 'attachments'>> = {}
+): QueryMessage {
   return {
     id,
     value: {
@@ -117,28 +126,36 @@ function wrapperMessage(id: string, subject: string, name: string, body: string,
   };
 }
 
-const wrapperQueryCollection = Object.assign(new CaseField(), {
-  id: 'CaseQueriesCollection',
-  field_type: { id: 'CaseQueriesCollection', type: 'Complex' },
-  value: {
-    partyName: 'Applicant Ada',
-    roleOnCase: 'Applicant',
-    caseMessages: [
-      wrapperMessage('evidence-request', 'Evidence request', 'Applicant Ada', 'Please review the evidence', '2026-11-09T12:00:00.000Z'),
-      wrapperMessage('evidence-response', 'Evidence request', 'Caseworker Rowan', 'The response is complete', '2026-11-10T12:00:00.000Z', {
-        parentId: 'evidence-request', messageType: QueryCreateContext.RESPOND, isHmctsStaff: 'Yes'
-      }),
-      wrapperMessage('closed-request', 'Closed evidence request', 'Applicant Ada', 'Please review the closed evidence', '2026-11-09T12:00:00.000Z'),
-      wrapperMessage('closed-response', 'Closed evidence request', 'Caseworker Rowan', 'The closed response is complete', '2026-11-10T12:00:00.000Z', {
-        parentId: 'closed-request', messageType: QueryCreateContext.RESPOND, isHmctsStaff: 'Yes', isClosed: 'Yes'
-      })
-    ]
-  }
-});
+const wrapperMessages = [
+  wrapperMessage('evidence-request', 'Evidence request', 'Applicant Ada', 'Please review the evidence', '2026-11-09T12:00:00.000Z'),
+  wrapperMessage('evidence-response', 'Evidence request', 'Caseworker Rowan', 'The response is complete', '2026-11-10T12:00:00.000Z', {
+    parentId: 'evidence-request', messageType: QueryCreateContext.RESPOND, isHmctsStaff: 'Yes'
+  }),
+  wrapperMessage('closed-request', 'Closed evidence request', 'Applicant Ada', 'Please review the closed evidence', '2026-11-09T12:00:00.000Z'),
+  wrapperMessage('closed-response', 'Closed evidence request', 'Caseworker Rowan', 'The closed response is complete', '2026-11-10T12:00:00.000Z', {
+    parentId: 'closed-request', messageType: QueryCreateContext.RESPOND, isHmctsStaff: 'Yes', isClosed: 'Yes'
+  })
+];
 
-const wrapperCaseDetails = {
-  tabs: [{ fields: [wrapperQueryField, wrapperQueryCollection] }]
-};
+const workflowMessages = [
+  ...wrapperMessages,
+  wrapperMessage('hearing-request', 'Awaiting hearing answer', 'Applicant Ada', 'Confirm the hearing arrangements', '2026-11-12T12:00:00.000Z', {
+    isHearingRelated: 'Yes',
+    hearingDate: '2025-05-12',
+    attachments: [{
+      id: 'hearing-document',
+      value: {
+        document_url: '/documents/hearing',
+        document_binary_url: '/documents/hearing/binary',
+        document_filename: 'hearing-notice.pdf'
+      }
+    }]
+  }),
+  wrapperMessage('evidence-followup', 'Evidence request', 'Applicant Ada', 'Please confirm receipt date', '2026-11-13T12:00:00.000Z', {
+    parentId: 'evidence-request', messageType: QueryCreateContext.FOLLOWUP
+  })
+];
+
 const wrapperCaseView = new BehaviorSubject({ case_type: { jurisdiction: { id: 'CIVIL' } } });
 
 @Component({
@@ -171,7 +188,22 @@ class QueryManagementWrapperGallery {
 }
 
 export function startQueryManagementGallery() {
-  window.sessionStorage.setItem(USER_DETAILS, JSON.stringify({ roles: ['caseworker'] }));
+  const scenario = new URLSearchParams(window.location.search).get('scenario');
+  const workflow = scenario === 'workflow' || scenario === 'workflow-multi-followup';
+  const multiFollowupServices = scenario === 'workflow' ? [] : ['CIVIL'];
+  window.sessionStorage.setItem(USER_DETAILS, JSON.stringify({ roles: [workflow ? 'pui-case-manager' : 'caseworker'] }));
+
+  const queryCollection = Object.assign(new CaseField(), {
+    id: 'CaseQueriesCollection',
+    field_type: { id: 'CaseQueriesCollection', type: 'Complex' },
+    value: {
+      partyName: 'Applicant Ada',
+      roleOnCase: 'Applicant',
+      caseMessages: workflow ? workflowMessages : wrapperMessages
+    }
+  });
+  const caseDetails = { tabs: [{ fields: [wrapperQueryField, queryCollection] }] };
+
   return bootstrapApplication(QueryManagementWrapperRoot, {
     providers: [
       provideHttpClient(),
@@ -184,8 +216,22 @@ export function startQueryManagementGallery() {
       importProvidersFrom(RpxTranslationModule.forRoot({
         baseUrl: '/translations', debounceTimeMs: 10, validity: { days: 1 }, testMode: false
       })),
-      { provide: AbstractAppConfig, useValue: { getEnableServiceSpecificMultiFollowups: () => ['CIVIL'] } },
-      { provide: CaseNotifier, useValue: { caseView: wrapperCaseView, fetchAndRefresh: () => of(wrapperCaseDetails) } }
+      { provide: AbstractAppConfig, useValue: { getEnableServiceSpecificMultiFollowups: () => multiFollowupServices } },
+      { provide: CaseNotifier, useValue: { caseView: wrapperCaseView, fetchAndRefresh: () => of(caseDetails) } },
+      ...(workflow ? [
+        { provide: READ_FIELD_RESOLVER, useValue: {
+          resolve: (field: CaseField) => {
+            if (field.field_type.type !== 'Document') {
+              throw new Error(`Unexpected query attachment field type: ${field.field_type.type}`);
+            }
+            return ReadDocumentFieldComponent;
+          }
+        } },
+        DocumentManagementService,
+        WindowService,
+        { provide: HttpService, useValue: {} },
+        { provide: CasesService, useValue: {} }
+      ] : [])
     ]
   }).then(async application => {
     await application.injector.get(Router).navigateByUrl('/query-management-wrapper/case-123');
