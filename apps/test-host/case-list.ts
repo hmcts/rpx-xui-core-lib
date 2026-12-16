@@ -5,7 +5,7 @@ import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core
 import { CaseListModule, TableConfig } from '@hmcts/rpx-xui-core-lib/ui/case-list';
 
 interface CaseRow {
-  case_id?: string | number;
+  case_id?: string | number | null;
   reference: string;
   name: string;
   created: string;
@@ -40,6 +40,14 @@ interface ToolkitCaseRow {
       idValue="secondary"
       [selectionEnabled]="true" [selectedCases]="secondarySelected"
       (selection)="secondarySelected = $event"></ccd-case-list>
+    <ccd-case-list [caption]="'Collision cases'" [cases]="collisionCases" [tableConfig]="tableConfig"
+      idValue="all" [selectionEnabled]="true" [selectedCases]="collisionSelected"
+      (selection)="collisionSelected = $event"></ccd-case-list>
+    <output data-testid="collision-selected-count">{{collisionSelected.length}}</output>
+    <ccd-case-list [caption]="'First delimiter scope'" [cases]="firstDelimiterCases" [tableConfig]="tableConfig"
+      idValue="a-b" [selectionEnabled]="true"></ccd-case-list>
+    <ccd-case-list [caption]="'Second delimiter scope'" [cases]="secondDelimiterCases" [tableConfig]="tableConfig"
+      idValue="a" [selectionEnabled]="true"></ccd-case-list>
     <ccd-case-list [caption]="'Read-only cases'" [cases]="cases" [tableConfig]="tableConfig"></ccd-case-list>
     <ccd-case-list [caption]="'Toolkit date formats'" [cases]="formatCases" [tableConfig]="formatTableConfig"></ccd-case-list>
     <ccd-case-list [caption]="'Toolkit source cases'" [cases]="toolkitCases" [tableConfig]="toolkitTableConfig"
@@ -51,7 +59,8 @@ interface ToolkitCaseRow {
     <ccd-case-list [caption]="'Empty cases'" [cases]="emptyCases" [tableConfig]="tableConfig"
       idValue="empty"
       [selectionEnabled]="true" [selectedCases]="emptySelected"
-      (selection)="emptySelected = $event"></ccd-case-list>
+      (selection)="emptySelected = $event; emptySelectionEvents = emptySelectionEvents + 1"></ccd-case-list>
+    <output data-testid="empty-selection-events">{{emptySelectionEvents}}</output>
     <ccd-case-list [caption]="'Unspecified cases'" [cases]="$any(undefinedCases)" [tableConfig]="tableConfig"
       idValue="unspecified"
       [selectionEnabled]="true" [selectedCases]="undefinedSelected"
@@ -63,12 +72,30 @@ class CaseListGallery {
   readonly cases: CaseRow[] = [
     { case_id: 'case-1001', reference: 'REF-1001', name: 'Synthetic Case One', created: '2024-01-10T12:00:00Z' },
     { case_id: 'case-1002', reference: 'REF-1002', name: 'Synthetic Case Two', created: '2024-02-11T12:00:00Z' },
-    { case_id: 'case-1003', reference: 'REF-1003', name: 'Synthetic Case Three', created: '2024-03-12T12:00:00Z' },
+    { case_id: '1234567890123456', reference: 'REF-1003', name: 'Synthetic Case Three', created: '2024-03-12T12:00:00Z' },
+    { case_id: 'secondary-case-2001', reference: 'REF-1004', name: 'Synthetic Scope Collision Case', created: '2024-03-12T12:00:00Z' },
   ];
   readonly secondaryCases: CaseRow[] = [
     { case_id: 'case-2001', reference: 'REF-2001', name: 'Synthetic Secondary Case', created: '2024-04-13T12:00:00Z' },
     { case_id: 0, reference: 'REF-2002', name: 'Synthetic Zero Case', created: '2024-04-14T12:00:00Z' },
     { reference: 'REF-2003', name: 'Synthetic Unidentified Case', created: '2024-04-15T12:00:00Z' },
+    { case_id: 2, reference: 'REF-2004', name: 'Synthetic Numeric Case', created: '2024-04-15T12:00:00Z' },
+    { case_id: 'all', reference: 'REF-2005', name: 'Synthetic Reserved Case', created: '2024-04-15T12:00:00Z' },
+    { case_id: null, reference: 'REF-2006', name: 'Synthetic Null Case', created: '2024-04-15T12:00:00Z' },
+    { case_id: '', reference: 'REF-2007', name: 'Synthetic Empty ID Case', created: '2024-04-15T12:00:00Z' },
+    { case_id: '0', reference: 'REF-2008', name: 'Synthetic Secondary String Zero Case', created: '2024-04-15T12:00:00Z' },
+  ];
+  readonly collisionCases: CaseRow[] = [
+    { case_id: 'secondary', reference: 'REF-3001', name: 'Synthetic Header Collision Case', created: '2024-04-15T12:00:00Z' },
+    { case_id: '0', reference: 'REF-3002', name: 'Synthetic String Zero Case', created: '2024-04-15T12:00:00Z' },
+    { reference: 'REF-3003', name: 'Synthetic Collision Unidentified Case', created: '2024-04-15T12:00:00Z' },
+    { case_id: 'all', reference: 'REF-3004', name: 'Synthetic Collision Reserved Case', created: '2024-04-15T12:00:00Z' },
+  ];
+  readonly firstDelimiterCases: CaseRow[] = [
+    { case_id: 'c', reference: 'REF-4001', name: 'Synthetic First Delimiter Case', created: '2024-04-15T12:00:00Z' },
+  ];
+  readonly secondDelimiterCases: CaseRow[] = [
+    { case_id: 'b-c', reference: 'REF-4002', name: 'Synthetic Second Delimiter Case', created: '2024-04-15T12:00:00Z' },
   ];
   readonly emptyCases: CaseRow[] = [];
   readonly undefinedCases: CaseRow[] | undefined;
@@ -132,8 +159,10 @@ class CaseListGallery {
   page = 1;
   selected: CaseRow[] = [];
   secondarySelected: CaseRow[] = [];
+  collisionSelected: CaseRow[] = [];
   toolkitSelected: ToolkitCaseRow[] = [this.toolkitCases[0]];
   emptySelected: CaseRow[] = [];
+  emptySelectionEvents = 0;
   undefinedSelected: CaseRow[] = [];
 }
 
