@@ -37,6 +37,12 @@ function field(id: string, label: string, type: string, value: unknown = null, d
     </form>
     <output data-testid="field-status">{{ form.status }}</output>
     <pre data-testid="field-values">{{ form.getRawValue() | json }}</pre>
+    @if (showPaletteDispatch) {
+      <ccd-field-read data-testid="palette-unsupported-read" [caseField]="unsupported" />
+      <ccd-field-write data-testid="palette-unsupported-write" [caseField]="unsupported" [formGroup]="paletteDispatchForm" />
+      <ccd-field-read data-testid="palette-unknown-launcher-read" [caseField]="unknownLauncher" />
+      <ccd-field-write data-testid="palette-unknown-launcher-write" [caseField]="unknownLauncher" [formGroup]="paletteDispatchForm" />
+    }
   </main>`
 })
 class ToolkitFieldControlsGallery {
@@ -55,6 +61,12 @@ class ToolkitFieldControlsGallery {
     field('read-only-note', 'Read-only note', 'Text', 'Read-only value', 'READONLY')
   ];
   readonly form = new FormGroup<Record<string, AbstractControl>>({});
+  readonly showPaletteDispatch = new URLSearchParams(window.location.search).has('palette-dispatch');
+  readonly unsupported = field('unsupported', 'Unsupported', 'Unsupported', null, 'READONLY');
+  readonly unknownLauncher = Object.assign(field('unknown-launcher', 'Unknown launcher', 'ComponentLauncher', null, 'READONLY'), {
+    display_context_parameter: '#ARGUMENT(NotARegisteredLauncher,READONLY)'
+  });
+  readonly paletteDispatchForm = new FormGroup<Record<string, AbstractControl>>({});
 }
 
 @NgModule({

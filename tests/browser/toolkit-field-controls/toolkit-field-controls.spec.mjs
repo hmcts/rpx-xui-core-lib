@@ -145,3 +145,15 @@ test('Core mandatory multi select becomes invalid when its selection is removed 
   await expect(page.getByTestId('field-status')).toHaveText('VALID');
   await expect.poll(() => values(page)).toMatchObject({ 'mandatory-multi-select': ['blue'] });
 });
+
+test('Core renders the palette fallback for unsupported types and unknown launchers in both modes', async ({ page }) => {
+  await page.goto('/toolkit-field-controls?palette-dispatch');
+  const fallbackIds = [
+    'palette-unsupported-read', 'palette-unsupported-write', 'palette-unknown-launcher-read', 'palette-unknown-launcher-write'
+  ];
+  for (const id of fallbackIds) {
+    const field = page.getByTestId(id);
+    await expect(field.getByText('Field type not supported', { exact: true }), id).toBeVisible({ timeout: controlsReadyTimeoutMs });
+    await expect(field.getByRole('textbox'), id).toHaveCount(0);
+  }
+});

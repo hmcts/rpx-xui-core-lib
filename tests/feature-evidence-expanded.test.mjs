@@ -4915,6 +4915,45 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit palette maps the pinned unsupported fallback through both public wrappers', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const path = 'playwright_tests/tests/palette-dispatch.negative.spec.ts';
+  const positivePath = 'playwright_tests/tests/palette-dispatch.positive.spec.ts';
+  const hash = '304c3169b5f8864b6d94d54cd33424388c84b6f8928725fd3805537ace81dc7a';
+  const counts = { active: 1, skipped: 0 };
+  const scenario = 'shows the unsupported fallback for unknown field types and launcher arguments in both modes';
+  const group = ledger.groups.find(item => item.id === 'toolkit-palette-unsupported-dispatch');
+  const core = {
+    projectName: 'chromium',
+    title: 'Core renders the palette fallback for unsupported types and unknown launchers in both modes',
+    feature: 'toolkit-field-controls',
+    file: 'tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs'
+  };
+
+  assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(toolkit.upstreamSnapshot.currentMaster, revision);
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  for (const records of [toolkit.testFiles, current?.testFiles]) {
+    assert.deepEqual(records?.filter(item => item.path === path)
+      .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
+  }
+  assert.equal(toolkit.testFiles.find(item => item.path === positivePath)?.disposition, 'unassessed');
+  assert.ok(!current.testFiles.some(item => item.path === positivePath));
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios], [path, hash, counts, [scenario]]);
+  assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+    [[scenario, 5, 'mapped', [core.title]]]);
+  assert.deepEqual(group.core, [{ lane: 'browser', id: core }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === core.title), [core]);
+  const feature = mapping.features.find(item => item.feature === 'Toolkit field controls');
+  assert.deepEqual(feature?.contracts.browser.filter(item => item.title === core.title), [core]);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenarios and preserves read-boundary gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));

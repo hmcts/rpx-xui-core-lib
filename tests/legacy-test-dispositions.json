@@ -1661,8 +1661,13 @@
         },
         {
           "path": "playwright_tests/tests/palette-dispatch.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The single rendered fallback scenario maps to the required Core Chromium contract in toolkit-palette-unsupported-dispatch.",
+          "sourceSpecSha256": "304c3169b5f8864b6d94d54cd33424388c84b6f8928725fd3805537ace81dc7a",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/palette-dispatch.positive.spec.ts",
@@ -5801,6 +5806,16 @@
               "disposition": "mapped",
               "rationale": "The single construction assertion maps to an existing rendered Core fixture in toolkit-query-detail-and-completion-construction.",
               "sourceSpecSha256": "fc565dd5ee5789ad661de8251c2d787d51ab5ffa90113b6f94c6853e8912c260",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "playwright_tests/tests/palette-dispatch.negative.spec.ts",
+              "disposition": "mapped",
+              "rationale": "The single rendered fallback scenario maps to the required Core Chromium contract in toolkit-palette-unsupported-dispatch.",
+              "sourceSpecSha256": "304c3169b5f8864b6d94d54cd33424388c84b6f8928725fd3805537ace81dc7a",
               "caseInventory": {
                 "active": 1,
                 "skipped": 0
@@ -59909,6 +59924,69 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The direct component fixture does not submit an event. API error mapping, authorization and consumer adoption remain unverified by this mapping."
+      ]
+    },
+    {
+      "id": "toolkit-palette-unsupported-dispatch",
+      "family": "toolkit",
+      "contract": "The public field read and write wrappers show the unsupported fallback for an unknown field type or ComponentLauncher argument.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/palette-dispatch.negative.spec.ts",
+          "runner": "Toolkit Playwright browser spec at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "304c3169b5f8864b6d94d54cd33424388c84b6f8928725fd3805537ace81dc7a",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "shows the unsupported fallback for unknown field types and launcher arguments in both modes"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "shows the unsupported fallback for unknown field types and launcher arguments in both modes",
+              "sourceLine": 5,
+              "status": "mapped",
+              "coreIds": [
+                "Core renders the palette fallback for unsupported types and unknown launchers in both modes"
+              ],
+              "note": "The required Chromium test observes the exact visible fallback in four independent wrapper mounts for the same unsupported type and unregistered launcher argument, once for each mode."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Core renders the palette fallback for unsupported types and unknown launchers in both modes",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "The existing Toolkit field-controls gallery uses the real palette module. In the focused control, misrouting an unknown launcher to the Text writer removes only the last expected fallback in this scenario after the other three wrappers still pass.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/palette-dispatch.negative.spec.ts#L5-L11",
+        "apps/test-host/toolkit-field-controls.ts",
+        "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit palette capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The separate positive CaseFileView spec still needs its own evidence for the exact Case file heading through the write wrapper. Consumer application adoption remains unverified."
       ]
     }
   ]

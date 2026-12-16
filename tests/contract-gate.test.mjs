@@ -619,6 +619,7 @@ addedBrowserJourneys.push(
   "Core mandatory Multi select field remains invalid until a choice is selected",
   "Core text field trims both the visible and bound values on blur",
   "Core mandatory multi select becomes invalid when its selection is removed and recovers when restored",
+  "Core renders the palette fallback for unsupported types and unknown launchers in both modes",
 );
 const packageIds = [
   'package.physical-secondary-declaration', 'package.strict-node', 'package.strict-bundler',
