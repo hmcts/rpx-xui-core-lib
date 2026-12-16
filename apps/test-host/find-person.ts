@@ -41,7 +41,8 @@ window.personHarness = { count: () => pending.length, answer: (index, people) =>
       <button type="button" (click)="focusLegacyPersonField()">Focus person field</button>
     </main>
   } @else { <main><h1>Find person</h1>
-    <xuilib-find-person [idValue]="firstId" [disabled]="false" [submitted]="false" [subTitle]="hint" [domain]="role" [assignedUser]="httpMode ? 'demo-assigned' : undefined" [findPersonGroup]="first" (personSelected)="select($event)"></xuilib-find-person>
+    <xuilib-find-person [idValue]="firstId" [disabled]="false" [submitted]="false" [subTitle]="hint" [domain]="role" [assignedUser]="httpMode ? 'demo-assigned' : undefined"
+      [selectedPersons]="excludeSelected ? selectedHistory : []" [findPersonGroup]="first" (personSelected)="select($event)"></xuilib-find-person>
     <xuilib-find-person idValue="second" [subTitle]="hint" [domain]="role" [findPersonGroup]="second"></xuilib-find-person>
     <xuilib-find-person title="First default" [idValue]="singleDefault ? '' : 'third'" [subTitle]="hint" [domain]="role" [findPersonGroup]="third"></xuilib-find-person>
     @if (!singleDefault) { <xuilib-find-person title="Additional picker" idValue="fourth" [subTitle]="hint" [domain]="role" [findPersonGroup]="fourth"></xuilib-find-person> }
@@ -74,6 +75,7 @@ class FindPersonGallery {
   caseworkerResults: Person[] = [];
   readonly first = new FormGroup<{ findPersonControl?: FormControl<Person | string | null> }>({});
   readonly assignmentMode = new URLSearchParams(window.location.search).has('assignment');
+  readonly excludeSelected = new URLSearchParams(window.location.search).has('exclude-selected');
   readonly second = new FormGroup({});
   readonly third = new FormGroup({});
   readonly fourth = new FormGroup({});

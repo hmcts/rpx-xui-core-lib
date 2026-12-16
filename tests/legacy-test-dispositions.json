@@ -1053,7 +1053,7 @@
                 "skipped": 0
               },
               "disposition": "partial",
-              "rationale": "The Enforcement caseworker-routing scenario is crosswalked, with partial rendered coverage for the All-domain result merge. Legacy service forwarding remains partial."
+              "rationale": "Current slices cover Enforcement routing, partial All-domain result merging and exact-ID exclusion of a previously selected judicial result. Legacy service delegation and consumer acceptance remain open."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
@@ -1671,8 +1671,13 @@
         },
         {
           "path": "playwright_tests/tests/palette-dispatch.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The single Case file heading scenario maps to the required Core Chromium contract in toolkit-palette-case-file-dispatch. Both public wrappers dispatch the exact launcher argument with synthetic folder data.",
+          "sourceSpecSha256": "84319f50092c05fbf61994b8a43aa759d5629219661fcde7b4caa10b7dfc5d43",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/payment-contract.negative.spec.ts",
@@ -3388,8 +3393,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "Seven observable selection scenarios map to required Core contracts; only Toolkit internal FormArray registration remains partial because Core uses a FormControl array value. The two previously uncovered null/object starting states now map to dedicated rendered selection contracts.",
+          "disposition": "mapped",
+          "rationale": "All eight historical source cases map to required Core Editor contracts. The strengthened wrapped-list witness directly checks the component FormArray and separate owning FormControl, saved order, rendered options, and checked states.",
           "sourceSpecSha256": "240c7d3ed85288b51f1f2fca7094747ae72addd58f5f8bd34161767ec9b84298",
           "caseInventory": {
             "active": 8,
@@ -3412,8 +3417,8 @@
               "coreIds": [
                 "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
               ],
-              "status": "partial",
-              "note": "Core represents the selection as a FormControl with an array value; do not claim parity for Toolkit internal FormArray type."
+              "status": "mapped",
+              "note": "The required wrapped multiselect witness mounts the public writer and directly asserts its checkbox FormArray. The separate host control is the writer's dynamicListFormControl; the test does not equate the two controls."
             },
             {
               "sourceScenario": "should initialise FormArray with initial values",
@@ -3422,7 +3427,7 @@
                 "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contracts: Dynamic writer real control contracts keeps a populated raw multiselect ahead of formatted alternatives and can deselect every choice; Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+              "note": "The wrapped-list witness directly asserts the ordered component FormArray values. The raw-list witness separately asserts selected host values."
             },
             {
               "sourceScenario": "should render a checkbox for each available option",
@@ -3430,7 +3435,7 @@
                 "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contract: Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+              "note": "The wrapped-list witness checks the complete rendered option-code array before any user interaction."
             },
             {
               "sourceScenario": "should mark as selected the initially selected checkboxes",
@@ -3438,7 +3443,7 @@
                 "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contract: Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+              "note": "The wrapped-list witness checks the exact initially checked codes before any user interaction."
             },
             {
               "sourceScenario": "should set all checkboxes unselected when caseField is null",
@@ -5662,6 +5667,26 @@
           "note": "Change-scoped assessments at this Toolkit revision. The aggregate test-path inventory is recorded separately.",
           "testFiles": [
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "The current spec changes only two boolean membership lookups. All six source cases retain their required Core Editor mappings for initial FormArray values, rendered options, checked membership, and checkbox changes.",
+              "sourceSpecSha256": "861c6def1791b065ffd68f7660d54fa93092e57d95d82ebff6da44ac57395487",
+              "caseInventory": {
+                "active": 6,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "All eight current source cases map to required Core Editor contracts. The wrapped-list witness checks the component FormArray, its saved order and owning FormControl identity, all rendered option codes and exact checked membership. The null and object cases retain their parameterized Core behavior mappings.",
+              "sourceSpecSha256": "1c6658581416153f3f56e1795ae2ede42b1f33faf34dcd4049c0a550b4b56565",
+              "caseInventory": {
+                "active": 8,
+                "skipped": 0
+              }
+            },
+            {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
               "sourceSpecSha256": "cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a",
               "caseInventory": {
@@ -5816,6 +5841,16 @@
               "disposition": "mapped",
               "rationale": "The single rendered fallback scenario maps to the required Core Chromium contract in toolkit-palette-unsupported-dispatch.",
               "sourceSpecSha256": "304c3169b5f8864b6d94d54cd33424388c84b6f8928725fd3805537ace81dc7a",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "playwright_tests/tests/palette-dispatch.positive.spec.ts",
+              "disposition": "mapped",
+              "rationale": "The single Case file heading scenario maps to the required Core Chromium contract in toolkit-palette-case-file-dispatch. Both public wrappers dispatch the exact launcher argument with synthetic folder data.",
+              "sourceSpecSha256": "84319f50092c05fbf61994b8a43aa759d5629219661fcde7b4caa10b7dfc5d43",
               "caseInventory": {
                 "active": 1,
                 "skipped": 0
@@ -25581,7 +25616,8 @@
             "skipped": 0
           },
           "scenarios": [
-            "should return judicial and caseworker people for all person roles"
+            "should return judicial and caseworker people for all person roles",
+            "should return judicial or CTSC people for judicial person roles"
           ],
           "caseMappings": [
             {
@@ -25596,6 +25632,21 @@
               ],
               "status": "partial",
               "note": "The Core browser contract verifies both lookups and combined results through the public component. Legacy findByPersonRole forwarding of true and an assigned-user array to both callers stays unproven."
+            },
+            {
+              "sourceScenario": "should return judicial or CTSC people for judicial person roles",
+              "sourceLine": 324,
+              "coreIds": [
+                "judicial search excludes already selected people and forwards search options",
+                {
+                  "projectName": "chromium",
+                  "title": "resumed typing clears the selected person while retaining selection history",
+                  "feature": "find-person",
+                  "file": "tests/browser/find-person/person.spec.mjs"
+                }
+              ],
+              "status": "partial",
+              "note": "Core excludes an already selected judicial result by exact ID in the component. The browser test retains the other result despite a shared ID prefix and excludes the prior result even when its display name changes. The native test witnesses the local judicial options. Legacy findByPersonRole delegation, including its true flag and assigned-user array on that service call, and consumer provider wiring remain unverified by the rendered check."
             }
           ]
         }
@@ -53797,8 +53848,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts",
-          "runner": "Jasmine TestBed specs at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "240c7d3ed85288b51f1f2fca7094747ae72addd58f5f8bd34161767ec9b84298",
+          "runner": "Jasmine TestBed specs at Toolkit revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "1c6658581416153f3f56e1795ae2ede42b1f33faf34dcd4049c0a550b4b56565",
           "caseInventory": {
             "active": 8,
             "skipped": 0
@@ -53820,8 +53871,10 @@
               "coreIds": [
                 "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
               ],
-              "status": "partial",
-              "note": "Core represents the selection as a FormControl with an array value; do not claim parity for Toolkit internal FormArray type."
+              "status": "mapped",
+              "note": "The required wrapped multiselect witness mounts the public writer and directly asserts its checkbox FormArray. The separate host control is the writer's dynamicListFormControl; the test does not equate the two controls.",
+              "sourceLine": 130,
+              "sourceContext": "List Value Dynamic Case Field"
             },
             {
               "sourceScenario": "should initialise FormArray with initial values",
@@ -53830,7 +53883,9 @@
                 "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contracts: Dynamic writer real control contracts keeps a populated raw multiselect ahead of formatted alternatives and can deselect every choice; Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+              "note": "The wrapped-list witness directly asserts the ordered component FormArray values. The raw-list witness separately asserts selected host values.",
+              "sourceLine": 134,
+              "sourceContext": "List Value Dynamic Case Field"
             },
             {
               "sourceScenario": "should render a checkbox for each available option",
@@ -53838,7 +53893,9 @@
                 "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contract: Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+              "note": "The wrapped-list witness checks the complete rendered option-code array before any user interaction.",
+              "sourceLine": 140,
+              "sourceContext": "List Value Dynamic Case Field"
             },
             {
               "sourceScenario": "should mark as selected the initially selected checkboxes",
@@ -53846,7 +53903,9 @@
                 "Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contract: Dynamic writer real control contracts restores a wrapped multiselect then deselects and reselects through real checkboxes and the serializer."
+              "note": "The wrapped-list witness checks the exact initially checked codes before any user interaction.",
+              "sourceLine": 150,
+              "sourceContext": "List Value Dynamic Case Field"
             },
             {
               "sourceScenario": "should set all checkboxes unselected when caseField is null",
@@ -53854,7 +53913,9 @@
                 "Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option"
               ],
               "status": "mapped",
-              "note": "Null Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option."
+              "note": "Null Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option.",
+              "sourceLine": 193,
+              "sourceContext": "Null Value Dynamic Case Field"
             },
             {
               "sourceScenario": "should add value to checkbox when selected",
@@ -53862,7 +53923,9 @@
                 "Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option"
               ],
               "status": "mapped",
-              "note": "Null Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option."
+              "note": "Null Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option.",
+              "sourceLine": 199,
+              "sourceContext": "Null Value Dynamic Case Field"
             },
             {
               "sourceScenario": "should set all checkboxes unselected when caseField is an object",
@@ -53870,7 +53933,9 @@
                 "Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option"
               ],
               "status": "mapped",
-              "note": "Object Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option."
+              "note": "Object Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option.",
+              "sourceLine": 231,
+              "sourceContext": "Object Value Dynamic Case Field"
             },
             {
               "sourceScenario": "should add value to checkbox when selected",
@@ -53878,7 +53943,9 @@
                 "Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option"
               ],
               "status": "mapped",
-              "note": "Object Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option."
+              "note": "Object Value Dynamic Case Field: Mapped to required Core contract: Dynamic writer real control contracts normalizes a non-array object multiselect value to no selection and supports choosing an option.",
+              "sourceLine": 237,
+              "sourceContext": "Object Value Dynamic Case Field"
             }
           ]
         }
@@ -53929,7 +53996,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The three pinned Toolkit writer specs map to registered Core dynamic control contracts. Core preserves user-visible values and selection behavior; its multiselect uses a FormControl array rather than Toolkit FormArray. The source parent-present radio ID assertion remains partial because it expects duplicate IDs.",
+      "rationale": "The current DynamicMultiSelectList backed by both a component FormArray and an owning FormControl maps all eight source cases to required Core controls. The two historical sibling specs retain existing mappings and the source parent-present radio ID assertion remains partial.",
       "evidence": [
         "tests/editor/dynamic-writer-controls.spec.ts",
         "tests/contracts.json",
@@ -53937,7 +54004,8 @@
         "tests/feature-evidence-map.json",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/write-dynamic-list-field.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/write-dynamic-radio-list-field.component.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts"
       ],
       "owner": {
         "role": "CCD Toolkit dynamic-field capability maintainer and Core SDET",
@@ -53947,7 +54015,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Toolkit parent-present DynamicRadioList source expects every radio option to share one parent-derived ID; the assertion is unexplained and remains partial pending owner clarification.",
-        "Toolkit asserts internal FormArray registration; Core uses a FormControl whose value is an array, so implementation-type parity remains partial.",
         "Consumer form wiring, package adoption, release and human acceptance remain separate gates."
       ]
     },
@@ -56475,8 +56542,8 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component.spec.ts",
-          "runner": "Jasmine/TestBed at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "3587b748939e05b6e3bbc6ba3fcd98cdebb4198ce81cb2e209f8e5155af9e294",
+          "runner": "Jasmine/TestBed at Toolkit revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "sourceSpecSha256": "861c6def1791b065ffd68f7660d54fa93092e57d95d82ebff6da44ac57395487",
           "caseInventory": {
             "active": 6,
             "skipped": 0
@@ -56497,7 +56564,8 @@
                 "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option.",
+              "sourceLine": 79
             },
             {
               "sourceScenario": "should initialise FormArray with initial values",
@@ -56505,7 +56573,8 @@
                 "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option.",
+              "sourceLine": 83
             },
             {
               "sourceScenario": "should render a checkbox for each available option",
@@ -56513,7 +56582,8 @@
                 "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option.",
+              "sourceLine": 89
             },
             {
               "sourceScenario": "should mark as selected the initially selected checkboxes",
@@ -56521,7 +56591,8 @@
                 "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option."
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option.",
+              "sourceLine": 99
             },
             {
               "sourceScenario": "should remove option from values when unselected",
@@ -56529,7 +56600,8 @@
                 "Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner."
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner.",
+              "sourceLine": 109
             },
             {
               "sourceScenario": "should add option to values when selected",
@@ -56537,7 +56609,8 @@
                 "Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner"
               ],
               "status": "mapped",
-              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner."
+              "note": "Mapped to required Core contract: Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner.",
+              "sourceLine": 120
             }
           ]
         }
@@ -56556,9 +56629,10 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "All six pinned source assertions are linked to required Core Editor contracts; the new initial-state test proves selected values, option inventory and checkbox state while existing user-action tests cover add/remove.",
+      "rationale": "The current fixed writer spec preserves all six cases. Required Core Editor contracts assert the owning FormArray, saved order, option inventory, exact checked states, and real add/remove behavior.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component.spec.ts",
         "tests/editor/fixed-choice-writers.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -59986,7 +60060,70 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The separate positive CaseFileView spec still needs its own evidence for the exact Case file heading through the write wrapper. Consumer application adoption remains unverified."
+        "Consumer application adoption remains unverified."
+      ]
+    },
+    {
+      "id": "toolkit-palette-case-file-dispatch",
+      "family": "toolkit",
+      "contract": "The public field read and write wrappers dispatch the READONLY CaseFileView launcher and show the Case file heading.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/palette-dispatch.positive.spec.ts",
+          "runner": "Toolkit Playwright browser spec at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "84319f50092c05fbf61994b8a43aa759d5629219661fcde7b4caa10b7dfc5d43",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "uses ComponentLauncher arguments for read and write dispatch"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "uses ComponentLauncher arguments for read and write dispatch",
+              "sourceLine": 5,
+              "status": "mapped",
+              "coreIds": [
+                "renders the READONLY Case file launcher through both public field wrappers"
+              ],
+              "note": "The same launcher argument produces the visible Case file heading in the real leaf under both wrappers. The known synthetic folder is additional Core rendering evidence."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders the READONLY Case file launcher through both public field wrappers",
+            "file": "tests/editor/file-view-read.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/case/file-view-read"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Editor browser fixture mounts both public wrappers together with one shared CaseField using the source launcher argument. In the focused control, replacing only the writer registration preserves the read step and removes the Case file heading in write mode.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/palette-dispatch.positive.spec.ts#L5-L10",
+        "tests/editor/file-view-read-host.ts",
+        "tests/editor/file-view-read.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit palette capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The fixture supplies synthetic categories through the existing service double. HTTP-backed rendering, document and move actions, and consumer application adoption remain unverified by this mapping."
       ]
     }
   ]

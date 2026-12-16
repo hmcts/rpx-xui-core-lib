@@ -46,7 +46,7 @@ test('new input suppresses stale response and keyboard selection keeps latest pe
 });
 
 test('resumed typing clears the selected person while retaining selection history', async ({ page }) => {
-  await page.goto('/find-person?judicial');
+  await page.goto('/find-person?judicial&exclude-selected');
   const input = page.locator('#inputSelectPersonfirst');
   const alex = { id: 'demo-judge', name: 'Alex Taylor', fullName: 'Judge Alex Taylor', email: 'alex@example.test', domain: 'Judicial' };
 
@@ -65,6 +65,15 @@ test('resumed typing clears the selected person while retaining selection histor
   await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([alex]);
   await expect(page.getByRole('option')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => window.personHarness.count())).toBe(1);
+
+  await input.fill('Alex');
+  await expect.poll(() => page.evaluate(() => window.personHarness.count())).toBe(2);
+  await page.evaluate(people => window.personHarness.answer(1, people), [
+    { ...alex, fullName: 'Judge Alex Taylor KC' },
+    { ...alex, id: 'demo-judge-2', name: 'Alex Morgan', fullName: 'Judge Alex Morgan', email: 'morgan@example.test' }
+  ]);
+  await expect(page.getByRole('option')).toHaveText(['Judge Alex Morgan (morgan@example.test)']);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([alex]);
 });
 
 test('empty search preserves typed text and shows parent validation without selecting a person', async ({ page }) => {
