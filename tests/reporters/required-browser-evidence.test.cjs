@@ -66,6 +66,7 @@ toolkit-shell|Toolkit Header entry renders solicitor branding and projected navi
 toolkit-shell|Toolkit Header entry preserves case-worker title and clears profile state before sign-out output
 toolkit-shell|Toolkit footer renders solicitor content, projected links and the content information landmark
 toolkit-shell|Toolkit footer renders case-worker contact values and projected links
+toolkit-shell|Toolkit callback error shows warning styling through the alert service and clears
 toolkit-shell|Toolkit alert entry renders its configured state and notification banner emits its link action
 toolkit-shell|Toolkit shell entries have no serious automated accessibility violations
 service-messages|a corrupt dismissal cookie does not hide service messages
@@ -428,6 +429,8 @@ input-visual|preserves cy error label, hint and control layout
 gov-controls|radio controls with equal configured keys retain independent ownership forms
 gov-controls|radio controls with equal configured keys retain independent ownership noforms
 reference-writers|reference writers restore formatted dynamic choices and submit edited codes without losing a sibling
+reference-writers|reference writers open a mandatory CaseLink cleanly and keep each valid reference format
+reference-writers|reference writers reject all four malformed CaseLinks and recover on the same control
 reference-writers|reference writers submit the replacement staff identity after real Material reselection
 reference-writers|reference writers recover a judicial lookup error and submit both selected identity fields
 reference-writers|reference writers preserve manual and looked-up address values through the real complex child controls

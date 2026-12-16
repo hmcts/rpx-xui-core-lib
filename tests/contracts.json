@@ -524,6 +524,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "Toolkit callback error shows warning styling through the alert service and clears",
+        "feature": "toolkit-shell",
+        "file": "tests/browser/toolkit-shell/toolkit-shell-entries.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "Toolkit alert entry renders its configured state and notification banner emits its link action",
         "feature": "toolkit-shell",
         "file": "tests/browser/toolkit-shell/toolkit-shell-entries.spec.mjs"
@@ -2751,6 +2757,18 @@
       {
         "projectName": "chromium",
         "title": "reference writers restore formatted dynamic choices and submit edited codes without losing a sibling",
+        "feature": "reference-writers",
+        "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference writers open a mandatory CaseLink cleanly and keep each valid reference format",
+        "feature": "reference-writers",
+        "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference writers reject all four malformed CaseLinks and recover on the same control",
         "feature": "reference-writers",
         "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
       },
@@ -5284,6 +5302,7 @@
       "Migrated CallbackErrorsComponent Toolkit parity retains an empty response without emitting a callback context",
       "Page fields migration contract retains the legacy fallback for falsy top-level form values",
       "Tab fields migration contract retains values and field definitions in a readonly complex field",
+      "Case link rendered initialization mounts a mandatory empty CaseLink with its registered control and no initial error",
       "Case link validation migration contract accepts formatted sixteen-digit references and rejects invalid values",
       "Linked-case validators migration contract requires a selected option and a correctly shaped reference",
       "Linked cases navigation migration contract forwards validation errors without advancing the journey",
@@ -5439,6 +5458,7 @@
       "SessionStorageGuard uses the configured error route and logger for malformed JSON",
       "SessionStorageGuard reuses the same guard class through its editor compatibility entry",
       "Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries",
+      "Toolkit shell consumer renders the configured title through the public header module",
       "Editor Header profile integration keeps the editor cleanup tokens bound to its existing service instances",
       "Editor Header profile integration clears cache then profile state when sign-out is requested",
       "Editor Header profile integration still handles sign-out when the optional profile providers are absent",

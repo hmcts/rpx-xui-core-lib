@@ -5973,6 +5973,24 @@
       }
     },
     {
+      "feature": "Toolkit CaseLink writer",
+      "contracts": {
+        "editorUnit": [
+          "Case link rendered initialization mounts a mandatory empty CaseLink with its registered control and no initial error"
+        ],
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "reference writers open a mandatory CaseLink cleanly and keep each valid reference format"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reference writers reject all four malformed CaseLinks and recover on the same control"
+          }
+        ]
+      }
+    },
+    {
       "feature": "Toolkit editor shell modules",
       "contracts": {
         "browser": [
@@ -6003,6 +6021,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "Toolkit callback error shows warning styling through the alert service and clears",
+            "feature": "toolkit-shell"
+          },
+          {
+            "projectName": "chromium",
             "title": "Toolkit alert entry renders its configured state and notification banner emits its link action",
             "feature": "toolkit-shell"
           },
@@ -6014,6 +6037,7 @@
         ],
         "editorUnit": [
           "Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries",
+          "Toolkit shell consumer renders the configured title through the public header module",
           "Editor Header profile integration keeps the editor cleanup tokens bound to its existing service instances",
           "Editor Header profile integration clears cache then profile state when sign-out is requested",
           "Editor Header profile integration still handles sign-out when the optional profile providers are absent",
