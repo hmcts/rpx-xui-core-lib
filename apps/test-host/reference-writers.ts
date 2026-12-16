@@ -57,6 +57,7 @@ function addressField(id: 'home' | 'international', type: 'AddressUK' | 'Address
 class ReferenceWriterFixtures {
   readonly selectedJurisdiction = new BehaviorSubject({ id: 'CIVIL', currentCaseType: { id: 'CIVIL-GALLERY' } });
   readonly organisationMode = new URLSearchParams(window.location.search).get('organisation');
+  readonly mixedStaffSearch = new URLSearchParams(window.location.search).has('mixed-staff');
   readonly mandatoryAddress = new BehaviorSubject(false);
   readonly caseView = of(null);
   readonly staff = [
@@ -73,11 +74,33 @@ class ReferenceWriterFixtures {
   getSelectedJurisdiction() { return this.selectedJurisdiction; }
   getHmctsServiceDetailsByCaseType() { return of([{ service_code: 'AAA', ccd_service_name: 'Civil Service' }]); }
   getHmctsServiceDetailsByServiceName() { return of([{ service_code: 'AAA', ccd_service_name: 'Civil Service' }]); }
-  searchStaffUsers() { return of(this.staff); }
+  searchStaffUsers(services: string[], term: string, categories: string[]) {
+    if (!this.mixedStaffSearch) {
+      return of(this.staff);
+    }
+    const matchesFixtureSearch = services.length === 1 && services[0] === 'Civil Service'
+      && term.toLowerCase() === 'alex' && categories.length === 1 && categories[0] === 'ADMIN';
+    return of(matchesFixtureSearch
+      ? [{ idamId: 'shared-user', displayName: 'Alex Staff', emailId: 'alex.staff@example.invalid' }]
+      : []);
+  }
   getUserByIdamId() { return of(null); }
   getJudicialUserByIdamId() { return of(null); }
   searchJudicialUsersByPersonalCodes() { return of(this.judicial); }
-  searchJudicialUsers(term: string) {
+  searchJudicialUsers(term: string, serviceCode: string) {
+    if (this.mixedStaffSearch) {
+      const matchesFixtureSearch = term.toLowerCase() === 'alex' && serviceCode === 'AAA';
+      return of(matchesFixtureSearch ? [
+        {
+          ...this.judicial[0], idamId: 'shared-user', personalCode: 'J001', fullName: 'Alex Judicial',
+          knownAs: 'Alex', surname: 'Judicial', emailId: 'alex.judicial@example.invalid'
+        },
+        {
+          ...this.judicial[0], idamId: 'judge-user', personalCode: 'J002', fullName: 'Alex Judge',
+          knownAs: 'Alex', surname: 'Judge', emailId: 'alex.judge@example.invalid'
+        }
+      ] : []);
+    }
     return term.toLowerCase() === 'unavailable'
       ? throwError(() => new Error('Synthetic local judicial lookup failure'))
       : of(this.judicial);
@@ -181,6 +204,9 @@ class ReferenceOrganisationWriter {
     }
     <h2>Submission payload</h2>
     <pre data-testid="reference-writer-submission">{{ submission | json }}</pre>
+    @if (observedIdentityControl) {
+      <output data-testid="reference-writer-identity-status">{{ submittedIdentityStatus }}</output>
+    }
   </main>`
 })
 class ReferenceWritersGallery {
@@ -202,9 +228,21 @@ class ReferenceWritersGallery {
   });
   caseLinkSnapshot: { payload: unknown; valid: boolean } | null = null;
   submission: object | null = null;
+  observedIdentityControl: string | null = null;
+  submittedIdentityStatus: string | null = null;
 
   constructor(readonly fixture: ReferenceWriterFixtures) {
-    if (new URLSearchParams(window.location.search).has('saved-judicial')) {
+    const query = new URLSearchParams(window.location.search);
+    if (fixture.mixedStaffSearch) {
+      this.staff.display_context = 'MANDATORY';
+      this.observedIdentityControl = 'staff_staffUserControl';
+      this.staff.display_context_parameter = '#ARGUMENT(CATEGORY-ADMIN,CATEGORY-JUDICIAL)';
+    }
+    if (query.has('mandatory-judicial')) {
+      this.judicial.display_context = 'MANDATORY';
+      this.observedIdentityControl = 'judicial_judicialUserControl';
+    }
+    if (query.has('saved-judicial')) {
       this.judicial.value = { idamId: 'judge-one', personalCode: 'JUDGE-ONE' };
     }
   }
@@ -214,6 +252,9 @@ class ReferenceWritersGallery {
   }
 
   submit(): void {
+    if (this.observedIdentityControl) {
+      this.submittedIdentityStatus = this.form.get(this.observedIdentityControl)?.status ?? null;
+    }
     const service = new FormValueService(new FieldTypeSanitiser());
     const data = structuredClone(this.form.getRawValue());
     service.sanitiseDynamicLists(this.fields, { data });

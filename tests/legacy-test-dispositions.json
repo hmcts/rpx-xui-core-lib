@@ -1629,8 +1629,8 @@
         },
         {
           "path": "playwright_tests/tests/identity-writer.positive.spec.ts",
-          "disposition": "partial",
-          "rationale": "4 CaseLink and Organisation cases map. The two judicial and staff cases remain open. See toolkit-public-caselink-writer-formats.",
+          "disposition": "mapped",
+          "rationale": "All six active positive cases map across CaseLink, Organisation and both public identity writers. See toolkit-public-caselink-writer-formats.",
           "sourceSpecSha256": "30118953f5bdcf77f2e75a16ce9b6a63081f90465a50c3797f1b25e2c4b54427",
           "caseInventory": {
             "active": 6,
@@ -25910,7 +25910,8 @@
             "skipped": 0
           },
           "scenarios": [
-            "can filter through both judicial and caseworkers"
+            "can filter through both judicial and caseworkers",
+            "does nothing when no search term is specified"
           ],
           "caseMappings": [
             {
@@ -25925,6 +25926,15 @@
               ],
               "status": "partial",
               "note": "Core renders results of both role requests and preserves ordering; the older component delegates to a single legacy service method with undefined assignedUser, while the Core fixture uses an assigned ID."
+            },
+            {
+              "sourceScenario": "does nothing when no search term is specified",
+              "sourceLine": 150,
+              "status": "mapped",
+              "coreIds": [
+                "unknown domain and short term return empty results"
+              ],
+              "note": "Direct public component calls return an empty result for empty and short terms without invoking either lookup. Existing provider behavior for eligible terms retains its separate evidence."
             }
           ]
         },
@@ -26078,6 +26088,10 @@
         {
           "lane": "unit",
           "id": "find-person All role lookup propagates the original branch error without emitting results"
+        },
+        {
+          "lane": "unit",
+          "id": "unknown domain and short term return empty results"
         }
       ],
       "entryPoints": [
@@ -61475,7 +61489,7 @@
     {
       "id": "toolkit-public-caselink-writer-formats",
       "family": "toolkit",
-      "contract": "The public CaseLink writer covers the pinned reference formats. The Organisation writer preserves identity through search, selection, clearing, replacement and empty-catalogue handling.",
+      "contract": "The public writers preserve pinned reference formats, Organisation search and selection, judicial selection and deletion, and mixed identity precedence.",
       "legacy": [
         {
           "path": "playwright_tests/tests/identity-writer.positive.spec.ts",
@@ -61538,16 +61552,30 @@
             {
               "sourceScenario": "serializes a judicial selection and clears both identity keys on deletion",
               "sourceLine": 32,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The remaining identity flow is outside the exact CaseLink checks and stays open for current consumer evidence."
+              "status": "mapped",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "reference writers clear both judicial identity fields after deleting a fresh mandatory selection",
+                  "feature": "reference-writers",
+                  "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+                }
+              ],
+              "note": "The real mandatory public writer selects a judicial user, captures both exact identity keys, and clears both with keyboard deletion followed by blur. The registered control on the owning form is valid at selection and invalid at start and after deletion."
             },
             {
               "sourceScenario": "deduplicates mixed staff and judicial identities with staff precedence",
               "sourceLine": 45,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The remaining identity flow is outside the exact CaseLink checks and stays open for current consumer evidence."
+              "status": "mapped",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity",
+                  "feature": "reference-writers",
+                  "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+                }
+              ],
+              "note": "The real mandatory public writer shows Staff first and retains the unique judicial result, with the shared-ID judicial duplicate removed. The selected and cleared identity values are captured, and the registered control changes from invalid to valid and back."
             }
           ]
         },
@@ -61687,13 +61715,31 @@
             "feature": "reference-writers",
             "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity",
+            "feature": "reference-writers",
+            "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers clear both judicial identity fields after deleting a fresh mandatory selection",
+            "feature": "reference-writers",
+            "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Rendered Gallery contracts exercise the pinned CaseLink formats and the synthetic Organisation catalogue through real public writer controls and captured form state.",
+      "rationale": "Rendered Gallery contracts use the real public writer controls and capture form output from synthetic reference data.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.positive.spec.ts#L9-L14",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.negative.spec.ts#L9-L18",
@@ -61702,7 +61748,8 @@
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.negative.spec.ts#L32-L38",
         "apps/test-host/reference-writers.ts",
         "tests/browser/reference-writers/reference-writers.spec.mjs",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.positive.spec.ts#L32-L61"
       ],
       "owner": {
         "role": "Toolkit capability maintainer and SDET",
@@ -61711,7 +61758,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Four judicial and staff source journeys remain unmapped in this crosswalk. The Organisation catalogue is synthetic. Transport failure, consuming application admission and owner acceptance remain open."
+        "The judicial and Staff unmatched/failure recovery journeys remain unmapped in this source crosswalk. Directory transport, consuming application admission and owner acceptance remain open."
       ]
     },
     {

@@ -1307,6 +1307,7 @@ addedBrowserJourneys.push(
   'reference writers recover an unmatched organisation search and select, clear and replace both identity fields',
   'reference writers show unavailable organisation data without search or selection and retain empty identity fields',
   'reference writers submit the replacement staff identity after real Material reselection',
+  'reference writers keep staff precedence in mixed identity results and clear the selected mandatory staff identity',
   'reference writers recover a judicial lookup error and submit both selected identity fields',
   'reference writers preserve manual and looked-up address values through the real complex child controls',
   'reference writers submit UK and global addresses together through real complex child controls',
@@ -1327,6 +1328,7 @@ addedBrowserJourneys.push(
 );
 
 addedBrowserJourneys.push('reference writers retain a saved judicial identity after focus blur and autocomplete dismissal');
+addedBrowserJourneys.push('reference writers clear both judicial identity fields after deleting a fresh mandatory selection');
 
 unitNames.push(...[
   "judicial preserves typed text on unchanged FormControl validation and clears it on reset",
