@@ -94,6 +94,41 @@ test('Toolkit current readonly collection table accounts for all eight source ca
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('Toolkit organisation writer and close-query construction cases map to the registered Core fixtures', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const current = toolkit.sourceOverlays.find(item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089');
+  const group = ledger.groups.find(item => item.id === 'toolkit-writer-and-close-query-construction');
+  const palettePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/';
+  const expected = [
+    ['organisation/write-organisation-complex-field.component.spec.ts', '42cbe198f57fa1d28274664e1df4f44ba211f34f7bfed5458e8ef9d82abb4c89', 28,
+      'Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields', 'Case editor: fields and forms'],
+    ['query-management/components/close-query/close-query.component.spec.ts', '19993d37f3f0d4927a7a43928d3380387a34ae73ef53006f15134ef7973fc011', 31,
+      'Migrated Toolkit component parity binds the close-query checkbox to the supplied form and renders its warning', 'Case editor: documents and queries']
+  ];
+
+  assert.equal(group?.legacy.length, expected.length);
+  assert.deepEqual(group.core, expected.map(([, , , id]) => ({ lane: 'editorUnit', id })));
+  for (const [suffix, sourceHash, line, id, featureName] of expected) {
+    const path = palettePath + suffix;
+    const source = group.legacy.find(item => item.path === path);
+    const baseline = toolkit.testFiles.find(item => item.path === path);
+    const overlay = current?.testFiles.find(item => item.path === path);
+    for (const record of [source, baseline, overlay]) {
+      assert.deepEqual([record?.sourceSpecSha256, record?.caseInventory], [sourceHash, { active: 1, skipped: 0 }]);
+    }
+    assert.deepEqual([baseline.disposition, overlay.disposition], ['mapped', 'mapped']);
+    assert.deepEqual(source.scenarios, ['should create']);
+    assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+      [['should create', line, 'mapped', [id]]]);
+    assert.ok(inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id));
+    assert.ok(mapping.features.find(item => item.feature === featureName)?.contracts.editorUnit.includes(id));
+  }
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Node userTimeout crosswalk accounts for all eight pinned active source cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'src/common/util/userTimeout.spec.ts';

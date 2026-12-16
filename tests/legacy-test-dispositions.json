@@ -4020,8 +4020,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-complex-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The single construction assertion is byte-identical at the current Toolkit pin and maps in toolkit-writer-and-close-query-construction.",
+          "sourceSpecSha256": "42cbe198f57fa1d28274664e1df4f44ba211f34f7bfed5458e8ef9d82abb4c89",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-field.component.spec.ts",
@@ -4164,8 +4169,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/close-query/close-query.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The single construction assertion is byte-identical at the current Toolkit pin and maps in toolkit-writer-and-close-query-construction.",
+          "sourceSpecSha256": "19993d37f3f0d4927a7a43928d3380387a34ae73ef53006f15134ef7973fc011",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-detail/qualifying-question-detail.component.spec.ts",
@@ -5788,6 +5798,26 @@
               },
               "disposition": "partial",
               "rationale": "All eight current source cases are enumerated in toolkit-current-readonly-collection-table with scenario-level limits. The Core sort expansion fix is additional behavior with no source-case credit."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-complex-field.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "The single construction assertion maps to an existing rendered Core contract in toolkit-writer-and-close-query-construction.",
+              "sourceSpecSha256": "42cbe198f57fa1d28274664e1df4f44ba211f34f7bfed5458e8ef9d82abb4c89",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/close-query/close-query.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "The single construction assertion maps to an existing rendered Core contract in toolkit-writer-and-close-query-construction.",
+              "sourceSpecSha256": "19993d37f3f0d4927a7a43928d3380387a34ae73ef53006f15134ef7973fc011",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
             }
           ]
         }
@@ -58082,6 +58112,92 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-writer-and-close-query-construction",
+      "family": "toolkit",
+      "contract": "The organisation writer and close-query components construct and render with their supplied inputs.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-complex-field.component.spec.ts",
+          "runner": "Toolkit Karma/Jasmine spec at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "42cbe198f57fa1d28274664e1df4f44ba211f34f7bfed5458e8ef9d82abb4c89",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "sourceLine": 28,
+              "coreIds": [
+                "Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields"
+              ],
+              "status": "mapped",
+              "note": "Core TestBed creates and renders the real writer with a selectedOrg$ input and asserts the two exact hidden field names and values."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/close-query/close-query.component.spec.ts",
+          "runner": "Toolkit Karma/Jasmine spec at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "19993d37f3f0d4927a7a43928d3380387a34ae73ef53006f15134ef7973fc011",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "sourceLine": 31,
+              "coreIds": [
+                "Migrated Toolkit component parity binds the close-query checkbox to the supplied form and renders its warning"
+              ],
+              "status": "mapped",
+              "note": "Core TestBed creates and renders the real CloseQuery component with a supplied FormGroup. It verifies the warning text, initially unchecked checkbox and the form value after the checkbox changes."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity binds the close-query checkbox to the supplied form and renders its warning"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Both source specs assert construction after rendering. The existing Core TestBed contracts instantiate the actual components and also verify local DOM and form behavior. Each component class and template is byte-identical between the two repositories at the reviewed pins.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-complex-field.component.spec.ts#L16-L30",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/close-query/close-query.component.spec.ts#L23-L33",
+        "tests/editor/legacy-subject-parity-coverage.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The organisation writer fixture provides a selected organisation. Lookup, selection workflow and persistence in a consumer app remain outside this mapping.",
+        "The close-query fixture uses an identity translation pipe and a supplied FormGroup. Local form state does not establish translated output, query submission or actual case closure."
+      ]
     },
     {
       "id": "toolkit-query-case-details-header-title-display",
