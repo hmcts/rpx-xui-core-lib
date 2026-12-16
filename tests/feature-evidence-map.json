@@ -8305,6 +8305,12 @@
             "title": "Core renders the palette fallback for unsupported types and unknown launchers in both modes",
             "feature": "toolkit-field-controls",
             "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core complex writer clears a nested value while retaining its sibling and parent values",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
           }
         ]
       }

@@ -566,6 +566,7 @@ reviewedContracts.push(...[
   ['chromium', 'Core mandatory Multi select field remains invalid until a choice is selected', 'toolkit-field-controls'],
   ['chromium', 'Core text field trims both the visible and bound values on blur', 'toolkit-field-controls'],
   ['chromium', 'Core mandatory multi select becomes invalid when its selection is removed and recovers when restored', 'toolkit-field-controls'],
+  ['chromium', 'Core complex writer clears a nested value while retaining its sibling and parent values', 'toolkit-field-controls'],
   ['chromium', 'Core renders the palette fallback for unsupported types and unknown launchers in both modes', 'toolkit-field-controls'],
   ['chromium', 'Workbasket date range normalizes both selected days and survives a case-type change', 'workbasket-filters'],
   ['chromium', 'Workbasket date range reports an inverted range and does not persist invalid filters', 'workbasket-filters'],

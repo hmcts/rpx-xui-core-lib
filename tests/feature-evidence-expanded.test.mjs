@@ -786,6 +786,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts', ['39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts', ['50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5', { active: 3, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts', ['e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5', { active: 1, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts', ['cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7', { active: 2, skipped: 0 }, 'partial']],
@@ -5080,6 +5081,46 @@ test('Toolkit palette maps the pinned READONLY Case file launcher through both p
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('Toolkit Complex writer links one browser contract to binding and nested clearing only', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-complex-writer-nested-clearing');
+  const core = {
+    projectName: 'chromium',
+    title: 'Core complex writer clears a nested value while retaining its sibling and parent values',
+    feature: 'toolkit-field-controls',
+    file: 'tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs'
+  };
+  const sources = [
+    ['positive', '84b9c4ae21c35385ec0101c5a6f83d26e1b76910619706eff5bac730be5464ee', 'mapped', [
+      [5, 'renders and binds a complex field control', 'mapped', [core]]
+    ]],
+    ['negative', 'dce7b35f77bbdf8b753d29e65be04185c2d803c2353a68624272038a36d9f874', 'partial', [
+      [5, 'validates a mandatory nested complex field', 'unmapped', []],
+      [19, 'clears a nested value without losing its sibling or parent values', 'mapped', [core]]
+    ]]
+  ];
+  for (const [mode, hash, disposition, cases] of sources) {
+    const path = 'playwright_tests/tests/structured-fields.' + mode + '.spec.ts';
+    const counts = { active: cases.length, skipped: 0 };
+    const source = group?.legacy.find(item => item.path === path);
+    for (const records of [toolkit.testFiles, current?.testFiles]) {
+      assert.deepEqual(records?.filter(item => item.path === path)
+        .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [[disposition, hash, counts]]);
+    }
+    assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [hash, counts]);
+    assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), cases);
+  }
+  assert.deepEqual(group.core, [{ lane: 'browser', id: core }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === core.title), [core]);
+  const feature = mapping.features.find(item => item.feature === 'Toolkit field controls');
+  assert.deepEqual(feature?.contracts.browser.filter(item => item.title === core.title), [core]);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenarios and preserves read-boundary gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
@@ -5541,7 +5582,7 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   }
 });
 
-test('CommonLib malformed-start and Toolkit FieldTypeSanitiser additions map only their pinned source cases', () => {
+test('CommonLib service-message dates and Toolkit FieldTypeSanitiser map only their pinned source cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -5554,9 +5595,21 @@ test('CommonLib malformed-start and Toolkit FieldTypeSanitiser additions map onl
   assert.deepEqual([commonSource?.disposition, commonSource?.sourceSpecSha256, commonSource?.caseInventory], [
     'partial', '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }
   ]);
-  assert.deepEqual(commonPinned?.caseMappings.map(item => [item.sourceScenario, item.status, item.coreIds]), [[
-    'should show error message if start date or end date is not well formed', 'mapped', [commonId]
-  ]]);
+  const featureBrowserId = {
+    projectName: 'chromium',
+    title: 'L1 date windows exclude future, expired and exact-start messages while including the exact end',
+    feature: 'service-messages'
+  };
+  const dateWindowBrowser = { ...featureBrowserId, file: 'tests/browser/service-messages/service-messages.spec.mjs' };
+  assert.deepEqual(commonPinned?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]), [
+    ['should show error message if start date or end date is not well formed', undefined, 'mapped', [commonId]],
+    ['should filter out message if start date is in the future', 88, 'mapped', [dateWindowBrowser]],
+    ['should filter out message if end date is in the past', 156, 'mapped', [dateWindowBrowser]]
+  ]);
+  assert.deepEqual(commonGroup?.core.filter(item => item.lane === 'browser').map(item => item.id), [dateWindowBrowser]);
+  assert.deepEqual(required.browser.required.filter(item => item.title === dateWindowBrowser.title), [dateWindowBrowser]);
+  const serviceMessages = featureMap.features.find(item => item.feature === 'Service messages');
+  assert.deepEqual(serviceMessages?.contracts.browser.filter(item => item.title === dateWindowBrowser.title), [featureBrowserId]);
 
   const fieldPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts';
   const fieldGroup = ledger.groups.find(item => item.id === 'toolkit-field-type-sanitiser-scalar-and-nested-parity');

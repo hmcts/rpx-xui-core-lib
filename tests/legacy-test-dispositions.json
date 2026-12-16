@@ -488,7 +488,7 @@
             "active": 14,
             "skipped": 0
           },
-          "rationale": "Only the malformed-start date-window behavior is mapped in this batch; the remaining CommonLib service-message source cases are outside this crosswalk."
+          "rationale": "The current-source date-window crosswalk maps malformed start plus future and expired finite windows. Other cases in the 14-case source file remain outside this crosswalk."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case-confirm/share-case-confirm.component.spec.ts",
@@ -1054,6 +1054,16 @@
               },
               "disposition": "partial",
               "rationale": "Current slices cover Enforcement routing, partial All-domain result merging and exact-ID exclusion of a previously selected judicial result. Legacy service delegation and consumer acceptance remain open."
+            },
+            {
+              "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
+              "disposition": "partial",
+              "sourceSpecSha256": "39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581",
+              "caseInventory": {
+                "active": 14,
+                "skipped": 0
+              },
+              "rationale": "The current-source date-window crosswalk maps malformed start plus future and expired finite windows. Other cases in the 14-case source file remain outside this crosswalk."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
@@ -1740,13 +1750,23 @@
         },
         {
           "path": "playwright_tests/tests/structured-fields.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The nested clearing case maps to the optional Complex writer. The mandatory nested validity case remains unassessed.",
+          "sourceSpecSha256": "dce7b35f77bbdf8b753d29e65be04185c2d803c2353a68624272038a36d9f874",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/structured-fields.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The sole source case maps to the optional public Complex writer and its exact nested FormGroup values.",
+          "sourceSpecSha256": "84b9c4ae21c35385ec0101c5a6f83d26e1b76910619706eff5bac730be5464ee",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/viewer-payment.positive.spec.ts",
@@ -5911,6 +5931,26 @@
               "sourceSpecSha256": "19993d37f3f0d4927a7a43928d3380387a34ae73ef53006f15134ef7973fc011",
               "caseInventory": {
                 "active": 1,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "playwright_tests/tests/structured-fields.positive.spec.ts",
+              "disposition": "mapped",
+              "rationale": "The sole source case maps to the optional public Complex writer and its exact nested FormGroup values.",
+              "sourceSpecSha256": "84b9c4ae21c35385ec0101c5a6f83d26e1b76910619706eff5bac730be5464ee",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "playwright_tests/tests/structured-fields.negative.spec.ts",
+              "disposition": "partial",
+              "rationale": "The nested clearing case maps to the optional Complex writer. The mandatory nested validity case remains unassessed.",
+              "sourceSpecSha256": "dce7b35f77bbdf8b753d29e65be04185c2d803c2353a68624272038a36d9f874",
+              "caseInventory": {
+                "active": 2,
                 "skipped": 0
               }
             }
@@ -15579,7 +15619,9 @@
             "skipped": 0
           },
           "scenarios": [
-            "should show error message if start date or end date is not well formed"
+            "should show error message if start date or end date is not well formed",
+            "should filter out message if start date is in the future",
+            "should filter out message if end date is in the past"
           ],
           "caseMappings": [
             {
@@ -15588,7 +15630,35 @@
                 "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning"
               ],
               "status": "mapped",
-              "note": "Core renders the exact malformed-begin warning, excludes the message, and exposes the indexed warning; this is one mapped case from a 14-case source spec, not whole-spec parity."
+              "note": "Core renders the exact malformed-begin warning, excludes the message, and exposes the indexed warning."
+            },
+            {
+              "sourceScenario": "should filter out message if start date is in the future",
+              "sourceLine": 88,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+                  "feature": "service-messages",
+                  "file": "tests/browser/service-messages/service-messages.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The gallery hides a scheduled message with valid future start and end while retaining its currently active finite-window neighbour."
+            },
+            {
+              "sourceScenario": "should filter out message if end date is in the past",
+              "sourceLine": 156,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+                  "feature": "service-messages",
+                  "file": "tests/browser/service-messages/service-messages.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The gallery hides a message with valid start and end when its end is before the fixed time. Other eligible messages remain visible."
             }
           ]
         }
@@ -15613,6 +15683,15 @@
         {
           "lane": "editorUnit",
           "id": "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -15622,7 +15701,9 @@
       "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts"
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
+        "apps/test-host/service-messages.ts",
+        "tests/browser/service-messages/service-messages.spec.mjs"
       ],
       "owner": {
         "role": "common capability maintainer and SDET",
@@ -60124,6 +60205,111 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The fixture supplies synthetic categories through the existing service double. HTTP-backed rendering, document and move actions, and consumer application adoption remain unverified by this mapping."
+      ]
+    },
+    {
+      "id": "toolkit-complex-writer-nested-clearing",
+      "family": "toolkit",
+      "contract": "The public Complex writer binds nested Text values and clearing City preserves Country and the outer Text value.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/structured-fields.positive.spec.ts",
+          "runner": "Toolkit Playwright browser spec at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "84b9c4ae21c35385ec0101c5a6f83d26e1b76910619706eff5bac730be5464ee",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders and binds a complex field control"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "renders and binds a complex field control",
+              "sourceLine": 5,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "Core complex writer clears a nested value while retaining its sibling and parent values",
+                  "feature": "toolkit-field-controls",
+                  "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Before clearing City, the required Chromium test reads the actual FormGroup and asserts the complete optional complex subtree with the outer Text value and both nested Text values."
+            }
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/structured-fields.negative.spec.ts",
+          "runner": "Toolkit Playwright browser spec at 1323f52f622aa8ca2f3af9adef120edf8124d089, byte-identical at historical pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "dce7b35f77bbdf8b753d29e65be04185c2d803c2353a68624272038a36d9f874",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "validates a mandatory nested complex field",
+            "clears a nested value without losing its sibling or parent values"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "validates a mandatory nested complex field",
+              "sourceLine": 5,
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "The Core fixture mounts only the optional source complex subtree. It does not mount the mandatory peer field or assert validity transitions."
+            },
+            {
+              "sourceScenario": "clears a nested value without losing its sibling or parent values",
+              "sourceLine": 19,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "Core complex writer clears a nested value while retaining its sibling and parent values",
+                  "feature": "toolkit-field-controls",
+                  "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The required Chromium test clears and blurs the real City textbox, then verifies the exact optional complex subtree and all three visible values. The detached control clears only the Country sibling on that empty City blur."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Core complex writer clears a nested value while retaining its sibling and parent values",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "One required Chromium contract checks both the initial binding and the nested clearing outcome through the actual public wrapper and its FormGroup.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/structured-fields.positive.spec.ts#L5-L15",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/structured-fields.negative.spec.ts#L19-L31",
+        "apps/test-host/toolkit-field-controls.ts",
+        "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit Complex writer maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source mandatory nested validity transitions and its separate required Complex field remain unassessed in this slice.",
+        "The synthetic form witnesses local FormGroup values. CCD submission and consumer app integration and adoption remain open."
       ]
     }
   ]

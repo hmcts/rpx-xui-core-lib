@@ -77,7 +77,9 @@ export function startServiceMessagesGallery() {
       { index: 24, roles: 'caseworker', message_en: 'Starts exactly now', message_cy: '', begin: now },
       { index: 25, roles: 'caseworker', message_en: 'Ends exactly now', message_cy: '', end: now },
       { index: 26, roles: 'caseworker', message_en: 'Future notice', message_cy: '', begin: '2026-10-13T13:00:00Z' },
-      { index: 27, roles: 'caseworker', message_en: 'Expired notice', message_cy: '', end: '2026-10-13T11:00:00Z' }
+      { index: 27, roles: 'caseworker', message_en: 'Expired notice', message_cy: '', end: '2026-10-13T11:00:00Z' },
+      { index: 28, roles: 'caseworker', message_en: 'Future notice with both dates', message_cy: '', begin: '2026-10-13T13:00:00Z', end: '2026-10-13T14:00:00Z' },
+      { index: 29, roles: 'caseworker', message_en: 'Expired notice with both dates', message_cy: '', begin: '2026-10-13T10:00:00Z', end: '2026-10-13T11:00:00Z' }
     ],
     isolated: [{ index: 1, roles: 'caseworker', message_en: 'Primary maintenance notice', message_cy: '' }],
     bilingual: [

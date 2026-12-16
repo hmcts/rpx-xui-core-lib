@@ -157,3 +157,36 @@ test('Core renders the palette fallback for unsupported types and unknown launch
     await expect(field.getByRole('textbox'), id).toHaveCount(0);
   }
 });
+
+test('Core complex writer clears a nested value while retaining its sibling and parent values', async ({ page }) => {
+  await page.goto('/toolkit-field-controls?structured-fields');
+  const fields = page.getByTestId('structured-fields');
+  await expect(fields.getByRole('heading', { name: 'Structured field controls', exact: true })).toBeVisible({ timeout: controlsReadyTimeoutMs });
+
+  const parentLine = fields.getByRole('textbox', { name: 'Complex line (Optional)', exact: true });
+  const city = fields.getByRole('textbox', { name: 'City (Optional)', exact: true });
+  const country = fields.getByRole('textbox', { name: 'Country (Optional)', exact: true });
+  const values = fields.getByTestId('structured-values');
+  await parentLine.fill('Retained parent');
+  await city.fill('London');
+  await country.fill('UK');
+
+  await expect.poll(async () => JSON.parse(await values.innerText())).toEqual({
+    'structured-complex': {
+      'complex-line': 'Retained parent',
+      'complex-address': { 'complex-city': 'London', 'complex-country': 'UK' }
+    }
+  });
+
+  await city.fill('');
+  await city.blur();
+  await expect.poll(async () => JSON.parse(await values.innerText())).toEqual({
+    'structured-complex': {
+      'complex-line': 'Retained parent',
+      'complex-address': { 'complex-city': '', 'complex-country': 'UK' }
+    }
+  });
+  await expect(city).toHaveValue('');
+  await expect(country).toHaveValue('UK');
+  await expect(parentLine).toHaveValue('Retained parent');
+});
