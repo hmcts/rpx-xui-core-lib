@@ -5659,7 +5659,7 @@
                 "skipped": 0
               },
               "disposition": "partial",
-              "rationale": "The current 40 cases are reconciled in toolkit-case-flag-summary-presentation. The internal v2.1 saved bilingual rows and empty Welsh row omission are mapped. Eight composition, localization, external saved-reason and action scenarios remain partial."
+              "rationale": "The current 40 cases are reconciled in toolkit-case-flag-summary-presentation. The internal v2.1 saved bilingual rows and empty Welsh row omission are mapped. Composition, localization, external saved-reason and action gaps remain partial."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
