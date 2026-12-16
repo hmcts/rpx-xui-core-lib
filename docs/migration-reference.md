@@ -713,7 +713,7 @@ Core’s Material, CDK and Moment Adapter peer ranges permit `20.2.x` patches fr
 
 Find Person and Find Task Name retain their legacy default input IDs across component recreation, so existing error-summary links still focus the field. Direct pages with several pickers must provide a distinct `idValue` for each; Generic Filter supplies field-name namespaces for its composed pickers.
 
-Case List retains `select-<configured case id>` and `select-all` for a single instance. Set a stable, distinct `idValue` on each list when several share a page; Core then prefixes both row and select-all IDs. Numeric zero or a missing configured ID retains Toolkit’s row-index fallback. Selection follows the configured ID field. Native checkbox Space handling supplies one selection change; the old manual Space handler is removed.
+Case List retains legacy checkbox IDs for ordinary case IDs and namespaces where those selectors are unambiguous. Numeric zero uses its configured value of `0`. Missing configured IDs use an index-based selector, and ambiguous values or namespaces use encoded selectors. Give each list on a page a stable, distinct `idValue` for document-wide ID uniqueness. For consumer tests, prefer the checkbox’s accessible name within its own table. Wrapped labels activate their own checkboxes even when lists share a namespace, and native Space handling emits one selection change. Selection follows the configured ID field.
 
 ### Filter ownership when identity changes
 

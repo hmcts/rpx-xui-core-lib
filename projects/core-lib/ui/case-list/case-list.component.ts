@@ -2,6 +2,8 @@ import { formatDate } from '@angular/common';
 import { Component, EventEmitter, Input, Optional, Output } from '@angular/core';
 import { BrowserService } from '@hmcts/rpx-xui-core-lib/browser/user-agent';
 
+const LEGACY_CHECKBOX_SCOPE = /^[a-z0-9_]+(?:-[a-z0-9_]+)*$/i;
+
 export class DateTimeFormatUtils {
   public static formatDateAtTime(date: Date, is24Hour: boolean): string {
     return `${formatDate(date, 'dd MMM yyyy', 'en-GB')} at ${DateTimeFormatUtils.formatTime(date, is24Hour)}`;
@@ -128,13 +130,45 @@ export class CaseListComponent {
   }
 
   public selectAllId(): string {
-    return this.idValue ? `select-all-${this.idValue}` : 'select-all';
+    if (!this.idValue) return 'select-all';
+    return LEGACY_CHECKBOX_SCOPE.test(this.idValue)
+      ? `select-all-${this.idValue}`
+      : `case-list-select-all-${encodeURIComponent(JSON.stringify(this.idValue))}`;
   }
 
   public caseCheckboxId(aCase: object, index: number): string {
-    const caseRecord = aCase as Record<string, unknown>;
-    const caseId = caseRecord[this.tableConfig?.idField] || index;
-    return this.idValue ? `select-${this.idValue}-${caseId}` : `select-${caseId}`;
+    const caseId = this.configuredCaseId(aCase);
+    if (caseId === '' || (typeof caseId !== 'string' && (typeof caseId !== 'number' || !Number.isFinite(caseId)))) {
+      return `case-row-index-${encodeURIComponent(JSON.stringify([this.idValue, index + 1]))}`;
+    }
+    const reference = String(caseId);
+    const legacyId = this.idValue ? `select-${this.idValue}-${reference}` : `select-${reference}`;
+    const legacyScope = !this.idValue || LEGACY_CHECKBOX_SCOPE.test(this.idValue);
+    const digitReference = /^\d+$/.test(reference);
+    // Only keep legacy selectors whose scope and ID can be distinguished without an escape.
+    // A numeric ID after a scope ending in "case" can alias an existing "case-N" selector.
+    const legacyReference = digitReference
+      ? !/(^|-)case$/i.test(this.idValue)
+      : typeof caseId === 'string' && /^(?:[a-z_][a-z0-9_]*|case-\d+)$/i.test(reference);
+    if (legacyScope && legacyReference && reference !== 'all' && !legacyId.startsWith('select-all-')
+      && (typeof caseId !== 'string' || !digitReference || !this.hasNumericAlias(caseId))) {
+      return legacyId;
+    }
+    return `case-row-id-${encodeURIComponent(JSON.stringify([this.idValue, typeof caseId, reference]))}`;
+  }
+
+  public caseCheckboxReference(aCase: object, index: number): string {
+    return String(this.configuredCaseId(aCase) ?? '') || String(index + 1);
+  }
+
+  private configuredCaseId(aCase: object): unknown {
+    const idField = this.tableConfig?.idField;
+    return idField ? (aCase as Record<string, unknown>)[idField] : undefined;
+  }
+
+  private hasNumericAlias(reference: string): boolean {
+    const numericId = Number(reference);
+    return String(numericId) === reference && this.cases.some(row => this.configuredCaseId(row) === numericId);
   }
 
   private isSameCase(first: Record<string, unknown>, second: Record<string, unknown>): boolean {

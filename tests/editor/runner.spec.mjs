@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { emptyPaymentGroups, openWaysToPay, unpaidServiceRequest } from './payment-read-browser-fixture.mjs';
+import {
+  emptyPaymentGroups, openPaymentHistory, openWaysToPay, populatedPaymentGroups, unpaidServiceRequest
+} from './payment-read-browser-fixture.mjs';
 
 test('loads the editor browser host without errors', async ({ page }) => {
   const errors = [];
@@ -38,6 +40,35 @@ test.describe('Public WaysToPay response rendering', () => {
     await expect(payment.getByRole('heading', {
       name: 'If you are expecting to pay and are not able to see a service request,'
     })).toHaveCount(0);
+    expect(unexpectedRequests).toEqual([]);
+    expect(browserErrors).toEqual([]);
+  });
+});
+
+test.describe('Public Payment History response rendering', () => {
+  test.use({ serviceWorkers: 'block', timezoneId: 'Europe/London' });
+
+  test('renders the populated Payment History reference, amount, status and date', async ({ page, baseURL }) => {
+    const { payment, response, unexpectedRequests, browserErrors } = await openPaymentHistory(page, baseURL, populatedPaymentGroups);
+    expect(await response.json()).toEqual(populatedPaymentGroups);
+    await expect(payment).toHaveCount(1);
+
+    const row = payment.getByRole('row', { name: /\bPAY-001\b/ });
+    await expect(row).toContainText('£125.50');
+    await expect(row).toContainText('Success');
+    await expect(row).toContainText('02 Jan 2025');
+    await expect(payment.getByText('No payments recorded', { exact: true })).toHaveCount(0);
+    expect(unexpectedRequests).toEqual([]);
+    expect(browserErrors).toEqual([]);
+  });
+
+  test('shows the empty Payment History and recent-payment warning', async ({ page, baseURL }) => {
+    const { host, payment, response, unexpectedRequests, browserErrors } = await openPaymentHistory(page, baseURL, emptyPaymentGroups);
+    expect(await response.json()).toEqual(emptyPaymentGroups);
+    await expect(payment).toHaveCount(1);
+    await expect(payment.getByText('No payments recorded', { exact: true })).toBeVisible();
+    await expect(payment.getByRole('row', { name: /\bPAY-001\b/ })).toHaveCount(0);
+    await expect(host.getByText('Recent payments may take a few minutes to reflect here.')).toBeVisible();
     expect(unexpectedRequests).toEqual([]);
     expect(browserErrors).toEqual([]);
   });

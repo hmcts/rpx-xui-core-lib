@@ -2932,6 +2932,66 @@ test('Toolkit current payment field adapters map exactly thirteen source asserti
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('Toolkit rendered payment readers map all four pinned response scenarios to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-payment-rendered-ways-to-pay');
+  const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
+  const runner = 'tests/editor/runner.spec.mjs';
+  /** @type {{path: string, hash: string, cases: [number, string, string][] }[]} */
+  const expected = [
+    {
+      path: 'playwright_tests/tests/payment-contract.negative.spec.ts',
+      hash: '2eaa767e1692ab938d6d3598afc58ca00fc017df54c6cd21ef8c8c2ba662311c',
+      cases: [
+        [6, 'shows WaysToPay empty-state guidance after an empty service-request response',
+          'shows WaysToPay empty-state guidance without actions after an empty payment groups response'],
+        [18, 'shows an empty payment history without a populated payment row',
+          'shows the empty Payment History and recent-payment warning']
+      ]
+    },
+    {
+      path: 'playwright_tests/tests/payment-contract.positive.spec.ts',
+      hash: 'dae30a7f874f383eb0b13f62b3d01b9b2517978c5678c76822032c6fd8b153ee',
+      cases: [
+        [6, 'renders an unpaid WaysToPay service request with its amount and review action',
+          'renders the unpaid WaysToPay service request amount and Review action from payment groups'],
+        [18, 'renders a populated payment response with reference, amount and status',
+          'renders the populated Payment History reference, amount, status and date']
+      ]
+    }
+  ];
+
+  assert.deepEqual(group?.legacy.map(source => source.path), expected.map(source => source.path));
+  for (const { path, hash, cases } of expected) {
+    const source = group.legacy.find(item => item.path === path);
+    const sourceInventory = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const caseInventory = { active: 2, skipped: 0 };
+    assert.deepEqual([sourceInventory?.disposition, sourceInventory?.sourceSpecSha256, sourceInventory?.caseInventory],
+      ['mapped', hash, caseInventory], path);
+    assert.deepEqual([source?.runner, source?.sourceSpecSha256, source?.caseInventory, source?.scenarios],
+      [`Pinned Toolkit Playwright source at ${revision}`, hash, caseInventory, cases.map(([, title]) => title)], path);
+    assert.deepEqual(source.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.coreId, item.status]),
+      cases.map(([line, sourceTitle, coreTitle]) => [line, sourceTitle, coreTitle, 'mapped']), path);
+    assert.ok(group.evidence.includes(`https://github.com/hmcts/ccd-case-ui-toolkit/blob/${revision}/${path}`));
+  }
+
+  const ids = expected.flatMap(({ cases }) => cases.map(([, , title]) => ({ projectName: 'chromium', title, file: runner })));
+  const titles = ids.map(id => id.title);
+  const orderedIds = contracts => [...contracts].sort((left, right) => left.title.localeCompare(right.title));
+  assert.equal(group.core.length, 4);
+  assert.ok(group.core.every(contract => contract.lane === 'editorDrivers'));
+  assert.deepEqual(orderedIds(group.core.map(contract => contract.id)), orderedIds(ids));
+  assert.deepEqual(orderedIds(inventory.editorDrivers.required.filter(id => titles.includes(id.title))), orderedIds(ids));
+  const feature = mapping.features.find(item => item.feature === 'WaysToPay and Payment History HTTP response rendering');
+  assert.deepEqual(orderedIds(feature?.contracts.editorDrivers ?? []), orderedIds(ids));
+
+  assert.ok(group.gaps.some(gap => /deployed consumer routes, authorization and provider wiring/.test(gap)));
+  assert.ok(group.gaps.some(gap => /combined Order Summary and Payment History/.test(gap)));
+  assert.ok(group.gaps.some(gap => /CCPay 6[.]5[.]28-v6/.test(gap) && /Angular 22/.test(gap) && /6[.]4/.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit collection writer maps permission journeys and leaves native-only gaps explicit', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-collection-writer-permissions-and-retention');
