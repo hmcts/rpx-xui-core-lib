@@ -1929,6 +1929,34 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.50#~/.yarn/patches/hmcts-media-viewer-4.2.50-date-pipe-types.patch":
+  version: 4.2.50
+  resolution: "@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.50#~/.yarn/patches/hmcts-media-viewer-4.2.50-date-pipe-types.patch::version=4.2.50&hash=0fea68"
+  dependencies:
+    "@swimlane/ngx-datatable": "npm:23.0.1"
+    moment-timezone: "npm:^0.6.2"
+    pdfjs-dist: "npm:^4.10.38"
+    socket.io-client: "npm:^4.8.0"
+    tslib: "npm:^2.3.0"
+    uuid: "npm:^11.1.1"
+  peerDependencies:
+    "@angular/animations": ^20.0.0
+    "@angular/cdk": ^20.0.0
+    "@angular/common": ^20.0.0
+    "@angular/core": ^20.0.0
+    "@angular/forms": ^20.0.0
+    "@angular/platform-browser": ^20.0.0
+    "@angular/router": ^20.0.0
+    "@ngrx/effects": ^20
+    "@ngrx/store": ^20
+    "@ngrx/store-devtools": ^20
+    ngx-chips: 3.0.0
+    rpx-xui-translation: 1.2.18
+    rxjs: ^7.8.2
+  checksum: 10c0/f29803deff64327cc866f8eb7e954da86d9522c35d25ce607f5974e9fb11c90c74484a2f76dc3683c34e96e3439df3b84f989d851f58b58c534a0f7083283535
+  languageName: node
+  linkType: hard
+
 "@hmcts/rpx-xui-core-lib@workspace:.":
   version: 0.0.0-use.local
   resolution: "@hmcts/rpx-xui-core-lib@workspace:."
@@ -12289,15 +12317,6 @@ __metadata:
   version: 1.1.2
   resolution: "select@npm:1.1.2"
   checksum: 10c0/5dbd871c03a52aa70ce29ab46e9115d26cb34404717e7e705e678b3b4d535bacfa0a4c4c2d32262acec7b6fdfb6827e8980ea4ef969a8681f8a0b752331a0a02
-  languageName: node
-  linkType: hard
-
-"semver@npm:7.7.2":
-  version: 7.7.2
-  resolution: "semver@npm:7.7.2"
-  bin:
-    semver: bin/semver.js
-  checksum: 10c0/aca305edfbf2383c22571cb7714f48cadc7ac95371b4b52362fb8eeffdfbc0de0669368b82b2b15978f8848f01d7114da65697e56cd8c37b0dab8c58e543f9ea
   languageName: node
   linkType: hard
 
