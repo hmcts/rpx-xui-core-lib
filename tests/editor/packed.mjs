@@ -8,8 +8,7 @@ import { tmpdir } from 'node:os';
 import { preparePackedWorkspace } from './packed-workspace.mjs';
 import { assertCompatibleProsemirrorPeers, assertSharedProsemirrorResolution, prosemirrorPackages } from './prosemirror-identity.mjs';
 import { sourceSnapshot } from '../../scripts/evidence-source-snapshot.mjs';
-import { vitestOutcomes } from '../../scripts/check-contracts.mjs';
-import { verifyVitestJUnitPair } from '../../scripts/native-junit.mjs';
+import { packedEditorSelection, verifyPackedEditorSelection } from './packed-selection.mjs';
 import { currentIdentity } from '../../scripts/evidence-identity.mjs';
 import { renderFeatureReport } from './feature-report.mjs';
 
@@ -22,6 +21,7 @@ function run(command, args, options = {}) {
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${command} exited ${result.status ?? result.signal}`);
 }
+run(process.execPath, ['--test', 'tests/editor/packed-selection.test.mjs']);
 const evidence = join(root, 'test-results/package-evidence');
 const packageReport = JSON.parse(await readFile(join(root, 'test-results/package.json'), 'utf8'));
 assert.ok(packageReport.tests.some(test => test.id === 'package.installed-runtime') && packageReport.tests.every(test => test.status === 'passed'),
@@ -66,26 +66,25 @@ try {
   const editorEntry = editorManifest.exports?.['.']?.default;
   if (!coreEntry || !editorEntry) throw new Error('Packed Core editor or ngx-editor ESM entry point is missing');
   assertSharedProsemirrorResolution(join(packageDirectory, coreEntry), join(dirname(editorManifestPath), editorEntry));
-  console.log(`Testing packed ${metadata.name}@${metadata.version} in an isolated workspace`);
+  const required = JSON.parse(await readFile(join(root, 'tests/editor/required-specs.json'), 'utf8'));
+  const selection = packedEditorSelection(required, metadata.exports);
+  console.log(`Testing packed ${metadata.name}@${metadata.version} in an isolated workspace (${selection.cases.length} native cases across ${selection.files.length} specs)`);
   const receipt = join(workspace, 'test-results/editor/vitest.json');
   await rm(receipt, { force: true });
-  run(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'run', 'editor-tests:vitest', '--watch=false'], {
+  const includes = selection.files.map(file => `--include=${file}`);
+  run(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'run', 'editor-tests:vitest', '--watch=false', ...includes], {
     cwd: workspace,
     env: { ...process.env, XUI_VITEST_RECEIPT: receipt }
   });
   const reportText = await readFile(receipt, 'utf8');
-  const required = JSON.parse(await readFile(join(root, 'tests/editor/required-specs.json'), 'utf8'));
-  const actual = vitestOutcomes(reportText).map(item => item.id);
-  if (actual.length !== required.length || actual.some(name => !required.includes(name))) {
-    throw new Error('Packed editor Vitest contracts differ from required inventory');
-  }
-  const nativeJUnit = verifyVitestJUnitPair(reportText, await readFile(`${receipt}.xml`, 'utf8'));
+  const nativeJUnit = verifyPackedEditorSelection(reportText, await readFile(`${receipt}.xml`, 'utf8'), await realpath(workspace));
   await writeFile(join(workspace, 'test-results/editor/features.html'), renderFeatureReport(JSON.parse(reportText)));
   run(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', '-c', 'tests/editor/playwright.config.mjs'], { cwd: workspace });
   if (sourceSnapshot(root) !== initialSnapshot) throw new Error('Source changed during the packed editor run');
   await mkdir(output, { recursive: true });
   await writeFile(join(output, 'artifact.json'), JSON.stringify({ sha256, lockSha256, versions: installedVersions, sourceSnapshot: initialSnapshot, ...currentIdentity(root),
-    scope: 'Installed Core public imports plus copied source fixtures and linked workspace integration/tooling dependencies; not clean consumer-peer admission',
+    scope: 'Installed Core public entrypoint Vitest smoke and full packed Editor Playwright using linked workspace tooling; consumer peer admission is separate',
+    nativeSelection: selection,
     nativeJUnit: { ...nativeJUnit, nativePath: 'vitest.json', junitPath: 'vitest.json.xml' } }) + '\n');
 } finally {
   try {
