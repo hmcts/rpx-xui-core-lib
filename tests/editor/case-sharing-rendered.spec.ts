@@ -1,15 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { provideLocationMocks } from '@angular/common/testing';
+import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { SharedCase, UserDetails } from '@hmcts/rpx-xui-core-lib/case/sharing';
+import { CaseSharingStateService } from '@hmcts/rpx-xui-core-lib/case/sharing-state';
 import { SelectedCaseComponent, SelectedCaseModule } from '@hmcts/rpx-xui-core-lib/case/selected-case';
 import { ShareCaseModule, ShareCaseComponent, ShareCaseConfirmComponent, UserSelectComponent } from '@hmcts/rpx-xui-core-lib/case/share-case';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
@@ -53,6 +56,14 @@ class ShareCaseHostComponent {
   }
 }
 
+@Component({
+  standalone: true,
+  template: '<h1>{{ heading }}</h1>'
+})
+class CaseSharingDestinationComponent {
+  readonly heading: string = inject(ActivatedRoute).snapshot.data['heading'];
+}
+
 const user = (idamId: string, firstName: string, email = `${idamId}@example.test`): UserDetails => ({
   idamId,
   firstName,
@@ -77,7 +88,7 @@ describe('case sharing rendered components', () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule, ReactiveFormsModule, MatAutocompleteModule, NoopAnimationsModule, RouterModule.forRoot([]), ShareCaseModule, SelectedCaseModule],
       declarations: [ShareCaseHostComponent],
-      providers: [{ provide: RpxTranslationService, useValue: {
+      providers: [provideLocationMocks(), { provide: RpxTranslationService, useValue: {
         getTranslation$: (value: string) => of(value),
         getTranslationWithReplacements$: (value: string) => of(value),
         getTranslationWithYesOrNo$: (value: string) => of(value)
@@ -361,6 +372,49 @@ describe('case sharing rendered components', () => {
     expect(fixture.nativeElement.querySelector('#noCaseDisplay')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#share-case-nav button')).toBeNull();
     fixture.destroy();
+  });
+
+  it('navigates from Change selected case to edit pending access without confirming it', async () => {
+    const changeLink = '/cases/case-share';
+    const completeLink = '/cases/case-share-complete';
+    const router = TestBed.inject(Router);
+    router.resetConfig([
+      { path: 'cases/case-share', component: CaseSharingDestinationComponent, data: { heading: 'Edit case access' } },
+      { path: 'cases/case-share-complete', component: CaseSharingDestinationComponent, data: { heading: 'Case access complete' } }
+    ]);
+    const harness = await RouterTestingHarness.create();
+
+    const removed = user('removed', 'Casey');
+    const added = user('added', 'Bobby');
+    const pendingCase = {
+      ...sharedCase('case-edit-access', [removed]),
+      pendingShares: [added],
+      pendingUnshares: [removed]
+    };
+    const confirmation = TestBed.createComponent(ShareCaseConfirmComponent);
+    confirmation.componentRef.setInput('shareCases$', new BehaviorSubject([pendingCase]));
+    confirmation.componentRef.setInput('changeLink', changeLink);
+    confirmation.componentRef.setInput('completeLink', completeLink);
+    confirmation.detectChanges();
+    await confirmation.whenStable();
+    confirmation.detectChanges();
+
+    const link = confirmation.nativeElement.querySelector('a.case-share-confirm__change-link') as HTMLAnchorElement;
+    await expect.element(link).toHaveAccessibleName('Change selected case');
+    expect(router.url).toBe('/');
+    await userEvent.click(link);
+    await expect.poll(() => router.url).not.toBe('/');
+    expect(router.url).toBe(changeLink);
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Edit case access');
+
+    const sharingState = confirmation.debugElement.injector.get(CaseSharingStateService);
+    expect(sharingState.getCases()).toEqual([expect.objectContaining({
+      caseId: 'case-edit-access',
+      sharedWith: [removed],
+      pendingShares: [added],
+      pendingUnshares: [removed]
+    })]);
   });
 
   it('shows a focused no-change error and does not navigate from the rendered page', async () => {
