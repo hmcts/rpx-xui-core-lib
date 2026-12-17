@@ -61264,7 +61264,7 @@
                 "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'empty roles'"
               ],
               "status": "mapped",
-              "note": "All three focused Chromium cases passed on the exact replay a1c288e327159bcd9973e985b0a91f45ca350530. They mount the real public WaysToPay field and verify no CCPay child or HTTP request for absent profile, absent roles or empty roles. Broadening only the gate reached real CCPay and failed all three in its nested transactions view when null LOGGEDINUSERROLES was passed to indexOf. The mutation failed before the child and request assertions."
+              "note": "All three focused Chromium cases passed on the exact replay a1c288e327159bcd9973e985b0a91f45ca350530. They mount the real public WaysToPay field and verify no CCPay child or HTTP request for absent profile, absent roles or empty roles. In the prior isolated control on 1d53c2366c55ea06400637727893ff8cc1822697, the focused spec and production payment entry source matched the replay. Broadening only the gate reached real CCPay and failed all three in its nested transactions view when null LOGGEDINUSERROLES was passed to indexOf. The mutation failed before the child and request assertions."
             }
           ]
         }
