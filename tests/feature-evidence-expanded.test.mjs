@@ -473,13 +473,22 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 11);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 8);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 12);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 7);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
   const replacement = mappings.find(item => item.sourceScenario === 'replacing a radio selection updates the parent control without changing other values');
   assert.equal(replacement?.status, 'mapped');
   assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
+  const extended = group.legacy.find(item => item.path === 'e2e/src/extended-coverage.spec.ts');
+  assert.equal(extended?.runner, 'Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
+  const checkbox = extended?.caseMappings.find(item => item.sourceScenario === 'preserves checkbox insertion order, removes only unchecked values and clears every selection');
+  const checkboxId = { projectName: 'chromium', title: 'GOV.UK checkbox options preserve insertion order and remove only the unchecked value', feature: 'gov-controls', file: 'tests/browser/gov-controls/gov-controls.spec.mjs' };
+  assert.deepEqual([checkbox?.sourceLine, checkbox?.status, checkbox?.coreIds], [24, 'mapped', [checkboxId.title]]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === checkboxId.title), [{ lane: 'browser', id: checkboxId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === checkboxId.title), [checkboxId]);
+  const primitiveFeature = mapping.features.find(item => item.feature === 'commonlib-primitives-parity');
+  assert.deepEqual(primitiveFeature?.contracts.browser.filter(item => item.title === checkboxId.title), [checkboxId]);
   const address = mappings.find(item => item.sourceScenario === 'renders UK address-input validation and switches to the international contract');
   const addressId = { projectName: 'chromium', title: 'manual address input errors follow the selected UK or international mode', feature: 'address', file: 'tests/browser/address/address.spec.mjs' };
   assert.deepEqual([address?.sourceLine, address?.status, address?.coreIds], [82, 'mapped', [addressId.title]]);

@@ -130,7 +130,7 @@
         {
           "path": "e2e/src/extended-coverage.spec.ts",
           "disposition": "mapped",
-          "rationale": "All active scenarios are enumerated in commonlib-primitives-rendered-parity. The crosswalk distinguishes directly asserted behavior from partial sequences and public-API gaps; synthetic-host and consumer gates remain separate.",
+          "rationale": "All five active scenarios are enumerated in commonlib-primitives-rendered-parity. Four, including the checkbox lifecycle, map to Core browser behavior. The service autocomplete selection sequence remains partial. Consumer acceptance remains pending.",
           "sourceSpecSha256": "1d9f7f88f746c0beffcc9732a6ebd09b148178bc7ac728d9a45930160e9cfefb",
           "caseInventory": {
             "active": 5,
@@ -52611,7 +52611,7 @@
         },
         {
           "path": "e2e/src/extended-coverage.spec.ts",
-          "runner": "Playwright Chromium at pinned CommonLib commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "1d9f7f88f746c0beffcc9732a6ebd09b148178bc7ac728d9a45930160e9cfefb",
           "caseInventory": {
             "active": 5,
@@ -52639,8 +52639,9 @@
               "coreIds": [
                 "GOV.UK checkbox options preserve insertion order and remove only the unchecked value"
               ],
-              "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "status": "mapped",
+              "note": "The public Core gallery renders preselected Alpha, checks the exact parent form through Gamma and Beta insertion and each removal, and verifies that all three checkboxes are clear. It confirms both columns and the supplied required error at #service-selections-error.",
+              "sourceLine": 24
             },
             {
               "sourceScenario": "filters service autocomplete options and records the selected service",
@@ -53023,10 +53024,10 @@
         "@hmcts/rpx-xui-core-lib/terms/display"
       ],
       "disposition": "reuse",
-      "rationale": "Eleven of the 19 pinned scenarios map directly to Core browser contracts, and eight retain assertion or sequence gaps. The synthetic gallery covers the stated component behavior. Consumer wiring, adoption, release and human acceptance remain pending.",
+      "rationale": "Twelve of the 19 pinned scenarios map directly to Core browser contracts, and seven retain assertion or sequence gaps. The synthetic gallery covers the stated component behavior. Consumer wiring, adoption, release and human acceptance remain pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/e2e/src/primitives.spec.ts",
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/extended-coverage.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/extended-coverage.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/extended-coverage.spec.ts#L82-L99",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/remaining-component-contracts.spec.ts",
         "tests/browser/gov-controls/gov-controls.spec.mjs",
