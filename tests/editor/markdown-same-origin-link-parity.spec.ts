@@ -7,11 +7,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 export const registered = true;
 
 @Component({ standalone: false, template: '<ccd-markdown [content]="content"></ccd-markdown>' })
-class SameOriginMarkdownHost {
+class MarkdownLinkHost {
   content = '';
 }
 
-let fixture: ComponentFixture<SameOriginMarkdownHost> | undefined;
+let fixture: ComponentFixture<MarkdownLinkHost> | undefined;
 
 afterEach(() => {
   fixture?.destroy();
@@ -19,22 +19,38 @@ afterEach(() => {
   TestBed.resetTestingModule();
 });
 
+async function renderMarkdown(content: string): Promise<HTMLElement> {
+  TestBed.configureTestingModule({
+    declarations: [MarkdownLinkHost],
+    imports: [FieldReadModule],
+    providers: [provideRouter([]), provideCoreMarkdown()]
+  });
+
+  fixture = TestBed.createComponent(MarkdownLinkHost);
+  fixture.componentInstance.content = content;
+  fixture.detectChanges();
+  await fixture.whenStable();
+
+  return fixture.nativeElement as HTMLElement;
+}
+
 describe('Markdown same-origin absolute link parity', () => {
   it('keeps an absolute same-origin URL as a link when its Markdown label matches the href', async () => {
     const sameOriginUrl = `${window.location.origin}/test-path`;
-    TestBed.configureTestingModule({
-      declarations: [SameOriginMarkdownHost],
-      imports: [FieldReadModule],
-      providers: [provideRouter([]), provideCoreMarkdown()]
-    });
+    const host = await renderMarkdown(`[${sameOriginUrl}](${sameOriginUrl})`);
 
-    fixture = TestBed.createComponent(SameOriginMarkdownHost);
-    fixture.componentInstance.content = `[${sameOriginUrl}](${sameOriginUrl})`;
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    const link = (fixture.nativeElement as HTMLElement).querySelector('ccd-markdown markdown a');
+    const link = host.querySelector('ccd-markdown markdown a');
     expect(link?.getAttribute('href')).toBe(sameOriginUrl);
     expect(link?.textContent).toBe(sameOriginUrl);
+  });
+});
+
+describe('Markdown blocked-origin absolute link parity', () => {
+  it('renders a blocked-origin absolute URL as text when its Markdown label matches the href', async () => {
+    const blockedUrl = 'https://blocked.example.com';
+    const host = await renderMarkdown(`[${blockedUrl}](${blockedUrl})`);
+
+    expect(host.querySelector('ccd-markdown markdown p')?.textContent).toBe(blockedUrl);
+    expect(host.querySelector('ccd-markdown markdown a')).toBeNull();
   });
 });
