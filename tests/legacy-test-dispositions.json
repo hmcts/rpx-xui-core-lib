@@ -26653,6 +26653,10 @@
           "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"
         },
         {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components navigates from Change selected case to edit pending access without confirming it"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
@@ -26667,14 +26671,16 @@
         "@hmcts/rpx-xui-core-lib/case/share-case"
       ],
       "disposition": "redesign",
-      "rationale": "Existing native and rendered contracts map all five pinned behavior themes, including the no-user state, pending confirmation, emitted outputs and the exact accessible name of the change link. Consumer route behavior remains outside the gallery.",
+      "rationale": "Existing native and rendered contracts map all five pinned behavior themes, including the no-user state, pending confirmation, emitted outputs and the exact accessible name of the change link. Supplemental Chromium evidence clicks the CommonLib-shaped Change selected case link in the Core confirmation view and uses the two route values from the pinned Webapp template. The test router reaches its edit destination and pending additions and removals remain unchanged. The pinned source specs do not assert this route transition.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/selected-case.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
         "tests/editor/case-sharing-rendered.spec.ts",
         "tests/contracts.json",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/selected-case.spec.ts#L5-L13",
-        "tests/browser/selected-cases/share-case.spec.mjs"
+        "tests/browser/selected-cases/share-case.spec.mjs",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.html#L8-L11",
+        "https://github.com/hmcts/rpx-xui-webapp/blob/0f6e6ac11506312eeb3c1a6953fce6c463dd0b25/src/cases/containers/case-share-confirm/case-share-confirm.component.html#L7-L11"
       ],
       "owner": {
         "role": "CommonLib case-sharing maintainer and SDET",
@@ -26683,7 +26689,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Real consumer routing, persistence and human acceptance remain unverified."
+        "The route destination is a Core test-host fixture. Real consumer routing, API integration, persistence and human acceptance remain unverified."
       ]
     },
     {

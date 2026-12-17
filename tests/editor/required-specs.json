@@ -2206,6 +2206,7 @@
   "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
   "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids",
   "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes",
+  "case sharing rendered components navigates from Change selected case to edit pending access without confirming it",
   "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page",
   "case sharing rendered components selects an assigned person through the rendered remove-from-all-cases control",
   "case sharing rendered components renders linked and unlinked error messages, then switches to a warning without a stale title",

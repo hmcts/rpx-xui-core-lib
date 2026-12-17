@@ -1534,6 +1534,19 @@ test('CommonLib negative search and selected-case mappings retain exact source i
   assert.equal(emptyAccess?.status, 'split-evidence');
   assert.equal(emptyAccess?.sourceLine, 5);
   assert.deepEqual(emptyAccess?.coreIds.at(-1), browserRef);
+  const changeLinkId = 'case sharing rendered components navigates from Change selected case to edit pending access without confirming it';
+  const selectedFeature = mapping.features.find(item => item.feature === 'Selected case sharing components');
+  const requiredEditorSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  assert.deepEqual(selected.core.filter(item => item.id === changeLinkId), [{ lane: 'editorUnit', id: changeLinkId }]);
+  for (const ids of [inventory.editorUnit.required, requiredEditorSpecs, selectedFeature?.contracts.editorUnit]) {
+    assert.equal(ids?.filter(item => item === changeLinkId).length, 1);
+  }
+  assert.ok(selected.legacy[0].caseMappings.every(item => !item.coreIds.includes(changeLinkId)));
+  assert.ok(selected.evidence.includes('https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.html#L8-L11'));
+  assert.ok(selected.evidence.includes('https://github.com/hmcts/rpx-xui-webapp/blob/0f6e6ac11506312eeb3c1a6953fce6c463dd0b25/src/cases/containers/case-share-confirm/case-share-confirm.component.html#L7-L11'));
+  assert.match(selected.rationale, /test router reaches its edit destination and pending additions and removals remain unchanged/);
+  assert.match(selected.rationale, /pinned source specs do not assert this route transition/);
+  assert.ok(selected.gaps.some(gap => /Real consumer routing, API integration, persistence and human acceptance remain unverified/.test(gap)));
   assert.equal(selected.consumerAcceptance, 'pending');
 });
 
