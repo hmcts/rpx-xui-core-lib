@@ -3019,5 +3019,11 @@
   "Toolkit work-allocation user parity rejects a user with no roles",
   "Toolkit work-allocation user parity rejects case managers even when they also have an eligible role",
   "Toolkit work-allocation user parity rejects an unrelated caseworker role",
-  "Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"
+  "Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles",
+  "Toolkit rendered field read boundaries formats pence including zero and negative amounts and preserves date and time values",
+  "Toolkit rendered field read boundaries resolves explicit and persisted dynamic codes and formatted multi-selection",
+  "Toolkit rendered field read boundaries retains supported rich text structure, indentation and ordered-list numbering",
+  "Toolkit rendered field read boundaries renders plain text literally and preserves text-area line breaks",
+  "Toolkit rendered field read boundaries omits unrenderable money, absent dates and unknown dynamic codes",
+  "Toolkit rendered field read boundaries removes forbidden rich markup and attributes while retaining readable text"
 ]
