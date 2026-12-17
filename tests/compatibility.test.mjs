@@ -58,14 +58,23 @@ test('the Core Yarn resolution targets the selected Express locator and applies 
     `Missing effective Express body-parser descriptor ${parserDescriptor}`);
 });
 
-test('the Core Yarn resolution patches ws for the locked engine.io-client locator', () => {
+test('the locked engine.io-client and Vitest browser locators resolve the scoped ws version', () => {
   const root = require('../package.json');
   const lock = yaml.load(readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8'));
-  const engineIoClient = lock['engine.io-client@npm:~6.6.1'];
-  assert.ok(engineIoClient?.resolution, 'Missing locked engine.io-client selection');
-  assert.equal(root.resolutions[`${engineIoClient.resolution}/ws`], '8.23.2');
-  assert.ok(Object.keys(lock).some(key => key.split(', ').includes('ws@npm:8.23.2')),
-    'Missing patched ws lock entry');
+  const parents = [
+    ['engine.io-client', 'engine.io-client@npm:~6.6.1', 'engine.io-client@npm:6.6.8'],
+    ['@vitest/browser', '@vitest/browser@npm:4.1.12', '@vitest/browser@npm:4.1.12'],
+  ];
+  for (const [name, descriptor, locator] of parents) {
+    const selection = lock[descriptor];
+    assert.equal(selection?.resolution, locator, `Unexpected locked ${name} selection`);
+    assert.equal(root.resolutions[`${locator}/ws`], '8.23.3');
+    assert.equal(require(`${name}/package.json`).version, selection.version);
+    const parent = createRequire(require.resolve(`${name}/package.json`));
+    assert.equal(parent('ws/package.json').version, '8.23.3');
+  }
+  const ws = Object.entries(lock).find(([key]) => key.split(', ').includes('ws@npm:8.23.3'))?.[1];
+  assert.equal(ws?.resolution, 'ws@npm:8.23.3', 'Missing patched ws lock entry');
 });
 
 test('current core projection resolves a Yarn patched package without changing its locked version', () => {
@@ -785,9 +794,19 @@ test('native numeric peer summaries cannot be hidden by an identical baseline', 
 test('the current Core contract matches its actual source manifests, lock and build configuration', () => {
   const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
   const json = name => JSON.parse(read(name));
+  const root = json('package.json');
+  const library = json('projects/core-lib/package.json');
+  const lock = yaml.load(read('yarn.lock'));
   const actual = compatibility.currentCoreProjection(
-    json('package.json'), json('projects/core-lib/package.json'), json('projects/core-lib/ng-package.json'),
-    yaml.load(read('.yarnrc.yml')), yaml.load(read('yarn.lock')), json('projects/core-lib/node/package.json')
+    root, library, json('projects/core-lib/ng-package.json'),
+    yaml.load(read('.yarnrc.yml')), lock, json('projects/core-lib/node/package.json')
   );
   compatibility.validateCurrentCore(actual, fixture('core-current-contract.json'));
+
+  const ccpay = '@hmcts/ccpay-web-component';
+  assert.equal(root.devDependencies[ccpay], '6.6.1');
+  assert.equal(library.peerDependencies[ccpay], '6.6.1');
+  const payment = Object.entries(lock).find(([key]) => key.split(', ').includes(`${ccpay}@npm:6.6.1`))?.[1];
+  assert.equal(payment?.resolution, `${ccpay}@npm:6.6.1`, 'Missing locked CCPay selection');
+  assert.equal(require(`${ccpay}/package.json`).version, '6.6.1');
 });

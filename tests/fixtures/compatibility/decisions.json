@@ -50,9 +50,9 @@
   },
   {
     "id": "payment-metadata",
-    "selection": "retained external6.5.28",
-    "conflict": "emitted imports/declarations omit required Angular modules,RxJS,old translation from metadata",
-    "required_proof": "Payment owner release with full declared closure and chosen direct/facade translation cutover",
+    "selection": "CCPay 6.6.1 for the Core Angular 20 cohort",
+    "conflict": "The frozen Webapp and Manage Organisations profiles still provide CCPay 6.5.28. Published CCPay metadata omits Angular modules, RxJS and legacy Translation used by its emitted code.",
+    "required_proof": "Verify the declared dependencies and chosen Translation integration. Run packed Payment History, Ways to Pay, refunds and service request cancellation on the target consumer cohort and obtain application owner acceptance.",
     "status": "blocked"
   },
   {
