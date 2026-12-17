@@ -4903,6 +4903,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "shows cancelled service request details with no amount left to pay in WaysToPay",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "renders the populated Payment History reference, amount, status and date",
         "file": "tests/editor/runner.spec.mjs"
       },
@@ -7777,6 +7782,7 @@
       "Case filter intake shows only create events for the eligible role and submits the selected permitted event",
       "Invitation form forwards exact input configuration, validation messages and form group to each child input",
       "Invitation form forwards the roles form and role error to the permission child",
+      "Invitation forwards permission errors and preselects each role independently",
       "Rich text Word paste normalization parity retains supported formatting in Word list HTML",
       "Rich text Word paste normalization parity removes duplicate Word indentation between bullet markers and list text",
       "Rich text Word paste normalization parity removes spacing contained in nested Word list markers",
@@ -7916,7 +7922,10 @@
       "FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields",
       "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value",
       "Toolkit LoadingService parity clears the shared spinner after no-argument unregister",
-      "Toolkit NavigationNotifierService parity emits the DRAFT_DELETED origin unchanged on the public navigation stream"
+      "Toolkit NavigationNotifierService parity emits the DRAFT_DELETED origin unchanged on the public navigation stream",
+      "CommonLib Welsh accessibility rendering translates the Manage Cases statement and feedback without changing contact destinations",
+      "CommonLib Welsh accessibility rendering translates the Manage Organisations statement and feedback without changing contact destinations",
+      "CommonLib Welsh contact rendering translates configured display values while preserving contact destinations and email"
     ]
   },
   "cookieBannerUnit": {

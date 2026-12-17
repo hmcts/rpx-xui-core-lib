@@ -13,7 +13,7 @@ test('loads the editor browser host without errors', async ({ page }) => {
 });
 
 test.describe('Public WaysToPay response rendering', () => {
-  test.use({ serviceWorkers: 'block' });
+  test.use({ serviceWorkers: 'block', timezoneId: 'Europe/London' });
 
   test('shows WaysToPay empty-state guidance without actions after an empty payment groups response', async ({ page, baseURL }) => {
     const { payment, response, unexpectedRequests, browserErrors } = await openWaysToPay(page, baseURL, emptyPaymentGroups);
@@ -40,6 +40,37 @@ test.describe('Public WaysToPay response rendering', () => {
     await expect(payment.getByRole('heading', {
       name: 'If you are expecting to pay and are not able to see a service request,'
     })).toHaveCount(0);
+    expect(unexpectedRequests).toEqual([]);
+    expect(browserErrors).toEqual([]);
+  });
+
+  test('shows cancelled service request details with no amount left to pay in WaysToPay', async ({ page, baseURL }) => {
+    const requestReference = 'SR-CANCELLED-001';
+    const cancellationReason = 'The fee no longer applies';
+    const cancelledServiceRequest = {
+      payment_groups: [{
+        ...unpaidServiceRequest.payment_groups[0],
+        payment_group_reference: requestReference,
+        service_request_status: 'Cancelled',
+        cancellation_reason: cancellationReason,
+        date_cancelled: '2025-01-15T12:00:00.000Z'
+      }]
+    };
+    const { payment, unexpectedRequests, browserErrors } = await openWaysToPay(page, baseURL, cancelledServiceRequest);
+    const requestRow = payment.getByRole('row').filter({
+      has: page.getByRole('cell', { name: requestReference, exact: true })
+    });
+    await expect(requestRow).toContainText('£125.50');
+    await expect(requestRow.getByRole('link', { name: 'Pay now', exact: true })).toHaveCount(0);
+    await requestRow.getByRole('link', { name: 'Review', exact: true }).click();
+
+    await expect(payment.getByRole('heading', { name: 'Service request', exact: true })).toBeVisible();
+    await expect(payment.getByRole('row', { name: /^Cancellation Reason / }))
+      .toContainText(cancellationReason);
+    await expect(payment.getByRole('row', { name: /^Cancellation Date / }))
+      .toContainText('15 January 2025');
+    await expect(payment.getByRole('row', { name: 'Status Cancelled', exact: true })).toBeVisible();
+    await expect(payment.getByText('Total fees left to pay: £0.00', { exact: true })).toBeVisible();
     expect(unexpectedRequests).toEqual([]);
     expect(browserErrors).toEqual([]);
   });

@@ -635,6 +635,10 @@
             "title": "accessibility statement translates its visible heading",
             "feature": "accessibility"
           }
+        ],
+        "editorUnit": [
+          "CommonLib Welsh accessibility rendering translates the Manage Cases statement and feedback without changing contact destinations",
+          "CommonLib Welsh accessibility rendering translates the Manage Organisations statement and feedback without changing contact destinations"
         ]
       }
     },
@@ -664,6 +668,9 @@
             "title": "contact links are keyboard reachable and remain accessible through data changes",
             "feature": "contact"
           }
+        ],
+        "editorUnit": [
+          "CommonLib Welsh contact rendering translates configured display values while preserving contact destinations and email"
         ]
       }
     },
@@ -4716,7 +4723,8 @@
         ],
         "editorUnit": [
           "Invitation form forwards exact input configuration, validation messages and form group to each child input",
-          "Invitation form forwards the roles form and role error to the permission child"
+          "Invitation form forwards the roles form and role error to the permission child",
+          "Invitation forwards permission errors and preselects each role independently"
         ]
       }
     },
@@ -8653,6 +8661,18 @@
           {
             "projectName": "chromium",
             "title": "renders Order Summary fee and total alongside empty Payment History through the CCD field readers",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Ways to Pay cancelled service request details",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "shows cancelled service request details with no amount left to pay in WaysToPay",
             "file": "tests/editor/runner.spec.mjs"
           }
         ]
