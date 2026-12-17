@@ -481,7 +481,7 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
   const preservedEdit = mappings.find(item => item.sourceScenario === 'clears supplied errors without losing edits and re-enables a disabled control');
-  assert.equal(preservedEdit?.sourceLine, 41);
+  assert.equal(preservedEdit?.sourceLine, 44);
   assert.equal(preservedEdit?.status, 'partial');
   assert.ok(preservedEdit?.coreIds.includes('textarea edits survive supplied errors appearing and clearing'));
   assert.match(preservedEdit?.note ?? '', /disabled-control re-enable sequence.*remains a parity gap/);
