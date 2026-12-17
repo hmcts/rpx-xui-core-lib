@@ -15228,16 +15228,20 @@
             {
               "sourceScenario": "should not load judicial user",
               "sourceLine": 341,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No required witness observes the absence of a hydration request with an initially null personal code."
+              "coreIds": [
+                "Judicial writer real control lifecycle skips saved-user hydration when the persisted personal code is null"
+              ],
+              "status": "mapped",
+              "note": "Initial saved JudicialUser data has a null personal code. The public loader and lookup provider remain uncalled, no hydration subscription is established, and the input stays empty without altering the saved identity payload."
             },
             {
               "sourceScenario": "should not do anything if loadJudicialUser() is called with a null personalCode",
               "sourceLine": 349,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "The direct null loader call and no service invocation are outside the mounted proof."
+              "coreIds": [
+                "Judicial writer real control lifecycle ignores a direct load with a null personal code and keeps the empty control"
+              ],
+              "status": "mapped",
+              "note": "A direct null argument to the public loader leaves the autocomplete control null and calls no personal-code search provider."
             },
             {
               "sourceScenario": "should set jurisdiction and case type",
@@ -15299,16 +15303,20 @@
             {
               "sourceScenario": "should show nothing for the user's full name and/or email in the JudicialUser field if these are not available",
               "sourceLine": 418,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "The three missing name/email combinations are outside the chosen fixture."
+              "coreIds": [
+                "Judicial writer real control lifecycle displays only available name and email values in the selected input"
+              ],
+              "status": "mapped",
+              "note": "The public formatter and selected input cover null email, null name and both null, including the email-only separator and blank value."
             },
             {
               "sourceScenario": "should show nothing for the user's full name and/or email in the autocomplete list if these are not available",
               "sourceLine": 427,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "The three missing name/email options in the open list are outside the chosen fixture."
+              "coreIds": [
+                "Judicial writer real control lifecycle renders actual autocomplete options without placeholders for missing names or emails"
+              ],
+              "status": "mapped",
+              "note": "Real Material options cover the same three null combinations and assert exact projected whitespace, including the email-only leading space and empty label."
             },
             {
               "sourceScenario": "should clear the field if the user searches for a judicial user but makes no selection",
@@ -15393,6 +15401,22 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle skips saved-user hydration when the persisted personal code is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle ignores a direct load with a null personal code and keeps the empty control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle displays only available name and email values in the selected input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle renders actual autocomplete options without placeholders for missing names or emails"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal"
         },
         {
@@ -15441,7 +15465,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact-current source cases are mapped by individual assertion. Remaining gaps include private stream and formatter results, disconnected null-load scenarios and exact blur-phase behavior.",
+        "Exact-current source cases are mapped by individual assertion. Remaining gaps include private stream and direct null-user formatter results, exact blur-phase behavior and the selected-identity divergence.",
         "Hydration lookup failures and actual consumer identity/lifecycle integration are not established by the successful-hydration repair."
       ]
     },
