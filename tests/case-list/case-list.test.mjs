@@ -72,3 +72,31 @@ test('case selection uses the configured row ID when case_id is absent', () => {
   component.changeSelection(first);
   assert.deepEqual(component.selectedCases, [second]);
 });
+
+test('case selection emits the exact row arrays once per change', () => {
+  const component = new CaseListComponent(legacyBrowser);
+  const first = { case_id: 'case-1' };
+  component.cases = [first];
+  const emissions = [];
+  component.selection.subscribe(selection => emissions.push(selection.slice()));
+
+  component.changeSelection(first);
+  component.changeSelection(first);
+
+  assert.deepEqual(emissions, [[first], []]);
+  assert.deepEqual(component.selectedCases, []);
+});
+
+test('select all emits the ordered selected arrays once per toggle', () => {
+  const component = new CaseListComponent(legacyBrowser);
+  const cases = [{ case_id: 'case-1' }, { case_id: 'case-2' }];
+  component.cases = cases;
+  const emissions = [];
+  component.selection.subscribe(selection => emissions.push(selection.slice()));
+
+  component.selectAll();
+  component.selectAll();
+
+  assert.deepEqual(emissions, [cases, []]);
+  assert.deepEqual(component.selectedCases, []);
+});

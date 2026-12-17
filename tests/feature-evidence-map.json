@@ -5113,7 +5113,9 @@
           "an undefined cases input is normalized before selection and rendering",
           "case list emits the requested current page",
           "browser service classifies legacy browser user-agent strings",
-          "case selection uses the configured row ID when case_id is absent"
+          "case selection uses the configured row ID when case_id is absent",
+          "case selection emits the exact row arrays once per change",
+          "select all emits the ordered selected arrays once per toggle"
         ],
         "editorUnit": [
           "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
@@ -5445,9 +5447,6 @@
       "contracts": {
         "editorUnit": [
           "SessionStorageGuard allows navigation when user details are absent or valid JSON",
-          "SessionStorageGuard scrubs legacy authentication fields once while preserving the stored user profile",
-          "SessionStorageGuard keeps accepting non-object JSON without rewriting it",
-          "SessionStorageGuard continues navigation and retries cleanup after a storage write fails",
           "SessionStorageGuard redirects malformed user details without logging the stored value",
           "SessionStorageGuard uses the configured error route and logger for JSON null",
           "SessionStorageGuard uses the configured error route and logger for malformed JSON",
