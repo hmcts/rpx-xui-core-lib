@@ -219,7 +219,14 @@ test('renders the READONLY Case file launcher through both public field wrappers
       const viewer = page.locator(`ccd-field-${mode} ccd-case-file-view-field`);
       await expect(viewer.getByRole('heading', { name: 'Case file', exact: true })).toBeVisible();
       const documentTree = viewer.getByRole('tree', { name: 'Case documents', exact: true });
-      await expect(documentTree.getByRole('button', { name: 'Beers folder, 3 documents', exact: true })).toBeVisible();
+      const beersFolder = documentTree.getByRole('button', { name: 'Beers folder, 3 documents', exact: true });
+      const lagerDocument = documentTree.getByRole('button', { name: 'Lager encyclopedia.pdf', exact: true });
+
+      await expect(beersFolder).toHaveAttribute('aria-expanded', 'false');
+      await expect(lagerDocument).toBeHidden();
+      await beersFolder.click();
+      await expect(beersFolder).toHaveAttribute('aria-expanded', 'true');
+      await expect(lagerDocument).toBeVisible();
     });
   }
 });
