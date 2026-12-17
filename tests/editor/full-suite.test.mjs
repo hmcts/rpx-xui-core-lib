@@ -48,3 +48,12 @@ test('keeps standalone Translation discovery and required evidence separate from
     assert.deepEqual(required.filter(id => standalone.has(id)), [], 'Standalone Translation contracts must run in only one lane');
   }
 });
+
+test('shared Native Vitest and Editor receipt tooling executes only in the contracts lane', async () => {
+  const { scripts } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
+  for (const file of ['tests/vitest-evidence.test.mjs', 'tests/editor/evidence-integration.test.mjs']) {
+    const owningCommands = ['test:contracts', 'test:i18n', 'test:editor'].flatMap(command =>
+      scripts[command].split(/\s+/).filter(token => token === file).map(() => command));
+    assert.deepEqual(owningCommands, ['test:contracts']);
+  }
+});
