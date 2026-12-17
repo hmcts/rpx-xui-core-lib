@@ -448,7 +448,8 @@ describe('Judicial writer real control lifecycle', () => {
         render(h.fixture);
         const renderedOptions = options.elements();
         expect(renderedOptions).toHaveLength(1);
-        expect(renderedOptions[0].textContent?.trim()).toBe(display.trim());
+        // Toolkit preserves one projected space on either side of the label.
+        expect(renderedOptions[0].textContent).toBe(` ${display} `);
       });
     }
   });
