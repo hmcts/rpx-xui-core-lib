@@ -21,6 +21,28 @@ for (const { name, values, minimum, errors } of [
   });
 }
 
+test('checkbox threshold becomes invalid when checked true is replaced by a string and recovers', () => {
+  const form = new FormGroup({
+    first: new FormControl(false),
+    second: new FormControl(false),
+    third: new FormControl(false),
+  }, checkboxesBeCheckedValidator(2));
+  const thresholdError = { requireOneCheckboxToBeChecked: true };
+
+  assert.deepEqual(form.errors, thresholdError);
+  form.patchValue({ first: true, second: true });
+  assert.equal(form.status, 'VALID');
+  assert.equal(form.errors, null);
+
+  form.patchValue({ first: 'true' });
+  assert.equal(form.status, 'INVALID');
+  assert.deepEqual(form.errors, thresholdError);
+
+  form.patchValue({ first: true });
+  assert.equal(form.status, 'VALID');
+  assert.equal(form.errors, null);
+});
+
 test('rejects use on a non-group control with a clear error', () => {
   assert.throws(() => checkboxesBeCheckedValidator()(new FormControl(false)), /checkboxesBeCheckedValidator requires a FormGroup/);
 });
