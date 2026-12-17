@@ -367,12 +367,16 @@ function stageLatestReport({ pagesDir, repositoryUrl, latest, report, maxBytes =
     const branchDir = path.join(staging, 'reports', branchSlug);
     fs.mkdirSync(branchDir, { recursive: true });
     let reportLink = '<p>No verified two-lane Odhín report is available for the recent CI attempts.</p>';
+    /** @type {(CiAttempt & {artifactId: string, artifactDigest: string, sourceDigest: string}) | null} */
+    let reportIdentity = null;
     if (report) {
       const run = report.run;
       const runKey = `${run.id}-attempt-${run.attempt}`;
       publishReport({ sourceDir: report.sourceDir, siteDir: staging, rawBranch: run.branch, runKey,
         runId: run.id, runAttempt: run.attempt, sha: run.sha, runUrl: runUrl(run), latestOnly: true });
       const runDir = path.join(branchDir, 'runs', runKey);
+      const { sourceDigest } = JSON.parse(fs.readFileSync(path.join(runDir, 'odhin-run.json'), 'utf8'));
+      reportIdentity = { ...run, artifactId: report.artifactId, artifactDigest: report.artifactDigest, sourceDigest };
       const runIndex = path.join(runDir, 'index.html');
       const reportKind = run.conclusion === 'success' ? 'Browser report from successful CI' : 'Diagnostic browser report. Full CI did not pass.';
       const reportStatus = `<p><strong>Report source CI status: ${resultLabel(run)}</strong> · ${reportKind}${stale ? ' · This report is from an earlier attempt.' : ''}</p>`;
@@ -386,7 +390,6 @@ function stageLatestReport({ pagesDir, repositoryUrl, latest, report, maxBytes =
     fs.writeFileSync(path.join(staging, 'index.html'), page(title, status + rootSummary + branchLink + archiveLink));
     fs.writeFileSync(path.join(branchDir, 'index.html'), page(`Odhín · ${latest.branch}`, status + reportLink + archiveLink));
     fs.writeFileSync(path.join(staging, '.nojekyll'), '');
-    const reportIdentity = report ? { ...report.run, artifactId: report.artifactId, artifactDigest: report.artifactDigest } : null;
     writeHistoricalNavigation(staging, base);
     fs.writeFileSync(path.join(staging, 'latest.json'), JSON.stringify({ schemaVersion: 1, latest, report: reportIdentity, stale }, null, 2) + '\n');
     const bytes = directoryBytes(staging);

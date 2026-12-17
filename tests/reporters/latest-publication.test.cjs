@@ -17,14 +17,14 @@ const otherSha = 'b'.repeat(40);
 const headline = '<!doctype html><body><div id="odhin-feature-summary"></div><script id="core-lib-report-ui" src="./presentation/report.js"></script><a href="./source-coverage/index.html">Coverage</a></body>';
 const assets = ['presentation/report.css', 'presentation/report.js', 'presentation/feature.css', 'js/chartjs.js'];
 
-/** @param {{browserOnly?: boolean, coverage?: boolean, reportAbsent?: boolean}} [option] */
-function reportFiles({ browserOnly = false, coverage = true, reportAbsent = false } = {}) {
+/** @param {{browserOnly?: boolean, coverage?: boolean, coverageHtml?: string, reportAbsent?: boolean}} [option] */
+function reportFiles({ browserOnly = false, coverage = true, coverageHtml = '<body>Source coverage</body>', reportAbsent = false } = {}) {
   if (reportAbsent) return {};
   const files = {
     'browser/index.html': headline,
     ...Object.fromEntries(assets.map(file => ['browser/' + file, 'browser asset']))
   };
-  if (coverage) files['browser/source-coverage/index.html'] = '<body>Source coverage</body>';
+  if (coverage) files['browser/source-coverage/index.html'] = coverageHtml;
   if (!browserOnly) {
     files['cache-upgrade/index.html'] = headline;
     Object.assign(files, Object.fromEntries(assets.map(file => ['cache-upgrade/' + file, 'cache asset'])));
@@ -40,7 +40,7 @@ function sourceRun(id, attempt = 1, conclusion = 'success', overrides = {}) {
 }
 
 /** @param {{id: number, run_attempt: number, head_sha: string, head_branch: string}} run
- * @param {{browserOnly?: boolean, coverage?: boolean, reportAbsent?: boolean}} [report] @param {Record<string,unknown>} [overrides] */
+ * @param {{browserOnly?: boolean, coverage?: boolean, coverageHtml?: string, reportAbsent?: boolean}} [report] @param {Record<string,unknown>} [overrides] */
 function artifact(run, report, overrides = {}) {
   const program = [
     'import io,json,sys,zipfile',
@@ -401,6 +401,56 @@ test('published high-water status and report cannot silently move backwards', as
   ] }).options);
   assert.deepEqual(await verifyLatestCi(publicationFixture({ root, trigger: later, listed: [later] }).options, expired, pagesJson(state)),
     { deploy: true }, 'the exact previously published artifact is confirmed expired');
+});
+
+test('a newer CI status can keep byte-equivalent report content from a different verified ZIP', async t => {
+  const source = sourceRun(91);
+  const later = sourceRun(92, 1, 'failure', { head_sha: otherSha });
+  const raw = artifact(source, undefined, { name: 'validation-foundation-evidence-attempt-1', id: 9111 });
+  const final = artifact(source, undefined, { name: 'core-lib-validation-attempt-1', id: 9121 });
+  const previous = runPublication({ root: scratch(t), trigger: source, listed: [source], artifacts: [raw] });
+  const state = JSON.parse(fs.readFileSync(path.join(previous.pagesDir, 'latest.json'), 'utf8'));
+  const report = previous.result.report;
+  assert.ok(report);
+  const run = JSON.parse(fs.readFileSync(path.join(previous.pagesDir, 'reports/master/runs/91-attempt-1/odhin-run.json'), 'utf8'));
+  assert.equal(report.sourceDigest, run.sourceDigest);
+  assert.equal(state.report.sourceDigest, run.sourceDigest);
+
+  // The newer run has no report. The previous run’s report is now available in the final ZIP.
+  const fixture = publicationFixture({ root: scratch(t), trigger: later, listed: [later, source], artifacts: [final] });
+  fixture.options.isAncestor = () => true;
+  const staged = stageLatestCi(fixture.options);
+  assert.ok(staged.report);
+  assert.equal(staged.latest.sha, otherSha);
+  assert.notEqual(staged.report.artifactDigest, report.artifactDigest);
+  assert.equal(staged.report.sourceDigest, report.sourceDigest);
+  assert.deepEqual(await verifyLatestCi(fixture.options, staged, pagesJson(state)), { deploy: true });
+  await assert.rejects(verifyLatestCi(fixture.options, { ...staged, report: { ...staged.report, artifactId: report.artifactId } }, pagesJson(state)),
+    /verified artifact digest.+changed/, 'the same artifact ID may never change its ZIP digest');
+  await assert.rejects(verifyLatestCi(fixture.options, staged, pagesJson({ ...state, report: { ...state.report, conclusion: 'failure' } })),
+    /identity of an already published Odhín report changed/);
+
+  const legacyState = { ...state, report: { ...state.report, sourceDigest: undefined } };
+  await assert.rejects(verifyLatestCi(fixture.options, staged, pagesJson(legacyState)), /verified artifact digest.+changed/);
+  assert.deepEqual(await verifyLatestCi(fixture.options, { ...staged, report }, pagesJson(legacyState)), { deploy: true });
+});
+
+test('changed or invalid content digests fail closed at the publication high-water mark', async t => {
+  const source = sourceRun(93);
+  const raw = artifact(source, undefined, { name: 'validation-foundation-evidence-attempt-1', id: 9311 });
+  const final = artifact(source, { coverageHtml: '<body>Different source coverage</body>' },
+    { name: 'core-lib-validation-attempt-1', id: 9321 });
+  const previous = runPublication({ root: scratch(t), trigger: source, listed: [source], artifacts: [raw] });
+  const state = JSON.parse(fs.readFileSync(path.join(previous.pagesDir, 'latest.json'), 'utf8'));
+  const fixture = publicationFixture({ root: scratch(t), trigger: source, listed: [source], artifacts: [final] });
+  const staged = stageLatestCi(fixture.options);
+  assert.ok(staged.report);
+  assert.notEqual(staged.report.sourceDigest, state.report.sourceDigest);
+  await assert.rejects(verifyLatestCi(fixture.options, staged, pagesJson(state)), /source content of an already published Odhín report changed/);
+  await assert.rejects(verifyLatestCi(fixture.options, staged, pagesJson({ ...state, report: { ...state.report, sourceDigest: [] } })),
+    /Invalid published Odhín report source digest/);
+  await assert.rejects(verifyLatestCi(fixture.options, { ...staged, report: { ...staged.report, sourceDigest: '' } }, pagesJson(state)),
+    /Invalid staged Odhín report source digest/);
 });
 
 test('the source workflow ID is pinned independently of the trigger identity', t => {

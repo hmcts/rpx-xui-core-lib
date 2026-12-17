@@ -18,6 +18,7 @@ const LEGACY_ROOT_MARKER = 'This Pages site is a bounded view of complete report
 const MAX_PUBLISHED_BYTES = 16 * 1024;
 const positiveId = /^[1-9]\d*$/;
 const commitSha = /^[a-f0-9]{40}$/;
+const reportSha256 = /^[a-f0-9]{64}$/;
 
 /** @typedef {{id: string, attempt: string, sha: string, branch: string, status: string, conclusion: string|null}} CiAttempt */
 /** @typedef {(file: string, args: string[], options: import('node:child_process').ExecFileSyncOptions) => string|Buffer} Execute */
@@ -281,6 +282,10 @@ async function verifyLatestCi(options, staged, fetchPage) {
     throw new Error('Odhín deployment verification requires the fixed Core GitHub Pages project');
   }
   const candidate = validatePublicAttempt(staged.latest, options.branch);
+  const offered = staged.report;
+  if (offered && (typeof offered.sourceDigest !== 'string' || !reportSha256.test(offered.sourceDigest))) {
+    throw new Error('Invalid staged Odhín report source digest');
+  }
   const state = await publishedState(fetchPage);
   if (state !== null) {
     if (state.schemaVersion !== 1 || !Object.hasOwn(state, 'report')) throw new Error('Invalid published Odhín status schema');
@@ -294,11 +299,21 @@ async function verifyLatestCi(options, staged, fetchPage) {
       const previousReport = validatePublicAttempt(state.report, options.branch);
       if (compareAttempts(previousReport, previous) < 0 || previousReport.status !== 'completed' ||
           (previousReport.id === previous.id && previousReport.sha !== previous.sha) ||
-          previousReport.conclusion === 'cancelled' || !positiveId.test(state.report.artifactId) ||
+          previousReport.conclusion === 'cancelled' || typeof state.report.artifactId !== 'string' || !positiveId.test(state.report.artifactId) ||
           !/^sha256:[a-f0-9]{64}$/.test(state.report.artifactDigest ?? '')) throw new Error('Invalid report identity in published Odhín status');
-      const offered = staged.report;
-      if (offered && compareAttempts(previousReport, offered) === 0 && state.report.artifactDigest !== offered.artifactDigest) {
-        throw new Error('The verified artifact digest for an already published attempt changed');
+      const previousDigest = state.report.sourceDigest;
+      const hasSourceDigest = Object.hasOwn(state.report, 'sourceDigest');
+      if (hasSourceDigest && (typeof previousDigest !== 'string' || !reportSha256.test(previousDigest))) {
+        throw new Error('Invalid published Odhín report source digest');
+      }
+      if (offered && compareAttempts(previousReport, offered) === 0) {
+        if (!sameAttempt(previousReport, offered)) throw new Error('The identity of an already published Odhín report changed');
+        if (hasSourceDigest && previousDigest !== offered.sourceDigest) {
+          throw new Error('The source content of an already published Odhín report changed');
+        }
+        if (state.report.artifactDigest !== offered.artifactDigest && (!hasSourceDigest || state.report.artifactId === offered.artifactId)) {
+          throw new Error('The verified artifact digest for an already published attempt changed');
+        }
       }
       if ((!offered || compareAttempts(previousReport, offered) < 0) && !staged.unavailable.some(item =>
         item.id === previousReport.id && item.attempt === previousReport.attempt && item.reason === 'expired' &&
