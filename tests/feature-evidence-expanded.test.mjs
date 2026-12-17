@@ -6296,7 +6296,7 @@ test('Toolkit visible rich-text safety maps only three current active source cas
     assert.ok(contracts.editorUnit.required.includes(id));
     assert.ok(required.includes(id));
     assert.ok(feature?.contracts.editorUnit.includes(id));
-    assert.ok(spec.includes(`it('${id.replace('Toolkit rich-text visible markup safety parity ', '')}'`));
+    assert.ok(spec.includes(`it('${String(id).replace('Toolkit rich-text visible markup safety parity ', '')}'`));
   }
   assert.match(group?.rationale ?? '', /Three exact active Toolkit cases/);
   assert.equal(group?.owner.acceptance, 'pending');
