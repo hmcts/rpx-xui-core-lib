@@ -6499,7 +6499,7 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       revision: 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc',
       path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts',
       digest: '4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa',
-      active: 23,
+      active: 23, overlayDisposition: 'partial',
       mapped: [236, 249, 263, 292, 308, 334, 377, 408],
       partial: [218, 276, 357, 362, 393, 413, 457, 474, 487, 511, 533],
       unmapped: [341, 349, 418, 427],
@@ -6507,11 +6507,11 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
     },
     {
       family: 'common', groupId: 'common-invite-user-permission-surface',
-      revision: '5647fc267d884cb04356335c8fe3699a0615f8cc',
+      revision: '6451c0abbc0bfc692dc95cd07c1e4b95877c3033',
       path: 'projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts',
       digest: '7e5326cc2b31cc664673d62be7489ad1137f60197954bfbfbb23930f1415ba87',
-      active: 4,
-      mapped: [63, 67, 79], partial: [96], unmapped: [],
+      active: 4, overlayDisposition: 'mapped',
+      mapped: [63, 67, 79, 96], partial: [], unmapped: [],
       confirmedLines: [63, 67, 79, 96], contractId: invitationId
     }
   ];
@@ -6523,7 +6523,7 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
     const group = ledger.groups.find(item => item.id === entry.groupId);
     const legacy = group?.legacy.find(item => item.path === entry.path);
     const count = { active: entry.active, skipped: 0 };
-    assert.deepEqual([overlay?.sourceSpecSha256, overlay?.caseInventory, overlay?.disposition], [entry.digest, count, 'partial']);
+    assert.deepEqual([overlay?.sourceSpecSha256, overlay?.caseInventory, overlay?.disposition], [entry.digest, count, entry.overlayDisposition]);
     assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory, legacy?.caseMappings?.length], [entry.digest, count, entry.active]);
     assert.equal(group.consumerAcceptance, 'pending');
     assert.equal(group.owner.acceptance, 'pending');
@@ -6541,4 +6541,8 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
 
   const invitation = mapping.features.find(item => item.feature === 'User invitation');
   assert.equal(invitation?.contracts.editorUnit.filter(id => id === invitationId).length, 1);
+  const invitationGroup = ledger.groups.find(item => item.id === 'common-invite-user-permission-surface');
+  const invitationSource = invitationGroup?.legacy.find(item => item.path === cases[1].path);
+  assert.equal(invitationSource?.runner, 'Angular CLI Karma/Jasmine library unit suite at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
+  assert.deepEqual(invitationGroup?.gaps, ['Production AO and MO invitation wiring and adoption remain pending.']);
 });

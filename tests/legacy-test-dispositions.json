@@ -397,8 +397,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "Current proof reaches the real permission wrapper and all three role inputs. Independent preselection, exact ordered roles and wrapper error identity are verified. The legacy simultaneous case-manager and user-manager inputs stay partial.",
+          "disposition": "mapped",
+          "rationale": "All four source cases map to the real Core permission wrapper and checkboxes. Core verifies wrapper error identity, exact ordered roles, independent preselection and simultaneous case-manager and user-manager preselection in the shared roles group.",
           "sourceSpecSha256": "7e5326cc2b31cc664673d62be7489ad1137f60197954bfbfbb23930f1415ba87",
           "caseInventory": {
             "active": 4,
@@ -1189,13 +1189,13 @@
           ]
         },
         {
-          "revision": "5647fc267d884cb04356335c8fe3699a0615f8cc",
+          "revision": "6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "note": "Current source pin for this tested feature only. The source spec is byte-identical to the historical inventory; this overlay does not advance the aggregate inventory.",
           "testFiles": [
             {
               "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
-              "disposition": "partial",
-              "rationale": "Current proof reaches the real permission wrapper and all three role inputs. Independent preselection, exact ordered roles and wrapper error identity are verified. The legacy simultaneous case-manager and user-manager inputs stay partial.",
+              "disposition": "mapped",
+              "rationale": "All four source cases map to the real Core permission wrapper and checkboxes. Core verifies wrapper error identity, exact ordered roles, independent preselection and simultaneous case-manager and user-manager preselection in the shared roles group.",
               "sourceSpecSha256": "7e5326cc2b31cc664673d62be7489ad1137f60197954bfbfbb23930f1415ba87",
               "caseInventory": {
                 "active": 4,
@@ -18953,7 +18953,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
-          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "scenarios": [
             "should create",
             "passes the permissions group configuration and error object to the wrapper",
@@ -18999,8 +18999,8 @@
               "coreIds": [
                 "Invitation forwards permission errors and preselects each role independently"
               ],
-              "status": "partial",
-              "note": "Core proves all three independent input flags set only their matching native checked state and each checkbox shares the roles group. The exact simultaneous true, true, false input combination is not exercised by this contract."
+              "status": "mapped",
+              "note": "Core applies case-manager true, user-manager true and organisation-manager false in the same render cycle. It verifies [true, true, false] on the live checkbox inputs and their rendered state, with each child bound to the same roles FormGroup."
             }
           ]
         }
@@ -19051,13 +19051,13 @@
         "@hmcts/rpx-xui-core-lib/ui/invitation"
       ],
       "disposition": "redesign",
-      "rationale": "The invitation workflow proves accessible labels, selected/submitted roles and fieldset errors. The Editor contract reaches the real wrapper, proves the same error object and nested roles group, and verifies exact checkbox bindings and the rendered effect of each independent preselection flag.",
+      "rationale": "The invitation workflow proves accessible labels, selected and submitted roles, and fieldset errors in Core. The Editor contract checks the real wrapper, shared roles group, exact checkbox bindings and independent and simultaneous preselection.",
       "evidence": [
         "tests/organisation/invitation.test.mjs",
         "tests/browser/invitation/invitation.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json",
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/5647fc267d884cb04356335c8fe3699a0615f8cc/projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
         "tests/editor/invitation-permission-wiring.spec.ts"
       ],
       "owner": {
@@ -19067,7 +19067,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The legacy simultaneous case-manager and user-manager preselection flags are not exercised together. The production consumer graph and adoption remain pending."
+        "Production AO and MO invitation wiring and adoption remain pending."
       ]
     },
     {
