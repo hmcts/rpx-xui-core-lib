@@ -397,8 +397,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
-          "disposition": "mapped",
-          "rationale": "Pinned inventory of all four active source cases. Core maps rendered labels/values, selected state and accessible error behavior; wrapper object identity and every boolean input binding remain explicit gaps.",
+          "disposition": "partial",
+          "rationale": "Current proof reaches the real permission wrapper and all three role inputs. Independent preselection, exact ordered roles and wrapper error identity are verified. The legacy simultaneous case-manager and user-manager inputs stay partial.",
           "sourceSpecSha256": "7e5326cc2b31cc664673d62be7489ad1137f60197954bfbfbb23930f1415ba87",
           "caseInventory": {
             "active": 4,
@@ -1185,6 +1185,22 @@
                 "skipped": 0
               },
               "rationale": "The changed source-template behavior has a supplemental Core contract, but this source spec does not directly assert the delta: The current source template uses text interpolation for the label; its source spec does not assert markup-like labels."
+            }
+          ]
+        },
+        {
+          "revision": "5647fc267d884cb04356335c8fe3699a0615f8cc",
+          "note": "Current source pin for this tested feature only. The source spec is byte-identical to the historical inventory; this overlay does not advance the aggregate inventory.",
+          "testFiles": [
+            {
+              "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Current proof reaches the real permission wrapper and all three role inputs. Independent preselection, exact ordered roles and wrapper error identity are verified. The legacy simultaneous case-manager and user-manager inputs stay partial.",
+              "sourceSpecSha256": "7e5326cc2b31cc664673d62be7489ad1137f60197954bfbfbb23930f1415ba87",
+              "caseInventory": {
+                "active": 4,
+                "skipped": 0
+              }
             }
           ]
         }
@@ -3761,7 +3777,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
-          "disposition": "mapped"
+          "disposition": "partial",
+          "rationale": "Current partial proof covers validation, exact lookup and rendered recovery behavior on the required public writer. Direct null handling and unavailable name/email combinations remain unproved, and unmatched replacement intentionally clears stale Core identity.",
+          "sourceSpecSha256": "4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa",
+          "caseInventory": {
+            "active": 23,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
@@ -6195,6 +6217,22 @@
               }
             }
           ]
+        },
+        {
+          "revision": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "note": "Current source pin for this tested feature only. The source spec is byte-identical to the historical inventory; this overlay does not advance the aggregate inventory.",
+          "testFiles": [
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Current partial proof covers validation, exact lookup and rendered recovery behavior on the required public writer. Direct null handling and unavailable name/email combinations remain unproved, and unmatched replacement intentionally clears stale Core identity.",
+              "sourceSpecSha256": "4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa",
+              "caseInventory": {
+                "active": 23,
+                "skipped": 0
+              }
+            }
+          ]
         }
       ]
     },
@@ -7588,10 +7626,6 @@
       "core": [
         {
           "lane": "i18nUnit",
-          "id": "canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module"
-        },
-        {
-          "lane": "editorUnit",
           "id": "canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module"
         }
       ],
@@ -15067,9 +15101,243 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
           "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
           "scenarios": [
+            "should create component",
+            "should set validation for the component when the field is not mandatory",
+            "should set validation for the component when the field is mandatory",
+            "should display \"No results found\" if there are no matches for the search term",
+            "should return undefined if an error occurred searching for judicial users",
+            "should display \"Invalid search term\" if an error occurred searching for judicial users",
+            "should allow the user to search for a judicial user after an error has occurred",
             "should load judicial user",
+            "should not load judicial user",
+            "should not do anything if loadJudicialUser() is called with a null personalCode",
+            "should set jurisdiction and case type",
+            "should search for judicial users for the specified case type ID",
+            "should search for judicial users for the specified jurisdiction if lookup by case type ID failed",
+            "should set the caseField value and FormControl values when a judicial user is selected",
+            "should use the judicial user's full name and email address for display",
+            "should not display anything if the judicial user is falsy",
+            "should show nothing for the user's full name and/or email in the JudicialUser field if these are not available",
+            "should show nothing for the user's full name and/or email in the autocomplete list if these are not available",
             "should clear the field if the user searches for a judicial user but makes no selection",
-            "should clear the CaseField value, and idamId and personalCode values if the user clears the judicial user field"
+            "should defer clearing an unselected value until the autocomplete closes",
+            "should not clear the field if the user searches for a judicial user, makes no selection but did previously",
+            "should clear the CaseField value, and idamId and personalCode values if the user clears the judicial user field",
+            "should display an error message if there is a validation error"
+          ],
+          "sourceSpecSha256": "4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa",
+          "caseInventory": {
+            "active": 23,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "sourceLine": 218,
+              "coreIds": [
+                "Judicial writer real control lifecycle registers mandatory auxiliary validation without changing case keys or a safe sibling",
+                "Judicial writer real control lifecycle uses the base case type and service-name fallback before selecting actual identity data"
+              ],
+              "status": "partial",
+              "note": "Mounted Core checks actual control registration and references, and the search/selection path. It does not spy on setupValidation or assert both initial component context properties together."
+            },
+            {
+              "sourceScenario": "should set validation for the component when the field is not mandatory",
+              "sourceLine": 236,
+              "coreIds": [
+                "Judicial writer real control lifecycle registers optional auxiliary validation without changing case keys or a safe sibling"
+              ],
+              "status": "mapped",
+              "note": "Core checks that the optional auxiliary control has no required error and both underlying persisted identity controls have no validator."
+            },
+            {
+              "sourceScenario": "should set validation for the component when the field is mandatory",
+              "sourceLine": 249,
+              "coreIds": [
+                "Judicial writer real control lifecycle registers mandatory auxiliary validation without changing case keys or a safe sibling"
+              ],
+              "status": "mapped",
+              "note": "Core checks the mandatory auxiliary control is required while both persisted identity controls remain unvalidated."
+            },
+            {
+              "sourceScenario": "should display \"No results found\" if there are no matches for the search term",
+              "sourceLine": 263,
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+              ],
+              "status": "mapped",
+              "note": "The actual typed term reaches the synthetic provider, which responds with no matches. The active Material option shows No results found."
+            },
+            {
+              "sourceScenario": "should return undefined if an error occurred searching for judicial users",
+              "sourceLine": 276,
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+              ],
+              "status": "partial",
+              "note": "Core proves the provider term and visible failure state. No assertion reads an undefined private filtered stream result."
+            },
+            {
+              "sourceScenario": "should display \"Invalid search term\" if an error occurred searching for judicial users",
+              "sourceLine": 292,
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the requested term, error and no-results flags, and visible Invalid search term feedback. Non-selectability is additional Core evidence."
+            },
+            {
+              "sourceScenario": "should allow the user to search for a judicial user after an error has occurred",
+              "sourceLine": 308,
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+              ],
+              "status": "mapped",
+              "note": "Core proves a second exact term reaches the provider after the failure, the actual result becomes selectable, the error clears, and the selection restores the form and identity payload."
+            },
+            {
+              "sourceScenario": "should load judicial user",
+              "sourceLine": 334,
+              "coreIds": [
+                "Judicial writer real control lifecycle hydrates a saved personal code only once and displays its real name without replacing host identity data"
+              ],
+              "status": "mapped",
+              "note": "Core checks the exact saved personal code sent to lookup, its returned user in the control and the unchanged persisted identity."
+            },
+            {
+              "sourceScenario": "should not load judicial user",
+              "sourceLine": 341,
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No required witness observes the absence of a hydration request with an initially null personal code."
+            },
+            {
+              "sourceScenario": "should not do anything if loadJudicialUser() is called with a null personalCode",
+              "sourceLine": 349,
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "The direct null loader call and no service invocation are outside the mounted proof."
+            },
+            {
+              "sourceScenario": "should set jurisdiction and case type",
+              "sourceLine": 357,
+              "coreIds": [
+                "Judicial writer real control lifecycle uses the base case type and service-name fallback before selecting actual identity data",
+                "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal"
+              ],
+              "status": "partial",
+              "note": "Core verifies both context values through reference-data calls and preferred case-view identity. The exact static initialization pair is outside the fixture."
+            },
+            {
+              "sourceScenario": "should search for judicial users for the specified case type ID",
+              "sourceLine": 362,
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search",
+                "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal"
+              ],
+              "status": "partial",
+              "note": "Core proves direct provider dispatch and primary case-type selection. It does not separately assert the fallback reference-data method remains uncalled before the provider responds."
+            },
+            {
+              "sourceScenario": "should search for judicial users for the specified jurisdiction if lookup by case type ID failed",
+              "sourceLine": 377,
+              "coreIds": [
+                "Judicial writer real control lifecycle uses the base case type and service-name fallback before selecting actual identity data"
+              ],
+              "status": "mapped",
+              "note": "Core observes case-type failure followed by lookup for the precise service name, an actual judicial request under that service, and selection of the returned person."
+            },
+            {
+              "sourceScenario": "should set the caseField value and FormControl values when a judicial user is selected",
+              "sourceLine": 393,
+              "coreIds": [
+                "Judicial writer real control lifecycle replaces both serialized identities when a second real autocomplete option is selected"
+              ],
+              "status": "partial",
+              "note": "Core checks the real selection, component field value and serialized identity pair. The private selected flag is not asserted true."
+            },
+            {
+              "sourceScenario": "should use the judicial user's full name and email address for display",
+              "sourceLine": 408,
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search",
+                "Judicial writer real control lifecycle uses the base case type and service-name fallback before selecting actual identity data"
+              ],
+              "status": "mapped",
+              "note": "The real Material option and selected field display the synthetic full name and email together."
+            },
+            {
+              "sourceScenario": "should not display anything if the judicial user is falsy",
+              "sourceLine": 413,
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+              ],
+              "status": "partial",
+              "note": "Core observes an empty displayed field after clearing. The direct formatter call with null and literal undefined return are outside this evidence."
+            },
+            {
+              "sourceScenario": "should show nothing for the user's full name and/or email in the JudicialUser field if these are not available",
+              "sourceLine": 418,
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "The three missing name/email combinations are outside the chosen fixture."
+            },
+            {
+              "sourceScenario": "should show nothing for the user's full name and/or email in the autocomplete list if these are not available",
+              "sourceLine": 427,
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "The three missing name/email options in the open list are outside the chosen fixture."
+            },
+            {
+              "sourceScenario": "should clear the field if the user searches for a judicial user but makes no selection",
+              "sourceLine": 457,
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+              ],
+              "status": "partial",
+              "note": "A real Tab clears unmatched text without making a selection. This sequence uses an empty result list, while Toolkit blurs with a named result still in the list."
+            },
+            {
+              "sourceScenario": "should defer clearing an unselected value until the autocomplete closes",
+              "sourceLine": 474,
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search",
+                "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete"
+              ],
+              "status": "partial",
+              "note": "Core verifies text before native Tab and clearing by the close boundary. It does not separately assert the mocked open-panel blur stage leaves the control unchanged."
+            },
+            {
+              "sourceScenario": "should not clear the field if the user searches for a judicial user, makes no selection but did previously",
+              "sourceLine": 487,
+              "coreIds": [
+                "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete",
+                "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
+              ],
+              "status": "partial",
+              "note": "Core intentionally clears stale selected or hydrated identity after unmatched replacement. That differs from the legacy assertion that the control was not reset on blur after a prior selection."
+            },
+            {
+              "sourceScenario": "should clear the CaseField value, and idamId and personalCode values if the user clears the judicial user field",
+              "sourceLine": 511,
+              "coreIds": [
+                "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete",
+                "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
+              ],
+              "status": "partial",
+              "note": "Core proves both persisted identities become null after unmatched replacement. The exact raw CaseField null outcome after manually emptying a previously selected field is outside these contracts."
+            },
+            {
+              "sourceScenario": "should display an error message if there is a validation error",
+              "sourceLine": 533,
+              "coreIds": [
+                "Judicial writer real control lifecycle registers mandatory auxiliary validation without changing case keys or a safe sibling",
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+              ],
+              "status": "partial",
+              "note": "Core proves the actual required state after clearing, without checking the exact field-level validation message in this fixture."
+            }
           ]
         }
       ],
@@ -15142,7 +15410,8 @@
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
         "tests/editor/judicial-user-writer.spec.ts",
         "tests/browser/reference-writers/reference-writers.spec.mjs",
-        "docs/migration-reference.md"
+        "docs/migration-reference.md",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts"
       ],
       "owner": {
         "role": "Capability maintainer and SDET",
@@ -15151,7 +15420,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Partial behavior-group cross-reference, not complete upstream suite parity.",
+        "Exact-current source cases are mapped by individual assertion. Remaining gaps include private stream and formatter results, disconnected null-load scenarios and exact blur-phase behavior.",
         "Hydration lookup failures and actual consumer identity/lifecycle integration are not established by the successful-hydration repair."
       ]
     },
@@ -16750,18 +17019,6 @@
         {
           "lane": "i18nUnit",
           "id": "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
         }
       ],
       "entryPoints": [
@@ -17044,10 +17301,6 @@
       "core": [
         {
           "lane": "i18nUnit",
-          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
-        },
-        {
-          "lane": "editorUnit",
           "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
         }
       ],
@@ -17455,16 +17708,22 @@
             "projectName": "chromium",
             "title": "contact links are keyboard reachable and remain accessible through data changes"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib Welsh contact rendering translates configured display values while preserving contact destinations and email"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/contact-details"
       ],
       "disposition": "redesign",
-      "rationale": "Core retains the CommonLib data rendering contract and adds translation, keyboard and Axe coverage through the real browser host. The mapped browser journeys cover both populated and partial data states; consumer adoption remains separate.",
+      "rationale": "Core retains the CommonLib data rendering contract and adds translation, keyboard and Axe coverage through the real browser host. The mapped browser journeys cover both populated and partial data states; consumer adoption remains separate. A supplemental rendered contract exercises the current CommonLib template change for configured contact display values and unchanged link and email destinations. The gallery contract additionally exercises the canonical translator with a requested title omitted from the Welsh response.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.spec.ts",
-        "tests/browser/contact/contact.spec.mjs"
+        "tests/browser/contact/contact.spec.mjs",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.html",
+        "tests/editor/commonlib-welsh-contact-accessibility.spec.ts"
       ],
       "owner": {
         "role": "CommonLib contact-details maintainer and SDET",
@@ -17473,7 +17732,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The browser host uses the Core entry point and does not certify an adopting application's actual translation or route configuration."
+        "The browser host uses the Core entry point and does not certify an adopting application's actual translation or route configuration.",
+        "The Welsh contact contract uses synthetic configured values and a controlled phrase catalog. Consumer catalog and provider wiring remain open."
       ]
     },
     {
@@ -17876,16 +18136,26 @@
             "projectName": "chromium",
             "title": "accessibility statement translates its visible heading"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib Welsh accessibility rendering translates the Manage Cases statement and feedback without changing contact destinations"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib Welsh accessibility rendering translates the Manage Organisations statement and feedback without changing contact destinations"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/accessibility"
       ],
       "disposition": "redesign",
-      "rationale": "The original smoke assertion is covered by stronger real-browser rendering, translation and link assertions against the selective Core entry point. Consumer routing and application-specific accessibility acceptance remain separate.",
+      "rationale": "The original smoke assertion is covered by stronger real-browser rendering, translation and link assertions against the selective Core entry point. Consumer routing and application-specific accessibility acceptance remain separate. Supplemental rendered contracts exercise the current CommonLib template change for both Manage Cases and Manage Organisations, including translated feedback labels and unchanged mail destinations.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/accessibility/accessibility.component.spec.ts",
-        "tests/browser/accessibility/accessibility.spec.mjs"
+        "tests/browser/accessibility/accessibility.spec.mjs",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/accessibility/accessibility.component.html",
+        "tests/editor/commonlib-welsh-contact-accessibility.spec.ts"
       ],
       "owner": {
         "role": "CommonLib accessibility maintainer and SDET",
@@ -17894,7 +18164,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The synthetic Core host does not certify an adopting application's route configuration or end-to-end accessibility statement content."
+        "The synthetic Core host does not certify an adopting application's route configuration or end-to-end accessibility statement content.",
+        "The Welsh contracts use a controlled phrase catalog. Live consumer translations, content approval and Welsh accessibility acceptance remain open."
       ]
     },
     {
@@ -18563,10 +18834,6 @@
         {
           "lane": "i18nUnit",
           "id": "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace"
         }
       ],
       "entryPoints": [
@@ -18677,10 +18944,53 @@
           "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
           "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
           "scenarios": [
-            "component is created",
-            "permissions group wrapper receives its config, group name and error object",
-            "three enabled choices retain their exact role values and labels",
-            "role selection flags are passed to their matching checkboxes"
+            "should create",
+            "passes the permissions group configuration and error object to the wrapper",
+            "renders the three enabled permission choices with their exact values and labels",
+            "passes each role selection flag to the matching checkbox"
+          ],
+          "sourceSpecSha256": "7e5326cc2b31cc664673d62be7489ad1137f60197954bfbfbb23930f1415ba87",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "sourceLine": 63,
+              "coreIds": [
+                "Invitation forwards permission errors and preselects each role independently"
+              ],
+              "status": "mapped",
+              "note": "The real permission component is created, rendered and queried through its actual Angular module."
+            },
+            {
+              "sourceScenario": "passes the permissions group configuration and error object to the wrapper",
+              "sourceLine": 67,
+              "coreIds": [
+                "Invitation forwards permission errors and preselects each role independently"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the exact hint, legend and roles key, resolves the actual nested roles FormGroup and forwards the same error object instance to the real wrapper."
+            },
+            {
+              "sourceScenario": "renders the three enabled permission choices with their exact values and labels",
+              "sourceLine": 79,
+              "coreIds": [
+                "Invitation forwards permission errors and preselects each role independently"
+              ],
+              "status": "mapped",
+              "note": "Core queries exactly three real checkbox inputs and compares the ordered configuration values and labels. It also checks each input is bound to its corresponding FormControl."
+            },
+            {
+              "sourceScenario": "passes each role selection flag to the matching checkbox",
+              "sourceLine": 96,
+              "coreIds": [
+                "Invitation forwards permission errors and preselects each role independently"
+              ],
+              "status": "partial",
+              "note": "Core proves all three independent input flags set only their matching native checked state and each checkbox shares the roles group. The exact simultaneous true, true, false input combination is not exercised by this contract."
+            }
           ]
         }
       ],
@@ -18720,18 +19030,24 @@
             "title": "permission error is announced by the permissions fieldset",
             "file": "tests/browser/invitation/invitation.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Invitation forwards permission errors and preselects each role independently"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/invitation"
       ],
       "disposition": "redesign",
-      "rationale": "Core proves the user-visible role names, values, selected state and fieldset error behavior through the invitation workflow rather than asserting the legacy stub wrapper's internal object wiring.",
+      "rationale": "The invitation workflow proves accessible labels, selected/submitted roles and fieldset errors. The Editor contract reaches the real wrapper, proves the same error object and nested roles group, and verifies exact checkbox bindings and the rendered effect of each independent preselection flag.",
       "evidence": [
         "tests/organisation/invitation.test.mjs",
         "tests/browser/invitation/invitation.spec.mjs",
         "tests/contracts.json",
-        "tests/feature-evidence-map.json"
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/5647fc267d884cb04356335c8fe3699a0615f8cc/projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
+        "tests/editor/invitation-permission-wiring.spec.ts"
       ],
       "owner": {
         "role": "CommonLib invitation capability maintainer and SDET",
@@ -18740,7 +19056,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core does not directly assert identity of the wrapper config/error objects or each boolean input-to-checkbox binding; the existing browser journeys assert rendered and submitted user-facing behavior, and consumer acceptance remains pending."
+        "The legacy simultaneous case-manager and user-manager preselection flags are not exercised together. The production consumer graph and adoption remain pending."
       ]
     },
     {
@@ -19334,50 +19650,6 @@
         },
         {
           "lane": "i18nUnit",
-          "id": "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "replacePlaceholders treats replacement values as literal text without recursive substitution"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "replacePlaceholders should replace placeholders with the correct values - example 1"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "replacePlaceholders should replace placeholders with the correct values - example 2"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "replacePlaceholders should replace placeholders with the correct values - example 3"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values"
-        },
-        {
-          "lane": "editorUnit",
           "id": "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order"
         }
       ],

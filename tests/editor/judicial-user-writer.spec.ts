@@ -17,6 +17,7 @@ import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib
 import { PageValidationService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/page-validation.service';
 import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 
 export const registered = true;
 
@@ -38,7 +39,10 @@ function judicialField(): CaseField {
 @Component({
   standalone: false,
   providers: [RpxTranslatePipe],
-  template: `<ccd-write-judicial-user-field *ngIf="visible" [caseField]="field" [formGroup]="form" [parent]="parent" />`
+  template: `
+    <ccd-write-judicial-user-field *ngIf="visible" [caseField]="field" [formGroup]="form" [parent]="parent" />
+    <button type="button">Next case field</button>
+  `
 })
 class JudicialHost {
   visible = true;
@@ -268,17 +272,42 @@ describe('Judicial writer real control lifecycle', () => {
 
   it('reports a search failure without terminating the later successful autocomplete search', async () => {
     const h = await mount();
-    (await h.request('Ada')).response.error(new Error('Synthetic search unavailable'));
+    const input = page.getByRole('combobox', { name: 'Judicial person', exact: true });
+
+    const unmatched = await h.request('Nobody');
+    expect(unmatched.term).toBe('Nobody');
+    unmatched.response.next([]);
+    render(h.fixture);
+    await expect.element(page.getByRole('option', { name: 'No results found', exact: true })).toBeVisible();
+    await expect.element(input).toHaveValue('Nobody');
+    await userEvent.keyboard('[Tab]');
+    await expect.element(page.getByRole('button', { name: 'Next case field', exact: true })).toHaveFocus();
+    await expect.element(input).toHaveValue('');
+    expect(h.writer().judicialUserControl.hasError('required')).toBe(true);
+    expect(h.fixture.componentInstance.form.invalid).toBe(true);
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
+
+    const failed = await h.request('failure');
+    expect(failed.term).toBe('failure');
+    failed.response.error(new Error('Synthetic search unavailable'));
     render(h.fixture);
     expect(h.writer().invalidSearchTerm).toBe(true);
     expect(h.writer().noResults).toBe(false);
-    expect(document.body.textContent).toContain('Invalid search term');
+    const errorOption = page.getByRole('option', { name: 'Invalid search term', exact: true });
+    await expect.element(errorOption).toBeVisible();
+    await expect.element(errorOption).toHaveAttribute('aria-disabled', 'true');
+
     const next = await h.request('Bobby');
+    expect(next.term).toBe('Bobby');
     const bobby = user('Bobby');
     next.response.next([bobby]);
     render(h.fixture);
-    await h.select(bobby);
+    await page.getByRole('option', { name: 'Bobby (bobby@example.test)', exact: true }).click();
+    render(h.fixture);
+    await expect.element(input).toHaveValue('Bobby (bobby@example.test)');
     expect(h.writer().invalidSearchTerm).toBe(false);
+    expect(h.writer().judicialUserControl.valid).toBe(true);
+    expect(h.fixture.componentInstance.form.valid).toBe(true);
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: bobby.idamId, personalCode: bobby.personalCode } });
   });
 

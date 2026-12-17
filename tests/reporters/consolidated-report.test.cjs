@@ -43,6 +43,7 @@ test('generates one report with bound lane, browser, cache and audit evidence', 
     const html = readFileSync(out, 'utf8');
     assert.equal(result.status, 'PASS', result.issues.join('; '));
     assert.match(html, /61 feature groups/);
+    assert.match(html, /title="Gallery browser feature groups"/);
     assert.match(html, /Cache upgrade/);
     assert.match(html, /Security audit exit code/);
     assert.match(html, /Required checks/);
@@ -80,7 +81,7 @@ test('does not pass when translation comparison evidence is absent or unbound', 
 
 test('workflow exposes one consolidated report artifact and one summary link', () => {
   const workflow = readFileSync(resolve(__dirname, '../../.github/workflows/ci.yml'), 'utf8');
-  assert.match(workflow, /name: core-lib-odhin-attempt-\$\{\{ github\.run_attempt \}\}/);
+  assert.doesNotMatch(workflow, /name: core-lib-odhin-attempt-\$\{\{ github\.run_attempt \}\}/);
   assert.match(workflow, /consolidated-validation-report\.cjs/);
   assert.match(workflow, /needs: \[build, dependency-audit\]/);
   assert.match(workflow, /name: validation-foundation-evidence-attempt-\$\{\{ github\.run_attempt \}\}/);

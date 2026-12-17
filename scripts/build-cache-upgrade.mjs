@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { sourceSnapshot } from './evidence-source-snapshot.mjs';
 
 const root = process.cwd();
 const output = resolve('.angular/cache-upgrade');
@@ -14,14 +15,17 @@ function run(/** @type {string} */ command, /** @type {string[]} */ args, /** @t
   if (result.status !== 0) throw new Error(`${command} failed: ${result.stdout}\n${result.stderr}`);
   return result.stdout;
 }
+const packaged = JSON.parse(readFileSync(resolve('test-results/package.json'), 'utf8'));
+assert.equal(sourceSnapshot(root), packaged?.package?.sourceSnapshot,
+  'Cache baseline source snapshot differs from the verified package');
+assert.equal(sha256(tarball), packaged.package.sha256, 'Cache lane must use the verified package artifact');
+
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
 const candidate = join(output, 'candidate');
 mkdirSync(candidate);
 run('tar', ['-xzf', tarball, '-C', candidate], root);
 const corePackage = join(candidate, 'package');
-const packaged = JSON.parse(readFileSync(resolve('test-results/package.json'), 'utf8'));
-assert.equal(sha256(tarball), packaged.package.sha256, 'Cache lane must use the verified package artifact');
 const legacyPackage = resolve('node_modules/rpx-xui-translation');
 assert.equal(JSON.parse(readFileSync(join(legacyPackage, 'package.json'), 'utf8')).version, '1.2.18');
 assert.equal(sha256(join(legacyPackage, 'fesm2022/rpx-xui-translation.mjs')), '3d0c32d072a80768b8e638e930e531f5474a0520cd8f7fd5a9750b3754c5dbdf');

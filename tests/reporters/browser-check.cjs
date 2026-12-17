@@ -8,6 +8,25 @@ const featureMapping = require('../feature-evidence-map.json');
 const { verifyFeatureDrilldowns } = require('./feature-drilldown-check.cjs');
 const checkStartedAt = performance.now();
 
+async function checkKeyboardScroll(region) {
+  await region.focus();
+  assert.equal(await region.evaluate(element => document.activeElement === element), true, 'table region is keyboard focusable');
+  assert.equal(await region.evaluate(element => element.scrollWidth > element.clientWidth), true,
+    'mobile evidence table needs horizontal scrolling');
+  const element = await region.elementHandle();
+  const page = region.page();
+  // Check both edges before the native arrow can leave a scroll animation in flight.
+  await region.press('Home');
+  await page.waitForFunction(target => target.scrollLeft === 0, element, { timeout: 3000 });
+  await region.press('End');
+  await page.waitForFunction(target => target.scrollLeft + target.clientWidth >= target.scrollWidth - 2,
+    element, { timeout: 3000 });
+  await region.press('Home');
+  await page.waitForFunction(target => target.scrollLeft === 0, element, { timeout: 3000 });
+  await region.press('ArrowRight');
+  await page.waitForFunction(target => target.scrollLeft > 0, element, { timeout: 3000 });
+}
+
 async function main() {
   const report = path.resolve(process.argv[2] ?? 'test-results/odhin/browser/index.html');
   console.log(`[Odhín check] start ${new Date().toISOString()} view=${path.basename(path.dirname(report))}`);
@@ -15,12 +34,14 @@ async function main() {
   const tracePath = path.join(traceDirectory, `${path.basename(path.dirname(report))}-browser-check-failure-${randomUUID()}.zip`);
   fs.mkdirSync(traceDirectory, { recursive: true });
   const browser = await chromium.launch();
+  let page;
   let context;
   let tracing = false;
   try {
-    const page = await browser.newPage();
+    page = await browser.newPage();
     context = page.context();
-    await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
+    const fullTrace = process.argv.includes('--full-trace');
+    await context.tracing.start({ screenshots: fullTrace, snapshots: fullTrace, sources: true });
     tracing = true;
     const errors = [];
     const unsafeRequests = [];
@@ -156,16 +177,7 @@ async function main() {
         assert.equal(await matrix.getByText('Unavailable: run or gate incomplete', { exact: true }).count(), 0, 'successful report has no unavailable mapped evidence');
       }
       await page.setViewportSize({ width: 390, height: 844 });
-      const scroll = matrix.getByRole('region', { name: 'Feature evidence table' });
-      await scroll.focus();
-      assert.equal(await scroll.evaluate(element => document.activeElement === element), true, 'table region is keyboard focusable');
-      const before = await scroll.evaluate(element => ({ left: element.scrollLeft, width: element.clientWidth, content: element.scrollWidth }));
-      assert.ok(before.content > before.width, 'mobile matrix needs horizontal scrolling');
-      for (let attempt = 0; attempt < 60; attempt += 1) await page.keyboard.press('ArrowRight', { delay: 20 });
-      await page.waitForFunction(element => element.scrollLeft + element.clientWidth >= element.scrollWidth - 2, await scroll.elementHandle(), { timeout: 3000 });
-      const after = await scroll.evaluate(element => ({ left: element.scrollLeft, width: element.clientWidth, content: element.scrollWidth }));
-      assert.ok(after.left > before.left, 'keyboard scroll moves the table');
-      assert.ok(after.left + after.width >= after.content - 2, 'last column is reachable with keyboard');
+      await checkKeyboardScroll(matrix.getByRole('region', { name: 'Feature evidence table' }));
       await page.setViewportSize({ width: 1280, height: 720 });
     }
     if (withMatrix) console.log(`[Odhín check] phase feature-matrix complete ${new Date().toISOString()} elapsedMs=${Math.round(performance.now() - featureMatrixStartedAt)}`);
@@ -190,18 +202,18 @@ async function main() {
         const actualCells = await rows.evaluateAll(items => items.map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent)));
         assert.deepEqual(actualCells, expectedCells, 'displayed metrics match the verified summary');
         await page.setViewportSize({ width: 390, height: 844 });
-        const region = coverage.getByRole('region', { name: 'Source coverage metrics' });
-        await region.focus();
-        // Ordered key presses prove real keyboard scrolling through the coverage columns.
-        for (let attempt = 0; attempt < 60; attempt += 1) await page.keyboard.press('ArrowRight', { delay: 20 });
-        await page.waitForFunction(element => element.scrollLeft + element.clientWidth >= element.scrollWidth - 2,
-          await region.elementHandle(), { timeout: 3000 });
-        assert.ok(await region.evaluate(element => element.scrollLeft > 0), 'coverage columns remain reachable on mobile');
+        await checkKeyboardScroll(coverage.getByRole('region', { name: 'Source coverage metrics' }));
         const link = coverage.getByRole('link', { name: 'Open source coverage', exact: true });
-        await link.click();
-        await page.waitForURL(pathToFileURL(path.join(path.dirname(report), 'source-coverage/index.html')).href);
-        assert.ok(await page.locator('.coverage-summary tbody tr').count() > 0, 'the linked owned-source report loads');
-        await page.goBack();
+        const [sourceDetail] = await Promise.all([
+          context.waitForEvent('page'),
+          link.click({ modifiers: ['ControlOrMeta'] })
+        ]);
+        try {
+          await sourceDetail.waitForURL(pathToFileURL(path.join(path.dirname(report), 'source-coverage/index.html')).href);
+          assert.ok(await sourceDetail.locator('.coverage-summary tbody tr').count() > 0, 'the linked owned-source report loads');
+        } finally {
+          await sourceDetail.close();
+        }
       }
     }
     if (withCoverage) console.log(`[Odhín check] phase source-coverage complete ${new Date().toISOString()} elapsedMs=${Math.round(performance.now() - sourceCoverageStartedAt)}`);
@@ -271,6 +283,15 @@ async function main() {
     await context.tracing.stop();
     tracing = false;
   } catch (error) {
+    if (page && !page.isClosed()) {
+      const screenshotPath = tracePath.replace(/\.zip$/, '.png');
+      try {
+        await page.screenshot({ path: screenshotPath, timeout: 5000 });
+        console.error(`Odhín browser-check screenshot: ${screenshotPath}`);
+      } catch (screenshotError) {
+        console.error(`Unable to save Odhín browser-check screenshot: ${screenshotError.message}`);
+      }
+    }
     if (tracing) {
       try {
         await context.tracing.stop({ path: tracePath });

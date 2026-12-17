@@ -22,3 +22,43 @@ test('full local suite requires source, selective-loading and packed editor chec
     assert.ok(commands.indexOf(command) < gate, `${command} must run before the contract gate`);
   }
 });
+
+test('keeps standalone Translation discovery and required evidence separate from Editor integration', async () => {
+  const readJson = async file => JSON.parse(await readFile(new URL(file, import.meta.url), 'utf8'));
+  const [workspace, editorTsConfig, editorCoverageTsConfig, contracts, editorRequired] = await Promise.all([
+    readJson('../../angular.json'), readJson('./tsconfig.vitest.json'), readJson('./tsconfig.coverage.json'),
+    readJson('../contracts.json'), readJson('./required-specs.json')
+  ]);
+  const translation = workspace.projects['translation-tests'].architect.vitest;
+  const editor = workspace.projects['editor-tests'].architect.vitest;
+  assert.ok(translation.options.include.includes('**/*.spec.ts'));
+  assert.ok(translation.configurations.coverage.include.includes('**/*.spec.ts'));
+  assert.ok(translation.configurations.coverage.include.includes('../../projects/core-lib/i18n/**/*.ts'));
+  assert.equal(translation.configurations.coverage.codeCoverage, true);
+  for (const config of [editor.options, editor.configurations.coverage, editorTsConfig, editorCoverageTsConfig]) {
+    assert.ok(config.include.includes('**/*.spec.ts'), 'Editor discovery must keep its own integration specs');
+    assert.ok(!config.include.some(pattern => pattern.startsWith('../i18n/')),
+      'Standalone Translation specs belong to the dedicated Translation target');
+  }
+
+  const standalone = new Set(contracts.i18nUnit.required);
+  assert.ok(standalone.has('canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module'));
+  for (const required of [contracts.editorUnit.required, editorRequired]) {
+    assert.ok(required.includes('editor translation identity uses the canonical Core module and service'));
+    assert.deepEqual(required.filter(id => standalone.has(id)), [], 'Standalone Translation contracts must run in only one lane');
+  }
+});
+
+test('shared receipt tooling and checkbox contracts each execute in their owning lane', async () => {
+  const { scripts } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
+  const owners = [
+    ['tests/vitest-evidence.test.mjs', 'test:contracts'],
+    ['tests/editor/evidence-integration.test.mjs', 'test:contracts'],
+    ['tests/commonlib-checkbox/contracts.test.mjs', 'test']
+  ];
+  for (const [file, owner] of owners) {
+    const owningCommands = ['test:contracts', 'test:i18n', 'test:editor', 'test'].flatMap(command =>
+      scripts[command].split(/\s+/).filter(token => token === file).map(() => command));
+    assert.deepEqual(owningCommands, [owner]);
+  }
+});
