@@ -8731,6 +8731,18 @@
       }
     },
     {
+      "feature": "Toolkit internal-user parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit internal-user parity rejects missing user details",
+          "Toolkit internal-user parity accepts a user with no roles",
+          "Toolkit internal-user parity rejects a case manager",
+          "Toolkit internal-user parity rejects a judge role",
+          "Toolkit internal-user parity accepts an unrelated role"
+        ]
+      }
+    },
+    {
       "feature": "Toolkit work-allocation user parity",
       "contracts": {
         "editorUnit": [
