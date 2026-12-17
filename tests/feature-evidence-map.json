@@ -5597,6 +5597,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "textarea edits survive supplied errors appearing and clearing",
+            "feature": "form-controls"
+          },
+          {
+            "projectName": "chromium",
             "title": "valid date updates parent values and validity",
             "feature": "form-controls"
           },

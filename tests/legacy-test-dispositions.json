@@ -52658,12 +52658,14 @@
             },
             {
               "sourceScenario": "clears supplied errors without losing edits and re-enables a disabled control",
+              "sourceLine": 41,
               "coreIds": [
+                "textarea edits survive supplied errors appearing and clearing",
                 "textarea instances have unique existing hint and error targets",
                 "disabled checkbox and radio values persist and controls remain editable after re-enabling"
               ],
               "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "note": "The rendered Core textarea keeps the exact user edit in the input and parent form while supplied errors appear and clear. This host does not exercise the source disabled-control re-enable sequence, which remains a parity gap."
             },
             {
               "sourceScenario": "renders each supplied error against its configured control id",
@@ -52888,6 +52890,15 @@
             "title": "textarea instances have unique existing hint and error targets",
             "feature": "gov-controls",
             "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "textarea edits survive supplied errors appearing and clearing",
+            "feature": "form-controls",
+            "file": "tests/browser/form-controls/form-controls.spec.mjs"
           }
         },
         {

@@ -2408,6 +2408,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "textarea edits survive supplied errors appearing and clearing",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "valid date updates parent values and validity",
         "feature": "form-controls",
         "file": "tests/browser/form-controls/form-controls.spec.mjs"
