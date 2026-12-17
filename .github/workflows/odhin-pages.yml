@@ -19,13 +19,12 @@ jobs:
     if: >-
       ${{ github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.head_branch == github.event.repository.default_branch &&
-      github.event.workflow_run.conclusion != 'cancelled' &&
       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       actions: read
-      contents: write
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -53,59 +52,26 @@ jobs:
             identical|behind) ;;
             *) echo 'Source commit is outside the default branch history' >&2; exit 1 ;;
           esac
-      - name: Archive report with branch and run navigation
-        id: report
+      - name: Stage the latest Odhín report view
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
           SOURCE_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          ARCHIVE_DIR: odhin-site
         run: |
           set -euo pipefail
-          report_repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          auth_header="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
-          echo "::add-mask::$auth_header"
-          if git -c http.extraheader="$auth_header" ls-remote --exit-code --heads "$report_repo_url" odhin-reports >/dev/null 2>&1; then
-            git -c http.extraheader="$auth_header" clone --branch odhin-reports --single-branch "$report_repo_url" odhin-site
-          else
-            git init -b odhin-reports odhin-site
-            git -C odhin-site remote add origin "$report_repo_url"
-          fi
-          node scripts/reconcile-odhin-history.cjs
-          if grep -qx 'archive_changed=true' "$GITHUB_OUTPUT"; then
-            git -C odhin-site config user.name github-actions[bot]
-            git -C odhin-site config user.email 41898282+github-actions[bot]@users.noreply.github.com
-            for path in .nojekyll index.html reports .odhin-reconciliation-state.json; do
-              if [ -e "odhin-site/$path" ]; then git -C odhin-site add -- "$path"; fi
-            done
-            if ! git -C odhin-site diff --cached --quiet; then
-              git -C odhin-site commit -m "ci: reconcile Odhín report archive"
-              git -c http.extraheader="$auth_header" -C odhin-site push origin HEAD:odhin-reports
-            fi
-          fi
-          if ! grep -qx 'publish=true' "$GITHUB_OUTPUT"; then exit 0; fi
-      - name: Stage bounded Pages report view
-        if: steps.report.outputs.publish == 'true'
-        env:
-          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
-        run: |
-          set -euo pipefail
-          node tests/reporters/odhin-site-publisher.cjs \
-            --stage-pages odhin-pages --archive odhin-site --repository "$REPOSITORY_URL" \
-            --max-runs 20 --max-bytes 786432000 > pages-stage.json
-          node -e 'const p = require("./pages-stage.json"); console.log(`Included ${p.includedRuns}/${p.totalRuns} reports; Pages content is ${p.bytes} bytes`)' >> "$GITHUB_STEP_SUMMARY"
+          node scripts/stage-latest-odhin.cjs > pages-stage.json
+          node -e 'const r = require("./pages-stage.json"); console.log(`Latest CI: ${r.latest.id} attempt ${r.latest.attempt} (${r.latest.conclusion ?? r.latest.status}). Full reports online: ${r.includedRuns}. Pages: ${r.bytes} bytes.`)' >> "$GITHUB_STEP_SUMMARY"
       - name: Configure existing GitHub Pages
-        if: steps.report.outputs.publish == 'true'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload report site
-        if: steps.report.outputs.publish == 'true'
         id: pages_artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: odhin-pages
       - name: Wait for Pages artifact visibility
-        if: steps.report.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_ARTIFACT_ID: ${{ steps.pages_artifact.outputs.artifact_id }}
@@ -126,13 +92,11 @@ jobs:
           echo "::error::github-pages artifact $EXPECTED_ARTIFACT_ID for run $GITHUB_RUN_ID not visible after 20 lookups" >&2
           exit 1
       - name: Deploy report site
-        if: steps.report.outputs.publish == 'true'
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           timeout: 1800000
       - name: Link published reports
-        if: steps.report.outputs.publish == 'true'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |

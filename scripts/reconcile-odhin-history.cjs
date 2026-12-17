@@ -344,4 +344,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { eligibleWorkflowRuns, exactAttemptArtifact, hasExpiredAttemptArtifact, forEachJsonPage, archiveRunPath, assertArchivedIdentity, isAncestorOfMaster, reconcile, downloadArtifact, odhinSourceFromArtifact, ARTIFACT_PREFIX, LEGACY_ARTIFACT_NAME, STATE_FILE };
+module.exports = { eligibleWorkflowRuns, exactAttemptArtifact, hasExpiredAttemptArtifact, forEachJsonPage, archiveRunPath, assertArchivedIdentity, isAncestorOfMaster, reconcile, listArtifactsForAttempt, downloadArtifact, odhinSourceFromArtifact, ARTIFACT_PREFIX, LEGACY_ARTIFACT_NAME, STATE_FILE };

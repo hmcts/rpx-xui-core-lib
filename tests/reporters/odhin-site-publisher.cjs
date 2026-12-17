@@ -49,8 +49,8 @@ function sourceDigest(sourceDir, available) {
   return hash.digest('hex');
 }
 
-/** @param {{ sourceDir: string, siteDir: string, rawBranch: string, runKey: string, runId: string, runAttempt: string, sha: string, runUrl: string }} options */
-function publishReport({ sourceDir, siteDir, rawBranch, runKey, runId, runAttempt, sha, runUrl }) {
+/** @param {{ sourceDir: string, siteDir: string, rawBranch: string, runKey: string, runId: string, runAttempt: string, sha: string, runUrl: string, latestOnly?: boolean }} options */
+function publishReport({ sourceDir, siteDir, rawBranch, runKey, runId, runAttempt, sha, runUrl, latestOnly = false }) {
   const available = validateSource(sourceDir);
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(runKey) || !/^\d+$/.test(runId) || !/^\d+$/.test(runAttempt)) throw new Error('Invalid run identifier');
   if (new URL(runUrl).protocol !== 'https:') throw new Error('Run URL must use HTTPS');
@@ -77,7 +77,7 @@ function publishReport({ sourceDir, siteDir, rawBranch, runKey, runId, runAttemp
       fs.copyFileSync(path.join(__dirname, 'presentation/report-navigation.css'), path.join(staging, 'presentation/report-navigation.css'));
       for (const lane of available) {
         const file = path.join(staging, lane, 'index.html');
-        const nav = '<link rel="stylesheet" href="../presentation/report-navigation.css"><nav class="odhin-report-navigation" aria-label="Odhín reports"><a href="../index.html">All reports for this run</a><a href="../../../index.html">Branch history</a><a href="../../../../../index.html">Report index</a></nav>';
+        const nav = `<link rel="stylesheet" href="../presentation/report-navigation.css"><nav class="odhin-report-navigation" aria-label="Odhín reports"><a href="../index.html">All reports for this run</a><a href="../../../index.html">${latestOnly ? 'Branch report' : 'Branch history'}</a><a href="../../../../../index.html">Report index</a></nav>`;
         fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/<body\b[^>]*>/i, match => match + nav));
       }
       fs.writeFileSync(path.join(staging, 'odhin-run.json'), JSON.stringify({ ...identity, available }, null, 2));
@@ -260,19 +260,116 @@ function stagePagesSnapshot({ archiveDir, pagesDir, repositoryUrl, maxRuns = DEF
     createPagesNavigation(staging, branches, runs, includedRunKeys, repository.href.replace(/\/$/, ''));
     bytes = directoryBytes(staging);
     if (bytes > maxBytes) throw new Error(`Staged Pages site exceeds the ${maxBytes}-byte Pages budget`);
-    let backup;
-    if (fs.existsSync(pages)) {
-      backup = `${pages}.previous-${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
-      fs.renameSync(pages, backup);
-    }
-    try {
-      fs.renameSync(staging, pages);
-    } catch (error) {
-      if (backup) fs.renameSync(backup, pages);
-      throw error;
-    }
-    if (backup) fs.rmSync(backup, { recursive: true, force: true });
+    replacePagesDirectory(staging, pages);
     return { includedRuns, totalRuns: runs.length, bytes, pagesDir: pages };
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
+}
+
+/** @param {string} staging @param {string} pages */
+function replacePagesDirectory(staging, pages) {
+  let backup;
+  if (fs.existsSync(pages)) {
+    backup = `${pages}.previous-${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
+    fs.renameSync(pages, backup);
+  }
+  try {
+    fs.renameSync(staging, pages);
+  } catch (error) {
+    if (backup) fs.renameSync(backup, pages);
+    throw error;
+  }
+  if (backup) fs.rmSync(backup, { recursive: true, force: true });
+}
+
+function validateLatestSource(sourceDir) {
+  if (validateSource(sourceDir).length !== lanes.length) throw new Error('Both Odhín report lanes are required');
+  const browser = path.join(sourceDir, 'browser');
+  const coverage = path.join(browser, 'source-coverage', 'index.html');
+  if (!fs.existsSync(coverage) || !fs.statSync(coverage).isFile() || !fs.statSync(coverage).size ||
+      !fs.readFileSync(path.join(browser, 'index.html'), 'utf8').includes('source-coverage/index.html')) {
+    throw new Error('Gallery Odhín report is missing its linked source coverage');
+  }
+}
+
+/** @param {{id: string, attempt: string, sha: string, branch: string, status: string, conclusion: string|null}} run */
+function checkLatestIdentity(run) {
+  if (!/^\d+$/.test(run.id) || !/^\d+$/.test(run.attempt) || !/^[a-f0-9]{40}$/.test(run.sha) ||
+      !/^[A-Za-z0-9._-]+$/.test(run.branch) || !/^[a-z_]+$/.test(run.status) ||
+      (run.status === 'completed' ? !/^[a-z_]+$/.test(run.conclusion ?? '') : run.conclusion !== null)) {
+    throw new Error('Invalid Odhín CI attempt identity');
+  }
+}
+
+/** @typedef {{id: string, attempt: string, sha: string, branch: string, status: string, conclusion: string|null}} CiAttempt */
+/** @param {{pagesDir: string, repositoryUrl: string, latest: CiAttempt, report?: {run: CiAttempt, sourceDir: string, artifactId: string, artifactDigest: string}, maxBytes?: number}} options */
+function stageLatestReport({ pagesDir, repositoryUrl, latest, report, maxBytes = DEFAULT_PAGES_BYTE_LIMIT }) {
+  const repository = new URL(repositoryUrl);
+  if (repository.protocol !== 'https:' || repository.username || repository.password || repository.search || repository.hash ||
+      !/^\/[^/]+\/[^/]+\/?$/.test(repository.pathname) || !Number.isSafeInteger(maxBytes) || maxBytes < 1) {
+    throw new Error('Latest Pages needs a trusted repository URL and positive byte budget');
+  }
+  checkLatestIdentity(latest);
+  const pages = path.resolve(pagesDir);
+  if (report) {
+    const source = path.resolve(report.sourceDir);
+    if (source === pages || source.startsWith(pages + path.sep) || pages.startsWith(source + path.sep)) {
+      throw new Error('Source and Pages trees must be separate');
+    }
+    checkLatestIdentity(report.run);
+    if (report.run.branch !== latest.branch || report.run.status !== 'completed' || report.run.conclusion === 'cancelled' ||
+        BigInt(report.run.id) > BigInt(latest.id) ||
+        (report.run.id === latest.id && (report.run.sha !== latest.sha || BigInt(report.run.attempt) > BigInt(latest.attempt))) ||
+        !/^\d+$/.test(report.artifactId) || !/^sha256:[a-f0-9]{64}$/.test(report.artifactDigest)) {
+      throw new Error('Report does not match an eligible latest or earlier CI attempt');
+    }
+    validateLatestSource(report.sourceDir);
+  }
+
+  const base = repository.href.replace(/\/$/, '');
+  if (fs.existsSync(pages)) rejectLinks(pages);
+  fs.mkdirSync(path.dirname(pages), { recursive: true });
+  const staging = fs.mkdtempSync(path.join(path.dirname(pages), '.odhin-latest-'));
+  const branchSlug = slugifyBranch(latest.branch);
+  /** @param {CiAttempt} run */
+  const runUrl = run => `${base}/actions/runs/${run.id}/attempts/${run.attempt}`;
+  /** @param {CiAttempt} run */
+  const runLabel = run => `Run ${escapeHtml(run.id)} attempt ${escapeHtml(run.attempt)}`;
+  /** @param {CiAttempt} run */
+  const resultLabel = run => escapeHtml((run.conclusion ?? run.status).replaceAll('_', ' '));
+  const stale = Boolean(report && (report.run.id !== latest.id || report.run.attempt !== latest.attempt));
+  const status = `<p><strong>Latest CI status: ${resultLabel(latest)}</strong> · <a href="${runUrl(latest)}">${runLabel(latest)}</a> · commit ${escapeHtml(latest.sha)}</p>`;
+  const archiveLink = `<p><a href="${base}/tree/odhin-reports/reports/${branchSlug}/runs">Browse historical Odhín reports</a></p>`;
+
+  try {
+    const branchDir = path.join(staging, 'reports', branchSlug);
+    fs.mkdirSync(branchDir, { recursive: true });
+    let reportLink = '<p>No verified complete Odhín report is available for the recent CI attempts.</p>';
+    if (report) {
+      const run = report.run;
+      const runKey = `${run.id}-attempt-${run.attempt}`;
+      publishReport({ sourceDir: report.sourceDir, siteDir: staging, rawBranch: run.branch, runKey,
+        runId: run.id, runAttempt: run.attempt, sha: run.sha, runUrl: runUrl(run), latestOnly: true });
+      const runDir = path.join(branchDir, 'runs', runKey);
+      const runIndex = path.join(runDir, 'index.html');
+      const reportStatus = `<p><strong>Report source CI status: ${resultLabel(run)}</strong>${stale ? ' · This report is from an earlier attempt.' : ''}</p>`;
+      fs.writeFileSync(runIndex, fs.readFileSync(runIndex, 'utf8').replace('</h1>', '</h1>' + status + reportStatus));
+      reportLink = `<p>${stale ? '<strong>Showing the last verified report.</strong> ' : ''}<a href="./runs/${runKey}/index.html">${runLabel(run)} report</a> · report CI status: ${resultLabel(run)}</p>`;
+    }
+    const title = 'RPX XUI Core Odhín reports';
+    const branchLink = `<p><a href="./reports/${branchSlug}/index.html">Open the ${escapeHtml(latest.branch)} report view</a></p>`;
+    const rootSummary = stale ? '<p>This CI attempt has no verified complete Odhín report. The branch view retains the last verified report.</p>'
+      : report ? '' : '<p>No verified complete Odhín report is available.</p>';
+    fs.writeFileSync(path.join(staging, 'index.html'), page(title, status + rootSummary + branchLink + archiveLink));
+    fs.writeFileSync(path.join(branchDir, 'index.html'), page(`Odhín · ${latest.branch}`, status + reportLink + archiveLink));
+    fs.writeFileSync(path.join(staging, '.nojekyll'), '');
+    const reportIdentity = report ? { ...report.run, artifactId: report.artifactId, artifactDigest: report.artifactDigest } : null;
+    fs.writeFileSync(path.join(staging, 'latest.json'), JSON.stringify({ latest, report: reportIdentity, stale }, null, 2) + '\n');
+    const bytes = directoryBytes(staging);
+    if (bytes > maxBytes) throw new Error(`Staged Pages site exceeds the ${maxBytes}-byte Pages budget`);
+    replacePagesDirectory(staging, pages);
+    return { includedRuns: Number(Boolean(report)), latest, report: reportIdentity, stale, bytes, pagesDir: pages };
   } finally {
     fs.rmSync(staging, { recursive: true, force: true });
   }
@@ -290,4 +387,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { publishReport, slugifyBranch, validateSource, stagePagesSnapshot, DEFAULT_PAGES_RUN_LIMIT, DEFAULT_PAGES_BYTE_LIMIT };
+module.exports = { publishReport, slugifyBranch, validateSource, stagePagesSnapshot, stageLatestReport, validateLatestSource, DEFAULT_PAGES_RUN_LIMIT, DEFAULT_PAGES_BYTE_LIMIT };
