@@ -1034,7 +1034,7 @@ test('source inventories record the latest fetched masters without overwriting t
 test('Toolkit current Case List and flag table keep accessibility limits and external disclosure explicit', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const { toolkit } = ledger.sources;
-  const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const overlay = toolkit.sourceOverlays.find(item => item.revision === revision);
   const root = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/';
   const listPath = root + 'case-list/case-list.component.spec.ts';

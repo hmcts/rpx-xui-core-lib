@@ -6247,6 +6247,26 @@
               },
               "disposition": "partial",
               "rationale": "The 40 current cases are reconciled in toolkit-case-flag-summary-presentation. Thirty-seven map to Core display and action proof, with three composition or localization cases still partial. The Create English reason handler difference and Welsh Create and edit behavior remain owner-gated."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The current accessibility cases cover native label association, zero and row-number labels, and selection with colliding IDs. Core retains translated list-specific select-all wording and the gallery observes local checked states and selected counts. Exact selection output arrays and emission counts are covered by registered Core unit contracts; literal source wording and deployed consumer behavior remain partial. See toolkit-case-list-selection-rendering.",
+              "sourceSpecSha256": "4c95c3b3372dd9a8f266370464ca5777a6da7dfd2ba929af74a85a97b9a6d4be",
+              "caseInventory": {
+                "active": 25,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Eleven declarations retain the historical crosswalk dispositions. The current external disclosure assertion at line 149 reverses the historical expectation for Not approved and Inactive flags. Core tests that these reasons remain hidden externally. The current disclosure expectation is an owner-gated divergence in toolkit-case-flags-read-workflow.",
+              "sourceSpecSha256": "c55664de8ad3060bfebe5715303484ca4888b9ef5baee18833485da3c20b8a50",
+              "caseInventory": {
+                "active": 12,
+                "skipped": 0
+              }
             }
           ]
         }
@@ -17757,6 +17777,13 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "contact details translate text values and preserve phone, email, and contact destinations"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "contact links are keyboard reachable and remain accessible through data changes"
           }
         },
@@ -21664,7 +21691,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
-          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "c55664de8ad3060bfebe5715303484ca4888b9ef5baee18833485da3c20b8a50",
           "caseInventory": {
             "active": 12,
@@ -21804,7 +21831,7 @@
         "tests/editor/case-flags-read-host.ts",
         "tests/editor/runner.spec.mjs",
         "tests/contracts.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit case-flags maintainer and SDET",
@@ -32672,7 +32699,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
-          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "4c95c3b3372dd9a8f266370464ca5777a6da7dfd2ba929af74a85a97b9a6d4be",
           "caseInventory": {
             "active": 25,
@@ -32730,11 +32757,12 @@
               "sourceScenario": "should activate the correct row label when the second ID is ${JSON.stringify(secondId)}",
               "sourceLine": 150,
               "coreIds": [
+                "case list labels select only their row for ambiguous and fallback case IDs",
                 "case list preserves legacy checkbox selectors and namespaces IDs across instances",
                 "case selection and select-all remain independent between list instances"
               ],
               "status": "partial",
-              "note": "Core exercises native label activation for numeric zero, an absent ID and the reserved all value in collision fixtures. The gallery does not assert the exact two-row Toolkit selected array."
+              "note": "The new rendered contract verifies native row-label association and that numeric zero, undefined and the reserved all ID select only the corresponding row and deselect cleanly. The host exposes a selection count, not selected-case identity, and the gallery uses an eight-row fixture rather than the Toolkit two-row fixture; exact row-array emission through label activation remains partial."
             },
             {
               "sourceScenario": "should toggle only the case whose associated label is clicked and emit its selection",
@@ -32859,6 +32887,14 @@
             "title": "case identifiers stay local when translating accessible selection labels",
             "file": "tests/browser/case-list/case-list.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case list labels select only their row for ambiguous and fallback case IDs",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -32872,7 +32908,7 @@
         "tests/browser/case-list/case-list.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-expanded.test.mjs",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit maintainer and Core SDET",

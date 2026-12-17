@@ -106,6 +106,7 @@ spinner|spinner displays default, updated and translated text
 spinner|spinner start and stop controls track the mounted component state
 spinner|spinner stays visible until the last registered loading operation finishes
 contact|contact details show optional fields and translate labels
+contact|contact details translate text values and preserve phone, email, and contact destinations
 case-reference|case reference formatting preserves links and handles drafts
 contact|contact links are keyboard reachable and remain accessible through data changes
 due-date|due-date displays urgency, date and accessible labels at cutoff boundaries
@@ -327,6 +328,7 @@ case-list|case list without selection renders its configured rows and no selecti
 case-list|case list emits the page selection and displays the requested page
 case-list|case list preserves legacy checkbox selectors and namespaces IDs across instances
 case-list|case identifiers stay local when translating accessible selection labels
+case-list|case list labels select only their row for ambiguous and fallback case IDs
 case-list|case selection and select-all remain independent between list instances
 filter-renderers|SearchService binds native disabled, two-way terms, visibility, selected keys and option objects
 filter-renderers|FindService exposes the service label, native disabling, Add and the Select All display tag

@@ -665,6 +665,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "contact details translate text values and preserve phone, email, and contact destinations",
+            "feature": "contact"
+          },
+          {
+            "projectName": "chromium",
             "title": "contact links are keyboard reachable and remain accessible through data changes",
             "feature": "contact"
           }
@@ -5044,6 +5049,11 @@
           {
             "projectName": "chromium",
             "title": "case identifiers stay local when translating accessible selection labels",
+            "feature": "case-list"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case list labels select only their row for ambiguous and fallback case IDs",
             "feature": "case-list"
           },
           {
