@@ -292,7 +292,7 @@ test('compatibility snapshots pin the currently fetched application master cohor
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
   const expectedHeads = {
-    core: 'cdefbbb167ec92d06bdf02747a559ec50e19428c',
+    core: '7b310cb7bafaaa95afaec3a3f7f691e47a2d27af',
     'rpx-xui-webapp': '4a2916c2e137906bf10a3247a91f803b37c9496c',
     'rpx-xui-manage-organisations': '7c2cbc0ba7881a967df813e510e683f800e40e8a',
     'rpx-xui-approve-org': 'c1f627bb4b1e25acc1ca21a5953d502761339104',

@@ -3,7 +3,7 @@
   "profiles": {
     "core": {
       "id": "core",
-      "gitHead": "cdefbbb167ec92d06bdf02747a559ec50e19428c",
+      "gitHead": "7b310cb7bafaaa95afaec3a3f7f691e47a2d27af",
       "manager": "4.19.0",
       "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
       "manifest_packageManager": "yarn@4.19.0",
@@ -534,13 +534,13 @@
   "sources": {
     "core": {
       "repository": "hmcts/rpx-xui-core-lib",
-      "gitHead": "cdefbbb167ec92d06bdf02747a559ec50e19428c",
+      "gitHead": "7b310cb7bafaaa95afaec3a3f7f691e47a2d27af",
       "files": {
         ".yarn/releases/yarn-4.19.0.cjs": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
         ".yarnrc.yml": "8862caaf38289e6a43b5fd2f5614adab55402f7c08a8cf269e020cc2b4079b81",
-        "package.json": "950cdb2986dfcb9332d3d08aa6d8971560cd223b299cc568608527f485e3888d",
+        "package.json": "b77833dafbc989c51496eccb3a4c5d3dc6b1e9d39fa2feda7e43945e5de9fb19",
         "projects/core-lib/ng-package.json": "b9f4c1a985d658630dd2969e4623c57f00667ad0480b52ea17fadf6a730bf110",
-        "yarn.lock": "58b08584d893c73d4fe6f2924fc3881440d71d431117b6aa25d82bf454678308"
+        "yarn.lock": "06dee170c5dd8188498e98590b2f88937f9bde286923b5ba261f3f1586eab01e"
       }
     },
     "rpx-xui-webapp": {
