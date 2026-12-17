@@ -3191,7 +3191,7 @@ test('Toolkit launcher maps only the proven WaysToPay role-gate scenario in full
     assert.equal(inventory.editorUnit.required.filter(required => required === id).length, 1, id);
     assert.equal(requiredSpecs.filter(required => required === id).length, 1, id);
   }
-  assert.ok(group?.gaps.some(gap => /Four other launcher cases remain unassessed/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /Three other launcher cases remain unassessed/.test(gap)));
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });
@@ -5587,7 +5587,7 @@ test('Toolkit palette maps the pinned unsupported fallback through both public w
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
-test('Toolkit palette maps the pinned READONLY Case file launcher through both public wrappers', () => {
+test('Toolkit Case file maps pinned launcher dispatch and synthetic folder expansion through both public wrappers', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const toolkit = ledger.sources.toolkit;
   const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
@@ -5595,6 +5595,11 @@ test('Toolkit palette maps the pinned READONLY Case file launcher through both p
   const hash = '84319f50092c05fbf61994b8a43aa759d5629219661fcde7b4caa10b7dfc5d43';
   const counts = { active: 1, skipped: 0 };
   const scenario = 'uses ComponentLauncher arguments for read and write dispatch';
+  const folderPath = 'playwright_tests/tests/launcher-mini-apps.spec.ts';
+  const folderRevision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
+  const folderHash = '4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e';
+  const folderInventory = { active: 6, skipped: 0 };
+  const folderScenario = 'loads a service-faked case file for the routed case and expands its document tree';
   const group = ledger.groups.find(item => item.id === 'toolkit-palette-case-file-dispatch');
   const core = {
     projectName: 'chromium',
@@ -5607,11 +5612,18 @@ test('Toolkit palette maps the pinned READONLY Case file launcher through both p
     assert.deepEqual(records?.filter(item => item.path === path)
       .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
   }
-  assert.equal(group?.legacy.length, 1);
-  const [source] = group.legacy;
+  assert.equal(group?.legacy.length, 2);
+  const source = group.legacy.find(item => item.path === path);
+  const folder = group.legacy.find(item => item.path === folderPath);
   assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios], [path, hash, counts, [scenario]]);
   assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
     [[scenario, 5, 'mapped', [core.title]]]);
+  assert.deepEqual([folder.runner, folder.sourceSpecSha256, folder.caseInventory, folder.scenarios],
+    [`Pinned Toolkit Playwright source at ${folderRevision}`, folderHash, folderInventory, [folderScenario]]);
+  assert.deepEqual(folder.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
+    [[folderScenario, 28, 'mapped', [core.title]]]);
+  assert.match(folder.caseMappings[0].note, /collapsed.*expands.*reveals the document through both public wrappers/);
+  assert.match(folder.caseMappings[0].note, /route-ID forwarding and live HTTP remain unproven/);
   assert.deepEqual(group.core, [{ lane: 'editorDrivers', id: core }]);
   assert.deepEqual(inventory.editorDrivers.required.filter(item => item.title === core.title), [core]);
   const feature = mapping.features.find(item => item.feature === 'Case editor: migrated case-file folders');

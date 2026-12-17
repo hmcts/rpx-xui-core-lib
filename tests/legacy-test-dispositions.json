@@ -1640,7 +1640,7 @@
         {
           "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
           "disposition": "partial",
-          "rationale": "The no-role WaysToPay case maps to three focused Core editor cases. The authenticated launcher case remains partial and four other launcher scenarios remain unassessed.",
+          "rationale": "The synthetic Case file folder expansion and no-role WaysToPay scenarios map to Core. The authenticated launcher case remains partial. HTML opening, category update and ACL, and the combined launcher and history scenario remain unassessed in this source file.",
           "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
           "caseInventory": {
             "active": 6,
@@ -61309,7 +61309,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Four other launcher cases remain unassessed in this source file. The authenticated launcher scenario is partially evidenced by the standalone allowed-role browser journey.",
+        "Three other launcher cases remain unassessed in this source file: HTML opening, category update and ACL, and the combined launcher and history scenario. The authenticated launcher scenario is partially evidenced by the standalone allowed-role browser journey.",
         "Installed consumer authorization, live payment provider behavior and application adoption remain open."
       ]
     },
@@ -62934,7 +62934,7 @@
     {
       "id": "toolkit-palette-case-file-dispatch",
       "family": "toolkit",
-      "contract": "The public field read and write wrappers dispatch the READONLY CaseFileView launcher and show the Case file heading.",
+      "contract": "The public field read and write wrappers dispatch the READONLY CaseFileView launcher, show the Case file heading, and expand a synthetic folder to reveal its document.",
       "legacy": [
         {
           "path": "playwright_tests/tests/palette-dispatch.positive.spec.ts",
@@ -62958,6 +62958,29 @@
               "note": "The same launcher argument produces the visible Case file heading in the real leaf under both wrappers. The known synthetic folder is additional Core rendering evidence."
             }
           ]
+        },
+        {
+          "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "loads a service-faked case file for the routed case and expands its document tree"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "loads a service-faked case file for the routed case and expands its document tree",
+              "sourceLine": 28,
+              "coreIds": [
+                "renders the READONLY Case file launcher through both public field wrappers"
+              ],
+              "status": "mapped",
+              "note": "Focused Chromium on c96444646 starts with the synthetic Beers folder collapsed and Lager hidden, then expands the folder and reveals the document through both public wrappers. Removing only the real folder toggle leaves aria-expanded false in the read step; restoring it passes both wrappers. The source and Core service doubles take no case ID, so route-ID forwarding and live HTTP remain unproven."
+            }
+          ]
         }
       ],
       "core": [
@@ -62976,9 +62999,10 @@
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "reuse",
-      "rationale": "The Editor browser fixture mounts both public wrappers together with one shared CaseField using the source launcher argument. In the focused control, replacing only the writer registration preserves the read step and removes the Case file heading in write mode.",
+      "rationale": "The Editor browser fixture mounts both public wrappers together with one shared CaseField using the source launcher argument. In the heading control, replacing only the writer registration preserves the read step and removes the Case file heading in write mode. The folder control disables the real toggle and fails to expand the read tree.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/palette-dispatch.positive.spec.ts#L5-L10",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L28-L35",
         "tests/editor/file-view-read-host.ts",
         "tests/editor/file-view-read.spec.mjs",
         "tests/contracts.json",
@@ -62991,7 +63015,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The fixture supplies synthetic categories through the existing service double. HTTP-backed rendering, document and move actions, and consumer application adoption remain unverified by this mapping."
+        "The fixture supplies synthetic categories through the existing service double. Route-ID forwarding, HTTP-backed rendering, document and move actions, and consumer application adoption remain unverified by this mapping."
       ]
     },
     {
