@@ -1766,12 +1766,14 @@
   "Rich text writer branch contracts renumbers outer numbered lists across indented lettered clauses without changing the child sequence",
   "Rich text writer branch contracts splits a continuation paragraph within a list item when Enter is pressed mid-sentence",
   "Case access public utility contract maps every supported role keyword and returns no categories when roles are omitted",
+  "Case access public utility contract maps the enforcement keyword to the enforcement role category",
   "Case access public utility contract builds the JUDICIAL access-manager role name",
   "Case access public utility contract builds the PROFESSIONAL access-manager role name",
   "Case access public utility contract builds the CITIZEN access-manager role name",
   "Case access public utility contract builds the ADMIN access-manager role name",
   "Case access public utility contract builds the CTSC access-manager role name",
   "Case access public utility contract builds the LEGAL_OPERATIONS access-manager role name",
+  "Case access public utility contract builds the enforcement access-manager role name",
   "Case access public utility contract builds challenged and specific role-request payloads with the correct process and defaults",
   "Rich text writer branch contracts nests the current ordered-list item with Tab and lifts it back with Shift+Tab",
   "Condition parser public entry and diagnostic contracts accepts the sole exported start rule and rejects unknown rules",
@@ -2998,5 +3000,10 @@
   "Toolkit NavigationNotifierService parity emits the DRAFT_DELETED origin unchanged on the public navigation stream",
   "CommonLib Welsh accessibility rendering translates the Manage Cases statement and feedback without changing contact destinations",
   "CommonLib Welsh accessibility rendering translates the Manage Organisations statement and feedback without changing contact destinations",
-  "CommonLib Welsh contact rendering translates configured display values while preserving contact destinations and email"
+  "CommonLib Welsh contact rendering translates configured display values while preserving contact destinations and email",
+  "Toolkit work-allocation user parity rejects missing user details",
+  "Toolkit work-allocation user parity rejects a user with no roles",
+  "Toolkit work-allocation user parity rejects case managers even when they also have an eligible role",
+  "Toolkit work-allocation user parity rejects an unrelated caseworker role",
+  "Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"
 ]

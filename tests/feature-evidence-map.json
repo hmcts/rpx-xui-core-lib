@@ -5353,12 +5353,14 @@
           "Challenged access success page renders the case reference from the success route",
           "Challenged access success page links to the case file using the route jurisdiction, case type and reference",
           "Case access public utility contract maps every supported role keyword and returns no categories when roles are omitted",
+          "Case access public utility contract maps the enforcement keyword to the enforcement role category",
           "Case access public utility contract builds the JUDICIAL access-manager role name",
           "Case access public utility contract builds the PROFESSIONAL access-manager role name",
           "Case access public utility contract builds the CITIZEN access-manager role name",
           "Case access public utility contract builds the ADMIN access-manager role name",
           "Case access public utility contract builds the CTSC access-manager role name",
           "Case access public utility contract builds the LEGAL_OPERATIONS access-manager role name",
+          "Case access public utility contract builds the enforcement access-manager role name",
           "Case access public utility contract builds challenged and specific role-request payloads with the correct process and defaults",
           "Case viewer migration contract selects restricted access for challenged users until access is granted",
           "Case viewer migration contract uses the notifier when route data is missing and releases the subscription on destroy",
@@ -8675,6 +8677,18 @@
             "title": "shows cancelled service request details with no amount left to pay in WaysToPay",
             "file": "tests/editor/runner.spec.mjs"
           }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit work-allocation user parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit work-allocation user parity rejects missing user details",
+          "Toolkit work-allocation user parity rejects a user with no roles",
+          "Toolkit work-allocation user parity rejects case managers even when they also have an eligible role",
+          "Toolkit work-allocation user parity rejects an unrelated caseworker role",
+          "Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"
         ]
       }
     }

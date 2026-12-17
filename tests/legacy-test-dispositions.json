@@ -28558,7 +28558,7 @@
     {
       "id": "toolkit-current-shared-utils",
       "family": "toolkit",
-      "contract": "Core directly proves selected current Toolkit JSON parsing, access-role category and role-name outcomes.",
+      "contract": "Core directly proves selected current Toolkit JSON parsing, work-allocation user, access-role category and role-name outcomes.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
@@ -28696,45 +28696,50 @@
               "sourceContext": "isWorkAllocationUser",
               "sourceLine": 60,
               "sourceOccurrence": 2,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The current Toolkit CaseResolver uses a work-allocation predicate that has no equivalent public Core boundary. The missing-user branch remains unverified."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit work-allocation user parity rejects missing user details"
+              ]
             },
             {
               "sourceScenario": "is false when user has no roles",
               "sourceContext": "isWorkAllocationUser",
               "sourceLine": 65,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The current Toolkit work-allocation predicate has no equivalent public Core boundary for empty roles."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit work-allocation user parity rejects a user with no roles"
+              ]
             },
             {
               "sourceScenario": "is false when user has case manager role",
               "sourceContext": "isWorkAllocationUser",
               "sourceLine": 70,
               "sourceOccurrence": 2,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The current Toolkit work-allocation predicate has no equivalent public Core boundary for the case-manager exclusion."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit work-allocation user parity rejects case managers even when they also have an eligible role"
+              ]
             },
             {
               "sourceScenario": "is false when user has no specified work allocation role",
               "sourceContext": "isWorkAllocationUser",
               "sourceLine": 75,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The current Toolkit work-allocation predicate has no equivalent public Core boundary for a role outside the listed work-allocation roles."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit work-allocation user parity rejects an unrelated caseworker role"
+              ]
             },
             {
               "sourceScenario": "is true when user has a specified work allocation role",
               "sourceContext": "isWorkAllocationUser",
               "sourceLine": 80,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The current Toolkit work-allocation predicate has no equivalent public Core boundary for the five listed roles. Its case-resolver effect is owner-gated."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"
+              ]
             },
             {
               "sourceScenario": "should return a role category when role category is present",
@@ -28812,9 +28817,10 @@
               "sourceContext": "getMappedRoleCategories",
               "sourceLine": 164,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "Core CaseAccessUtils does not map the enforcement keyword to an access role category. The unrelated find-person role is not a substitute."
+              "status": "mapped",
+              "coreIds": [
+                "Case access public utility contract maps the enforcement keyword to the enforcement role category"
+              ]
             },
             {
               "sourceScenario": "should return judicial role name",
@@ -28881,9 +28887,10 @@
               "sourceContext": "getAMRoleName",
               "sourceLine": 207,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "Core CaseAccessUtils does not provide an enforcement access-manager role name. Any expansion depends on the access owner."
+              "status": "mapped",
+              "coreIds": [
+                "Case access public utility contract builds the enforcement access-manager role name"
+              ]
             }
           ]
         }
@@ -28900,6 +28907,26 @@
         {
           "lane": "editorUnit",
           "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit work-allocation user parity rejects missing user details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit work-allocation user parity rejects a user with no roles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit work-allocation user parity rejects case managers even when they also have an eligible role"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit work-allocation user parity rejects an unrelated caseworker role"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"
         },
         {
           "lane": "editorUnit",
@@ -28931,6 +28958,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case access public utility contract maps the enforcement keyword to the enforcement role category"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Toolkit Case Edit support parity CaseAccessUtils creates the judicial access role name"
         },
         {
@@ -28952,18 +28983,25 @@
         {
           "lane": "editorUnit",
           "id": "Toolkit Case Edit support parity CaseAccessUtils creates the CTSC access role name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case access public utility contract builds the enforcement access-manager role name"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/util/json",
-        "@hmcts/rpx-xui-core-lib/case/notifier"
+        "@hmcts/rpx-xui-core-lib/case/notifier",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The current file has 16 mapped, three partial and ten unmapped declarations. Existing required Core evidence covers the directly mapped outcomes. Related wrapper evidence is retained for three internal-user cases.",
+      "rationale": "The current file has 23 mapped, three partial and three unmapped declarations. Direct Core utility and resolver contracts cover the mapped outcomes. Related wrapper evidence is retained for three internal-user cases.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts#L6-L211",
         "tests/json/safe-json-parse.test.mjs",
         "tests/editor/case-edit-support-parity.spec.ts",
+        "tests/editor/case-access-utils-contract.spec.ts",
+        "tests/editor/work-allocation-user-parity.spec.ts",
         "tests/editor/read-query-management-field.spec.ts",
         "tests/contracts.json",
         "tests/editor/required-specs.json"
@@ -28976,7 +29014,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The source case about internal-user enforcement behavior has a contradictory title and assertion. The intended outcome needs an owner decision.",
-        "Work-allocation routing and enforcement access policies remain open. Existing utility and query wrappers do not establish owner acceptance or consumer authorization.",
+        "Live work-allocation routing and enforcement authorization policies remain open. Core utility and resolver contracts do not establish owner acceptance or consumer authorization.",
         "Live session storage, authenticated application integration, release and human acceptance remain open."
       ]
     },

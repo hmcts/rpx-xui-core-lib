@@ -22,6 +22,9 @@ export class CaseAccessUtils {
     public static readonly CTSC_ROLE = 'ctsc';
     public static readonly CTSC_ROLE_CATEGORY = 'CTSC';
     public static readonly CTSC_ROLE_NAME = 'ctsc';
+    public static readonly ENFORCEMENT_ROLE = 'enforcement';
+    public static readonly ENFORCEMENT_ROLE_CATEGORY = 'ENFORCEMENT';
+    public static readonly ENFORCEMENT_ROLE_NAME = 'enforcement';
 
     // fallback purely if roleCategories is not available in 
     public getMappedRoleCategories(roles: string[] = []): RoleCategory[] {
@@ -46,6 +49,9 @@ export class CaseAccessUtils {
         }
         if (this.roleHasKeyword(CaseAccessUtils.LEGAL_OPERATIONS_ROLE, roleKeywords)) {
             roleCategoryList.push(CaseAccessUtils.LEGAL_OPERATIONS_ROLE_CATEGORY);
+        }
+        if (this.roleHasKeyword(CaseAccessUtils.ENFORCEMENT_ROLE, roleKeywords)) {
+            roleCategoryList.push(CaseAccessUtils.ENFORCEMENT_ROLE_CATEGORY);
         }
 
         return roleCategoryList;
@@ -74,6 +80,9 @@ export class CaseAccessUtils {
                 break;
             case CaseAccessUtils.CTSC_ROLE_CATEGORY:
                 roleName = `${accessType}-access-${CaseAccessUtils.CTSC_ROLE_NAME}`;
+                break;
+            case CaseAccessUtils.ENFORCEMENT_ROLE_CATEGORY:
+                roleName = `${accessType}-access-${CaseAccessUtils.ENFORCEMENT_ROLE_NAME}`;
                 break;
             default:
                 roleName = `${accessType}-access-${CaseAccessUtils.LEGAL_OPERATIONS_ROLE_NAME}`;
