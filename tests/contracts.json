@@ -4311,6 +4311,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "opens an HTML case-file document directly without mounting Media Viewer",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "opens the move-folder dialog from an authorized document menu",
         "file": "tests/editor/file-view-read.spec.mjs"
       },

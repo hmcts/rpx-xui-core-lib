@@ -7251,6 +7251,10 @@
           },
           {
             "projectName": "chromium",
+            "title": "opens an HTML case-file document directly without mounting Media Viewer"
+          },
+          {
+            "projectName": "chromium",
             "title": "downloads the selected case document with its original filename and bytes"
           },
           {
