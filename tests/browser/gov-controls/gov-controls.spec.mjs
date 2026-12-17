@@ -60,15 +60,43 @@ test('remaining GOV.UK controls update their reactive form values through real b
 });
 
 test('GOV.UK checkbox options preserve insertion order and remove only the unchecked value', async ({ page }) => {
-  await page.goto('/gov-controls');
-  await page.getByRole('button', { name: 'Seed second choice' }).click();
-  await expect(page.getByTestId('choices-value')).toHaveText('second');
-  await page.getByRole('checkbox', { name: 'First choice' }).check();
-  await expect(page.getByTestId('choices-value')).toHaveText('second,first');
-  await page.getByRole('checkbox', { name: 'Second choice' }).uncheck();
-  await expect(page.getByTestId('choices-value')).toHaveText('first');
-  await page.getByRole('checkbox', { name: 'First choice' }).uncheck();
-  await expect(page.getByTestId('choices-value')).toHaveText('');
+  await page.goto('/gov-controls?checkbox-lifecycle');
+  const group = page.getByTestId('service-selections');
+  const alpha = group.getByRole('checkbox', { name: 'Alpha service', exact: true });
+  const beta = group.getByRole('checkbox', { name: 'Beta service', exact: true });
+  const gamma = group.getByRole('checkbox', { name: 'Gamma service', exact: true });
+  const formValue = async () => JSON.parse(await page.getByTestId('service-form-value').innerText());
+
+  await expect(alpha).toBeChecked();
+  await expect.poll(formValue).toEqual({ name: '', selections: ['alpha'] });
+  await alpha.uncheck();
+  await expect.poll(formValue).toEqual({ name: '', selections: [] });
+  await page.getByRole('button', { name: 'Seed Alpha service', exact: true }).click();
+  await expect(alpha).toBeChecked();
+  await expect.poll(formValue).toEqual({ name: '', selections: ['alpha'] });
+
+  await gamma.check();
+  await beta.check();
+  await expect.poll(formValue).toEqual({ name: '', selections: ['alpha', 'gamma', 'beta'] });
+
+  await alpha.uncheck();
+  await expect.poll(formValue).toEqual({ name: '', selections: ['gamma', 'beta'] });
+  await expect(beta).toBeChecked();
+  await expect(gamma).toBeChecked();
+
+  await gamma.uncheck();
+  await expect.poll(formValue).toEqual({ name: '', selections: ['beta'] });
+  await beta.uncheck();
+  await expect.poll(formValue).toEqual({ name: '', selections: [] });
+  for (const option of [alpha, beta, gamma]) await expect(option).not.toBeChecked();
+  await expect(group.locator('.govuk-checkboxes-multi-column__single')).toHaveCount(2);
+
+  const error = group.locator('#service-selections-error');
+  await expect(error).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show service selection error', exact: true }).click();
+  await expect(group.locator('.govuk-form-group')).toHaveClass(/govuk-form-group--error/);
+  await expect(error).toBeVisible();
+  await expect(error).toContainText('Choose at least one service');
 });
 
 test('GOV.UK controls preserve CommonLib raw labels when the language changes', async ({ page }) => {

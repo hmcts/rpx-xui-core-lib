@@ -1,3 +1,4 @@
+import { JsonPipe } from '@angular/common';
 import { Component, importProvidersFrom } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormControl, FormGroup } from '@angular/forms';
@@ -8,8 +9,16 @@ import { GovCheckboxesModule } from '@hmcts/rpx-xui-core-lib/ui/gov-checkboxes';
 import { GovRadioModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radio';
 import { GovRadiosModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radios';
 import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload';
-@Component({ selector: 'core-test-host', imports: [GovTextareaModule, GovCheckboxModule, GovCheckboxesModule, GovRadioModule, GovRadiosModule, GovFileUploadModule], template: `
-@if (!radioOwner) {<main><h1>Form control migration</h1><button type="button" (click)="showErrors()">Show errors</button><button type="button" (click)="clearErrors()">Clear errors</button><button type="button" (click)="emptyErrors()">Empty errors</button><button type="button" (click)="form.reset()">Reset form</button><button type="button" (click)="form.controls.choices.setValue(['second'])">Seed second choice</button><button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
+@Component({ selector: 'core-test-host', imports: [JsonPipe, GovTextareaModule, GovCheckboxModule, GovCheckboxesModule, GovRadioModule, GovRadiosModule, GovFileUploadModule], template: `
+@if (checkboxLifecycle) {
+<main>
+  <h1>Service selections</h1>
+  <xuilib-gov-uk-checkboxes data-testid="service-selections" [group]="serviceForm" [config]="serviceSelections" [items]="serviceItems" [errorMessage]="serviceError" />
+  <button type="button" (click)="serviceForm.controls.selections.setValue(['alpha'])">Seed Alpha service</button>
+  <button type="button" (click)="showServiceError()">Show service selection error</button>
+  <output data-testid="service-form-value">{{serviceForm.getRawValue() | json}}</output>
+</main>
+} @else if (!radioOwner) {<main><h1>Form control migration</h1><button type="button" (click)="showErrors()">Show errors</button><button type="button" (click)="clearErrors()">Clear errors</button><button type="button" (click)="emptyErrors()">Empty errors</button><button type="button" (click)="form.reset()">Reset form</button><button type="button" (click)="form.controls.choices.setValue(['second'])">Seed second choice</button><button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
 <xuilib-gov-uk-textarea [group]="form" [config]="notes" [errorMessage]="error" />
 <xuilib-gov-uk-textarea [group]="form" [config]="otherNotes" [errorMessage]="error" />
 <xuilib-gov-uk-textarea [group]="form" [config]="missingHintNotes" [errorMessage]="error" />
@@ -37,6 +46,17 @@ import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload'
 <output data-testid="owner-b-value">{{ownerFormB.controls.answer.value}}</output></main>}` })
 class GovControlsGallery {
   constructor(public translations: RpxTranslationService) {}
+  readonly checkboxLifecycle = new URL(window.location.href).searchParams.has('checkbox-lifecycle');
+  readonly serviceForm = new FormGroup({ name: new FormControl(''), selections: new FormControl<string[]>(['alpha']) });
+  readonly serviceSelections = { id: 'service-selections', name: 'selections', legend: 'Services', hint: 'Select the services that apply.', rows: 2 };
+  readonly serviceItems = [
+    { id: 'alpha-service', value: 'alpha', label: 'Alpha service' },
+    { id: 'beta-service', value: 'beta', label: 'Beta service', hint: 'A second option.' },
+    { id: 'gamma-service', value: 'gamma', label: 'Gamma service' }
+  ];
+  serviceError = { isInvalid: false, messages: [] as string[] };
+  showServiceError() { this.serviceError = { isInvalid: true, messages: ['Choose at least one service'] }; }
+
   showOwner = true;
   replaceOwnerControl() { this.ownerFormA.setControl('answer', new FormControl('yes')); }
   radioOwner = new URL(window.location.href).searchParams.get('radio-owner') ?? '';
