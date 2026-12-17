@@ -635,6 +635,10 @@
             "title": "accessibility statement translates its visible heading",
             "feature": "accessibility"
           }
+        ],
+        "editorUnit": [
+          "CommonLib Welsh accessibility rendering translates the Manage Cases statement and feedback without changing contact destinations",
+          "CommonLib Welsh accessibility rendering translates the Manage Organisations statement and feedback without changing contact destinations"
         ]
       }
     },
@@ -664,6 +668,9 @@
             "title": "contact links are keyboard reachable and remain accessible through data changes",
             "feature": "contact"
           }
+        ],
+        "editorUnit": [
+          "CommonLib Welsh contact rendering translates configured display values while preserving contact destinations and email"
         ]
       }
     },

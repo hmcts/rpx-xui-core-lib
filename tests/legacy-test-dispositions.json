@@ -17708,16 +17708,22 @@
             "projectName": "chromium",
             "title": "contact links are keyboard reachable and remain accessible through data changes"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib Welsh contact rendering translates configured display values while preserving contact destinations and email"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/contact-details"
       ],
       "disposition": "redesign",
-      "rationale": "Core retains the CommonLib data rendering contract and adds translation, keyboard and Axe coverage through the real browser host. The mapped browser journeys cover both populated and partial data states; consumer adoption remains separate.",
+      "rationale": "Core retains the CommonLib data rendering contract and adds translation, keyboard and Axe coverage through the real browser host. The mapped browser journeys cover both populated and partial data states; consumer adoption remains separate. A supplemental rendered contract exercises the current CommonLib template change for configured contact display values and unchanged link and email destinations. The gallery contract additionally exercises the canonical translator with a requested title omitted from the Welsh response.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.spec.ts",
-        "tests/browser/contact/contact.spec.mjs"
+        "tests/browser/contact/contact.spec.mjs",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.html",
+        "tests/editor/commonlib-welsh-contact-accessibility.spec.ts"
       ],
       "owner": {
         "role": "CommonLib contact-details maintainer and SDET",
@@ -17726,7 +17732,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The browser host uses the Core entry point and does not certify an adopting application's actual translation or route configuration."
+        "The browser host uses the Core entry point and does not certify an adopting application's actual translation or route configuration.",
+        "The Welsh contact contract uses synthetic configured values and a controlled phrase catalog. Consumer catalog and provider wiring remain open."
       ]
     },
     {
@@ -18129,16 +18136,26 @@
             "projectName": "chromium",
             "title": "accessibility statement translates its visible heading"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib Welsh accessibility rendering translates the Manage Cases statement and feedback without changing contact destinations"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib Welsh accessibility rendering translates the Manage Organisations statement and feedback without changing contact destinations"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/accessibility"
       ],
       "disposition": "redesign",
-      "rationale": "The original smoke assertion is covered by stronger real-browser rendering, translation and link assertions against the selective Core entry point. Consumer routing and application-specific accessibility acceptance remain separate.",
+      "rationale": "The original smoke assertion is covered by stronger real-browser rendering, translation and link assertions against the selective Core entry point. Consumer routing and application-specific accessibility acceptance remain separate. Supplemental rendered contracts exercise the current CommonLib template change for both Manage Cases and Manage Organisations, including translated feedback labels and unchanged mail destinations.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/accessibility/accessibility.component.spec.ts",
-        "tests/browser/accessibility/accessibility.spec.mjs"
+        "tests/browser/accessibility/accessibility.spec.mjs",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/accessibility/accessibility.component.html",
+        "tests/editor/commonlib-welsh-contact-accessibility.spec.ts"
       ],
       "owner": {
         "role": "CommonLib accessibility maintainer and SDET",
@@ -18147,7 +18164,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The synthetic Core host does not certify an adopting application's route configuration or end-to-end accessibility statement content."
+        "The synthetic Core host does not certify an adopting application's route configuration or end-to-end accessibility statement content.",
+        "The Welsh contracts use a controlled phrase catalog. Live consumer translations, content approval and Welsh accessibility acceptance remain open."
       ]
     },
     {
