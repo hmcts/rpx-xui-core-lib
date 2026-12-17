@@ -4,6 +4,7 @@ import { Component, Input, ViewChild, ViewContainerRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogModule } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import {
   AbstractAppConfig,
@@ -29,9 +30,10 @@ import {
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { EffectsModule } from '@ngrx/effects';
 import { ReducerManager, Store, StoreModule } from '@ngrx/store';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { connectFixtureViewer } from './search-viewer-session';
 import { describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { CaseHistoryViewerFieldComponent, HistoryReadModule } from '@hmcts/rpx-xui-core-lib/case/history-read';
 import { LinkCasesFromReasonValuePipe, LinkCasesReasonValuePipe, LinkedCasesService, ReadLinkedCasesFieldComponent } from '@hmcts/rpx-xui-core-lib/case/linked-cases-read';
 import { ReadQueryManagementFieldComponent } from '@hmcts/rpx-xui-core-lib/case/query-read';
@@ -80,6 +82,37 @@ class FileViewHost {
   @Input() public field = fileViewField();
 }
 
+function configureFileViewReader() {
+  TestBed.configureTestingModule({
+    imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), FileViewReadModule, MatDialogModule],
+    providers: [
+      provideRouter([]),
+      provideHttpClient(withInterceptors([(request, next) =>
+        next(request.clone({ setHeaders: { 'X-Read-Host': 'original' } }))
+      ])),
+      provideHttpClientTesting(),
+      CaseFileViewService,
+      DocumentManagementService,
+      WindowService,
+      HttpService,
+      HttpErrorService,
+      LoadingService,
+      { provide: AuthService, useValue: {} },
+      { provide: CaseNotifier, useValue: {} },
+      { provide: SessionStorageService, useValue: { getItem: (): string | null => null } },
+      { provide: RpxTranslationService, useValue: { getTranslation$: (text: string) => of(text) } },
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ cid: 'fixture-case' }) } } },
+      {
+        provide: AbstractAppConfig,
+        useValue: {
+          getCategoriesAndDocumentsUrl: () => '/fixture/categories',
+          getIcpJurisdictions: (): string[] => []
+        }
+      }
+    ]
+  });
+}
+
 async function startReader(fixture: ComponentFixture<FileViewHost>) {
   fixture.detectChanges();
   const read = () => fixture.debugElement.query(By.directive(CaseFileViewFieldComponent));
@@ -105,34 +138,7 @@ describe('Advanced search readers', () => {
 
   it('resolves two file readers through the owning host and retains transport and viewer state on teardown', async () => {
     try {
-      TestBed.configureTestingModule({
-        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), FileViewReadModule, MatDialogModule],
-        providers: [
-          provideRouter([]),
-          provideHttpClient(withInterceptors([(request, next) =>
-            next(request.clone({ setHeaders: { 'X-Read-Host': 'original' } }))
-          ])),
-          provideHttpClientTesting(),
-          CaseFileViewService,
-          DocumentManagementService,
-          WindowService,
-          HttpService,
-          HttpErrorService,
-          LoadingService,
-          { provide: AuthService, useValue: {} },
-          { provide: CaseNotifier, useValue: {} },
-          { provide: SessionStorageService, useValue: { getItem: (): string | null => null } },
-          { provide: RpxTranslationService, useValue: { getTranslation$: (text: string) => of(text) } },
-          { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ cid: 'fixture-case' }) } } },
-          {
-            provide: AbstractAppConfig,
-            useValue: {
-              getCategoriesAndDocumentsUrl: () => '/fixture/categories',
-              getIcpJurisdictions: (): string[] => []
-            }
-          }
-        ]
-      });
+      configureFileViewReader();
       const store = TestBed.inject(Store);
       const reducers = TestBed.inject(ReducerManager);
       const hostReducer = reducers.value;
@@ -183,6 +189,73 @@ describe('Advanced search readers', () => {
       second.destroy();
       expect(replacementRequests.every(request => request.cancelled)).toBe(true);
       http.verify();
+    } finally {
+      try {
+        TestBed.resetTestingModule();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    }
+  });
+
+  it('shows the generic case-file error when an authorized folder move returns an untyped failure', async () => {
+    configureFileViewReader();
+    TestBed.configureTestingModule({ providers: [provideNoopAnimations(), FormatTranslatorService] });
+    TestBed.overrideProvider(SessionStorageService, {
+      useValue: { getItem: (key: string) => key === 'userDetails' ? JSON.stringify({ roles: ['caseworker'] }) : null }
+    });
+
+    try {
+      expect(connectFixtureViewer(TestBed.inject(Store))).toHaveLength(1);
+
+      const fileService = TestBed.inject(CaseFileViewService);
+      const filename = 'Lager encyclopedia.pdf';
+      const attributePath = 'caseDocuments.lager';
+      vi.spyOn(fileService, 'getCategoriesAndDocuments').mockReturnValue(of({
+        case_version: 7,
+        categories: [
+          {
+            category_id: 'beers', category_name: 'Beers', category_order: 1,
+            documents: [{
+              document_filename: filename,
+              document_url: '/fixture/lager',
+              document_binary_url: '/fixture/lager/binary',
+              attribute_path: attributePath,
+              upload_timestamp: '2026-11-03T12:00:00Z',
+              content_type: 'application/pdf'
+            }],
+            sub_categories: []
+          },
+          { category_id: 'wines', category_name: 'Wines', category_order: 2, documents: [], sub_categories: [] }
+        ],
+        uncategorised_documents: []
+      }));
+      const updateCategory = vi.spyOn(fileService, 'updateDocumentCategory')
+        .mockReturnValue(throwError(() => ({ status: 503 })));
+
+      const field = fileViewField();
+      field.acls = [{ role: 'caseworker', create: false, read: true, update: true, delete: false }];
+      const fixture = TestBed.createComponent(FileViewHost);
+      fixture.componentRef.setInput('field', field);
+      await startReader(fixture);
+
+      const tree = page.getByRole('tree', { name: 'Case documents', exact: true });
+      const beersToggle = page.getByRole('button', { name: 'Beers folder, 1 documents', exact: true });
+      const beersFolder = tree.getByRole('treeitem').filter({ has: beersToggle });
+      await beersToggle.click();
+      await beersFolder.getByRole('button', { name: `More options for ${filename}`, exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Change folder', exact: true }).click();
+
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('radio', { name: 'Folder icon Wines', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect.poll(() => updateCategory).toHaveBeenCalledExactlyOnceWith('fixture-case', 7, attributePath, 'wines');
+
+      const error = page.getByRole('alert').getByRole('button', {
+        name: "We couldn't move the document. Please try again.", exact: true
+      });
+      await expect.element(error).toBeVisible();
+      await expect.element(beersFolder.getByRole('button', { name: filename, exact: true })).toBeVisible();
     } finally {
       try {
         TestBed.resetTestingModule();
