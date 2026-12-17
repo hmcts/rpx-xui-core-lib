@@ -4198,6 +4198,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
   const newlyMapped = [
     ['hides the parent if children are not defined', 'Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty'],
     ['should render the legal adviser label alongside a nested StaffUser value', 'Complex field form binding renders the configured legal adviser label with a nested StaffUser value'],
+    ['should interpolate child field labels from top-level form values', 'Complex field form binding interpolates dotted child labels from the top-level form in the complex table'],
     ['should show child fields based on show conditions', 'Complex field form binding shows complex date children using their parent scoped show conditions'],
     ['should not filter out the label', 'CYA label filtering keeps a root Label field while filtering Label children from complex values'],
     ['should return blank array if we sent blank array for complex field type', 'Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list'],
@@ -4210,7 +4211,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     assert.equal(mapping?.status, 'mapped', sourceScenario);
     assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
   }
-  assert.deepEqual(counts, { mapped: 85, partial: 14, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 86, partial: 13, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
@@ -6607,4 +6608,24 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
   const invitationSource = invitationGroup?.legacy.find(item => item.path === cases[1].path);
   assert.equal(invitationSource?.runner, 'Angular CLI Karma/Jasmine library unit suite at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
   assert.deepEqual(invitationGroup?.gaps, ['Production AO and MO invitation wiring and adoption remain pending.']);
+});
+
+test('Toolkit Markdown equal-label URLs retain allowed and blocked source outcomes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts';
+  const digest = '806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-markdown-same-origin-link-parity');
+  const legacy = group?.legacy.find(item => item.path === path);
+  const allowed = 'Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href';
+  const blocked = 'Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href';
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [digest, { active: 4, skipped: 0 }, 'partial']);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [digest, { active: 4, skipped: 0 }]);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'unmapped', 'unmapped']);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.coreIds), [[allowed], [blocked], [], []]);
+  assert.deepEqual(group?.core.map(item => item.id), [allowed, blocked]);
+  const feature = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
+  assert.ok([allowed, blocked].every(id => inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });

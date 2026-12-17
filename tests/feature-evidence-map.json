@@ -3448,6 +3448,7 @@
           "DateFormatter Toolkit parity should handle invalid dates",
           "Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty",
           "Complex field form binding renders the configured legal adviser label with a nested StaffUser value",
+          "Complex field form binding interpolates dotted child labels from the top-level form in the complex table",
           "Complex field form binding shows complex date children using their parent scoped show conditions",
           "CYA label filtering keeps a root Label field while filtering Label children from complex values",
           "Email read-only field migration contracts renders the supplied address as a mailto link",
@@ -6583,7 +6584,8 @@
           "Markdown links in substituted case labels renders an interpolated HTML anchor as text rather than a clickable external link",
           "Markdown links in substituted case labels does not change placeholder interpolation outside Markdown label rendering",
           "Markdown invalid URL fallback keeps surrounding label text when a bare URL has an invalid host",
-          "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href"
+          "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href",
+          "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
         ]
       }
     },

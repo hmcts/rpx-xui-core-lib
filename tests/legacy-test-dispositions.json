@@ -3897,7 +3897,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The absolute same-origin Markdown link assertion maps to a rendered Core contract. Three other source scenarios remain unmapped pending their own exact rendered or lifecycle crosswalk.",
+          "rationale": "The two explicit self-labelled Markdown URL cases map to rendered Core contracts. The two named-link scenarios remain unmapped pending their own exact rendered or lifecycle crosswalk.",
           "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
           "caseInventory": {
             "active": 4,
@@ -3921,9 +3921,11 @@
             },
             {
               "sourceScenario": "should render href as plain text when text matches href and url is not allowed",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "coreIds": [
+                "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
+              ],
+              "status": "mapped",
+              "note": "The public Core Markdown renderer receives the source-shaped explicit self-labelled blocked-origin URL and renders the full URL as paragraph text with no anchor."
             },
             {
               "sourceScenario": "should render markdown link text as anchor when markdown links are detected in content",
@@ -35509,10 +35511,10 @@
             {
               "sourceScenario": "should interpolate child field labels from top-level form values",
               "coreIds": [
-                "Complex field form binding substitutes form values in the table template"
+                "Complex field form binding interpolates dotted child labels from the top-level form in the complex table"
               ],
-              "status": "partial",
-              "note": "Core resolves the table label from the top-level form. The pinned case uses a dotted nested path and checks an exact row header."
+              "status": "mapped",
+              "note": "The mounted public Core complex table renders the exact source dotted-path label from the top-level form. A second fresh fixture proves the form value takes precedence over saved case data."
             },
             {
               "sourceScenario": "should set the dummy path for child fields correctly",
@@ -35872,6 +35874,10 @@
         {
           "lane": "editorUnit",
           "id": "Complex field form binding renders the configured legal adviser label with a nested StaffUser value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Complex field form binding interpolates dotted child labels from the top-level form in the complex table"
         },
         {
           "lane": "editorUnit",
@@ -58842,7 +58848,7 @@
     {
       "id": "toolkit-markdown-same-origin-link-parity",
       "family": "toolkit",
-      "contract": "Core Markdown rendering preserves an absolute same-origin link when its label matches its URL; the other pinned Markdown scenarios remain explicit gaps.",
+      "contract": "Core Markdown rendering links a same-origin URL and leaves a blocked-origin URL as text when each label matches its destination; the other pinned scenarios remain explicit gaps.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
@@ -58870,9 +58876,11 @@
             },
             {
               "sourceScenario": "should render href as plain text when text matches href and url is not allowed",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "coreIds": [
+                "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
+              ],
+              "status": "mapped",
+              "note": "The public Core Markdown renderer receives the source-shaped explicit self-labelled blocked-origin URL and renders the full URL as paragraph text with no anchor."
             },
             {
               "sourceScenario": "should render markdown link text as anchor when markdown links are detected in content",
@@ -58893,13 +58901,17 @@
         {
           "lane": "editorUnit",
           "id": "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "The single new rendered contract matches Toolkit’s equal-label, allowed same-origin URL branch. Blocked equal-label URLs, named Markdown links, and Markdown-without-link detection are not claimed by this test.",
+      "rationale": "Two rendered contracts match Toolkit’s equal-label allowed and blocked URL branches. Named Markdown links and Markdown-without-link detection remain unclaimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
         "tests/editor/markdown-same-origin-link-parity.spec.ts",
@@ -58913,7 +58925,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The other three active Toolkit Markdown component scenarios remain unmapped in this crosswalk.",
+        "The two named-link Toolkit Markdown component scenarios remain unmapped in this crosswalk.",
         "Consumer-level Markdown configuration and adoption remain outside this Core contract."
       ]
     },
