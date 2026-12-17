@@ -324,6 +324,39 @@ function writeHistoricalNavigation(staging, base) {
 }
 
 /** @typedef {{id: string, attempt: string, sha: string, branch: string, status: string, conclusion: string|null}} CiAttempt */
+/** @param {CiAttempt} latest @param {{run: CiAttempt, sourceDir: string, artifactId: string, artifactDigest: string}} report @param {string} pages */
+function validateReportEligibility(latest, report, pages) {
+  const source = path.resolve(report.sourceDir);
+  if (source === pages || source.startsWith(pages + path.sep) || pages.startsWith(source + path.sep)) {
+    throw new Error('Source and Pages trees must be separate');
+  }
+  checkLatestIdentity(report.run);
+  if (report.run.branch !== latest.branch || report.run.status !== 'completed' || report.run.conclusion === 'cancelled' ||
+      BigInt(report.run.id) > BigInt(latest.id) ||
+      (report.run.id === latest.id && (report.run.sha !== latest.sha || BigInt(report.run.attempt) > BigInt(latest.attempt))) ||
+      !/^\d+$/.test(report.artifactId) || !/^sha256:[a-f0-9]{64}$/.test(report.artifactDigest)) {
+    throw new Error('Report does not match an eligible latest or earlier CI attempt');
+  }
+  validateLatestSource(report.sourceDir);
+}
+
+/** @param {string} staging @param {string} branchDir @param {{run: CiAttempt, sourceDir: string, artifactId: string, artifactDigest: string}} report @param {boolean} stale @param {string} status @param {(run: CiAttempt) => string} runUrl @param {(run: CiAttempt) => string} runLabel @param {(run: CiAttempt) => string} resultLabel */
+function writeLatestReport(staging, branchDir, report, stale, status, runUrl, runLabel, resultLabel) {
+  const run = report.run;
+  const runKey = `${run.id}-attempt-${run.attempt}`;
+  publishReport({ sourceDir: report.sourceDir, siteDir: staging, rawBranch: run.branch, runKey,
+    runId: run.id, runAttempt: run.attempt, sha: run.sha, runUrl: runUrl(run), latestOnly: true });
+  const runDir = path.join(branchDir, 'runs', runKey);
+  const { sourceDigest } = JSON.parse(fs.readFileSync(path.join(runDir, 'odhin-run.json'), 'utf8'));
+  const identity = { ...run, artifactId: report.artifactId, artifactDigest: report.artifactDigest, sourceDigest };
+  const runIndex = path.join(runDir, 'index.html');
+  const reportKind = run.conclusion === 'success' ? 'Browser report from successful CI' : 'Diagnostic browser report. Full CI did not pass.';
+  const reportStatus = `<p><strong>Report source CI status: ${resultLabel(run)}</strong> · ${reportKind}${stale ? ' · This report is from an earlier attempt.' : ''}</p>`;
+  fs.writeFileSync(runIndex, fs.readFileSync(runIndex, 'utf8').replace('</h1>', '</h1>' + status + reportStatus));
+  const link = `<p>${stale ? '<strong>Showing the last verified report.</strong> ' : ''}<a href="./runs/${runKey}/index.html">${runLabel(run)} report</a> · report CI status: ${resultLabel(run)} · ${reportKind}</p>`;
+  return { identity, link };
+}
+
 /** @param {{pagesDir: string, repositoryUrl: string, latest: CiAttempt, report?: {run: CiAttempt, sourceDir: string, artifactId: string, artifactDigest: string}, maxBytes?: number}} options */
 function stageLatestReport({ pagesDir, repositoryUrl, latest, report, maxBytes = DEFAULT_PAGES_BYTE_LIMIT }) {
   const repository = new URL(repositoryUrl);
@@ -333,20 +366,7 @@ function stageLatestReport({ pagesDir, repositoryUrl, latest, report, maxBytes =
   }
   checkLatestIdentity(latest);
   const pages = path.resolve(pagesDir);
-  if (report) {
-    const source = path.resolve(report.sourceDir);
-    if (source === pages || source.startsWith(pages + path.sep) || pages.startsWith(source + path.sep)) {
-      throw new Error('Source and Pages trees must be separate');
-    }
-    checkLatestIdentity(report.run);
-    if (report.run.branch !== latest.branch || report.run.status !== 'completed' || report.run.conclusion === 'cancelled' ||
-        BigInt(report.run.id) > BigInt(latest.id) ||
-        (report.run.id === latest.id && (report.run.sha !== latest.sha || BigInt(report.run.attempt) > BigInt(latest.attempt))) ||
-        !/^\d+$/.test(report.artifactId) || !/^sha256:[a-f0-9]{64}$/.test(report.artifactDigest)) {
-      throw new Error('Report does not match an eligible latest or earlier CI attempt');
-    }
-    validateLatestSource(report.sourceDir);
-  }
+  if (report) validateReportEligibility(latest, report, pages);
 
   const base = repository.href.replace(/\/$/, '');
   if (fs.existsSync(pages)) rejectLinks(pages);
@@ -370,23 +390,15 @@ function stageLatestReport({ pagesDir, repositoryUrl, latest, report, maxBytes =
     /** @type {(CiAttempt & {artifactId: string, artifactDigest: string, sourceDigest: string}) | null} */
     let reportIdentity = null;
     if (report) {
-      const run = report.run;
-      const runKey = `${run.id}-attempt-${run.attempt}`;
-      publishReport({ sourceDir: report.sourceDir, siteDir: staging, rawBranch: run.branch, runKey,
-        runId: run.id, runAttempt: run.attempt, sha: run.sha, runUrl: runUrl(run), latestOnly: true });
-      const runDir = path.join(branchDir, 'runs', runKey);
-      const { sourceDigest } = JSON.parse(fs.readFileSync(path.join(runDir, 'odhin-run.json'), 'utf8'));
-      reportIdentity = { ...run, artifactId: report.artifactId, artifactDigest: report.artifactDigest, sourceDigest };
-      const runIndex = path.join(runDir, 'index.html');
-      const reportKind = run.conclusion === 'success' ? 'Browser report from successful CI' : 'Diagnostic browser report. Full CI did not pass.';
-      const reportStatus = `<p><strong>Report source CI status: ${resultLabel(run)}</strong> · ${reportKind}${stale ? ' · This report is from an earlier attempt.' : ''}</p>`;
-      fs.writeFileSync(runIndex, fs.readFileSync(runIndex, 'utf8').replace('</h1>', '</h1>' + status + reportStatus));
-      reportLink = `<p>${stale ? '<strong>Showing the last verified report.</strong> ' : ''}<a href="./runs/${runKey}/index.html">${runLabel(run)} report</a> · report CI status: ${resultLabel(run)} · ${reportKind}</p>`;
+      const written = writeLatestReport(staging, branchDir, report, stale, status, runUrl, runLabel, resultLabel);
+      reportIdentity = written.identity;
+      reportLink = written.link;
     }
     const title = 'RPX XUI Core Odhín reports';
     const branchLink = `<p><a href="./reports/${branchSlug}/index.html">Open the ${escapeHtml(latest.branch)} report view</a></p>`;
-    const rootSummary = stale ? '<p>This CI attempt has no verified two-lane Odhín report. The branch view retains the last verified report.</p>'
-      : report ? '' : '<p>No verified two-lane Odhín report is available.</p>';
+    let rootSummary = '';
+    if (stale) rootSummary = '<p>This CI attempt has no verified two-lane Odhín report. The branch view retains the last verified report.</p>';
+    else if (!report) rootSummary = '<p>No verified two-lane Odhín report is available.</p>';
     fs.writeFileSync(path.join(staging, 'index.html'), page(title, status + rootSummary + branchLink + archiveLink));
     fs.writeFileSync(path.join(branchDir, 'index.html'), page(`Odhín · ${latest.branch}`, status + reportLink + archiveLink));
     fs.writeFileSync(path.join(staging, '.nojekyll'), '');

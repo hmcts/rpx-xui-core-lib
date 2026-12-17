@@ -13,7 +13,8 @@ function assertFeatureDrilldowns(groups, detailRows, reportedRows) {
     assert.equal(group.enabled, true, `feature ${index + 1} has an operable toggle`);
     assert.ok(group.targets.length > 0, `feature ${index + 1} drill-down exposes tests`);
     assert.equal(group.targets.length, group.summary, `feature ${index + 1} matches its reported test count`);
-    assert.deepEqual([...group.targets].sort(), [...group.expected].sort(), `feature ${index + 1} has its exact test results`);
+    assert.deepEqual([...group.targets].sort((left, right) => left.localeCompare(right, 'en')),
+      [...group.expected].sort((left, right) => left.localeCompare(right, 'en')), `feature ${index + 1} has its exact test results`);
     assert.equal(group.steps, group.targets.length, `feature ${index + 1} exposes one step link per test`);
     for (const target of group.targets) {
       assert.ok(target?.startsWith('#') && !targets.has(target), 'each rendered result has one feature group');
