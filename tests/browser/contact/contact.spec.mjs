@@ -37,6 +37,7 @@ test('contact details show optional fields and translate labels', async ({ page 
   await expect(contact.locator('.email')).toHaveCount(0);
   await expect(contact.locator('.phone')).toHaveCount(0);
   await expect(contact.locator('.contactDetails')).toHaveCount(0);
+  await page.unrouteAll({ behavior: 'wait' });
 });
 
 test('contact links are keyboard reachable and remain accessible through data changes', async ({ page, browserName }) => {
