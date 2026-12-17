@@ -48146,11 +48146,11 @@
             {
               "sourceScenario": "should have called getLinkedCases",
               "coreIds": [
-                "Linked cases from read table migration contract retries linked-case data through the current component after the refresh request"
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core component contract invokes ngOnInit and asserts getLinkedCases was called with case-1."
             },
             {
               "sourceScenario": "should render linkedCases from table",
@@ -48192,38 +48192,38 @@
             {
               "sourceScenario": "should return the last 4 digits of the case reference",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts the last four digits returned by getCaseReferenceLink."
             },
             {
               "sourceScenario": "should return true for CASE_PROGRESS_REASON_CODE",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts hasLeadCaseOrConsolidated('CLRC016') is true."
             },
             {
               "sourceScenario": "should return true for CASE_CONSOLIDATED_REASON_CODE",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts hasLeadCaseOrConsolidated('CLRC015') is true."
             },
             {
               "sourceScenario": "should return false for any other reason code",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts an unrelated reason code returns false; Toolkit uses OTHER_CODE and Core uses OTHER for the same non-lead branch."
             }
           ]
         },
@@ -48682,7 +48682,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Linked cases from read table migration contract retries linked-case data through the current component after the refresh request"
+          "id": "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
         },
         {
           "lane": "editorDrivers",

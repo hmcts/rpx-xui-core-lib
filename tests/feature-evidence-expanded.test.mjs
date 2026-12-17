@@ -5050,6 +5050,21 @@ test('Toolkit linked-cases inventory preserves pinned source counts and assertio
       'Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists'
     ]]);
   }
+  const fromTable = group?.legacy.find(source => source.path.endsWith('/linked-cases-from-table.component.spec.ts'));
+  const mappedFromTable = [
+    { scenario: 'should have called getLinkedCases', id: 'Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback' },
+    ...[
+      'should return the last 4 digits of the case reference',
+      'should return true for CASE_PROGRESS_REASON_CODE',
+      'should return true for CASE_CONSOLIDATED_REASON_CODE',
+      'should return false for any other reason code'
+    ].map(scenario => ({ scenario, id: 'Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle' }))
+  ];
+  for (const { scenario, id } of mappedFromTable) {
+    const mapping = fromTable?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.deepEqual([mapping?.status, mapping?.coreIds], ['mapped', [id]], `${scenario}: direct Core assertion`);
+  }
+  assert.equal(fromTable?.caseMappings.find(item => item.sourceScenario === 'should create component')?.status, 'gap');
   assert.ok(!group?.gaps.some(gap => gap.includes('should call super.next when errorMessages length is not 0')));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
