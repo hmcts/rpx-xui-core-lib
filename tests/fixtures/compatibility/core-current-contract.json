@@ -70,7 +70,7 @@
   },
   "resolutions": {
     "prosemirror-history": "1.5.3",
-    "tar": "npm:tar@8.1.8",
+    "tar": "npm:tar@8.1.9",
     "cross-spawn": "7.1.2",
     "semver@npm:7.7.2": "npm:7.8.6",
     "vite@npm:7.3.7": "npm:vite@7.3.8",
@@ -911,7 +911,7 @@
     "uuid": "11.1.1",
     "tslib": "2.9.1",
     "@types/express": "5.0.6",
-    "@types/express-serve-static-core": "5.1.4"
+    "@types/express-serve-static-core": "5.1.5"
   },
   "scope": "Current checked-in core library and root development cohort; separate from the synthetic prospective host and historical consumer source snapshots."
 }
