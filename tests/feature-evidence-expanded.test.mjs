@@ -3321,6 +3321,18 @@ test('Toolkit case-flag source inventory matches its pinned group evidence', () 
   }
 });
 
+test('Toolkit localized manage-flag labels map every source case to required rendered evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = new Set(JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8')));
+  const source = ledger.groups.find(item => item.id === 'toolkit-case-flag-localized-labels')?.legacy
+    .find(item => item.path.endsWith('manage-case-flags-label-display.pipe.spec.ts'));
+  assert.equal(source?.sourceSpecSha256, 'd1733e37e6ce5fd3869b42cd4a93dcb550769da4748fe6eb680d6f1425c57991');
+  assert.deepEqual(source?.caseInventory, { active: 15, skipped: 0 });
+  assert.equal(source?.caseMappings.length, 15);
+  assert.ok(source.caseMappings.every(item => item.status === 'mapped' && item.coreIds.every(id => required.has(id))));
+  assert.equal(source.caseMappings.filter(item => item.coreIds.some(id => id.includes('renders the source '))).length, 8);
+});
+
 test('current Toolkit case-flag summary preserves source pins and separates display from unproven journeys', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));

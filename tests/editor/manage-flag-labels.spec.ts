@@ -75,7 +75,7 @@ class ManageFlagsHost {
   state?: CaseFlagState;
 }
 
-async function createHost(language: 'en' | 'cy') {
+async function createHost(language: 'en' | 'cy', primaryFlags?: FlagsWithFormGroupPath[]) {
   const getTranslation$ = vi.fn(() => of('Lefel achos &copy;'));
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule],
@@ -83,12 +83,55 @@ async function createHost(language: 'en' | 'cy') {
     providers: [{ provide: RpxTranslationService, useValue: { language, language$: of(language), getTranslation$ } }],
   }).compileComponents();
   const fixture = TestBed.createComponent(ManageFlagsHost);
-  if (language === 'cy') fixture.componentInstance.primaryFlags = flags('primary', 'caseFlags');
+  if (primaryFlags) fixture.componentInstance.primaryFlags = primaryFlags;
+  else if (language === 'cy') fixture.componentInstance.primaryFlags = flags('primary', 'caseFlags');
   fixture.detectChanges();
   return { fixture, root: fixture.nativeElement as HTMLElement, getTranslation$ };
 }
 
+function sourceFlag(kind: 'case' | 'party' | 'child' | 'other'): FlagsWithFormGroupPath[] {
+  const child = kind === 'child';
+  const other = kind === 'other';
+  const detail = other
+    ? flagDetail({ id: 'source', name: 'Other', name_cy: 'Arall', flagCode: 'OT0001',
+      otherDescription: 'Flag description', otherDescription_cy: 'Flag description - Welsh',
+      flagComment: 'Sixth flag', flagComment_cy: 'Sixth flag - Welsh' })
+    : child
+      ? flagDetail({ id: 'source', name: 'Flag 4', path: [{ value: 'Level 1' }, { value: 'Level 2' }],
+        flagComment: 'Fourth flag' })
+      : flagDetail({ id: 'source', name: 'Flag 5', name_cy: 'Fflag 5',
+        subTypeValue: 'Dummy subtype value', subTypeValue_cy: 'Dummy subtype value - Welsh',
+        flagComment: 'Fifth flag', flagComment_cy: 'Fifth flag - Welsh' });
+  return [{ pathToFlagsFormGroup: kind === 'case' ? 'caseFlags' : '',
+    flags: { partyName: child ? '' : 'Brent Ford', roleOnCase: other ? 'Applicant 1' : undefined,
+      flagsCaseFieldId: 'CaseFlag3', details: [detail] },
+    caseField: { id: 'CaseFlag3' } } as FlagsWithFormGroupPath];
+}
+
 describe('Manage case flags labels and keyboard selection', () => {
+  it('retains the Welsh case-level translation and an empty party fallback from the source fixtures', async () => {
+    const welsh = labelPipe('cy');
+    expect(await firstValueFrom(welsh.getPartyName(flagDisplay({ pathToFlagsFormGroup: 'caseFlags' })))).toBe('Lefel achos');
+    expect(await firstValueFrom(welsh.getPartyName(flagDisplay()))).toBe('');
+  });
+
+  it.each([
+    ['en', 'case', 'Case level - Flag 5, Dummy subtype value (Fifth flag)'],
+    ['en', 'party', 'Brent Ford - Flag 5, Dummy subtype value (Fifth flag)'],
+    ['en', 'child', ' - Level 2, Flag 4 (Fourth flag)'],
+    ['en', 'other', 'Brent Ford (Applicant 1) - Other, Flag description (Sixth flag)'],
+    ['cy', 'case', 'Lefel achos &copy; - Fflag 5, Dummy subtype value - Welsh (Fifth flag - Welsh)'],
+    ['cy', 'party', 'Brent Ford - Fflag 5, Dummy subtype value - Welsh (Fifth flag - Welsh)'],
+    ['cy', 'child', ' - Level 2, Flag 4 (Fourth flag)'],
+    ['cy', 'other', 'Brent Ford (Applicant 1) - Arall, Flag description - Welsh (Sixth flag - Welsh)'],
+  ] as const)('renders the source %s %s flag label as safe text', async (language, kind, expected) => {
+    const { root } = await createHost(language, sourceFlag(kind));
+    const label = root.querySelector('[data-testid="primary"] label');
+    expect(label).not.toBeNull();
+    expect(label.textContent).toBe(expected);
+    expect(label.querySelectorAll('span.flag-name-and-description')).toHaveLength(1);
+  });
+
   it('returns null for a null label input', () => {
     expect(labelPipe('en').transform(null)).toBeNull();
     expect(labelPipe('en').transform(undefined)).toBeNull();

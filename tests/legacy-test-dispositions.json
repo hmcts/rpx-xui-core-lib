@@ -37511,10 +37511,10 @@
             {
               "sourceScenario": "should get correct party name when page language is set to Welsh",
               "coreIds": [
-                "Manage case flags labels and keyboard selection selects party names and case roles from the language-specific context"
+                "Manage case flags labels and keyboard selection retains the Welsh case-level translation and an empty party fallback from the source fixtures"
               ],
-              "status": "partial",
-              "note": "Checks Welsh case-level label; the full source set of party aliases is not asserted."
+              "status": "mapped",
+              "note": "Checks the source Welsh case-level translation and empty party fallback using a synthetic translation response; live endpoint values remain consumer-gated."
             },
             {
               "sourceScenario": "should get correct flag name",
@@ -37561,82 +37561,66 @@
             {
               "sourceScenario": "should return the English formatted string for the case-level flag details",
               "coreIds": [
-                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
-                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
-                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+                "Manage case flags labels and keyboard selection renders the source en case flag label as safe text"
               ],
-              "status": "partial",
-              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+              "status": "mapped",
+              "note": "Checks the source-shaped label string and styled span in the rendered Core component; Core escapes HTML and Welsh case-level translation is synthetic, so live consumer values remain gated."
             },
             {
               "sourceScenario": "should return the English formatted string for the party-level flag details",
               "coreIds": [
-                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
-                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
-                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+                "Manage case flags labels and keyboard selection renders the source en party flag label as safe text"
               ],
-              "status": "partial",
-              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+              "status": "mapped",
+              "note": "Checks the source-shaped label string and styled span in the rendered Core component; Core escapes HTML and Welsh case-level translation is synthetic, so live consumer values remain gated."
             },
             {
               "sourceScenario": "should return the English formatted string for the party-level flag details with child flags",
               "coreIds": [
-                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
-                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
-                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+                "Manage case flags labels and keyboard selection renders the source en child flag label as safe text"
               ],
-              "status": "partial",
-              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+              "status": "mapped",
+              "note": "Checks the source-shaped label string and styled span in the rendered Core component; Core escapes HTML and Welsh case-level translation is synthetic, so live consumer values remain gated."
             },
             {
               "sourceScenario": "should return the English formatted string for the flag details of flag type \"Other\" with party role on case",
               "coreIds": [
-                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
-                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
-                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+                "Manage case flags labels and keyboard selection renders the source en other flag label as safe text"
               ],
-              "status": "partial",
-              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+              "status": "mapped",
+              "note": "Checks the source-shaped label string and styled span in the rendered Core component; Core escapes HTML and Welsh case-level translation is synthetic, so live consumer values remain gated."
             },
             {
               "sourceScenario": "should return the Welsh formatted string for the case-level flag details",
               "coreIds": [
-                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
-                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
-                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+                "Manage case flags labels and keyboard selection renders the source cy case flag label as safe text"
               ],
-              "status": "partial",
-              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+              "status": "mapped",
+              "note": "Checks the source-shaped label string and styled span in the rendered Core component; Core escapes HTML and Welsh case-level translation is synthetic, so live consumer values remain gated."
             },
             {
               "sourceScenario": "should return the Welsh formatted string for the party-level flag details",
               "coreIds": [
-                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
-                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
-                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+                "Manage case flags labels and keyboard selection renders the source cy party flag label as safe text"
               ],
-              "status": "partial",
-              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+              "status": "mapped",
+              "note": "Checks the source-shaped label string and styled span in the rendered Core component; Core escapes HTML and Welsh case-level translation is synthetic, so live consumer values remain gated."
             },
             {
               "sourceScenario": "should return the Welsh formatted string for the party-level flag details with child flags",
               "coreIds": [
-                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
-                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
-                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+                "Manage case flags labels and keyboard selection renders the source cy child flag label as safe text"
               ],
-              "status": "partial",
-              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+              "status": "mapped",
+              "note": "Checks the source-shaped label string and styled span in the rendered Core component; Core escapes HTML and Welsh case-level translation is synthetic, so live consumer values remain gated."
             },
             {
               "sourceScenario": "should return the Welsh formatted string for the flag details of flag type \"Other\" with party role on case",
               "coreIds": [
-                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
-                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
-                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+                "Manage case flags labels and keyboard selection renders the source cy other flag label as safe text"
               ],
-              "status": "partial",
-              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+              "status": "mapped",
+              "note": "Checks the source-shaped label string and styled span in the rendered Core component; Core escapes HTML and Welsh case-level translation is synthetic, so live consumer values remain gated."
             }
           ]
         },
