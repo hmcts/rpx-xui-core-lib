@@ -4903,6 +4903,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "shows cancelled service request details with no amount left to pay in WaysToPay",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "renders the populated Payment History reference, amount, status and date",
         "file": "tests/editor/runner.spec.mjs"
       },

@@ -8784,6 +8784,18 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Ways to Pay cancelled service request details",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "shows cancelled service request details with no amount left to pay in WaysToPay",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        ]
+      }
     }
   ],
   "suiteGroups": [
