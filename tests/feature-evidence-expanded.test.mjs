@@ -3257,7 +3257,7 @@ test('Toolkit launcher maps only the proven WaysToPay role-gate scenario in full
     assert.equal(inventory.editorUnit.required.filter(required => required === id).length, 1, id);
     assert.equal(requiredSpecs.filter(required => required === id).length, 1, id);
   }
-  assert.ok(group?.gaps.some(gap => /Two other launcher cases remain unassessed/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /One other launcher case remains unassessed/.test(gap)));
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });
@@ -5653,7 +5653,7 @@ test('Toolkit palette maps the pinned unsupported fallback through both public w
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
-test('Toolkit Case file maps pinned launcher dispatch, synthetic folder expansion and direct HTML handoff', () => {
+test('Toolkit Case file maps pinned dispatch, folder expansion, HTML handoff and scoped move failure', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const toolkit = ledger.sources.toolkit;
   const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
@@ -5667,6 +5667,7 @@ test('Toolkit Case file maps pinned launcher dispatch, synthetic folder expansio
   const folderInventory = { active: 6, skipped: 0 };
   const folderScenario = 'loads a service-faked case file for the routed case and expands its document tree';
   const htmlScenario = 'opens HTML documents directly instead of mounting the media viewer';
+  const moveScenario = 'shows a category update failure and withholds move permission without update ACL';
   const group = ledger.groups.find(item => item.id === 'toolkit-palette-case-file-dispatch');
   const core = {
     projectName: 'chromium',
@@ -5674,6 +5675,9 @@ test('Toolkit Case file maps pinned launcher dispatch, synthetic folder expansio
     file: 'tests/editor/file-view-read.spec.mjs'
   };
   const html = { ...core, title: 'opens an HTML case-file document directly without mounting Media Viewer' };
+  const move = 'Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure';
+  const readOnly = { ...core, title: 'hides Change folder for a read-only document' };
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const current = toolkit.sourceOverlays.find(item => item.revision === revision);
 
   for (const records of [toolkit.testFiles, current?.testFiles]) {
@@ -5687,18 +5691,32 @@ test('Toolkit Case file maps pinned launcher dispatch, synthetic folder expansio
   assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
     [[scenario, 5, 'mapped', [core.title]]]);
   assert.deepEqual([folder.runner, folder.sourceSpecSha256, folder.caseInventory, folder.scenarios],
-    [`Pinned Toolkit Playwright source at ${folderRevision}`, folderHash, folderInventory, [folderScenario, htmlScenario]]);
+    [`Pinned Toolkit Playwright source at ${folderRevision}`, folderHash, folderInventory, [folderScenario, htmlScenario, moveScenario]]);
   assert.deepEqual(folder.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
-    [[folderScenario, 28, 'mapped', [core.title]], [htmlScenario, 38, 'mapped', [html.title]]]);
+    [[folderScenario, 28, 'mapped', [core.title]], [htmlScenario, 38, 'mapped', [html.title]],
+      [moveScenario, 49, 'partial', [move, readOnly.title]]]);
   assert.match(folder.caseMappings[0].note, /collapsed.*expands.*reveals the document through both public wrappers/);
   assert.match(folder.caseMappings[0].note, /route-ID forwarding and live HTTP remain unproven/);
   assert.match(folder.caseMappings[1].note, /exact same-origin fixture URL.*zero rendered Media Viewer hosts/);
   assert.match(folder.caseMappings[1].note, /leaving the correct URL handoff in place fails the no-viewer assertion/);
   assert.match(folder.caseMappings[1].note, /popup navigation, external document URLs and live HTTP remain unverified/);
   assert.ok(group.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L38-L46'));
-  assert.deepEqual(group.core, [core, html].map(id => ({ lane: 'editorDrivers', id })));
+  assert.match(folder.caseMappings[2].note, /untyped \{status: 503\}/);
+  assert.match(folder.caseMappings[2].note, /update=false.*action is absent/);
+  assert.match(folder.caseMappings[2].note, /typed Core HttpErrorResponse with status 503 has a distinct message/);
+  assert.ok(group.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L49-L67'));
+  assert.ok(group.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/mocks/case-file-service.mock.ts#L46-L48'));
+  assert.deepEqual(group.core, [
+    { lane: 'editorDrivers', id: core },
+    { lane: 'editorDrivers', id: html },
+    { lane: 'editorUnit', id: move },
+    { lane: 'editorDrivers', id: readOnly }
+  ]);
   const feature = mapping.features.find(item => item.feature === 'Case editor: migrated case-file folders');
-  for (const contract of [core, html]) {
+  for (const ids of [inventory.editorUnit.required, requiredSpecs, feature?.contracts.editorUnit]) {
+    assert.equal(ids?.filter(item => item === move).length, 1);
+  }
+  for (const contract of [core, html, readOnly]) {
     assert.deepEqual(inventory.editorDrivers.required.filter(item => item.title === contract.title), [contract]);
     assert.deepEqual(feature?.contracts.editorDrivers.filter(item => item.title === contract.title),
       [{ projectName: contract.projectName, title: contract.title }]);

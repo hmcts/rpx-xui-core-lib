@@ -637,6 +637,7 @@
   "Manage case flags labels and keyboard selection uses one tab stop per radio group and submits the arrow-selected flag independently",
   "Advanced search readers uses the original full-editor constructors and shared service tokens",
   "Advanced search readers resolves two file readers through the owning host and retains transport and viewer state on teardown",
+  "Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure",
   "Advanced search readers renders real event history through the exported read scope",
   "Advanced search readers reports the missing caller provider when a host requests file view without it",
   "Advanced search readers shows the host linked-case reason in both existing table directions",
