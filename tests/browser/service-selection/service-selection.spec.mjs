@@ -35,6 +35,23 @@ test('service selection restores matching suggestions after a no-match search', 
   await expect(page.getByRole('option', { name: 'Family', exact: true })).toBeVisible();
 });
 
+test('service search preserves a preselected service and appends the pointer-selected option', async ({ page }) => {
+  await page.goto('/service-selection?directSearch=preselected');
+  const search = page.getByRole('combobox', { name: 'Search services', exact: true });
+  const civil = page.getByRole('option', { name: 'Civil Money Claims', exact: true });
+  const alpha = { key: 'alpha', label: 'Alpha service' };
+  await expect.poll(() => value(page)).toEqual([alpha]);
+
+  await search.fill('ci');
+  await expect(civil).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Alpha service', exact: true })).toHaveCount(0);
+  await search.fill('civil');
+  await expect(civil).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Family Public Law', exact: true })).toHaveCount(0);
+  await civil.click();
+  await expect.poll(() => value(page)).toEqual([alpha, { key: 'civil', label: 'Civil Money Claims' }]);
+});
+
 test('service selection adds a pointer-selected service and clears the search', async ({ page }) => {
   await page.goto('/service-selection');
   const search = page.getByRole('combobox', { name: 'Choose services' });
