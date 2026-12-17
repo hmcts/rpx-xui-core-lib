@@ -7542,6 +7542,54 @@
       "gaps": []
     },
     {
+      "id": "translation-host-http-interceptor",
+      "family": "translation",
+      "contract": "A Welsh translation request resolved through the child module passes through the host class interceptor registered with the root client.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.module.ts",
+          "runner": "Pinned Translation runtime module at b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88",
+          "sourceFileSha256": "e76fd9c46d9f4387e7265df4b1511018d72731c4826eea668406f6c226697cf3",
+          "scenarios": [
+            "The Translation module enables Angular DI interceptors, provides root configuration and service, and has no child-level provider list."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "The pinned runtime module enables the DI interceptor adapter. Manage Organisations supplies /api/translation in forRoot and registers a class interceptor through HTTP_INTERCEPTORS. The synthetic Core TestBed exercises its real root and child modules and substitutes only the Angular HTTP test backend. Focused Chromium on e050e4954 captured one POST to /translations/cy with the exact phrase body, decoded the Welsh reply and observed the host marker at the backend. Removing only the root DI interceptor adapter preserved the request and reply but removed the marker. Positive and restored runs passed.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88/projects/rpx-xui-translation/src/lib/rpx-translation.module.ts#L7-L25",
+        "https://github.com/hmcts/rpx-xui-manage-organisations/blob/8a368bf387f05f9daddd6458889c648a6c08346c/src/app/app.module.ts#L91-L98",
+        "https://github.com/hmcts/rpx-xui-manage-organisations/blob/8a368bf387f05f9daddd6458889c648a6c08346c/src/shared/modules/loader/loader.module.ts#L17-L22",
+        "tests/i18n/provider-scope.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and consuming application owners",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Supplemental runtime source evidence only. The source test inventory and source test mappings are unchanged. Real consumer installation, interceptor behavior, legacy and Core package identity, live translation endpoint and human acceptance remain unverified."
+      ]
+    },
+    {
       "id": "translation-http-fallback-following-request",
       "family": "translation",
       "contract": "Translation: http fallback following request",

@@ -2043,6 +2043,36 @@ test('Node OIDC disabled source cases remain skipped in the pinned crosswalk', (
   assert.equal(new Set(legacy?.caseMappings.flatMap(item => item.coreIds)).size, scenarios.length);
 });
 
+test('Translation host HTTP interceptor evidence uses a pinned runtime module and both required lanes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredEditorSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const id = 'canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module';
+  const path = 'projects/rpx-xui-translation/src/lib/rpx-translation.module.ts';
+  const group = ledger.groups.find(item => item.id === 'translation-host-http-interceptor');
+  const feature = mapping.features.find(item => item.feature === 'Translation');
+  const lanes = ['i18nUnit', 'editorUnit'];
+
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.deepEqual([source.path, source.sourceFileSha256], [path, 'e76fd9c46d9f4387e7265df4b1511018d72731c4826eea668406f6c226697cf3']);
+  assert.equal(source.caseInventory, undefined);
+  assert.equal(source.caseMappings, undefined);
+  assert.ok(!ledger.sources.translation.testFiles.some(item => item.path === path));
+  assert.deepEqual(group.core, lanes.map(lane => ({ lane, id })));
+  for (const lane of lanes) {
+    assert.equal(inventory[lane].required.filter(item => item === id).length, 1);
+    assert.equal(feature?.contracts[lane].filter(item => item === id).length, 1);
+  }
+  assert.equal(requiredEditorSpecs.filter(item => item === id).length, 1);
+  assert.ok(group.evidence.includes('https://github.com/hmcts/rpx-xui-translation/blob/b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88/projects/rpx-xui-translation/src/lib/rpx-translation.module.ts#L7-L25'));
+  assert.ok(group.evidence.includes('https://github.com/hmcts/rpx-xui-manage-organisations/blob/8a368bf387f05f9daddd6458889c648a6c08346c/src/app/app.module.ts#L91-L98'));
+  assert.ok(group.evidence.includes('https://github.com/hmcts/rpx-xui-manage-organisations/blob/8a368bf387f05f9daddd6458889c648a6c08346c/src/shared/modules/loader/loader.module.ts#L17-L22'));
+  assert.match(group.rationale, /preserved the request and reply but removed the marker/);
+  assert.ok(group.gaps.some(gap => /Real consumer installation.*package identity.*live translation endpoint/.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('the pinned Translation test-file inventory is mapped to Core scenarios', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expectedFiles = [
@@ -2061,12 +2091,9 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   assert.ok(Array.isArray(records), 'Translation source inventory must be recorded');
   assert.deepEqual(records.map(record => record.path).sort(), expectedFiles.sort());
 
-  const groups = ledger.groups.filter(group => group.family === 'translation');
-  const referenced = new Set(groups.flatMap(group => group.legacy.map(legacy => legacy.path)));
-  for (const path of expectedFiles) assert.ok(referenced.has(path), `${path}: missing behavior group`);
-  for (const group of groups) {
-    for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
-  }
+  const references = ledger.groups.filter(group => group.family === 'translation').flatMap(group => group.legacy);
+  const referencedTestFiles = new Set(references.filter(source => !source.sourceFileSha256).map(source => source.path));
+  assert.deepEqual([...referencedTestFiles].sort(), expectedFiles);
 });
 
 test('pinned Translation same-reader expiry links to the required Core Gallery Chromium case', () => {
