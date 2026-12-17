@@ -8735,6 +8735,16 @@
       }
     },
     {
+      "feature": "WaysToPay role gating",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'a missing profile'",
+          "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'missing roles'",
+          "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'empty roles'"
+        ]
+      }
+    },
+    {
       "feature": "WaysToPay and Payment History HTTP response rendering",
       "contracts": {
         "editorDrivers": [

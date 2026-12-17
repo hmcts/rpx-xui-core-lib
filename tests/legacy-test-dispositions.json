@@ -1639,8 +1639,13 @@
         },
         {
           "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The no-role WaysToPay case maps to three focused Core editor cases. The authenticated launcher case remains partial and four other launcher scenarios remain unassessed.",
+          "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/linked-case-writer.negative.spec.ts",
@@ -61221,6 +61226,91 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The live reference-data provider and application acceptance are outside this synthetic browser proof. Other file scenarios retain their separate dispositions."
+      ]
+    },
+    {
+      "id": "toolkit-launcher-ways-to-pay-role-gating",
+      "family": "toolkit",
+      "contract": "The public WaysToPay field leaves CCPay unmounted and sends no payment request when the session profile or its roles are absent, or the role list is empty.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "passes the authenticated consumer contract to payments and keeps bad launchers explicit",
+            "does not initialise WaysToPay when the consumer has no payment roles"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "passes the authenticated consumer contract to payments and keeps bad launchers explicit",
+              "sourceLine": 84,
+              "coreIds": [
+                "renders the unpaid WaysToPay service request amount and Review action from payment groups"
+              ],
+              "status": "partial",
+              "note": "The separate asynchronous browser case renders a permitted caseworker service request and Review action through real CCPay. The authenticated launcher composition, its unsupported-field message and its empty-refunds assertion remain open."
+            },
+            {
+              "sourceScenario": "does not initialise WaysToPay when the consumer has no payment roles",
+              "sourceLine": 95,
+              "coreIds": [
+                "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'a missing profile'",
+                "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'missing roles'",
+                "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'empty roles'"
+              ],
+              "status": "mapped",
+              "note": "All three focused Chromium cases passed on the exact replay a1c288e327159bcd9973e985b0a91f45ca350530. They mount the real public WaysToPay field and verify no CCPay child or HTTP request for absent profile, absent roles or empty roles. Broadening only the gate reached real CCPay and failed all three in its nested transactions view when null LOGGEDINUSERROLES was passed to indexOf. The mutation failed before the child and request assertions."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'a missing profile'"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'missing roles'"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'empty roles'"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/payment-read",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core keeps the Toolkit role gate at the public WaysToPay field. The focused Chromium tests load the real CCPay module and use Angular HTTP testing providers.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts",
+        "tests/editor/toolkit-ways-to-pay-role-gating.spec.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit payment integration maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Four other launcher cases remain unassessed in this source file. The authenticated launcher scenario is partially evidenced by the standalone allowed-role browser journey.",
+        "Installed consumer authorization, live payment provider behavior and application adoption remain open."
       ]
     },
     {
