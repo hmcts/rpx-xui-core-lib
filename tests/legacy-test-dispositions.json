@@ -6174,7 +6174,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
               "disposition": "partial",
-              "rationale": "All five source assertions are linked to required Core contracts, including the new privacy rewrite. Runtime parity remains partial because Core accepts existing non-object JSON and Toolkit requires an object profile.",
+              "rationale": "Four source assertions are linked to required Core contracts. The stored-profile cleanup is deferred pending an owner-approved migration of callers, and Core still accepts existing non-object JSON.",
               "sourceSpecSha256": "6ce0a3e8b3163f30bb2eb703425459082d41dec9faae15ef6d345b4f0c3af525",
               "caseInventory": {
                 "active": 5,
@@ -26734,7 +26734,7 @@
     {
       "id": "toolkit-session-storage-guard-activation",
       "family": "toolkit",
-      "contract": "SessionStorageGuard allows absent or valid session data, removes legacy authentication fields from stored profile objects, and reports malformed JSON without logging stored user details.",
+      "contract": "SessionStorageGuard allows absent or valid session data and blocks malformed JSON through the default or injected error route while keeping logged data sanitized.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
@@ -26788,11 +26788,9 @@
             {
               "sourceScenario": "removes sensitive fields left in session storage by an older app version",
               "sourceLine": 30,
-              "coreIds": [
-                "SessionStorageGuard scrubs legacy authentication fields once while preserving the stored user profile"
-              ],
-              "status": "mapped",
-              "note": "Core observes the rewrite of the same storage key, retains profile fields and role assignments, removes the five legacy authentication fields, and performs no second rewrite."
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Core defers this rewrite while ActivityService and PaymentField still read the stored token and subject. Cleanup requires the session capability owners to agree the caller migration and storage-write failure behavior."
             },
             {
               "sourceScenario": "should log via injected logger and navigate to custom route on invalid JSON",
@@ -26827,25 +26825,13 @@
         {
           "lane": "editorUnit",
           "id": "SessionStorageGuard uses the configured error route and logger for malformed JSON"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "SessionStorageGuard scrubs legacy authentication fields once while preserving the stored user profile"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "SessionStorageGuard keeps accepting non-object JSON without rewriting it"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "SessionStorageGuard continues navigation and retries cleanup after a storage write fails"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/session-guard"
       ],
       "disposition": "redesign",
-      "rationale": "The original four outcomes remain linked to required Core contracts. The current source adds the successful privacy rewrite, verified by the direct Core storage call and idempotence assertion. Core retains its existing non-object JSON navigation behavior and separately verifies that a refused cleanup write can be retried without redirecting or logging. Malformed JSON still receives sanitized diagnostics and JSON null is still rejected.",
+      "rationale": "Four current source outcomes remain linked to required Core contracts. Core retains its existing non-object JSON navigation behavior, rejects JSON null, and provides sanitized diagnostics on malformed JSON. Stored-profile cleanup is deferred until its dependent callers and failure behavior are agreed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts#L30-L35",
@@ -26861,7 +26847,7 @@
       "gaps": [
         "Core's sanitized structured logging is intentionally safer than the source logger behavior; owner acceptance remains pending.",
         "Toolkit now rejects arrays and primitive JSON as an invalid stored profile. Core retains acceptance for parsed non-null JSON without rewriting non-object values. Aligning those navigation rules requires a session capability-owner decision.",
-        "Core allows navigation when storage rejects the cleanup write and attempts the rewrite on the next guard call. Toolkit's successful rewrite assertion establishes neither write-failure parity nor consumer acceptance."
+        "Core deliberately leaves the stored profile intact while its activity and payment callers still depend on the stored token and subject. Session capability owners must approve caller migration and storage-write failure behavior before enabling cleanup."
       ]
     },
     {
