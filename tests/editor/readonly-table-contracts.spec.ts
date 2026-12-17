@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
 import { CaseField, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { PaletteService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
-import { FieldReadModule, READ_FIELD_RESOLVER, PALETTE_REGISTRY, ReadComplexFieldCollectionTableComponent, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { FieldReadComponent, FieldReadModule, READ_FIELD_RESOLVER, PALETTE_REGISTRY, ReadComplexFieldCollectionTableComponent, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -110,6 +111,36 @@ describe('Readonly collection table public composition', () => {
     expect(headings(mounted).map(cells)).toEqual([['Alpha', '2'], ['Zulu', '10']]);
   });
 
+  it('renders the source-shaped two-column simple rows through four public readers', async () => {
+    const children = [
+      field('AddressLine2', 'Number'), field('AddressLine1'), field('AddressPostcode', 'Complex'),
+      field('AddressLine4'), field('AddressLine3')
+    ];
+    children.forEach(child => { child.label = child.id === 'AddressPostcode' ? 'Post code' : `Line ${child.id.slice(-1)}`; });
+    children[2].value = 'tw45ed';
+    const definition = Object.assign(field('', 'Complex', children), {
+      label: 'Complex Field', display_context_parameter: '#TABLE(AddressLine1, AddressLine2)',
+      value: [
+        { value: { label: 'SomeLabel', AddressLine1: 'Flat 9', AddressLine2: 222, AddressLine3: 333,
+          AddressLine4: 555, AddressPostcode: { postcode: 'TE45ED' } } },
+        { value: { label: 'Label 1', AddressLine1: 'AAFlat 10', AddressLine2: 111, AddressLine3: 444,
+          AddressLine4: 666, AddressPostcode: { postcode: 'TE45ED' } } }
+      ]
+    });
+    const mounted = await mount(definition);
+    const root = mounted.nativeElement as HTMLElement;
+    const header = root.querySelector('.complex-panel > table.complex-panel-table')!
+      .querySelectorAll(':scope > tbody > tr:first-child > th');
+    expect(header).toHaveLength(3);
+    expect(Array.from(header).slice(0, 2).map(cell => cell.querySelector('span')?.textContent?.trim()))
+      .toEqual(['Line 1', 'Line 2']);
+    expect(headings(mounted)).toHaveLength(2);
+    expect(headings(mounted).map(cells)).toEqual([['Flat 9', '222'], ['AAFlat 10', '111']]);
+    const readers = headings(mounted).flatMap(row => Array.from(row.querySelectorAll('ccd-field-read')))
+      .map(element => element.textContent?.trim());
+    expect(readers).toEqual(['Flat 9', '222', 'AAFlat 10', '111']);
+  });
+
   it('projects declared column order and exact row values through real field readers', async () => {
     const definition = tableField();
     definition.display_context_parameter = '#TABLE(Amount, Name)';
@@ -174,6 +205,49 @@ describe('Readonly collection table public composition', () => {
     expect(secondLink.textContent!.trim()).toBe('6543-2109-8765-4321');
     expect(firstLink.getAttribute('href')).toBe('/v2/case/1234567890123456');
     expect(headings(fixture).map(cells)).toEqual([['Zulu', '10'], ['Alpha', '2']]);
+  });
+
+  it('renders the source-shaped nested company rows through their readers and two case links', async () => {
+    const address = field('BusinessAddress', 'Complex', [
+      field('AddressLine1'), field('AddressLine5'), field('AddressLine4'), field('AddressLine3'), field('AddressLine2')
+    ]);
+    const caseLink = field('SomeCaseLink', 'Complex', [field('CaseReference')]);
+    caseLink.field_type.id = 'CaseLink';
+    const definition = Object.assign(field('Company Details', 'Complex', [field('Name'), caseLink, address, field('VATNumber')]), {
+      display_context_parameter: '#TABLE(Name)',
+      value: [
+        { id: 'company-1', value: { Name: 'Company1', SomeCaseLink: { CaseReference: '1568320010661111' },
+          BusinessAddress: { AddressLine1: '45 Edric House', AddressLine2: 'Page Street', AddressLine4: 'Street4', AddressLine5: 'Street5' },
+          VATNumber: 'GB123456789' } },
+        { id: 'company-2', value: { Name: 'Company2', SomeCaseLink: { CaseReference: '1568320010662222' },
+          BusinessAddress: { AddressLine1: null, AddressLine2: '150 Boyson Road', AddressLine3: 'Blue door',
+            AddressLine4: 'Street6', AddressLine5: 'Street7' }, VATNumber: '' } }
+      ]
+    });
+    const mounted = await mount(definition);
+    const root = mounted.nativeElement as HTMLElement;
+    expect(headings(mounted).map(cells)).toEqual([['Company1'], ['Company2']]);
+    const readers = mounted.debugElement.queryAll(By.directive(FieldReadComponent))
+      .map(element => element.injector.get(FieldReadComponent).caseField);
+    expect(readers.map(({ id, value }) => [id, value])).toEqual([
+      ['Name', 'Company1'],
+      ['AddressLine1', '45 Edric House'],
+      ['AddressLine5', 'Street5'],
+      ['AddressLine4', 'Street4'],
+      ['AddressLine3', undefined],
+      ['AddressLine2', 'Page Street'],
+      ['', 'GB123456789'],
+      ['Name', 'Company2'],
+      ['AddressLine1', undefined],
+      ['AddressLine5', 'Street7'],
+      ['AddressLine4', 'Street6'],
+      ['AddressLine3', 'Blue door'],
+      ['AddressLine2', '150 Boyson Road']
+    ]);
+    const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('ccd-read-case-link-field a'));
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
+      '/v2/case/1568320010661111', '/v2/case/1568320010662222'
+    ]);
   });
 
   for (const type of ['Text', 'RichTextArea']) {

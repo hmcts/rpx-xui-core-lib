@@ -11583,10 +11583,11 @@
               "sourceScenario": "should render a table with a row containing 2 columns for each simple type and 3 columns for each row",
               "coreIds": [
                 "Readonly collection table public composition projects declared column order and exact row values through real field readers",
-                "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows"
+                "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
+                "Readonly collection table public composition renders the source-shaped two-column simple rows through four public readers"
               ],
               "status": "partial",
-              "note": "Core asserts ordered simple headings and values in each row and distinct nested values. The exact expanded header and renderer counts and order, initial sort widgets and vertical metadata are outside these assertions.",
+              "note": "Core now renders the source-shaped two-column fixture with exact headings, two rows and four public reader values. The source also checks initial sort widgets, expanded header and reader order, and vertical metadata; these remain outside this assertion.",
               "sourceLine": 148
             },
             {
@@ -11620,19 +11621,21 @@
               "sourceScenario": "should render all ccd-field-read elements",
               "coreIds": [
                 "Readonly collection table public composition projects declared column order and exact row values through real field readers",
-                "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows"
+                "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
+                "Readonly collection table public composition renders the source-shaped nested company rows through their readers and two case links"
               ],
               "status": "partial",
-              "note": "Core renders distinguishable simple and nested values through real readers. The source count of 13 mock readers and its per-position ID/value checks remain unproven.",
+              "note": "Core now renders the source-shaped two-company fixture through 13 real field readers and checks row-specific links. Core now checks all 13 positional CaseField IDs and values through the public reader instances. The source expects null for the second row AddressLine1, whereas Core normalizes it to undefined, so exact parity remains partial.",
               "sourceLine": 349
             },
             {
               "sourceScenario": "should render all case links",
               "coreIds": [
-                "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows"
+                "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
+                "Readonly collection table public composition renders the source-shaped nested company rows through their readers and two case links"
               ],
-              "status": "partial",
-              "note": "Core checks the exact destination of the link in each persisted row. The source also asserts the exact total of two links. That count remains outside the Core per-row destination assertions.",
+              "status": "mapped",
+              "note": "Core renders exactly two case links for the source-shaped two-company fixture and checks both exact /v2/case destinations.",
               "sourceLine": 381
             },
             {
@@ -11667,6 +11670,14 @@
         {
           "lane": "editorUnit",
           "id": "Readonly collection table public composition sorts Number rows numerically in both directions through the actual header without losing row data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition renders the source-shaped nested company rows through their readers and two case links"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition renders the source-shaped two-column simple rows through four public readers"
         }
       ],
       "entryPoints": [
@@ -11685,7 +11696,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Open evidence includes exact source header and reader counts and order, vertical label metadata, the total number of case links and raw reference text.",
+        "Open evidence includes exact source simple-row headers and sort metadata, the second row null reader value, and raw reference text.",
         "Live consumer navigation, keyboard focus and accessibility are separate acceptance gates."
       ]
     },
@@ -21280,7 +21291,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
-          "runner": "Jasmine Angular unit at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Jasmine Angular unit at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "5d22c46f724b957564eb7100f8a951ea10184891dc63a64ca62839e145e86685",
           "caseInventory": {
             "active": 17,
@@ -21353,12 +21364,14 @@
             },
             {
               "sourceScenario": "should order parties by active PVP first, and not prioritise inactive PVP-only parties",
-              "coreIds": [],
+              "coreIds": [
+                "Case flag summary migration contract prioritises an active PVP party over an inactive PVP-only party"
+              ],
               "coreDrivers": [
                 "Toolkit case flag read workflow renders grouped internal party flags and case-level flags"
               ],
               "status": "partial",
-              "note": "The rendered contract proves the active-PVP party precedes an earlier inactive-PVP-only party; it does not prove the source scenario’s per-party flag-date ordering assertions."
+              "note": "A direct Core assertion proves an active PF0021 party precedes an inactive-PVP-only party and sorts its flag details. The source fixture also asserts other flagsData null, party name and role fields, so the scenario remains partial."
             },
             {
               "sourceScenario": "should extract all flags-related data from the CaseView object, grouping flags by groupId, where flags.details is null",
@@ -21393,20 +21406,22 @@
             {
               "sourceScenario": "should select the correct (i.e. new) flag to display on the summary page, as part of the Create Case Flag journey v1",
               "coreIds": [
-                "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context"
+                "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context",
+                "Case flag summary migration contract selects the new party flag in both Create Case Flag summary versions"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core verifies new-flag extraction in create context, but not the source v1 journey configuration."
+              "status": "mapped",
+              "note": "The direct Core contract exercises this display context and verifies the selected new party flag and retained create context."
             },
             {
               "sourceScenario": "should select the correct (i.e. new) flag to display on the summary page, as part of the Create Case Flag journey v2.1",
               "coreIds": [
-                "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context"
+                "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context",
+                "Case flag summary migration contract selects the new party flag in both Create Case Flag summary versions"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core verifies new-flag extraction in create context, but not the source v2.1 journey configuration."
+              "status": "mapped",
+              "note": "The direct Core contract exercises this display context and verifies the selected new party flag and retained create context."
             },
             {
               "sourceScenario": "should select the correct (i.e. new) flag to display on the summary page, as part of the Request Support journey for legal reps",
@@ -21438,11 +21453,12 @@
             {
               "sourceScenario": "should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Case Flags journey v1",
               "coreIds": [
-                "Case flag summary migration contract uses the selected update flag and overlays the current status and form values"
+                "Case flag summary migration contract uses the selected update flag and overlays the current status and form values",
+                "Case flag summary migration contract selects the saved flag in Manage Case Flags and legal-rep Manage Support contexts"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core verifies selected update data in v2.1 context, not the source v1 journey."
+              "status": "mapped",
+              "note": "The direct Core contract selects the saved party flag in UPDATE context and verifies its detail, field ID and retained display context."
             },
             {
               "sourceScenario": "should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Case Flags journey v2.1",
@@ -21455,10 +21471,12 @@
             },
             {
               "sourceScenario": "should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Support journey for legal reps",
-              "coreIds": [],
+              "coreIds": [
+                "Case flag summary migration contract selects the saved flag in Manage Case Flags and legal-rep Manage Support contexts"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Manage Support legal-representative selected-flag behavior has no direct Core assertion."
+              "status": "mapped",
+              "note": "The direct Core contract selects the saved party flag in UPDATE_EXTERNAL context and verifies its detail, field ID and retained display context."
             },
             {
               "sourceScenario": "should navigate back to form with field state",
@@ -21650,6 +21668,18 @@
             "projectName": "chromium",
             "title": "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract prioritises an active PVP party over an inactive PVP-only party"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract selects the new party flag in both Create Case Flag summary versions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract selects the saved flag in Manage Case Flags and legal-rep Manage Support contexts"
         },
         {
           "lane": "editorUnit",

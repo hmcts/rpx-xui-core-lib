@@ -58,6 +58,67 @@ describe('Case flag summary migration contract', () => {
     expect(component.caseField).toBe(launcherField);
   });
 
+  it('prioritises an active PVP party over an inactive PVP-only party', () => {
+    const { component, route } = makeComponent(PaletteContext.DEFAULT, CaseFlagDisplayContextParameter.UPDATE);
+    const applicant = makeField('applicantFlags', { type: 'Complex', id: 'Flags' }, {
+      partyName: 'Applicant', details: [
+        { id: 'applicant-vulnerability', value: { flagCode: 'VU1', status: CaseFlagStatus.ACTIVE, dateTimeCreated: '2023-01-01T00:00:00.000Z' } },
+        { id: 'applicant-pvp', value: { flagCode: 'PF0021', status: CaseFlagStatus.INACTIVE, dateTimeCreated: '2024-01-01T00:00:00.000Z' } }
+      ]
+    });
+    const respondent = makeField('respondentFlags', { type: 'Complex', id: 'Flags' }, {
+      partyName: 'Respondent', details: [
+        { id: 'respondent-pvp', value: { flagCode: 'PF0021', status: CaseFlagStatus.ACTIVE, dateTimeCreated: '2022-01-01T00:00:00.000Z' } }
+      ]
+    });
+    route.snapshot.data.case.tabs = [{ fields: [makeField('launcher', { type: 'FlagLauncher' }), applicant, respondent] }] as never;
+
+    component.ngOnInit();
+
+    expect(component.partyLevelCaseFlagData.map(({ flags }) => flags.flagsCaseFieldId))
+      .toEqual(['respondentFlags', 'applicantFlags']);
+    expect(component.partyLevelCaseFlagData[0].flags.details[0].flagCode).toBe('PF0021');
+    expect(component.partyLevelCaseFlagData[0].flags.details[0].status).toBe(CaseFlagStatus.ACTIVE);
+    expect(component.partyLevelCaseFlagData[1].flags.details.map(flag => flag.flagCode)).toEqual(['PF0021', 'VU1']);
+  });
+
+  it('selects the new party flag in both Create Case Flag summary versions', () => {
+    for (const displayContext of [CaseFlagDisplayContextParameter.CREATE, CaseFlagDisplayContextParameter.CREATE_2_POINT_1]) {
+      const { component, launcher } = makeComponent(PaletteContext.CHECK_YOUR_ANSWER, displayContext);
+      const flagField = makeField('partyFlags', { type: 'Complex', id: 'Flags' }, {
+        partyName: 'Respondent', details: [
+          { id: 'saved', value: { name: 'Existing flag' } },
+          { value: { name: 'New flag', flagCode: 'NEW' } }
+        ]
+      });
+      flagField.formatted_value = flagField.value;
+      (launcher.component as { selectedFlagsLocation?: unknown }).selectedFlagsLocation = {
+        pathToFlagsFormGroup: 'partyFlags', caseField: flagField
+      };
+      component.formGroup.addControl('partyFlags', Object.assign(new FormControl(null), { caseField: flagField }));
+
+      component.ngOnInit();
+
+      expect(component.flagForSummaryDisplay).toEqual({
+        partyName: 'Respondent', flagDetail: { name: 'New flag', flagCode: 'NEW' }
+      });
+      expect(component.displayContextParameter).toBe(displayContext);
+    }
+  });
+
+  it('selects the saved flag in Manage Case Flags and legal-rep Manage Support contexts', () => {
+    for (const displayContext of [CaseFlagDisplayContextParameter.UPDATE, CaseFlagDisplayContextParameter.UPDATE_EXTERNAL]) {
+      const { component, launcher } = makeComponent(PaletteContext.CHECK_YOUR_ANSWER, displayContext);
+      const selected = { partyName: 'Respondent', flagsCaseFieldId: 'respondentFlags', flagDetail: { id: 'flag-1', name: 'Existing flag' } };
+      (launcher.component as { selectedFlag?: unknown }).selectedFlag = { flagDetailDisplay: selected };
+
+      component.ngOnInit();
+
+      expect(component.flagForSummaryDisplay).toEqual(selected);
+      expect(component.displayContextParameter).toBe(displayContext);
+    }
+  });
+
   it('merges grouped flags when one member has null details', () => {
     const { component, route } = makeComponent(PaletteContext.DEFAULT, CaseFlagDisplayContextParameter.UPDATE);
     const noDetails = makeField('internalFlags', { type: 'Complex', id: 'Flags' }, {
