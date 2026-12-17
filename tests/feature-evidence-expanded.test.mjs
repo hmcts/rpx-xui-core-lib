@@ -996,13 +996,19 @@ test('Toolkit current Case List and flag table keep accessibility limits and ext
   const caseList = assertCurrentSpec(listPath, listHash, 25, listGroup);
   assert.deepEqual(caseList.map(item => [item.sourceLine, item.status]), [
     [105, 'partial'], [112, 'partial'], [124, 'mapped'], [135, 'mapped'],
-    [150, 'partial'], [164, 'partial'], [189, 'partial'], [252, 'partial']
+    [150, 'partial'], [164, 'mapped'], [189, 'mapped'], [252, 'partial']
   ]);
   assert.match(caseList[0].note, /“Select all cases in this list”.*“Select all cases”/);
-  assert.match(caseList[5].note, /exact emitted payload or call count/);
-  assert.match(caseList[6].note, /exact emitted arrays and emission counts/);
+  assert.deepEqual(caseList[5].coreIds, ['case selection emits the exact row arrays once per change']);
+  assert.deepEqual(caseList[6].coreIds, ['select all emits the ordered selected arrays once per toggle']);
+  assert.match(caseList[5].note, /exact row array and empty array.*one event per action/);
+  assert.match(caseList[6].note, /ordered selected-case array and empty array, with one event per toggle/);
   assert.match(caseList[7].note, /disabled-label click/);
   for (const id of new Set(caseList.flatMap(item => item.coreIds))) {
+    if (inventory.unit.required.includes(id)) {
+      assert.ok(listGroup.core.some(item => item.lane === 'unit' && item.id === id), id);
+      continue;
+    }
     const isCaseList = item => item.projectName === 'chromium' && item.title === id &&
       item.file === 'tests/browser/case-list/case-list.spec.mjs';
     assert.ok(inventory.browser.required.some(isCaseList), id);

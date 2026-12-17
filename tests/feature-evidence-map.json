@@ -5113,7 +5113,9 @@
           "an undefined cases input is normalized before selection and rendering",
           "case list emits the requested current page",
           "browser service classifies legacy browser user-agent strings",
-          "case selection uses the configured row ID when case_id is absent"
+          "case selection uses the configured row ID when case_id is absent",
+          "case selection emits the exact row arrays once per change",
+          "select all emits the ordered selected arrays once per toggle"
         ],
         "editorUnit": [
           "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",

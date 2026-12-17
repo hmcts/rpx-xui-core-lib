@@ -6124,7 +6124,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
               "disposition": "partial",
-              "rationale": "The current accessibility cases cover native label association, zero and row-number labels, and selection with colliding IDs. Core retains translated list-specific select-all wording and the gallery observes local checked states and selected counts. The literal source wording and exact mouse-driven emitted arrays and call counts remain partial. See toolkit-case-list-selection-rendering.",
+              "rationale": "The current accessibility cases cover native label association, zero and row-number labels, and selection with colliding IDs. Core retains translated list-specific select-all wording and the gallery observes local checked states and selected counts. Exact selection output arrays and emission counts are covered by registered Core unit contracts; literal source wording and deployed consumer behavior remain partial. See toolkit-case-list-selection-rendering.",
               "sourceSpecSha256": "4c95c3b3372dd9a8f266370464ca5777a6da7dfd2ba929af74a85a97b9a6d4be",
               "caseInventory": {
                 "active": 25,
@@ -32266,19 +32266,19 @@
               "sourceScenario": "should toggle only the case whose associated label is clicked and emit its selection",
               "sourceLine": 164,
               "coreIds": [
-                "case selection and select-all remain independent between list instances"
+                "case selection emits the exact row arrays once per change"
               ],
-              "status": "partial",
-              "note": "The gallery verifies repeated label activation changes only its own list and observes local checked state and selected counts. It does not assert the exact emitted payload or call count on both clicks."
+              "status": "mapped",
+              "note": "The Core unit contract asserts the exact row array and empty array after the two selection changes, with one event per action. It does not claim label association behavior from this unit test."
             },
             {
               "sourceScenario": "should select and deselect all supplied cases through the associated select all label",
               "sourceLine": 189,
               "coreIds": [
-                "case selection and select-all remain independent between list instances"
+                "select all emits the ordered selected arrays once per toggle"
               ],
-              "status": "partial",
-              "note": "Core checks native select-all toggles across pages and between lists. It observes checked states and selected counts while the Toolkit spec also checks exact emitted arrays and emission counts."
+              "status": "mapped",
+              "note": "The Core unit contract asserts the ordered selected-case array and empty array, with one event per toggle. It does not claim associated-label interaction from this unit test."
             },
             {
               "sourceScenario": "should disable the \"select all\" checkbox when there are no shareable Cases",
@@ -32347,6 +32347,14 @@
           "id": "case sharing preserves the pinned Toolkit availability contract"
         },
         {
+          "lane": "unit",
+          "id": "case selection emits the exact row arrays once per change"
+        },
+        {
+          "lane": "unit",
+          "id": "select all emits the ordered selected arrays once per toggle"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
@@ -32400,7 +32408,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open.",
-        "The current source accessibility delta is mapped at the rendered boundary. Literal select-all wording, exact mouse-driven output arrays and emission counts, and deployed consumer evidence remain partial."
+        "The current source accessibility delta is mapped at the rendered boundary. Literal select-all wording, the programmatic disabled-label click and deployed consumer evidence remain partial."
       ]
     },
     {
