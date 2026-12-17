@@ -3369,7 +3369,7 @@ test('current Toolkit case-flag summary preserves source pins and separates disp
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts';
-  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const hash = 'cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a';
   const id = 'Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state';
   const source = ledger.sources.toolkit;
@@ -3387,10 +3387,22 @@ test('current Toolkit case-flag summary preserves source pins and separates disp
   assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory], [hash, records[0].caseInventory]);
   assert.equal(new Set(cases.map(item => item.sourceLine)).size, 40);
   assert.deepEqual(cases.map(item => item.sourceScenario), current?.scenarios);
-  assert.equal(cases.filter(item => item.status === 'mapped').length, 32);
-  assert.deepEqual(cases.filter(item => item.status === 'partial').map(item => item.sourceLine),
-    [190, 204, 217, 235, 320, 351, 495, 593]);
-  for (const line of [251, 274]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [id]]);
+  assert.equal(cases.filter(item => item.status === 'mapped').length, 37);
+  assert.deepEqual(cases.filter(item => item.status === 'partial').map(item => item.sourceLine), [190, 217, 351]);
+  const savedReason = 'Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row';
+  const exactActions = 'Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions';
+  const added = [
+    "Case flag summary rendered contracts renders the saved external Manage reason 'with a saved English comment'",
+    "Case flag summary rendered contracts renders the saved external Manage reason 'without Welsh detail rows'",
+    'Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason'
+  ];
+  for (const line of [251, 274]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [id, savedReason]]);
+  for (const [line, coreId] of [[204, added[0]], [235, savedReason], [320, added[1]], [495, added[2]], [593, exactActions]]) {
+    assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [coreId]]);
+  }
+  assert.match(at(593)?.note ?? '', /second link emits FLAG_UPDATE.*cumulative Jasmine/);
+  assert.ok(group.gaps.some(gap => /FLAG_STATUS.*FLAG_UPDATE.*acceptance/.test(gap)));
+  assert.ok(group.gaps.some(gap => /Welsh reason display in Create.*owner-gated/.test(gap)));
   assert.deepEqual([at(522)?.status, at(522)?.coreIds], ['mapped', [
     'Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions'
   ]]);
@@ -3398,7 +3410,10 @@ test('current Toolkit case-flag summary preserves source pins and separates disp
     group.core.some(contract => contract.lane === 'editorUnit' && contract.id === coreId) &&
     inventory.editorUnit.required.includes(coreId))));
   const feature = mapping.features.find(item => item.feature === 'Case editor: flags and language');
-  assert.ok(requiredSpecs.includes(id) && feature?.contracts.editorUnit.includes(id));
+  for (const coreId of [id, ...added]) {
+    assert.equal(requiredSpecs.filter(item => item === coreId).length, 1);
+    assert.equal(feature?.contracts.editorUnit.filter(item => item === coreId).length, 1);
+  }
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
