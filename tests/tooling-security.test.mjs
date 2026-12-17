@@ -13,7 +13,8 @@ import tseslint from 'typescript-eslint';
 const require = createRequire(import.meta.url);
 const eslint = createRequire(require.resolve('eslint'));
 const configArray = createRequire(eslint.resolve('@eslint/config-array'));
-const estree = createRequire(require.resolve('@typescript-eslint/typescript-estree'));
+const typescriptEslint = createRequire(require.resolve('typescript-eslint'));
+const estree = createRequire(typescriptEslint.resolve('@typescript-eslint/typescript-estree'));
 const cli = createRequire(require.resolve('@angular/cli/package.json'));
 const pacote = createRequire(cli.resolve('pacote'));
 const packageJson = createRequire(pacote.resolve('@npmcli/package-json'));
@@ -32,20 +33,23 @@ async function fixture(/** @type {import('node:test').TestContext} */ t) {
 test('only the reviewed dependency parents receive pinned resolutions', () => {
   const manifest = require('../package.json');
   assert.equal(manifest.devDependencies.eslint, '10.17.0');
-  assert.equal(manifest.devDependencies['typescript-eslint'], '8.75.0');
+  assert.equal(manifest.devDependencies['typescript-eslint'], '8.76.0');
+  assert.equal(require('typescript-eslint/package.json').version, '8.76.0');
+  assert.equal(typescriptEslint('@typescript-eslint/typescript-estree/package.json').version, '8.76.0');
   assert.deepEqual(manifest.resolutions, {
     'prosemirror-history': '1.5.3',
     tar: 'npm:tar@8.1.9',
     'cross-spawn': '7.1.2',
     'semver@npm:7.7.2': 'npm:7.8.6',
     'vite@npm:7.3.7': 'npm:vite@7.3.8',
-    'engine.io-client@npm:6.6.8/ws': '8.23.2',
+    'engine.io-client@npm:6.6.8/ws': '8.23.3',
+    '@vitest/browser@npm:4.1.12/ws': '8.23.3',
     '@hmcts/media-viewer@npm:4.2.50': 'patch:@hmcts/media-viewer@npm%3A4.2.50#~/.yarn/patches/hmcts-media-viewer-4.2.50-date-pipe-types.patch',
     '@ngxmc/datetime-picker@npm:20.1.0': 'patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-core-lifecycle.patch',
     'ng-packagr@npm:20.3.2': 'patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch',
     'eslint@npm:10.17.0/minimatch': '11.0.13',
     '@eslint/config-array@npm:0.23.7/minimatch': '11.0.13',
-    '@typescript-eslint/typescript-estree@npm:8.75.0/minimatch': '11.0.13',
+    '@typescript-eslint/typescript-estree@npm:8.76.0/minimatch': '11.0.13',
     'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.1',
     'ngx-editor@npm:19.0.0-beta.1/prosemirror-history': '1.5.3',
     '@npmcli/package-json@npm:7.0.5/glob': '14.0.9',
