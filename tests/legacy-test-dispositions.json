@@ -10,14 +10,14 @@
       "repository": "https://github.com/hmcts/rpx-xui-common-lib",
       "revision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
       "upstreamSnapshot": {
-        "currentMaster": "1594ec65f6262368fb7e013c773961dd59aecf81",
+        "currentMaster": "6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
         "comparedWithRevision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
-        "commitsAhead": 70,
+        "commitsAhead": 72,
         "specPathCount": 120,
         "specPathManifestSha256": "ac21a9b2c12c8b40428feab141f94da7bc625aaa286ef09a6151f0ac7c568da7",
         "testPathCount": 124,
         "testPathManifestSha256": "ee8aee229f254a318fc78a8b35fb314973689a088f839917c02036c6faa3b2d7",
-        "reviewStatus": "Current test path inventory refreshed; changed runtime/spec behavior is being reconciled by source overlays and remains incomplete."
+        "reviewStatus": "Current test path inventory refreshed at 6451c0ab. Latest accessibility and contact-details templates add Welsh translation bindings; Core content parity is incomplete and remains a follow-on gap."
       },
       "testFiles": [
         {
@@ -1232,7 +1232,7 @@
       "repository": "https://github.com/hmcts/rpx-xui-translation",
       "revision": "674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
       "upstreamSnapshot": {
-        "currentMaster": "b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88",
+        "currentMaster": "759c6264a9f39229ae442a2d6f45f21d3f69f6d7",
         "comparedWithRevision": "674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
         "commitsAhead": 1,
         "testSpecPathCount": 11,
@@ -1351,7 +1351,7 @@
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
       "revision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
       "upstreamSnapshot": {
-        "currentMaster": "b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+        "currentMaster": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
         "comparedWithRevision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "testPathCount": 368,
         "testPathManifestSha256": "a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f",
