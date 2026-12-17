@@ -17,11 +17,12 @@ const flag: FlagDetail = {
   flagStatusReasonChange: 'Synthetic update reason', status: CaseFlagStatus.ACTIVE, flagCode: 'FLAG',
   hearingRelevant: false, path: [], dateTimeCreated: '2026-01-02'
 };
-const savedFlag: FlagDetail = {
+const sourceFlag: FlagDetail = {
   name: 'Flag 1', flagComment: 'First flag', dateTimeCreated: '2026-01-02',
   path: [{ id: '', value: 'Reasonable adjustment' }], hearingRelevant: false,
-  flagCode: 'FL1', status: CaseFlagStatus.ACTIVE, flagUpdateComment: 'Change of status'
+  flagCode: 'FL1', status: CaseFlagStatus.ACTIVE
 };
+const savedFlag = { ...sourceFlag, flagUpdateComment: 'Change of status' };
 const savedWelshDetails = {
   flagComment_cy: 'Flag comment for Welsh', otherDescription_cy: 'Other description for Welsh'
 };
@@ -292,6 +293,10 @@ describe('Case flag summary rendered contracts', () => {
   it('renders pinned Create Case Flag summary rows across six source cases', () => {
     const englishOnly = { name_cy: '', otherDescription_cy: '', subTypeValue_cy: '', flagComment_cy: '' };
     const standardFlag = { ...englishOnly, otherDescription: '', subTypeValue: '' };
+    const createSavedReason: Partial<FlagDetail> = {
+      ...standardFlag, flagStatusReasonChange: undefined,
+      flagUpdateComment: 'Stored reason', flagUpdateComment_cy: 'Stored Welsh reason'
+    };
     const cases = [
       {
         source: 'Create with comments', mode: context.CREATE, header: 'Add flag to', overrides: standardFlag,
@@ -318,10 +323,7 @@ describe('Case flag summary rendered contracts', () => {
       },
       {
         source: 'v2.1 Create with comments', mode: context.CREATE_2_POINT_1, header: 'Add flag to',
-        overrides: {
-          ...standardFlag, flagStatusReasonChange: undefined,
-          flagUpdateComment: 'Stored reason', flagUpdateComment_cy: 'Stored Welsh reason'
-        },
+        overrides: createSavedReason,
         expected: ['Synthetic party', 'Support', 'Original comment', CaseFlagStatus.ACTIVE, 'Stored reason']
       }
     ];
@@ -365,7 +367,7 @@ describe('Case flag summary rendered contracts', () => {
       { mode: context.UPDATE_EXTERNAL, bilingual: false, expected: [step.FLAG_MANAGE_CASE_FLAGS, step.FLAG_UPDATE, step.FLAG_UPDATE] },
       {
         mode: context.CREATE_2_POINT_1, bilingual: true,
-        detail: { ...savedFlag, ...savedWelshDetails, flagUpdateComment: undefined },
+        detail: { ...sourceFlag, ...savedWelshDetails },
         expected: [step.FLAG_LOCATION, step.FLAG_TYPE, step.FLAG_TYPE, step.FLAG_COMMENTS, step.FLAG_COMMENTS, step.FLAG_STATUS]
       },
       {
