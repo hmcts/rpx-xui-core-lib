@@ -4843,7 +4843,8 @@
         ],
         "editorUnit": [
           "Invitation form forwards exact input configuration, validation messages and form group to each child input",
-          "Invitation form forwards the roles form and role error to the permission child"
+          "Invitation form forwards the roles form and role error to the permission child",
+          "Invitation forwards permission errors and preselects each role independently"
         ]
       }
     },

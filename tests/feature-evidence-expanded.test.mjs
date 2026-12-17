@@ -6412,3 +6412,57 @@ test('Toolkit session guard keeps current source coverage partial while profile 
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('Judicial and invitation map pinned scenarios without crediting unsupported outcomes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const invitationId = 'Invitation forwards permission errors and preselects each role independently';
+  const recoveryId = 'Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search';
+  const cases = [
+    {
+      family: 'toolkit', groupId: 'toolkit-judicial-saved-identity',
+      revision: 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts',
+      digest: '4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa',
+      active: 23,
+      mapped: [236, 249, 263, 292, 308, 334, 377, 408],
+      partial: [218, 276, 357, 362, 393, 413, 457, 474, 487, 511, 533],
+      unmapped: [341, 349, 418, 427],
+      confirmedLines: [263, 292, 308], contractId: recoveryId
+    },
+    {
+      family: 'common', groupId: 'common-invite-user-permission-surface',
+      revision: '5647fc267d884cb04356335c8fe3699a0615f8cc',
+      path: 'projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts',
+      digest: '7e5326cc2b31cc664673d62be7489ad1137f60197954bfbfbb23930f1415ba87',
+      active: 4,
+      mapped: [63, 67, 79], partial: [96], unmapped: [],
+      confirmedLines: [63, 67, 79, 96], contractId: invitationId
+    }
+  ];
+
+  for (const entry of cases) {
+    const source = ledger.sources[entry.family];
+    const overlay = source.sourceOverlays.find(item => item.revision === entry.revision)
+      ?.testFiles.find(item => item.path === entry.path);
+    const group = ledger.groups.find(item => item.id === entry.groupId);
+    const legacy = group?.legacy.find(item => item.path === entry.path);
+    const count = { active: entry.active, skipped: 0 };
+    assert.deepEqual([overlay?.sourceSpecSha256, overlay?.caseInventory, overlay?.disposition], [entry.digest, count, 'partial']);
+    assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory, legacy?.caseMappings?.length], [entry.digest, count, entry.active]);
+    assert.equal(group.consumerAcceptance, 'pending');
+    assert.equal(group.owner.acceptance, 'pending');
+    assert.deepEqual(legacy.scenarios, legacy.caseMappings.map(item => item.sourceScenario));
+    for (const status of ['mapped', 'partial', 'unmapped']) {
+      assert.deepEqual(legacy.caseMappings.filter(item => item.status === status).map(item => item.sourceLine), entry[status]);
+    }
+    for (const line of entry.confirmedLines) {
+      assert.deepEqual(legacy.caseMappings.find(item => item.sourceLine === line)?.coreIds, [entry.contractId]);
+    }
+    const coreIds = legacy.caseMappings.flatMap(item => item.coreIds);
+    assert.ok(coreIds.every(id => inventory.editorUnit.required.includes(id)
+      && group.core.some(item => item.lane === 'editorUnit' && item.id === id)));
+  }
+
+  const invitation = mapping.features.find(item => item.feature === 'User invitation');
+  assert.equal(invitation?.contracts.editorUnit.filter(id => id === invitationId).length, 1);
+});
