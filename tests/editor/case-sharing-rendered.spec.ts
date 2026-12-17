@@ -88,7 +88,7 @@ describe('case sharing rendered components', () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule, ReactiveFormsModule, MatAutocompleteModule, NoopAnimationsModule, RouterModule.forRoot([]), ShareCaseModule, SelectedCaseModule],
       declarations: [ShareCaseHostComponent],
-      providers: [provideLocationMocks(), { provide: RpxTranslationService, useValue: {
+      providers: [{ provide: RpxTranslationService, useValue: {
         getTranslation$: (value: string) => of(value),
         getTranslationWithReplacements$: (value: string) => of(value),
         getTranslationWithYesOrNo$: (value: string) => of(value)
@@ -375,6 +375,7 @@ describe('case sharing rendered components', () => {
   });
 
   it('navigates from Change selected case to edit pending access without confirming it', async () => {
+    TestBed.configureTestingModule({ providers: [provideLocationMocks()] });
     const changeLink = '/cases/case-share';
     const completeLink = '/cases/case-share-complete';
     const router = TestBed.inject(Router);
