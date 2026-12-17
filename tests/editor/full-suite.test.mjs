@@ -49,11 +49,16 @@ test('keeps standalone Translation discovery and required evidence separate from
   }
 });
 
-test('shared Native Vitest and Editor receipt tooling executes only in the contracts lane', async () => {
+test('shared receipt tooling and checkbox contracts each execute in their owning lane', async () => {
   const { scripts } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
-  for (const file of ['tests/vitest-evidence.test.mjs', 'tests/editor/evidence-integration.test.mjs']) {
-    const owningCommands = ['test:contracts', 'test:i18n', 'test:editor'].flatMap(command =>
+  const owners = [
+    ['tests/vitest-evidence.test.mjs', 'test:contracts'],
+    ['tests/editor/evidence-integration.test.mjs', 'test:contracts'],
+    ['tests/commonlib-checkbox/contracts.test.mjs', 'test']
+  ];
+  for (const [file, owner] of owners) {
+    const owningCommands = ['test:contracts', 'test:i18n', 'test:editor', 'test'].flatMap(command =>
       scripts[command].split(/\s+/).filter(token => token === file).map(() => command));
-    assert.deepEqual(owningCommands, ['test:contracts']);
+    assert.deepEqual(owningCommands, [owner]);
   }
 });

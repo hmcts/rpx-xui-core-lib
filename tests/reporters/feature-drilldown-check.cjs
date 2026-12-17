@@ -27,7 +27,8 @@ async function verifyFeatureDrilldowns(page, reportedRows) {
   const startedAt = performance.now();
   const toggles = page.locator('#odhin-feature-summary .feature-toggle');
   const { groups, detailRows } = await toggles.evaluateAll(buttons => {
-    const table = window.jQuery('#test-list-table').DataTable();
+    const jquery = Reflect.get(window, 'jQuery');
+    const table = jquery('#test-list-table').DataTable();
     const featureColumn = table.columns().header().toArray().findIndex(cell => cell.textContent.trim() === 'Feature');
     if (featureColumn < 0) throw new Error('The result table has no Feature column');
     const expectedByFeature = new Map();
