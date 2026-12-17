@@ -135,7 +135,7 @@
   },
   "resolutions": {
     "prosemirror-history": "1.5.3",
-    "tar": "npm:tar@8.1.8",
+    "tar": "npm:tar@8.1.9",
     "cross-spawn": "7.1.2",
     "semver@npm:7.7.2": "npm:7.8.6",
     "engine.io-client@npm:6.6.8/ws": "8.23.3",
