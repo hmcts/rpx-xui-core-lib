@@ -12472,6 +12472,91 @@
       ]
     },
     {
+      "id": "toolkit-rich-text-visible-safety-parity",
+      "family": "toolkit",
+      "contract": "Mounted rich-text component form validation rejects obfuscated dangerous visible markup and event handlers while accepting benign tag-like text containing whitespace.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
+          "caseInventory": {
+            "active": 140,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should reject unsafe HTML tags obfuscated with whitespace",
+            "should allow non-dangerous tag-like text containing whitespace",
+            "should reject event handler attributes entered as visible editor text"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should reject unsafe HTML tags obfuscated with whitespace",
+              "sourceLine": 235,
+              "coreIds": [
+                "Toolkit rich-text visible markup safety parity rejects obfuscated dangerous tag-like text in the mounted component form control"
+              ],
+              "status": "mapped",
+              "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+            },
+            {
+              "sourceScenario": "should allow non-dangerous tag-like text containing whitespace",
+              "sourceLine": 259,
+              "coreIds": [
+                "Toolkit rich-text visible markup safety parity allows ordinary tag-like text containing whitespace"
+              ],
+              "status": "mapped",
+              "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+            },
+            {
+              "sourceScenario": "should reject event handler attributes entered as visible editor text",
+              "sourceLine": 266,
+              "coreIds": [
+                "Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text"
+              ],
+              "status": "mapped",
+              "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rich-text visible markup safety parity rejects obfuscated dangerous tag-like text in the mounted component form control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rich-text visible markup safety parity allows ordinary tag-like text containing whitespace"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Three exact active Toolkit cases map to mounted Core component form-control validation. The fixture mounts the component directly; public package import, other source cases and consumer behavior are separate evidence.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "tests/editor/rich-text-visible-safety-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit rich-text capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The other 137 active source cases are not claimed by this mapping; preserve their existing partial dispositions.",
+        "Consumer form, browser and document-generation acceptance remain open."
+      ]
+    },
+    {
       "id": "toolkit-query-details-display-and-response-policy",
       "family": "toolkit",
       "contract": "Query details render typed response and follow-up messages, show caseworker identity only to HMCTS and judiciary users, and emit role-, status- and jurisdiction-aware response decisions.",
