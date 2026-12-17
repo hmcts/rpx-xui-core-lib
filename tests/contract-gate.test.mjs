@@ -437,6 +437,7 @@ const i18nNames = [
   "translation provider lifecycle does not enqueue a phrase whose subscriber leaves during its cache-miss notification",
   "translation provider lifecycle does not recreate a phrase unsubscribed by a sibling during a language change",
   "canonical translation provider scope forChild retains the root HttpClient identity",
+  "canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module",
   "translation real cache recovery purges persisted translations and cancels active writes before a new session",
   "translation real cache recovery does not restore old cache rows when a subscriber purges during response delivery",
   "translation real cache recovery rejects a failed storage purge instead of claiming that the cache was cleared",
