@@ -5540,6 +5540,25 @@ test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only
   assert.ok(inventory.editorUnit.required.includes(contractId));
 });
 
+test('Toolkit QueryListItem deeply nested closure maps to the public Core contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts';
+  const sourceSha = '77dc81493ceb3695d012a1105381302491c64f14527f225f8dbfa29f03c0ce28';
+  const sourceScenario = 'should return CLOSED if deeply nested child is closed';
+  const coreId = 'Query list item migration contract propagates a deeply nested closed child and clears that state when reopened';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-management-native-state-crosswalk');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const matches = group?.sourceCaseCrosswalk.filter(item => item.sourceSpec === sourcePath && item.sourceScenario === sourceScenario);
+
+  assert.equal(source?.sourceSpecSha256, sourceSha);
+  assert.deepEqual(source?.caseInventory, { active: 32, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, sourceSha);
+  assert.deepEqual(matches, [{ sourceSpec: sourcePath, sourceScenario, coreId, status: 'mapped' }]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+  assert.ok(inventory.editorUnit.required.includes(coreId));
+});
+
 test('Toolkit QueryManagementUtils source cases map to required Core contracts with the disabled case retained', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/utils/query-management.utils.spec.ts';
