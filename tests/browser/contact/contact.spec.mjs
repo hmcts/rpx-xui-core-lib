@@ -13,10 +13,21 @@ test('contact details show optional fields and translate labels', async ({ page 
   await expect(contact.getByRole('link', { name: 'Support site' })).toHaveAttribute('href', 'https://example.test/help');
   await expect(contact.locator('.phone')).toHaveText('Phone: 0300 123 4567');
   await expect(contact.locator('.opening-times')).toHaveText('Opening times: Monday to Friday');
-  const response = page.waitForResponse('**/translations/cy');
+  await page.route('**/translations/cy', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    delete json.translations['Help desk'];
+    await route.fulfill({ response, json });
+  });
+  const response = page.waitForResponse(candidate =>
+    candidate.url().endsWith('/translations/cy') && candidate.request().postDataJSON()?.phrases?.includes('Help desk')
+  );
   await page.getByRole('button', { name: 'Cymraeg' }).click();
-  expect((await response).status()).toBe(200);
+  const requestedHelpDesk = await response;
+  expect(requestedHelpDesk.status()).toBe(200);
+  expect(await requestedHelpDesk.json()).not.toHaveProperty(['translations', 'Help desk']);
   await expect(contact.locator('.phone')).toHaveText('Ffôn: 0300 123 4567');
+  await expect(contact.getByRole('heading', { name: 'Help desk', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Clear contact' }).click();
   await expect(contact.locator('.contact-details')).toHaveCount(0);
   await page.getByRole('button', { name: 'Partial contact' }).click();

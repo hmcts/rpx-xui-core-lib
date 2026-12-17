@@ -17738,7 +17738,7 @@
         "@hmcts/rpx-xui-core-lib/ui/contact-details"
       ],
       "disposition": "redesign",
-      "rationale": "Core retains the CommonLib data rendering contract and adds translation, keyboard and Axe coverage through the real browser host. The mapped browser journeys cover both populated and partial data states; consumer adoption remains separate. A supplemental rendered contract exercises the current CommonLib template change for configured contact display values and unchanged link and email destinations.",
+      "rationale": "Core retains the CommonLib data rendering contract and adds translation, keyboard and Axe coverage through the real browser host. The mapped browser journeys cover both populated and partial data states; consumer adoption remains separate. A supplemental rendered contract exercises the current CommonLib template change for configured contact display values and unchanged link and email destinations. The gallery contract additionally exercises the canonical translator with a requested title omitted from the Welsh response.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.spec.ts",
         "tests/browser/contact/contact.spec.mjs",
