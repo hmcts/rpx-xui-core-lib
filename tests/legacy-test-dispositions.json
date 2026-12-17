@@ -219,7 +219,7 @@
             "active": 11,
             "skipped": 0
           },
-          "rationale": "Five scenarios are mapped across common-find-person-caseworker-transport, common-location-search-transport and common-filter-session-reload-and-clear. Three scenarios retain partial mappings and three are unassessed."
+          "rationale": "Five scenarios are mapped across common-find-person-caseworker-transport, common-location-search-transport and common-filter-session-reload-and-clear. Four scenarios retain partial mappings and two are unassessed."
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -1640,7 +1640,7 @@
         {
           "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
           "disposition": "partial",
-          "rationale": "The synthetic Case file folder expansion and direct HTML handoff, and the no-role WaysToPay scenario map to Core. The authenticated launcher case remains partial. Category update and ACL, and the combined launcher and history scenario remain unassessed in this source file.",
+          "rationale": "The synthetic Case file folder expansion and direct HTML handoff, and the no-role WaysToPay scenario map to Core. The category-update and ACL scenario and the authenticated launcher case remain partial. The combined launcher and history scenario remains unassessed in this source file.",
           "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
           "caseInventory": {
             "active": 6,
@@ -6623,13 +6623,36 @@
     {
       "id": "common-checkbox-required",
       "family": "common",
-      "contract": "At least one checked control satisfies the public checkbox validator.",
+      "contract": "At least one checked control satisfies the public checkbox validator. With a minimum of two, replacing a checked boolean with a string makes the form invalid until the boolean is restored.",
       "legacy": [
         {
           "path": "e2e/src/validator-contracts.spec.ts",
           "runner": "Playwright e2e/src via playwright.config.ts; Chromium publisher and separate Firefox/WebKit workflow",
           "scenarios": [
             "checkbox validator requires one checked control and accepts a checked control"
+          ]
+        },
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "validator edge states cover calendar, empty and disabled groups, and non-boolean values"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "validator edge states cover calendar, empty and disabled groups, and non-boolean values",
+              "sourceLine": 175,
+              "coreIds": [
+                "checkbox threshold becomes invalid when checked true is replaced by a string and recovers"
+              ],
+              "status": "partial-subscenario",
+              "note": "Core exercises the public checkbox validator on a real Angular FormGroup. It checks the initial invalid form and the transition at source lines 197–202: two checked booleans make it valid, replacing one with a string makes it invalid with the exact legacy key, and restoring the boolean clears the error. Native positive and restored validation each passed 26 tests against the verified public artifact. Counting truthy values in the compiled artifact fails at the string replacement. The initial below-threshold string injection at lines 195–196, rendered control and status output, and calendar and radio assertions remain outside this contract."
+            }
           ]
         }
       ],
@@ -6652,15 +6675,20 @@
             "projectName": "chromium",
             "title": "keyboard checkbox toggles update real FormGroup validity and submitted errors"
           }
+        },
+        {
+          "lane": "unit",
+          "id": "checkbox threshold becomes invalid when checked true is replaced by a string and recovers"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/forms/validation"
       ],
       "disposition": "redesign",
-      "rationale": "Legacy demo buttons mutate real FormGroup state. Core directly tests the public validator and keeps genuine keyboard/feedback interaction in a browser; no need to recopy demo-button orchestration.",
+      "rationale": "Legacy demo buttons mutate real FormGroup state. Core directly tests the public validator and keeps genuine keyboard/feedback interaction in a browser; no need to recopy demo-button orchestration. The separate configured-minimum FormGroup test provides native evidence for the strict boolean transition in the remaining-coverage scenario.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/validator-contracts.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L194-L202",
         "tests/validation.test.mjs",
         "tests/browser/validation/validation.spec.mjs",
         "tests/feature-evidence-map.json"
@@ -6671,7 +6699,9 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "The remaining-coverage scenario stays partial. The initial below-threshold string injection, rendered control and status output, and adjacent calendar and radio assertions remain unverified by this mapping."
+      ]
     },
     {
       "id": "common-calendar-validity",
@@ -61363,7 +61393,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Two other launcher cases remain unassessed in this source file: category update and ACL, and the combined launcher and history scenario. The authenticated launcher scenario is partially evidenced by the standalone allowed-role browser journey.",
+        "One other launcher case remains unassessed in this source file: the combined launcher and history scenario. The authenticated launcher scenario is partially evidenced by the standalone allowed-role browser journey.",
         "Installed consumer authorization, live payment provider behavior and application adoption remain open."
       ]
     },
@@ -62988,7 +63018,7 @@
     {
       "id": "toolkit-palette-case-file-dispatch",
       "family": "toolkit",
-      "contract": "The public field read and write wrappers dispatch the READONLY CaseFileView launcher, show the Case file heading, and expand a synthetic folder to reveal its document. The public read wrapper hands an allowlisted HTML document URL to the window service and leaves Media Viewer unmounted.",
+      "contract": "The public field read and write wrappers dispatch the READONLY CaseFileView launcher, show the Case file heading, and expand a synthetic folder to reveal its document. The public read wrapper hands an allowlisted HTML document URL to the window service and leaves Media Viewer unmounted. Scoped Core fixtures cover the generic move alert and an update ACL that hides the move action.",
       "legacy": [
         {
           "path": "playwright_tests/tests/palette-dispatch.positive.spec.ts",
@@ -63023,7 +63053,8 @@
           },
           "scenarios": [
             "loads a service-faked case file for the routed case and expands its document tree",
-            "opens HTML documents directly instead of mounting the media viewer"
+            "opens HTML documents directly instead of mounting the media viewer",
+            "shows a category update failure and withholds move permission without update ACL"
           ],
           "caseMappings": [
             {
@@ -63043,6 +63074,16 @@
               ],
               "status": "mapped",
               "note": "Focused Chromium on e050e4954 selects the synthetic HTML document through the public read wrapper, then verifies the exact same-origin fixture URL passed to the window-service double and zero rendered Media Viewer hosts. Setting the viewer document while leaving the correct URL handoff in place fails the no-viewer assertion. Positive and restored runs pass. Actual popup navigation, external document URLs and live HTTP remain unverified."
+            },
+            {
+              "sourceScenario": "shows a category update failure and withholds move permission without update ACL",
+              "sourceLine": 49,
+              "coreIds": [
+                "Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure",
+                "hides Change folder for a read-only document"
+              ],
+              "status": "partial",
+              "note": "The focused Chromium fixture opens Change folder for an authorized reader, selects Wines and asserts the exact category update call, generic alert and document still in Beers. It uses the pinned Toolkit mock shape, an untyped {status: 503}. The message-only control keeps the same update call and fails at the alert assertion. The existing Core read-only browser fixture supplies update=false and proves the action is absent, without replaying the two Toolkit launcher routes. A typed Core HttpErrorResponse with status 503 has a distinct message, and the full consumer journey remains open."
             }
           ]
         }
@@ -63063,6 +63104,18 @@
             "title": "opens an HTML case-file document directly without mounting Media Viewer",
             "file": "tests/editor/file-view-read.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "hides Change folder for a read-only document",
+            "file": "tests/editor/file-view-read.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -63071,7 +63124,7 @@
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "reuse",
-      "rationale": "The Editor browser fixture mounts both public wrappers together with one shared CaseField using the source launcher argument. In the heading control, replacing only the writer registration preserves the read step and removes the Case file heading in write mode. The folder control disables the real toggle and fails to expand the read tree. The HTML control uses the real Core document classification and URL rules and records only the synthetic window-service handoff and rendered viewer state.",
+      "rationale": "The Editor browser fixture mounts both public wrappers together with one shared CaseField using the source launcher argument. In the heading control, replacing only the writer registration preserves the read step and removes the Case file heading in write mode. The folder control disables the real toggle and fails to expand the read tree. The HTML control uses the real Core document classification and URL rules and records only the synthetic window-service handoff and rendered viewer state. The move-failure fixture exercises the real reader dialog and alert with the Toolkit mock shape. The separate read-only fixture proves menu gating.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/palette-dispatch.positive.spec.ts#L5-L10",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L28-L35",
@@ -63079,7 +63132,10 @@
         "tests/editor/file-view-read-host.ts",
         "tests/editor/file-view-read.spec.mjs",
         "tests/contracts.json",
-        "tests/feature-evidence-map.json"
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L49-L67",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/mocks/case-file-service.mock.ts#L46-L48",
+        "tests/editor/search-advanced-read.spec.ts"
       ],
       "owner": {
         "role": "Toolkit palette capability maintainer and SDET",
@@ -63088,7 +63144,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The fixture supplies synthetic categories through the existing service double. Route-ID forwarding, HTTP-backed rendering, actual popup navigation, external document URLs, move actions and consumer application adoption remain unverified by this mapping."
+        "The fixture supplies synthetic categories through the existing service double. Route-ID forwarding, HTTP-backed rendering, actual popup navigation, external document URLs, the full Toolkit launcher read-only and move journey, and consumer application adoption remain unverified by this mapping. Typed HTTP 503 message parity is outside the untyped mock contract."
       ]
     },
     {
