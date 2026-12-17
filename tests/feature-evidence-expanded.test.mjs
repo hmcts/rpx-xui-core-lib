@@ -6410,35 +6410,74 @@ test('CommonLib service-message dates and Toolkit FieldTypeSanitiser map only th
   assert.match(fieldGroup?.gaps.join(' ') ?? '', /Two nested DynamicMultiSelectList source cases remain partial/);
 });
 
-test('Toolkit LoadingService maps shared-spinner cleanup without claiming observable emissions', () => {
+test('Toolkit organisation readers map exact selected identity and formatted address while leaving construction smokes unmapped', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
-  const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
-  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-organisation-readers-parity');
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
+  const feature = mapping.features.find(item => item.feature === 'Case editor: fields and forms');
+  const cases = [
+    ['raw', '831c7dfcbe77e32a0ee94b830ac6f3d722beb33e72456b93e2d31eb49385ae1b'],
+    ['table', '981b640add1de8001757f00ffa2748ab3740ab2d03c91115b5c0a99adcf36c2a']
+  ];
+
+  for (const [variant, hash] of cases) {
+    const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-' + variant + '.component.spec.ts';
+    const id = 'Migrated Toolkit component parity renders the selected organisation through the ' + variant + ' reader';
+    const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const legacy = group?.legacy.find(item => item.path === path);
+    assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], ['partial', hash, { active: 2, skipped: 0 }]);
+    assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [hash, source.caseInventory]);
+    assert.ok(legacy?.runner.endsWith(revision));
+    assert.deepEqual(legacy?.caseMappings, source.caseMappings);
+    assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), [
+      [143, 'should create', 'unmapped', []],
+      [147, 'should read selected organisation', 'mapped', [id]]
+    ]);
+    assert.match(legacy?.caseMappings[1]?.note ?? '', /organisation ID, selected name and complete seven-segment address/);
+    assert.ok(group?.core.some(entry => entry.lane === 'editorUnit' && entry.id === id));
+    assert.ok(inventory.editorUnit.required.includes(id));
+    assert.ok(feature?.contracts.editorUnit.includes(id));
+  }
+
+  assert.ok(group?.evidence.includes('tests/editor/legacy-subject-parity-coverage.spec.ts'));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit LoadingService maps observable token transitions and shared-spinner cleanup', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts';
   const hash = '640a4ea3314f944d484bf759c48bf0a41b2bafcbfb6abc5b3432a816b8957b8a';
-  const id = 'Toolkit LoadingService parity clears the shared spinner after no-argument unregister';
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-loading-service-shared-spinner-cleanup');
   const legacy = group?.legacy.find(item => item.path === path);
+  const classic = 'Search result data transport keeps classic search GET filters and releases its loading token on response';
+  const elastic = 'Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error';
+  const spinner = 'Toolkit LoadingService parity clears the shared spinner after no-argument unregister';
   const scenarios = [
-    'should return observable of true when a token is registered',
-    'should return observable of false when all tokens are unregistered',
-    'should return observable of true when multiple tokens are registered, yet one is unregistered',
-    'should delete stored spinner token and return observable of false'
+    [20, 'should return observable of true when a token is registered', classic],
+    [27, 'should return observable of false when all tokens are unregistered', elastic],
+    [39, 'should return observable of true when multiple tokens are registered, yet one is unregistered', elastic],
+    [60, 'should delete stored spinner token and return observable of false', spinner]
   ];
-  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], [
-    'partial', hash, { active: 4, skipped: 0 }
-  ]);
-  assert.deepEqual(legacy?.scenarios, scenarios);
-  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
-  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['unmapped', 'unmapped', 'unmapped', 'mapped']);
-  assert.deepEqual(legacy?.caseMappings.map(item => item.coreIds), [[], [], [], [id]]);
-  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
-  assert.ok(required.editorUnit.required.includes(id));
-  const feature = featureMap.features.find(item => item.feature === 'Toolkit LoadingService shared-spinner parity');
-  assert.deepEqual(feature?.contracts.editorUnit, [id]);
-  assert.match(group?.gaps.join(' ') ?? '', /three isLoading observable assertions remain unmapped/i);
-  assert.match(legacy?.caseMappings[3]?.note ?? '', /does not subscribe to isLoading|checks only hasSharedSpinner/i);
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], ['mapped', hash, { active: 4, skipped: 0 }]);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [hash, source.caseInventory]);
+  assert.ok(legacy?.runner.endsWith('b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc'));
+  assert.deepEqual(legacy?.scenarios, scenarios.map(([, title]) => title));
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]),
+    scenarios.map(([line, title, id]) => [line, title, 'mapped', [id]]));
+  const ids = [classic, elastic, spinner];
+  assert.deepEqual(group?.core, ids.map(id => ({ lane: 'editorUnit', id })));
+  assert.ok(ids.every(id => inventory.editorUnit.required.includes(id)));
+  const transportFeature = mapping.features.find(item => item.feature === 'Toolkit search results and field rendering');
+  assert.ok([classic, elastic].every(id => transportFeature?.contracts.editorUnit.includes(id)));
+  const spinnerFeature = mapping.features.find(item => item.feature === 'Toolkit LoadingService shared-spinner parity');
+  assert.deepEqual(spinnerFeature?.contracts.editorUnit, [spinner]);
+  assert.ok(group?.evidence.includes('tests/editor/search-result-data.spec.ts'));
+  assert.match(legacy?.caseMappings[2]?.note ?? '', /five timed tokens.*two overlapping tokens/);
+  assert.match(legacy?.caseMappings[3]?.note ?? '', /checks only hasSharedSpinner/);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });
 
 test('Toolkit LabelField pins current form-helper semantics without awarding parity to raw anchors or cached initialization', () => {

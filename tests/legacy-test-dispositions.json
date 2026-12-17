@@ -4087,7 +4087,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The selected-organisation assertion is cross-referenced to rendered Core evidence; the empty component-creation smoke case and exact full address formatting remain unclaimed.",
+          "rationale": "The rendered Core raw reader maps Toolkit’s selected-organisation assertion with exact identity, name and full address-format checks. The construction smoke case remains unmapped.",
           "sourceSpecSha256": "831c7dfcbe77e32a0ee94b830ac6f3d722beb33e72456b93e2d31eb49385ae1b",
           "caseInventory": {
             "active": 2,
@@ -4102,22 +4102,24 @@
               "sourceScenario": "should create",
               "coreIds": [],
               "status": "unmapped",
-              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract.",
+              "sourceLine": 143
             },
             {
               "sourceScenario": "should read selected organisation",
               "coreIds": [
                 "Migrated Toolkit component parity renders the selected organisation through the raw reader"
               ],
-              "status": "partial",
-              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+              "status": "mapped",
+              "note": "Core rejects the decoy and checks the requested organisation ID, selected name and complete seven-segment address string, including the trailing <br>. The selected name and address are also checked in rendered table cells. Core uses its own synthetic organisation data.",
+              "sourceLine": 147
             }
           ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The selected-organisation assertion is cross-referenced to rendered Core evidence; the empty component-creation smoke case and exact full address formatting remain unclaimed.",
+          "rationale": "The rendered Core table reader maps Toolkit’s selected-organisation assertion with exact identity, name and full address-format checks. The construction smoke case remains unmapped.",
           "sourceSpecSha256": "981b640add1de8001757f00ffa2748ab3740ab2d03c91115b5c0a99adcf36c2a",
           "caseInventory": {
             "active": 2,
@@ -4132,15 +4134,17 @@
               "sourceScenario": "should create",
               "coreIds": [],
               "status": "unmapped",
-              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract.",
+              "sourceLine": 143
             },
             {
               "sourceScenario": "should read selected organisation",
               "coreIds": [
                 "Migrated Toolkit component parity renders the selected organisation through the table reader"
               ],
-              "status": "partial",
-              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+              "status": "mapped",
+              "note": "Core rejects the decoy and checks the requested organisation ID, selected name and complete seven-segment address string, including the trailing <br>. The selected name and address are also checked in rendered table cells. Core uses its own synthetic organisation data.",
+              "sourceLine": 147
             }
           ]
         },
@@ -5409,8 +5413,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
-          "disposition": "partial",
-          "rationale": "Only the shared-spinner cleanup assertion is mapped in this bounded slice; the three isLoading observable assertions are outside the contract.",
+          "disposition": "mapped",
+          "rationale": "All four source cases map to existing Core evidence. Search result transport checks the public isLoading observable for registration and cleanup. The shared-spinner contract checks removal of the stored token.",
           "sourceSpecSha256": "640a4ea3314f944d484bf759c48bf0a41b2bafcbfb6abc5b3432a816b8957b8a",
           "caseInventory": {
             "active": 4,
@@ -58673,11 +58677,11 @@
     {
       "id": "toolkit-organisation-readers-parity",
       "family": "toolkit",
-      "contract": "Core raw and table organisation readers select the source identity and render the selected organisation; exact full address formatting remains partial.",
+      "contract": "Core raw and table organisation readers select the requested organisation and render its name and complete seven-segment address.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
-          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "831c7dfcbe77e32a0ee94b830ac6f3d722beb33e72456b93e2d31eb49385ae1b",
           "caseInventory": {
             "active": 2,
@@ -58692,21 +58696,23 @@
               "sourceScenario": "should create",
               "coreIds": [],
               "status": "unmapped",
-              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract.",
+              "sourceLine": 143
             },
             {
               "sourceScenario": "should read selected organisation",
               "coreIds": [
                 "Migrated Toolkit component parity renders the selected organisation through the raw reader"
               ],
-              "status": "partial",
-              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+              "status": "mapped",
+              "note": "Core rejects the decoy and checks the requested organisation ID, selected name and complete seven-segment address string, including the trailing <br>. The selected name and address are also checked in rendered table cells. Core uses its own synthetic organisation data.",
+              "sourceLine": 147
             }
           ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
-          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "981b640add1de8001757f00ffa2748ab3740ab2d03c91115b5c0a99adcf36c2a",
           "caseInventory": {
             "active": 2,
@@ -58721,15 +58727,17 @@
               "sourceScenario": "should create",
               "coreIds": [],
               "status": "unmapped",
-              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract.",
+              "sourceLine": 143
             },
             {
               "sourceScenario": "should read selected organisation",
               "coreIds": [
                 "Migrated Toolkit component parity renders the selected organisation through the table reader"
               ],
-              "status": "partial",
-              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+              "status": "mapped",
+              "note": "Core rejects the decoy and checks the requested organisation ID, selected name and complete seven-segment address string, including the trailing <br>. The selected name and address are also checked in rendered table cells. Core uses its own synthetic organisation data.",
+              "sourceLine": 147
             }
           ]
         }
@@ -58748,10 +58756,10 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Existing Core rendered reader contracts distinguish the requested organisation ID from a decoy and render the selected organisation name and address content. They do not assert every line of the exact formatted address string in Toolkit, and the source `should create` smoke assertions are not behavior contracts.",
+      "rationale": "The Core reader contracts distinguish the requested ID from a decoy and verify the selected name and full address string in the observable result and rendered table cells. The source and Core fixtures use different synthetic organisations with the same address structure.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
         "tests/editor/legacy-subject-parity-coverage.spec.ts",
         "tests/contracts.json"
       ],
@@ -58763,7 +58771,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The source component-creation smoke cases remain unmapped.",
-        "Core rendered evidence does not assert the complete exact formatted address string.",
         "Real consumer adoption and release acceptance remain open."
       ]
     },
@@ -61165,11 +61172,11 @@
     {
       "id": "toolkit-loading-service-shared-spinner-cleanup",
       "family": "toolkit",
-      "contract": "LoadingService removes a registered spinner token from shared spinner state when its public unregister method is called.",
+      "contract": "LoadingService reports whether any tokens are registered and removes the stored spinner token when unregisterSharedSpinner is called.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine at pinned revision aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "640a4ea3314f944d484bf759c48bf0a41b2bafcbfb6abc5b3432a816b8957b8a",
           "caseInventory": {
             "active": 4,
@@ -61184,21 +61191,30 @@
           "caseMappings": [
             {
               "sourceScenario": "should return observable of true when a token is registered",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion checks the isLoading observable after registration; this focused contract does not assert its emission."
+              "coreIds": [
+                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+              ],
+              "status": "mapped",
+              "note": "The classic search contract subscribes to the public isLoading observable and observes [false, true, false]. The registered request token produces the true emission.",
+              "sourceLine": 20
             },
             {
               "sourceScenario": "should return observable of false when all tokens are unregistered",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion checks the isLoading observable after all tokens are unregistered; this focused contract does not assert its emission."
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "mapped",
+              "note": "After elastic search releases its own token on error, unregistering the remaining independent token makes the public isLoading observable return false.",
+              "sourceLine": 27
             },
             {
               "sourceScenario": "should return observable of true when multiple tokens are registered, yet one is unregistered",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion checks the isLoading observable while another token remains registered; this focused contract does not assert its emission."
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "mapped",
+              "note": "After elastic search releases its own token on error, the public isLoading observable stays true while the parallel token remains. Toolkit registers five timed tokens. Core exercises the same behavior with two overlapping tokens.",
+              "sourceLine": 39
             },
             {
               "sourceScenario": "should delete stored spinner token and return observable of false",
@@ -61206,12 +61222,21 @@
                 "Toolkit LoadingService parity clears the shared spinner after no-argument unregister"
               ],
               "status": "mapped",
-              "note": "The source title mentions an observable false value, but its executable assertion checks only hasSharedSpinner() after unregisterSharedSpinner(). Core maps only that public shared-spinner state assertion and makes no isLoading emission claim."
+              "note": "The source title mentions an observable false value, but its executable assertion checks only hasSharedSpinner() after unregisterSharedSpinner(). Core maps only that public shared-spinner state assertion and makes no isLoading emission claim.",
+              "sourceLine": 60
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search result data transport keeps classic search GET filters and releases its loading token on response"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+        },
         {
           "lane": "editorUnit",
           "id": "Toolkit LoadingService parity clears the shared spinner after no-argument unregister"
@@ -61221,9 +61246,10 @@
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "A single required Core contract checks the same public shared-spinner state after unregisterSharedSpinner; the source file remains partial and this mapping does not claim its observable outcomes.",
+      "rationale": "Core observes the public loading transitions during search requests, keeps loading true while a separate token remains and returns false once that token is released. A separate contract verifies shared-spinner cleanup.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
+        "tests/editor/search-result-data.spec.ts",
         "tests/editor/toolkit-loading-service-parity.spec.ts",
         "tests/contracts.json",
         "tests/editor/required-specs.json"
@@ -61235,7 +61261,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The three isLoading observable assertions remain unmapped. The source case title says “return observable of false”, but the test does not subscribe to isLoading; no observable false emission is claimed."
+        "Core exercises two overlapping tokens in the remaining-token scenario. The Toolkit fixture uses five timed registrations. Timing and higher token counts remain outside this proof.",
+        "Consumer runtime and release acceptance remain pending."
       ]
     },
     {
