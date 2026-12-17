@@ -230,3 +230,39 @@ test('renders the READONLY Case file launcher through both public field wrappers
     });
   }
 });
+
+test('opens an HTML case-file document directly without mounting Media Viewer', async ({ page }) => {
+  const filename = 'Lager history.html';
+  const documentPath = '/fixtures/printable.html';
+  await page.addInitScript(({ filename, documentPath }) => {
+    sessionStorage.setItem('core-file-view-documents', JSON.stringify({
+      case_version: 7,
+      categories: [{
+        category_id: 'beers',
+        category_name: 'Beers',
+        category_order: 1,
+        documents: [{
+          document_filename: filename,
+          document_binary_url: new URL(documentPath, location.origin).href,
+          attribute_path: 'caseDocuments.lagerHistory',
+          upload_timestamp: '2026-11-03T12:00:00.000Z',
+          content_type: 'text/html'
+        }],
+        sub_categories: []
+      }],
+      uncategorised_documents: []
+    }));
+  }, { filename, documentPath });
+  await page.goto('/?file-view-read&case-file-palette&case-file-media');
+
+  const viewer = page.locator('ccd-field-read ccd-case-file-view-field');
+  const tree = viewer.getByRole('tree', { name: 'Case documents', exact: true });
+  await tree.getByRole('button', { name: 'Beers folder, 1 documents', exact: true }).click();
+  const htmlDocument = tree.getByRole('button', { name: filename, exact: true });
+  await htmlDocument.click();
+  await expect(htmlDocument).toHaveClass(/(?:^|\s)node--selected(?:\s|$)/);
+
+  const windowActions = await page.evaluate(() => Reflect.get(window, '__coreFileViewWindowActions'));
+  expect(windowActions).toEqual([{ action: 'openOnNewTab', url: new URL(documentPath, page.url()).href }]);
+  await expect(viewer.locator('mv-media-viewer')).toHaveCount(0);
+});
