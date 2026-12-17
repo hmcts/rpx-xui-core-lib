@@ -18,6 +18,7 @@
       "rejects truthy non-boolean values",
       "rejects fewer than the configured minimum",
       "accepts the exact configured minimum",
+      "checkbox threshold becomes invalid when checked true is replaced by a string and recovers",
       "accepts zero when zero is explicitly required",
       "rejects use on a non-group control with a clear error",
       "date validator accepts an ordinary valid calendar date",
@@ -3855,6 +3856,7 @@
       "translation provider lifecycle does not enqueue a phrase whose subscriber leaves during its cache-miss notification",
       "translation provider lifecycle does not recreate a phrase unsubscribed by a sibling during a language change",
       "canonical translation provider scope forChild retains the root HttpClient identity",
+      "canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module",
       "translation real cache recovery purges persisted translations and cancels active writes before a new session",
       "translation real cache recovery does not restore old cache rows when a subscriber purges during response delivery",
       "translation real cache recovery rejects a failed storage purge instead of claiming that the cache was cleared",
@@ -4307,6 +4309,11 @@
       {
         "projectName": "chromium",
         "title": "renders the READONLY Case file launcher through both public field wrappers",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "opens an HTML case-file document directly without mounting Media Viewer",
         "file": "tests/editor/file-view-read.spec.mjs"
       },
       {
@@ -4903,6 +4910,11 @@
         "projectName": "chromium",
         "title": "shows the empty Payment History and recent-payment warning",
         "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "renders Order Summary fee and total alongside empty Payment History through the CCD field readers",
+        "file": "tests/editor/runner.spec.mjs"
       }
     ]
   },
@@ -5224,6 +5236,9 @@
       "Payment bindings migration contract passes the existing ways-to-pay input values through to payment",
       "Installed payment component input contract retains legacy wrapper values when initialising the payment component",
       "Payment bindings migration contract does not create ways-to-pay when the user has no roles",
+      "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'a missing profile'",
+      "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'missing roles'",
+      "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'empty roles'",
       "Address lookup migration contract uses the postcode lookup and formats returned address lines",
       "Address lookup migration contract preserves RD06 address lines and the Welsh country name",
       "Editor alert migration contract maps success and warning alert types to their legacy icon classes",
@@ -5544,6 +5559,7 @@
       "Manage case flags labels and keyboard selection uses one tab stop per radio group and submits the arrow-selected flag independently",
       "Advanced search readers uses the original full-editor constructors and shared service tokens",
       "Advanced search readers resolves two file readers through the owning host and retains transport and viewer state on teardown",
+      "Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure",
       "Advanced search readers renders real event history through the exported read scope",
       "Advanced search readers reports the missing caller provider when a host requests file view without it",
       "Advanced search readers shows the host linked-case reason in both existing table directions",
@@ -7113,6 +7129,7 @@
       "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
       "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids",
       "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes",
+      "case sharing rendered components navigates from Change selected case to edit pending access without confirming it",
       "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page",
       "case sharing rendered components selects an assigned person through the rendered remove-from-all-cases control",
       "case sharing rendered components renders linked and unlinked error messages, then switches to a warning without a stale title",
@@ -7206,6 +7223,7 @@
       "translation provider lifecycle does not enqueue a phrase whose subscriber leaves during its cache-miss notification",
       "translation provider lifecycle does not recreate a phrase unsubscribed by a sibling during a language change",
       "canonical translation provider scope forChild retains the root HttpClient identity",
+      "canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module",
       "Workbasket Filters component contracts keeps an existing alert when the renderer applies filters",
       "Workbasket Filters component contracts does not restore or retain workbasket criteria owned by another user",
       "Workbasket Filters component contracts discards unowned legacy values and skips persistence when the owner is unknown",
@@ -7919,6 +7937,7 @@
       "Address lookup migration contract preserves every postcode result in service order while normalizing each record",
       "Address lookup migration contract shifts remaining lines upward and removes null or empty source fields",
       "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller",
+      "CommonLib AddressService postcode transport returns all 20 postcode lookup records in response order",
       "Toolkit ReadRichTextArea rendered parity renders supplied rich text HTML through the public read field",
       "Toolkit ReadRichTextArea rendered parity renders indentation, nested lists and matching read typography",
       "Toolkit ReadRichTextArea rendered parity preserves lettered, Roman and continued list numbering",

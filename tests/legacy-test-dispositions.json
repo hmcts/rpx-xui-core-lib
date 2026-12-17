@@ -10,14 +10,14 @@
       "repository": "https://github.com/hmcts/rpx-xui-common-lib",
       "revision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
       "upstreamSnapshot": {
-        "currentMaster": "1594ec65f6262368fb7e013c773961dd59aecf81",
+        "currentMaster": "6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
         "comparedWithRevision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
-        "commitsAhead": 70,
+        "commitsAhead": 72,
         "specPathCount": 120,
         "specPathManifestSha256": "ac21a9b2c12c8b40428feab141f94da7bc625aaa286ef09a6151f0ac7c568da7",
         "testPathCount": 124,
         "testPathManifestSha256": "ee8aee229f254a318fc78a8b35fb314973689a088f839917c02036c6faa3b2d7",
-        "reviewStatus": "Current test path inventory refreshed; changed runtime/spec behavior is being reconciled by source overlays and remains incomplete."
+        "reviewStatus": "Current test path inventory refreshed at 6451c0ab. Latest accessibility and contact-details templates add Welsh translation bindings; Core content parity is incomplete and remains a follow-on gap."
       },
       "testFiles": [
         {
@@ -219,7 +219,7 @@
             "active": 11,
             "skipped": 0
           },
-          "rationale": "Five scenarios are mapped across common-find-person-caseworker-transport, common-location-search-transport and common-filter-session-reload-and-clear. Three scenarios retain partial mappings and three are unassessed."
+          "rationale": "Five scenarios are mapped across common-find-person-caseworker-transport, common-location-search-transport and common-filter-session-reload-and-clear. Four scenarios retain partial mappings and two are unassessed."
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -874,7 +874,7 @@
             "should expect both addressLine1 and addressLine2 populated",
             "should expect addressLine1 and addressLine2 to be in capital case"
           ],
-          "rationale": "Six of nine active assertions map to required Core AddressService/AddressParser contracts for multiple ordered results, populated normalized lines and postcodes, null/empty cleanup, and line shifting; service construction and exact source-fixture cardinality remain partial, and the capitalization helper is defective and unclaimed. A supplementary Core contract checks Welsh output even though the source AddressService file does not assert it."
+          "rationale": "Eight of nine active assertions map to required Core contracts, including public AddressService injection through Angular TestBed and the source cardinality of 20 with synthetic postcode records. The defective capitalization helper stays unmapped. Welsh output is supplementary Core evidence."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/case-sharing-state/case-sharing-state.service.spec.ts",
@@ -1216,7 +1216,7 @@
       "repository": "https://github.com/hmcts/rpx-xui-translation",
       "revision": "674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
       "upstreamSnapshot": {
-        "currentMaster": "b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88",
+        "currentMaster": "759c6264a9f39229ae442a2d6f45f21d3f69f6d7",
         "comparedWithRevision": "674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
         "commitsAhead": 1,
         "testSpecPathCount": 11,
@@ -1335,7 +1335,7 @@
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
       "revision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
       "upstreamSnapshot": {
-        "currentMaster": "b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+        "currentMaster": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
         "comparedWithRevision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "testPathCount": 368,
         "testPathManifestSha256": "a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f",
@@ -1639,8 +1639,13 @@
         },
         {
           "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "The synthetic Case file folder expansion and direct HTML handoff, and the no-role WaysToPay scenario map to Core. The category-update and ACL scenario and the authenticated launcher case remain partial. The combined launcher and history scenario remains unassessed in this source file.",
+          "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/linked-case-writer.negative.spec.ts",
@@ -1831,8 +1836,16 @@
         },
         {
           "path": "playwright_tests/tests/viewer-payment.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "618327c1b23e002e47ced6a85d66a83b8656eddb6457c15c32b6ec940d4d4857",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders order summary values and payment warning"
+          ],
+          "rationale": "The sole source case maps to a required Core Editor browser contract for the public CCD field readers composing the Order Summary and empty Payment History with the CCPay child."
         },
         {
           "path": "playwright_tests/tests/workflow-contract.negative.spec.ts",
@@ -6610,13 +6623,36 @@
     {
       "id": "common-checkbox-required",
       "family": "common",
-      "contract": "At least one checked control satisfies the public checkbox validator.",
+      "contract": "At least one checked control satisfies the public checkbox validator. With a minimum of two, replacing a checked boolean with a string makes the form invalid until the boolean is restored.",
       "legacy": [
         {
           "path": "e2e/src/validator-contracts.spec.ts",
           "runner": "Playwright e2e/src via playwright.config.ts; Chromium publisher and separate Firefox/WebKit workflow",
           "scenarios": [
             "checkbox validator requires one checked control and accepts a checked control"
+          ]
+        },
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "validator edge states cover calendar, empty and disabled groups, and non-boolean values"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "validator edge states cover calendar, empty and disabled groups, and non-boolean values",
+              "sourceLine": 175,
+              "coreIds": [
+                "checkbox threshold becomes invalid when checked true is replaced by a string and recovers"
+              ],
+              "status": "partial-subscenario",
+              "note": "Core exercises the public checkbox validator on a real Angular FormGroup. It checks the initial invalid form and the transition at source lines 197–202: two checked booleans make it valid, replacing one with a string makes it invalid with the exact legacy key, and restoring the boolean clears the error. Native positive and restored validation each passed 26 tests against the verified public artifact. Counting truthy values in the compiled artifact fails at the string replacement. The initial below-threshold string injection at lines 195–196, rendered control and status output, and calendar and radio assertions remain outside this contract."
+            }
           ]
         }
       ],
@@ -6639,15 +6675,20 @@
             "projectName": "chromium",
             "title": "keyboard checkbox toggles update real FormGroup validity and submitted errors"
           }
+        },
+        {
+          "lane": "unit",
+          "id": "checkbox threshold becomes invalid when checked true is replaced by a string and recovers"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/forms/validation"
       ],
       "disposition": "redesign",
-      "rationale": "Legacy demo buttons mutate real FormGroup state. Core directly tests the public validator and keeps genuine keyboard/feedback interaction in a browser; no need to recopy demo-button orchestration.",
+      "rationale": "Legacy demo buttons mutate real FormGroup state. Core directly tests the public validator and keeps genuine keyboard/feedback interaction in a browser; no need to recopy demo-button orchestration. The separate configured-minimum FormGroup test provides native evidence for the strict boolean transition in the remaining-coverage scenario.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/validator-contracts.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L194-L202",
         "tests/validation.test.mjs",
         "tests/browser/validation/validation.spec.mjs",
         "tests/feature-evidence-map.json"
@@ -6658,7 +6699,9 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "The remaining-coverage scenario stays partial. The initial below-threshold string injection, rendered control and status output, and adjacent calendar and radio assertions remain unverified by this mapping."
+      ]
     },
     {
       "id": "common-calendar-validity",
@@ -7527,6 +7570,54 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "translation-host-http-interceptor",
+      "family": "translation",
+      "contract": "A Welsh translation request resolved through the child module passes through the host class interceptor registered with the root client.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.module.ts",
+          "runner": "Pinned Translation runtime module at b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88",
+          "sourceFileSha256": "e76fd9c46d9f4387e7265df4b1511018d72731c4826eea668406f6c226697cf3",
+          "scenarios": [
+            "The Translation module enables Angular DI interceptors, provides root configuration and service, and has no child-level provider list."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "canonical translation provider scope applies the host HTTP interceptor to a Welsh request from a child translation module"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "The pinned runtime module enables the DI interceptor adapter. Manage Organisations supplies /api/translation in forRoot and registers a class interceptor through HTTP_INTERCEPTORS. The synthetic Core TestBed exercises its real root and child modules and substitutes only the Angular HTTP test backend. Focused Chromium on e050e4954 captured one POST to /translations/cy with the exact phrase body, decoded the Welsh reply and observed the host marker at the backend. Removing only the root DI interceptor adapter preserved the request and reply but removed the marker. Positive and restored runs passed.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/b0ddc3853739d385d4a3fbf0fe43ccb4ed413c88/projects/rpx-xui-translation/src/lib/rpx-translation.module.ts#L7-L25",
+        "https://github.com/hmcts/rpx-xui-manage-organisations/blob/8a368bf387f05f9daddd6458889c648a6c08346c/src/app/app.module.ts#L91-L98",
+        "https://github.com/hmcts/rpx-xui-manage-organisations/blob/8a368bf387f05f9daddd6458889c648a6c08346c/src/shared/modules/loader/loader.module.ts#L17-L22",
+        "tests/i18n/provider-scope.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and consuming application owners",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Supplemental runtime source evidence only. The source test inventory and source test mappings are unchanged. Real consumer installation, interceptor behavior, legacy and Core package identity, live translation endpoint and human acceptance remain unverified."
+      ]
     },
     {
       "id": "translation-http-fallback-following-request",
@@ -21440,11 +21531,12 @@
           "caseMappings": [
             {
               "sourceScenario": "should be created with all the dependencies",
+              "sourceLine": 31,
               "coreIds": [
-                "Address lookup migration contract uses the postcode lookup and formats returned address lines"
+                "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
               ],
-              "status": "partial",
-              "note": "The Core test constructs AddressesService with HTTP and configuration dependencies and verifies a real service response; it does not exercise TestBed injector registration as the source construction smoke does."
+              "status": "mapped",
+              "note": "Angular TestBed injector registration resolves Core's public AddressService with HttpClient and a synthetic HTTP testing backend. The 503 contract exercises the injected service."
             },
             {
               "sourceScenario": "should return least one addresses from a given postcode",
@@ -21456,11 +21548,12 @@
             },
             {
               "sourceScenario": "should return all addresses from a given postcode location",
+              "sourceLine": 40,
               "coreIds": [
-                "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
+                "CommonLib AddressService postcode transport returns all 20 postcode lookup records in response order"
               ],
-              "status": "partial",
-              "note": "Core asserts the order and cardinality of a controlled three-record response; it does not reproduce the source fixture's literal 20-result count."
+              "status": "mapped",
+              "note": "Core's public AddressService receives 20 synthetic DPA records through the Angular HTTP testing backend and retains all 20 in order, matching the source fixture's result count."
             },
             {
               "sourceScenario": "should return addresses with either addressLine1 or addressLine2 populated",
@@ -21556,6 +21649,14 @@
         {
           "lane": "editorUnit",
           "id": "Address lookup migration contract preserves RD06 address lines and the Welsh country name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib AddressService postcode transport returns all 20 postcode lookup records in response order"
         }
       ],
       "entryPoints": [
@@ -21563,7 +21664,11 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. For the pinned CommonLib AddressService suite, Core's direct service tests cover multiple ordered results, normalized address lines and postcodes, null/empty cleanup, and line shifting. Constructor wiring is partial because the Core test constructs the service directly rather than through TestBed. A separate Core parser test also verifies Welsh country output, but the AddressService source file does not assert Welsh output. The source's literal 20-result count remains partial, and its capitalization helper is defective. The pinned CommonLib component helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
+      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. For the pinned CommonLib AddressService suite, Core's direct service tests cover multiple ordered results, normalized address lines and postcodes, null/empty cleanup, and line shifting. The injected public AddressService also preserves all 20 synthetic postcode results. The separate Core parser check for Welsh country output is supplementary. The source capitalization helper is defective. The pinned CommonLib component helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/address/address.service.spec.ts#L31-L43",
+        "tests/editor/common-address-service-transport.spec.ts"
+      ],
       "owner": {
         "role": "CommonLib address capability maintainer and SDET",
         "acceptance": "pending",
@@ -21571,11 +21676,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source service's exact 20-result fixture count is not asserted by the three-result browser fixture.",
         "The source service capitalization assertion is defective: its helper returns a function and the test checks that function's truthiness; no legacy capitalization parity is claimed.",
-        "The Core service construction test bypasses Angular TestBed injector registration.",
         "The source write-address-inputs errorsPresent property is internal-only and is not asserted through the public host.",
-        "The three-result Core service fixture does not reproduce the source service fixture's 20-result cardinality.",
         "Synthetic provider responses do not establish live provider behavior, consuming-application integration or production Welsh content."
       ]
     },
@@ -26629,6 +26731,10 @@
           "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"
         },
         {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components navigates from Change selected case to edit pending access without confirming it"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
@@ -26643,14 +26749,16 @@
         "@hmcts/rpx-xui-core-lib/case/share-case"
       ],
       "disposition": "redesign",
-      "rationale": "Existing native and rendered contracts map all five pinned behavior themes, including the no-user state, pending confirmation, emitted outputs and the exact accessible name of the change link. Consumer route behavior remains outside the gallery.",
+      "rationale": "Existing native and rendered contracts map all five pinned behavior themes, including the no-user state, pending confirmation, emitted outputs and the exact accessible name of the change link. Supplemental Chromium evidence clicks the CommonLib-shaped Change selected case link in the Core confirmation view and uses the two route values from the pinned Webapp template. The test router reaches its edit destination and pending additions and removals remain unchanged. The pinned source specs do not assert this route transition.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/selected-case.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
         "tests/editor/case-sharing-rendered.spec.ts",
         "tests/contracts.json",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/selected-case.spec.ts#L5-L13",
-        "tests/browser/selected-cases/share-case.spec.mjs"
+        "tests/browser/selected-cases/share-case.spec.mjs",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.html#L8-L11",
+        "https://github.com/hmcts/rpx-xui-webapp/blob/0f6e6ac11506312eeb3c1a6953fce6c463dd0b25/src/cases/containers/case-share-confirm/case-share-confirm.component.html#L7-L11"
       ],
       "owner": {
         "role": "CommonLib case-sharing maintainer and SDET",
@@ -26659,7 +26767,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Real consumer routing, persistence and human acceptance remain unverified."
+        "The route destination is a Core test-host fixture. Real consumer routing, API integration, persistence and human acceptance remain unverified."
       ]
     },
     {
@@ -61205,9 +61313,94 @@
       ]
     },
     {
+      "id": "toolkit-launcher-ways-to-pay-role-gating",
+      "family": "toolkit",
+      "contract": "The public WaysToPay field leaves CCPay unmounted and sends no payment request when the session profile or its roles are absent, or the role list is empty.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "passes the authenticated consumer contract to payments and keeps bad launchers explicit",
+            "does not initialise WaysToPay when the consumer has no payment roles"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "passes the authenticated consumer contract to payments and keeps bad launchers explicit",
+              "sourceLine": 84,
+              "coreIds": [
+                "renders the unpaid WaysToPay service request amount and Review action from payment groups"
+              ],
+              "status": "partial",
+              "note": "The separate asynchronous browser case renders a permitted caseworker service request and Review action through real CCPay. The authenticated launcher composition, its unsupported-field message and its empty-refunds assertion remain open."
+            },
+            {
+              "sourceScenario": "does not initialise WaysToPay when the consumer has no payment roles",
+              "sourceLine": 95,
+              "coreIds": [
+                "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'a missing profile'",
+                "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'missing roles'",
+                "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'empty roles'"
+              ],
+              "status": "mapped",
+              "note": "All three focused Chromium cases passed on the exact replay a1c288e327159bcd9973e985b0a91f45ca350530. They mount the real public WaysToPay field and verify no CCPay child or HTTP request for absent profile, absent roles or empty roles. In the prior isolated control on 1d53c2366c55ea06400637727893ff8cc1822697, the focused spec and production payment entry source matched the replay. Broadening only the gate reached real CCPay and failed all three in its nested transactions view when null LOGGEDINUSERROLES was passed to indexOf. The mutation failed before the child and request assertions."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'a missing profile'"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'missing roles'"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'empty roles'"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/payment-read",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core keeps the Toolkit role gate at the public WaysToPay field. The focused Chromium tests load the real CCPay module and use Angular HTTP testing providers.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts",
+        "tests/editor/toolkit-ways-to-pay-role-gating.spec.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit payment integration maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "One other launcher case remains unassessed in this source file: the combined launcher and history scenario. The authenticated launcher scenario is partially evidenced by the standalone allowed-role browser journey.",
+        "Installed consumer authorization, live payment provider behavior and application adoption remain open."
+      ]
+    },
+    {
       "id": "toolkit-payment-rendered-ways-to-pay",
       "family": "toolkit",
-      "contract": "The public WaysToPay reader renders empty guidance and unpaid service requests. The public Payment History reader renders returned payment details and the empty-history state with its warning.",
+      "contract": "The public WaysToPay reader renders empty guidance and unpaid service requests. The public Payment History reader renders returned details and the empty-history warning. Public CCD field readers can display that empty history alongside Order Summary fee and total values.",
       "legacy": [
         {
           "path": "playwright_tests/tests/payment-contract.negative.spec.ts",
@@ -61265,6 +61458,27 @@
               "note": "The actual CCPay row renders the returned reference, amount, status and date. Changing only the synthetic amount made the existing row fail the amount assertion."
             }
           ]
+        },
+        {
+          "path": "playwright_tests/tests/viewer-payment.positive.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "618327c1b23e002e47ced6a85d66a83b8656eddb6457c15c32b6ec940d4d4857",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders order summary values and payment warning"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "renders order summary values and payment warning",
+              "sourceLine": 5,
+              "coreId": "renders Order Summary fee and total alongside empty Payment History through the CCD field readers",
+              "status": "mapped",
+              "note": "Public CCD field readers render the Order Summary table, Application fee and Total at £100.00 each, and one actual CCPay child with Payments, the warning and No payments recorded after an intercepted synthetic empty response."
+            }
+          ]
         }
       ],
       "core": [
@@ -61299,16 +61513,26 @@
             "title": "shows the empty Payment History and recent-payment warning",
             "file": "tests/editor/runner.spec.mjs"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders Order Summary fee and total alongside empty Payment History through the CCD field readers",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/case/payment-read"
+        "@hmcts/rpx-xui-core-lib/case/payment-read",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The Editor mounts both public Core payment readers and the installed CCPay 6.5.28 component with intercepted synthetic same-origin responses.",
+      "rationale": "The Editor exercises public Core payment readers, including the combined public CCD field-reader view with the installed CCPay 6.5.28 component and intercepted synthetic same-origin responses.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/payment-contract.negative.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/payment-contract.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/viewer-payment.positive.spec.ts",
         "tests/editor/payment-read-host.ts",
         "tests/editor/payment-read-browser-fixture.mjs",
         "tests/editor/runner.spec.mjs"
@@ -61321,7 +61545,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Review navigation, payment and refund actions, and deployed consumer routes, authorization and provider wiring remain outside this proof.",
-        "The combined Order Summary and Payment History view remains separate from these individual payment-reader contracts.",
         "CCPay 6.5.28-v6 and the Angular 22 and GOV.UK Frontend 6.4 consumer cohorts remain outside this proof."
       ]
     },
@@ -62795,7 +63018,7 @@
     {
       "id": "toolkit-palette-case-file-dispatch",
       "family": "toolkit",
-      "contract": "The public field read and write wrappers dispatch the READONLY CaseFileView launcher and show the Case file heading.",
+      "contract": "The public field read and write wrappers dispatch the READONLY CaseFileView launcher, show the Case file heading, and expand a synthetic folder to reveal its document. The public read wrapper hands an allowlisted HTML document URL to the window service and leaves Media Viewer unmounted. Scoped Core fixtures cover the generic move alert and an update ACL that hides the move action.",
       "legacy": [
         {
           "path": "playwright_tests/tests/palette-dispatch.positive.spec.ts",
@@ -62819,6 +63042,50 @@
               "note": "The same launcher argument produces the visible Case file heading in the real leaf under both wrappers. The known synthetic folder is additional Core rendering evidence."
             }
           ]
+        },
+        {
+          "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "loads a service-faked case file for the routed case and expands its document tree",
+            "opens HTML documents directly instead of mounting the media viewer",
+            "shows a category update failure and withholds move permission without update ACL"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "loads a service-faked case file for the routed case and expands its document tree",
+              "sourceLine": 28,
+              "coreIds": [
+                "renders the READONLY Case file launcher through both public field wrappers"
+              ],
+              "status": "mapped",
+              "note": "Focused Chromium on c96444646 starts with the synthetic Beers folder collapsed and Lager hidden, then expands the folder and reveals the document through both public wrappers. Removing only the real folder toggle leaves aria-expanded false in the read step; restoring it passes both wrappers. The source and Core service doubles take no case ID, so route-ID forwarding and live HTTP remain unproven."
+            },
+            {
+              "sourceScenario": "opens HTML documents directly instead of mounting the media viewer",
+              "sourceLine": 38,
+              "coreIds": [
+                "opens an HTML case-file document directly without mounting Media Viewer"
+              ],
+              "status": "mapped",
+              "note": "Focused Chromium on e050e4954 selects the synthetic HTML document through the public read wrapper, then verifies the exact same-origin fixture URL passed to the window-service double and zero rendered Media Viewer hosts. Setting the viewer document while leaving the correct URL handoff in place fails the no-viewer assertion. Positive and restored runs pass. Actual popup navigation, external document URLs and live HTTP remain unverified."
+            },
+            {
+              "sourceScenario": "shows a category update failure and withholds move permission without update ACL",
+              "sourceLine": 49,
+              "coreIds": [
+                "Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure",
+                "hides Change folder for a read-only document"
+              ],
+              "status": "partial",
+              "note": "The focused Chromium fixture opens Change folder for an authorized reader, selects Wines and asserts the exact category update call, generic alert and document still in Beers. It uses the pinned Toolkit mock shape, an untyped {status: 503}. The message-only control keeps the same update call and fails at the alert assertion. The existing Core read-only browser fixture supplies update=false and proves the action is absent, without replaying the two Toolkit launcher routes. A typed Core HttpErrorResponse with status 503 has a distinct message, and the full consumer journey remains open."
+            }
+          ]
         }
       ],
       "core": [
@@ -62829,6 +63096,26 @@
             "title": "renders the READONLY Case file launcher through both public field wrappers",
             "file": "tests/editor/file-view-read.spec.mjs"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "opens an HTML case-file document directly without mounting Media Viewer",
+            "file": "tests/editor/file-view-read.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "hides Change folder for a read-only document",
+            "file": "tests/editor/file-view-read.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -62837,13 +63124,18 @@
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "reuse",
-      "rationale": "The Editor browser fixture mounts both public wrappers together with one shared CaseField using the source launcher argument. In the focused control, replacing only the writer registration preserves the read step and removes the Case file heading in write mode.",
+      "rationale": "The Editor browser fixture mounts both public wrappers together with one shared CaseField using the source launcher argument. In the heading control, replacing only the writer registration preserves the read step and removes the Case file heading in write mode. The folder control disables the real toggle and fails to expand the read tree. The HTML control uses the real Core document classification and URL rules and records only the synthetic window-service handoff and rendered viewer state. The move-failure fixture exercises the real reader dialog and alert with the Toolkit mock shape. The separate read-only fixture proves menu gating.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/palette-dispatch.positive.spec.ts#L5-L10",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L28-L35",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L38-L46",
         "tests/editor/file-view-read-host.ts",
         "tests/editor/file-view-read.spec.mjs",
         "tests/contracts.json",
-        "tests/feature-evidence-map.json"
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L49-L67",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/mocks/case-file-service.mock.ts#L46-L48",
+        "tests/editor/search-advanced-read.spec.ts"
       ],
       "owner": {
         "role": "Toolkit palette capability maintainer and SDET",
@@ -62852,7 +63144,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The fixture supplies synthetic categories through the existing service double. HTTP-backed rendering, document and move actions, and consumer application adoption remain unverified by this mapping."
+        "The fixture supplies synthetic categories through the existing service double. Route-ID forwarding, HTTP-backed rendering, actual popup navigation, external document URLs, the full Toolkit launcher read-only and move journey, and consumer application adoption remain unverified by this mapping. Typed HTTP 503 message parity is outside the untyped mock contract."
       ]
     },
     {
