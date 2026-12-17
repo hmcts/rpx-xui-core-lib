@@ -33,7 +33,7 @@ The current `origin/master` refs were fetched for Core, the migrated libraries a
 
 | Repository | Source version | Current master | Relevant delta or status |
 | --- | --- | --- | --- |
-| Core | `0.0.0` | `fa3a8ad0ec3eb2d54bedd8f4d0247534655f1d33` | Core remains private/unreleased. Compatibility fixtures bind to this fetched source revision; this metadata refresh is not a semantic review of its code delta. Consumer adoption and approved peer/release decisions remain open. |
+| Core | `0.0.0` | `26ee48d822d1fa3745b0ea99ee0297a8a22e2f15` | Includes the merged duplicate-test/Odhín, Toolkit enforcement/work-allocation and localized flag-label/readonly-table waves. Core remains private/unreleased; consumer adoption and approved peer/release decisions remain open. |
 | [CommonLib](https://github.com/hmcts/rpx-xui-common-lib/tree/6451c0abbc0bfc692dc95cd07c1e4b95877c3033) | `3.2.31` | `6451c0abbc0bfc692dc95cd07c1e4b95877c3033` | Current master adds Welsh translation bindings to accessibility and contact-details templates; Core content parity remains a follow-on. Terms SafeHtml/PersonModel semantics remain owner-gated. |
 | [CCD Case UI Toolkit](https://github.com/hmcts/ccd-case-ui-toolkit/tree/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc) | `7.4.34` | `b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc` | Current ref and installed source inventory are recorded at this SHA; the recent delta is tooling/audit metadata, with no newly identified production behavior gap. |
 | [Translation](https://github.com/hmcts/rpx-xui-translation/tree/759c6264a9f39229ae442a2d6f45f21d3f69f6d7) | `1.2.19` | `759c6264a9f39229ae442a2d6f45f21d3f69f6d7` | Current ref and source inventory are recorded at this SHA; the current delta has no newly identified runtime behavior gap. |
