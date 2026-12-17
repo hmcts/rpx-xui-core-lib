@@ -84,6 +84,28 @@ describe('Case flag summary rendered contracts', () => {
     ]);
     expect(summaryRows(savedRoot).has('Reason for change')).toBe(false);
     savedEmpty.destroy();
+
+    language$.next('cy');
+    for (const savedWelsh of ['Newid statws', '']) {
+      const saved = renderSummary(context.UPDATE_2_POINT_1, { ...savedFlag, flagUpdateComment_cy: savedWelsh }, 'Rose Bank');
+      try {
+        const root = saved.nativeElement as HTMLElement;
+        expect(Array.from(summaryRows(root).entries()).slice(3)).toEqual([
+          ['Status', CaseFlagStatus.ACTIVE],
+          ['Rheswm dros newid', 'Change of status'],
+          ...(savedWelsh ? [['Reason for change (Welsh)', savedWelsh]] : [])
+        ]);
+        const welshRow = root.querySelector('.govuk-summary-list__row--no-actions');
+        if (savedWelsh) {
+          expect(welshRow).not.toBeNull();
+          expect(welshRow.querySelector('a.govuk-link')).toBeNull();
+        } else {
+          expect(welshRow).toBeNull();
+        }
+      } finally {
+        saved.destroy();
+      }
+    }
   });
 
   it('renders only the selected internal v2.1 flag reasons without mutating saved or draft state', async () => {
@@ -234,12 +256,21 @@ describe('Case flag summary rendered contracts', () => {
       'Synthetic party', 'Support - Synthetic support - Hearing', 'Synthetic update reason', CaseFlagStatus.ACTIVE
     ]);
     external.destroy();
+
+    for (const draft of ['', null]) {
+      const cleared = renderSummary(context.UPDATE_EXTERNAL, { ...savedFlag, flagStatusReasonChange: draft });
+      try {
+        expect(summaryRows(cleared.nativeElement).get('Comments')).toBe('');
+      } finally {
+        cleared.destroy();
+      }
+    }
   });
 
   it.each([
     { source: 'with a saved English comment', detail: savedFlag },
     {
-      source: 'without exposing the original Welsh details',
+      source: 'without Welsh detail rows',
       detail: { ...savedFlag, ...savedWelshDetails, flagUpdateComment: 'Update by external user' }
     }
   ])('renders the saved external Manage reason $source', ({ detail }) => {
@@ -287,8 +318,11 @@ describe('Case flag summary rendered contracts', () => {
       },
       {
         source: 'v2.1 Create with comments', mode: context.CREATE_2_POINT_1, header: 'Add flag to',
-        overrides: { ...standardFlag, flagUpdateComment: 'Stored reason', flagUpdateComment_cy: 'Stored Welsh reason' },
-        expected: ['Synthetic party', 'Support', 'Original comment', CaseFlagStatus.ACTIVE]
+        overrides: {
+          ...standardFlag, flagStatusReasonChange: undefined,
+          flagUpdateComment: 'Stored reason', flagUpdateComment_cy: 'Stored Welsh reason'
+        },
+        expected: ['Synthetic party', 'Support', 'Original comment', CaseFlagStatus.ACTIVE, 'Stored reason']
       }
     ];
 
@@ -300,16 +334,25 @@ describe('Case flag summary rendered contracts', () => {
     }
   });
 
-  it('shows five Create v2.1 Change links for the Toolkit saved-reason fixture', () => {
+  it('shows five Create v2.1 Change links and reopens the status editor for the saved reason', async () => {
     const fixture = renderSummary(context.CREATE_2_POINT_1, savedFlag, 'Rose Bank');
+    const actions: number[] = [];
+    const subscription = fixture.componentInstance.changeButtonEmitter.subscribe(action => actions.push(action));
     try {
       const root = fixture.nativeElement as HTMLElement;
-      const statusRow = Array.from(root.querySelectorAll('.govuk-summary-list__row'))
-        .find(row => row.querySelector('dt').textContent.trim() === 'Status');
-      expect(statusRow.querySelector('a.govuk-link').textContent.trim().replace(/\s+/g, ' ')).toBe('Change status');
-      const links = root.querySelectorAll<HTMLAnchorElement>('a.govuk-link');
-      expect(Array.from(links, link => link.textContent.trim().replace(/\s+/g, ' '))).toHaveLength(5);
+      const rows = Array.from(root.querySelectorAll('.govuk-summary-list__row'));
+      const statusRow = rows.find(row => row.querySelector('dt').textContent.trim() === 'Status');
+      const reasonRow = rows.find(row => row.querySelector('dt').textContent.trim() === 'Reason for change');
+      const statusLink = statusRow.querySelector<HTMLAnchorElement>('a.govuk-link');
+      const reasonLink = reasonRow.querySelector<HTMLAnchorElement>('a.govuk-link');
+      expect(summaryRows(root).get('Reason for change')).toBe('Change of status');
+      expect(statusLink.textContent.trim().replace(/\s+/g, ' ')).toBe('Change status');
+      expect(reasonLink.textContent.trim().replace(/\s+/g, ' ')).toBe('Change Reason for change');
+      expect(root.querySelectorAll('a.govuk-link')).toHaveLength(5);
+      await userEvent.click(reasonLink);
+      expect(actions).toEqual([step.FLAG_STATUS]);
     } finally {
+      subscription.unsubscribe();
       fixture.destroy();
     }
   });
@@ -320,9 +363,11 @@ describe('Case flag summary rendered contracts', () => {
       { mode: context.CREATE_EXTERNAL, bilingual: false, expected: [step.FLAG_LOCATION, step.FLAG_TYPE, step.FLAG_COMMENTS] },
       { mode: context.UPDATE, bilingual: false, expected: [step.FLAG_MANAGE_CASE_FLAGS, step.FLAG_UPDATE, step.FLAG_UPDATE] },
       { mode: context.UPDATE_EXTERNAL, bilingual: false, expected: [step.FLAG_MANAGE_CASE_FLAGS, step.FLAG_UPDATE, step.FLAG_UPDATE] },
-      { mode: context.CREATE_2_POINT_1, bilingual: true, expected: [
-        step.FLAG_LOCATION, step.FLAG_TYPE, step.FLAG_TYPE, step.FLAG_COMMENTS, step.FLAG_COMMENTS, step.FLAG_STATUS
-      ] },
+      {
+        mode: context.CREATE_2_POINT_1, bilingual: true,
+        detail: { ...savedFlag, ...savedWelshDetails, flagUpdateComment: undefined },
+        expected: [step.FLAG_LOCATION, step.FLAG_TYPE, step.FLAG_TYPE, step.FLAG_COMMENTS, step.FLAG_COMMENTS, step.FLAG_STATUS]
+      },
       {
         mode: context.UPDATE_2_POINT_1, bilingual: true,
         detail: { ...savedFlag, ...savedWelshDetails, flagUpdateComment: 'Reason for status change' },
