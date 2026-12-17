@@ -23,7 +23,7 @@ for (const { name, values, minimum, errors } of [
 
 test('checkbox threshold becomes invalid when checked true is replaced by a string and recovers', () => {
   const form = new FormGroup({
-    first: new FormControl(false),
+    first: new FormControl(/** @type {boolean | string} */ (false)),
     second: new FormControl(false),
     third: new FormControl(false),
   }, checkboxesBeCheckedValidator(2));
