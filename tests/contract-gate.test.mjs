@@ -114,6 +114,7 @@ const unitNames = [
   'rejects truthy non-boolean values',
   'rejects fewer than the configured minimum',
   'accepts the exact configured minimum',
+  'checkbox threshold becomes invalid when checked true is replaced by a string and recovers',
   'accepts zero when zero is explicitly required',
   'rejects use on a non-group control with a clear error',
   'date validator accepts an ordinary valid calendar date',
