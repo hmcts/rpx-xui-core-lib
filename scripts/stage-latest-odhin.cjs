@@ -3,8 +3,8 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { downloadArtifact, exactAttemptArtifact, forEachJsonPage, isAncestorOfMaster,
-  odhinSourceFromArtifact, ARTIFACT_PREFIX, LEGACY_ARTIFACT_NAME } = require('./reconcile-odhin-history.cjs');
+const { downloadArtifact, forEachJsonPage, isAncestorOfMaster,
+  ARTIFACT_PREFIX, LEGACY_ARTIFACT_NAME } = require('./reconcile-odhin-history.cjs');
 const { stageLatestReport, validateLatestSource } = require('../tests/reporters/odhin-site-publisher.cjs');
 
 // Usually only the newest attempt is inspected. Bound fallback work during repeat failures.
@@ -121,34 +121,38 @@ function readCurrentCi(options) {
   return { latest, recent, unverified, readAttempt, json, execute, api, cwd, server };
 }
 
-/** @param {ReturnType<typeof readCurrentCi>} selection @param {CiAttempt} attempt */
-function findArtifact(selection, attempt) {
-  /** @param {string} name */
-  function named(name) {
-    const url = `${selection.api}/runs/${attempt.id}/artifacts?name=${encodeURIComponent(name)}&per_page=2`;
-    const response = selection.json(url);
-    if (!Array.isArray(response.artifacts) || response.total_count !== response.artifacts.length ||
-        response.artifacts.length > 1 || response.artifacts.some(item => item.name !== name)) {
-      throw new Error('Invalid exact-name Odhín artifact response');
-    }
-    return response.artifacts[0];
+/** @param {string} attempt */
+function artifactSources(attempt) {
+  // Preserve the previously published artifact identity for runs that predate the upload change.
+  return [
+    { name: ARTIFACT_PREFIX + attempt, reportPath: '' },
+    ...(attempt === '1' ? [{ name: LEGACY_ARTIFACT_NAME, reportPath: '' }] : []),
+    { name: 'core-lib-validation-attempt-' + attempt, reportPath: 'evidence/build/test-results/odhin' },
+    { name: 'validation-foundation-evidence-attempt-' + attempt, reportPath: 'test-results/odhin' }
+  ];
+}
+
+/** @param {ReturnType<typeof readCurrentCi>} selection @param {CiAttempt} attempt @param {string} name */
+function findArtifact(selection, attempt, name) {
+  const url = `${selection.api}/runs/${attempt.id}/artifacts?name=${encodeURIComponent(name)}&per_page=2`;
+  const response = selection.json(url);
+  if (!Array.isArray(response.artifacts) || response.total_count !== response.artifacts.length ||
+      response.artifacts.length > 1 || response.artifacts.some(item => item.name !== name)) {
+    throw new Error('Invalid exact-name Odhín artifact response');
   }
-  // The older unqualified name only ever represented the first attempt.
-  const artifact = named(ARTIFACT_PREFIX + attempt.attempt) ??
-    (attempt.attempt === '1' ? named(LEGACY_ARTIFACT_NAME) : undefined);
-  if (!artifact) return { reason: 'missing' };
+  const artifact = response.artifacts[0];
+  if (!artifact) return undefined;
+
   const owner = artifact.workflow_run;
   if (!owner || String(owner.id) !== attempt.id || owner.head_branch !== attempt.branch || owner.head_sha !== attempt.sha ||
       typeof artifact.expired !== 'boolean' || !positiveId.test(String(artifact.id))) {
     throw new Error('Odhín artifact metadata differs from the exact CI attempt');
   }
-  if (artifact.expired) return { reason: 'expired', artifactId: String(artifact.id) };
-  if (!Number.isSafeInteger(artifact.size_in_bytes) || artifact.size_in_bytes < 1 ||
-      !/^sha256:[a-f0-9]{64}$/.test(artifact.digest ?? '') ||
-      !exactAttemptArtifact([artifact], attempt)) {
+  if (!artifact.expired && (!Number.isSafeInteger(artifact.size_in_bytes) || artifact.size_in_bytes < 1 ||
+      !/^sha256:[a-f0-9]{64}$/.test(artifact.digest ?? ''))) {
     throw new Error('Odhín artifact is missing its exact size or digest');
   }
-  return { artifact };
+  return artifact;
 }
 
 /** @param {StageOptions} options */
@@ -171,25 +175,38 @@ function stageLatestCi(options) {
         const attemptNumber = String(number);
         const attempt = attemptNumber === run.attempt ? run : readAttempt(run.id, attemptNumber, run.sha);
         if (attempt.status !== 'completed' || attempt.conclusion === 'cancelled') continue;
-        const { artifact, reason, artifactId } = findArtifact(selection, attempt);
-        if (!artifact) {
-          unavailable.push({ id: attempt.id, attempt: attempt.attempt, reason, ...(artifactId ? { artifactId } : {}) });
-          continue;
+        const { id, attempt: ordinal } = attempt;
+        let found = false;
+        for (const { name, reportPath } of artifactSources(ordinal)) {
+          const artifact = findArtifact(selection, attempt, name);
+          if (!artifact) continue;
+          found = true;
+          const artifactId = String(artifact.id);
+          if (artifact.expired) {
+            unavailable.push({ id, attempt: ordinal, reason: 'expired', artifactId });
+            continue;
+          }
+          const sourceDir = path.join(scratch, artifactId);
+          fs.mkdirSync(sourceDir);
+          // Transport, digest, unsafe extraction and unexpected format errors abort the stage.
+          downloadArtifact(repository, artifact, sourceDir, cwd, execute);
+          const source = path.join(sourceDir, reportPath);
+          const hasReportTree = fs.existsSync(source);
+          const gallery = fs.existsSync(path.join(source, 'browser', 'index.html'));
+          const cache = fs.existsSync(path.join(source, 'cache-upgrade', 'index.html'));
+          if (!gallery || !cache || !fs.existsSync(path.join(source, 'browser', 'source-coverage', 'index.html'))) {
+            unavailable.push({ id, attempt: ordinal, reason: 'incomplete' });
+            fs.rmSync(sourceDir, { recursive: true, force: true });
+            // A diagnostics bundle with no delivered build report can still have raw build evidence.
+            if (!hasReportTree && reportPath === 'evidence/build/test-results/odhin') continue;
+            // A partial report was produced. Other uploads of the same reports add no coverage.
+            break;
+          }
+          validateLatestSource(source);
+          report = { run: attempt, sourceDir: source, artifactId, artifactDigest: artifact.digest };
+          break scan;
         }
-        const sourceDir = path.join(scratch, `${attempt.id}-attempt-${attempt.attempt}`);
-        fs.mkdirSync(sourceDir);
-        // Transport, digest, unsafe extraction and unexpected format errors abort the stage.
-        downloadArtifact(repository, artifact, sourceDir, cwd, execute);
-        const source = odhinSourceFromArtifact(sourceDir);
-        if (!source || !fs.existsSync(path.join(source, 'cache-upgrade', 'index.html')) ||
-            !fs.existsSync(path.join(source, 'browser', 'source-coverage', 'index.html'))) {
-          unavailable.push({ id: attempt.id, attempt: attempt.attempt, reason: 'incomplete' });
-          fs.rmSync(sourceDir, { recursive: true, force: true });
-          continue;
-        }
-        validateLatestSource(source);
-        report = { run: attempt, sourceDir: source, artifactId: String(artifact.id), artifactDigest: artifact.digest };
-        break scan;
+        if (!found) unavailable.push({ id, attempt: ordinal, reason: 'missing' });
       }
     }
     return { ...stageLatestReport({ pagesDir, repositoryUrl: `${server.origin}/${repository}`, latest, report }), inspected, unavailable };

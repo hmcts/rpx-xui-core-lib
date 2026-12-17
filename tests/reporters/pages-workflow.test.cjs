@@ -66,15 +66,15 @@ test('Pages deploys the fresh report or explicit CI status page only after succe
   assert.equal(pagesDeploy.if, "steps.freshness.outputs.deploy == 'true'");
 });
 
-test('browser Odhín reports and consolidated validation bundles use distinct attempt-bound artifact names', () => {
-  const reportUpload = ciSteps.find((candidate) => candidate.name === 'Retain Odhín browser reports');
+test('build and consolidated validation retain Odhín without a third upload', () => {
   const validationUpload = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.name === 'Retain the single consolidated report and its raw evidence');
-  assert.ok(reportUpload);
-  assert.equal(reportUpload.with.name, 'core-lib-odhin-attempt-${{ github.run_attempt }}');
-  assert.match(reportUpload.if, /hashFiles\('test-results\/odhin\/\*\/index\.html'\)/);
-  assert.equal(reportUpload.with.path, 'test-results/odhin/');
+  const buildEvidence = ciSteps.find((candidate) => candidate.name === 'Retain test evidence');
+  assert.ok(buildEvidence);
+  assert.equal(buildEvidence.with.name, 'validation-foundation-evidence-attempt-${{ github.run_attempt }}');
+  assert.match(buildEvidence.with.path, /test-results\//);
   assert.ok(validationUpload);
   assert.equal(validationUpload.with.name, 'core-lib-validation-attempt-${{ github.run_attempt }}');
+  assert.doesNotMatch(JSON.stringify(ciWorkflow.jobs), /core-lib-odhin/);
   assert.match(stagePages.env.SOURCE_WORKFLOW_ID, /workflow_run\.workflow_id/);
   assert.match(stagePages.env.SOURCE_RUN_ID, /workflow_run\.id/);
   assert.match(stagePages.env.SOURCE_RUN_ATTEMPT, /workflow_run\.run_attempt/);
@@ -92,9 +92,8 @@ test('source CI validates and retains browser reports after the contract command
   const finalBundle = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.name === 'Retain the single consolidated report and its raw evidence');
   assert.ok(finalBundle, 'the final report artifact is retained after a failed build or audit');
   assert.match(finalBundle.if, /always\(\)/);
-  const browserReport = ciSteps.find((candidate) => candidate.name === 'Retain Odhín browser reports');
-  assert.ok(browserReport, 'browser reports need a dedicated artifact for Pages reconciliation');
-  assert.match(browserReport.if, /always\(\)/);
+  const assemble = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.id === 'consolidated');
+  assert.match(assemble.run, /cp -a "evidence-downloads\/validation-foundation-evidence-attempt-\$RUN_ATTEMPT\/\." validation-bundle\/evidence\/build\//);
 });
 
 test('CI allows final required-report verification to finish before the build job expires', () => {

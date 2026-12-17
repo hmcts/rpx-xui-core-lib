@@ -55,13 +55,6 @@ jobs:
         id: odhin_check
         if: ${{ always() && !cancelled() && hashFiles('test-results/odhin/*/index.html') != '' }}
         run: node tests/reporters/odhin-site-publisher.cjs --check-source test-results/odhin
-      - name: Retain Odhín browser reports
-        if: ${{ always() && !cancelled() && hashFiles('test-results/odhin/*/index.html') != '' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: core-lib-odhin-attempt-${{ github.run_attempt }}
-          path: test-results/odhin/
-          if-no-files-found: error
       - name: Retain test evidence
         id: evidence
         if: always()

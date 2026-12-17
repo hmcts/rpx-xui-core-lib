@@ -17,8 +17,9 @@ const otherSha = 'b'.repeat(40);
 const headline = '<!doctype html><body><div id="odhin-feature-summary"></div><script id="core-lib-report-ui" src="./presentation/report.js"></script><a href="./source-coverage/index.html">Coverage</a></body>';
 const assets = ['presentation/report.css', 'presentation/report.js', 'presentation/feature.css', 'js/chartjs.js'];
 
-/** @param {{browserOnly?: boolean, coverage?: boolean}} [option] */
-function reportFiles({ browserOnly = false, coverage = true } = {}) {
+/** @param {{browserOnly?: boolean, coverage?: boolean, reportAbsent?: boolean}} [option] */
+function reportFiles({ browserOnly = false, coverage = true, reportAbsent = false } = {}) {
+  if (reportAbsent) return {};
   const files = {
     'browser/index.html': headline,
     ...Object.fromEntries(assets.map(file => ['browser/' + file, 'browser asset']))
@@ -39,7 +40,7 @@ function sourceRun(id, attempt = 1, conclusion = 'success', overrides = {}) {
 }
 
 /** @param {{id: number, run_attempt: number, head_sha: string, head_branch: string}} run
- * @param {{browserOnly?: boolean, coverage?: boolean}} [report] @param {Record<string,unknown>} [overrides] */
+ * @param {{browserOnly?: boolean, coverage?: boolean, reportAbsent?: boolean}} [report] @param {Record<string,unknown>} [overrides] */
 function artifact(run, report, overrides = {}) {
   const program = [
     'import io,json,sys,zipfile',
@@ -48,11 +49,16 @@ function artifact(run, report, overrides = {}) {
     ' for name,content in json.load(sys.stdin).items(): result.writestr(name,content)',
     'sys.stdout.buffer.write(archive.getvalue())'
   ].join('\n');
-  const bytes = execFileSync('python3', ['-c', program], { input: JSON.stringify(reportFiles(report)) });
+  const name = String(overrides.name ?? 'core-lib-odhin-attempt-' + run.run_attempt);
+  const prefix = name.startsWith('core-lib-validation-') ? 'evidence/build/test-results/odhin/'
+    : name.startsWith('validation-foundation-evidence-') ? 'test-results/odhin/' : '';
+  const files = Object.fromEntries(Object.entries(reportFiles(report)).map(([file, value]) => [prefix + file, value]));
+  if (prefix) files['inline-validation-summary.html'] = '<body>Other retained validation evidence</body>';
+  const bytes = execFileSync('python3', ['-c', program], { input: JSON.stringify(files) });
   return {
     bytes,
     metadata: {
-      id: run.id * 100 + run.run_attempt, name: `core-lib-odhin-attempt-${run.run_attempt}`, expired: false,
+      id: run.id * 100 + run.run_attempt, name, expired: false,
       size_in_bytes: bytes.length, digest: 'sha256:' + createHash('sha256').update(bytes).digest('hex'),
       workflow_run: { id: run.id, head_branch: run.head_branch, head_sha: run.head_sha },
       ...overrides
@@ -154,6 +160,75 @@ test('a late success event publishes the newer failed run and its two verified r
   assert.match(fs.readFileSync(path.join(run, 'browser/index.html'), 'utf8'), /Branch report/);
   assert.equal(fs.readFileSync(path.join(run, 'browser/source-coverage/index.html'), 'utf8'), '<body>Source coverage</body>');
   assert.ok(fs.existsSync(path.join(run, 'cache-upgrade/index.html')));
+});
+
+test('an attempt with shared evidence publishes only the final bundle’s report with one download', t => {
+  const source = sourceRun(71, 2);
+  const final = artifact(source, undefined, { name: 'core-lib-validation-attempt-2', id: 7112 });
+  const raw = artifact(source, undefined, { name: 'validation-foundation-evidence-attempt-2', id: 7122 });
+  const firstAttempt = artifact(sourceRun(71), undefined, { name: 'core-lib-odhin' });
+  const { result, requests, pagesDir } = runPublication({ root: scratch(t), trigger: source, listed: [source],
+    artifacts: [firstAttempt, raw, final] });
+  assert.deepEqual(requests.filter(url => url.endsWith('/zip')), [api + '/artifacts/7112/zip']);
+  assert.equal(result.report?.artifactId, '7112');
+  const run = path.join(pagesDir, 'reports/master/runs/71-attempt-2');
+  assert.ok(fs.existsSync(path.join(run, 'browser/source-coverage/index.html')));
+  assert.ok(fs.existsSync(path.join(run, 'cache-upgrade/index.html')));
+  assert.ok(!fs.existsSync(path.join(run, 'inline-validation-summary.html')));
+});
+
+test('a historical attempt keeps its existing Odhín artifact when shared evidence is also retained', t => {
+  const source = sourceRun(72);
+  const dedicated = artifact(source, undefined, { id: 7211 });
+  const final = artifact(source, undefined, { name: 'core-lib-validation-attempt-1', id: 7221 });
+  const { result, requests } = runPublication({ root: scratch(t), trigger: source, listed: [source], artifacts: [final, dedicated] });
+  assert.deepEqual(requests.filter(url => url.endsWith('/zip')), [api + '/artifacts/7211/zip']);
+  assert.equal(result.report?.artifactDigest, dedicated.metadata.digest);
+});
+
+for (const state of ['gone missing', 'expired', 'no delivered build evidence']) {
+  test('the raw attempt report supplies diagnostics when the preferred bundle has ' + state, t => {
+    const source = sourceRun(73, 2, 'failure');
+    const final = artifact(source, { reportAbsent: true }, {
+      name: 'core-lib-validation-attempt-2', id: 7312, expired: state === 'expired'
+    });
+    const raw = artifact(source, undefined, { name: 'validation-foundation-evidence-attempt-2', id: 7322 });
+    const { result, requests, pagesDir } = runPublication({ root: scratch(t), trigger: source, listed: [source],
+      artifacts: state === 'gone missing' ? [raw] : [final, raw] });
+    const zips = requests.filter(url => url.endsWith('/zip'));
+    assert.deepEqual(zips, (state === 'no delivered build evidence' ? [api + '/artifacts/7312/zip'] : []).concat(api + '/artifacts/7322/zip'));
+    assert.equal(result.report?.artifactId, '7322');
+    if (state === 'expired') assert.equal(result.unavailable[0].artifactId, '7312');
+    assert.match(fs.readFileSync(path.join(pagesDir, 'reports/master/runs/73-attempt-2/index.html'), 'utf8'),
+      /Diagnostic browser report\. Full CI did not pass\./);
+  });
+}
+
+test('a partial final report retains the failure without redownloading the same raw evidence', t => {
+  const source = sourceRun(75, 2, 'failure');
+  const final = artifact(source, { browserOnly: true }, { name: 'core-lib-validation-attempt-2', id: 7512 });
+  const raw = artifact(source, { browserOnly: true }, { name: 'validation-foundation-evidence-attempt-2', id: 7522 });
+  const { result, requests } = runPublication({ root: scratch(t), trigger: source, listed: [source],
+    attempts: [sourceRun(75, 1, 'failure')], artifacts: [raw, final] });
+  assert.deepEqual(requests.filter(url => url.endsWith('/zip')), [api + '/artifacts/7512/zip']);
+  assert.equal(result.latest.conclusion, 'failure');
+  assert.equal(result.report, null);
+  assert.equal(result.unavailable[0].reason, 'incomplete');
+});
+
+test('a corrupted final artifact never falls through to matching raw evidence', t => {
+  const source = sourceRun(74, 1, 'failure');
+  const raw = artifact(source, undefined, { name: 'validation-foundation-evidence-attempt-1', id: 7421 });
+  for (const { change, expected } of [
+    { change: { workflow_run: { id: source.id, head_branch: 'master', head_sha: otherSha } }, expected: /metadata differs/ },
+    { change: { digest: undefined }, expected: /missing its exact size or digest/ },
+    { change: { digest: 'sha256:' + '0'.repeat(64) }, expected: /digest differs/ }
+  ]) {
+    const final = artifact(source, undefined, { name: 'core-lib-validation-attempt-1', id: 7411, ...change });
+    const fixture = publicationFixture({ root: scratch(t), trigger: source, listed: [source], artifacts: [final, raw] });
+    assert.throws(() => stageLatestCi(fixture.options), expected);
+    assert.ok(!fixture.requests.includes(api + '/artifacts/7421/zip'));
+  }
 });
 
 test('a failed attempt missing a lane keeps the previous complete report visibly stale', t => {
