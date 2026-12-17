@@ -83,7 +83,7 @@ try {
   if (sourceSnapshot(root) !== initialSnapshot) throw new Error('Source changed during the packed editor run');
   await mkdir(output, { recursive: true });
   await writeFile(join(output, 'artifact.json'), JSON.stringify({ sha256, lockSha256, versions: installedVersions, sourceSnapshot: initialSnapshot, ...currentIdentity(root),
-    scope: 'Installed Core public entrypoint Vitest smoke and full packed Editor Playwright using linked workspace tooling; consumer peer admission is separate',
+    scope: 'Installed Core public entrypoint Vitest smoke and full Editor Playwright in the packed workspace with copied fixtures and linked tooling. Consumer peer admission has a separate gate.',
     nativeSelection: selection,
     nativeJUnit: { ...nativeJUnit, nativePath: 'vitest.json', junitPath: 'vitest.json.xml' } }) + '\n');
 } finally {
