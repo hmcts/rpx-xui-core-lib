@@ -518,6 +518,7 @@ filter-renderers|single selection replaces the previous value without an Add but
 filter-renderers|disabled service search cannot be focused and preserves its selection
 filter-renderers|explicit disabled false permits service selection
 filter-renderers|service selection adds a pointer-selected service and clears the search
+filter-renderers|service search preserves a preselected service and appends the pointer-selected option
 filter-renderers|service submission clears unmatched search text and preserves selection without changes
 filter-renderers|single service selection restores the option displaced by replacement
 filter-renderers|single service selection survives disabling and explicit re-enabling

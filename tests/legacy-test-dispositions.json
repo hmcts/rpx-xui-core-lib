@@ -130,7 +130,7 @@
         {
           "path": "e2e/src/extended-coverage.spec.ts",
           "disposition": "mapped",
-          "rationale": "All five active scenarios are enumerated in commonlib-primitives-rendered-parity. Four, including the checkbox lifecycle, map to Core browser behavior. The service autocomplete selection sequence remains partial. Consumer acceptance remains pending.",
+          "rationale": "All five active scenarios are enumerated in commonlib-primitives-rendered-parity and map to Core browser behavior. Consumer acceptance remains pending.",
           "sourceSpecSha256": "1d9f7f88f746c0beffcc9732a6ebd09b148178bc7ac728d9a45930160e9cfefb",
           "caseInventory": {
             "active": 5,
@@ -52646,11 +52646,11 @@
             {
               "sourceScenario": "filters service autocomplete options and records the selected service",
               "coreIds": [
-                "service selection filters mixed case and adds the keyboard-selected service",
-                "service selection adds a pointer-selected service and clears the search"
+                "service search preserves a preselected service and appends the pointer-selected option"
               ],
-              "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "status": "mapped",
+              "note": "With Alpha preselected, the public Core SearchService shows Civil Money Claims and omits Alpha for ci. The Core contract additionally checks that Family is absent for civil. Pointer selection appends Civil after Alpha in the synthetic parent form.",
+              "sourceLine": 55
             },
             {
               "sourceScenario": "shows the service autocomplete no-results state and restores remaining options",
@@ -52919,6 +52919,15 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "service search preserves a preselected service and appends the pointer-selected option",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "service selection restores matching suggestions after a no-match search",
             "feature": "filter-renderers",
             "file": "tests/browser/service-selection/service-selection.spec.mjs"
@@ -53024,7 +53033,7 @@
         "@hmcts/rpx-xui-core-lib/terms/display"
       ],
       "disposition": "reuse",
-      "rationale": "Twelve of the 19 pinned scenarios map directly to Core browser contracts, and seven retain assertion or sequence gaps. The synthetic gallery covers the stated component behavior. Consumer wiring, adoption, release and human acceptance remain pending.",
+      "rationale": "Thirteen of the 19 pinned scenarios map directly to Core browser contracts, and six retain assertion or sequence gaps. The synthetic gallery covers the stated component behavior. Consumer wiring, adoption, release and human acceptance remain pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/e2e/src/primitives.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/extended-coverage.spec.ts",

@@ -5180,6 +5180,10 @@
           },
           {
             "projectName": "chromium",
+            "title": "service search preserves a preselected service and appends the pointer-selected option"
+          },
+          {
+            "projectName": "chromium",
             "title": "service submission clears unmatched search text and preserves selection without changes"
           },
           {

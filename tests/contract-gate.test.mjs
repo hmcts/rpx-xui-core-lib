@@ -1048,6 +1048,7 @@ const filterFeatureContracts = [
       "disabled service search cannot be focused and preserves its selection",
       "explicit disabled false permits service selection",
       "service selection adds a pointer-selected service and clears the search",
+      "service search preserves a preselected service and appends the pointer-selected option",
       "service submission clears unmatched search text and preserves selection without changes",
       "single service selection restores the option displaced by replacement",
       "single service selection survives disabling and explicit re-enabling",

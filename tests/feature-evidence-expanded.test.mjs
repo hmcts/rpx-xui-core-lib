@@ -473,8 +473,8 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 12);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 7);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 13);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 6);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
   const replacement = mappings.find(item => item.sourceScenario === 'replacing a radio selection updates the parent control without changing other values');
   assert.equal(replacement?.status, 'mapped');
@@ -489,6 +489,14 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.deepEqual(inventory.browser.required.filter(item => item.title === checkboxId.title), [checkboxId]);
   const primitiveFeature = mapping.features.find(item => item.feature === 'commonlib-primitives-parity');
   assert.deepEqual(primitiveFeature?.contracts.browser.filter(item => item.title === checkboxId.title), [checkboxId]);
+  const search = extended?.caseMappings.find(item => item.sourceScenario === 'filters service autocomplete options and records the selected service');
+  const searchFeatureId = { projectName: 'chromium', title: 'service search preserves a preselected service and appends the pointer-selected option' };
+  const searchId = { ...searchFeatureId, feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' };
+  assert.deepEqual([search?.sourceLine, search?.status, search?.coreIds], [55, 'mapped', [searchId.title]]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === searchId.title), [{ lane: 'browser', id: searchId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === searchId.title), [searchId]);
+  const filterRenderers = mapping.features.find(item => item.feature === 'Filter renderers');
+  assert.deepEqual(filterRenderers?.contracts.browser.filter(item => item.title === searchId.title), [searchFeatureId]);
   const address = mappings.find(item => item.sourceScenario === 'renders UK address-input validation and switches to the international contract');
   const addressId = { projectName: 'chromium', title: 'manual address input errors follow the selected UK or international mode', feature: 'address', file: 'tests/browser/address/address.spec.mjs' };
   assert.deepEqual([address?.sourceLine, address?.status, address?.coreIds], [82, 'mapped', [addressId.title]]);
@@ -1168,7 +1176,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
   const expected = {
     'Filter state': { unit: 16, package: 2 },
-    'Filter renderers': { unit: 12, browser: 20, package: 3 },
+    'Filter renderers': { unit: 12, browser: 21, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
     'Generic Filter': { unit: 17, browser: 7, package: 3 },
     'Generic Filter accessibility': { browser: 2 },

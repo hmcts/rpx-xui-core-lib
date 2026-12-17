@@ -3254,6 +3254,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "service search preserves a preselected service and appends the pointer-selected option",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "service submission clears unmatched search text and preserves selection without changes",
         "feature": "filter-renderers",
         "file": "tests/browser/service-selection/service-selection.spec.mjs"
