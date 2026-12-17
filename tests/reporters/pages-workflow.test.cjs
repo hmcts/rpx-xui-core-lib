@@ -9,6 +9,7 @@ const yaml = require('js-yaml');
 const workflow = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/odhin-pages.yml'), 'utf8'));
 const ciWorkflow = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/ci.yml'), 'utf8'));
 const stagePages = workflow.jobs.publish.steps.find((step) => step.name === 'Stage the latest Odhín report view');
+const freshness = workflow.jobs.publish.steps.find((step) => step.id === 'freshness');
 const pagesUpload = workflow.jobs.publish.steps.find((step) => step.name === 'Upload report site');
 const pagesDeploy = workflow.jobs.publish.steps.find((step) => step.name === 'Deploy report site');
 const wait = workflow.jobs.publish.steps.find((step) => step.name === 'Wait for Pages artifact visibility');
@@ -21,7 +22,8 @@ test('Pages publisher stages only trusted default-branch CI attempts and cannot 
   assert.match(workflow.jobs.publish.if, /workflow_run\.head_branch == github\.event\.repository\.default_branch/);
   assert.match(workflow.jobs.publish.if, /workflow_run\.event == 'push'.*workflow_run\.event == 'workflow_dispatch'/);
   assert.doesNotMatch(workflow.jobs.publish.if, /conclusion/, 'cancelled attempts still update the visible CI status');
-  assert.equal(workflow.concurrency['cancel-in-progress'], false);
+  assert.equal(workflow.concurrency, undefined);
+  assert.equal(workflow.jobs.publish.concurrency['cancel-in-progress'], false);
   assert.equal(workflow.jobs.publish.steps[0].with['fetch-depth'], 0, 'ancestry checks need the current default branch history');
   assert.equal(workflow.jobs.publish.steps[0].with['persist-credentials'], false);
   assert.equal(workflow.jobs.publish.permissions.contents, 'read');
@@ -59,7 +61,9 @@ test('Pages deploys the fresh report or explicit CI status page only after succe
   assert.match(stagePages.run, /set -euo pipefail/);
   assert.match(stagePages.run, /Full reports online/);
   assert.equal(pagesUpload.if, undefined);
-  assert.equal(pagesDeploy.if, undefined);
+  assert.equal(steps.indexOf(freshness) + 1, steps.indexOf(pagesDeploy));
+  assert.match(freshness.run, /stage-latest-odhin\.cjs pages-stage\.json/);
+  assert.equal(pagesDeploy.if, "steps.freshness.outputs.deploy == 'true'");
 });
 
 test('browser Odhín reports and consolidated validation bundles use distinct attempt-bound artifact names', () => {

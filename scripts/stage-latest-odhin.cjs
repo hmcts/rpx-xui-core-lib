@@ -1,14 +1,21 @@
+const { randomUUID } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { downloadArtifact, exactAttemptArtifact, forEachJsonPage, isAncestorOfMaster,
-  listArtifactsForAttempt, odhinSourceFromArtifact, ARTIFACT_PREFIX } = require('./reconcile-odhin-history.cjs');
+  odhinSourceFromArtifact, ARTIFACT_PREFIX, LEGACY_ARTIFACT_NAME } = require('./reconcile-odhin-history.cjs');
 const { stageLatestReport, validateLatestSource } = require('../tests/reporters/odhin-site-publisher.cjs');
 
 // Usually only the newest attempt is inspected. Bound fallback work during repeat failures.
 const MAX_ARTIFACT_CANDIDATES = 20;
 const MAX_RUN_ATTEMPTS = 100;
+const MAX_SELECTION_MS = 180_000;
+const MAX_API_MS = 15_000;
+const MAX_ARTIFACT_MS = 60_000;
+const PUBLISHED_SITE = 'https://hmcts.github.io/rpx-xui-core-lib/';
+const LEGACY_ROOT_MARKER = 'This Pages site is a bounded view of complete reports.';
+const MAX_PUBLISHED_BYTES = 16 * 1024;
 const positiveId = /^[1-9]\d*$/;
 const commitSha = /^[a-f0-9]{40}$/;
 
@@ -25,9 +32,9 @@ function compareAttempts(left, right) {
 }
 
 /** @param {StageOptions} options */
-function stageLatestCi(options) {
-  const { repository, workflowId, branch, masterSha, serverUrl, sourceId, sourceAttempt, sourceSha, pagesDir,
-    cwd = process.cwd(), execute = execFileSync, isAncestor = isAncestorOfMaster } = options;
+function readCurrentCi(options) {
+  const { repository, workflowId, branch, masterSha, serverUrl, sourceId, sourceAttempt, sourceSha,
+    cwd = process.cwd(), execute: runCommand = execFileSync, isAncestor = isAncestorOfMaster } = options;
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository) || !/^[A-Za-z0-9._-]+$/.test(branch) ||
       ![workflowId, sourceId, sourceAttempt].every(value => positiveId.test(value)) ||
       ![masterSha, sourceSha].every(value => commitSha.test(value))) {
@@ -36,8 +43,25 @@ function stageLatestCi(options) {
   const server = new URL(serverUrl);
   if (server.protocol !== 'https:' || server.href !== server.origin + '/') throw new Error('Invalid GitHub server origin');
   const api = `repos/${repository}/actions`;
+  const deadline = Date.now() + MAX_SELECTION_MS;
+  /** @type {Execute} */
+  const execute = (file, args, opts) => {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw new Error('Odhín report selection exceeded its time budget');
+    const limit = file === 'python3' || args[1]?.endsWith('/zip') ? MAX_ARTIFACT_MS : MAX_API_MS;
+    return runCommand(file, args, { ...opts, timeout: Math.min(remaining, limit) });
+  };
+  /** @param {string} endpoint */
+  const json = endpoint => JSON.parse(String(execute('gh', ['api', endpoint], { cwd, encoding: 'utf8', maxBuffer: 1024 * 1024 })));
+  const trustedWorkflow = json(`${api}/workflows/ci.yml`);
+  if (String(trustedWorkflow.id) !== workflowId || trustedWorkflow.path !== '.github/workflows/ci.yml' ||
+      trustedWorkflow.name !== 'CI' || trustedWorkflow.state !== 'active') {
+    throw new Error('The source workflow is not the current repository CI workflow');
+  }
   /** @type {Map<string, boolean>} */
   const ancestry = new Map();
+  /** @type {CiAttempt[]} */
+  const unverified = [];
 
   /** @param {Record<string, any>} raw @returns {CiAttempt | null} */
   function trustedRun(raw) {
@@ -54,14 +78,16 @@ function stageLatestCi(options) {
       throw new Error('GitHub returned an invalid CI attempt identity');
     }
     if (!ancestry.has(sha)) ancestry.set(sha, isAncestor(sha, masterSha, cwd));
-    return ancestry.get(sha) ? { id, attempt, sha, branch, status, conclusion } : null;
+    const candidate = { id, attempt, sha, branch, status, conclusion };
+    if (ancestry.get(sha)) return candidate;
+    unverified.push(candidate);
+    return null;
   }
 
   /** @param {string} id @param {string} attempt @param {string} sha */
   function readAttempt(id, attempt, sha) {
     const endpoint = `${api}/runs/${id}/attempts/${attempt}`;
-    const body = execute('gh', ['api', endpoint], { cwd, encoding: 'utf8', maxBuffer: 1024 * 1024 });
-    const candidate = trustedRun(JSON.parse(String(body)));
+    const candidate = trustedRun(json(endpoint));
     if (!candidate || candidate.id !== id || candidate.attempt !== attempt || candidate.sha !== sha) {
       throw new Error(`GitHub CI attempt did not match ${id} attempt ${attempt}`);
     }
@@ -84,12 +110,56 @@ function stageLatestCi(options) {
     return false; // The newest workflow page supplies the recent fallback candidates.
   }, execute, cwd);
   const recent = [...byId.values()].sort(compareAttempts);
-  const latest = recent[0];
+  // Re-read the exact chosen attempt, not a possibly stale list projection.
+  const chosen = recent[0];
+  const current = trustedRun(json(`${api}/runs/${chosen.id}`));
+  if (!current || current.id !== chosen.id || current.sha !== chosen.sha || compareAttempts(chosen, current) < 0) {
+    throw new Error('GitHub CI run metadata is older than or differs from the selected attempt');
+  }
+  const latest = readAttempt(current.id, current.attempt, current.sha);
+  recent[0] = latest;
+  return { latest, recent, unverified, readAttempt, json, execute, api, cwd, server };
+}
+
+/** @param {ReturnType<typeof readCurrentCi>} selection @param {CiAttempt} attempt */
+function findArtifact(selection, attempt) {
+  /** @param {string} name */
+  function named(name) {
+    const url = `${selection.api}/runs/${attempt.id}/artifacts?name=${encodeURIComponent(name)}&per_page=2`;
+    const response = selection.json(url);
+    if (!Array.isArray(response.artifacts) || response.total_count !== response.artifacts.length ||
+        response.artifacts.length > 1 || response.artifacts.some(item => item.name !== name)) {
+      throw new Error('Invalid exact-name Odhín artifact response');
+    }
+    return response.artifacts[0];
+  }
+  // The older unqualified name only ever represented the first attempt.
+  const artifact = named(ARTIFACT_PREFIX + attempt.attempt) ??
+    (attempt.attempt === '1' ? named(LEGACY_ARTIFACT_NAME) : undefined);
+  if (!artifact) return { reason: 'missing' };
+  const owner = artifact.workflow_run;
+  if (!owner || String(owner.id) !== attempt.id || owner.head_branch !== attempt.branch || owner.head_sha !== attempt.sha ||
+      typeof artifact.expired !== 'boolean' || !positiveId.test(String(artifact.id))) {
+    throw new Error('Odhín artifact metadata differs from the exact CI attempt');
+  }
+  if (artifact.expired) return { reason: 'expired', artifactId: String(artifact.id) };
+  if (!Number.isSafeInteger(artifact.size_in_bytes) || artifact.size_in_bytes < 1 ||
+      !/^sha256:[a-f0-9]{64}$/.test(artifact.digest ?? '') ||
+      !exactAttemptArtifact([artifact], attempt)) {
+    throw new Error('Odhín artifact is missing its exact size or digest');
+  }
+  return { artifact };
+}
+
+/** @param {StageOptions} options */
+function stageLatestCi(options) {
+  const { repository, pagesDir } = options;
+  const selection = readCurrentCi(options);
+  const { latest, recent, readAttempt, cwd, execute, server } = selection;
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'core-odhin-latest-'));
-  const artifactCache = new Map();
   /** @type {{run: CiAttempt, sourceDir: string, artifactId: string, artifactDigest: string}|undefined} */
   let report;
-  /** @type {{id: string, attempt: string, reason: string}[]} */
+  /** @type {{id: string, attempt: string, reason: string, artifactId?: string}[]} */
   const unavailable = [];
   let inspected = 0;
 
@@ -99,34 +169,27 @@ function stageLatestCi(options) {
         if (inspected >= MAX_ARTIFACT_CANDIDATES) break scan;
         inspected += 1;
         const attemptNumber = String(number);
-        const sourceDir = path.join(scratch, `${run.id}-attempt-${attemptNumber}`);
-        try {
-          const attempt = attemptNumber === run.attempt ? run : readAttempt(run.id, attemptNumber, run.sha);
-          if (attempt.status !== 'completed' || attempt.conclusion === 'cancelled') continue;
-          const artifacts = listArtifactsForAttempt(repository, attempt, run.attempt, execute, cwd, artifactCache);
-          const exactName = ARTIFACT_PREFIX + attempt.attempt;
-          const artifact = exactAttemptArtifact(artifacts.filter(item => item.name === exactName), attempt);
-          if (!artifact) {
-            unavailable.push({ id: attempt.id, attempt: attempt.attempt, reason: 'No unexpired exact-attempt Odhín artifact' });
-            continue;
-          }
-          const owner = artifact.workflow_run;
-          if (!owner || String(owner.id) !== attempt.id || owner.head_branch !== branch || owner.head_sha !== attempt.sha ||
-              !Number.isSafeInteger(artifact.size_in_bytes) || artifact.size_in_bytes < 1 ||
-              !/^sha256:[a-f0-9]{64}$/.test(artifact.digest ?? '')) {
-            throw new Error('Odhín artifact missing trusted run, size or digest metadata');
-          }
-          fs.mkdirSync(sourceDir);
-          downloadArtifact(repository, artifact, sourceDir, cwd, execute);
-          const source = odhinSourceFromArtifact(sourceDir);
-          if (!source) throw new Error('Missing Odhín browser report');
-          validateLatestSource(source);
-          report = { run: attempt, sourceDir: source, artifactId: String(artifact.id), artifactDigest: artifact.digest };
-          break scan;
-        } catch {
-          unavailable.push({ id: run.id, attempt: attemptNumber, reason: 'Odhín artifact unavailable or failed verification' });
-          fs.rmSync(sourceDir, { recursive: true, force: true });
+        const attempt = attemptNumber === run.attempt ? run : readAttempt(run.id, attemptNumber, run.sha);
+        if (attempt.status !== 'completed' || attempt.conclusion === 'cancelled') continue;
+        const { artifact, reason, artifactId } = findArtifact(selection, attempt);
+        if (!artifact) {
+          unavailable.push({ id: attempt.id, attempt: attempt.attempt, reason, ...(artifactId ? { artifactId } : {}) });
+          continue;
         }
+        const sourceDir = path.join(scratch, `${attempt.id}-attempt-${attempt.attempt}`);
+        fs.mkdirSync(sourceDir);
+        // Transport, digest, unsafe extraction and unexpected format errors abort the stage.
+        downloadArtifact(repository, artifact, sourceDir, cwd, execute);
+        const source = odhinSourceFromArtifact(sourceDir);
+        if (!source || !fs.existsSync(path.join(source, 'cache-upgrade', 'index.html')) ||
+            !fs.existsSync(path.join(source, 'browser', 'source-coverage', 'index.html'))) {
+          unavailable.push({ id: attempt.id, attempt: attempt.attempt, reason: 'incomplete' });
+          fs.rmSync(sourceDir, { recursive: true, force: true });
+          continue;
+        }
+        validateLatestSource(source);
+        report = { run: attempt, sourceDir: source, artifactId: String(artifact.id), artifactDigest: artifact.digest };
+        break scan;
       }
     }
     return { ...stageLatestReport({ pagesDir, repositoryUrl: `${server.origin}/${repository}`, latest, report }), inspected, unavailable };
@@ -135,24 +198,130 @@ function stageLatestCi(options) {
   }
 }
 
-if (require.main === module) {
-  try {
-    const result = stageLatestCi({
-      repository: process.env.GITHUB_REPOSITORY ?? '',
-      workflowId: process.env.SOURCE_WORKFLOW_ID ?? '',
-      branch: process.env.DEFAULT_BRANCH ?? '',
-      masterSha: execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-      serverUrl: process.env.GITHUB_SERVER_URL ?? '',
-      sourceId: process.env.SOURCE_RUN_ID ?? '',
-      sourceAttempt: process.env.SOURCE_RUN_ATTEMPT ?? '',
-      sourceSha: process.env.SOURCE_SHA ?? '',
-      pagesDir: 'odhin-pages'
-    });
-    console.log(JSON.stringify(result));
-  } catch (error) {
-    console.error(`Latest Odhín staging failed: ${error instanceof Error ? error.message : String(error)}`);
-    process.exitCode = 1;
+
+/** @param {Response} response */
+async function boundedText(response) {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('Published Odhín status has no body');
+  const chunks = [];
+  let bytes = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.byteLength;
+    if (bytes > MAX_PUBLISHED_BYTES) {
+      await reader.cancel();
+      throw new Error('Published Odhín status exceeds its byte limit');
+    }
+    chunks.push(value);
   }
+  return Buffer.concat(chunks).toString('utf8');
 }
 
-module.exports = { stageLatestCi };
+/** @param {typeof fetch} [fetchPage] */
+async function publishedState(fetchPage = fetch) {
+  /** @param {string} file */
+  const read = file => {
+    const url = new URL(file, PUBLISHED_SITE);
+    url.searchParams.set('verify', randomUUID());
+    return fetchPage(url, { redirect: 'error', cache: 'no-store', credentials: 'omit',
+      signal: AbortSignal.timeout(5000), headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } });
+  };
+  const response = await read('latest.json');
+  if (response.status === 404) {
+    const existing = await read('');
+    if (existing.status !== 200 || !(await boundedText(existing)).includes(LEGACY_ROOT_MARKER)) {
+      throw new Error('Published Odhín status is missing outside the recognised legacy Pages view');
+    }
+    return null;
+  }
+  if (response.status !== 200) throw new Error(`Published Odhín status request returned HTTP ${response.status}`);
+  const parsed = JSON.parse(await boundedText(response));
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid published Odhín status body');
+  return parsed;
+}
+
+/** @param {CiAttempt} left @param {CiAttempt} right */
+function sameAttempt(left, right) {
+  return ['id', 'attempt', 'sha', 'branch', 'status', 'conclusion'].every(field => left[field] === right[field]);
+}
+
+/** @param {unknown} input @param {string} branch @returns {CiAttempt} */
+function validatePublicAttempt(input, branch) {
+  if (!input || typeof input !== 'object') throw new Error('Invalid published Odhín identity');
+  const run = /** @type {CiAttempt} */ (input);
+  if (typeof run.id !== 'string' || typeof run.attempt !== 'string' || !positiveId.test(run.id) || !positiveId.test(run.attempt) ||
+      !commitSha.test(run.sha) || run.branch !== branch || !/^[a-z_]+$/.test(run.status) ||
+      (run.status === 'completed' ? !/^[a-z_]+$/.test(run.conclusion ?? '') : run.conclusion !== null)) {
+    throw new Error('Invalid published Odhín identity');
+  }
+  return run;
+}
+
+/** @param {StageOptions} options @param {ReturnType<typeof stageLatestCi>} staged @param {typeof fetch} [fetchPage] */
+async function verifyLatestCi(options, staged, fetchPage) {
+  if (options.repository !== 'hmcts/rpx-xui-core-lib' || options.serverUrl !== 'https://github.com') {
+    throw new Error('Odhín deployment verification requires the fixed Core GitHub Pages project');
+  }
+  const candidate = validatePublicAttempt(staged.latest, options.branch);
+  const state = await publishedState(fetchPage);
+  if (state !== null) {
+    if (state.schemaVersion !== 1 || !Object.hasOwn(state, 'report')) throw new Error('Invalid published Odhín status schema');
+    const previous = validatePublicAttempt(state.latest, options.branch);
+    const order = compareAttempts(previous, candidate);
+    if (order < 0 || (order === 0 && (previous.sha !== candidate.sha ||
+        (previous.status === 'completed' && !sameAttempt(previous, candidate))))) {
+      return { deploy: false, reason: 'Pages already shows a newer CI state' };
+    }
+    if (state.report !== null) {
+      const previousReport = validatePublicAttempt(state.report, options.branch);
+      if (compareAttempts(previousReport, previous) < 0 || previousReport.status !== 'completed' ||
+          (previousReport.id === previous.id && previousReport.sha !== previous.sha) ||
+          previousReport.conclusion === 'cancelled' || !positiveId.test(state.report.artifactId) ||
+          !/^sha256:[a-f0-9]{64}$/.test(state.report.artifactDigest ?? '')) throw new Error('Invalid report identity in published Odhín status');
+      const offered = staged.report;
+      if (offered && compareAttempts(previousReport, offered) === 0 && state.report.artifactDigest !== offered.artifactDigest) {
+        throw new Error('The verified artifact digest for an already published attempt changed');
+      }
+      if ((!offered || compareAttempts(previousReport, offered) < 0) && !staged.unavailable.some(item =>
+        item.id === previousReport.id && item.attempt === previousReport.attempt && item.reason === 'expired' &&
+        item.artifactId === state.report.artifactId)) {
+        return { deploy: false, reason: 'Pages already has a newer verified report without proven archive expiration' };
+      }
+    }
+  }
+  const { latest, unverified } = readCurrentCi(options);
+  if (unverified.some(run => compareAttempts(run, candidate) < 0)) {
+    return { deploy: false, reason: 'A newer CI run is not yet verified against the checked-out default branch' };
+  }
+  if (!sameAttempt(latest, candidate)) return { deploy: false, reason: 'The latest CI attempt changed after staging' };
+  return { deploy: true };
+}
+
+function workflowOptions() {
+  return {
+    repository: process.env.GITHUB_REPOSITORY ?? '',
+    workflowId: process.env.SOURCE_WORKFLOW_ID ?? '',
+    branch: process.env.DEFAULT_BRANCH ?? '',
+    masterSha: execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+    serverUrl: process.env.GITHUB_SERVER_URL ?? '',
+    sourceId: process.env.SOURCE_RUN_ID ?? '',
+    sourceAttempt: process.env.SOURCE_RUN_ATTEMPT ?? '',
+    sourceSha: process.env.SOURCE_SHA ?? '',
+    pagesDir: 'odhin-pages'
+  };
+}
+
+if (require.main === module) {
+  (async () => {
+    const options = workflowOptions();
+    const file = process.argv[2];
+    const result = file ? await verifyLatestCi(options, JSON.parse(fs.readFileSync(file, 'utf8'))) : stageLatestCi(options);
+    console.log(JSON.stringify(result));
+  })().catch(error => {
+    console.error(`Latest Odhín staging or verification failed: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { stageLatestCi, verifyLatestCi, publishedState };

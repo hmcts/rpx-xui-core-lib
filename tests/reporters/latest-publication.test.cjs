@@ -4,8 +4,9 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const vm = require('node:vm');
 const { test } = require('node:test');
-const { stageLatestCi } = require('../../scripts/stage-latest-odhin.cjs');
+const { stageLatestCi, verifyLatestCi, publishedState } = require('../../scripts/stage-latest-odhin.cjs');
 const { stageLatestReport } = require('./odhin-site-publisher.cjs');
 
 const repository = 'hmcts/rpx-xui-core-lib';
@@ -60,8 +61,10 @@ function artifact(run, report, overrides = {}) {
 }
 
 /** @param {{root: string, trigger: ReturnType<typeof sourceRun>, listed: ReturnType<typeof sourceRun>[],
- * attempts?: ReturnType<typeof sourceRun>[], artifacts?: ReturnType<typeof artifact>[]}} fixture */
-function runPublication({ root, trigger, listed, attempts = [], artifacts = [] }) {
+ * attempts?: ReturnType<typeof sourceRun>[], artifacts?: ReturnType<typeof artifact>[],
+ * workflow?: {id: number, path: string, name: string, state: string}, listFailure?: boolean,
+ * current?: ReturnType<typeof sourceRun>[]}} fixture */
+function publicationFixture({ root, trigger, listed, attempts = [], artifacts = [], workflow, listFailure = false, current = [] }) {
   /** @type {string[]} */
   const requests = [];
   /** @type {(file: string, args: string[], options: import('node:child_process').ExecFileSyncOptions) => string|Buffer} */
@@ -72,18 +75,32 @@ function runPublication({ root, trigger, listed, attempts = [], artifacts = [] }
     const endpoint = new URL(args[1], 'https://api.github.com');
     const route = endpoint.pathname.slice(1);
     requests.push(route);
+    assert.ok(options.timeout > 0);
+    if (route === `${api}/workflows/ci.yml`) return JSON.stringify(workflow ??
+      { id: workflowId, path: '.github/workflows/ci.yml', name: 'CI', state: 'active' });
     if (route === `${api}/workflows/${workflowId}/runs`) {
       assert.equal(endpoint.searchParams.get('branch'), 'master');
       assert.equal(endpoint.searchParams.get('exclude_pull_requests'), 'true');
       return JSON.stringify({ workflow_runs: listed });
     }
-    const detail = [...attempts, trigger].find(entry => route === `${api}/runs/${entry.id}/attempts/${entry.run_attempt}`);
+    const idMatch = route.match(/\/runs\/(\d+)$/)?.[1];
+    const known = [...current, ...attempts, trigger, ...listed];
+    if (idMatch) {
+      const newest = known.filter(item => String(item.id) === idMatch).sort((a, b) => b.run_attempt - a.run_attempt)[0];
+      assert.ok(newest, `unexpected run request ${route}`);
+      return JSON.stringify(newest);
+    }
+    const detail = known.find(entry => route === `${api}/runs/${entry.id}/attempts/${entry.run_attempt}`);
     if (detail) return JSON.stringify(detail);
     const requestedRun = route.match(/\/runs\/(\d+)\/artifacts$/)?.[1];
-    if (requestedRun) return JSON.stringify({ artifacts: artifacts.filter(item => String(item.metadata.workflow_run.id) === requestedRun).map(item => item.metadata) });
-    if (route === `${api}/artifacts`) {
+    if (requestedRun) {
+      if (listFailure) throw new Error('temporary artifact API failure');
       const name = endpoint.searchParams.get('name');
-      return JSON.stringify({ artifacts: artifacts.filter(item => item.metadata.name === name).map(item => item.metadata) });
+      assert.ok(name);
+      assert.equal(endpoint.searchParams.get('per_page'), '2');
+      const exact = artifacts.filter(item => String(item.metadata.workflow_run.id) === requestedRun && item.metadata.name === name)
+        .map(item => item.metadata);
+      return JSON.stringify({ total_count: exact.length, artifacts: exact });
     }
     const selected = artifacts.find(item => route === `${api}/artifacts/${item.metadata.id}/zip`);
     assert.ok(selected, `unexpected request ${route}`);
@@ -94,11 +111,18 @@ function runPublication({ root, trigger, listed, attempts = [], artifacts = [] }
     return Buffer.alloc(0);
   };
   const pagesDir = path.join(root, 'pages');
-  const result = stageLatestCi({
+  const options = {
     repository, workflowId: String(workflowId), branch: 'master', masterSha: sha, serverUrl: 'https://github.com',
     sourceId: String(trigger.id), sourceAttempt: String(trigger.run_attempt), sourceSha: trigger.head_sha,
     pagesDir, cwd: root, execute, isAncestor: candidate => candidate === sha
-  });
+  };
+  return { options, requests, pagesDir };
+}
+
+/** @param {Parameters<typeof publicationFixture>[0]} input */
+function runPublication(input) {
+  const { options, requests, pagesDir } = publicationFixture(input);
+  const result = stageLatestCi(options);
   return { result, requests, pagesDir, rootHtml: fs.readFileSync(path.join(pagesDir, 'index.html'), 'utf8') };
 }
 
@@ -126,7 +150,7 @@ test('a late success event publishes the newer failed run and its two verified r
   const branch = path.join(pagesDir, 'reports/master');
   assert.deepEqual(fs.readdirSync(path.join(branch, 'runs')), ['10-attempt-1']);
   const run = path.join(branch, 'runs/10-attempt-1');
-  assert.match(fs.readFileSync(path.join(run, 'index.html'), 'utf8'), /Report source CI status: failure/);
+  assert.match(fs.readFileSync(path.join(run, 'index.html'), 'utf8'), /Diagnostic browser report\. Full CI did not pass\./);
   assert.match(fs.readFileSync(path.join(run, 'browser/index.html'), 'utf8'), /Branch report/);
   assert.equal(fs.readFileSync(path.join(run, 'browser/source-coverage/index.html'), 'utf8'), '<body>Source coverage</body>');
   assert.ok(fs.existsSync(path.join(run, 'cache-upgrade/index.html')));
@@ -166,32 +190,53 @@ for (const conclusion of ['cancelled', null]) {
   });
 }
 
-test('wrong run metadata, absent digests, altered bytes and missing coverage are never promoted', t => {
-  const invalidOwner = sourceRun(35, 1, 'failure');
-  const noDigest = sourceRun(34);
-  const tampered = sourceRun(33);
-  const noCoverage = sourceRun(32);
-  const expired = sourceRun(31);
+test('suspicious or transient artifact errors retain the existing staged site', t => {
+  const root = scratch(t);
+  const pages = path.join(root, 'pages');
+  fs.mkdirSync(pages);
+  fs.writeFileSync(path.join(pages, 'index.html'), 'existing Pages');
+  const failed = sourceRun(35, 1, 'failure');
+  const prior = sourceRun(34);
+  const failures = [
+    { artifacts: [artifact(failed, undefined, { workflow_run: { id: 35, head_sha: otherSha, head_branch: 'master' } })], problem: /metadata differs/ },
+    { artifacts: [artifact(failed, undefined, { digest: undefined })], problem: /missing its exact size or digest/ },
+    { artifacts: [artifact(failed, undefined, { digest: 'sha256:' + '0'.repeat(64) })], problem: /digest differs/ },
+    { artifacts: [], listFailure: true, problem: /temporary artifact API failure/ }
+  ];
+  for (const { artifacts, listFailure, problem } of failures) {
+    assert.throws(() => runPublication({ root, trigger: failed, listed: [failed, prior], artifacts, listFailure }), problem);
+    assert.equal(fs.readFileSync(path.join(pages, 'index.html'), 'utf8'), 'existing Pages');
+  }
+});
+
+test('missing, expired and verified incomplete reports permit an explicit status-only view', t => {
+  const failed = sourceRun(35, 1, 'failure');
+  const incomplete = sourceRun(34);
+  const expired = sourceRun(33);
   const { result, requests, pagesDir, rootHtml } = runPublication({
-    root: scratch(t), trigger: invalidOwner, listed: [invalidOwner, noDigest, tampered, noCoverage, expired], artifacts: [
-      artifact(invalidOwner, undefined, { workflow_run: { id: 35, head_sha: otherSha, head_branch: 'master' } }),
-      artifact(noDigest, undefined, { digest: undefined }),
-      artifact(tampered, undefined, { digest: 'sha256:' + '0'.repeat(64) }),
-      artifact(noCoverage, { coverage: false }),
-      artifact(expired, undefined, { expired: true })
+    root: scratch(t), trigger: failed, listed: [incomplete, expired], artifacts: [
+      artifact(incomplete, { coverage: false }), artifact(expired, undefined, { expired: true })
     ]
   });
   assert.equal(result.includedRuns, 0);
   assert.equal(result.report, null);
-  assert.equal(result.unavailable.length, 5);
+  assert.deepEqual(result.unavailable.map(item => item.reason), ['missing', 'incomplete', 'expired']);
   assert.match(rootHtml, /Latest CI status: failure/);
-  assert.match(rootHtml, /No verified complete Odhín report/);
+  assert.match(rootHtml, /No verified two-lane Odhín report/);
   assert.equal(fs.existsSync(path.join(pagesDir, 'reports/master/runs')), false);
-  assert.ok(!requests.includes(`${api}/artifacts/3501/zip`));
-  assert.ok(!requests.includes(`${api}/artifacts/3401/zip`));
-  assert.ok(requests.includes(`${api}/artifacts/3301/zip`));
-  assert.ok(requests.includes(`${api}/artifacts/3201/zip`));
-  assert.ok(!requests.includes(`${api}/artifacts/3101/zip`));
+  assert.ok(requests.includes(`${api}/artifacts/3401/zip`));
+  assert.ok(!requests.includes(`${api}/artifacts/3301/zip`));
+});
+
+test('legacy unqualified artifacts are read only for an exact first attempt', t => {
+  const original = sourceRun(35);
+  const rerun = sourceRun(35, 2, 'failure');
+  const oldName = artifact(original, undefined, { name: 'core-lib-odhin' });
+  const { result, requests } = runPublication({ root: scratch(t), trigger: rerun, listed: [rerun],
+    attempts: [original], artifacts: [oldName] });
+  assert.equal(result.report?.attempt, '1');
+  assert.equal(result.latest.attempt, '2');
+  assert.ok(requests.includes(`${api}/artifacts/3501/zip`));
 });
 
 test('a foreign, off-branch, untrusted-workflow or non-ancestral source cannot replace Pages', t => {
@@ -216,4 +261,120 @@ test('a byte-budget failure retains the previous staged site', t => {
   assert.throws(() => stageLatestReport({ pagesDir: pages, latest, repositoryUrl: 'https://github.com/' + repository,
     maxBytes: 10 }), /exceeds.*Pages budget/);
   assert.equal(fs.readFileSync(path.join(pages, 'index.html'), 'utf8'), 'existing Pages');
+});
+
+/** @param {unknown} value @returns {typeof fetch} */
+function pagesJson(value) {
+  return async (url, options) => {
+    assert.equal(String(url).split('?')[0], 'https://hmcts.github.io/rpx-xui-core-lib/latest.json');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.credentials, 'omit');
+    assert.equal(options.cache, 'no-store');
+    assert.equal(options.headers['Cache-Control'], 'no-cache');
+    assert.ok(options.signal);
+    return new Response(JSON.stringify(value), { status: 200 });
+  };
+}
+
+test('the missing public manifest is accepted only for the recognised legacy Pages root', async () => {
+  /** @param {number} status @param {string} body */
+  function readLegacy(status, body) {
+    return async url => String(url).includes('latest.json?') ? new Response('', { status: 404 }) : new Response(body, { status });
+  }
+  assert.equal(await publishedState(readLegacy(200, 'This Pages site is a bounded view of complete reports.')), null);
+  await assert.rejects(publishedState(readLegacy(200, 'Current Odhín no longer has that manifest')), /recognised legacy/);
+  await assert.rejects(publishedState(readLegacy(503, 'Unavailable')), /recognised legacy/);
+  await assert.rejects(publishedState(async () => new Response('', { status: 503 })), /HTTP 503/);
+  await assert.rejects(publishedState(async () => new Response('null', { status: 200 })), /Invalid published Odhín status body/);
+  await assert.rejects(publishedState(async () => new Response('x'.repeat(20000), { status: 200 })), /byte limit/);
+});
+
+test('deployment rechecks fresh attempt metadata without a second artifact lookup', async t => {
+  const trigger = sourceRun(82);
+  const newer = sourceRun(83, 1, 'failure');
+  const root = scratch(t);
+  const first = publicationFixture({ root, trigger, listed: [trigger], artifacts: [artifact(trigger)] });
+  const staged = stageLatestCi(first.options);
+  const state = { schemaVersion: 1, latest: staged.latest, report: staged.report };
+  const newerCi = publicationFixture({ root, trigger, listed: [trigger, newer] });
+  const verdict = await verifyLatestCi(newerCi.options, staged, pagesJson(state));
+  assert.match(verdict.reason, /changed after staging/);
+  assert.ok(!newerCi.requests.some(url => url.includes('/artifacts')));
+  assert.deepEqual(await verifyLatestCi(publicationFixture({ root, trigger, listed: [trigger] }).options, staged, pagesJson(state)),
+    { deploy: true });
+});
+
+test('published high-water status and report cannot silently move backwards', async t => {
+  const root = scratch(t);
+  const earlier = sourceRun(89, 1, 'failure');
+  const later = sourceRun(90, 1, 'failure');
+  const stagedEarlier = stageLatestCi(publicationFixture({ root, trigger: earlier, listed: [earlier] }).options);
+  const laterWithReport = stageLatestCi(publicationFixture({ root, trigger: later, listed: [later], artifacts: [artifact(later)] }).options);
+  const state = { schemaVersion: 1, latest: laterWithReport.latest, report: laterWithReport.report };
+  const verdict = await verifyLatestCi(publicationFixture({ root, trigger: earlier, listed: [later] }).options,
+    stagedEarlier, pagesJson(state));
+  assert.match(verdict.reason, /already shows a newer CI state/);
+
+  const stagedLater = stageLatestCi(publicationFixture({ root, trigger: later, listed: [later] }).options);
+  const noProof = { ...stagedLater, unavailable: [] };
+  assert.match((await verifyLatestCi(publicationFixture({ root, trigger: later, listed: [later] }).options, noProof, pagesJson(state))).reason,
+    /already has a newer verified report/);
+  assert.match((await verifyLatestCi(publicationFixture({ root, trigger: later, listed: [later] }).options, stagedLater, pagesJson(state))).reason,
+    /already has a newer verified report/, 'an empty artifact list can be transient for a previously published report');
+  const expired = stageLatestCi(publicationFixture({ root, trigger: later, listed: [later], artifacts: [
+    artifact(later, undefined, { expired: true })
+  ] }).options);
+  assert.deepEqual(await verifyLatestCi(publicationFixture({ root, trigger: later, listed: [later] }).options, expired, pagesJson(state)),
+    { deploy: true }, 'the exact previously published artifact is confirmed expired');
+});
+
+test('the source workflow ID is pinned independently of the trigger identity', t => {
+  const root = scratch(t);
+  const source = sourceRun(88);
+  assert.throws(() => runPublication({ root, trigger: source, listed: [source],
+    workflow: { id: 1001, path: '.github/workflows/ci.yml', name: 'CI', state: 'active' } }), /not the current repository CI workflow/);
+});
+
+test('the historical 404 only builds fixed Actions and archive links for saved run and lane paths', t => {
+  const root = scratch(t);
+  const source = sourceRun(96);
+  const { pagesDir } = runPublication({ root, trigger: source, listed: [source] });
+  assert.match(fs.readFileSync(path.join(pagesDir, '404.html'), 'utf8'), /odhin-historical-link\.js/);
+  const script = fs.readFileSync(path.join(pagesDir, 'odhin-historical-link.js'), 'utf8');
+  for (const lane of ['', '/browser/index.html', '/cache-upgrade']) {
+    const links = { 'archive-link': { href: '' }, 'actions-link': { href: '' } };
+    vm.runInNewContext(script, {
+      window: { location: { pathname: '/rpx-xui-core-lib/reports/master/runs/96-attempt-2' + lane } },
+      document: { getElementById: id => links[id] }
+    });
+    assert.equal(links['actions-link'].href, 'https://github.com/hmcts/rpx-xui-core-lib/actions/runs/96/attempts/2');
+    assert.equal(links['archive-link'].href,
+      'https://github.com/hmcts/rpx-xui-core-lib/tree/odhin-reports/reports/master/runs/96-attempt-2' + lane.replace('/index.html', ''));
+  }
+  for (const pathname of ['/other', '/rpx-xui-core-lib/reports/master/runs/96-attempt-2/unknown',
+    '/rpx-xui-core-lib/reports/master/runs/96-attempt-2/browser/%2e%2e', '/rpx-xui-core-lib/reports/master/runs/<name>-attempt-2']) {
+    vm.runInNewContext(script, { window: { location: { pathname } },
+      document: { getElementById: () => { throw new Error('unexpected navigation'); } } });
+  }
+});
+
+test('a newer rerun hidden by workflow list lag postpones deployment', async t => {
+  const root = scratch(t);
+  const source = sourceRun(97);
+  const staged = runPublication({ root, trigger: source, listed: [source], artifacts: [artifact(source)] }).result;
+  const rerun = sourceRun(97, 2, null);
+  const { options, requests } = publicationFixture({ root, trigger: source, listed: [source], current: [rerun] });
+  const verdict = await verifyLatestCi(options, staged, pagesJson({ schemaVersion: 1, latest: staged.latest, report: staged.report }));
+  assert.match(verdict.reason, /latest CI attempt changed/);
+  assert.ok(!requests.some(url => url.includes('/artifacts')));
+});
+
+test('a newly listed run outside the checkout ancestry postpones deployment', async t => {
+  const root = scratch(t);
+  const source = sourceRun(97);
+  const staged = runPublication({ root, trigger: source, listed: [source], artifacts: [artifact(source)] }).result;
+  const hidden = sourceRun(98, 1, 'failure', { head_sha: otherSha });
+  const { options } = publicationFixture({ root, trigger: source, listed: [hidden, source] });
+  const verdict = await verifyLatestCi(options, staged, pagesJson({ schemaVersion: 1, latest: staged.latest, report: staged.report }));
+  assert.match(verdict.reason, /newer CI run is not yet verified/);
 });

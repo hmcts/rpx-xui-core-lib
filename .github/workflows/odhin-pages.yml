@@ -9,10 +9,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: core-lib-odhin-publication
-  cancel-in-progress: false
-
 jobs:
   publish:
     # PR code runs only in read-only CI; publishing consumes default-branch runs.
@@ -20,6 +16,9 @@ jobs:
       ${{ github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.head_branch == github.event.repository.default_branch &&
       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') }}
+    concurrency:
+      group: core-lib-odhin-publication
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -91,12 +90,28 @@ jobs:
           done
           echo "::error::github-pages artifact $EXPECTED_ARTIFACT_ID for run $GITHUB_RUN_ID not visible after 20 lookups" >&2
           exit 1
+      - name: Recheck latest CI and published report before deployment
+        id: freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          node scripts/stage-latest-odhin.cjs pages-stage.json > pages-freshness.json
+          node -e 'const r = require("./pages-freshness.json"); console.log(`deploy=${r.deploy}`)' >> "$GITHUB_OUTPUT"
+          node -e 'const r = require("./pages-freshness.json"); if (r.reason) console.log(r.reason)' >> "$GITHUB_STEP_SUMMARY"
       - name: Deploy report site
+        if: steps.freshness.outputs.deploy == 'true'
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           timeout: 1800000
       - name: Link published reports
+        if: steps.freshness.outputs.deploy == 'true'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |

@@ -302,6 +302,27 @@ function checkLatestIdentity(run) {
   }
 }
 
+/** @param {string} staging @param {string} base */
+function writeHistoricalNavigation(staging, base) {
+  const project = '/rpx-xui-core-lib';
+  const fallback = `<p>This report URL is no longer served here. <a href="${project}/">Open the current report</a>.</p>`
+    + `<p><a id="archive-link" href="${base}/tree/odhin-reports/reports/master/runs">Browse the historical archive</a>`
+    + ` · <a id="actions-link" href="${base}/actions/workflows/ci.yml">Find the CI run in Actions</a></p>`
+    + `<script defer src="${project}/odhin-historical-link.js"></script>`;
+  fs.writeFileSync(path.join(staging, '404.html'), page('Find an older Odhín report', fallback));
+  const script = String.raw`
+(() => {
+  const match = /^\/rpx-xui-core-lib\/reports\/master\/runs\/([1-9]\d{0,19})-attempt-([1-9]\d{0,2})(?:\/(browser|cache-upgrade))?(?:\/index\.html|\/)?$/.exec(window.location.pathname);
+  if (!match) return;
+  const [, id, attempt, lane] = match;
+  const repo = 'https://github.com/hmcts/rpx-xui-core-lib';
+  document.getElementById('actions-link').href = repo + '/actions/runs/' + id + '/attempts/' + attempt;
+  document.getElementById('archive-link').href = repo + '/tree/odhin-reports/reports/master/runs/' + id + '-attempt-' + attempt + (lane ? '/' + lane : '');
+})();
+`;
+  fs.writeFileSync(path.join(staging, 'odhin-historical-link.js'), script);
+}
+
 /** @typedef {{id: string, attempt: string, sha: string, branch: string, status: string, conclusion: string|null}} CiAttempt */
 /** @param {{pagesDir: string, repositoryUrl: string, latest: CiAttempt, report?: {run: CiAttempt, sourceDir: string, artifactId: string, artifactDigest: string}, maxBytes?: number}} options */
 function stageLatestReport({ pagesDir, repositoryUrl, latest, report, maxBytes = DEFAULT_PAGES_BYTE_LIMIT }) {
@@ -345,7 +366,7 @@ function stageLatestReport({ pagesDir, repositoryUrl, latest, report, maxBytes =
   try {
     const branchDir = path.join(staging, 'reports', branchSlug);
     fs.mkdirSync(branchDir, { recursive: true });
-    let reportLink = '<p>No verified complete Odhín report is available for the recent CI attempts.</p>';
+    let reportLink = '<p>No verified two-lane Odhín report is available for the recent CI attempts.</p>';
     if (report) {
       const run = report.run;
       const runKey = `${run.id}-attempt-${run.attempt}`;
@@ -353,19 +374,21 @@ function stageLatestReport({ pagesDir, repositoryUrl, latest, report, maxBytes =
         runId: run.id, runAttempt: run.attempt, sha: run.sha, runUrl: runUrl(run), latestOnly: true });
       const runDir = path.join(branchDir, 'runs', runKey);
       const runIndex = path.join(runDir, 'index.html');
-      const reportStatus = `<p><strong>Report source CI status: ${resultLabel(run)}</strong>${stale ? ' · This report is from an earlier attempt.' : ''}</p>`;
+      const reportKind = run.conclusion === 'success' ? 'Browser report from successful CI' : 'Diagnostic browser report. Full CI did not pass.';
+      const reportStatus = `<p><strong>Report source CI status: ${resultLabel(run)}</strong> · ${reportKind}${stale ? ' · This report is from an earlier attempt.' : ''}</p>`;
       fs.writeFileSync(runIndex, fs.readFileSync(runIndex, 'utf8').replace('</h1>', '</h1>' + status + reportStatus));
-      reportLink = `<p>${stale ? '<strong>Showing the last verified report.</strong> ' : ''}<a href="./runs/${runKey}/index.html">${runLabel(run)} report</a> · report CI status: ${resultLabel(run)}</p>`;
+      reportLink = `<p>${stale ? '<strong>Showing the last verified report.</strong> ' : ''}<a href="./runs/${runKey}/index.html">${runLabel(run)} report</a> · report CI status: ${resultLabel(run)} · ${reportKind}</p>`;
     }
     const title = 'RPX XUI Core Odhín reports';
     const branchLink = `<p><a href="./reports/${branchSlug}/index.html">Open the ${escapeHtml(latest.branch)} report view</a></p>`;
-    const rootSummary = stale ? '<p>This CI attempt has no verified complete Odhín report. The branch view retains the last verified report.</p>'
-      : report ? '' : '<p>No verified complete Odhín report is available.</p>';
+    const rootSummary = stale ? '<p>This CI attempt has no verified two-lane Odhín report. The branch view retains the last verified report.</p>'
+      : report ? '' : '<p>No verified two-lane Odhín report is available.</p>';
     fs.writeFileSync(path.join(staging, 'index.html'), page(title, status + rootSummary + branchLink + archiveLink));
     fs.writeFileSync(path.join(branchDir, 'index.html'), page(`Odhín · ${latest.branch}`, status + reportLink + archiveLink));
     fs.writeFileSync(path.join(staging, '.nojekyll'), '');
     const reportIdentity = report ? { ...report.run, artifactId: report.artifactId, artifactDigest: report.artifactDigest } : null;
-    fs.writeFileSync(path.join(staging, 'latest.json'), JSON.stringify({ latest, report: reportIdentity, stale }, null, 2) + '\n');
+    writeHistoricalNavigation(staging, base);
+    fs.writeFileSync(path.join(staging, 'latest.json'), JSON.stringify({ schemaVersion: 1, latest, report: reportIdentity, stale }, null, 2) + '\n');
     const bytes = directoryBytes(staging);
     if (bytes > maxBytes) throw new Error(`Staged Pages site exceeds the ${maxBytes}-byte Pages budget`);
     replacePagesDirectory(staging, pages);
