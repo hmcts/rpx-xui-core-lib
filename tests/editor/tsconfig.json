@@ -141,6 +141,12 @@
       ],
       "@hmcts/rpx-xui-core-lib/case/share-case": [
         "../../projects/core-lib/case/share-case/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/accessibility": [
+        "../../projects/core-lib/ui/accessibility/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/contact-details": [
+        "../../projects/core-lib/ui/contact-details/public-api.ts"
       ]
     },
     "outDir": "../../test-results/i18n-compiled"
