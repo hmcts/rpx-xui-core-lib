@@ -219,7 +219,7 @@
             "active": 11,
             "skipped": 0
           },
-          "rationale": "Five scenarios are mapped across common-find-person-caseworker-transport, common-location-search-transport and common-filter-session-reload-and-clear. Three scenarios retain partial mappings and three are unassessed."
+          "rationale": "Five scenarios are mapped across common-find-person-caseworker-transport, common-location-search-transport and common-filter-session-reload-and-clear. Four scenarios retain partial mappings and two are unassessed."
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -6623,13 +6623,36 @@
     {
       "id": "common-checkbox-required",
       "family": "common",
-      "contract": "At least one checked control satisfies the public checkbox validator.",
+      "contract": "At least one checked control satisfies the public checkbox validator. With a minimum of two, replacing a checked boolean with a string makes the form invalid until the boolean is restored.",
       "legacy": [
         {
           "path": "e2e/src/validator-contracts.spec.ts",
           "runner": "Playwright e2e/src via playwright.config.ts; Chromium publisher and separate Firefox/WebKit workflow",
           "scenarios": [
             "checkbox validator requires one checked control and accepts a checked control"
+          ]
+        },
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "validator edge states cover calendar, empty and disabled groups, and non-boolean values"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "validator edge states cover calendar, empty and disabled groups, and non-boolean values",
+              "sourceLine": 175,
+              "coreIds": [
+                "checkbox threshold becomes invalid when checked true is replaced by a string and recovers"
+              ],
+              "status": "partial-subscenario",
+              "note": "Core exercises the public checkbox validator on a real Angular FormGroup. It checks the initial invalid form and the transition at source lines 197–202: two checked booleans make it valid, replacing one with a string makes it invalid with the exact legacy key, and restoring the boolean clears the error. Native positive and restored validation each passed 26 tests against the verified public artifact. Counting truthy values in the compiled artifact fails at the string replacement. The initial below-threshold string injection at lines 195–196, rendered control and status output, and calendar and radio assertions remain outside this contract."
+            }
           ]
         }
       ],
@@ -6652,15 +6675,20 @@
             "projectName": "chromium",
             "title": "keyboard checkbox toggles update real FormGroup validity and submitted errors"
           }
+        },
+        {
+          "lane": "unit",
+          "id": "checkbox threshold becomes invalid when checked true is replaced by a string and recovers"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/forms/validation"
       ],
       "disposition": "redesign",
-      "rationale": "Legacy demo buttons mutate real FormGroup state. Core directly tests the public validator and keeps genuine keyboard/feedback interaction in a browser; no need to recopy demo-button orchestration.",
+      "rationale": "Legacy demo buttons mutate real FormGroup state. Core directly tests the public validator and keeps genuine keyboard/feedback interaction in a browser; no need to recopy demo-button orchestration. The separate configured-minimum FormGroup test provides native evidence for the strict boolean transition in the remaining-coverage scenario.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/validator-contracts.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L194-L202",
         "tests/validation.test.mjs",
         "tests/browser/validation/validation.spec.mjs",
         "tests/feature-evidence-map.json"
@@ -6671,7 +6699,9 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "The remaining-coverage scenario stays partial. The initial below-threshold string injection, rendered control and status output, and adjacent calendar and radio assertions remain unverified by this mapping."
+      ]
     },
     {
       "id": "common-calendar-validity",
