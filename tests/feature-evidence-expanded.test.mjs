@@ -70,18 +70,20 @@ test('Toolkit current readonly collection table accounts for all eight source ca
   const prefix = 'Readonly collection table public composition ';
   const projection = prefix + 'projects declared column order and exact row values through real field readers';
   const nested = prefix + 'expands distinct nested values and exact formatted case links without mixing persisted rows';
+  const sourceShaped = prefix + 'renders the source-shaped nested company rows through their readers and two case links';
+  const simpleRows = prefix + 'renders the source-shaped two-column simple rows through four public readers';
 
   assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
     ['partial', sourceHash, { active: 8, skipped: 0 }]);
   assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [sourceHash, source.caseInventory]);
   assert.deepEqual(mappings.map(item => [item.sourceLine, item.status, item.coreIds]), [
     [139, 'mapped', [projection]],
-    [148, 'partial', [projection, nested]],
+    [148, 'partial', [projection, nested, simpleRows]],
     [205, 'mapped', [prefix + 'sorts Text rows in both directions through the actual header without losing row data']],
     [213, 'mapped', [prefix + 'sorts RichTextArea rows in both directions through the actual header without losing row data']],
     [221, 'mapped', [prefix + 'sorts Number rows numerically in both directions through the actual header without losing row data']],
-    [349, 'partial', [projection, nested]],
-    [381, 'partial', [nested]],
+    [349, 'partial', [projection, nested, sourceShaped]],
+    [381, 'mapped', [nested, sourceShaped]],
     [389, 'partial', [nested]]
   ]);
   assert.deepEqual(legacy.scenarios, mappings.map(item => item.sourceScenario));
