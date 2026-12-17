@@ -15,15 +15,16 @@ async function checkKeyboardScroll(region) {
     'mobile evidence table needs horizontal scrolling');
   const element = await region.elementHandle();
   const page = region.page();
+  // Check both edges before the native arrow can leave a scroll animation in flight.
   await region.press('Home');
   await page.waitForFunction(target => target.scrollLeft === 0, element, { timeout: 3000 });
-  await region.press('ArrowRight');
-  await page.waitForFunction(target => target.scrollLeft > 0, element, { timeout: 3000 });
   await region.press('End');
   await page.waitForFunction(target => target.scrollLeft + target.clientWidth >= target.scrollWidth - 2,
     element, { timeout: 3000 });
   await region.press('Home');
   await page.waitForFunction(target => target.scrollLeft === 0, element, { timeout: 3000 });
+  await region.press('ArrowRight');
+  await page.waitForFunction(target => target.scrollLeft > 0, element, { timeout: 3000 });
 }
 
 async function main() {
