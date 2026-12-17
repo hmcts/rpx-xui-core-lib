@@ -7,8 +7,7 @@ import { CaseView } from '../../../domain/case-view/case-view.model';
 import { Draft } from '../../../domain/draft.model';
 import { DraftService, NavigationOrigin, SessionStorageService } from '../../../services';
 import { NavigationNotifierService } from '../../../services/navigation/navigation-notifier.service';
-import { PUI_CASE_MANAGER, USER_DETAILS } from '../../../utils';
-import { safeJsonParse } from '../../../json-utils';
+import { isWorkAllocationUser } from '../../../utils';
 import { CaseNotifier } from '../../case-editor/services/case.notifier';
 
 @Injectable()
@@ -142,15 +141,7 @@ export class CaseResolver implements Resolve<CaseView | null> {
 
   // as discussed for EUI-5456, need functionality to go to default page
   private goToDefaultPage(): void {
-    const userDetails = safeJsonParse<{ roles?: string[] }>(this.sessionStorage.getItem(USER_DETAILS));
-    if (userDetails && userDetails.roles
-        && !userDetails.roles.includes(PUI_CASE_MANAGER)
-        &&
-        (userDetails.roles.includes('caseworker-ia-iacjudge')
-          || userDetails.roles.includes('caseworker-ia-caseofficer')
-          || userDetails.roles.includes('caseworker-ia-admofficer')
-          || userDetails.roles.includes('caseworker-civil')
-          || userDetails.roles.includes('caseworker-privatelaw'))) {
+    if (isWorkAllocationUser(this.sessionStorage)) {
       this.router.navigate([CaseResolver.defaultWAPage]);
     } else {
       this.router.navigate([CaseResolver.defaultPage]);

@@ -24,3 +24,11 @@ export function isJudiciaryUser(sessionStorageService: SessionStorageService): b
   return !!userDetails?.roles
     && (userDetails.roles.some((role: string) => role.toLowerCase().includes(JUDGE)));
 }
+
+export function isWorkAllocationUser(sessionStorageService: SessionStorageService): boolean {
+  const roles = getUserDetails(sessionStorageService)?.roles;
+  return !!roles
+    && !roles.includes(PUI_CASE_MANAGER)
+    && ['caseworker-ia-iacjudge', 'caseworker-ia-caseofficer', 'caseworker-ia-admofficer',
+      'caseworker-civil', 'caseworker-privatelaw'].some(role => roles.includes(role));
+}

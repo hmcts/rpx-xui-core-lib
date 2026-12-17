@@ -2921,11 +2921,11 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
     [41, "isInternalUser", "is false when user has judge role", 1, "partial", [relatedRole]],
     [46, "isInternalUser", "is true when user has some other role that is not a judge or case manager", 1, "partial", [relatedRole]],
     [51, "isInternalUser", "is false when user has an enforcement role name", 1, "unmapped", []],
-    [60, "isWorkAllocationUser", "is false when no user details", 2, "unmapped", []],
-    [65, "isWorkAllocationUser", "is false when user has no roles", 1, "unmapped", []],
-    [70, "isWorkAllocationUser", "is false when user has case manager role", 2, "unmapped", []],
-    [75, "isWorkAllocationUser", "is false when user has no specified work allocation role", 1, "unmapped", []],
-    [80, "isWorkAllocationUser", "is true when user has a specified work allocation role", 1, "unmapped", []],
+    [60, "isWorkAllocationUser", "is false when no user details", 2, "mapped", ["Toolkit work-allocation user parity rejects missing user details"]],
+    [65, "isWorkAllocationUser", "is false when user has no roles", 1, "mapped", ["Toolkit work-allocation user parity rejects a user with no roles"]],
+    [70, "isWorkAllocationUser", "is false when user has case manager role", 2, "mapped", ["Toolkit work-allocation user parity rejects case managers even when they also have an eligible role"]],
+    [75, "isWorkAllocationUser", "is false when user has no specified work allocation role", 1, "mapped", ["Toolkit work-allocation user parity rejects an unrelated caseworker role"]],
+    [80, "isWorkAllocationUser", "is true when user has a specified work allocation role", 1, "mapped", ["Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"]],
     [100, "getMappedRoleCategories", "should return a role category when role category is present", 1, "mapped", [caseEdit + "maps caseworker role categories"]],
     [109, "getMappedRoleCategories", "should return a role category when role category is not present", 1, "mapped", [caseEdit + "maps solicitor role categories"]],
     [118, "getMappedRoleCategories", "should return LEGAL_OPERATIONS as default", 1, "mapped", [caseEdit + "retains the legal operations default mapping"]],
@@ -2933,14 +2933,14 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
     [136, "getMappedRoleCategories", "should return CITIZEN as response", 1, "mapped", [caseEdit + "maps citizen role categories"]],
     [145, "getMappedRoleCategories", "should return CTSC as response", 1, "mapped", [caseEdit + "maps CTSC role categories"]],
     [154, "getMappedRoleCategories", "should return multiple categories as response", 1, "mapped", [caseEdit + "maps multiple role categories in source order"]],
-    [164, "getMappedRoleCategories", "should return ENFORCEMENT role category when role keyword is present", 1, "unmapped", []],
+    [164, "getMappedRoleCategories", "should return ENFORCEMENT role category when role keyword is present", 1, "mapped", ["Case access public utility contract maps the enforcement keyword to the enforcement role category"]],
     [177, "getAMRoleName", "should return judicial role name", 1, "mapped", [caseEdit + "creates the judicial access role name"]],
     [182, "getAMRoleName", "should return citizen role name", 1, "mapped", [caseEdit + "creates the citizen access role name"]],
     [187, "getAMRoleName", "should return professional role name", 1, "mapped", [caseEdit + "creates the professional access role name"]],
     [192, "getAMRoleName", "should return legal-ops role name", 1, "mapped", [caseEdit + "creates the legal operations access role name"]],
     [197, "getAMRoleName", "should return admin role name", 1, "mapped", [caseEdit + "creates the admin access role name"]],
     [202, "getAMRoleName", "should return ctsc role name", 1, "mapped", [caseEdit + "creates the CTSC access role name"]],
-    [207, "getAMRoleName", "should return enforcement role name", 1, "unmapped", []]
+    [207, "getAMRoleName", "should return enforcement role name", 1, "mapped", ["Case access public utility contract builds the enforcement access-manager role name"]]
   ];
 
   assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
@@ -2958,7 +2958,7 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
   ]), expected);
   assert.deepEqual(Object.fromEntries(['mapped', 'partial', 'unmapped'].map(status =>
     [status, source.caseMappings.filter(item => item.status === status).length])),
-  { mapped: 16, partial: 3, unmapped: 10 });
+  { mapped: 23, partial: 3, unmapped: 3 });
   assert.match(source.caseMappings.find(item => item.sourceLine === 51)?.note ?? '', /title says false.*truthy/);
   const ids = new Set(source.caseMappings.flatMap(item => item.coreIds));
   assert.deepEqual(group.core.map(item => item.id), [...ids]);
@@ -2967,7 +2967,7 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
     assert.ok(inventory[lane].required.includes(id), id);
     if (lane === 'editorUnit') assert.ok(requiredSpecs.includes(id), id);
   }
-  assert.ok(group.gaps.some(gap => /Work-allocation routing and enforcement access policies remain open/.test(gap)));
+  assert.ok(group.gaps.some(gap => /Live work-allocation routing and enforcement authorization policies remain open/.test(gap)));
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });

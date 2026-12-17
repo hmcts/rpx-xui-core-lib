@@ -17,6 +17,14 @@ describe('Case access public utility contract', () => {
     expect(utils.getMappedRoleCategories(['caseworker-admin', 'role22'])).toEqual(['ADMIN', 'LEGAL_OPERATIONS']);
   });
 
+  it('maps the enforcement keyword to the enforcement role category', () => {
+    expect(utils.getMappedRoleCategories(['enforcement', 'role22'])).toEqual(['ENFORCEMENT']);
+  });
+
+  it('builds the enforcement access-manager role name', () => {
+    expect(utils.getAMRoleName('dummy', 'ENFORCEMENT')).toBe('dummy-access-enforcement');
+  });
+
   it.each([
     [CaseAccessUtils.JUDGE_ROLE_CATEGORY, 'judiciary'],
     [CaseAccessUtils.PROFESSIONAL_ROLE_CATEGORY, 'professional'],

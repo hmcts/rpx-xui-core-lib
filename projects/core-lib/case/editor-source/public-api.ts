@@ -172,3 +172,5 @@ export { AddressModel } from './lib/shared/domain/addresses/address.model';
 export { AddressOption } from './lib/shared/components/palette/address/address-option.model';
 export { WriteAddressFieldComponent } from './lib/shared/components/palette/address/write-address-field.component';
 export { LoadingSpinnerModule } from './lib/shared/components/loading-spinner/loading-spinner.module';
+
+export { isWorkAllocationUser } from './lib/shared/utils';
