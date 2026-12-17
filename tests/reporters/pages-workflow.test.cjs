@@ -8,23 +8,33 @@ const yaml = require('js-yaml');
 
 const workflow = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/odhin-pages.yml'), 'utf8'));
 const ciWorkflow = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/ci.yml'), 'utf8'));
-const reconcile = workflow.jobs.publish.steps.find((step) => step.id === 'report');
-const stagePages = workflow.jobs.publish.steps.find((step) => step.name === 'Stage bounded Pages report view');
+const stagePages = workflow.jobs.publish.steps.find((step) => step.name === 'Stage the latest Odhín report view');
+const freshness = workflow.jobs.publish.steps.find((step) => step.id === 'freshness');
 const pagesUpload = workflow.jobs.publish.steps.find((step) => step.name === 'Upload report site');
 const pagesDeploy = workflow.jobs.publish.steps.find((step) => step.name === 'Deploy report site');
 const wait = workflow.jobs.publish.steps.find((step) => step.name === 'Wait for Pages artifact visibility');
 const ciSteps = ciWorkflow.jobs.build.steps;
 
-test('Pages publisher is limited to master and excludes cancelled source runs', () => {
+test('Pages publisher stages only trusted default-branch CI attempts and cannot write the archive', () => {
   assert.deepEqual(workflow.on.workflow_run.branches, ['master']);
-  assert.match(workflow.jobs.publish.if, /workflow_run\.conclusion != 'cancelled'/);
-  assert.equal(workflow.concurrency['cancel-in-progress'], false, 'running reconciliation completes before a later run scans for gaps');
-  assert.ok(reconcile, 'Pages workflow needs the history reconciliation step');
-  assert.match(reconcile.run, /reconcile-odhin-history\.cjs/);
+  assert.deepEqual(workflow.on.workflow_run.types, ['completed']);
+  assert.match(workflow.jobs.publish.if, /workflow_run\.head_repository\.full_name == github\.repository/);
+  assert.match(workflow.jobs.publish.if, /workflow_run\.head_branch == github\.event\.repository\.default_branch/);
+  assert.match(workflow.jobs.publish.if, /workflow_run\.event == 'push'.*workflow_run\.event == 'workflow_dispatch'/);
+  assert.doesNotMatch(workflow.jobs.publish.if, /conclusion/, 'cancelled attempts still update the visible CI status');
+  assert.equal(workflow.concurrency, undefined);
+  assert.equal(workflow.jobs.publish.concurrency['cancel-in-progress'], false);
   assert.equal(workflow.jobs.publish.steps[0].with['fetch-depth'], 0, 'ancestry checks need the current default branch history');
-  assert.match(stagePages.run, /--max-runs 20 --max-bytes 786432000/);
-  assert.equal(pagesUpload.with.path, 'odhin-pages', 'Pages deploys the bounded snapshot, not the full archive branch');
-  assert.ok(workflow.jobs.publish['timeout-minutes'] >= 60, 'catch-up may need to reconcile several lost pending runs');
+  assert.equal(workflow.jobs.publish.steps[0].with['persist-credentials'], false);
+  assert.equal(workflow.jobs.publish.permissions.contents, 'read');
+  assert.equal(workflow.jobs.publish.permissions.actions, 'read');
+  const ancestry = workflow.jobs.publish.steps.find(step => step.name === 'Verify source commit belongs to the default branch');
+  assert.match(ancestry.run, /identical\|behind/);
+  assert.match(stagePages.run, /stage-latest-odhin\.cjs/);
+  assert.equal(pagesUpload.with.path, 'odhin-pages');
+  for (const step of workflow.jobs.publish.steps) {
+    assert.doesNotMatch(step.run ?? '', /git.*(?:clone|push)|ARCHIVE_DIR|archive_changed|reconcile-odhin-history/);
+  }
 });
 
 test('Pages deployment has enough time to finish syncing the report site', () => {
@@ -44,27 +54,31 @@ test('Pages job summary links to the consolidated report index once', () => {
   assert.equal((linkStep.run.match(/printf '\[/g) ?? []).length, 1);
 });
 
-test('Pages retries deployment from a saved archive even when reconciliation has no new changes', () => {
-  const archiveChangedGate = reconcile.run.indexOf("if grep -qx 'archive_changed=true' \"$GITHUB_OUTPUT\"");
-  const publishGate = reconcile.run.indexOf("if ! grep -qx 'publish=true' \"$GITHUB_OUTPUT\"");
-  assert.ok(archiveChangedGate >= 0, 'archive writes stay conditional on actual reconciliation changes');
-  assert.ok(publishGate > archiveChangedGate, 'the durable report-count gate runs after the optional archive push');
-  assert.doesNotMatch(reconcile.run, /if ! grep -qx 'archive_changed=true' "\$GITHUB_OUTPUT"; then exit 0; fi/,
-    'an unchanged archive must not short-circuit a retry deploy');
-  assert.equal(stagePages.if, "steps.report.outputs.publish == 'true'", 'saved reports are staged whenever the publisher requests a deploy');
+test('Pages deploys the fresh report or explicit CI status page only after successful staging', () => {
+  const steps = workflow.jobs.publish.steps;
+  assert.ok(steps.indexOf(stagePages) < steps.indexOf(pagesUpload));
+  assert.ok(steps.indexOf(pagesUpload) < steps.indexOf(pagesDeploy));
+  assert.match(stagePages.run, /set -euo pipefail/);
+  assert.match(stagePages.run, /Full reports online/);
+  assert.equal(pagesUpload.if, undefined);
+  assert.equal(steps.indexOf(freshness) + 1, steps.indexOf(pagesDeploy));
+  assert.match(freshness.run, /stage-latest-odhin\.cjs pages-stage\.json/);
+  assert.equal(pagesDeploy.if, "steps.freshness.outputs.deploy == 'true'");
 });
 
-test('browser Odhín reports and consolidated validation bundles use distinct attempt-bound artifact names', () => {
-  const reportUpload = ciSteps.find((candidate) => candidate.name === 'Retain Odhín browser reports');
+test('build and consolidated validation retain Odhín without a third upload', () => {
   const validationUpload = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.name === 'Retain the single consolidated report and its raw evidence');
-  assert.ok(reportUpload);
-  assert.equal(reportUpload.with.name, 'core-lib-odhin-attempt-${{ github.run_attempt }}');
-  assert.match(reportUpload.if, /hashFiles\('test-results\/odhin\/\*\/index\.html'\)/);
-  assert.equal(reportUpload.with.path, 'test-results/odhin/');
+  const buildEvidence = ciSteps.find((candidate) => candidate.name === 'Retain test evidence');
+  assert.ok(buildEvidence);
+  assert.equal(buildEvidence.with.name, 'validation-foundation-evidence-attempt-${{ github.run_attempt }}');
+  assert.match(buildEvidence.with.path, /test-results\//);
   assert.ok(validationUpload);
   assert.equal(validationUpload.with.name, 'core-lib-validation-attempt-${{ github.run_attempt }}');
-  assert.match(reconcile.env.SOURCE_WORKFLOW_ID, /workflow_run\.workflow_id/);
-  assert.match(reconcile.run, /reconcile-odhin-history/);
+  assert.doesNotMatch(JSON.stringify(ciWorkflow.jobs), /core-lib-odhin/);
+  assert.match(stagePages.env.SOURCE_WORKFLOW_ID, /workflow_run\.workflow_id/);
+  assert.match(stagePages.env.SOURCE_RUN_ID, /workflow_run\.id/);
+  assert.match(stagePages.env.SOURCE_RUN_ATTEMPT, /workflow_run\.run_attempt/);
+  assert.match(stagePages.env.SOURCE_SHA, /workflow_run\.head_sha/);
 });
 
 test('source CI validates and retains browser reports after the contract command fails', () => {
@@ -78,9 +92,8 @@ test('source CI validates and retains browser reports after the contract command
   const finalBundle = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.name === 'Retain the single consolidated report and its raw evidence');
   assert.ok(finalBundle, 'the final report artifact is retained after a failed build or audit');
   assert.match(finalBundle.if, /always\(\)/);
-  const browserReport = ciSteps.find((candidate) => candidate.name === 'Retain Odhín browser reports');
-  assert.ok(browserReport, 'browser reports need a dedicated artifact for Pages reconciliation');
-  assert.match(browserReport.if, /always\(\)/);
+  const assemble = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.id === 'consolidated');
+  assert.match(assemble.run, /cp -a "evidence-downloads\/validation-foundation-evidence-attempt-\$RUN_ATTEMPT\/\." validation-bundle\/evidence\/build\//);
 });
 
 test('CI allows final required-report verification to finish before the build job expires', () => {
@@ -166,14 +179,14 @@ test('publication rejects forks, PR events and other refs even when their artifa
   assert.equal(allowed({ head_repository: { full_name: 'outsider/fork' } }), false);
   assert.equal(allowed({ event: 'pull_request' }), false);
   assert.equal(allowed({ head_branch: 'feature' }), false);
-  assert.equal(allowed({ conclusion: 'cancelled' }), false);
+  assert.equal(allowed({ conclusion: 'cancelled' }), true);
 });
 
 for (const status of ['identical', 'behind', 'ahead', 'diverged', '']) {
   test(`publication validates default-branch ancestry: ${status || 'missing'}`, () => {
     const step = workflow.jobs.publish.steps.find(item => item.name === 'Verify source commit belongs to the default branch');
     assert.ok(step, 'must verify ancestry before downloading or executing reports');
-    assert.ok(workflow.jobs.publish.steps.indexOf(step) < workflow.jobs.publish.steps.indexOf(reconcile));
+    assert.ok(workflow.jobs.publish.steps.indexOf(step) < workflow.jobs.publish.steps.indexOf(stagePages));
     const dir = mkdtempSync(join(tmpdir(), 'core-pages-ancestry-'));
     try {
       writeFileSync(join(dir, 'gh'), '#!/bin/sh\n[ "$1" = api ] || exit 10\n[ "$2" = "repos/$GITHUB_REPOSITORY/compare/$DEFAULT_BRANCH...$SOURCE_SHA" ] || exit 11\n[ "$3" = --jq ] && [ "$4" = .status ] || exit 12\nprintf "%s\\n" "$COMPARE_STATUS"\n', { mode: 0o755 });

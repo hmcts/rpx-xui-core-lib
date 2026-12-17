@@ -452,6 +452,14 @@ if (window.jQuery)
       .header()
       .toArray()
       .findIndex((header) => header.textContent.trim() === 'Feature');
+    const testsByFeature = new Map();
+    if (featureColumn >= 0) {
+      for (const test of table.rows().nodes().toArray()) {
+        const name = test.cells[featureColumn].textContent.trim();
+        if (!testsByFeature.has(name)) testsByFeature.set(name, []);
+        testsByFeature.get(name).push(test);
+      }
+    }
     document.querySelectorAll('#odhin-feature-summary tbody tr').forEach((row, index) => {
       if (featureColumn < 0) return;
       const name = row.cells[0].textContent.trim();
@@ -471,40 +479,36 @@ if (window.jQuery)
       cell.colSpan = row.cells.length;
       const list = document.createElement('ul');
       list.setAttribute('aria-label', `${name} tests`);
-      table
-        .rows()
-        .nodes()
-        .toArray()
-        .filter((test) => test.cells[featureColumn].textContent.trim() === name)
-        .forEach((test) => {
-          const item = document.createElement('li');
-          const link = document.createElement('button');
-          link.type = 'button';
-          link.className = 'test-detail-link';
-          link.textContent = test.cells[0].textContent.trim();
-          link.setAttribute('aria-haspopup', 'dialog');
-          const modal = document.getElementById(test.dataset.bsTarget.slice(1));
-          const openDetails = (tab) => {
-            row.cells[1].querySelector('button').click();
-            tab?.click();
-            bootstrap.Modal.getOrCreateInstance(modal).show();
-          };
-          link.addEventListener('click', () => openDetails());
-          const context = document.createElement('span');
-          context.className = 'feature-test-summary';
-          context.textContent = `${test.cells[1].textContent.trim()} · ${test.cells[durationColumn]?.textContent.trim() ?? ''}`;
-          const steps = document.createElement('button');
-          steps.type = 'button';
-          steps.className = 'feature-test-steps';
-          steps.textContent = 'View steps';
-          steps.addEventListener('click', () =>
-            openDetails(
-              [...modal.querySelectorAll('.result-tab-header button')].find((tab) => tab.textContent.trim() === 'Steps')
-            )
-          );
-          item.append(link, context, steps);
-          list.append(item);
-        });
+      (testsByFeature.get(name) ?? []).forEach((test) => {
+        const item = document.createElement('li');
+        item.dataset.testTarget = test.dataset.bsTarget;
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.className = 'test-detail-link';
+        link.textContent = test.cells[0].textContent.trim();
+        link.setAttribute('aria-haspopup', 'dialog');
+        const modal = document.getElementById(test.dataset.bsTarget.slice(1));
+        const openDetails = (tab) => {
+          row.cells[1].querySelector('button').click();
+          tab?.click();
+          bootstrap.Modal.getOrCreateInstance(modal).show();
+        };
+        link.addEventListener('click', () => openDetails());
+        const context = document.createElement('span');
+        context.className = 'feature-test-summary';
+        context.textContent = `${test.cells[1].textContent.trim()} · ${test.cells[durationColumn]?.textContent.trim() ?? ''}`;
+        const steps = document.createElement('button');
+        steps.type = 'button';
+        steps.className = 'feature-test-steps';
+        steps.textContent = 'View steps';
+        steps.addEventListener('click', () =>
+          openDetails(
+            [...modal.querySelectorAll('.result-tab-header button')].find((tab) => tab.textContent.trim() === 'Steps')
+          )
+        );
+        item.append(link, context, steps);
+        list.append(item);
+      });
       cell.append(list);
       row.after(details);
       toggle.addEventListener('click', () => {
@@ -606,6 +610,16 @@ if (window.jQuery)
       button.addEventListener('click', event => window.openMainTab(event, id));
       nativeTabs.append(button);
       panels.push(id);
+    }
+
+    for (const region of document.querySelectorAll('.feature-evidence-scroll')) {
+      region.addEventListener('keydown', event => {
+        if (event.target !== region || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== 'Home' && event.key !== 'End') return;
+        if (region.scrollWidth <= region.clientWidth) return;
+        event.preventDefault();
+        region.scrollLeft = event.key === 'End' ? region.scrollWidth : 0;
+      });
     }
 
     const disclose = (paragraph, label) => {

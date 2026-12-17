@@ -85,7 +85,7 @@ function createValidationReport({ evidenceRoot, output, expected, buildResult, a
   if (reportCheckResult === 'failure') issues.push('Odhín report source validation failed.');
 
   const status = !issues.length ? 'PASS' : (buildResult === 'failure' || auditResult === 'failure' || auditCode > 0 || reportCheckResult === 'failure' ? 'FAIL' : 'INCOMPLETE');
-  const browserFrame = existsSync(join(root, browser)) ? `<iframe title="61 browser feature groups" src="${browser}" loading="lazy"></iframe>` : '<p>Browser report unavailable.</p>';
+  const browserFrame = existsSync(join(root, browser)) ? `<iframe title="Gallery browser feature groups" src="${browser}" loading="lazy"></iframe>` : '<p>Browser report unavailable.</p>';
   const cacheFrame = existsSync(join(root, cache)) ? `<iframe title="Cache upgrade evidence" src="${cache}" loading="lazy"></iframe>` : '<p>Cache-upgrade report unavailable.</p>';
   const maintenancePath = existsSync(join(auditBase, 'dependency-maintenance.exit-code')) ? 'evidence/audit/dependency-maintenance.exit-code' : 'evidence/audit/test-results/dependency-maintenance.exit-code';
   let maintenanceCode = 'unavailable';

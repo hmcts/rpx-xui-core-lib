@@ -155,7 +155,7 @@
             "tsConfig": "tests/editor/tsconfig.vitest.json",
             "runner": "vitest",
             "browsers": ["ChromiumHeadless"],
-            "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts", "../i18n/**/*.spec.ts"],
+            "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts"],
             "providersFile": "tests/vitest-zoneless.providers.ts",
             "setupFiles": ["tests/vitest-setup.ts"],
             "reporters": ["default", "./tests/reporters/vitest-evidence-reporter.mjs"]
@@ -163,7 +163,7 @@
           "configurations": {
             "coverage": {
               "tsConfig": "tests/editor/tsconfig.coverage.json",
-              "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts", "../i18n/**/*.spec.ts", "../../projects/core-lib/case/**/*.ts"],
+              "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts", "../../projects/core-lib/case/**/*.ts"],
               "exclude": ["**/*.d.ts", "**/*.mock.ts", "**/*.fixture.ts", "**/test/**", "**/testing/**", "**/test-data/**", "**/__tests__/**", "**/__mocks__/**", "**/fixtures/**"],
               "codeCoverage": true,
               "codeCoverageReporters": ["json"],

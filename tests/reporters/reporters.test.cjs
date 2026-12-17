@@ -174,6 +174,8 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({ pa
       const failureTrace = missingMatrix.stderr.match(/Odhín browser-check trace: (.+\.zip)/)?.[1];
       assert.ok(failureTrace, 'browser-check failure reports its retained trace path');
       assert.ok(fs.existsSync(failureTrace), 'browser-check failure writes its trace to disk');
+      const failureScreenshot = missingMatrix.stderr.match(/Odhín browser-check screenshot: (.+\.png)/)?.[1];
+      assert.ok(failureScreenshot && fs.existsSync(failureScreenshot), 'browser-check failure retains a screenshot without a full trace recording');
       const followup = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html'), '--browser-only'], { cwd: root, encoding: 'utf8', timeout: 90_000 });
       assert.equal(followup.status, 0, followup.error ? String(followup.error) : followup.stdout + followup.stderr);
       assert.ok(fs.existsSync(failureTrace), 'a later successful browser check must not remove the earlier failure trace');

@@ -3,7 +3,6 @@
   "include": [
     "**/*.spec.ts",
     "../../projects/core-lib/case/**/*.ts",
-    "../i18n/**/*.spec.ts",
     "../vitest-setup.ts",
     "../vitest-zoneless.providers.ts"
   ],

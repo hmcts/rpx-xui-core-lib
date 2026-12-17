@@ -55,7 +55,7 @@ test('isolates the packed package and removes its source aliases', async () => {
     const config = JSON.parse(await readFile(join(workspace, 'tests/editor/tsconfig.json'), 'utf8'));
     assert.deepEqual(config.compilerOptions.paths, {});
     assert.equal(await readFile(join(workspace, 'tests/browser/worker-count.mjs'), 'utf8'), 'export const configuredWorkerCount = () => 3;\n');
-    assert.equal(await readFile(join(workspace, 'tests/i18n/translation.spec.ts'), 'utf8'), 'export const packedI18nContract = true;\n');
+    await assert.rejects(lstat(join(workspace, 'tests/i18n')), { code: 'ENOENT' });
     for (const file of ['tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs', 'tests/reporters/native-failure-screenshots.mjs']) {
       assert.equal(await readFile(join(workspace, file), 'utf8'), '// packed browser support\n');
     }
