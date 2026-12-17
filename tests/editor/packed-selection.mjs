@@ -3,6 +3,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 import { junitCases, verifyVitestJUnitPair } from '../../scripts/native-junit.mjs';
 
 const core = '@hmcts/rpx-xui-core-lib';
+const compareAlphabetically = (left, right) => left.localeCompare(right);
 
 // Whole specs that run their product code through installed public entrypoints.
 // The mandatory source Editor lane owns the remaining required inventory.
@@ -61,14 +62,14 @@ export function packedEditorSelection(required, packageExports) {
   for (const entry of entries) {
     assert.ok(typeof packageExports?.[`./${entry}`]?.default === 'string', `Missing installed public entry: ${core}/${entry}`);
   }
-  return { files, cases, entries: [...entries].sort().map(entry => `${core}/${entry}`) };
+  return { files, cases, entries: [...entries].sort(compareAlphabetically).map(entry => `${core}/${entry}`) };
 }
 
 export function verifyPackedEditorSelection(nativeText, xml, workspaceRoot) {
   const pair = verifyVitestJUnitPair(nativeText, xml);
   const report = JSON.parse(nativeText);
   const specsByBundle = new Map(packedEditorSpecs.map(spec => [`spec-${spec.file.replace(/\.ts$/, '.js')}`, spec]));
-  const expectedBundles = [...specsByBundle.keys()].sort();
+  const expectedBundles = [...specsByBundle.keys()].sort(compareAlphabetically);
   const modules = report.modules.map(({ file }) => {
     assert.ok(isAbsolute(file), `Expected an absolute packed Editor module path: ${file}`);
     const path = relative(workspaceRoot, file);
@@ -76,7 +77,7 @@ export function verifyPackedEditorSelection(nativeText, xml, workspaceRoot) {
     return path;
   });
   assert.equal(new Set(modules.map(dirname)).size, 1, 'Packed Editor modules must belong to one Angular output directory');
-  assert.deepEqual(modules.map(path => basename(path)).sort(), expectedBundles, 'Packed Editor modules differ from selected specs');
+  assert.deepEqual(modules.map(path => basename(path)).sort(compareAlphabetically), expectedBundles, 'Packed Editor modules differ from selected specs');
 
   const idsByJUnitName = new Map(report.tests.map(test => [[...test.ancestorTitles, test.title].join(' > '), test.fullName]));
   const casesByModule = new Map(modules.map(path => [path, []]));
@@ -88,7 +89,7 @@ export function verifyPackedEditorSelection(nativeText, xml, workspaceRoot) {
   }
   for (const [path, actual] of casesByModule) {
     const spec = specsByBundle.get(basename(path));
-    assert.deepEqual(actual.sort(), [...spec.cases].sort(), `Packed Editor contracts differ for ${spec.file}`);
+    assert.deepEqual(actual.sort(compareAlphabetically), [...spec.cases].sort(compareAlphabetically), `Packed Editor contracts differ for ${spec.file}`);
   }
   return pair;
 }

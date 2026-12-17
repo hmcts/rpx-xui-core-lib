@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -502,4 +502,12 @@ test('a newly listed run outside the checkout ancestry postpones deployment', as
   const { options } = publicationFixture({ root, trigger: source, listed: [hidden, source] });
   const verdict = await verifyLatestCi(options, staged, pagesJson({ schemaVersion: 1, latest: staged.latest, report: staged.report }));
   assert.match(verdict.reason, /newer CI run is not yet verified/);
+});
+
+test('Odhín staging CLI rejects an arbitrary JSON path before reading it', () => {
+  const script = require.resolve('../../scripts/stage-latest-odhin.cjs');
+  const result = spawnSync(process.execPath, [script, '/etc/passwd'], { encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Invalid Odhín staging mode/);
+  assert.doesNotMatch(result.stderr, /Unexpected token|ENOENT|EACCES/);
 });

@@ -89,7 +89,7 @@ function readCurrentCi(options) {
   function readAttempt(id, attempt, sha) {
     const endpoint = `${api}/runs/${id}/attempts/${attempt}`;
     const candidate = trustedRun(json(endpoint));
-    if (!candidate || candidate.id !== id || candidate.attempt !== attempt || candidate.sha !== sha) {
+    if (candidate?.id !== id || candidate.attempt !== attempt || candidate.sha !== sha) {
       throw new Error(`GitHub CI attempt did not match ${id} attempt ${attempt}`);
     }
     return candidate;
@@ -119,7 +119,7 @@ function readCurrentCi(options) {
   }
   const latest = readAttempt(current.id, current.attempt, current.sha);
   recent[0] = latest;
-  return { latest, recent, unverified, readAttempt, json, execute, api, cwd, server };
+  return { latest, recent, unverified, readAttempt, json, execute, api, cwd, server, repository };
 }
 
 /** @param {string} attempt */
@@ -145,7 +145,7 @@ function findArtifact(selection, attempt, name) {
   if (!artifact) return undefined;
 
   const owner = artifact.workflow_run;
-  if (!owner || String(owner.id) !== attempt.id || owner.head_branch !== attempt.branch || owner.head_sha !== attempt.sha ||
+  if (String(owner?.id) !== attempt.id || owner.head_branch !== attempt.branch || owner.head_sha !== attempt.sha ||
       typeof artifact.expired !== 'boolean' || !positiveId.test(String(artifact.id))) {
     throw new Error('Odhín artifact metadata differs from the exact CI attempt');
   }
@@ -156,66 +156,82 @@ function findArtifact(selection, attempt, name) {
   return artifact;
 }
 
-/** @param {StageOptions} options */
-function stageLatestCi(options) {
-  const { repository, pagesDir } = options;
-  const selection = readCurrentCi(options);
-  const { latest, recent, readAttempt, cwd, execute, server } = selection;
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'core-odhin-latest-'));
-  /** @type {{run: CiAttempt, sourceDir: string, artifactId: string, artifactDigest: string}|undefined} */
-  let report;
-  /** @type {{id: string, attempt: string, reason: string, artifactId?: string}[]} */
+/** @param {ReturnType<typeof readCurrentCi>} selection @param {CiAttempt} attempt
+ * @param {{name: string, reportPath: string}} source @param {string} scratch */
+function inspectArtifact(selection, attempt, source, scratch) {
+  const artifact = findArtifact(selection, attempt, source.name);
+  if (!artifact) return { kind: 'absent' };
+  const artifactId = String(artifact.id);
+  if (artifact.expired) return { kind: 'expired', artifactId };
+  const sourceDir = path.join(scratch, artifactId);
+  fs.mkdirSync(sourceDir);
+  // Transport, digest, unsafe extraction and unexpected format errors abort the stage.
+  downloadArtifact(selection.repository, artifact, sourceDir, selection.cwd, selection.execute);
+  const reportDir = path.join(sourceDir, source.reportPath);
+  const hasReportTree = fs.existsSync(reportDir);
+  const complete = ['browser/index.html', 'cache-upgrade/index.html', 'browser/source-coverage/index.html']
+    .every(file => fs.existsSync(path.join(reportDir, file)));
+  if (!complete) {
+    fs.rmSync(sourceDir, { recursive: true, force: true });
+    const rawFallback = !hasReportTree && source.reportPath === 'evidence/build/test-results/odhin';
+    return { kind: rawFallback ? 'incompleteRaw' : 'incomplete' };
+  }
+  validateLatestSource(reportDir);
+  return { kind: 'report', report: { run: attempt, sourceDir: reportDir, artifactId, artifactDigest: artifact.digest } };
+}
+
+/** @param {ReturnType<typeof readCurrentCi>} selection @param {CiAttempt} attempt
+ * @param {string} scratch @param {{id: string, attempt: string, reason: string, artifactId?: string}[]} unavailable */
+function inspectAttempt(selection, attempt, scratch, unavailable) {
+  const { id, attempt: ordinal } = attempt;
+  let found = false;
+  for (const source of artifactSources(ordinal)) {
+    const result = inspectArtifact(selection, attempt, source, scratch);
+    if (result.kind === 'absent') continue;
+    found = true;
+    if (result.kind === 'expired') {
+      unavailable.push({ id, attempt: ordinal, reason: 'expired', artifactId: result.artifactId });
+      continue;
+    }
+    if (result.kind === 'report') return result.report;
+    unavailable.push({ id, attempt: ordinal, reason: 'incomplete' });
+    if (result.kind === 'incomplete') break;
+  }
+  if (!found) unavailable.push({ id, attempt: ordinal, reason: 'missing' });
+  return undefined;
+}
+
+/** @param {ReturnType<typeof readCurrentCi>} selection @param {string} scratch */
+function scanCandidateReports(selection, scratch) {
   const unavailable = [];
   let inspected = 0;
-
-  try {
-    scan: for (const run of recent) {
-      for (let number = Number(run.attempt); number >= 1; number -= 1) {
-        if (inspected >= MAX_ARTIFACT_CANDIDATES) break scan;
-        inspected += 1;
-        const attemptNumber = String(number);
-        const attempt = attemptNumber === run.attempt ? run : readAttempt(run.id, attemptNumber, run.sha);
-        if (attempt.status !== 'completed' || attempt.conclusion === 'cancelled') continue;
-        const { id, attempt: ordinal } = attempt;
-        let found = false;
-        for (const { name, reportPath } of artifactSources(ordinal)) {
-          const artifact = findArtifact(selection, attempt, name);
-          if (!artifact) continue;
-          found = true;
-          const artifactId = String(artifact.id);
-          if (artifact.expired) {
-            unavailable.push({ id, attempt: ordinal, reason: 'expired', artifactId });
-            continue;
-          }
-          const sourceDir = path.join(scratch, artifactId);
-          fs.mkdirSync(sourceDir);
-          // Transport, digest, unsafe extraction and unexpected format errors abort the stage.
-          downloadArtifact(repository, artifact, sourceDir, cwd, execute);
-          const source = path.join(sourceDir, reportPath);
-          const hasReportTree = fs.existsSync(source);
-          const gallery = fs.existsSync(path.join(source, 'browser', 'index.html'));
-          const cache = fs.existsSync(path.join(source, 'cache-upgrade', 'index.html'));
-          if (!gallery || !cache || !fs.existsSync(path.join(source, 'browser', 'source-coverage', 'index.html'))) {
-            unavailable.push({ id, attempt: ordinal, reason: 'incomplete' });
-            fs.rmSync(sourceDir, { recursive: true, force: true });
-            // A diagnostics bundle with no delivered build report can still have raw build evidence.
-            if (!hasReportTree && reportPath === 'evidence/build/test-results/odhin') continue;
-            // A partial report was produced. Other uploads of the same reports add no coverage.
-            break;
-          }
-          validateLatestSource(source);
-          report = { run: attempt, sourceDir: source, artifactId, artifactDigest: artifact.digest };
-          break scan;
-        }
-        if (!found) unavailable.push({ id, attempt: ordinal, reason: 'missing' });
-      }
+  for (const run of selection.recent) {
+    for (let number = Number(run.attempt); number >= 1; number -= 1) {
+      if (inspected >= MAX_ARTIFACT_CANDIDATES) return { inspected, unavailable };
+      inspected += 1;
+      const ordinal = String(number);
+      const attempt = ordinal === run.attempt ? run : selection.readAttempt(run.id, ordinal, run.sha);
+      if (attempt.status !== 'completed' || attempt.conclusion === 'cancelled') continue;
+      const report = inspectAttempt(selection, attempt, scratch, unavailable);
+      if (report) return { inspected, unavailable, report };
     }
+  }
+  return { inspected, unavailable };
+}
+
+/** @param {StageOptions} options */
+function stageLatestCi(options) {
+  const selection = readCurrentCi(options);
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'core-odhin-latest-'));
+  try {
+    const { report, inspected, unavailable } = scanCandidateReports(selection, scratch);
+    const { pagesDir, repository } = options;
+    const { latest, server } = selection;
     return { ...stageLatestReport({ pagesDir, repositoryUrl: `${server.origin}/${repository}`, latest, report }), inspected, unavailable };
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }
 }
-
 
 /** @param {Response} response */
 async function boundedText(response) {
@@ -276,6 +292,66 @@ function validatePublicAttempt(input, branch) {
   return run;
 }
 
+/** @param {any} report @param {CiAttempt} previous @param {string} branch */
+function validatePublishedReport(report, previous, branch) {
+  const existing = validatePublicAttempt(report, branch);
+  if (compareAttempts(existing, previous) < 0 || existing.status !== 'completed' ||
+      (existing.id === previous.id && existing.sha !== previous.sha) ||
+      existing.conclusion === 'cancelled' || typeof report.artifactId !== 'string' || !positiveId.test(report.artifactId) ||
+      !/^sha256:[a-f0-9]{64}$/.test(report.artifactDigest ?? '')) throw new Error('Invalid report identity in published Odhín status');
+  const hasSourceDigest = Object.hasOwn(report, 'sourceDigest');
+  if (hasSourceDigest && (typeof report.sourceDigest !== 'string' || !reportSha256.test(report.sourceDigest))) {
+    throw new Error('Invalid published Odhín report source digest');
+  }
+  return { existing, hasSourceDigest };
+}
+
+/** @param {any} report @param {CiAttempt} existing @param {boolean} hasSourceDigest @param {any} offered */
+function verifyEqualReport(report, existing, hasSourceDigest, offered) {
+  if (!sameAttempt(existing, offered)) throw new Error('The identity of an already published Odhín report changed');
+  if (hasSourceDigest && report.sourceDigest !== offered.sourceDigest) {
+    throw new Error('The source content of an already published Odhín report changed');
+  }
+  if (report.artifactDigest !== offered.artifactDigest && (!hasSourceDigest || report.artifactId === offered.artifactId)) {
+    throw new Error('The verified artifact digest for an already published attempt changed');
+  }
+}
+
+/** @param {CiAttempt} previous @param {CiAttempt} candidate */
+function publishedAttemptIsNewer(previous, candidate) {
+  const order = compareAttempts(previous, candidate);
+  return order < 0 || (order === 0 && (previous.sha !== candidate.sha ||
+    (previous.status === 'completed' && !sameAttempt(previous, candidate))));
+}
+
+/** @param {CiAttempt} existing @param {any} offered
+ * @param {{id: string, attempt: string, reason: string, artifactId?: string}[]} unavailable @param {string} artifactId */
+function reportRequiresExpirationProof(existing, offered, unavailable, artifactId) {
+  if (offered && compareAttempts(existing, offered) >= 0) return false;
+  return !unavailable.some(item => item.id === existing.id && item.attempt === existing.attempt &&
+    item.reason === 'expired' && item.artifactId === artifactId);
+}
+
+/** @param {any} state @param {CiAttempt} candidate @param {any} offered
+ * @param {{id: string, attempt: string, reason: string, artifactId?: string}[]} unavailable @param {string} branch */
+function checkPublishedState(state, candidate, offered, unavailable, branch) {
+  if (state === null) return null;
+  if (state.schemaVersion !== 1 || !Object.hasOwn(state, 'report')) throw new Error('Invalid published Odhín status schema');
+  const previous = validatePublicAttempt(state.latest, branch);
+  if (publishedAttemptIsNewer(previous, candidate)) {
+    return { deploy: false, reason: 'Pages already shows a newer CI state' };
+  }
+  if (state.report === null) return null;
+  const { existing, hasSourceDigest } = validatePublishedReport(state.report, previous, branch);
+  if (offered && compareAttempts(existing, offered) === 0) {
+    verifyEqualReport(state.report, existing, hasSourceDigest, offered);
+  }
+  if (reportRequiresExpirationProof(existing, offered, unavailable, state.report.artifactId)) {
+    return { deploy: false, reason: 'Pages already has a newer verified report without proven archive expiration' };
+  }
+  return null;
+}
+
 /** @param {StageOptions} options @param {ReturnType<typeof stageLatestCi>} staged @param {typeof fetch} [fetchPage] */
 async function verifyLatestCi(options, staged, fetchPage) {
   if (options.repository !== 'hmcts/rpx-xui-core-lib' || options.serverUrl !== 'https://github.com') {
@@ -287,41 +363,8 @@ async function verifyLatestCi(options, staged, fetchPage) {
     throw new Error('Invalid staged Odhín report source digest');
   }
   const state = await publishedState(fetchPage);
-  if (state !== null) {
-    if (state.schemaVersion !== 1 || !Object.hasOwn(state, 'report')) throw new Error('Invalid published Odhín status schema');
-    const previous = validatePublicAttempt(state.latest, options.branch);
-    const order = compareAttempts(previous, candidate);
-    if (order < 0 || (order === 0 && (previous.sha !== candidate.sha ||
-        (previous.status === 'completed' && !sameAttempt(previous, candidate))))) {
-      return { deploy: false, reason: 'Pages already shows a newer CI state' };
-    }
-    if (state.report !== null) {
-      const previousReport = validatePublicAttempt(state.report, options.branch);
-      if (compareAttempts(previousReport, previous) < 0 || previousReport.status !== 'completed' ||
-          (previousReport.id === previous.id && previousReport.sha !== previous.sha) ||
-          previousReport.conclusion === 'cancelled' || typeof state.report.artifactId !== 'string' || !positiveId.test(state.report.artifactId) ||
-          !/^sha256:[a-f0-9]{64}$/.test(state.report.artifactDigest ?? '')) throw new Error('Invalid report identity in published Odhín status');
-      const previousDigest = state.report.sourceDigest;
-      const hasSourceDigest = Object.hasOwn(state.report, 'sourceDigest');
-      if (hasSourceDigest && (typeof previousDigest !== 'string' || !reportSha256.test(previousDigest))) {
-        throw new Error('Invalid published Odhín report source digest');
-      }
-      if (offered && compareAttempts(previousReport, offered) === 0) {
-        if (!sameAttempt(previousReport, offered)) throw new Error('The identity of an already published Odhín report changed');
-        if (hasSourceDigest && previousDigest !== offered.sourceDigest) {
-          throw new Error('The source content of an already published Odhín report changed');
-        }
-        if (state.report.artifactDigest !== offered.artifactDigest && (!hasSourceDigest || state.report.artifactId === offered.artifactId)) {
-          throw new Error('The verified artifact digest for an already published attempt changed');
-        }
-      }
-      if ((!offered || compareAttempts(previousReport, offered) < 0) && !staged.unavailable.some(item =>
-        item.id === previousReport.id && item.attempt === previousReport.attempt && item.reason === 'expired' &&
-        item.artifactId === state.report.artifactId)) {
-        return { deploy: false, reason: 'Pages already has a newer verified report without proven archive expiration' };
-      }
-    }
-  }
+  const decision = checkPublishedState(state, candidate, offered, staged.unavailable, options.branch);
+  if (decision) return decision;
   const { latest, unverified } = readCurrentCi(options);
   if (unverified.some(run => compareAttempts(run, candidate) < 0)) {
     return { deploy: false, reason: 'A newer CI run is not yet verified against the checked-out default branch' };
@@ -347,8 +390,13 @@ function workflowOptions() {
 if (require.main === module) {
   (async () => {
     const options = workflowOptions();
-    const file = process.argv[2];
-    const result = file ? await verifyLatestCi(options, JSON.parse(fs.readFileSync(file, 'utf8'))) : stageLatestCi(options);
+    const mode = process.argv[2];
+    if (process.argv.length > 3 || (mode !== undefined && mode !== 'pages-stage.json')) {
+      throw new Error('Invalid Odhín staging mode');
+    }
+    const result = mode === 'pages-stage.json'
+      ? await verifyLatestCi(options, JSON.parse(fs.readFileSync('pages-stage.json', 'utf8')))
+      : stageLatestCi(options);
     console.log(JSON.stringify(result));
   })().catch(error => {
     console.error(`Latest Odhín staging or verification failed: ${error instanceof Error ? error.message : String(error)}`);
