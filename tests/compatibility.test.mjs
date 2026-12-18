@@ -55,6 +55,15 @@ test('the release candidate declares its proposed prerelease and dual Angular pe
   assert.ok(semver.satisfies('22.1.1', core.peerDependencies['ngx-markdown']));
 });
 
+test('the proposed Translation facade peer range accepts current and prerelease Core versions', () => {
+  const counterpart = fixture('translation-counterpart.json');
+  assert.equal(counterpart.corePeerRange, '0.0.0 || ^0.1.0-alpha.1');
+  assert.equal(counterpart.status.includes('unmerged and unpublished'), true);
+  assert.ok(semver.satisfies('0.0.0', counterpart.corePeerRange));
+  assert.ok(semver.satisfies('0.1.0-alpha.1', counterpart.corePeerRange));
+  assert.ok(!semver.satisfies('0.2.0', counterpart.corePeerRange));
+});
+
 test('npm OIDC publication waits for the full verification gate and names its GitHub environment', () => {
   const workflow = yaml.load(readFileSync(new URL('../.github/workflows/publish-core-npm.yml', import.meta.url), 'utf8'));
   assert.deepEqual(workflow.on.release.types, ['published']);
