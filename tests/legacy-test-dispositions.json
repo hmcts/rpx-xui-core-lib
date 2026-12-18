@@ -219,7 +219,7 @@
             "active": 11,
             "skipped": 0
           },
-          "rationale": "Five scenarios are mapped across common-find-person-caseworker-transport, common-location-search-transport and common-filter-session-reload-and-clear. Four scenarios retain partial mappings and two are unassessed."
+          "rationale": "Five scenarios are mapped across common-find-person-caseworker-transport, common-location-search-transport and common-filter-session-reload-and-clear. The successful address lookup has a behavior-level partial mapping with a different fixture and component wrapper. Four other scenarios retain partial mappings and the composed-components mount remains unassessed."
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -5774,13 +5774,13 @@
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts",
-              "disposition": "unassessed",
+              "disposition": "mapped",
               "sourceSpecSha256": "b9a9da6f689eb2877675236d29933abc70522659b8cd1e1d60535c7c8fd7461f",
               "caseInventory": {
                 "active": 7,
                 "skipped": 0
               },
-              "rationale": "New in current Toolkit master; inspect whether this service behavior is part of the Core migration boundary."
+              "rationale": "All seven active CurrentUserService source scenarios are mapped in toolkit-current-user-session-parity. Five additional Core contracts test storage-instance isolation, rejected writes, legacy credential scrubbing, sensitive-field removal from reads, and the unloaded-details default."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service.spec.ts",
@@ -21958,6 +21958,34 @@
       "contract": "The CommonLib public address component renders and selects multiple lookup results, recovers from blank postcode validation, and presents manual UK and international form labels and values.",
       "legacy": [
         {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Playwright at CommonLib master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "address service formats a successful postcode response"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "address service formats a successful postcode response",
+              "sourceLine": 20,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "address lookup uses the external endpoint and writes the selected public model",
+                  "feature": "address",
+                  "file": "tests/browser/address/address.spec.mjs"
+                }
+              ],
+              "status": "partial",
+              "note": "Core directly proves a normalized postcode GET, successful synthetic response, visible address options and selected public model. The source uses a different postcode fixture and demo wrapper, and its exact ready-state text is not asserted here."
+            }
+          ]
+        },
+        {
           "path": "projects/exui-common-lib/src/lib/components/write-address/write-address.component.spec.ts",
           "runner": "Jasmine at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "sourceSpecSha256": "cc4818707669545514b0ffad38a0a60b407386039232a5f2eb75904769e51c8e",
@@ -22140,8 +22168,10 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. For the pinned CommonLib AddressService suite, Core's direct service tests cover multiple ordered results, normalized address lines and postcodes, null/empty cleanup, and line shifting. The injected public AddressService also preserves all 20 synthetic postcode results. The separate Core parser check for Welsh country output is supplementary. The source capitalization helper is defective. The pinned CommonLib component helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
+      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. The current CommonLib successful-postcode browser case has a partial behavior mapping to Core's distinct address fixture and wrapper. For the pinned CommonLib AddressService suite, Core's direct service tests cover multiple ordered results, normalized address lines and postcodes, null/empty cleanup, and line shifting. The injected public AddressService also preserves all 20 synthetic postcode results. The separate Core parser check for Welsh country output is supplementary. The source capitalization helper is defective. The pinned CommonLib component helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
       "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/remaining-coverage.spec.ts#L20-L34",
+        "tests/browser/address/address.spec.mjs",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/address/address.service.spec.ts#L31-L43",
         "tests/editor/common-address-service-transport.spec.ts"
       ],
@@ -42029,7 +42059,7 @@
         "@hmcts/rpx-xui-core-lib/ui/filter-state"
       ],
       "disposition": "reuse",
-      "rationale": "All 12 active pinned source scenarios reference required Core browser contracts. Direct assertions cover conditional default, invalid and recovery persistence, maximum-selection recovery, post-persistence text/email reload, grouped option order, and same-owner persistence with stale-owner eviction. The remaining text/email assertion gap is recorded below.",
+      "rationale": "All 12 active pinned source scenarios reference required Core browser contracts. Direct assertions cover conditional default, invalid and recovery persistence, empty required-field submission, correction of the name while email remains invalid, valid persistence, maximum-selection recovery, post-persistence text/email reload, grouped option order, and same-owner persistence with stale-owner eviction.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/advanced-filter.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/advanced-filter.spec.ts",
@@ -42044,7 +42074,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The text/email source journey starts with an empty submission and corrects the name while email remains invalid; Core verifies malformed input, valid submission, and post-reload values but not those intermediate states.",
         "This covers local gallery rendering only; CommonLib/Core token identity, MC query parameter wiring and application acceptance remain separate gates."
       ]
     },
@@ -56081,7 +56110,8 @@
             "should remove duplicate Word indentation between bullet markers and list text",
             "should remove spacing contained in a nested Word list marker",
             "should retain supported Word formatting and remove Word layout styling",
-            "should render existing legacy semantic formatting correctly"
+            "should render existing legacy semantic formatting correctly",
+            "should continue to normalise adjacent Markdown reference syntax"
           ],
           "caseMappings": [
             {
@@ -56121,8 +56151,16 @@
               "coreIds": [
                 "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
               ],
+              "status": "mapped",
+              "note": "Core checks the rendered legacy semantic text and the computed bold and italic styles, as the source scenario does."
+            },
+            {
+              "sourceScenario": "should continue to normalise adjacent Markdown reference syntax",
+              "coreIds": [
+                "Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition"
+              ],
               "status": "partial",
-              "note": "Core verifies saved semantic markup and supported content, but does not assert the computed rendered bold and italic styles that this source scenario checks."
+              "note": "Core covers Markdown references when clipboard definitions are present, but does not prove the source's form-value normalization of adjacent [text][reference] syntax."
             }
           ]
         }
@@ -56147,13 +56185,17 @@
         {
           "lane": "editorUnit",
           "id": "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Existing Core content assertions for legacy semantic formatting are partial because they do not verify computed rendered bold and italic styles.",
+      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case also verifies computed rendered bold and italic styles. The adjacent Markdown reference contract is included as related partial evidence only.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
@@ -56166,7 +56208,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source rendered legacy semantic-formatting case remains partial until Core asserts computed bold and italic styles.",
+        "The remaining active source cases outside these six scenarios need individual reconciliation.",
         "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
       ]
     },
@@ -63936,6 +63978,165 @@
       "gaps": [
         "The optional and mandatory writer behaviors are exercised in separate synthetic forms. The source demo also mounts both under one FormGroup.",
         "The synthetic form witnesses local FormGroup values. CCD submission and consumer app integration and adoption remain open."
+      ]
+    },
+    {
+      "id": "toolkit-current-user-session-parity",
+      "family": "toolkit",
+      "contract": "Read user identity from the legacy session key, validate and write it safely, keep sensitive credentials out of storage, preserve assignment data, and expose store-backed user details.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts",
+          "runner": "Pinned Toolkit Angular unit spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "b9a9da6f689eb2877675236d29933abc70522659b8cd1e1d60535c7c8fd7461f",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "scenarios": [
+            "reads UserInfo from the legacy session key",
+            "returns null for absent, malformed, or non-object session data",
+            "writes UserInfo under the legacy key and validates stored JSON",
+            "keeps sensitive identity fields out of session storage while retaining the current token in memory",
+            "stores and reads role assignments with the session user",
+            "prefers id, falls back to uid, and handles a missing identity",
+            "exposes the full store response and its UserInfo separately"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "reads UserInfo from the legacy session key",
+              "sourceLine": 12,
+              "status": "mapped",
+              "coreIds": [
+                "reads the legacy userDetails key and rejects absent, malformed and non-object values"
+              ]
+            },
+            {
+              "sourceScenario": "returns null for absent, malformed, or non-object session data",
+              "sourceLine": 20,
+              "status": "mapped",
+              "coreIds": [
+                "reads the legacy userDetails key and rejects absent, malformed and non-object values"
+              ]
+            },
+            {
+              "sourceScenario": "writes UserInfo under the legacy key and validates stored JSON",
+              "sourceLine": 28,
+              "status": "mapped",
+              "coreIds": [
+                "writes safe identity data under the legacy key and validates stored JSON"
+              ]
+            },
+            {
+              "sourceScenario": "keeps sensitive identity fields out of session storage while retaining the current token in memory",
+              "sourceLine": 40,
+              "status": "mapped",
+              "coreIds": [
+                "keeps sensitive identity fields out of storage and binds transient token to the current user"
+              ]
+            },
+            {
+              "sourceScenario": "stores and reads role assignments with the session user",
+              "sourceLine": 58,
+              "status": "mapped",
+              "coreIds": [
+                "preserves assignments and timeout without persisting the bearer token"
+              ]
+            },
+            {
+              "sourceScenario": "prefers id, falls back to uid, and handles a missing identity",
+              "sourceLine": 79,
+              "status": "mapped",
+              "coreIds": [
+                "prefers id, falls back to uid, and handles missing identity"
+              ]
+            },
+            {
+              "sourceScenario": "exposes the full store response and its UserInfo separately",
+              "sourceLine": 88,
+              "status": "mapped",
+              "coreIds": [
+                "exposes the full store response and its UserInfo separately"
+              ]
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract reads the legacy userDetails key and rejects absent, malformed and non-object values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract writes safe identity data under the legacy key and validates stored JSON"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract keeps sensitive identity fields out of storage and binds transient token to the current user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract preserves assignments and timeout without persisting the bearer token"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract does not share a transient token with another storage instance for the same user ID"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract clears only the requested storage owner during a scoped reset"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract does not retain a new transient token when storage rejects the write"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract never returns sensitive fields from a legacy persisted session record"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract scrubs legacy stored credentials without losing role assignments"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract returns a safe empty details record before any store response is loaded"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract prefers id, falls back to uid, and handles missing identity"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract exposes the full store response and its UserInfo separately"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract accepts selectors over primitive store state"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "The seven active Toolkit service scenarios map to direct Core service contracts. Additional Core cases scope token and details state to the supplied Storage object, reject token retention after failed writes, and remove legacy sensitive fields. A supplementary public-adapter contract proves selectors over primitive state remain accepted.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts",
+        "projects/core-lib/case/notifier/lib/shared/services/session/current-user.service.ts",
+        "tests/editor/current-user-service-parity.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit session-service maintainer and Core notifier maintainer",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Toolkit keeps transient token and loaded-details flags in process-wide static fields; Core scopes these to each Storage object to prevent cross-storage state sharing. This adaptation needs owner review.",
+        "A direct Core type/runtime adapter contract now verifies selectUserDetails accepts primitive state through a structural selector-store adapter without an @ngrx/store package dependency; actual consumer and application wiring remains unverified.",
+        "No Webapp, AO, MO or MC application wiring, published package, or deployed session behavior is established by these synthetic service tests."
       ]
     }
   ]

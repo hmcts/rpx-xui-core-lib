@@ -8779,6 +8779,26 @@
           "Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"
         ]
       }
+    },
+    {
+      "feature": "Current user session",
+      "contracts": {
+        "editorUnit": [
+          "CurrentUserService Toolkit session contract reads the legacy userDetails key and rejects absent, malformed and non-object values",
+          "CurrentUserService Toolkit session contract writes safe identity data under the legacy key and validates stored JSON",
+          "CurrentUserService Toolkit session contract keeps sensitive identity fields out of storage and binds transient token to the current user",
+          "CurrentUserService Toolkit session contract preserves assignments and timeout without persisting the bearer token",
+          "CurrentUserService Toolkit session contract does not share a transient token with another storage instance for the same user ID",
+          "CurrentUserService Toolkit session contract clears only the requested storage owner during a scoped reset",
+          "CurrentUserService Toolkit session contract does not retain a new transient token when storage rejects the write",
+          "CurrentUserService Toolkit session contract never returns sensitive fields from a legacy persisted session record",
+          "CurrentUserService Toolkit session contract scrubs legacy stored credentials without losing role assignments",
+          "CurrentUserService Toolkit session contract returns a safe empty details record before any store response is loaded",
+          "CurrentUserService Toolkit session contract prefers id, falls back to uid, and handles missing identity",
+          "CurrentUserService Toolkit session contract exposes the full store response and its UserInfo separately",
+          "CurrentUserService Toolkit session contract accepts selectors over primitive store state"
+        ]
+      }
     }
   ],
   "suiteGroups": [

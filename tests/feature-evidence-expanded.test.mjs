@@ -374,6 +374,22 @@ test('CommonLib spinner and loading lifecycle mappings preserve their partial so
 test('CommonLib address crosswalk maps only observed service behavior and retains fixture gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'common-address-public-journey-partial');
+  const remainingPath = 'e2e/src/remaining-coverage.spec.ts';
+  const remainingHash = 'd8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369';
+  const remaining = ledger.sources.common.testFiles.find(item => item.path === remainingPath);
+  const remainingLegacy = group?.legacy.find(item => item.path === remainingPath);
+  const addressBrowserId = 'address lookup uses the external endpoint and writes the selected public model';
+  assert.deepEqual([remaining?.sourceSpecSha256, remaining?.caseInventory, remaining?.disposition],
+    [remainingHash, { active: 11, skipped: 0 }, 'partial']);
+  assert.equal(remainingLegacy?.sourceSpecSha256, remainingHash);
+  assert.deepEqual(remainingLegacy?.caseInventory, { active: 11, skipped: 0 });
+  assert.deepEqual(remainingLegacy?.scenarios, ['address service formats a successful postcode response']);
+  assert.equal(remainingLegacy?.caseMappings?.[0]?.sourceLine, 20);
+  assert.equal(remainingLegacy?.caseMappings?.[0]?.status, 'partial');
+  assert.equal(remainingLegacy?.caseMappings?.[0]?.coreIds?.[0]?.title, addressBrowserId);
+  assert.match(remainingLegacy?.caseMappings?.[0]?.note ?? '', /different postcode fixture and demo wrapper/i);
+  assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium'
+    && item.title === addressBrowserId && item.file === 'tests/browser/address/address.spec.mjs'));
   const expected = [
     ['projects/exui-common-lib/src/lib/components/write-address/write-address.component.spec.ts', 'cc4818707669545514b0ffad38a0a60b407386039232a5f2eb75904769e51c8e', 11, 'mapped'],
     ['projects/exui-common-lib/src/lib/components/write-address-inputs/write-address-inputs.component.spec.ts', 'db127c4bf814f80ccb7a6a3623896c9f32ddee93ae8875e765dd06560db19fbf', 2, 'mapped'],
@@ -679,7 +695,7 @@ test('CommonLib Advanced Filter source cases map to exact required browser IDs w
   const session = mappings.find(item => item.legacy === 'session settings reload while another session or key inherits nothing');
   assert.ok(!session?.coverage?.includes('partial'));
   assert.ok(!group?.gaps.some(gap => /alternate key and independent context/.test(gap)));
-  assert.ok(group?.gaps.some(gap => /text\/email.*empty submission.*corrects the name while email remains invalid/.test(gap)));
+  assert.ok(!group?.gaps.some(gap => /text\/email.*empty submission.*corrects the name while email remains invalid/.test(gap)));
   for (const mapping of mappings) {
     assert.ok(inventory.browser.required.some(item => item.title === mapping.core.id), mapping.legacy);
   }
@@ -1037,7 +1053,7 @@ test('source inventories record the latest fetched masters without overwriting t
   const toolkitOverlayExpectations = [
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts', '0402d1306e8eacc85809f990b9138e8eb4e89422388fc782f66bb628af61582a', 12, 'mapped'],
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts', 'f2b7da4fecccb0812767bcb66fc2c213f8f2d19d75427c97fd47bca1b19af7b2', 10, 'mapped'],
-    ['projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts', 'b9a9da6f689eb2877675236d29933abc70522659b8cd1e1d60535c7c8fd7461f', 7, 'unassessed']
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts', 'b9a9da6f689eb2877675236d29933abc70522659b8cd1e1d60535c7c8fd7461f', 7, 'mapped']
   ];
   for (const [path, hash, active, disposition] of toolkitOverlayExpectations) {
     const record = historicalToolkitOverlay?.testFiles.find(item => item.path === path);
@@ -1060,6 +1076,30 @@ test('source inventories record the latest fetched masters without overwriting t
     item.id.title === 'selected case removal can be cancelled and reflected in confirmation' &&
     item.id.file === 'tests/browser/selected-cases/selected-cases.spec.mjs'));
   assert.ok(currentTemplates?.gaps.some(gap => /source specs listed here do not directly assert/i.test(gap)));
+});
+
+test('Toolkit CurrentUserService maps its seven source cases and keeps storage hardening supplemental', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-user-session-parity');
+  const source = group?.legacy[0];
+  assert.equal(source?.sourceSpecSha256, 'b9a9da6f689eb2877675236d29933abc70522659b8cd1e1d60535c7c8fd7461f');
+  assert.deepEqual(source?.caseInventory, { active: 7, skipped: 0 });
+  assert.equal(source?.scenarios.length, 7);
+  assert.equal(source?.caseMappings.length, 7);
+  assert.ok(source?.caseMappings.every(item => item.status === 'mapped'));
+  assert.equal(group?.core.length, 13);
+  const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const feature = featureMap.features.find(item => item.feature === 'Current user session');
+  for (const contract of group.core) {
+    assert.equal(contract.lane, 'editorUnit');
+    assert.ok(inventory.editorUnit.required.includes(contract.id));
+    assert.ok(required.includes(contract.id));
+    assert.ok(feature?.contracts.editorUnit.includes(contract.id));
+  }
+  assert.ok(group?.gaps.some(gap => /scopes these to each Storage object.*needs owner review/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /selectUserDetails.*actual consumer and application wiring remains unverified/i.test(gap)));
 });
 
 test('Toolkit current Case List and flag table keep accessibility limits and external disclosure explicit', () => {
@@ -6237,7 +6277,7 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
-test('Toolkit rich-text Word normalization contracts map four pinned source cases', () => {
+test('Toolkit rich-text Word normalization contracts map pinned source cases and retain a partial source gap', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -6256,9 +6296,14 @@ test('Toolkit rich-text Word normalization contracts map four pinned source case
   ]);
   assert.deepEqual(group?.core.slice(0, ids.length).map(item => item.id), ids);
   assert.equal(group?.core[ids.length]?.id, 'Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup');
+  assert.deepEqual(group?.core[ids.length + 1], {
+    lane: 'editorUnit',
+    id: 'Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition'
+  });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['partial', ['Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup']]
+    ['mapped', ['Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup']],
+    ['partial', ['Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition']]
   ]);
   assert.ok(ids.every(id => contracts.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
   assert.equal(group?.owner.acceptance, 'pending');
