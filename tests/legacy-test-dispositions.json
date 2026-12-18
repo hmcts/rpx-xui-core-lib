@@ -56110,7 +56110,8 @@
             "should remove duplicate Word indentation between bullet markers and list text",
             "should remove spacing contained in a nested Word list marker",
             "should retain supported Word formatting and remove Word layout styling",
-            "should render existing legacy semantic formatting correctly"
+            "should render existing legacy semantic formatting correctly",
+            "should continue to normalise adjacent Markdown reference syntax"
           ],
           "caseMappings": [
             {
@@ -56150,8 +56151,16 @@
               "coreIds": [
                 "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
               ],
+              "status": "mapped",
+              "note": "Core checks the rendered legacy semantic text and the computed bold and italic styles, as the source scenario does."
+            },
+            {
+              "sourceScenario": "should continue to normalise adjacent Markdown reference syntax",
+              "coreIds": [
+                "Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition"
+              ],
               "status": "partial",
-              "note": "Core verifies saved semantic markup and supported content, but does not assert the computed rendered bold and italic styles that this source scenario checks."
+              "note": "Core covers Markdown references when clipboard definitions are present, but does not prove the source's form-value normalization of adjacent [text][reference] syntax."
             }
           ]
         }
@@ -56176,13 +56185,17 @@
         {
           "lane": "editorUnit",
           "id": "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Existing Core content assertions for legacy semantic formatting are partial because they do not verify computed rendered bold and italic styles.",
+      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case also verifies computed rendered bold and italic styles. The adjacent Markdown reference contract is included as related partial evidence only.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
@@ -56195,7 +56208,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source rendered legacy semantic-formatting case remains partial until Core asserts computed bold and italic styles.",
+        "The remaining active source cases outside these six scenarios need individual reconciliation.",
         "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
       ]
     },

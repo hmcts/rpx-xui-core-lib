@@ -6277,7 +6277,7 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
-test('Toolkit rich-text Word normalization contracts map four pinned source cases', () => {
+test('Toolkit rich-text Word normalization contracts map pinned source cases and retain a partial source gap', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -6296,9 +6296,14 @@ test('Toolkit rich-text Word normalization contracts map four pinned source case
   ]);
   assert.deepEqual(group?.core.slice(0, ids.length).map(item => item.id), ids);
   assert.equal(group?.core[ids.length]?.id, 'Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup');
+  assert.deepEqual(group?.core[ids.length + 1], {
+    lane: 'editorUnit',
+    id: 'Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition'
+  });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['partial', ['Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup']]
+    ['mapped', ['Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup']],
+    ['partial', ['Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition']]
   ]);
   assert.ok(ids.every(id => contracts.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
   assert.equal(group?.owner.acceptance, 'pending');
