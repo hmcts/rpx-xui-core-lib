@@ -8,6 +8,7 @@ import type { GovUiConfigModel } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
 * */
 @Component({
     selector: 'xuilib-gov-checkbox',
+    host: {'data-rpx-xui-core-component': 'gov-uk-checkbox'},
     templateUrl: './gov-uk-checkbox.component.html',
     styleUrls: ['./gov-uk-checkbox.component.scss'],
     standalone: false

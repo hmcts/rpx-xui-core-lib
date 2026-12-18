@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import {
   GovUkCheckboxComponent,
+  GovUkFieldsetComponent,
   GovUkFormGroupWrapperComponent,
   InvitationModule,
   InviteUserPermissionComponent
@@ -35,6 +36,7 @@ it('Invitation forwards permission errors and preselects each role independently
   fixture.detectChanges();
 
   const wrapper = fixture.debugElement.query(By.directive(GovUkFormGroupWrapperComponent));
+  expect(wrapper.nativeElement.getAttribute('data-rpx-xui-core-component')).toBe('gov-uk-form-group-wrapper');
   expect(wrapper.injector.get(FormGroupName).control).toBe(roles);
   const wrapperComponent = wrapper.componentInstance as GovUkFormGroupWrapperComponent;
   expect(wrapperComponent.error).toBe(error);
@@ -49,14 +51,18 @@ it('Invitation forwards permission errors and preselects each role independently
     { input: 'isPuiUserManager', role: 'pui-user-manager', label: 'Manage Users' },
     { input: 'isPuiOrganisationManager', role: 'pui-organisation-manager', label: 'Manage Organisation' }
   ];
+  const fieldset = wrapper.query(By.directive(GovUkFieldsetComponent));
+  expect(fieldset.nativeElement.getAttribute('data-rpx-xui-core-component')).toBe('gov-uk-fieldset');
   const checkboxes = fixture.debugElement.queryAll(By.directive(GovUkCheckboxComponent)).map(element => {
     const input = element.query(By.css('input[type="checkbox"]'));
     return {
+      host: element.nativeElement as HTMLElement,
       component: element.componentInstance as GovUkCheckboxComponent,
       nativeInput: input.nativeElement as HTMLInputElement,
       formControl: input.injector.get(FormControlName).control
     };
   });
+  expect(checkboxes.every(({ host }) => host.getAttribute('data-rpx-xui-core-component') === 'gov-uk-checkbox')).toBe(true);
   expect(checkboxes.map(({ component }) => [component.config.value, component.config.label]))
     .toEqual(cases.map(({ role, label }) => [role, label]));
   expect(checkboxes.every(({ component }) => component.group === roles)).toBe(true);

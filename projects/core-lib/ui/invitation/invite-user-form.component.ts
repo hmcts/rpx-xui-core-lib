@@ -3,6 +3,7 @@ import {FormGroup} from '@angular/forms';
 
 @Component({
     selector: 'xuilib-invite-user-form',
+    host: {'data-rpx-xui-core-component': 'invite-user-form'},
     templateUrl: './invite-user-form.component.html',
     standalone: false
 })

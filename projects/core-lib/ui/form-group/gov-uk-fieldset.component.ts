@@ -12,6 +12,7 @@ import { HtmlTemplatesHelper } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
 * */
 @Component({
     selector: 'xuilib-gov-uk-fieldset',
+    host: {'data-rpx-xui-core-component': 'gov-uk-fieldset'},
     templateUrl: './gov-uk-fieldset.component.html',
     standalone: false
 })
