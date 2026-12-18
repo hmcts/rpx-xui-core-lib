@@ -695,7 +695,7 @@ test('CommonLib Advanced Filter source cases map to exact required browser IDs w
   const session = mappings.find(item => item.legacy === 'session settings reload while another session or key inherits nothing');
   assert.ok(!session?.coverage?.includes('partial'));
   assert.ok(!group?.gaps.some(gap => /alternate key and independent context/.test(gap)));
-  assert.ok(!group?.gaps.some(gap => /text\/email.*empty submission.*corrects the name while email remains invalid/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /text\/email.*empty submission.*corrects the name while email remains invalid/.test(gap)));
   for (const mapping of mappings) {
     assert.ok(inventory.browser.required.some(item => item.title === mapping.core.id), mapping.legacy);
   }
@@ -1940,7 +1940,7 @@ test('CommonLib task lookup scenarios map only public Core behavior and preserve
 test('the pinned Node-lib test-file inventory is mapped or explicitly retired', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = /** @type {Array<[string, string, number, number, 'mapped' | 'retired']>} */ ([
-    ['src/auth/models/strategy.class.spec.ts', '5c81b584e171fece7788a87bb941c40f4d326a1a48d80c66231fe9133d749cd4', 4, 0, 'mapped'],
+    ['src/auth/models/strategy.class.spec.ts', '6c28e5058e13322624dcbc05db6e3a37396eee94d59a381feb0220915768e110', 6, 0, 'mapped'],
     ['src/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts', 'a63b6334e5c36bfb4f6c68f53fa8c05252928a700a78a1f23d3c82062cddc018', 1, 0, 'mapped'],
     ['src/auth/oauth2/models/oauth2.class.spec.ts', 'e261f12d1a4399de225815de4e8a32273166167507d3bb211193eb7b03ecc7d2', 14, 0, 'mapped'],
     ['src/auth/oidc/models/openid.class.spec.ts', '26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7', 20, 29, 'mapped'],
@@ -1979,7 +1979,7 @@ test('the pinned Node-lib test-file inventory is mapped or explicitly retired', 
       assert.equal(dispositions.get(path), 'retire', `${path}: retirement must have a ledger disposition`);
     }
   }
-  assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 105, 'all active pinned Node test cases are counted');
+  assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 107, 'all active pinned Node test cases are counted');
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 29, 'all skipped pinned Node test cases are counted separately');
   for (const group of nodeGroups) {
     for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);

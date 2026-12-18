@@ -465,6 +465,7 @@ const i18nJourneys = [
   "spinner start and stop controls track the mounted component state",
   "spinner stays visible until the last registered loading operation finishes",
   "a late Welsh response preserves English and is reused after switching back",
+  "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry",
   "defaults to English and switches to Welsh with one translation request",
   "locale switches reuse persisted translations across English and page reloads",
   "a translation HTTP failure returns the source fallback without caching and retries successfully",
@@ -569,6 +570,7 @@ addedBrowserJourneys.push(
 );
 addedBrowserJourneys.push(
   'typed dynamic choices bind source options and preserve selected option objects',
+  'typed Postcode control binds its entered value to the owning form',
   'typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection',
   'typed dynamic multi-select restores formatted option data and edits full values',
   'typed dynamic multi-select preserves explicit selected values over formatted data',
@@ -1232,6 +1234,7 @@ unitNames.push(...[
   "Manage Session retains the calculated idle schedule and interrupt contract",
   "Manage Session emits existing modal, signout and keepalive state values",
   "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts",
+  "Timeout Notifications reset watches again without emitting an event",
   "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources",
   "Timeout Notifications emits a countdown again after its displayed value changes"
 ]);

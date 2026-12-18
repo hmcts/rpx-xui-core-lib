@@ -1,4 +1,4 @@
-import { Inject, Component, ComponentFactoryResolver, ErrorHandler, Injector, Input, Type, OnChanges, OnDestroy, OnInit, Optional, SimpleChanges, ViewChild, ViewContainerRef } from '@angular/core';
+import { Inject, Component, ErrorHandler, Injector, Input, Type, OnChanges, OnDestroy, OnInit, Optional, SimpleChanges, ViewChild, ViewContainerRef } from '@angular/core';
 import { READ_FIELD_RESOLVER, ReadFieldResolver } from '../../../../../read-field-resolver';
 import { FormGroup } from '@angular/forms';
 import { plainToClassFromExist } from 'class-transformer';
@@ -32,7 +32,6 @@ export class FieldReadComponent extends AbstractFieldReadComponent implements On
   public fieldContainer: ViewContainerRef;
 
   constructor(
-    private readonly resolver: ComponentFactoryResolver,
     @Optional() @Inject(PALETTE_REGISTRY) registryToken: Type<PaletteRegistry>,
     injector: Injector,
     @Optional() @Inject(READ_FIELD_RESOLVER) private readonly readResolver: ReadFieldResolver = null
@@ -82,7 +81,7 @@ export class FieldReadComponent extends AbstractFieldReadComponent implements On
       parent: this.fieldContainer?.injector
     });
 
-    const component = this.resolver.resolveComponentFactory(componentClass).create(injector);
+    const component = this.fieldContainer.createComponent(componentClass, { injector });
 
     // Provide component @Inputs
     // Only Fixed list use plainToClassFromExist
@@ -104,7 +103,6 @@ export class FieldReadComponent extends AbstractFieldReadComponent implements On
     instance['context'] = this.context;
     instance['labelCanBeTranslated'] = this.labelCanBeTranslated(this.caseField);
 
-    this.fieldContainer?.insert(component.hostView);
   }
 
   public ngOnDestroy(): void {
