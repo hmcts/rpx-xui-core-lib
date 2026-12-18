@@ -128,6 +128,57 @@ test('a translation HTTP failure returns the source fallback without caching and
   expect(requests).toEqual([{ phrases: ['Hello world'] }, { phrases: ['Hello world'] }]);
 });
 
+test('a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry', async ({ page }) => {
+  const requests = [];
+  let releaseFailure = () => {};
+  const failureHeld = new Promise(resolve => { releaseFailure = () => resolve(); });
+  await page.route('**/translations/cy', async (route) => {
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1) {
+      await failureHeld;
+      await route.fulfill({ status: 500, json: { error: 'Unavailable' } });
+      return;
+    }
+    await route.fulfill({ json: { translations: { 'Hello world': 'Helo byd' } } });
+  });
+
+  try {
+    await page.goto('/translation');
+    await expect(page.getByTestId('translation')).toHaveText('Hello world');
+    const firstRequest = page.waitForRequest(request => request.method() === 'POST'
+      && new URL(request.url()).pathname === '/translations/cy');
+    await page.getByRole('button', { name: 'Cymraeg' }).click();
+    await firstRequest;
+    await expect(page.getByTestId('language')).toHaveText('cy');
+    await expect(page.getByTestId('translation')).toContainText('[Translation in progress]');
+
+    await page.getByRole('button', { name: 'English' }).click();
+    await expect(page.getByTestId('language')).toHaveText('en');
+    await expect(page.getByTestId('translation')).toHaveText('Hello world');
+    expect(await cachedTranslations(page)).toEqual([]);
+
+    const failedResponse = page.waitForResponse(response => response.request().method() === 'POST'
+      && new URL(response.url()).pathname === '/translations/cy');
+    releaseFailure();
+    expect((await failedResponse).status()).toBe(500);
+    await expect(page.getByTestId('language')).toHaveText('en');
+    await expect(page.getByTestId('translation')).toHaveText('Hello world');
+    await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
+    await expect.poll(() => cachedTranslations(page)).toEqual([]);
+
+    await page.getByRole('button', { name: 'Cymraeg' }).click();
+    await expect(page.getByTestId('language')).toHaveText('cy');
+    await expect(page.getByTestId('translation')).toHaveText('Helo byd');
+    await expect.poll(() => cachedTranslations(page)).toEqual([
+      expect.objectContaining({ phrase: 'Hello world', lang: 'cy', translation: { translation: 'Helo byd' } }),
+    ]);
+    expect(requests).toEqual([{ phrases: ['Hello world'] }, { phrases: ['Hello world'] }]);
+  } finally {
+    releaseFailure();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+});
+
 test('a malformed Welsh response falls back without caching and retries successfully', async ({ page }) => {
   const requests = [];
   await page.route('**/translations/cy', async (route) => {
