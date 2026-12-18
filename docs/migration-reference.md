@@ -27,7 +27,7 @@ The four remote `master` refs were checked again before continuing Core work. Th
 
 The four `master` refs were rechecked using each checkout's configured origin: HTTPS for CommonLib, CCD Case UI Toolkit and Translation; SSH for Node Lib. They match the 2026-12-03 reviewed revisions: CommonLib `880125eec3a561ba5e4938a4fed8a6077688fb0e`, CCD Case UI Toolkit `64356ad3baa57f6dbb5b40bd946eda80317e2f8a`, Translation `674b66f3ee9f486e78e85f3463a5ffa9ba7b8549`, and Node Lib `ebcdb88c8d8fdb819d035d1942d380ea0b647ec9`. This was a remote-ref check, not a checkout or a fresh comparison against the dirty source-library worktrees.
 
-### Current source and consumer master refresh — 2026-12-17 22:05 UTC
+### Historical source and consumer master refresh — 2026-12-17 22:05 UTC
 
 Authenticated GitHub master refs and package manifests were fetched for Core and all current source/consumer repositories. Local source checkouts were not reset or edited. The compatibility source hashes and profile projections are pinned to the four relevant Core/consumer masters below; this is a current manifest snapshot, not proof of application behavior, package adoption, or release acceptance.
 
@@ -44,13 +44,31 @@ Authenticated GitHub master refs and package manifests were fetched for Core and
 | Approve Org | 0.0.0 (private) | 75a385b585d900cfb39f8b5c3d653d5a799ef6fd | Does not declare Core. It uses Toolkit 7.4.29 and ngx-editor 19.1.1; Angular Router/NgRx peer alignment remains open. |
 | MC API repository | 0.0.1 (private root manifest) | Not independently refreshed | The current profile is derived from the Webapp root manifest; it does not pin a separate MC API repository or prove the deployed standalone API artifact's dependency graph or Core identity. |
 
-### Refreshed strict current-package matrix — 2026-12-17 22:21 UTC
+### Historical strict current-package matrix — 2026-12-17 22:21 UTC
 
 The canonical `node scripts/check-compatibility.mjs --current` run used the exact refreshed source profiles above and the built Core package from master `26ee48d822d1fa3745b0ea99ee0297a8a22e2f15`. It completed all five profiles but returned `blocked` (exit 1). The report is `test-results/compatibility-current/report.json` (SHA-256 `deca58c57018ec61cc20a121478415cc1aad55f22ba5e8d43f15d2e7fce65518`); the tested package archive SHA-256 is `82a1e556c12e4b9d7a8532119a2c37aa8a0466c9e1e0e6502e8fa9a52e8db60d`. All native Yarn install and immutable commands exited zero, but peer diagnostics meant no profile passed the clean/immutable acceptance checks. Translation identity failed for Core, Webapp, Manage Organisations and Approve Org; the standalone MC API profile has no identity probe and reports identity as not applicable.
 
 The refreshed matrix exposes new Core peer diagnostics for Webapp and Manage Organisations (`@hmcts/ccpay-web-component` 6.5.28 versus Core 6.6.1), and for Approve Org (`@ngrx/router-store`/Angular Router and `ngx-editor` 19.1.1 versus the Core 19.0.0-beta.1 peer). The existing host-cohort diagnostics remain visible, including Angular/Zone, Media Viewer/Translation, Markdown and missing provider mismatches. The MC API profile is derived from the Webapp root manifest; no separate MC API repository was independently refreshed, and this matrix does not prove the deployed API artifact's dependency graph or Core identity. Current Webapp/AO/MO manifests still have no Core dependency, so application adoption is not demonstrated.
 
 Owner decisions remain open for Core package version and registry visibility, the CCPay peer range, AO Angular Router/NgRx and ngx-editor peers, Node Lib's Helmet major, canonical Translation identity, and the actual deployed MC API artifact. Do not use this synthetic matrix as a full consumer application build or runtime acceptance.
+
+### Current source and consumer master refresh — 2026-12-18 03:44 UTC
+
+Authenticated GitHub master refs were re-read for Core and all relevant source and consumer repositories. The compatibility source files and profile projections were independently checked against their pinned commits; source bytes matched for all profiled files, and the Core profile now points to the current Core master. The 2026-12-17 table and matrix above remain historical evidence and have not been overwritten.
+
+| Repository | Current master |
+| --- | --- |
+| Core | `381cdb4ea5550e642e9d5984192091b480e5e47e` |
+| Webapp | `d2b42099e51b9bd3458483e174203796b47e0bf3` |
+| Approve Org | `75a385b585d900cfb39f8b5c3d653d5a799ef6fd` |
+| Manage Organisations | `e6c35acc9aa9cabbcdba7942511a1103080138c1` |
+| Translation | `759c6264a9f39229ae442a2d6f45f21d3f69f6d7` |
+| CommonLib | `6451c0abbc0bfc692dc95cd07c1e4b95877c3033` |
+| CCD Case UI Toolkit | `b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc` |
+| Node Lib | `15e12928c0c838aa4d830427bdca53e918725e65` |
+| Media Viewer | `654d6d50f10bea09a38432b1675526b0a104e1a7` |
+
+The source-profile refresh records manifests, lockfiles and build configuration at the exact consumer heads above. It does not make the synthetic current-package matrix a consumer build or establish package adoption. The separate MC API profile remains derived from Webapp root inputs; no standalone deployed API artifact or matching repository was independently identified.
 
 ## Design and contribution
 
