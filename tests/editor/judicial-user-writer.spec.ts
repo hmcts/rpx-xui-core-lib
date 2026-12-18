@@ -27,6 +27,12 @@ function user(name: string, personalCode = name.toLowerCase()): JudicialUserMode
     isJudge: 'Y', isMagistrate: 'N', isPanelMember: 'N', knownAs: name, surname: name, title: 'Judge'
   };
 }
+const incompleteJudicialLabels: { person: JudicialUserModel; display: string }[] = [
+  { person: { ...user('No Email', 'no-email'), emailId: null }, display: 'No Email' },
+  { person: { ...user('No Name', 'no-name'), fullName: null }, display: ' (no-name@example.test)' },
+  { person: { ...user('No Label', 'no-label'), fullName: null, emailId: null }, display: '' }
+];
+
 function judicialField(): CaseField {
   const children = ['idamId', 'personalCode'].map(id => Object.assign(new CaseField(), {
     id, label: id, display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' }
@@ -58,7 +64,7 @@ interface Search {
 }
 interface Options {
   optional?: boolean;
-  saved?: JudicialUserModel;
+  saved?: { idamId: string; personalCode: string | null };
   caseTypeFailure?: boolean;
   caseTypeEmpty?: boolean;
   caseTypeNull?: boolean;
@@ -391,6 +397,61 @@ describe('Judicial writer real control lifecycle', () => {
     render(h.fixture);
     expect(h.writer().judicialUserControl.value).toEqual(ada);
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: ada.idamId, personalCode: ada.personalCode } });
+  });
+
+  it('skips saved-user hydration when the persisted personal code is null', async () => {
+    const load = vi.spyOn(WriteJudicialUserFieldComponent.prototype, 'loadJudicialUser');
+    const saved: NonNullable<Options['saved']> = { idamId: 'id-without-personal-code', personalCode: null };
+    const h = await mount({ saved });
+    await h.fixture.whenStable();
+
+    expect(load).not.toHaveBeenCalled();
+    expect(h.jurisdiction.searchJudicialUsersByPersonalCodes).not.toHaveBeenCalled();
+    expect(h.hydration.observed).toBe(false);
+    expect(h.input().value).toBe('');
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: saved });
+  });
+
+  it('ignores a direct load with a null personal code and keeps the empty control', async () => {
+    const h = await mount();
+    h.writer().judicialUserControl.setValue(null);
+    h.writer().loadJudicialUser(null);
+    render(h.fixture);
+    await h.fixture.whenStable();
+
+    expect(h.jurisdiction.searchJudicialUsersByPersonalCodes).not.toHaveBeenCalled();
+    expect(h.writer().judicialUserControl.value).toBeNull();
+    expect(h.input().value).toBe('');
+  });
+
+  it('displays only available name and email values in the selected input', async () => {
+    const h = await mount();
+
+    for (const { person, display } of incompleteJudicialLabels) {
+      expect(h.writer().displayJudicialUser(person)).toBe(display);
+      h.writer().judicialUserControl.setValue(person, { emitEvent: false });
+      render(h.fixture);
+      await h.fixture.whenStable();
+      expect(h.input().value).toBe(display);
+    }
+  });
+
+  it('renders actual autocomplete options without placeholders for missing names or emails', async () => {
+    const h = await mount();
+    const options = page.getByRole('listbox').getByRole('option');
+
+    for (const { person, display } of incompleteJudicialLabels) {
+      const search = await h.request(person.personalCode);
+      expect(search.term).toBe(person.personalCode);
+      search.response.next([person]);
+      await vi.waitFor(() => {
+        render(h.fixture);
+        const renderedOptions = options.elements();
+        expect(renderedOptions).toHaveLength(1);
+        // Toolkit preserves one projected space on either side of the label.
+        expect(renderedOptions[0].textContent).toBe(` ${display} `);
+      });
+    }
   });
 
   it('clears a hydrated identity after unmatched replacement text loses focus', async () => {

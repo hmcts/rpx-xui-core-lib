@@ -6220,7 +6220,7 @@
         },
         {
           "revision": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
-          "note": "Current source pin for this tested feature only. The source spec is byte-identical to the historical inventory; this overlay does not advance the aggregate inventory.",
+          "note": "Current source pins for these scoped Toolkit assessments. The aggregate test-path inventory is recorded separately.",
           "testFiles": [
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
@@ -6231,6 +6231,16 @@
                 "active": 23,
                 "skipped": 0
               }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
+              "sourceSpecSha256": "cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a",
+              "caseInventory": {
+                "active": 40,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The 40 current cases are reconciled in toolkit-case-flag-summary-presentation. Thirty-seven map to Core display and action proof, with three composition or localization cases still partial. The Create English reason handler difference and Welsh Create and edit behavior remain owner-gated."
             }
           ]
         }
@@ -15218,16 +15228,20 @@
             {
               "sourceScenario": "should not load judicial user",
               "sourceLine": 341,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No required witness observes the absence of a hydration request with an initially null personal code."
+              "coreIds": [
+                "Judicial writer real control lifecycle skips saved-user hydration when the persisted personal code is null"
+              ],
+              "status": "mapped",
+              "note": "Initial saved JudicialUser data has a null personal code. The public loader and lookup provider remain uncalled, no hydration subscription is established, and the input stays empty without altering the saved identity payload."
             },
             {
               "sourceScenario": "should not do anything if loadJudicialUser() is called with a null personalCode",
               "sourceLine": 349,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "The direct null loader call and no service invocation are outside the mounted proof."
+              "coreIds": [
+                "Judicial writer real control lifecycle ignores a direct load with a null personal code and keeps the empty control"
+              ],
+              "status": "mapped",
+              "note": "A direct null argument to the public loader leaves the autocomplete control null and calls no personal-code search provider."
             },
             {
               "sourceScenario": "should set jurisdiction and case type",
@@ -15289,16 +15303,20 @@
             {
               "sourceScenario": "should show nothing for the user's full name and/or email in the JudicialUser field if these are not available",
               "sourceLine": 418,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "The three missing name/email combinations are outside the chosen fixture."
+              "coreIds": [
+                "Judicial writer real control lifecycle displays only available name and email values in the selected input"
+              ],
+              "status": "mapped",
+              "note": "The public formatter and selected input cover null email, null name and both null, including the email-only separator and blank value."
             },
             {
               "sourceScenario": "should show nothing for the user's full name and/or email in the autocomplete list if these are not available",
               "sourceLine": 427,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "The three missing name/email options in the open list are outside the chosen fixture."
+              "coreIds": [
+                "Judicial writer real control lifecycle renders actual autocomplete options without placeholders for missing names or emails"
+              ],
+              "status": "mapped",
+              "note": "Real Material options cover the same three null combinations and assert exact projected whitespace, including the email-only leading space and empty label."
             },
             {
               "sourceScenario": "should clear the field if the user searches for a judicial user but makes no selection",
@@ -15383,6 +15401,22 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle skips saved-user hydration when the persisted personal code is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle ignores a direct load with a null personal code and keeps the empty control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle displays only available name and email values in the selected input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle renders actual autocomplete options without placeholders for missing names or emails"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal"
         },
         {
@@ -15431,7 +15465,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact-current source cases are mapped by individual assertion. Remaining gaps include private stream and formatter results, disconnected null-load scenarios and exact blur-phase behavior.",
+        "Exact-current source cases are mapped by individual assertion. Remaining gaps include private stream and direct null-user formatter results, exact blur-phase behavior and the selected-identity divergence.",
         "Hydration lookup failures and actual consumer identity/lifecycle integration are not established by the successful-hydration repair."
       ]
     },
@@ -36988,7 +37022,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine source at current master 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "CCD Toolkit Angular/Jasmine source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a",
           "caseInventory": {
             "active": 40,
@@ -37126,10 +37160,10 @@
               "sourceScenario": "should display the flag update comments in the summary, as part of the Manage Case Flags journey for an external user",
               "sourceLine": 204,
               "coreIds": [
-                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+                "Case flag summary rendered contracts renders the saved external Manage reason 'with a saved English comment'"
               ],
-              "status": "partial",
-              "note": "Core renders the external update reason from the draft field. Current Toolkit reads the saved flagUpdateComment in this fixture, which Core does not verify in the external summary."
+              "status": "mapped",
+              "note": "The external Manage summary renders the saved English flagUpdateComment in the Comments cell with the source fixture and no draft reason."
             },
             {
               "sourceScenario": "should display the flag comments in the summary, as part of the Manage Case Flags journey with v2.1 enabled",
@@ -37146,29 +37180,30 @@
               "sourceScenario": "should not display an empty status-change reason row for the Manage Case Flags v2.1 journey",
               "sourceLine": 235,
               "coreIds": [
-                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
-                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row"
               ],
-              "status": "partial",
-              "note": "Core checks omission of a blank English draft reason and of explicitly cleared reasons. Current Toolkit supplies an empty saved flagUpdateComment with no draft and checks the whole summary row count."
+              "status": "mapped",
+              "note": "The internal v2.1 summary with an empty saved English reason and no draft renders exactly four values, with Status last and no reason row."
             },
             {
               "sourceScenario": "should display the status-change reason in Welsh mode for the Manage Case Flags v2.1 journey",
               "sourceLine": 251,
               "coreIds": [
-                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state",
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row"
               ],
               "status": "mapped",
-              "note": "The internal v2.1 summary renders the saved English and Welsh reason values in order after Status with the configured Welsh-mode label. This covers display of saved data."
+              "note": "The internal v2.1 summary renders the saved English and Welsh reason values in order after Status with the configured Welsh-mode label. This covers display of saved data. The direct saved fixture also verifies the Welsh reason row has no Change link."
             },
             {
               "sourceScenario": "should not display an empty Welsh status-change reason row for the Manage Case Flags v2.1 journey",
               "sourceLine": 274,
               "coreIds": [
-                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state",
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row"
               ],
               "status": "mapped",
-              "note": "The internal v2.1 summary omits the empty saved Welsh reason and keeps the saved English reason after Status."
+              "note": "The internal v2.1 summary omits the empty saved Welsh reason and keeps the saved English reason after Status. The direct saved fixture checks row omission independently of the draft projection."
             },
             {
               "sourceScenario": "should display summary details for Welsh",
@@ -37183,10 +37218,10 @@
               "sourceScenario": "should not display summary details for Welsh if the flag is being updated by an external user",
               "sourceLine": 320,
               "coreIds": [
-                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+                "Case flag summary rendered contracts renders the saved external Manage reason 'without Welsh detail rows'"
               ],
-              "status": "partial",
-              "note": "Core keeps Welsh detail rows out of the external summary and displays its draft reason. Current Toolkit supplies a saved flagUpdateComment for the visible external reason."
+              "status": "mapped",
+              "note": "The external Manage summary renders exactly four values, replaces the original comment with the saved update reason and omits the original Welsh description and comment rows."
             },
             {
               "sourceScenario": "should use the stored Welsh values for flag name and sub-type value if the selected language is Welsh",
@@ -37346,10 +37381,10 @@
               "sourceScenario": "should display a \"Change\" link for flag status as part of Create Case Flag v2.1 journey for an internal user",
               "sourceLine": 495,
               "coreIds": [
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason"
               ],
-              "status": "partial",
-              "note": "Core checks the status Change action in v2.1 Create. Current Toolkit expects five links with its saved-reason fixture, while this slice adds no Create reason action and does not verify that exact count."
+              "status": "mapped",
+              "note": "Matches the pinned five-link Create v2.1 count and visible Status action with a saved English reason. Core opens its FLAG_STATUS editor from the additional reason link. Toolkit emits FLAG_UPDATE for that link, which this source case does not assert. Capability-owner acceptance of the different Core handler remains open."
             },
             {
               "sourceScenario": "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is external",
@@ -37409,11 +37444,10 @@
               "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v2.1 journey",
               "sourceLine": 593,
               "coreIds": [
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
-                "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
               ],
-              "status": "partial",
-              "note": "Core verifies the seven rendered Change outputs with a draft English reason and separately verifies display from a saved English reason. The exact seven-link click journey with the current persisted-reason fixture remains unverified."
+              "status": "mapped",
+              "note": "The seven saved-reason Manage v2.1 links emit the pinned template sequence exactly. The second link emits FLAG_UPDATE in that template. The cumulative Jasmine check for FLAG_MANAGE_CASE_FLAGS after the second click could pass using the first link call."
             }
           ]
         }
@@ -37449,10 +37483,22 @@
         {
           "lane": "editorUnit",
           "id": "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts renders the saved external Manage reason 'with a saved English comment'"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts renders the saved external Manage reason 'without Welsh detail rows'"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason"
         }
       ],
       "disposition": "reuse",
-      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes. The current 40-case source has 32 mapped and 8 partial cases. It covers the saved internal bilingual rows and the five-link status action with a saved English reason. The remaining external, composition, localization and action scenarios are partial.",
+      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes. The current 40-case source has 37 mapped and three partial cases. The current proof covers saved external reasons, omission of empty saved reasons, the Create v2.1 link count and precise saved-reason Manage v2.1 actions. Composition and localization cases remain partial.",
       "owner": {
         "role": "Toolkit case flags maintainer and SDET",
         "acceptance": "pending",
@@ -37461,10 +37507,12 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Exact unmatched summary-row combinations are marked partial; real consumer host, translation provider and deployed acceptance remain open.",
-        "The current evidence covers internal v2.1 summary display only. Welsh reason editing, its Change link, persistence, external saved-reason behavior and the exact current Create v2.1 link count remain open."
+        "The Create v2.1 English reason link opens the Core FLAG_STATUS editor. The pinned Toolkit template emits FLAG_UPDATE. Capability-owner and consumer acceptance of the different handler remain pending.",
+        "Welsh reason display in Create, Welsh reason editing and its Change link, and production persistence remain owner-gated. Update v2.1 displays a nonempty Welsh reason without an action."
       ],
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.html",
         "tests/editor/case-flag-summary-rendered.spec.ts",
         "tests/editor/required-specs.json"
       ]
