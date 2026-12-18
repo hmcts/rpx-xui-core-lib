@@ -3,7 +3,7 @@
   "profiles": {
     "core": {
       "id": "core",
-      "gitHead": "381cdb4ea5550e642e9d5984192091b480e5e47e",
+      "gitHead": "14d76b41896e73a676805045a7629ccc460fa256",
       "manager": "4.19.0",
       "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
       "manifest_packageManager": "yarn@4.19.0",
@@ -21,6 +21,11 @@
         "npmPreapprovedPackages": [
           "minimatch@11.0.10",
           "minimatch@11.0.11",
+          "minimatch@11.0.18",
+          "@isaacs/nonrecursive-glob-match@1.1.8",
+          "@playwright/test@1.66.1",
+          "playwright@1.66.1",
+          "playwright-core@1.66.1",
           "glob@14.0.8",
           "css-what@8.1.0"
         ],
@@ -534,13 +539,13 @@
   "sources": {
     "core": {
       "repository": "hmcts/rpx-xui-core-lib",
-      "gitHead": "381cdb4ea5550e642e9d5984192091b480e5e47e",
+      "gitHead": "14d76b41896e73a676805045a7629ccc460fa256",
       "files": {
         ".yarn/releases/yarn-4.19.0.cjs": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
-        ".yarnrc.yml": "8862caaf38289e6a43b5fd2f5614adab55402f7c08a8cf269e020cc2b4079b81",
-        "package.json": "77d675d37826f0a879bbe711197746c9b157c56c1bf06151e043403f02e1a004",
-        "projects/core-lib/ng-package.json": "b9f4c1a985d658630dd2969e4623c57f00667ad0480b52ea17fadf6a730bf110",
-        "yarn.lock": "6e38b03aef0d10d6bf6cc2fda4d03d2eba57f42b6f40152dd7746c4354263db4"
+        ".yarnrc.yml": "c6a01dae01c57293f4334ef6756828d2acb7e693e130d050a80a2cfbdb7b2c9b",
+        "package.json": "090cd5c8bc3cf48f692e18db14d8e47e9f3bcb35ff7747ae28bea0b43fe1d673",
+        "projects/core-lib/ng-package.json": "0f084d278c9868f7d76bf3d92495517bcc0167ef56e30acfbb547a134bffd9eb",
+        "yarn.lock": "84117b94588dd82b1ce3107df47547f770442368a5ae4a48d2dd9b3e41cef74d"
       }
     },
     "rpx-xui-webapp": {

@@ -508,7 +508,7 @@
   },
   "core": {
     "id": "core",
-    "gitHead": "381cdb4ea5550e642e9d5984192091b480e5e47e",
+    "gitHead": "14d76b41896e73a676805045a7629ccc460fa256",
     "manager": "4.19.0",
     "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
     "manifest_packageManager": "yarn@4.19.0",
@@ -526,6 +526,11 @@
       "npmPreapprovedPackages": [
         "minimatch@11.0.10",
         "minimatch@11.0.11",
+        "minimatch@11.0.18",
+        "@isaacs/nonrecursive-glob-match@1.1.8",
+        "@playwright/test@1.66.1",
+        "playwright@1.66.1",
+        "playwright-core@1.66.1",
         "glob@14.0.8",
         "css-what@8.1.0"
       ],
