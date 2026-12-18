@@ -767,6 +767,7 @@ addedBrowserJourneys.push('the standalone GOV.UK radio entry binds the configure
 addedBrowserJourneys.push(
   'form controls keep select and keyboard textarea edits isolated',
   'supplied control errors render and clear',
+  'textarea edits survive supplied errors appearing and clearing',
   'valid date updates parent values and validity',
   'impossible date exposes the library validation message',
   'correcting an impossible date restores validity',

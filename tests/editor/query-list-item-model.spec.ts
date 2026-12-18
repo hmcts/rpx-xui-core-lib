@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { QueryItemResponseStatus } from '../../projects/core-lib/case/query-read/lib/query-management/enums/query-item-response-status.enum';
-import { QueryCreateContext } from '../../projects/core-lib/case/query-read/lib/query-management/models/query-create-context.enum';
-import { QueryListItem } from '../../projects/core-lib/case/query-read/lib/query-management/models/query-list/query-list-item/query-list-item.model';
+import { QueryCreateContext, QueryItemResponseStatus, QueryListItem } from '@hmcts/rpx-xui-core-lib/case/query-read';
 
 export const registered = true;
 
@@ -106,5 +104,15 @@ describe('Query list item migration contract', () => {
     expect(message('Root', '2026-01-01T00:00:00Z', { messageIndexInParent: null, children: [message('1', '2026-01-02T00:00:00Z')] }).responseStatus).toBe(QueryItemResponseStatus.RESPONDED);
     expect(message('Root', '2026-01-01T00:00:00Z', { messageIndexInParent: null, children: [message('1', '2026-01-02T00:00:00Z'), message('2', '2026-01-03T00:00:00Z')] }).responseStatus).toBe(QueryItemResponseStatus.AWAITING);
     expect(message('Root', '2026-01-01T00:00:00Z', { messageIndexInParent: null }).responseStatus).toBe(QueryItemResponseStatus.AWAITING);
+  });
+
+  it('propagates a deeply nested closed child and clears that state when reopened', () => {
+    const grandchild = message('Grandchild', '2026-01-03T00:00:00Z', { isClosed: 'Yes' });
+    const intermediate = message('Intermediate', '2026-01-02T00:00:00Z', { isClosed: 'No', children: [grandchild] });
+    const root = message('Root', '2026-01-01T00:00:00Z', { isClosed: 'No', children: [intermediate] });
+
+    expect(root.responseStatus).toBe(QueryItemResponseStatus.CLOSED);
+    grandchild.isClosed = 'No';
+    expect(root.responseStatus).not.toBe(QueryItemResponseStatus.CLOSED);
   });
 });

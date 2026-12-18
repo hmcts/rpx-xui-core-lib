@@ -480,6 +480,12 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.equal(replacement?.status, 'mapped');
   assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
+  const preservedEdit = mappings.find(item => item.sourceScenario === 'clears supplied errors without losing edits and re-enables a disabled control');
+  assert.equal(preservedEdit?.sourceLine, 44);
+  assert.equal(preservedEdit?.status, 'partial');
+  assert.ok(preservedEdit?.coreIds.includes('textarea edits survive supplied errors appearing and clearing'));
+  assert.match(preservedEdit?.note ?? '', /disabled-control re-enable sequence.*remains a parity gap/);
+  assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'textarea edits survive supplied errors appearing and clearing'));
   const extended = group.legacy.find(item => item.path === 'e2e/src/extended-coverage.spec.ts');
   assert.equal(extended?.runner, 'Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
   const checkbox = extended?.caseMappings.find(item => item.sourceScenario === 'preserves checkbox insertion order, removes only unchecked values and clears every selection');
@@ -5538,6 +5544,25 @@ test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only
   assert.deepEqual(mapped?.coreIds, [contractId]);
   assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === contractId));
   assert.ok(inventory.editorUnit.required.includes(contractId));
+});
+
+test('Toolkit QueryListItem deeply nested closure maps to the public Core contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts';
+  const sourceSha = '77dc81493ceb3695d012a1105381302491c64f14527f225f8dbfa29f03c0ce28';
+  const sourceScenario = 'should return CLOSED if deeply nested child is closed';
+  const coreId = 'Query list item migration contract propagates a deeply nested closed child and clears that state when reopened';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-management-native-state-crosswalk');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const matches = group?.sourceCaseCrosswalk.filter(item => item.sourceSpec === sourcePath && item.sourceScenario === sourceScenario);
+
+  assert.equal(source?.sourceSpecSha256, sourceSha);
+  assert.deepEqual(source?.caseInventory, { active: 32, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, sourceSha);
+  assert.deepEqual(matches, [{ sourceSpec: sourcePath, sourceScenario, coreId, status: 'mapped' }]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+  assert.ok(inventory.editorUnit.required.includes(coreId));
 });
 
 test('Toolkit QueryManagementUtils source cases map to required Core contracts with the disabled case retained', () => {

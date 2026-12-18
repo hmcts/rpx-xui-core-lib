@@ -39545,6 +39545,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Query list item migration contract propagates a deeply nested closed child and clears that state when reopened"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Query list item migration contract recognises staff markers using the explicit value, message type, then legacy index"
         },
         {
@@ -39714,7 +39718,7 @@
       "gaps": [
         "The pinned Toolkit test verifies that an initially undefined collection leaves queryListData unset; the Toolkit runtime preserves existing rows when a later input becomes undefined, so Core makes no populated-to-undefined clearing claim. Public Core tests now prove the initial undefined state, parent-only rows, visible values, selectedQuery output, sender/last-submitter HMCTS suffixes, truthy collection replacement, and header-driven subject, submission-date, response-date and submitter sorting in both directions. The source file contains 18 active cases; these direct tests do not claim one-to-one Core assertions for every source case.",
         "Query confirmation tests are class-level only. The Core contracts do not prove all six source-visible detail variants or full rendered confirmation content.",
-        "The 32-case QueryListItem source matrix is only partially matched by the ten mapped Core contracts; some child-type permutations, nested closure and fallback branches remain unproved.",
+        "The 32-case QueryListItem source matrix is only partially matched by the listed Core contracts; some child-type permutations and fallback branches remain unproved. The deeply nested closure case now has a direct Core assertion.",
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
         "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open.",
         "QueryManagementUtils fallback when both uid and id are absent and follow-up name fallback remain only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
@@ -39739,6 +39743,12 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
           "sourceScenario": "closed/responded/awaiting state and legacy message-index rules",
           "coreId": "Query list item migration contract derives closed, responded and awaiting states from the thread before legacy indexes",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "should return CLOSED if deeply nested child is closed",
+          "coreId": "Query list item migration contract propagates a deeply nested closed child and clears that state when reopened",
           "status": "mapped"
         },
         {
@@ -52648,12 +52658,14 @@
             },
             {
               "sourceScenario": "clears supplied errors without losing edits and re-enables a disabled control",
+              "sourceLine": 44,
               "coreIds": [
+                "textarea edits survive supplied errors appearing and clearing",
                 "textarea instances have unique existing hint and error targets",
                 "disabled checkbox and radio values persist and controls remain editable after re-enabling"
               ],
               "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "note": "The rendered Core textarea keeps the exact user edit in the input and parent form while supplied errors appear and clear. This host does not exercise the source disabled-control re-enable sequence, which remains a parity gap."
             },
             {
               "sourceScenario": "renders each supplied error against its configured control id",
@@ -52878,6 +52890,15 @@
             "title": "textarea instances have unique existing hint and error targets",
             "feature": "gov-controls",
             "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "textarea edits survive supplied errors appearing and clearing",
+            "feature": "form-controls",
+            "file": "tests/browser/form-controls/form-controls.spec.mjs"
           }
         },
         {

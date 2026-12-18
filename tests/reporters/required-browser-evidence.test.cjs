@@ -455,6 +455,7 @@ typed-fields|typed dynamic multi-select restores formatted option data and edits
 typed-fields|typed dynamic multi-select preserves explicit selected values over formatted data
 form-controls|form controls keep select and keyboard textarea edits isolated
 form-controls|supplied control errors render and clear
+form-controls|textarea edits survive supplied errors appearing and clearing
 form-controls|valid date updates parent values and validity
 form-controls|impossible date exposes the library validation message
 form-controls|correcting an impossible date restores validity

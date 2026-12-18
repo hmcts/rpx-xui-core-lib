@@ -2616,6 +2616,7 @@
           "Query details migration contract reports an external user response without claiming the query is closed",
           "Query details migration contract uses an empty service-specific configuration and ignores case views without a jurisdiction",
           "Query list item migration contract derives closed, responded and awaiting states from the thread before legacy indexes",
+          "Query list item migration contract propagates a deeply nested closed child and clears that state when reopened",
           "Query list item migration contract recognises staff markers using the explicit value, message type, then legacy index",
           "Query list item migration contract resolves latest nested submission, last author and staff status",
           "Query list item migration contract returns response author and date according to the thread shape",
@@ -5592,6 +5593,11 @@
           {
             "projectName": "chromium",
             "title": "supplied control errors render and clear",
+            "feature": "form-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "textarea edits survive supplied errors appearing and clearing",
             "feature": "form-controls"
           },
           {
