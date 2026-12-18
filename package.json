@@ -54,6 +54,9 @@
     "test:visual": "playwright test -c tests/visual/playwright.config.mjs",
     "test:scheduled-browser": "node tests/scheduled-browser/run.mjs"
   },
+  "dependencies": {
+    "dompurify": "3.5.1"
+  },
   "devDependencies": {
     "@angular/animations": "20.3.36",
     "@angular/build": "patch:@angular/build@npm%3A20.3.43#~/.yarn/patches/@angular-build-npm-20.3.43-9fb027e883.patch",

@@ -122,7 +122,7 @@ function advancedFields(feature: string): FilterFieldConfig[] {
   ];
   if (feature === 'text' || feature === 'text-defaults') return [
     field('text-input', 'name', 'Name', { minSelected: 3, displayMinSelectedError: true, minSelectedError: 'Enter at least three characters' }),
-    field('email-input', 'email', 'Email', { minSelected: 1, emailError: 'Enter a valid email' }),
+    field('email-input', 'email', 'Email', { minSelected: 1, displayMinSelectedError: true, minSelectedError: 'Enter an email', emailError: 'Enter a valid email' }),
   ];
   if (feature === 'conditional') return [
     field('radio', 'include', 'Include details', { options: [{ key: 'no', label: 'No detail' }, { key: 'yes', label: 'Include detail' }] }),

@@ -243,6 +243,11 @@ describe('Rich text migration contract', () => {
       expect(editor.querySelector('strong, b')?.textContent).toBe('Legacy text');
       expect(editor.querySelector('em, i')?.textContent).toBe('Legacy text');
       expect(editor.querySelector('u')?.textContent).toBe('Legacy text');
+      const bold = editor.querySelector('strong, b') as HTMLElement;
+      const italic = editor.querySelector('em, i') as HTMLElement;
+      const fontWeight = getComputedStyle(bold).fontWeight;
+      expect(fontWeight === 'bold' || Number(fontWeight) >= 700).toBe(true);
+      expect(getComputedStyle(italic).fontStyle).toBe('italic');
     } finally {
       fixture.destroy();
     }

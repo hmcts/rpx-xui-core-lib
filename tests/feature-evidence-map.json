@@ -3483,7 +3483,10 @@
           "Read field filtering migration contract isolated collection show-condition context parity keeps root conditions for a prefixed complex field outside a collection",
           "Read field filtering migration contract isolated collection show-condition context parity does not mutate shared form data when sibling values include undefined",
           "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value",
-          "Email read-only field migration contracts registers readonly case field value with form group"
+          "Email read-only field migration contracts registers readonly case field value with form group",
+          "Read field filtering migration contract omits a null dynamic-list selection in source-shaped hearing and metadata context",
+          "Read field filtering migration contract isolated collection show-condition context parity preserves a qualified collection condition beside an explicitly hidden date field",
+          "Read field filtering migration contract isolated collection show-condition context parity keeps frozen shared data unchanged when a collection parent value is empty"
         ]
       }
     },
@@ -4775,6 +4778,20 @@
         ],
         "package": [
           "package.page-wrapper-graph"
+        ]
+      }
+    },
+    {
+      "feature": "CommonLib SafeHtml public API",
+      "contracts": {
+        "package": [
+          "package.safe-html-graph"
+        ],
+        "editorUnit": [
+          "CommonLib SafeHtmlDirective public parity renders the pinned CommonLib allowed privacy link",
+          "CommonLib SafeHtmlDirective public parity removes unsafe HTML while keeping safe sibling text and attributes",
+          "CommonLib SafeHtmlDirective public parity retains the complete 18-tag allowlist and protects links opened in a new tab",
+          "CommonLib SafeHtmlDirective public parity replaces prior nodes and clears the view for null and empty updates"
         ]
       }
     },
@@ -8770,6 +8787,26 @@
           "Toolkit work-allocation user parity rejects case managers even when they also have an eligible role",
           "Toolkit work-allocation user parity rejects an unrelated caseworker role",
           "Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"
+        ]
+      }
+    },
+    {
+      "feature": "Current user session",
+      "contracts": {
+        "editorUnit": [
+          "CurrentUserService Toolkit session contract reads the legacy userDetails key and rejects absent, malformed and non-object values",
+          "CurrentUserService Toolkit session contract writes safe identity data under the legacy key and validates stored JSON",
+          "CurrentUserService Toolkit session contract keeps sensitive identity fields out of storage and binds transient token to the current user",
+          "CurrentUserService Toolkit session contract preserves assignments and timeout without persisting the bearer token",
+          "CurrentUserService Toolkit session contract does not share a transient token with another storage instance for the same user ID",
+          "CurrentUserService Toolkit session contract clears only the requested storage owner during a scoped reset",
+          "CurrentUserService Toolkit session contract does not retain a new transient token when storage rejects the write",
+          "CurrentUserService Toolkit session contract never returns sensitive fields from a legacy persisted session record",
+          "CurrentUserService Toolkit session contract scrubs legacy stored credentials without losing role assignments",
+          "CurrentUserService Toolkit session contract returns a safe empty details record before any store response is loaded",
+          "CurrentUserService Toolkit session contract prefers id, falls back to uid, and handles missing identity",
+          "CurrentUserService Toolkit session contract exposes the full store response and its UserInfo separately",
+          "CurrentUserService Toolkit session contract accepts selectors over primitive store state"
         ]
       }
     }

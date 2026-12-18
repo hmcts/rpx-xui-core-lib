@@ -114,7 +114,7 @@ try {
     'ui/role-state', 'ui/role-guard', 'ui/task-data', 'case/sharing-state', 'ui/contact-details', 'ui/page-wrapper',
     'ui/hmcts-main-wrapper', 'ui/hmcts-primary-navigation',
     'ui/gov-checkbox', ...commonlibControlLicences,
-    'ui/let', 'ui/tabs',
+    'ui/let', 'ui/safe-html', 'ui/tabs',
     'ui/gov-uk-table', 'ui/hmcts-identity-bar',
     'ui/loading-spinner', 'ui/loading-state', 'ui/due-date', 'ui/accessibility', 'ui/session-dialog',
     'ui/banner', 'ui/form-label', 'case/models', 'case/reference', 'case/sharing', 'browser/user-agent',
@@ -127,6 +127,7 @@ try {
   await check('package.physical-secondary-declaration', async () => {
     const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
     assert.equal(manifest.dependencies.tslib, '^2.8.1', 'The packed library must own its tslib dependency');
+    assert.equal(manifest.dependencies.dompurify, '3.5.1', 'The packed safe HTML directive must own DOMPurify');
     assert.ok((await stat(join(dist, declaration))).isFile());
     assert.ok((await stat(join(dist, 'forms/validation/LICENCE'))).isFile());
     for (const entry of sourceLicenceEntries) {
@@ -1077,6 +1078,7 @@ try {
     ['locations', 'location-graph.mjs', ['reference-locations']],
     ['ref-data', 'ref-data-graph.mjs', ['reference-ref-data']],
     ['service-messages', 'service-messages-graph.mjs', ['ui-service-messages', 'ui-feature-toggle', 'i18n']],
+    ['safe-html', 'safe-html-graph.mjs', ['ui-safe-html']],
     ['cookie-banner', 'cookie-banner-graph.mjs', ['ui-cookie-banner', 'ui-cookie', 'i18n']],
     ['feature-toggle', 'feature-toggle-graph.mjs', ['ui-feature-toggle']],
     ['feature-toggle-guard', 'feature-toggle-guard-graph.mjs', ['ui-feature-toggle-guard', 'ui-feature-toggle']],
