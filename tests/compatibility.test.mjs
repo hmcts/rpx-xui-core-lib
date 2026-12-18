@@ -79,6 +79,8 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
   const publishCommands = workflow.jobs.publish.steps.map((step) => step.run ?? '').join('\n');
   assert.match(publishCommands, /sha256sum --check/);
   assert.match(publishCommands, /unset NODE_AUTH_TOKEN/);
+  assert.match(publishCommands, /npm install --global --ignore-scripts --no-audit --no-fund npm@11\.21\.2/);
+  assert.match(publishCommands, /test \"\$\(npm --version\)\" = \"11\.21\.2\"/);
   assert.match(publishCommands, /npm publish .*--provenance/);
 });
 
