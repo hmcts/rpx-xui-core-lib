@@ -15,9 +15,63 @@ import { bodyParserRange, checkNodeHttpDependencies, expressMinimum } from './pa
 import { checkInstallResult, validateManifest, hostDependencies, checkMatrixReport, validateHostProfile, hostManifest, hostInstallSettings, hostLockBytes, checkLockedTelemetry, newPeerDiagnostics } from '../scripts/check-compatibility.mjs';
 
 const require = createRequire(import.meta.url);
+const semver = require('semver');
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/compatibility/${name}`, import.meta.url), 'utf8'));
 const manifest = fixture('prospective-package.json');
 const ledger = fixture('dependency-ledger.json');
+
+test('the release candidate declares its proposed prerelease and dual Angular peer ranges without claiming install compatibility', () => {
+  const core = require('../projects/core-lib/package.json');
+  assert.equal(core.name, '@hmcts/rpx-xui-core-lib');
+  assert.equal(core.version, '0.1.0-alpha.1');
+  assert.notEqual(core.private, true);
+  assert.deepEqual(core.publishConfig, {
+    access: 'public',
+    registry: 'https://registry.npmjs.org/',
+    tag: 'next'
+  });
+
+  const dualRanges = {
+    '@angular/common': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/core': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/forms': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/platform-browser': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/router': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/material': ['~20.2.14 || ~22.3.0', '20.2.14', '22.3.0'],
+    '@angular/cdk': ['~20.2.14 || ~22.3.0', '20.2.14', '22.3.0'],
+    '@angular/material-moment-adapter': ['~20.2.14 || ~22.3.0', '20.2.14', '22.3.0']
+  };
+  for (const [name, [range, angular20, angular22]] of Object.entries(dualRanges)) {
+    assert.equal(core.peerDependencies[name], range, `${name} must declare the proposed peer range`);
+    assert.ok(semver.satisfies(angular20, range), `${name} declared ranges must accept ${angular20}`);
+    assert.ok(semver.satisfies(angular22, range), `${name} declared ranges must accept ${angular22}`);
+    assert.ok(!semver.satisfies('21.0.0', range), `${name} must not imply unselected Angular 21 support`);
+  }
+  assert.equal(core.peerDependencies['ngx-editor'], '>=19.0.0-beta.1 <20.0.0');
+  assert.ok(semver.satisfies('19.0.0-beta.1', core.peerDependencies['ngx-editor']));
+  assert.ok(semver.satisfies('19.1.1', core.peerDependencies['ngx-editor']));
+  assert.equal(core.peerDependencies['ngx-markdown'], '^20.1.0 || ^22.1.1');
+  assert.ok(semver.satisfies('20.1.0', core.peerDependencies['ngx-markdown']));
+  assert.ok(semver.satisfies('22.1.1', core.peerDependencies['ngx-markdown']));
+});
+
+test('npm OIDC publication waits for the full verification gate and names its GitHub environment', () => {
+  const workflow = yaml.load(readFileSync(new URL('../.github/workflows/publish-core-npm.yml', import.meta.url), 'utf8'));
+  assert.deepEqual(workflow.on.release.types, ['published']);
+  assert.match(workflow.jobs['verify-release'].if, /release\.prerelease/);
+  assert.equal(workflow.jobs.publish.needs, 'verify-release');
+  assert.equal(workflow.jobs.publish.environment.name, 'npm-publish');
+  assert.equal(workflow.jobs.publish.permissions['id-token'], 'write');
+  const verifyCommands = workflow.jobs['verify-release'].steps.map((step) => step.run ?? '').join('\n');
+  assert.match(verifyCommands, /CORE_NPM_PUBLISH_ENABLED/);
+  assert.match(verifyCommands, /test:all/);
+  assert.match(verifyCommands, /check-compatibility\.mjs --current/);
+  assert.match(verifyCommands, /npm audit/);
+  const publishCommands = workflow.jobs.publish.steps.map((step) => step.run ?? '').join('\n');
+  assert.match(publishCommands, /sha256sum --check/);
+  assert.match(publishCommands, /unset NODE_AUTH_TOKEN/);
+  assert.match(publishCommands, /npm publish .*--provenance/);
+});
 
 test('Core Node metadata and the packed consumer use the current Express minimum', () => {
   const core = require('../projects/core-lib/package.json');

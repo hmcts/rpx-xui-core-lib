@@ -29,16 +29,16 @@
   },
   {
     "id": "editor",
-    "selection": "19.0.0-beta.1 retained for Core's Angular20 cohort",
-    "conflict": "Current Approve Org master locks ngx-editor 19.1.1, whose Angular common/core/forms/platform-browser peers require >=22.0.0, while that master locks Angular 20.3.35. Webapp and Manage Org remain on ngx-editor 19.0.0-beta.1. The open Angular 22 consumer branches are not merged or accepted compatibility evidence",
-    "required_proof": "Align the consumer and Core Angular cohort with ngx-editor's declared peer requirements, or use an upstream-compatible editor release; rerun packed compatibility and real rich-text browser checks",
+    "selection": "Core proposes >=19.0.0-beta.1 <20.0.0 so the current Core beta and AO ngx-editor 19.1.1 are range-compatible",
+    "conflict": "Approve Org ngx-editor 19.1.1 declares Angular peers >=22.0.0 while its current master is Angular 20; the disposable AO Angular 22.3 preview passes only the Reinvite build and two tests. Webapp and Manage Org remain on 19.0.0-beta.1. This does not prove full rich-text compatibility or resolve the AO branch status.",
+    "required_proof": "Run packed rich-text builds and browser journeys on both selected Angular cohorts, then reconcile each consumer’s exact editor and framework graph with its owner",
     "status": "blocked"
   },
   {
     "id": "host-angular",
-    "selection": "Current declared Core Angular 20 library cohort; see core-current-contract.json",
-    "conflict": "Core peers allow ^20.3.27 and its synthetic packed 20.3.31 cohort passes. Current hosts lock framework/compiler/router 20.3.35; Webapp uses CLI/builder 20.3.43 and Manage Organisations/Approve Org use 20.3.42. Zone and NgRx cohort differences and missing prospective providers still need application validation",
-    "required_proof": "A coherent supported host framework/compiler/Zone/NgRx cohort with real app build, runtime and owner acceptance; the former exact Core20.3.35 pin conflict is resolved",
+    "selection": "Core proposes dual Angular 20.3 and 22.3 peer support; AO 22.3 disposable Reinvite build and two browser tests pass against the exact #453 tarball, but this is not a full dual-cohort proof",
+    "conflict": "The candidate package now declares Angular 20.3 and 22.3 ranges. Only a narrow AO Angular 22.3 preview has been built; complete Core 22.3 packed/browser validation and current Webapp/MO/AO peer graphs remain unproven. Current host Zone/NgRx/tooling and other peer conflicts still block the strict matrix.",
+    "required_proof": "Pass full packed Core builds and selected journeys under exact Angular 20.3 and 22.3 cohorts, resolve all strict native peer and identity diagnostics, verify actual current consumers and obtain their owners’ acceptance",
     "status": "blocked"
   },
   {

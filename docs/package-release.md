@@ -1,0 +1,29 @@
+# Core library package release
+
+## Selected direction
+
+The migration delivery decision is to prepare a public npm package using GitHub OIDC Trusted Publishing, with Core peer support for Angular 20.3 and Angular 22.3. The proposed first version is `0.1.0-alpha.1`, published only with the `next` dist-tag. This is a candidate, not an approved release. No package is published by this repository change.
+
+## Required owner setup before any release
+
+The Core release owner and security owner must approve the exact version/tag, public exposure, supported peer cohort and rollback/deprecation policy. Before a GitHub Release is created, an administrator must:
+
+1. Configure npm Trusted Publishing for `hmcts/rpx-xui-core-lib` and `.github/workflows/publish-core-npm.yml`.
+2. In npm's trusted-publisher settings, explicitly allow `npm publish`, select the exact repository/workflow and `npm-publish` environment, and complete the first successful publish within npm's two-day publisher-configuration window.
+3. Configure the GitHub `npm-publish` environment with required reviewers and appropriate branch/tag protections.
+4. Set repository variable `CORE_NPM_PUBLISH_ENABLED=true` only after those controls and required PR/master gates are verified.
+5. Confirm that the exact version is available and not already published.
+
+The package is currently absent from the public npm registry. The package owner must confirm how npm will permit a trusted publisher to be configured for this first publication. If npm requires the package to exist first, the owner must document and approve a bootstrap path compatible with the OIDC decision; do not substitute a long-lived publish token or publish an unapproved placeholder version.
+
+The workflow accepts only a prerelease tag matching `v<package version>`, requires the tag commit to be reachable from the default branch, runs immutable install, the full Core suite, strict five-profile compatibility and production dependency audit, and packages the exact tested tarball with a SHA-256 digest. The separate publish job waits for `npm-publish` environment approval, verifies the downloaded tarball digest, receives only `id-token: write`, clears token auth and publishes with npm provenance to the `next` tag. It never moves a prerelease onto `latest`.
+
+A green PR check or package build does not configure npm trusted publishing, approve public exposure, or approve a GitHub Release. If the variable/environment/Trusted Publisher is absent, release verification fails or publication cannot proceed. Do not bypass those checks or set the variable from a PR.
+
+## Compatibility and adoption
+
+The package metadata proposes Angular 20.3 and 22.3 peer ranges, but this does not establish dual-cohort compatibility. A disposable AO Angular 22.3 consumer build and two Reinvite boundary tests passed; this is narrow evidence only. The exact package graph still contains Angular-cohort conflicts: the Core UI source uses `@ngxmc/datetime-picker@20.1.0`, which is Angular 20-only; `@hmcts/ccpay-web-component@6.6.1` also has Angular 20 peer requirements; and the Angular 22 `ngx-editor@19.1.1` cohort conflicts with current Angular 20 consumers. The strict matrix additionally reports Helmet and Translation peer/installed-identity failures, and Media Viewer and consumer dependency graphs need exact current verification. These are blockers, not accepted warnings. The release workflow requires the strict matrix to pass, so publication remains blocked until the relevant library owners resolve the graph and complete packed validation for both Angular cohorts.
+
+After a prerelease is approved, AO should adopt the exact registry version and integrity digest in a reviewed change, run install/build, focused and full journeys, rollback proof, then AAT against the deployed revision with the package digest recorded. MO/Webapp adoption and MC deployed artifact identity are separate owner gates. A local `file:` tarball is not a release.
+
+Do not unpublish a consumed package as rollback. Deprecate an unsafe prerelease and publish a corrected successor; keep the prior version immutable and record the digest and consumer state.

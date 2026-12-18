@@ -179,7 +179,7 @@
         }
       ],
       "classification": "peerDependency",
-      "selection": "^20.3.27",
+      "selection": "^20.3.27 || ^22.3.0",
       "optional": true,
       "optionalReason": "The Node-only exports do not import Angular; Angular entries require this peer at build time."
     },
@@ -279,7 +279,7 @@
         }
       ],
       "classification": "peerDependency",
-      "selection": "^20.3.27",
+      "selection": "^20.3.27 || ^22.3.0",
       "optional": true,
       "optionalReason": "The Node-only exports do not import Angular; Angular entries require this peer at build time."
     },
@@ -341,7 +341,7 @@
         }
       ],
       "classification": "peerDependency",
-      "selection": "^20.3.27",
+      "selection": "^20.3.27 || ^22.3.0",
       "optional": true,
       "optionalReason": "The Node-only exports do not import Angular Forms; form entries require this peer at build time."
     },
@@ -483,7 +483,7 @@
         }
       ],
       "classification": "peerDependency",
-      "selection": "^20.3.27",
+      "selection": "^20.3.27 || ^22.3.0",
       "optional": true,
       "optionalReason": "The Node-only exports do not import Angular platform-browser; browser entries require this peer at build time."
     },
