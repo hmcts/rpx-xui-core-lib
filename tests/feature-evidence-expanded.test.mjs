@@ -473,15 +473,22 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 9);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 8);
-  assert.equal(mappings.filter(item => item.status === 'unmapped').length, 2);
-  assert.ok(mappings.filter(item => item.status === 'unmapped').every(item => item.coreIds.length === 0));
-  assert.ok(mappings.filter(item => item.status !== 'unmapped').every(item => item.coreIds.length > 0));
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 12);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 7);
+  assert.ok(mappings.every(item => item.coreIds.length > 0));
   const replacement = mappings.find(item => item.sourceScenario === 'replacing a radio selection updates the parent control without changing other values');
   assert.equal(replacement?.status, 'mapped');
   assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
+  const extended = group.legacy.find(item => item.path === 'e2e/src/extended-coverage.spec.ts');
+  assert.equal(extended?.runner, 'Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
+  const checkbox = extended?.caseMappings.find(item => item.sourceScenario === 'preserves checkbox insertion order, removes only unchecked values and clears every selection');
+  const checkboxId = { projectName: 'chromium', title: 'GOV.UK checkbox options preserve insertion order and remove only the unchecked value', feature: 'gov-controls', file: 'tests/browser/gov-controls/gov-controls.spec.mjs' };
+  assert.deepEqual([checkbox?.sourceLine, checkbox?.status, checkbox?.coreIds], [24, 'mapped', [checkboxId.title]]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === checkboxId.title), [{ lane: 'browser', id: checkboxId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === checkboxId.title), [checkboxId]);
+  const primitiveFeature = mapping.features.find(item => item.feature === 'commonlib-primitives-parity');
+  assert.deepEqual(primitiveFeature?.contracts.browser.filter(item => item.title === checkboxId.title), [checkboxId]);
   const address = mappings.find(item => item.sourceScenario === 'renders UK address-input validation and switches to the international contract');
   const addressId = { projectName: 'chromium', title: 'manual address input errors follow the selected UK or international mode', feature: 'address', file: 'tests/browser/address/address.spec.mjs' };
   assert.deepEqual([address?.sourceLine, address?.status, address?.coreIds], [82, 'mapped', [addressId.title]]);
@@ -489,7 +496,24 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.ok(inventory.browser.required.some(item => item.projectName === addressId.projectName && item.title === addressId.title && item.file === addressId.file && item.feature === addressId.feature));
   assert.match(address?.note ?? '', /MO registration wiring.*consumer acceptance remain open/);
   assert.equal(group.consumerAcceptance, 'pending');
-  assert.ok(group.gaps.some(gap => /terms display scenarios have no equivalent public Core display API/i.test(gap)));
+  const terms = group.legacy.find(item => item.path === 'e2e/src/remaining-component-contracts.spec.ts');
+  assert.equal(terms?.runner, 'Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
+  const termsCases = [
+    { sourceLine: 6, sourceScenario: 'isolates the HTML terms display and sanitises executable markup', title: 'terms display renders sanitized HTML and excludes unsafe attributes' },
+    { sourceLine: 15, sourceScenario: 'isolates the plain and unsupported terms display variants', title: 'terms display treats plain text as text and handles unsupported MIME types' }
+  ];
+  for (const { sourceLine, sourceScenario, title } of termsCases) {
+    const item = terms?.caseMappings.find(candidate => candidate.sourceScenario === sourceScenario);
+    assert.deepEqual([item?.sourceLine, item?.status, item?.coreIds], [sourceLine, 'mapped', [title]]);
+    const featureId = { projectName: 'chromium', title, feature: 'terms-display' };
+    const id = { ...featureId, file: 'tests/browser/terms-display/terms-display.spec.mjs' };
+    assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === title), [{ lane: 'browser', id }]);
+    assert.deepEqual(inventory.browser.required.filter(candidate => candidate.title === title), [id]);
+    const feature = mapping.features.find(item => item.feature === 'Terms display');
+    assert.deepEqual(feature?.contracts.browser.filter(candidate => candidate.title === title), [featureId]);
+  }
+  assert.ok(group.entryPoints.includes('@hmcts/rpx-xui-core-lib/terms/display'));
+  assert.ok(group.gaps.some(gap => /Source route isolation and real consumer terms wiring remain unverified/.test(gap)));
 });
 
 test('CommonLib user-management e2e crosswalk retains exact cases and owner-gates redesign gaps', () => {
