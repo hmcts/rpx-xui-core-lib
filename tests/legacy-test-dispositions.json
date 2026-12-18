@@ -64135,7 +64135,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Toolkit keeps transient token and loaded-details flags in process-wide static fields; Core scopes these to each Storage object to prevent cross-storage state sharing. This adaptation needs owner review.",
-        "Core exposes selectUserDetails through a structural selector-store adapter without an @ngrx/store package dependency; no consumer call or integration test currently verifies this helper.",
+        "A direct Core type/runtime adapter contract now verifies selectUserDetails accepts primitive state through a structural selector-store adapter without an @ngrx/store package dependency; actual consumer and application wiring remains unverified.",
         "No Webapp, AO, MO or MC application wiring, published package, or deployed session behavior is established by these synthetic service tests."
       ]
     }

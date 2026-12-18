@@ -1099,7 +1099,7 @@ test('Toolkit CurrentUserService maps its seven source cases and keeps storage h
     assert.ok(feature?.contracts.editorUnit.includes(contract.id));
   }
   assert.ok(group?.gaps.some(gap => /scopes these to each Storage object.*needs owner review/i.test(gap)));
-  assert.ok(group?.gaps.some(gap => /selectUserDetails.*no consumer call or integration test/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /selectUserDetails.*actual consumer and application wiring remains unverified/i.test(gap)));
 });
 
 test('Toolkit current Case List and flag table keep accessibility limits and external disclosure explicit', () => {
