@@ -66,6 +66,7 @@ test('the proposed Translation facade peer range accepts current and prerelease 
 
 test('npm OIDC publication waits for the full verification gate and names its GitHub environment', () => {
   const workflow = yaml.load(readFileSync(new URL('../.github/workflows/publish-core-npm.yml', import.meta.url), 'utf8'));
+  const releaseDocs = readFileSync(new URL('../docs/package-release.md', import.meta.url), 'utf8');
   assert.deepEqual(workflow.on.release.types, ['published']);
   assert.match(workflow.jobs['verify-release'].if, /release\.prerelease/);
   assert.equal(workflow.jobs.publish.needs, 'verify-release');
@@ -76,6 +77,9 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
   assert.match(verifyCommands, /test:all/);
   assert.match(verifyCommands, /check-compatibility\.mjs --current/);
   assert.match(verifyCommands, /npm audit/);
+  assert.match(releaseDocs, /A missing `CORE_NPM_PUBLISH_ENABLED` stops the release-verification job/);
+  assert.match(releaseDocs, /A missing GitHub environment does not provide an approval gate/);
+  assert.match(releaseDocs, /required reviewers and branch\/tag restrictions/);
   const publishCommands = workflow.jobs.publish.steps.map((step) => step.run ?? '').join('\n');
   assert.match(publishCommands, /sha256sum --check/);
   assert.match(publishCommands, /unset NODE_AUTH_TOKEN/);
