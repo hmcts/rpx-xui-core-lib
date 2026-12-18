@@ -28655,7 +28655,7 @@
     {
       "id": "toolkit-current-shared-utils",
       "family": "toolkit",
-      "contract": "Core directly proves selected current Toolkit JSON parsing, work-allocation user, access-role category and role-name outcomes.",
+      "contract": "Core directly proves selected current Toolkit JSON parsing, internal-user, work-allocation user, access-role category and role-name outcomes.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
@@ -28733,51 +28733,50 @@
               "sourceContext": "isInternalUser",
               "sourceLine": 26,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "No direct required Core assertion checks the internal-user classification when stored details are absent."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit internal-user parity rejects missing user details"
+              ]
             },
             {
               "sourceScenario": "is true when user has no roles",
               "sourceContext": "isInternalUser",
               "sourceLine": 31,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The related Core query test checks judiciary classification with an empty roles array. It does not assert the internal-user result for that input."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit internal-user parity accepts a user with no roles"
+              ]
             },
             {
               "sourceScenario": "is false when user has case manager role",
               "sourceContext": "isInternalUser",
               "sourceLine": 36,
               "sourceOccurrence": 1,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
-              ],
-              "note": "The Core query wrapper exercises the same case-manager exclusion. Direct coverage of this public utility remains unverified."
+                "Toolkit internal-user parity rejects a case manager"
+              ]
             },
             {
               "sourceScenario": "is false when user has judge role",
               "sourceContext": "isInternalUser",
               "sourceLine": 41,
               "sourceOccurrence": 1,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
-              ],
-              "note": "The Core query wrapper exercises a different judge-role fixture. The direct utility and this exact source fixture remain unverified."
+                "Toolkit internal-user parity rejects a judge role"
+              ]
             },
             {
               "sourceScenario": "is true when user has some other role that is not a judge or case manager",
               "sourceContext": "isInternalUser",
               "sourceLine": 46,
               "sourceOccurrence": 1,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
-              ],
-              "note": "The Core query wrapper covers an ordinary internal caseworker. The source fixture uses a different role value."
+                "Toolkit internal-user parity accepts an unrelated role"
+              ]
             },
             {
               "sourceScenario": "is false when user has an enforcement role name",
@@ -29003,7 +29002,23 @@
         },
         {
           "lane": "editorUnit",
-          "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+          "id": "Toolkit internal-user parity rejects missing user details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit internal-user parity accepts a user with no roles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit internal-user parity rejects a case manager"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit internal-user parity rejects a judge role"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit internal-user parity accepts an unrelated role"
         },
         {
           "lane": "editorUnit",
@@ -48146,11 +48161,11 @@
             {
               "sourceScenario": "should have called getLinkedCases",
               "coreIds": [
-                "Linked cases from read table migration contract retries linked-case data through the current component after the refresh request"
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core component contract invokes ngOnInit and asserts getLinkedCases was called with case-1."
             },
             {
               "sourceScenario": "should render linkedCases from table",
@@ -48192,38 +48207,38 @@
             {
               "sourceScenario": "should return the last 4 digits of the case reference",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts the last four digits returned by getCaseReferenceLink."
             },
             {
               "sourceScenario": "should return true for CASE_PROGRESS_REASON_CODE",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts hasLeadCaseOrConsolidated('CLRC016') is true."
             },
             {
               "sourceScenario": "should return true for CASE_CONSOLIDATED_REASON_CODE",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts hasLeadCaseOrConsolidated('CLRC015') is true."
             },
             {
               "sourceScenario": "should return false for any other reason code",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts an unrelated reason code returns false; Toolkit uses OTHER_CODE and Core uses OTHER for the same non-lead branch."
             }
           ]
         },
@@ -48682,7 +48697,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Linked cases from read table migration contract retries linked-case data through the current component after the refresh request"
+          "id": "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
         },
         {
           "lane": "editorDrivers",

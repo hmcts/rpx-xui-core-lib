@@ -2944,16 +2944,15 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
   const current = toolkit.sourceOverlays.find(item => item.revision === revision);
   const group = ledger.groups.find(item => item.id === 'toolkit-current-shared-utils');
   const caseEdit = 'Toolkit Case Edit support parity CaseAccessUtils ';
-  const relatedRole = 'ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values';
   const expected = [
     [7, "safeJsonParse", "returns fallback when value is null", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
     [12, "safeJsonParse", "parses valid JSON", 1, "mapped", ["safeJsonParse preserves valid JSON values including primitives"]],
     [17, "safeJsonParse", "returns fallback when value is invalid JSON", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
-    [26, "isInternalUser", "is false when no user details", 1, "unmapped", []],
-    [31, "isInternalUser", "is true when user has no roles", 1, "unmapped", []],
-    [36, "isInternalUser", "is false when user has case manager role", 1, "partial", [relatedRole]],
-    [41, "isInternalUser", "is false when user has judge role", 1, "partial", [relatedRole]],
-    [46, "isInternalUser", "is true when user has some other role that is not a judge or case manager", 1, "partial", [relatedRole]],
+    [26, "isInternalUser", "is false when no user details", 1, "mapped", ["Toolkit internal-user parity rejects missing user details"]],
+    [31, "isInternalUser", "is true when user has no roles", 1, "mapped", ["Toolkit internal-user parity accepts a user with no roles"]],
+    [36, "isInternalUser", "is false when user has case manager role", 1, "mapped", ["Toolkit internal-user parity rejects a case manager"]],
+    [41, "isInternalUser", "is false when user has judge role", 1, "mapped", ["Toolkit internal-user parity rejects a judge role"]],
+    [46, "isInternalUser", "is true when user has some other role that is not a judge or case manager", 1, "mapped", ["Toolkit internal-user parity accepts an unrelated role"]],
     [51, "isInternalUser", "is false when user has an enforcement role name", 1, "unmapped", []],
     [60, "isWorkAllocationUser", "is false when no user details", 2, "mapped", ["Toolkit work-allocation user parity rejects missing user details"]],
     [65, "isWorkAllocationUser", "is false when user has no roles", 1, "mapped", ["Toolkit work-allocation user parity rejects a user with no roles"]],
@@ -2992,7 +2991,7 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
   ]), expected);
   assert.deepEqual(Object.fromEntries(['mapped', 'partial', 'unmapped'].map(status =>
     [status, source.caseMappings.filter(item => item.status === status).length])),
-  { mapped: 23, partial: 3, unmapped: 3 });
+  { mapped: 28, partial: 0, unmapped: 1 });
   assert.match(source.caseMappings.find(item => item.sourceLine === 51)?.note ?? '', /title says false.*truthy/);
   const ids = new Set(source.caseMappings.flatMap(item => item.coreIds));
   assert.deepEqual(group.core.map(item => item.id), [...ids]);
@@ -5050,6 +5049,21 @@ test('Toolkit linked-cases inventory preserves pinned source counts and assertio
       'Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists'
     ]]);
   }
+  const fromTable = group?.legacy.find(source => source.path.endsWith('/linked-cases-from-table.component.spec.ts'));
+  const mappedFromTable = [
+    { scenario: 'should have called getLinkedCases', id: 'Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback' },
+    ...[
+      'should return the last 4 digits of the case reference',
+      'should return true for CASE_PROGRESS_REASON_CODE',
+      'should return true for CASE_CONSOLIDATED_REASON_CODE',
+      'should return false for any other reason code'
+    ].map(scenario => ({ scenario, id: 'Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle' }))
+  ];
+  for (const { scenario, id } of mappedFromTable) {
+    const mapping = fromTable?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.deepEqual([mapping?.status, mapping?.coreIds], ['mapped', [id]], `${scenario}: direct Core assertion`);
+  }
+  assert.equal(fromTable?.caseMappings.find(item => item.sourceScenario === 'should create component')?.status, 'gap');
   assert.ok(!group?.gaps.some(gap => gap.includes('should call super.next when errorMessages length is not 0')));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
