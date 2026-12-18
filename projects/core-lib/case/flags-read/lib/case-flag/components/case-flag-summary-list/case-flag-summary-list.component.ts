@@ -52,7 +52,7 @@ export class CaseFlagSummaryListComponent implements OnInit {
       this.is2Point1Enabled = this.getDisplayContextParameter2Point1Enabled();
       this.is2Point1Update = this.displayContextParameter === CaseFlagDisplayContextParameter.UPDATE_2_POINT_1;
       const draftReason = flagDetail.flagStatusReasonChange;
-      this.flagUpdateComments = this.is2Point1Update && draftReason === undefined
+      this.flagUpdateComments = draftReason === undefined
         ? flagDetail.flagUpdateComment
         : draftReason;
       this.flagUpdateCommentsWelsh = this.is2Point1Update ? flagDetail.flagUpdateComment_cy : undefined;
