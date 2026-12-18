@@ -480,6 +480,12 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.equal(replacement?.status, 'mapped');
   assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
+  const preservedEdit = mappings.find(item => item.sourceScenario === 'clears supplied errors without losing edits and re-enables a disabled control');
+  assert.equal(preservedEdit?.sourceLine, 44);
+  assert.equal(preservedEdit?.status, 'partial');
+  assert.ok(preservedEdit?.coreIds.includes('textarea edits survive supplied errors appearing and clearing'));
+  assert.match(preservedEdit?.note ?? '', /disabled-control re-enable sequence.*remains a parity gap/);
+  assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'textarea edits survive supplied errors appearing and clearing'));
   const extended = group.legacy.find(item => item.path === 'e2e/src/extended-coverage.spec.ts');
   assert.equal(extended?.runner, 'Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
   const checkbox = extended?.caseMappings.find(item => item.sourceScenario === 'preserves checkbox insertion order, removes only unchecked values and clears every selection');
@@ -1034,7 +1040,7 @@ test('source inventories record the latest fetched masters without overwriting t
 test('Toolkit current Case List and flag table keep accessibility limits and external disclosure explicit', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const { toolkit } = ledger.sources;
-  const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const overlay = toolkit.sourceOverlays.find(item => item.revision === revision);
   const root = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/';
   const listPath = root + 'case-list/case-list.component.spec.ts';
@@ -2944,16 +2950,15 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
   const current = toolkit.sourceOverlays.find(item => item.revision === revision);
   const group = ledger.groups.find(item => item.id === 'toolkit-current-shared-utils');
   const caseEdit = 'Toolkit Case Edit support parity CaseAccessUtils ';
-  const relatedRole = 'ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values';
   const expected = [
     [7, "safeJsonParse", "returns fallback when value is null", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
     [12, "safeJsonParse", "parses valid JSON", 1, "mapped", ["safeJsonParse preserves valid JSON values including primitives"]],
     [17, "safeJsonParse", "returns fallback when value is invalid JSON", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
-    [26, "isInternalUser", "is false when no user details", 1, "unmapped", []],
-    [31, "isInternalUser", "is true when user has no roles", 1, "unmapped", []],
-    [36, "isInternalUser", "is false when user has case manager role", 1, "partial", [relatedRole]],
-    [41, "isInternalUser", "is false when user has judge role", 1, "partial", [relatedRole]],
-    [46, "isInternalUser", "is true when user has some other role that is not a judge or case manager", 1, "partial", [relatedRole]],
+    [26, "isInternalUser", "is false when no user details", 1, "mapped", ["Toolkit internal-user parity rejects missing user details"]],
+    [31, "isInternalUser", "is true when user has no roles", 1, "mapped", ["Toolkit internal-user parity accepts a user with no roles"]],
+    [36, "isInternalUser", "is false when user has case manager role", 1, "mapped", ["Toolkit internal-user parity rejects a case manager"]],
+    [41, "isInternalUser", "is false when user has judge role", 1, "mapped", ["Toolkit internal-user parity rejects a judge role"]],
+    [46, "isInternalUser", "is true when user has some other role that is not a judge or case manager", 1, "mapped", ["Toolkit internal-user parity accepts an unrelated role"]],
     [51, "isInternalUser", "is false when user has an enforcement role name", 1, "unmapped", []],
     [60, "isWorkAllocationUser", "is false when no user details", 2, "mapped", ["Toolkit work-allocation user parity rejects missing user details"]],
     [65, "isWorkAllocationUser", "is false when user has no roles", 1, "mapped", ["Toolkit work-allocation user parity rejects a user with no roles"]],
@@ -2992,7 +2997,7 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
   ]), expected);
   assert.deepEqual(Object.fromEntries(['mapped', 'partial', 'unmapped'].map(status =>
     [status, source.caseMappings.filter(item => item.status === status).length])),
-  { mapped: 23, partial: 3, unmapped: 3 });
+  { mapped: 28, partial: 0, unmapped: 1 });
   assert.match(source.caseMappings.find(item => item.sourceLine === 51)?.note ?? '', /title says false.*truthy/);
   const ids = new Set(source.caseMappings.flatMap(item => item.coreIds));
   assert.deepEqual(group.core.map(item => item.id), [...ids]);
@@ -4198,6 +4203,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
   const newlyMapped = [
     ['hides the parent if children are not defined', 'Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty'],
     ['should render the legal adviser label alongside a nested StaffUser value', 'Complex field form binding renders the configured legal adviser label with a nested StaffUser value'],
+    ['should interpolate child field labels from top-level form values', 'Complex field form binding interpolates dotted child labels from the top-level form in the complex table'],
     ['should show child fields based on show conditions', 'Complex field form binding shows complex date children using their parent scoped show conditions'],
     ['should not filter out the label', 'CYA label filtering keeps a root Label field while filtering Label children from complex values'],
     ['should return blank array if we sent blank array for complex field type', 'Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list'],
@@ -4210,7 +4216,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     assert.equal(mapping?.status, 'mapped', sourceScenario);
     assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
   }
-  assert.deepEqual(counts, { mapped: 85, partial: 14, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 86, partial: 13, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
@@ -5049,6 +5055,21 @@ test('Toolkit linked-cases inventory preserves pinned source counts and assertio
       'Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists'
     ]]);
   }
+  const fromTable = group?.legacy.find(source => source.path.endsWith('/linked-cases-from-table.component.spec.ts'));
+  const mappedFromTable = [
+    { scenario: 'should have called getLinkedCases', id: 'Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback' },
+    ...[
+      'should return the last 4 digits of the case reference',
+      'should return true for CASE_PROGRESS_REASON_CODE',
+      'should return true for CASE_CONSOLIDATED_REASON_CODE',
+      'should return false for any other reason code'
+    ].map(scenario => ({ scenario, id: 'Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle' }))
+  ];
+  for (const { scenario, id } of mappedFromTable) {
+    const mapping = fromTable?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.deepEqual([mapping?.status, mapping?.coreIds], ['mapped', [id]], `${scenario}: direct Core assertion`);
+  }
+  assert.equal(fromTable?.caseMappings.find(item => item.sourceScenario === 'should create component')?.status, 'gap');
   assert.ok(!group?.gaps.some(gap => gap.includes('should call super.next when errorMessages length is not 0')));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
@@ -5523,6 +5544,25 @@ test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only
   assert.deepEqual(mapped?.coreIds, [contractId]);
   assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === contractId));
   assert.ok(inventory.editorUnit.required.includes(contractId));
+});
+
+test('Toolkit QueryListItem deeply nested closure maps to the public Core contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts';
+  const sourceSha = '77dc81493ceb3695d012a1105381302491c64f14527f225f8dbfa29f03c0ce28';
+  const sourceScenario = 'should return CLOSED if deeply nested child is closed';
+  const coreId = 'Query list item migration contract propagates a deeply nested closed child and clears that state when reopened';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-management-native-state-crosswalk');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const matches = group?.sourceCaseCrosswalk.filter(item => item.sourceSpec === sourcePath && item.sourceScenario === sourceScenario);
+
+  assert.equal(source?.sourceSpecSha256, sourceSha);
+  assert.deepEqual(source?.caseInventory, { active: 32, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, sourceSha);
+  assert.deepEqual(matches, [{ sourceSpec: sourcePath, sourceScenario, coreId, status: 'mapped' }]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+  assert.ok(inventory.editorUnit.required.includes(coreId));
 });
 
 test('Toolkit QueryManagementUtils source cases map to required Core contracts with the disabled case retained', () => {
@@ -6230,6 +6270,39 @@ test('Toolkit rich-text headings and empty paragraphs map pinned source cases wi
   assert.ok(expected.every(([groupId]) => ledger.groups.find(item => item.id === groupId)?.gaps.length > 0));
 });
 
+test('Toolkit visible rich-text safety maps only three current active source cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const evidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const spec = readFileSync(new URL('./editor/rich-text-visible-safety-parity.spec.ts', import.meta.url), 'utf8');
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts';
+  const sourceHash = '617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699';
+  const group = ledger.groups.find(item => item.id === 'toolkit-rich-text-visible-safety-parity');
+  const source = group?.legacy.find(item => item.path === path);
+  const feature = evidence.features.find(item => item.feature === 'Case editor: rich text');
+  const expected = [
+    [235, 'should reject unsafe HTML tags obfuscated with whitespace', 'Toolkit rich-text visible markup safety parity rejects obfuscated dangerous tag-like text in the mounted component form control'],
+    [259, 'should allow non-dangerous tag-like text containing whitespace', 'Toolkit rich-text visible markup safety parity allows ordinary tag-like text containing whitespace'],
+    [266, 'should reject event handler attributes entered as visible editor text', 'Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text']
+  ];
+
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 140, skipped: 0 }]);
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]),
+    expected.map(([line, scenario, id]) => [line, scenario, 'mapped', [id]]));
+  assert.deepEqual(group?.core.map(item => item.id), expected.map(item => item[2]));
+  for (const [, , id] of expected) {
+    assert.ok(contracts.editorUnit.required.includes(id));
+    assert.ok(required.includes(id));
+    assert.ok(feature?.contracts.editorUnit.includes(id));
+    assert.ok(spec.includes(`it('${String(id).replace('Toolkit rich-text visible markup safety parity ', '')}'`));
+  }
+  assert.match(group?.rationale ?? '', /Three exact active Toolkit cases/);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit StaffUser writer maps persisted-value cleanup for an empty control on blur', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
@@ -6410,35 +6483,74 @@ test('CommonLib service-message dates and Toolkit FieldTypeSanitiser map only th
   assert.match(fieldGroup?.gaps.join(' ') ?? '', /Two nested DynamicMultiSelectList source cases remain partial/);
 });
 
-test('Toolkit LoadingService maps shared-spinner cleanup without claiming observable emissions', () => {
+test('Toolkit organisation readers map exact selected identity and formatted address while leaving construction smokes unmapped', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
-  const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
-  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-organisation-readers-parity');
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
+  const feature = mapping.features.find(item => item.feature === 'Case editor: fields and forms');
+  const cases = [
+    ['raw', '831c7dfcbe77e32a0ee94b830ac6f3d722beb33e72456b93e2d31eb49385ae1b'],
+    ['table', '981b640add1de8001757f00ffa2748ab3740ab2d03c91115b5c0a99adcf36c2a']
+  ];
+
+  for (const [variant, hash] of cases) {
+    const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-' + variant + '.component.spec.ts';
+    const id = 'Migrated Toolkit component parity renders the selected organisation through the ' + variant + ' reader';
+    const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const legacy = group?.legacy.find(item => item.path === path);
+    assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], ['partial', hash, { active: 2, skipped: 0 }]);
+    assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [hash, source.caseInventory]);
+    assert.ok(legacy?.runner.endsWith(revision));
+    assert.deepEqual(legacy?.caseMappings, source.caseMappings);
+    assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), [
+      [143, 'should create', 'unmapped', []],
+      [147, 'should read selected organisation', 'mapped', [id]]
+    ]);
+    assert.match(legacy?.caseMappings[1]?.note ?? '', /organisation ID, selected name and complete seven-segment address/);
+    assert.ok(group?.core.some(entry => entry.lane === 'editorUnit' && entry.id === id));
+    assert.ok(inventory.editorUnit.required.includes(id));
+    assert.ok(feature?.contracts.editorUnit.includes(id));
+  }
+
+  assert.ok(group?.evidence.includes('tests/editor/legacy-subject-parity-coverage.spec.ts'));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit LoadingService maps observable token transitions and shared-spinner cleanup', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts';
   const hash = '640a4ea3314f944d484bf759c48bf0a41b2bafcbfb6abc5b3432a816b8957b8a';
-  const id = 'Toolkit LoadingService parity clears the shared spinner after no-argument unregister';
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-loading-service-shared-spinner-cleanup');
   const legacy = group?.legacy.find(item => item.path === path);
+  const classic = 'Search result data transport keeps classic search GET filters and releases its loading token on response';
+  const elastic = 'Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error';
+  const spinner = 'Toolkit LoadingService parity clears the shared spinner after no-argument unregister';
   const scenarios = [
-    'should return observable of true when a token is registered',
-    'should return observable of false when all tokens are unregistered',
-    'should return observable of true when multiple tokens are registered, yet one is unregistered',
-    'should delete stored spinner token and return observable of false'
+    [20, 'should return observable of true when a token is registered', classic],
+    [27, 'should return observable of false when all tokens are unregistered', elastic],
+    [39, 'should return observable of true when multiple tokens are registered, yet one is unregistered', elastic],
+    [60, 'should delete stored spinner token and return observable of false', spinner]
   ];
-  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], [
-    'partial', hash, { active: 4, skipped: 0 }
-  ]);
-  assert.deepEqual(legacy?.scenarios, scenarios);
-  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
-  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['unmapped', 'unmapped', 'unmapped', 'mapped']);
-  assert.deepEqual(legacy?.caseMappings.map(item => item.coreIds), [[], [], [], [id]]);
-  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
-  assert.ok(required.editorUnit.required.includes(id));
-  const feature = featureMap.features.find(item => item.feature === 'Toolkit LoadingService shared-spinner parity');
-  assert.deepEqual(feature?.contracts.editorUnit, [id]);
-  assert.match(group?.gaps.join(' ') ?? '', /three isLoading observable assertions remain unmapped/i);
-  assert.match(legacy?.caseMappings[3]?.note ?? '', /does not subscribe to isLoading|checks only hasSharedSpinner/i);
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], ['mapped', hash, { active: 4, skipped: 0 }]);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [hash, source.caseInventory]);
+  assert.ok(legacy?.runner.endsWith('b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc'));
+  assert.deepEqual(legacy?.scenarios, scenarios.map(([, title]) => title));
+  assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]),
+    scenarios.map(([line, title, id]) => [line, title, 'mapped', [id]]));
+  const ids = [classic, elastic, spinner];
+  assert.deepEqual(group?.core, ids.map(id => ({ lane: 'editorUnit', id })));
+  assert.ok(ids.every(id => inventory.editorUnit.required.includes(id)));
+  const transportFeature = mapping.features.find(item => item.feature === 'Toolkit search results and field rendering');
+  assert.ok([classic, elastic].every(id => transportFeature?.contracts.editorUnit.includes(id)));
+  const spinnerFeature = mapping.features.find(item => item.feature === 'Toolkit LoadingService shared-spinner parity');
+  assert.deepEqual(spinnerFeature?.contracts.editorUnit, [spinner]);
+  assert.ok(group?.evidence.includes('tests/editor/search-result-data.spec.ts'));
+  assert.match(legacy?.caseMappings[2]?.note ?? '', /five timed tokens.*two overlapping tokens/);
+  assert.match(legacy?.caseMappings[3]?.note ?? '', /checks only hasSharedSpinner/);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });
 
 test('Toolkit LabelField pins current form-helper semantics without awarding parity to raw anchors or cached initialization', () => {
@@ -6568,4 +6680,24 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
   const invitationSource = invitationGroup?.legacy.find(item => item.path === cases[1].path);
   assert.equal(invitationSource?.runner, 'Angular CLI Karma/Jasmine library unit suite at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
   assert.deepEqual(invitationGroup?.gaps, ['Production AO and MO invitation wiring and adoption remain pending.']);
+});
+
+test('Toolkit Markdown equal-label URLs retain allowed and blocked source outcomes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts';
+  const digest = '806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-markdown-same-origin-link-parity');
+  const legacy = group?.legacy.find(item => item.path === path);
+  const allowed = 'Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href';
+  const blocked = 'Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href';
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [digest, { active: 4, skipped: 0 }, 'partial']);
+  assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [digest, { active: 4, skipped: 0 }]);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'unmapped', 'unmapped']);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.coreIds), [[allowed], [blocked], [], []]);
+  assert.deepEqual(group?.core.map(item => item.id), [allowed, blocked]);
+  const feature = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
+  assert.ok([allowed, blocked].every(id => inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });

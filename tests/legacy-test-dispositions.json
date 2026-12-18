@@ -3897,7 +3897,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The absolute same-origin Markdown link assertion maps to a rendered Core contract. Three other source scenarios remain unmapped pending their own exact rendered or lifecycle crosswalk.",
+          "rationale": "The two explicit self-labelled Markdown URL cases map to rendered Core contracts. The two named-link scenarios remain unmapped pending their own exact rendered or lifecycle crosswalk.",
           "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
           "caseInventory": {
             "active": 4,
@@ -3921,9 +3921,11 @@
             },
             {
               "sourceScenario": "should render href as plain text when text matches href and url is not allowed",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "coreIds": [
+                "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
+              ],
+              "status": "mapped",
+              "note": "The public Core Markdown renderer receives the source-shaped explicit self-labelled blocked-origin URL and renders the full URL as paragraph text with no anchor."
             },
             {
               "sourceScenario": "should render markdown link text as anchor when markdown links are detected in content",
@@ -4087,7 +4089,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The selected-organisation assertion is cross-referenced to rendered Core evidence; the empty component-creation smoke case and exact full address formatting remain unclaimed.",
+          "rationale": "The rendered Core raw reader maps Toolkit’s selected-organisation assertion with exact identity, name and full address-format checks. The construction smoke case remains unmapped.",
           "sourceSpecSha256": "831c7dfcbe77e32a0ee94b830ac6f3d722beb33e72456b93e2d31eb49385ae1b",
           "caseInventory": {
             "active": 2,
@@ -4102,22 +4104,24 @@
               "sourceScenario": "should create",
               "coreIds": [],
               "status": "unmapped",
-              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract.",
+              "sourceLine": 143
             },
             {
               "sourceScenario": "should read selected organisation",
               "coreIds": [
                 "Migrated Toolkit component parity renders the selected organisation through the raw reader"
               ],
-              "status": "partial",
-              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+              "status": "mapped",
+              "note": "Core rejects the decoy and checks the requested organisation ID, selected name and complete seven-segment address string, including the trailing <br>. The selected name and address are also checked in rendered table cells. Core uses its own synthetic organisation data.",
+              "sourceLine": 147
             }
           ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The selected-organisation assertion is cross-referenced to rendered Core evidence; the empty component-creation smoke case and exact full address formatting remain unclaimed.",
+          "rationale": "The rendered Core table reader maps Toolkit’s selected-organisation assertion with exact identity, name and full address-format checks. The construction smoke case remains unmapped.",
           "sourceSpecSha256": "981b640add1de8001757f00ffa2748ab3740ab2d03c91115b5c0a99adcf36c2a",
           "caseInventory": {
             "active": 2,
@@ -4132,15 +4136,17 @@
               "sourceScenario": "should create",
               "coreIds": [],
               "status": "unmapped",
-              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract.",
+              "sourceLine": 143
             },
             {
               "sourceScenario": "should read selected organisation",
               "coreIds": [
                 "Migrated Toolkit component parity renders the selected organisation through the table reader"
               ],
-              "status": "partial",
-              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+              "status": "mapped",
+              "note": "Core rejects the decoy and checks the requested organisation ID, selected name and complete seven-segment address string, including the trailing <br>. The selected name and address are also checked in rendered table cells. Core uses its own synthetic organisation data.",
+              "sourceLine": 147
             }
           ]
         },
@@ -5409,8 +5415,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
-          "disposition": "partial",
-          "rationale": "Only the shared-spinner cleanup assertion is mapped in this bounded slice; the three isLoading observable assertions are outside the contract.",
+          "disposition": "mapped",
+          "rationale": "All four source cases map to existing Core evidence. Search result transport checks the public isLoading observable for registration and cleanup. The shared-spinner contract checks removal of the stored token.",
           "sourceSpecSha256": "640a4ea3314f944d484bf759c48bf0a41b2bafcbfb6abc5b3432a816b8957b8a",
           "caseInventory": {
             "active": 4,
@@ -6241,6 +6247,26 @@
               },
               "disposition": "partial",
               "rationale": "The 40 current cases are reconciled in toolkit-case-flag-summary-presentation. Thirty-seven map to Core display and action proof, with three composition or localization cases still partial. The Create English reason handler difference and Welsh Create and edit behavior remain owner-gated."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The current accessibility cases cover native label association, zero and row-number labels, and selection with colliding IDs. Core retains translated list-specific select-all wording and the gallery observes local checked states and selected counts. Exact selection output arrays and emission counts are covered by registered Core unit contracts; literal source wording and deployed consumer behavior remain partial. See toolkit-case-list-selection-rendering.",
+              "sourceSpecSha256": "4c95c3b3372dd9a8f266370464ca5777a6da7dfd2ba929af74a85a97b9a6d4be",
+              "caseInventory": {
+                "active": 25,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Eleven declarations retain the historical crosswalk dispositions. The current external disclosure assertion at line 149 reverses the historical expectation for Not approved and Inactive flags. Core tests that these reasons remain hidden externally. The current disclosure expectation is an owner-gated divergence in toolkit-case-flags-read-workflow.",
+              "sourceSpecSha256": "c55664de8ad3060bfebe5715303484ca4888b9ef5baee18833485da3c20b8a50",
+              "caseInventory": {
+                "active": 12,
+                "skipped": 0
+              }
             }
           ]
         }
@@ -12446,6 +12472,91 @@
       ]
     },
     {
+      "id": "toolkit-rich-text-visible-safety-parity",
+      "family": "toolkit",
+      "contract": "Mounted rich-text component form validation rejects obfuscated dangerous visible markup and event handlers while accepting benign tag-like text containing whitespace.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
+          "caseInventory": {
+            "active": 140,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should reject unsafe HTML tags obfuscated with whitespace",
+            "should allow non-dangerous tag-like text containing whitespace",
+            "should reject event handler attributes entered as visible editor text"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should reject unsafe HTML tags obfuscated with whitespace",
+              "sourceLine": 235,
+              "coreIds": [
+                "Toolkit rich-text visible markup safety parity rejects obfuscated dangerous tag-like text in the mounted component form control"
+              ],
+              "status": "mapped",
+              "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+            },
+            {
+              "sourceScenario": "should allow non-dangerous tag-like text containing whitespace",
+              "sourceLine": 259,
+              "coreIds": [
+                "Toolkit rich-text visible markup safety parity allows ordinary tag-like text containing whitespace"
+              ],
+              "status": "mapped",
+              "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+            },
+            {
+              "sourceScenario": "should reject event handler attributes entered as visible editor text",
+              "sourceLine": 266,
+              "coreIds": [
+                "Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text"
+              ],
+              "status": "mapped",
+              "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rich-text visible markup safety parity rejects obfuscated dangerous tag-like text in the mounted component form control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rich-text visible markup safety parity allows ordinary tag-like text containing whitespace"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Three exact active Toolkit cases map to mounted Core component form-control validation. The fixture mounts the component directly; public package import, other source cases and consumer behavior are separate evidence.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "tests/editor/rich-text-visible-safety-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit rich-text capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The other 137 active source cases are not claimed by this mapping; preserve their existing partial dispositions.",
+        "Consumer form, browser and document-generation acceptance remain open."
+      ]
+    },
+    {
       "id": "toolkit-query-details-display-and-response-policy",
       "family": "toolkit",
       "contract": "Query details render typed response and follow-up messages, show caseworker identity only to HMCTS and judiciary users, and emit role-, status- and jurisdiction-aware response decisions.",
@@ -17751,6 +17862,13 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "contact details translate text values and preserve phone, email, and contact destinations"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "contact links are keyboard reachable and remain accessible through data changes"
           }
         },
@@ -21658,7 +21776,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
-          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "c55664de8ad3060bfebe5715303484ca4888b9ef5baee18833485da3c20b8a50",
           "caseInventory": {
             "active": 12,
@@ -21798,7 +21916,7 @@
         "tests/editor/case-flags-read-host.ts",
         "tests/editor/runner.spec.mjs",
         "tests/contracts.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit case-flags maintainer and SDET",
@@ -28622,7 +28740,7 @@
     {
       "id": "toolkit-current-shared-utils",
       "family": "toolkit",
-      "contract": "Core directly proves selected current Toolkit JSON parsing, work-allocation user, access-role category and role-name outcomes.",
+      "contract": "Core directly proves selected current Toolkit JSON parsing, internal-user, work-allocation user, access-role category and role-name outcomes.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
@@ -28700,51 +28818,50 @@
               "sourceContext": "isInternalUser",
               "sourceLine": 26,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "No direct required Core assertion checks the internal-user classification when stored details are absent."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit internal-user parity rejects missing user details"
+              ]
             },
             {
               "sourceScenario": "is true when user has no roles",
               "sourceContext": "isInternalUser",
               "sourceLine": 31,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The related Core query test checks judiciary classification with an empty roles array. It does not assert the internal-user result for that input."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit internal-user parity accepts a user with no roles"
+              ]
             },
             {
               "sourceScenario": "is false when user has case manager role",
               "sourceContext": "isInternalUser",
               "sourceLine": 36,
               "sourceOccurrence": 1,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
-              ],
-              "note": "The Core query wrapper exercises the same case-manager exclusion. Direct coverage of this public utility remains unverified."
+                "Toolkit internal-user parity rejects a case manager"
+              ]
             },
             {
               "sourceScenario": "is false when user has judge role",
               "sourceContext": "isInternalUser",
               "sourceLine": 41,
               "sourceOccurrence": 1,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
-              ],
-              "note": "The Core query wrapper exercises a different judge-role fixture. The direct utility and this exact source fixture remain unverified."
+                "Toolkit internal-user parity rejects a judge role"
+              ]
             },
             {
               "sourceScenario": "is true when user has some other role that is not a judge or case manager",
               "sourceContext": "isInternalUser",
               "sourceLine": 46,
               "sourceOccurrence": 1,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
-              ],
-              "note": "The Core query wrapper covers an ordinary internal caseworker. The source fixture uses a different role value."
+                "Toolkit internal-user parity accepts an unrelated role"
+              ]
             },
             {
               "sourceScenario": "is false when user has an enforcement role name",
@@ -28970,7 +29087,23 @@
         },
         {
           "lane": "editorUnit",
-          "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+          "id": "Toolkit internal-user parity rejects missing user details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit internal-user parity accepts a user with no roles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit internal-user parity rejects a case manager"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit internal-user parity rejects a judge role"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit internal-user parity accepts an unrelated role"
         },
         {
           "lane": "editorUnit",
@@ -32666,7 +32799,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
-          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "runner": "Toolkit Angular/Jasmine at pinned source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "4c95c3b3372dd9a8f266370464ca5777a6da7dfd2ba929af74a85a97b9a6d4be",
           "caseInventory": {
             "active": 25,
@@ -32724,11 +32857,12 @@
               "sourceScenario": "should activate the correct row label when the second ID is ${JSON.stringify(secondId)}",
               "sourceLine": 150,
               "coreIds": [
+                "case list labels select only their row for ambiguous and fallback case IDs",
                 "case list preserves legacy checkbox selectors and namespaces IDs across instances",
                 "case selection and select-all remain independent between list instances"
               ],
               "status": "partial",
-              "note": "Core exercises native label activation for numeric zero, an absent ID and the reserved all value in collision fixtures. The gallery does not assert the exact two-row Toolkit selected array."
+              "note": "The new rendered contract verifies native row-label association and that numeric zero, undefined and the reserved all ID select only the corresponding row and deselect cleanly. The host exposes a selection count, not selected-case identity, and the gallery uses an eight-row fixture rather than the Toolkit two-row fixture; exact row-array emission through label activation remains partial."
             },
             {
               "sourceScenario": "should toggle only the case whose associated label is clicked and emit its selection",
@@ -32853,6 +32987,14 @@
             "title": "case identifiers stay local when translating accessible selection labels",
             "file": "tests/browser/case-list/case-list.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case list labels select only their row for ambiguous and fallback case IDs",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -32866,7 +33008,7 @@
         "tests/browser/case-list/case-list.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-expanded.test.mjs",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit maintainer and Core SDET",
@@ -35505,10 +35647,10 @@
             {
               "sourceScenario": "should interpolate child field labels from top-level form values",
               "coreIds": [
-                "Complex field form binding substitutes form values in the table template"
+                "Complex field form binding interpolates dotted child labels from the top-level form in the complex table"
               ],
-              "status": "partial",
-              "note": "Core resolves the table label from the top-level form. The pinned case uses a dotted nested path and checks an exact row header."
+              "status": "mapped",
+              "note": "The mounted public Core complex table renders the exact source dotted-path label from the top-level form. A second fresh fixture proves the form value takes precedence over saved case data."
             },
             {
               "sourceScenario": "should set the dummy path for child fields correctly",
@@ -35868,6 +36010,10 @@
         {
           "lane": "editorUnit",
           "id": "Complex field form binding renders the configured legal adviser label with a nested StaffUser value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Complex field form binding interpolates dotted child labels from the top-level form in the complex table"
         },
         {
           "lane": "editorUnit",
@@ -39484,6 +39630,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Query list item migration contract propagates a deeply nested closed child and clears that state when reopened"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Query list item migration contract recognises staff markers using the explicit value, message type, then legacy index"
         },
         {
@@ -39653,7 +39803,7 @@
       "gaps": [
         "The pinned Toolkit test verifies that an initially undefined collection leaves queryListData unset; the Toolkit runtime preserves existing rows when a later input becomes undefined, so Core makes no populated-to-undefined clearing claim. Public Core tests now prove the initial undefined state, parent-only rows, visible values, selectedQuery output, sender/last-submitter HMCTS suffixes, truthy collection replacement, and header-driven subject, submission-date, response-date and submitter sorting in both directions. The source file contains 18 active cases; these direct tests do not claim one-to-one Core assertions for every source case.",
         "Query confirmation tests are class-level only. The Core contracts do not prove all six source-visible detail variants or full rendered confirmation content.",
-        "The 32-case QueryListItem source matrix is only partially matched by the ten mapped Core contracts; some child-type permutations, nested closure and fallback branches remain unproved.",
+        "The 32-case QueryListItem source matrix is only partially matched by the listed Core contracts; some child-type permutations and fallback branches remain unproved. The deeply nested closure case now has a direct Core assertion.",
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
         "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open.",
         "QueryManagementUtils fallback when both uid and id are absent and follow-up name fallback remain only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
@@ -39678,6 +39828,12 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
           "sourceScenario": "closed/responded/awaiting state and legacy message-index rules",
           "coreId": "Query list item migration contract derives closed, responded and awaiting states from the thread before legacy indexes",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "should return CLOSED if deeply nested child is closed",
+          "coreId": "Query list item migration contract propagates a deeply nested closed child and clears that state when reopened",
           "status": "mapped"
         },
         {
@@ -48100,11 +48256,11 @@
             {
               "sourceScenario": "should have called getLinkedCases",
               "coreIds": [
-                "Linked cases from read table migration contract retries linked-case data through the current component after the refresh request"
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core component contract invokes ngOnInit and asserts getLinkedCases was called with case-1."
             },
             {
               "sourceScenario": "should render linkedCases from table",
@@ -48146,38 +48302,38 @@
             {
               "sourceScenario": "should return the last 4 digits of the case reference",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts the last four digits returned by getCaseReferenceLink."
             },
             {
               "sourceScenario": "should return true for CASE_PROGRESS_REASON_CODE",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts hasLeadCaseOrConsolidated('CLRC016') is true."
             },
             {
               "sourceScenario": "should return true for CASE_CONSOLIDATED_REASON_CODE",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts hasLeadCaseOrConsolidated('CLRC015') is true."
             },
             {
               "sourceScenario": "should return false for any other reason code",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The registered Core contract asserts an unrelated reason code returns false; Toolkit uses OTHER_CODE and Core uses OTHER for the same non-lead branch."
             }
           ]
         },
@@ -48636,7 +48792,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Linked cases from read table migration contract retries linked-case data through the current component after the refresh request"
+          "id": "Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle"
         },
         {
           "lane": "editorDrivers",
@@ -52587,12 +52743,14 @@
             },
             {
               "sourceScenario": "clears supplied errors without losing edits and re-enables a disabled control",
+              "sourceLine": 44,
               "coreIds": [
+                "textarea edits survive supplied errors appearing and clearing",
                 "textarea instances have unique existing hint and error targets",
                 "disabled checkbox and radio values persist and controls remain editable after re-enabling"
               ],
               "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "note": "The rendered Core textarea keeps the exact user edit in the input and parent form while supplied errors appear and clear. This host does not exercise the source disabled-control re-enable sequence, which remains a parity gap."
             },
             {
               "sourceScenario": "renders each supplied error against its configured control id",
@@ -52817,6 +52975,15 @@
             "title": "textarea instances have unique existing hint and error targets",
             "feature": "gov-controls",
             "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "textarea edits survive supplied errors appearing and clearing",
+            "feature": "form-controls",
+            "file": "tests/browser/form-controls/form-controls.spec.mjs"
           }
         },
         {
@@ -58673,11 +58840,11 @@
     {
       "id": "toolkit-organisation-readers-parity",
       "family": "toolkit",
-      "contract": "Core raw and table organisation readers select the source identity and render the selected organisation; exact full address formatting remains partial.",
+      "contract": "Core raw and table organisation readers select the requested organisation and render its name and complete seven-segment address.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
-          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "831c7dfcbe77e32a0ee94b830ac6f3d722beb33e72456b93e2d31eb49385ae1b",
           "caseInventory": {
             "active": 2,
@@ -58692,21 +58859,23 @@
               "sourceScenario": "should create",
               "coreIds": [],
               "status": "unmapped",
-              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract.",
+              "sourceLine": 143
             },
             {
               "sourceScenario": "should read selected organisation",
               "coreIds": [
                 "Migrated Toolkit component parity renders the selected organisation through the raw reader"
               ],
-              "status": "partial",
-              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+              "status": "mapped",
+              "note": "Core rejects the decoy and checks the requested organisation ID, selected name and complete seven-segment address string, including the trailing <br>. The selected name and address are also checked in rendered table cells. Core uses its own synthetic organisation data.",
+              "sourceLine": 147
             }
           ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
-          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "981b640add1de8001757f00ffa2748ab3740ab2d03c91115b5c0a99adcf36c2a",
           "caseInventory": {
             "active": 2,
@@ -58721,15 +58890,17 @@
               "sourceScenario": "should create",
               "coreIds": [],
               "status": "unmapped",
-              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract."
+              "note": "This is a component-instantiation smoke assertion without a distinct library behavior contract.",
+              "sourceLine": 143
             },
             {
               "sourceScenario": "should read selected organisation",
               "coreIds": [
                 "Migrated Toolkit component parity renders the selected organisation through the table reader"
               ],
-              "status": "partial",
-              "note": "A discriminating Core fixture includes a decoy organisation and asserts the requested organisation is rendered instead; Core checks selected text and postcode but not the complete exact formatted address asserted by Toolkit."
+              "status": "mapped",
+              "note": "Core rejects the decoy and checks the requested organisation ID, selected name and complete seven-segment address string, including the trailing <br>. The selected name and address are also checked in rendered table cells. Core uses its own synthetic organisation data.",
+              "sourceLine": 147
             }
           ]
         }
@@ -58748,10 +58919,10 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Existing Core rendered reader contracts distinguish the requested organisation ID from a decoy and render the selected organisation name and address content. They do not assert every line of the exact formatted address string in Toolkit, and the source `should create` smoke assertions are not behavior contracts.",
+      "rationale": "The Core reader contracts distinguish the requested ID from a decoy and verify the selected name and full address string in the observable result and rendered table cells. The source and Core fixtures use different synthetic organisations with the same address structure.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-raw.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/read-organisation-field-table.component.spec.ts",
         "tests/editor/legacy-subject-parity-coverage.spec.ts",
         "tests/contracts.json"
       ],
@@ -58763,7 +58934,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The source component-creation smoke cases remain unmapped.",
-        "Core rendered evidence does not assert the complete exact formatted address string.",
         "Real consumer adoption and release acceptance remain open."
       ]
     },
@@ -58835,7 +59005,7 @@
     {
       "id": "toolkit-markdown-same-origin-link-parity",
       "family": "toolkit",
-      "contract": "Core Markdown rendering preserves an absolute same-origin link when its label matches its URL; the other pinned Markdown scenarios remain explicit gaps.",
+      "contract": "Core Markdown rendering links a same-origin URL and leaves a blocked-origin URL as text when each label matches its destination; the other pinned scenarios remain explicit gaps.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
@@ -58863,9 +59033,11 @@
             },
             {
               "sourceScenario": "should render href as plain text when text matches href and url is not allowed",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "coreIds": [
+                "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
+              ],
+              "status": "mapped",
+              "note": "The public Core Markdown renderer receives the source-shaped explicit self-labelled blocked-origin URL and renders the full URL as paragraph text with no anchor."
             },
             {
               "sourceScenario": "should render markdown link text as anchor when markdown links are detected in content",
@@ -58886,13 +59058,17 @@
         {
           "lane": "editorUnit",
           "id": "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "The single new rendered contract matches Toolkit’s equal-label, allowed same-origin URL branch. Blocked equal-label URLs, named Markdown links, and Markdown-without-link detection are not claimed by this test.",
+      "rationale": "Two rendered contracts match Toolkit’s equal-label allowed and blocked URL branches. Named Markdown links and Markdown-without-link detection remain unclaimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
         "tests/editor/markdown-same-origin-link-parity.spec.ts",
@@ -58906,7 +59082,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The other three active Toolkit Markdown component scenarios remain unmapped in this crosswalk.",
+        "The two named-link Toolkit Markdown component scenarios remain unmapped in this crosswalk.",
         "Consumer-level Markdown configuration and adoption remain outside this Core contract."
       ]
     },
@@ -61165,11 +61341,11 @@
     {
       "id": "toolkit-loading-service-shared-spinner-cleanup",
       "family": "toolkit",
-      "contract": "LoadingService removes a registered spinner token from shared spinner state when its public unregister method is called.",
+      "contract": "LoadingService reports whether any tokens are registered and removes the stored spinner token when unregisterSharedSpinner is called.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine at pinned revision aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "640a4ea3314f944d484bf759c48bf0a41b2bafcbfb6abc5b3432a816b8957b8a",
           "caseInventory": {
             "active": 4,
@@ -61184,21 +61360,30 @@
           "caseMappings": [
             {
               "sourceScenario": "should return observable of true when a token is registered",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion checks the isLoading observable after registration; this focused contract does not assert its emission."
+              "coreIds": [
+                "Search result data transport keeps classic search GET filters and releases its loading token on response"
+              ],
+              "status": "mapped",
+              "note": "The classic search contract subscribes to the public isLoading observable and observes [false, true, false]. The registered request token produces the true emission.",
+              "sourceLine": 20
             },
             {
               "sourceScenario": "should return observable of false when all tokens are unregistered",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion checks the isLoading observable after all tokens are unregistered; this focused contract does not assert its emission."
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "mapped",
+              "note": "After elastic search releases its own token on error, unregistering the remaining independent token makes the public isLoading observable return false.",
+              "sourceLine": 27
             },
             {
               "sourceScenario": "should return observable of true when multiple tokens are registered, yet one is unregistered",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion checks the isLoading observable while another token remains registered; this focused contract does not assert its emission."
+              "coreIds": [
+                "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+              ],
+              "status": "mapped",
+              "note": "After elastic search releases its own token on error, the public isLoading observable stays true while the parallel token remains. Toolkit registers five timed tokens. Core exercises the same behavior with two overlapping tokens.",
+              "sourceLine": 39
             },
             {
               "sourceScenario": "should delete stored spinner token and return observable of false",
@@ -61206,12 +61391,21 @@
                 "Toolkit LoadingService parity clears the shared spinner after no-argument unregister"
               ],
               "status": "mapped",
-              "note": "The source title mentions an observable false value, but its executable assertion checks only hasSharedSpinner() after unregisterSharedSpinner(). Core maps only that public shared-spinner state assertion and makes no isLoading emission claim."
+              "note": "The source title mentions an observable false value, but its executable assertion checks only hasSharedSpinner() after unregisterSharedSpinner(). Core maps only that public shared-spinner state assertion and makes no isLoading emission claim.",
+              "sourceLine": 60
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search result data transport keeps classic search GET filters and releases its loading token on response"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
+        },
         {
           "lane": "editorUnit",
           "id": "Toolkit LoadingService parity clears the shared spinner after no-argument unregister"
@@ -61221,9 +61415,10 @@
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "A single required Core contract checks the same public shared-spinner state after unregisterSharedSpinner; the source file remains partial and this mapping does not claim its observable outcomes.",
+      "rationale": "Core observes the public loading transitions during search requests, keeps loading true while a separate token remains and returns false once that token is released. A separate contract verifies shared-spinner cleanup.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
+        "tests/editor/search-result-data.spec.ts",
         "tests/editor/toolkit-loading-service-parity.spec.ts",
         "tests/contracts.json",
         "tests/editor/required-specs.json"
@@ -61235,7 +61430,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The three isLoading observable assertions remain unmapped. The source case title says “return observable of false”, but the test does not subscribe to isLoading; no observable false emission is claimed."
+        "Core exercises two overlapping tokens in the remaining-token scenario. The Toolkit fixture uses five timed registrations. Timing and higher token counts remain outside this proof.",
+        "Consumer runtime and release acceptance remain pending."
       ]
     },
     {
