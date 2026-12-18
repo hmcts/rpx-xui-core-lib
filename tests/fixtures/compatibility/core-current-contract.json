@@ -221,6 +221,7 @@
     }
   },
   "libraryDependencies": {
+    "dompurify": "3.5.1",
     "@types/express-session": "1.19.0",
     "@types/node": "^24.10.1",
     "@types/passport-oauth2": "^1.4.9",
@@ -293,6 +294,11 @@
         "input": "ui/service-messages",
         "glob": "LICENCE",
         "output": "ui/service-messages"
+      },
+      {
+        "input": "ui/safe-html",
+        "glob": "LICENCE",
+        "output": "ui/safe-html"
       },
       {
         "input": "ui/let",
@@ -823,6 +829,7 @@
       "@types/node",
       "@types/passport-oauth2",
       "dexie",
+      "dompurify",
       "luxon",
       "axios",
       "@dr.pogodin/csurf",
@@ -883,6 +890,7 @@
     "rxjs": "7.8.2",
     "typescript": "5.9.3",
     "zone.js": "0.16.4",
+    "dompurify": "3.5.1",
     "@types/express-session": "1.19.0",
     "@types/node": "24.19.5",
     "@types/passport-oauth2": "1.8.0",

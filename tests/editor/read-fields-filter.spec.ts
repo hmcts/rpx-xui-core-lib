@@ -125,6 +125,34 @@ describe('Read field filtering migration contract', () => {
       expect(() => fixture.renderParent(fixture.applicant)).not.toThrow();
       expect(fixture.data).toEqual(before);
     });
+
+    it('preserves a qualified collection condition beside an explicitly hidden date field', () => {
+      const fixture = hearingFixture();
+      fixture.item.field_type.complex_fields[0].show_condition = 'smallClaimUnavailableDate.unavailableDateType="DATE_RANGE"';
+      fixture.item.field_type.complex_fields[1].display_context = 'HIDDEN';
+
+      expect(fixture.renderItem().map(field => field.hidden)).toEqual([false, true, true]);
+    });
+
+    it('keeps frozen shared data unchanged when a collection parent value is empty', () => {
+      const child = makeField('childField', 'Text', null, 'parentField="Yes"');
+      const nested = makeField('nestedComplex', 'Complex', { parentField: 'Yes' });
+      nested.field_type.complex_fields = [child];
+      const parentItem = makeField('0', 'Complex', {});
+      const collection = makeField('collectionParent', 'Collection', []);
+      collection.field_type.collection_field_type = nested.field_type;
+      child.parent = nested;
+      nested.parent = parentItem;
+      parentItem.parent = collection;
+      const data = Object.freeze({ unrelated: 'value' });
+      const form = new FormGroup({ data: new FormControl(data) });
+
+      const result = new CoreReadFieldsFilterPipe().transform(
+        nested, true, undefined, true, form.controls.data, 'parent_value', ''
+      );
+      expect(result.map(field => field.hidden)).toEqual([false]);
+      expect(data).toEqual({ unrelated: 'value' });
+    });
   });
   it('reads the selected collection entry without using a neighbouring entry', () => {
     const field = (id: string, type: string, value: unknown) => Object.assign(new CaseField(), { id, field_type: { id: type, type }, value });
@@ -422,6 +450,48 @@ describe('Read field filtering migration contract', () => {
     });
 
     expect(new CoreReadFieldsFilterPipe().transform(parent).map(item => item.id)).toEqual(['selected']);
+  });
+
+  it('omits a null dynamic-list selection in source-shaped hearing and metadata context', () => {
+    const listItems = [
+      { code: 'INTER', label: 'In Person' },
+      { code: 'NA', label: 'Not In Attendance' },
+      { code: 'ONPPRS', label: 'On the Papers' },
+      { code: 'TEL', label: 'Telephone' },
+      { code: 'VID', label: 'Video' }
+    ];
+    const channel = { list_items: listItems, value: null as string | null };
+    const dynamic = Object.assign(new CaseField(), {
+      id: 'localAuthorityHearingChannel', value: channel, list_items: listItems,
+      display_context: 'OPTIONAL', label: 'Local authority',
+      field_type: Object.assign(new FieldType(), { id: 'DynamicList', type: 'DynamicList' })
+    });
+    const hiddenLabel = Object.assign(new CaseField(), {
+      id: 'addNewHearingLabel', value: undefined, display_context: 'HIDDEN', label: 'Add new Hearing',
+      field_type: Object.assign(new FieldType(), { id: 'Label', type: 'Label' })
+    });
+    const attendance = Object.assign(new CaseField(), {
+      id: 'allPartiesAttendHearingSameWayYesOrNo', value: undefined, display_context: 'MANDATORY',
+      label: 'Will all parties attend the hearing in the same way?',
+      field_type: Object.assign(new FieldType(), { id: 'YesOrNo', type: 'YesOrNo' })
+    });
+    const value = { addNewHearingLabel: null as string | null, allPartiesAttendHearingSameWayYesOrNo: 'No', localAuthorityHearingChannel: channel };
+    const hearing = Object.assign(new CaseField(), {
+      id: '0', label: 'Hearing 1', value,
+      field_type: Object.assign(new FieldType(), { id: 'HearingData', type: 'Complex', complex_fields: [dynamic, hiddenLabel, attendance] })
+    });
+    const form = new FormGroup({ data: new FormGroup({
+      addNewHearingLabel: new FormControl(null),
+      allPartiesAttendHearingSameWayYesOrNo: new FormControl('No'),
+      localAuthorityHearingChannel: new FormControl(channel)
+    }) });
+    const metadata = { ACCESS_GRANTED: 'STANDARD', ACCESS_PROCESS: 'NONE', CASE_REFERENCE: 1699282593769522,
+      CASE_TYPE: 'Benefit', JURISDICTION: 'SSCS', STATE: 'readyToList' };
+    const values = { ...metadata, ...form.controls.data.value };
+    const metadataForm = new FormGroup({ data: new FormControl(values) });
+
+    expect(new CoreReadFieldsFilterPipe().transform(hearing, false, undefined, true, metadataForm.controls.data).map(field => field.id))
+      .toEqual(['addNewHearingLabel', 'allPartiesAttendHearingSameWayYesOrNo']);
   });
 
   it('Core read field pipe builds collection context without mutating row values', () => {

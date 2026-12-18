@@ -657,6 +657,7 @@ packageIds.push('package.toolkit-shell-types', 'package.toolkit-shell-selective-
 packageIds.push("package.session-storage-behavior", "package.session-storage-graph", "package.task-data-behavior", "package.task-data-graph", "package.case-sharing-state-graph", "package.case-sharing-state-behavior", "package.cookie-behavior", "package.cookie-graph", "package.cookie-banner-behavior", "package.cookie-banner-graph", "package.terms-type", "package.terms-graph", "package.window-behavior", "package.window-graph", "package.locations-behavior", "package.locations-graph", "package.ref-data-behavior", "package.ref-data-graph");
 
 packageIds.push("package.service-messages-graph", "package.service-messages-behavior");
+packageIds.push('package.safe-html-graph');
 addedBrowserJourneys.push(...[
   'L1 role filtering selects only eligible messages for caseworker-divorce',
   'L1 role filtering selects only eligible messages for caseworker-probate',
