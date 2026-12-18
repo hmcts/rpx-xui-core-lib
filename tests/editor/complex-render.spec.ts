@@ -5,11 +5,10 @@ import { Component, Input, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { PaletteContext } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { PaletteContext, ReadComplexFieldTableComponent } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { BehaviorSubject } from 'rxjs';
 import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { ReadComplexFieldRawComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/complex/read-complex-field-raw.component';
-import { ReadComplexFieldTableComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/complex/read-complex-field-table.component';
 import { LabelSubstitutorDirective } from '../../projects/core-lib/case/editor-source/lib/shared/directives/substitutor/label-substitutor.directive';
 import { PlaceholderService } from '../../projects/core-lib/case/editor-source/lib/shared/directives/substitutor/services/placeholder.service';
 import { FieldsUtils } from '../../projects/core-lib/case/editor-source/lib/shared/services/fields/fields.utils';
@@ -155,6 +154,47 @@ describe('Complex field form binding', () => {
       ['first', 'Ada', PaletteContext.CHECK_YOUR_ANSWER],
       ['last', 'Lovelace', PaletteContext.CHECK_YOUR_ANSWER]
     ]);
+  });
+
+  it('interpolates dotted child labels from the top-level form in the complex table', async () => {
+    await configureComplexFieldTest();
+    const scenarios = [
+      { documentType: 'order', header: 'Is this order ready to be sealed and issued' },
+      { documentType: 'direction', header: 'Is this direction ready to be sealed and issued' }
+    ];
+    for (const { documentType, header } of scenarios) {
+      const field = Object.assign(new CaseField(), {
+        id: 'judgeApproval1', label: 'Judge approval', display_context: 'OPTIONAL',
+        value: { inlineDocType: 'order', isReady: 'Yes' },
+        field_type: { id: 'JudgeApproval', type: 'Complex', complex_fields: [
+          Object.assign(new CaseField(), {
+            id: 'inlineDocType', label: 'Document type', display_context: 'OPTIONAL',
+            field_type: { id: 'Text', type: 'Text' }
+          }),
+          Object.assign(new CaseField(), {
+            id: 'isReady', label: 'Is this ${judgeApproval1.inlineDocType} ready to be sealed and issued',
+            display_context: 'OPTIONAL', field_type: { id: 'YesOrNo', type: 'YesOrNo' }
+          })
+        ] }
+      });
+      const root = new FormGroup({ data: new FormGroup({ judgeApproval1: new FormGroup({
+        inlineDocType: new FormControl(documentType), isReady: new FormControl('Yes')
+      }) }) });
+      const fixture = TestBed.createComponent(ReadComplexFieldTableComponent);
+      try {
+        fixture.componentRef.setInput('caseField', field);
+        fixture.componentRef.setInput('caseFields', [field]);
+        fixture.componentRef.setInput('context', PaletteContext.CHECK_YOUR_ANSWER);
+        fixture.componentRef.setInput('topLevelFormGroup', root.controls.data);
+        fixture.detectChanges();
+
+        const table = fixture.nativeElement as HTMLElement;
+        const headers = table.querySelectorAll('tr.complex-panel-simple-field th[scope="row"]');
+        expect(Array.from(headers, cell => cell.textContent?.trim())).toEqual(['Document type', header]);
+      } finally {
+        fixture.destroy();
+      }
+    }
   });
 
   it('renders populated compound children in a single table row', async () => {

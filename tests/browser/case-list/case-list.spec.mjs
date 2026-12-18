@@ -214,6 +214,52 @@ test('case identifiers stay local when translating accessible selection labels',
   await expect(page.getByRole('checkbox', { name: 'Dewis achos case-1001' })).toBeVisible();
 });
 
+test('case list labels select only their row for ambiguous and fallback case IDs', async ({ page }) => {
+  await page.goto('/case-list');
+  const cases = [
+    { tableName: 'Secondary cases', rowName: /Synthetic Zero Case/, accessibleName: 'Select case 0', index: 1, countId: 'secondary-selected-count' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Secondary String Zero Case/, accessibleName: 'Select case 0', index: 7, countId: 'secondary-selected-count' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Unidentified Case/, accessibleName: 'Select case 3', index: 2, countId: 'secondary-selected-count' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Reserved Case/, accessibleName: 'Select case all', index: 4, countId: 'secondary-selected-count' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Null Case/, accessibleName: 'Select case 6', index: 5, countId: 'secondary-selected-count' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Empty ID Case/, accessibleName: 'Select case 7', index: 6, countId: 'secondary-selected-count' },
+    { tableName: 'Collision cases', rowName: /Synthetic Collision Reserved Case/, accessibleName: 'Select case all', index: 3, countId: 'collision-selected-count' },
+  ];
+
+  for (const { tableName, rowName, accessibleName, index, countId } of cases) {
+    const table = page.getByRole('table', { name: tableName, exact: true });
+    const rowCheckboxes = table.locator('tbody input[type="checkbox"]');
+    const selectAll = table.getByRole('checkbox', { name: 'Select all cases in this list' });
+    const count = page.getByTestId(countId);
+    const row = table.getByRole('row', { name: rowName });
+    const checkbox = row.getByRole('checkbox', { name: accessibleName, exact: true });
+    const label = row.locator('.govuk-checkboxes__label');
+
+    await expect(checkbox).not.toBeChecked();
+    expect(await checkbox.evaluate(input =>
+      input instanceof HTMLInputElement &&
+      input.labels?.length === 1 &&
+      input.labels[0]?.control === input &&
+      input.labels[0]?.closest('tr') === input.closest('tr')
+    )).toBe(true);
+
+    await label.click();
+    await expect(checkbox).toBeChecked();
+    await expect.poll(() => rowCheckboxes.evaluateAll(inputs =>
+      inputs.map(input => input instanceof HTMLInputElement && input.checked)
+    )).toEqual(Array.from({ length: tableName === 'Secondary cases' ? 8 : 4 }, (_, checkboxIndex) => checkboxIndex === index));
+    await expect(selectAll).not.toBeChecked();
+    await expect(count).toHaveText('1');
+
+    await label.click();
+    await expect(checkbox).not.toBeChecked();
+    await expect.poll(() => rowCheckboxes.evaluateAll(inputs =>
+      inputs.map(input => input instanceof HTMLInputElement && input.checked)
+    )).toEqual(Array(tableName === 'Secondary cases' ? 8 : 4).fill(false));
+    await expect(count).toHaveText('0');
+  }
+});
+
 
 test('case selection and select-all remain independent between list instances', async ({ page }) => {
   await page.goto('/case-list');

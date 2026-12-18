@@ -22,6 +22,23 @@ test('supplied control errors render and clear', async ({page}) => {
   await expect(page.locator('#priority-error, #case-notes-error, #supportingFile-error')).toHaveCount(0);
 });
 
+test('textarea edits survive supplied errors appearing and clearing', async ({page}) => {
+  const notes = page.getByRole('textbox', {name: 'Case notes', exact: true});
+  const value = 'Keep this edit';
+  await notes.fill(value);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('controls-value').innerText()).notes).toBe(value);
+
+  await page.getByRole('button', {name: 'Toggle supplied errors'}).click();
+  await expect(page.locator('#case-notes-error')).toHaveText('Error:Enter case notes');
+  await expect(notes).toHaveValue(value);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('controls-value').innerText()).notes).toBe(value);
+
+  await page.getByRole('button', {name: 'Toggle supplied errors'}).click();
+  await expect(page.locator('#case-notes-error')).toHaveCount(0);
+  await expect(notes).toHaveValue(value);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('controls-value').innerText()).notes).toBe(value);
+});
+
 test('valid date updates parent values and validity', async ({page}) => {
   const validDateSteps = /** @type {Array<[string, string, Record<string, string>]>} */ ([
     ['Day', '29', {hearing_day: '29', hearing_month: '', hearing_year: ''}],
