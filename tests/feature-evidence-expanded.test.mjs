@@ -6270,6 +6270,39 @@ test('Toolkit rich-text headings and empty paragraphs map pinned source cases wi
   assert.ok(expected.every(([groupId]) => ledger.groups.find(item => item.id === groupId)?.gaps.length > 0));
 });
 
+test('Toolkit visible rich-text safety maps only three current active source cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const evidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const spec = readFileSync(new URL('./editor/rich-text-visible-safety-parity.spec.ts', import.meta.url), 'utf8');
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts';
+  const sourceHash = '617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699';
+  const group = ledger.groups.find(item => item.id === 'toolkit-rich-text-visible-safety-parity');
+  const source = group?.legacy.find(item => item.path === path);
+  const feature = evidence.features.find(item => item.feature === 'Case editor: rich text');
+  const expected = [
+    [235, 'should reject unsafe HTML tags obfuscated with whitespace', 'Toolkit rich-text visible markup safety parity rejects obfuscated dangerous tag-like text in the mounted component form control'],
+    [259, 'should allow non-dangerous tag-like text containing whitespace', 'Toolkit rich-text visible markup safety parity allows ordinary tag-like text containing whitespace'],
+    [266, 'should reject event handler attributes entered as visible editor text', 'Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text']
+  ];
+
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 140, skipped: 0 }]);
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]),
+    expected.map(([line, scenario, id]) => [line, scenario, 'mapped', [id]]));
+  assert.deepEqual(group?.core.map(item => item.id), expected.map(item => item[2]));
+  for (const [, , id] of expected) {
+    assert.ok(contracts.editorUnit.required.includes(id));
+    assert.ok(required.includes(id));
+    assert.ok(feature?.contracts.editorUnit.includes(id));
+    assert.ok(spec.includes(`it('${String(id).replace('Toolkit rich-text visible markup safety parity ', '')}'`));
+  }
+  assert.match(group?.rationale ?? '', /Three exact active Toolkit cases/);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit StaffUser writer maps persisted-value cleanup for an empty control on blur', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
