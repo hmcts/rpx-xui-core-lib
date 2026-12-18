@@ -2,7 +2,7 @@
   {
     "id": "pagination",
     "selection": "6.0.3",
-    "conflict": "CommonLib 3.2.30 workspace peer ^3.2.1 excludes Toolkit/Core 6.0.3, the version locked by all three host profiles",
+    "conflict": "Current CommonLib 3.2.31 declares ngx-pagination ^3.2.1, which excludes Toolkit and Core 6.0.3; the three current host lockfiles select 6.0.3",
     "required_proof": "Core has local pagination API, event and bounds checks. Old-name facade peer metadata and native consumer pipe and event compatibility still require proof",
     "status": "blocked"
   },
@@ -23,8 +23,8 @@
   {
     "id": "zone",
     "selection": "0.15.1 supported initial core cohort",
-    "conflict": "The selected Core Angular 20 cohort requires Zone ~0.15.0, excluding the frozen hosts' 0.16.2/0.16.3",
-    "required_proof": "Explicit host alignment or supported framework cohort; no ignored peers",
+    "conflict": "Current Toolkit 7.4.34 and CommonLib 3.2.31 declare zone.js peers ^0.15.1 and ~0.15.1 respectively, while current Webapp, Manage Organisations and Approve Org locks resolve 0.16.2, 0.16.4 and 0.16.3. Core itself does not currently declare a zone.js peer; the 0.15.1 target is a prospective cohort decision.",
+    "required_proof": "Confirm whether the prospective cohort should align host Zone versions or adopt a supported peer range; test the chosen cohort without ignored peers",
     "status": "blocked"
   },
   {
@@ -72,7 +72,7 @@
   {
     "id": "moment-timezone",
     "selection": "0.6.2 prospective host target",
-    "conflict": "Toolkit 7.4.31 root uses ^0.6.2 while its published workspace peer ^0.5.31 excludes viewer ^0.6.2. Prospective 0.6.2 also differs from current Webapp 0.6.6 and Manage Org 0.6.4",
+    "conflict": "Current Toolkit 7.4.34 root selects ^0.6.2 while its published workspace peer ^0.5.31 excludes that range. Webapp and Manage Organisations also declare ^0.6.2 and lock 0.6.6 and 0.6.4 respectively.",
     "required_proof": "Direct date/timezone/format tests and explicit metadata/API adaptation",
     "status": "blocked"
   },
