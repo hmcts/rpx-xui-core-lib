@@ -1,0 +1,9 @@
+import { UserInfo } from './user-info.model';
+import { RoleAssignmentInfo } from './role-assignment-info.model';
+
+export interface UserDetails {
+  sessionTimeout: { idleModalDisplayTime: number; totalIdleTime: number };
+  canShareCases: boolean;
+  userInfo: UserInfo | null;
+  roleAssignmentInfo?: RoleAssignmentInfo[];
+}

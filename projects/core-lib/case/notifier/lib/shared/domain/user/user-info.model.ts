@@ -9,4 +9,10 @@ export interface UserInfo {
   active: boolean;
   roles: string[];
   roleCategories?: RoleCategory[];
+  sub?: string;
+  subname?: string;
+  iss?: string;
+  ssoProvider?: string;
+  token?: string;
+  name?: string;
 }

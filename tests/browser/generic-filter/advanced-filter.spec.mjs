@@ -138,20 +138,35 @@ test('CommonLib coverage filter cancel restores the last applied selection', asy
 });
 
 test('advanced filter required text and email reject invalid input before saving valid values', async ({ page }) => {
-  await page.goto('/generic-filter?mode=advanced&feature=text');
+  const storageKey = 'core-generic-filter-advanced-text';
+  await page.goto('/generic-filter?mode=advanced&feature=text&persistence=session');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.locator('#name-error')).toContainText('Enter at least three characters');
+  await expect(page.locator('#email-error')).toContainText('Enter an email');
+  await expect(result(page)).toHaveText('null');
+  expect(await page.evaluate(key => sessionStorage.getItem(key), storageKey)).toBeNull();
   await page.getByLabel('Name', { exact: true }).fill('Al');
   await page.getByLabel('Email', { exact: true }).fill('not-an-email');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.locator('#name-error')).toContainText('Enter at least three characters');
   await expect(page.locator('#email-error')).toContainText('Enter a valid email');
   await expect(result(page)).toHaveText('null');
+  expect(await page.evaluate(key => sessionStorage.getItem(key), storageKey)).toBeNull();
   await page.getByLabel('Name', { exact: true }).fill('Alex');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.locator('#name-error')).toHaveCount(0);
+  await expect(page.locator('#email-error')).toContainText('Enter a valid email');
+  await expect(result(page)).toHaveText('null');
+  expect(await page.evaluate(key => sessionStorage.getItem(key), storageKey)).toBeNull();
   await page.getByLabel('Email', { exact: true }).fill('alex@example.test');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual([
     { name: 'name', value: ['Alex'] },
     { name: 'email', value: ['alex@example.test'] },
   ]);
+  await expect(page.locator('#name-error')).toHaveCount(0);
+  await expect(page.locator('#email-error')).toHaveCount(0);
+  await expect(errors(page)).toHaveText('null');
   await page.reload();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Alex');
   await expect(page.getByLabel('Email', { exact: true })).toHaveValue('alex@example.test');
