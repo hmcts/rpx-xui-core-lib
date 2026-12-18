@@ -47,6 +47,7 @@ async function createForm(): Promise<{ fixture: ComponentFixture<InviteUserFormC
 
 it('Invitation form forwards exact input configuration, validation messages and form group to each child input', async () => {
   const { fixture, form } = await createForm();
+  expect(fixture.nativeElement.getAttribute('data-rpx-xui-core-component')).toBe('invite-user-form');
   const inputs = fixture.debugElement.queryAll(By.directive(GovUkInputStubComponent))
     .map(element => element.componentInstance as GovUkInputStubComponent);
 

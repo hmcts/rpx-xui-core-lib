@@ -238,7 +238,8 @@ async function runMatrix(mode = 'prospective') {
   const output = join(root, mode === 'current' ? 'test-results/compatibility-current' : 'test-results/compatibility');
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
-  assert.equal(process.versions.node, '24.22.2', 'Use the pinned Node24.22.2');
+  const requiredNodeVersion = (await readFile(join(root, '.nvmrc'), 'utf8')).trim();
+  assert.equal(process.versions.node, requiredNodeVersion, `Use Node ${requiredNodeVersion} from .nvmrc`);
   const manifest = await json('prospective-package.json');
   const ledger = await json('dependency-ledger.json');
   const profiles = await json('profiles.json');

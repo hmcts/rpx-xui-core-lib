@@ -12,6 +12,7 @@ function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'core-suite-completion-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const write = (path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
+  write('.nvmrc', `${process.versions.node}\n`);
   mkdirSync(join(root, 'scripts'));
   mkdirSync(join(root, 'tests/scheduled-browser'), { recursive: true });
   copyFileSync(new URL('./scheduled-browser/run.mjs', import.meta.url), join(root, 'tests/scheduled-browser/run.mjs'));
@@ -36,6 +37,14 @@ function run(t, failure = '') {
   const result = spawnSync(process.execPath, ['scripts/run-evidence-suite.mjs'], { cwd: root, env: { ...process.env, FAIL_STEP: failure }, encoding: 'utf8' });
   return { root, result, completion: join(root, 'test-results/lane-provenance/completion.json') };
 }
+
+test('scheduled browser runner enforces the Node version in the repository .nvmrc', t => {
+  const root = fixture(t);
+  writeFileSync(join(root, '.nvmrc'), '0.0.0\n');
+  const result = spawnSync(process.execPath, ['tests/scheduled-browser/run.mjs', 'firefox'], { cwd: root, encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Scheduled assurance requires Node 0\.0\.0 from \.nvmrc/);
+});
 
 test('suite supervisor records bound completion only after every mandatory post-step succeeds', t => {
   const { root, result, completion } = run(t);

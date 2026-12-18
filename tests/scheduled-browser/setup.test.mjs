@@ -17,6 +17,7 @@ test('focused setup creates metadata and invalidates stale completion before val
   const launch = mock.method(chromium, 'launch', async () => ({ browserType: () => chromium, version: () => 'synthetic-browser', close: async () => { closed = true; } }));
   try {
     writeFileSync(join(root, '.gitignore'), 'dist/\ntest-results/\n');
+    writeFileSync(join(root, '.nvmrc'), `${process.versions.node}\n`);
     writeFileSync(join(root, 'source.ts'), 'export const fixture = true;\n');
     const git = args => execFileSync('/usr/bin/git', args, { cwd: root, stdio: 'ignore' });
     git(['init', '--quiet']); git(['add', '.']);

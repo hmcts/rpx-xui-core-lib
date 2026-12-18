@@ -508,7 +508,7 @@
   },
   "core": {
     "id": "core",
-    "gitHead": "14d76b41896e73a676805045a7629ccc460fa256",
+    "gitHead": "dd4a7d283afecb3dfd542bb8cb50faec69bd64d9",
     "manager": "4.19.0",
     "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
     "manifest_packageManager": "yarn@4.19.0",

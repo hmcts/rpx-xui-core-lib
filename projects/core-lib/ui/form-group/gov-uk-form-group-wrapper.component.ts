@@ -9,6 +9,7 @@ import type { GovUiConfigModel } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
 * */
 @Component({
     selector: 'xuilib-gov-uk-form-group-wrapper',
+    host: {'data-rpx-xui-core-component': 'gov-uk-form-group-wrapper'},
     templateUrl: './gov-uk-form-group-wrapper.component.html',
     standalone: false
 })

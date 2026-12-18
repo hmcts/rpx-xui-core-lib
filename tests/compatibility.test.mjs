@@ -301,7 +301,7 @@ test('compatibility snapshots pin the currently fetched application master cohor
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
   const expectedHeads = {
-    core: '14d76b41896e73a676805045a7629ccc460fa256',
+    core: 'dd4a7d283afecb3dfd542bb8cb50faec69bd64d9',
     'rpx-xui-webapp': 'd2b42099e51b9bd3458483e174203796b47e0bf3',
     'rpx-xui-manage-organisations': 'e6c35acc9aa9cabbcdba7942511a1103080138c1',
     'rpx-xui-approve-org': '75a385b585d900cfb39f8b5c3d653d5a799ef6fd',
@@ -433,6 +433,7 @@ test('matrix CLI rejects invalid decisions and profiles before any host install'
     mkdirSync(join(dir, 'dist/core-lib'), { recursive: true });
     mkdirSync(join(dir, '.yarn/releases'), { recursive: true });
     mkdirSync(join(dir, 'projects/core-lib/node'), { recursive: true });
+    writeFileSync(join(dir, '.nvmrc'), readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8'));
     symlinkSync(fileURLToPath(new URL('../node_modules', import.meta.url)), join(dir, 'node_modules'));
 
     for (const file of ['package.json', 'yarn.lock', '.yarnrc.yml', 'projects/core-lib/package.json', 'projects/core-lib/ng-package.json', 'projects/core-lib/node/package.json']) cpSync(new URL(`../${file}`, import.meta.url), join(dir, file));

@@ -4,7 +4,7 @@ The private gallery uses GOV.UK Frontend 5.13.0, matching the current source lib
 
 These six Chromium snapshots cover the real public GOV.UK input in the private gallery: English and Welsh, each ordinary, focused and showing a validation error. The gallery's four-pixel capture gutter keeps the entire focus outline visible. Welsh cases switch Core to Cymraeg and wait for actual translated labels, hints and errors; browser locale alone does not satisfy that check. Translations are synthetic local fixtures, not a live service.
 
-Use Node24.22.2 and the checked-in Yarn4.19.0. Native Mac-arm64 validation does not require Docker:
+Use the Node version in `.nvmrc` (currently 24.24.0) and checked-in Yarn 4.19.0 for normal validation, including CI. The optional Linux visual container has a separately pinned Node 24.22.2 runtime and Linux-owned baselines; its command sets `CORE_VISUAL_EXPECTED_NODE_VERSION` explicitly:
 
 ```sh
 node scripts/core-yarn.mjs install --immutable
@@ -71,7 +71,7 @@ The following recipe supports a full Git clone or a linked worktree, including s
     test "$(node -p process.arch)" = x64
     node scripts/core-yarn.mjs install --immutable
     NODE_OPTIONS=--max-old-space-size=6144 node scripts/core-yarn.mjs build
-    CI=true NODE_OPTIONS=--max-old-space-size=6144 node scripts/core-yarn.mjs playwright test -c tests/visual/playwright.config.mjs --repeat-each=3
+    CI=true CORE_VISUAL_EXPECTED_NODE_VERSION=24.22.2 NODE_OPTIONS=--max-old-space-size=6144 node scripts/core-yarn.mjs playwright test -c tests/visual/playwright.config.mjs --repeat-each=3
   '
 )
 ```
