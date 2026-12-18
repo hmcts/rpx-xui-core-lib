@@ -70,6 +70,10 @@ Authenticated GitHub master refs were re-read for Core and all relevant source a
 
 The source-profile refresh records manifests, lockfiles and build configuration at the exact consumer heads above. It does not make the synthetic current-package matrix a consumer build or establish package adoption. The separate MC API profile remains derived from Webapp root inputs; no standalone deployed API artifact or matching repository was independently identified.
 
+### Core candidate profile pin refresh — 2026-12-18
+
+The synthetic Core profile and source-contract now pin the exact #453 candidate `dd4a7d283afecb3dfd542bb8cb50faec69bd64d9`, based on Core master `24f99f9963edf9c37cc02d2fa0e0c090ff6531a3`. The profile's source file hashes match those exact candidate bytes; no peer, identity, or install acceptance expectation changed. This refresh updates provenance only. The previously completed strict matrix report (`deca58c57018ec61cc20a121478415cc1aad55f22ba5e8d43f15d2e7fce65518`) remains bound to its original Core package and source snapshot; changing profile pins does not reattribute that report to #453 or its base. A new strict matrix run is still required after coordinated consumer validation.
+
 ## Design and contribution
 
 - [EXUI-5327](https://hmcts.atlassian.net/browse/EXUI-5327)

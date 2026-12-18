@@ -10,9 +10,13 @@ test.describe.configure({ mode: 'default' });
 test.beforeAll(async ({ browser }, testInfo) => {
   const profile = `${process.platform}-${process.arch}`;
   expect(['darwin-arm64', 'linux-x64'], 'Use an approved OS/architecture baseline; never reuse another platform PNG').toContain(profile);
-  const expectedNode = process.platform === 'darwin'
-    ? readFileSync(new URL('../../.nvmrc', import.meta.url), 'utf8').trim()
-    : '24.22.2';
+  const nodeOverride = process.env.CORE_VISUAL_EXPECTED_NODE_VERSION;
+  if (nodeOverride) {
+    expect(profile, 'the explicit Node override is only for the pinned Linux visual container').toBe('linux-x64');
+    expect(nodeOverride, 'the Linux visual container has one reviewed Node pin').toBe('24.22.2');
+  }
+  const expectedNode = (nodeOverride
+    || readFileSync(new URL('../../.nvmrc', import.meta.url), 'utf8').trim()).replace(/^v/, '');
   expect(process.version).toBe(`v${expectedNode}`);
   if (process.env.CI) expect(testInfo.config.updateSnapshots, 'CI must compare reviewed PNGs without authoring').toBe('none');
   await testInfo.attach('visual-platform', { body: JSON.stringify({ profile, node: process.version, browser: browser.version(),
