@@ -24,7 +24,7 @@ test('the release candidate declares its proposed prerelease and dual Angular pe
   const core = require('../projects/core-lib/package.json');
   assert.equal(core.name, '@hmcts/rpx-xui-core-lib');
   assert.equal(core.version, '0.1.0-alpha.1');
-  assert.notEqual(core.private, true);
+  assert.equal(Object.hasOwn(core, 'private'), false);
   assert.deepEqual(core.publishConfig, {
     access: 'public',
     registry: 'https://registry.npmjs.org/',
