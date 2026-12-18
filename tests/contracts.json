@@ -5558,6 +5558,15 @@
       "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker",
       "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
       "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+      "Manage case flags labels and keyboard selection retains the Welsh case-level translation and an empty party fallback from the source fixtures",
+      "Manage case flags labels and keyboard selection renders the source en case flag label as safe text",
+      "Manage case flags labels and keyboard selection renders the source en party flag label as safe text",
+      "Manage case flags labels and keyboard selection renders the source en child flag label as safe text",
+      "Manage case flags labels and keyboard selection renders the source en other flag label as safe text",
+      "Manage case flags labels and keyboard selection renders the source cy case flag label as safe text",
+      "Manage case flags labels and keyboard selection renders the source cy party flag label as safe text",
+      "Manage case flags labels and keyboard selection renders the source cy child flag label as safe text",
+      "Manage case flags labels and keyboard selection renders the source cy other flag label as safe text",
       "Manage case flags labels and keyboard selection returns null for a null label input",
       "Manage case flags labels and keyboard selection selects party names and case roles from the language-specific context",
       "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks",
@@ -7937,7 +7946,13 @@
       "Toolkit work-allocation user parity rejects a user with no roles",
       "Toolkit work-allocation user parity rejects case managers even when they also have an eligible role",
       "Toolkit work-allocation user parity rejects an unrelated caseworker role",
-      "Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"
+      "Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles",
+      "Toolkit rendered field read boundaries formats pence including zero and negative amounts and preserves date and time values",
+      "Toolkit rendered field read boundaries resolves explicit and persisted dynamic codes and formatted multi-selection",
+      "Toolkit rendered field read boundaries retains supported rich text structure, indentation and ordered-list numbering",
+      "Toolkit rendered field read boundaries renders plain text literally and preserves text-area line breaks",
+      "Toolkit rendered field read boundaries omits unrenderable money, absent dates and unknown dynamic codes",
+      "Toolkit rendered field read boundaries removes forbidden rich markup and attributes while retaining readable text"
     ]
   },
   "cookieBannerUnit": {

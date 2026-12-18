@@ -3321,6 +3321,18 @@ test('Toolkit case-flag source inventory matches its pinned group evidence', () 
   }
 });
 
+test('Toolkit localized manage-flag labels map every source case to required rendered evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = new Set(JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8')));
+  const source = ledger.groups.find(item => item.id === 'toolkit-case-flag-localized-labels')?.legacy
+    .find(item => item.path.endsWith('manage-case-flags-label-display.pipe.spec.ts'));
+  assert.equal(source?.sourceSpecSha256, 'd1733e37e6ce5fd3869b42cd4a93dcb550769da4748fe6eb680d6f1425c57991');
+  assert.deepEqual(source?.caseInventory, { active: 15, skipped: 0 });
+  assert.equal(source?.caseMappings.length, 15);
+  assert.ok(source.caseMappings.every(item => item.status === 'mapped' && item.coreIds.every(id => required.has(id))));
+  assert.equal(source.caseMappings.filter(item => item.coreIds.some(id => id.includes('renders the source '))).length, 8);
+});
+
 test('current Toolkit case-flag summary preserves source pins and separates display from unproven journeys', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
@@ -5769,14 +5781,14 @@ test('Toolkit Complex writer links binding, nested clearing and mandatory valida
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
-test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenarios and preserves read-boundary gaps', () => {
+test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenarios and registers rendered read boundaries', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-field-controls-browser-parity');
   /** @type {Array<[string, string, number, 'mapped' | 'partial']>} */
   const expectedSources = [
     ['playwright_tests/tests/field-boundary.negative.spec.ts', '54d1353a3678af3bd968103cc131cb88681ad15056200c63013665616cd64e4f', 2, 'partial'],
-    ['playwright_tests/tests/field-boundary.positive.spec.ts', '713dc86a93adf781a94e26ce7a9d28274a62e7e4ba729e213d45f60f04ba6a4a', 4, 'partial'],
+    ['playwright_tests/tests/field-boundary.positive.spec.ts', '713dc86a93adf781a94e26ce7a9d28274a62e7e4ba729e213d45f60f04ba6a4a', 4, 'mapped'],
     ['playwright_tests/tests/field-form.negative.spec.ts', '3517f1ed14691a1b3442b8fe75fa0ad20cdb318ee633e6482fff3eb00be8ad2e', 1, 'mapped'],
     ['playwright_tests/tests/field-form.positive.spec.ts', '2763dd8f0787ca2f3c523fd655e5f1dd56bf78e70303e3a947920e074fde6ab5', 1, 'mapped'],
     ['playwright_tests/tests/mandatory-fields.negative.spec.ts', '7c315b63da74d5cc4ac26fbb4cd0f441c79a1bef7896bfb4c623b7465f58a89a', 11, 'mapped'],
@@ -5801,8 +5813,48 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
     total += active;
   }
   assert.equal(total, 31);
-  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 24);
-  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 7);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 29);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 2);
+  const boundaryChecks = [
+    {
+      polarity: 'positive',
+      cases: [
+        [9, 'mapped', 'formats pence including zero and negative amounts and preserves date/time values',
+          'formats pence including zero and negative amounts and preserves date and time values'],
+        [17, 'mapped', 'resolves explicit and persisted dynamic codes and formatted multi-selection'],
+        [24, 'mapped', 'retains supported rich text structure, indentation and ordered-list numbering'],
+        [35, 'mapped', 'renders plain text literally and preserves text-area line breaks']
+      ]
+    },
+    {
+      polarity: 'negative',
+      cases: [
+        [5, 'mapped', 'omits unrenderable money, absent dates and unknown dynamic codes'],
+        [19, 'partial', 'removes executable rich markup and unsafe attributes while retaining readable text',
+          'removes forbidden rich markup and attributes while retaining readable text']
+      ]
+    }
+  ];
+  const boundaryIds = [];
+  for (const { polarity, cases } of boundaryChecks) {
+    const source = group?.legacy.find(item => item.path === `playwright_tests/tests/field-boundary.${polarity}.spec.ts`);
+    assert.equal(source?.runner, 'Pinned Toolkit Playwright browser suite at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+    const outcomes = cases.map(([line, status, scenario, title = scenario]) => {
+      const id = `Toolkit rendered field read boundaries ${title}`;
+      boundaryIds.push(id);
+      return [line, status, scenario, [id]];
+    });
+    assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.status, item.sourceScenario, item.coreIds]), outcomes);
+    if (polarity === 'negative') assert.match(source?.caseMappings[1].note ?? '', /execution side-effect sentinel/);
+  }
+  const boundaryFeature = mapping.features.find(item => item.feature === 'Toolkit rendered field read boundaries');
+  assert.deepEqual(boundaryFeature?.contracts.editorUnit, boundaryIds);
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  for (const id of boundaryIds) {
+    assert.equal(inventory.editorUnit.required.filter(item => item === id).length, 1, id);
+    assert.equal(requiredSpecs.filter(item => item === id).length, 1, id);
+    assert.equal(group?.core.filter(item => item.lane === 'editorUnit' && item.id === id).length, 1, id);
+  }
   for (const ref of group?.core ?? []) {
     const title = typeof ref.id === 'string' ? ref.id : ref.id.title;
     const required = ref.lane === 'browser' ? inventory.browser.required.some(item => item.title === title && (typeof ref.id === 'string' || item.projectName === ref.id.projectName))
@@ -5813,7 +5865,7 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
   }
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
-  assert.match(group?.gaps.join(' '), /Six read-boundary source scenarios remain partial/);
+  assert.match(group?.gaps.join(' '), /rich-markup read case remains partial for the Toolkit execution side-effect sentinel/);
   assert.match(group?.gaps.join(' '), /text-field blur case retains surrounding spaces/);
 });
 
