@@ -1,4 +1,4 @@
-import { Inject, Component, ComponentFactoryResolver, ComponentRef, Injector, Input, Type, OnChanges, OnInit, SimpleChanges, ViewChild, ViewContainerRef } from '@angular/core';
+import { Inject, Component, ComponentRef, Injector, Input, Type, OnChanges, OnInit, SimpleChanges, ViewChild, ViewContainerRef } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 import { plainToClassFromExist } from 'class-transformer';
 import { CaseField } from '../../../domain/definition';
@@ -27,8 +27,7 @@ export class FieldWriteComponent extends AbstractFieldWriteComponent implements 
   public fieldContainer: ViewContainerRef;
   private componentRef: ComponentRef<Record<string, unknown>>;
 
-  constructor(private readonly resolver: ComponentFactoryResolver,
-    @Inject(PALETTE_REGISTRY) registryToken: Type<PaletteRegistry>, injector: Injector) {
+  constructor(@Inject(PALETTE_REGISTRY) registryToken: Type<PaletteRegistry>, injector: Injector) {
     super();
     this.paletteService = injector.get(registryToken);
   }
@@ -41,7 +40,7 @@ export class FieldWriteComponent extends AbstractFieldWriteComponent implements 
     const componentClass = this.paletteService.getFieldComponentClass(this.caseField, true);
 
     const injector = Injector.create([], this.fieldContainer.parentInjector);
-    this.componentRef = this.resolver.resolveComponentFactory(componentClass).create(injector);
+    this.componentRef = this.fieldContainer.createComponent(componentClass, { injector });
 
     // Only Fixed list use plainToClassFromExist
     // Better performance
@@ -55,8 +54,6 @@ export class FieldWriteComponent extends AbstractFieldWriteComponent implements 
     if (this.caseField.field_type.id === 'AddressGlobal') {
       this.componentRef.instance['ignoreMandatory'] = true;
     }
-    this.fieldContainer.insert(this.componentRef.hostView);
-
     // EUI-3267.
     // Set up the flag for whether this can have a grey bar.
     this.canHaveGreyBar = this.caseField.show_condition && this.caseField.field_type.type !== 'Collection';
