@@ -1103,8 +1103,8 @@
                 "active": 2,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "Current allowlist and unsafe-link assertions pass in Core's browser-backed host. Keep this source file partial until the allowlist behavior is validated in a true server-rendering environment."
+              "disposition": "mapped",
+              "rationale": "Both active source cases have direct Core tests through the public SafeHtml entry, using the same allowed privacy-link and unsafe image/script fixtures. Server rendering, broader policy approval and consumer wiring remain separate."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
@@ -4989,8 +4989,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
-          "disposition": "partial",
-          "rationale": "Historical ReadFieldsFilter inventory before the later collection-context and nonmutation cases. Selected read-filter behaviors have Core evidence. See the newer source overlay for the current per-case dispositions.",
+          "disposition": "mapped",
+          "rationale": "All 23 active assertions in this pinned historical ReadFieldsFilter file have direct Core contract mappings; the later current-source overlay adds nine further mapped cases.",
           "sourceSpecSha256": "e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67",
           "caseInventory": {
             "active": 23,
@@ -5629,8 +5629,8 @@
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
-              "disposition": "partial",
-              "rationale": "The current crosswalk maps 29 active cases, with three partial cases retained. Seven of the nine added declarations have direct mappings.",
+              "disposition": "mapped",
+              "rationale": "All 32 active cases in this pinned current source file have direct Core contract mappings.",
               "sourceSpecSha256": "974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559",
               "caseInventory": {
                 "active": 32,
@@ -17059,49 +17059,6 @@
               "note": "Core asserts supported markup and visible text survive while script and event-handler content are removed; current link-specific behavior is covered by the separate SafeHtml and lifecycle mappings."
             }
           ]
-        },
-        {
-          "path": "projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts",
-          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
-          "sourceSpecSha256": "cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7",
-          "caseInventory": {
-            "active": 2,
-            "skipped": 0
-          },
-          "scenarios": [
-            "should render allowed html",
-            "should remove unsafe html"
-          ],
-          "caseMappings": [
-            {
-              "sourceScenario": "should render allowed html",
-              "coreIds": [
-                "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup",
-                {
-                  "projectName": "chromium",
-                  "title": "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
-                  "feature": "service-messages",
-                  "file": "tests/browser/service-messages/service-messages.spec.mjs"
-                }
-              ],
-              "status": "split-evidence",
-              "note": "The editor contract proves the allowed markup/safe href and unsafe href behavior at sanitizer output; the browser contract proves the same-origin rendered link retains its href and visible label."
-            },
-            {
-              "sourceScenario": "should remove unsafe html",
-              "coreIds": [
-                "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup",
-                {
-                  "projectName": "chromium",
-                  "title": "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
-                  "feature": "service-messages",
-                  "file": "tests/browser/service-messages/service-messages.spec.mjs"
-                }
-              ],
-              "status": "split-evidence",
-              "note": "The editor contract checks script/event-handler removal and retains safe sibling text; the browser contract checks unsafe anchor text remains visible with no href."
-            }
-          ]
         }
       ],
       "core": [
@@ -17126,10 +17083,9 @@
         "@hmcts/rpx-xui-core-lib/ui/service-messages"
       ],
       "disposition": "reuse",
-      "rationale": "Current CommonLib component and SafeHtml directive tests are recorded separately at the pinned source revision. The standalone lifecycle scenario is crosswalked only in common-lifecycle-service-message-display. The Core nullish-content assertion remains additional Core behavior rather than a current source case. The complete allowlist assertion is supplemental policy coverage and remains subject to owner approval; the server-document fallback is a Core portability contract, not a CommonLib source scenario.",
+      "rationale": "The current CommonLib message child assertions are grouped here. Its standalone SafeHtml directive cases are mapped in common-safe-html-directive-parity. Additional Core allowlist and server-document tests remain supplemental behavior, not wider source parity.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts"
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts"
       ],
       "owner": {
         "role": "common capability maintainer and SDET",
@@ -17141,6 +17097,72 @@
         "The current source suite does not assert Core nullish-content normalization as a separate case.",
         "Consumer application wiring, theme behavior and assistive-technology acceptance remain separate.",
         "The Core allowlist test records current sanitizer behavior but does not constitute CommonLib policy-owner approval."
+      ]
+    },
+    {
+      "id": "common-safe-html-directive-parity",
+      "family": "common",
+      "contract": "The public SafeHtml directive renders allowed markup and removes unsafe markup while retaining safe sibling text.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts",
+          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render allowed html",
+            "should remove unsafe html"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render allowed html",
+              "coreIds": [
+                "CommonLib SafeHtmlDirective public parity renders the pinned CommonLib allowed privacy link"
+              ],
+              "status": "mapped",
+              "note": "The Core public SafeHtml directive receives the exact pinned source privacy-policy link fixture and asserts its href and visible label."
+            },
+            {
+              "sourceScenario": "should remove unsafe html",
+              "coreIds": [
+                "CommonLib SafeHtmlDirective public parity removes unsafe HTML while keeping safe sibling text and attributes"
+              ],
+              "status": "mapped",
+              "note": "The Core public SafeHtml directive receives the source img/onerror, safe paragraph and script fixture and asserts both unsafe nodes are removed while safe text remains."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib SafeHtmlDirective public parity renders the pinned CommonLib allowed privacy link"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib SafeHtmlDirective public parity removes unsafe HTML while keeping safe sibling text and attributes"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/safe-html"
+      ],
+      "disposition": "reuse",
+      "rationale": "The two pinned CommonLib source assertions now map directly to the Core SafeHtml public entry using the same fixtures. The full tag allowlist, target-blank hardening and clear/replacement tests are additional Core contracts, not extra claimed CommonLib source cases.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts"
+      ],
+      "owner": {
+        "role": "CommonLib SafeHtml capability maintainer and Core security owner",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The exact source cases do not approve future allowlist changes or Terms-and-Conditions wiring.",
+        "Server-rendered behavior and consuming-app installation/provider acceptance remain separate gates."
       ]
     },
     {
@@ -35298,10 +35320,11 @@
             {
               "sourceScenario": "should remove dynamic list field if its value is null",
               "coreIds": [
-                "Read field filtering migration contract recognises selected dynamic-list values while filtering an empty dynamic list"
+                "Read field filtering migration contract omits a null dynamic-list selection in source-shaped hearing and metadata context"
               ],
-              "status": "partial",
-              "note": "Core omits an empty dynamic-list selection. The legacy case also uses form and metadata context."
+              "status": "mapped",
+              "note": "Core omits the null dynamic-list selection in the source-shaped hearing fixture while evaluating the sibling visibility with merged form and metadata context; retained IDs match source order.",
+              "sourceLine": 769
             },
             {
               "sourceScenario": "evaluates DATE_RANGE and SINGLE_DATE collection show conditions across parent render order (four parameter combinations)",
@@ -35333,11 +35356,11 @@
             {
               "sourceScenario": "preserves qualified collection conditions and explicitly hidden fields",
               "coreIds": [
-                "Read field filtering migration contract removes a collection parent prefix before evaluating a read-only row condition",
-                "Read field filtering migration contract Core read field pipe evaluates show conditions and marks hidden display fields"
+                "Read field filtering migration contract isolated collection show-condition context parity preserves a qualified collection condition beside an explicitly hidden date field"
               ],
-              "status": "partial",
-              "note": "Core separately proves prefix removal and hidden-field handling, but does not combine both assertions in the Toolkit row fixture."
+              "status": "mapped",
+              "note": "A single collection-row fixture exercises the qualified condition and explicit HIDDEN sibling together, with the source hidden vector preserved in order.",
+              "sourceLine": 719
             },
             {
               "sourceScenario": "hides date fields when a collection item has no date discriminator",
@@ -35374,10 +35397,11 @@
             {
               "sourceScenario": "does not mutate shared data when the collection parent value is empty",
               "coreIds": [
-                "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely"
+                "Read field filtering migration contract isolated collection show-condition context parity keeps frozen shared data unchanged when a collection parent value is empty"
               ],
-              "status": "partial",
-              "note": "The Core contract covers empty-parent fallback, but does not assert shared-data nonmutation for this empty-parent branch."
+              "status": "mapped",
+              "note": "The empty-parent fallback preserves child visibility while frozen shared data remains unchanged through the public form-control input.",
+              "sourceLine": 758
             }
           ]
         },
@@ -36078,6 +36102,18 @@
         {
           "lane": "editorUnit",
           "id": "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract omits a null dynamic-list selection in source-shaped hearing and metadata context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity preserves a qualified collection condition beside an explicitly hidden date field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract isolated collection show-condition context parity keeps frozen shared data unchanged when a collection parent value is empty"
         }
       ],
       "entryPoints": [

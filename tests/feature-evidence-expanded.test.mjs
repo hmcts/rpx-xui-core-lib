@@ -889,7 +889,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     ['projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts', ['39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts', ['50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5', { active: 3, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts', ['e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5', { active: 1, skipped: 0 }, 'mapped']],
-    ['projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts', ['cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7', { active: 2, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts', ['cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7', { active: 2, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts', ['099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9', { active: 23, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts', ['d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82', { active: 3, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts', ['5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846', { active: 2, skipped: 0 }, 'partial']],
@@ -942,6 +942,31 @@ test('CommonLib current-source overlay records verified wave-five and template-d
   assert.equal(addressGroup.disposition, 'redesign');
   assert.equal(addressGroup.owner.acceptance, 'pending');
   assert.equal(addressGroup.consumerAcceptance, 'pending');
+});
+
+test('CommonLib SafeHtml source cases map directly to the Core public directive', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts';
+  const sourceHash = 'cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7';
+  const group = ledger.groups.find(item => item.id === 'common-safe-html-directive-parity');
+  const source = group?.legacy[0];
+  const expected = [
+    ['should render allowed html', 'CommonLib SafeHtmlDirective public parity renders the pinned CommonLib allowed privacy link'],
+    ['should remove unsafe html', 'CommonLib SafeHtmlDirective public parity removes unsafe HTML while keeping safe sibling text and attributes']
+  ];
+  assert.equal(source?.path, sourcePath);
+  assert.equal(source?.runner, 'Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 2, skipped: 0 });
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.coreIds[0], item.status]),
+    expected.map(([scenario, id]) => [scenario, id, 'mapped']));
+  assert.deepEqual(group?.core.map(item => [item.lane, item.id]), expected.map(([, id]) => ['editorUnit', id]));
+  assert.deepEqual(group?.entryPoints, ['@hmcts/rpx-xui-core-lib/ui/safe-html']);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps.some(gap => /Server-rendered behavior/i.test(gap)));
+  const feature = mapping.features.find(item => item.feature === 'CommonLib SafeHtml public API');
+  assert.deepEqual(feature?.contracts.editorUnit.slice(0, 2), expected.map(([, id]) => id));
 });
 
 test('CommonLib SearchLocation adds the booking request branch without promoting the source case', () => {
@@ -4209,18 +4234,19 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     ['should return blank array if we sent blank array for complex field type', 'Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list'],
     ['retains Label fields with a label when keepEmpty is true', 'Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested'],
     ['should NOT filter out Complex which has a great-grand-child with value', 'Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild'],
-    ['should omit child fields with empty values (source line 392)', 'Complex field form binding renders populated parent-owned raw children and omits a child with no parent value']
+    ['should omit child fields with empty values (source line 392)', 'Complex field form binding renders populated parent-owned raw children and omits a child with no parent value'],
+    ['should remove dynamic list field if its value is null', 'Read field filtering migration contract omits a null dynamic-list selection in source-shaped hearing and metadata context']
   ];
   for (const [sourceScenario, coreId] of newlyMapped) {
     const mapping = group.legacy.flatMap(source => source.caseMappings).find(item => item.sourceScenario === sourceScenario);
     assert.equal(mapping?.status, 'mapped', sourceScenario);
     assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
   }
-  assert.deepEqual(counts, { mapped: 86, partial: 13, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 89, partial: 10, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
-test('Toolkit current ReadFieldsFilter source additions retain exact mappings and partial gaps', () => {
+test('Toolkit current ReadFieldsFilter source additions retain exact mapped cases', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts';
   const group = ledger.groups.find(item => item.id === 'toolkit-complex-field-render-and-filter-parity');
@@ -4239,21 +4265,23 @@ test('Toolkit current ReadFieldsFilter source additions retain exact mappings an
     'Read field filtering migration contract isolated collection show-condition context parity hides date fields when the collection item has no date discriminator',
     'Read field filtering migration contract isolated collection show-condition context parity keeps root conditions for a prefixed complex field outside a collection',
     'Read field filtering migration contract isolated collection show-condition context parity does not mutate shared form data when sibling values include undefined',
-    'Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value'
+    'Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value',
+    'Read field filtering migration contract isolated collection show-condition context parity preserves a qualified collection condition beside an explicitly hidden date field',
+    'Read field filtering migration contract isolated collection show-condition context parity keeps frozen shared data unchanged when a collection parent value is empty'
   ];
   const sourceHash = '974410ed83ab356335b12e50f19f340ca796579112759199118d811646a6a559';
   assert.equal(source.sourceSpecSha256, sourceHash);
   assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
   assert.deepEqual([baseline?.sourceSpecSha256, baseline?.caseInventory, baseline?.disposition],
-    ['e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67', { active: 23, skipped: 0 }, 'partial']);
+    ['e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67', { active: 23, skipped: 0 }, 'mapped']);
   assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory, current?.disposition],
-    [sourceHash, { active: 32, skipped: 0 }, 'partial']);
+    [sourceHash, { active: 32, skipped: 0 }, 'mapped']);
   assert.equal(source.caseInventory.active, 32);
   assert.equal(source.caseMappings.length, 32);
   assert.ok(expectedIds.every(id => group.core.some(item => item.id === id)));
   const newMappings = source.caseMappings.slice(-9);
-  assert.equal(newMappings.filter(item => item.status === 'mapped').length, 7);
-  assert.equal(newMappings.filter(item => item.status === 'partial').length, 2);
+  assert.equal(newMappings.filter(item => item.status === 'mapped').length, 9);
+  assert.equal(newMappings.filter(item => item.status === 'partial').length, 0);
   assert.equal(newMappings.filter(item => item.status === 'unmapped').length, 0);
   assert.ok(newMappings.every(item => item.coreIds.every(id => group.core.some(core => core.id === id))));
   assert.deepEqual(newMappings.map(({ sourceScenario, status, coreIds }) => ({ sourceScenario, status, coreIds })), [
@@ -4274,11 +4302,8 @@ test('Toolkit current ReadFieldsFilter source additions retain exact mappings an
     },
     {
       sourceScenario: 'preserves qualified collection conditions and explicitly hidden fields',
-      status: 'partial',
-      coreIds: [
-        'Read field filtering migration contract removes a collection parent prefix before evaluating a read-only row condition',
-        'Read field filtering migration contract Core read field pipe evaluates show conditions and marks hidden display fields'
-      ]
+      status: 'mapped',
+      coreIds: [expectedIds[10]]
     },
     {
       sourceScenario: 'hides date fields when a collection item has no date discriminator',
@@ -4302,8 +4327,8 @@ test('Toolkit current ReadFieldsFilter source additions retain exact mappings an
     },
     {
       sourceScenario: 'does not mutate shared data when the collection parent value is empty',
-      status: 'partial',
-      coreIds: ['Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely']
+      status: 'mapped',
+      coreIds: [expectedIds[11]]
     }
   ]);
 });
