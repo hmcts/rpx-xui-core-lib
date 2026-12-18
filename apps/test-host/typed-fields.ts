@@ -57,6 +57,7 @@ function dynamicMultiField(): CaseField {
 })
 class TypedFieldsGallery {
   readonly dynamicMode = new URLSearchParams(globalThis.location.search).get('mode') === 'dynamic';
+  readonly postcodeMode = new URLSearchParams(globalThis.location.search).get('mode') === 'postcode';
   readonly dynamicFields = this.dynamicMode ? [
     dynamicField('Dynamic list', 'Dynamic list', 'DynamicList', null),
     dynamicField('Dynamic radio', 'Dynamic radio', 'DynamicRadioList', null),
@@ -65,7 +66,8 @@ class TypedFieldsGallery {
   readonly editable = [field('amount', 'Amount', 'MoneyGBP', '1230'), field('quantity', 'Quantity', 'Number', '2'),
     field('decision', 'Decision', 'YesOrNo', false), field('route', 'Route', 'FixedRadioList', 'a'),
     field('neighbour', 'Neighbour route', 'FixedRadioList', 'a'), field('options', 'Required options', 'MultiSelectList', []),
-    ...this.dynamicFields];
+    ...this.dynamicFields,
+    ...(this.postcodeMode ? [field('advanced-postcode', 'Postcode', 'Postcode', '')] : [])];
   readonly fields = [...this.editable, field('safe', 'Unrelated note', 'Text', 'Keep this note', false)];
   readonly form = new FormGroup<Record<string, AbstractControl>>({ safe: new FormControl('Keep this note') });
   submission: object | null = null;

@@ -99,6 +99,7 @@ i18n|locale switches reuse persisted translations across English and page reload
 i18n|a translation HTTP failure returns the source fallback without caching and retries successfully
 i18n|a malformed Welsh response falls back without caching and retries successfully
 i18n|a late Welsh response preserves English and is reused after switching back
+i18n|a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry
 i18n|local gallery translates through its own synthetic service
 i18n|local gallery demonstrates a synthetic service failure
 i18n|local translation endpoint validates requests
@@ -448,6 +449,7 @@ collection-editor|collection editing adds and removes a draft without changing s
 typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
 typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
 typed-fields|typed dynamic choices bind source options and preserve selected option objects
+typed-fields|typed Postcode control binds its entered value to the owning form
 typed-fields|typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection
 typed-fields|typed dynamic multi-select restores formatted option data and edits full values
 typed-fields|typed dynamic multi-select preserves explicit selected values over formatted data
