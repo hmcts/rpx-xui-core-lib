@@ -19,7 +19,7 @@ The `/ui/accessibility` entry provides the original CommonLib accessibility stat
 
 ## Get started
 
-Use Node **24.22.2** from `.nvmrc` and the checked-in Yarn release. With asdf:
+Use the Node version declared in `.nvmrc` and the checked-in Yarn release. With asdf:
 
 ```sh
 core_node_path=$(asdf where nodejs "$(cat .nvmrc)")

@@ -2,7 +2,7 @@
 
 ## Develop locally
 
-Use Node **24.22.2** from `.nvmrc` and the checked-in Yarn release. With asdf:
+Use the Node version declared in `.nvmrc` and the checked-in Yarn release. With asdf:
 
 ```sh
 core_node_path=$(asdf where nodejs "$(cat .nvmrc)")
@@ -16,7 +16,7 @@ node scripts/core-yarn.mjs rebuild &&
 node scripts/core-yarn.mjs playwright install chromium
 ```
 
-With nvm, run `nvm use` instead. Confirm Node prints `v24.22.2`. `core-yarn.mjs` follows `yarnPath` from `.yarnrc.yml`; immutable install does not change the lockfile.
+With nvm, run `nvm use` instead. Confirm `node --version` matches `.nvmrc`. `core-yarn.mjs` follows `yarnPath` from `.yarnrc.yml`; immutable install does not change the lockfile.
 
 Angular's compiler cache uses LMDB. The workspace resolves `lmdb` and all seven platform binaries to 3.5.11 as one exact upstream release cohort: on macOS arm64 with Node 24.22.2, the 3.4.2 binary aborts during cache teardown before editor tests run. Keep the seven `@lmdb/*` resolutions aligned with `lmdb` when changing this workaround. It is development-tooling only and is not imported by the published Core entries.
 

@@ -87,7 +87,8 @@ async function availableLocalPort() {
 }
 
 try {
-  assert.equal(process.versions.node, '24.22.2', 'Run with the pinned Node 24.22.2');
+  const requiredNodeVersion = (await readFile(join(root, '.nvmrc'), 'utf8')).trim();
+  assert.equal(process.versions.node, requiredNodeVersion, `Run with Node ${requiredNodeVersion} from .nvmrc`);
   const builtSnapshot = requireBuiltSourceSnapshot(root);
   scratch = await realpath(await mkdtemp(join(tmpdir(), 'core-lib-package-')));
   env.YARN_GLOBAL_FOLDER = join(scratch, 'yarn-global');

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 test.use({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, colorScheme: 'light',
   timezoneId: 'Europe/London', reducedMotion: 'reduce', video: 'off', trace: 'retain-on-failure' });
@@ -9,7 +10,10 @@ test.describe.configure({ mode: 'default' });
 test.beforeAll(async ({ browser }, testInfo) => {
   const profile = `${process.platform}-${process.arch}`;
   expect(['darwin-arm64', 'linux-x64'], 'Use an approved OS/architecture baseline; never reuse another platform PNG').toContain(profile);
-  expect(process.version).toBe('v24.22.2');
+  const expectedNode = process.platform === 'darwin'
+    ? readFileSync(new URL('../../.nvmrc', import.meta.url), 'utf8').trim()
+    : '24.22.2';
+  expect(process.version).toBe(`v${expectedNode}`);
   if (process.env.CI) expect(testInfo.config.updateSnapshots, 'CI must compare reviewed PNGs without authoring').toBe('none');
   await testInfo.attach('visual-platform', { body: JSON.stringify({ profile, node: process.version, browser: browser.version(),
     viewport: '1280x800', scale: 1, font: 'GDS Transport', scope: 'Private gallery foundation; not every consumer theme' }, null, 2), contentType: 'application/json' });

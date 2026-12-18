@@ -9,7 +9,7 @@ Each engine must discover and pass every functional browser contract in `tests/c
 Run one engine locally after the ordinary immutable installation and build:
 
 ```sh
-node --version # v24.22.2
+node --version # must match .nvmrc
 node .yarn/releases/yarn-4.19.0.cjs install --immutable
 node .yarn/releases/yarn-4.19.0.cjs build
 node tests/scheduled-browser/run.mjs firefox

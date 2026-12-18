@@ -73,7 +73,8 @@ async function availablePort() {
 
 let initialSource;
 try {
-  assert.equal(process.versions.node, '24.22.2', 'Run with the repository-pinned Node 24.22.2');
+  const requiredNodeVersion = (await readFile(join(root, '.nvmrc'), 'utf8')).trim();
+  assert.equal(process.versions.node, requiredNodeVersion, `Run with Node ${requiredNodeVersion} from .nvmrc`);
   initialSource = sourceSnapshot(root);
 
   const legacyArchive = await readFile(join(fixture, provenance.package.archive));

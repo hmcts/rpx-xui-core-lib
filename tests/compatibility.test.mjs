@@ -433,6 +433,7 @@ test('matrix CLI rejects invalid decisions and profiles before any host install'
     mkdirSync(join(dir, 'dist/core-lib'), { recursive: true });
     mkdirSync(join(dir, '.yarn/releases'), { recursive: true });
     mkdirSync(join(dir, 'projects/core-lib/node'), { recursive: true });
+    writeFileSync(join(dir, '.nvmrc'), readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8'));
     symlinkSync(fileURLToPath(new URL('../node_modules', import.meta.url)), join(dir, 'node_modules'));
 
     for (const file of ['package.json', 'yarn.lock', '.yarnrc.yml', 'projects/core-lib/package.json', 'projects/core-lib/ng-package.json', 'projects/core-lib/node/package.json']) cpSync(new URL(`../${file}`, import.meta.url), join(dir, file));

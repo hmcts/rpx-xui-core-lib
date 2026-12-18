@@ -8,8 +8,9 @@ import { withEvidenceRunLock } from '../../scripts/evidence-run-lock.mjs';
 import { selectEngineOutput, requiredJourneys, verifyMatrixReport } from './contracts.mjs';
 
 assert.equal(process.argv.length, 3, 'Usage: node tests/scheduled-browser/run.mjs chromium|firefox|webkit');
-assert.equal(process.version, 'v24.22.2', 'Scheduled assurance requires Node24.22.2');
 const root = process.cwd();
+const requiredNodeVersion = readFileSync(resolve(root, '.nvmrc'), 'utf8').trim();
+assert.equal(process.versions.node, requiredNodeVersion, `Scheduled assurance requires Node ${requiredNodeVersion} from .nvmrc`);
 const { engine, directory } = selectEngineOutput(process.argv[2], root);
 await withEvidenceRunLock(root, async execute => {
   const sourceSnapshot = requireBuiltSourceSnapshot(root);

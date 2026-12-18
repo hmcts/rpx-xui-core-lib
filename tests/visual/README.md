@@ -4,7 +4,7 @@ The private gallery uses GOV.UK Frontend 5.13.0, matching the current source lib
 
 These six Chromium snapshots cover the real public GOV.UK input in the private gallery: English and Welsh, each ordinary, focused and showing a validation error. The gallery's four-pixel capture gutter keeps the entire focus outline visible. Welsh cases switch Core to Cymraeg and wait for actual translated labels, hints and errors; browser locale alone does not satisfy that check. Translations are synthetic local fixtures, not a live service.
 
-Use Node24.22.2 and the checked-in Yarn4.19.0. Native Mac-arm64 validation does not require Docker:
+Use the Node version in `.nvmrc` (currently 24.24.0) and the checked-in Yarn 4.19.0 for native Mac-arm64 validation. The optional Linux container uses its separately pinned Node 24.22.2 runtime and Linux-owned baselines:
 
 ```sh
 node scripts/core-yarn.mjs install --immutable
