@@ -40,6 +40,34 @@ test('contact details show optional fields and translate labels', async ({ page 
   await page.unrouteAll({ behavior: 'wait' });
 });
 
+test('contact details translate text values and preserve phone, email, and contact destinations', async ({ page }) => {
+  await page.goto('/contact');
+  const contact = page.locator('xuilib-contact-details');
+  await page.getByRole('button', { name: 'Show contact' }).click();
+  await expect(contact.getByRole('heading', { name: 'Help desk' })).toBeVisible();
+
+  const translations = {
+    'Help desk': 'Canolfan gymorth',
+    Open: 'Ar agor',
+    'Support site': 'Safle cymorth',
+    'Monday to Friday': 'Dydd Llun i ddydd Gwener',
+  };
+  await page.route('**/translations/cy', route => route.fulfill({ json: { translations } }));
+  const translatedResponse = page.waitForResponse(response =>
+    response.url().endsWith('/translations/cy')
+      && response.request().postDataJSON()?.phrases?.includes('Monday to Friday'),
+  );
+  await page.getByRole('button', { name: 'Cymraeg' }).click();
+  expect((await translatedResponse).status()).toBe(200);
+
+  await expect(contact.getByRole('heading', { name: 'Canolfan gymorth' })).toBeVisible();
+  await expect(contact.locator('.hmcts-badge')).toHaveText('Ar agor');
+  await expect(contact.getByRole('link', { name: 'Safle cymorth' })).toHaveAttribute('href', 'https://example.test/help');
+  await expect(contact.locator('.phone')).toHaveText('Phone: 0300 123 4567');
+  await expect(contact.locator('.opening-times')).toHaveText('Opening times: Dydd Llun i ddydd Gwener');
+  await expect(contact.getByRole('link', { name: 'help@example.test' })).toHaveAttribute('href', 'mailto:help@example.test');
+});
+
 test('contact links are keyboard reachable and remain accessible through data changes', async ({ page, browserName }) => {
   await page.goto('/contact');
   await expect(page.getByRole('button', { name: 'Show contact' })).toBeVisible();

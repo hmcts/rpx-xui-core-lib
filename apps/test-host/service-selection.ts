@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
 import { Component, importProvidersFrom } from '@angular/core';
-import { FormArray, FormGroup } from '@angular/forms';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
 import { FindServiceModule } from '@hmcts/rpx-xui-core-lib/ui/find-service';
@@ -15,13 +15,26 @@ const serviceOptions: FilterConfigOption[] = [
   { key: 'civil-damages', label: 'Civil damages' },
 ];
 
+const alphaService = { key: 'alpha', label: 'Alpha service' };
+const preselectedServiceOptions: FilterConfigOption[] = [
+  alphaService,
+  { key: 'civil', label: 'Civil Money Claims' },
+  { key: 'family', label: 'Family Public Law' },
+];
+
 @Component({
   selector: 'core-test-host',
   imports: [JsonPipe, FindServiceModule, SearchServiceModule],
   template: `
     <main>
       <h1>Service selection</h1>
-      @if (directSearchMode) {
+      @if (preselectedSearchMode) {
+        <label for="core-direct-service-search">Search services</label>
+        <exui-search-service inputId="core-direct-service-search" [options]="preselectedServiceOptions"
+          [selectedOptions]="preselectedServices.value" [showAutocomplete]="true" [(searchTerm)]="directSearchTerm"
+          (optionChanged)="selectPreselectedService($event)" />
+        <pre data-testid="services-value">{{ preselectedServices.value | json }}</pre>
+      } @else if (directSearchMode) {
         <label for="core-direct-service-search">Search service</label>
         <exui-search-service inputId="core-direct-service-search" [options]="serviceOptions"
           [selectedOptions]="noSelectedServices" [showAutocomplete]="true" [(searchTerm)]="directSearchTerm" />
@@ -46,6 +59,9 @@ class ServiceSelectionGallery {
   readonly serviceOptions = serviceOptions;
   readonly noSelectedServices: FilterConfigOption[] = [];
   readonly directSearchMode = new URLSearchParams(window.location.search).has('directSearch');
+  readonly preselectedSearchMode = new URLSearchParams(window.location.search).get('directSearch') === 'preselected';
+  readonly preselectedServiceOptions = preselectedServiceOptions;
+  readonly preselectedServices = new FormControl<FilterConfigOption[]>([alphaService], { nonNullable: true });
   directSearchTerm = '';
   readonly field: FilterFieldConfig;
   disabled: boolean | null;
@@ -59,6 +75,14 @@ class ServiceSelectionGallery {
       enableAddButton: !single, options: serviceOptions.map(option => ({ ...option })),
     };
     this.disabled = params.get('disabled') === 'false' ? false : null;
+  }
+
+  selectPreselectedService(service: FilterConfigOption): void {
+    const selected = this.preselectedServices.value;
+    if (service && !selected.some(option => option.key === service.key)) {
+      this.preselectedServices.setValue([...selected, service]);
+    }
+    this.directSearchTerm = '';
   }
 
   submit(event: SubmitEvent): void {

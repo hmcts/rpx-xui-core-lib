@@ -25,7 +25,8 @@ it('Invitation forwards permission errors and preselects each role independently
   const roles = new FormGroup({
     'pui-case-manager': new FormControl(false),
     'pui-user-manager': new FormControl(false),
-    'pui-organisation-manager': new FormControl(false)
+    'pui-organisation-manager': new FormControl(false),
+    'pui-finance-manager': new FormControl(false)
   });
   const error = { isInvalid: true, messages: ['Choose at least one permission'] };
   const fixture = TestBed.createComponent(InviteUserPermissionComponent);
@@ -70,4 +71,13 @@ it('Invitation forwards permission errors and preselects each role independently
       .toEqual([role]);
     fixture.componentRef.setInput(input, false);
   }
+
+  fixture.componentRef.setInput('isPuiCaseManager', true);
+  fixture.componentRef.setInput('isPuiUserManager', true);
+  fixture.componentRef.setInput('isPuiOrganisationManager', false);
+  fixture.detectChanges();
+
+  expect(checkboxes.map(({ component }) => component.isChecked)).toEqual([true, true, false]);
+  expect(checkboxes.map(({ nativeInput }) => nativeInput.checked)).toEqual([true, true, false]);
+  for (const { component } of checkboxes) expect(component.group).toBe(roles);
 });

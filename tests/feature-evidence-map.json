@@ -98,6 +98,9 @@
           "Rich text migration contract stores an empty string after all editor text is deleted",
           "Rich text migration contract preserves intentional blank paragraphs in the saved form value",
           "Rich text migration contract rejects an unsafe URL shown as editor text but accepts ordinary Welsh text",
+          "Toolkit rich-text visible markup safety parity rejects obfuscated dangerous tag-like text in the mounted component form control",
+          "Toolkit rich-text visible markup safety parity allows ordinary tag-like text containing whitespace",
+          "Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text",
           "Rich text migration contract pastes a rich URL as plain text without creating link markup",
           "Rich text migration contract pastes nested Word numbered lists with their ordered marker styles into the saved form value",
           "Rich text visible-markup validation recognizes rejected tag text across ASCII control and space without rejecting ordinary Welsh prose",
@@ -661,6 +664,11 @@
           {
             "projectName": "chromium",
             "title": "contact details show optional fields and translate labels",
+            "feature": "contact"
+          },
+          {
+            "projectName": "chromium",
+            "title": "contact details translate text values and preserve phone, email, and contact destinations",
             "feature": "contact"
           },
           {
@@ -2611,6 +2619,7 @@
           "Query details migration contract reports an external user response without claiming the query is closed",
           "Query details migration contract uses an empty service-specific configuration and ignores case views without a jurisdiction",
           "Query list item migration contract derives closed, responded and awaiting states from the thread before legacy indexes",
+          "Query list item migration contract propagates a deeply nested closed child and clears that state when reopened",
           "Query list item migration contract recognises staff markers using the explicit value, message type, then legacy index",
           "Query list item migration contract resolves latest nested submission, last author and staff status",
           "Query list item migration contract returns response author and date according to the thread shape",
@@ -3448,6 +3457,7 @@
           "DateFormatter Toolkit parity should handle invalid dates",
           "Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty",
           "Complex field form binding renders the configured legal adviser label with a nested StaffUser value",
+          "Complex field form binding interpolates dotted child labels from the top-level form in the complex table",
           "Complex field form binding shows complex date children using their parent scoped show conditions",
           "CYA label filtering keeps a root Label field while filtering Label children from complex values",
           "Email read-only field migration contracts renders the supplied address as a mailto link",
@@ -3640,6 +3650,9 @@
           "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
           "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state",
           "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally",
+          "Case flag summary rendered contracts renders the saved external Manage reason 'with a saved English comment'",
+          "Case flag summary rendered contracts renders the saved external Manage reason 'without Welsh detail rows'",
+          "Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason",
           "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
           "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases",
           "Case flag summary migration contract uses the selected update flag and overlays the current status and form values",
@@ -5044,6 +5057,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "case list labels select only their row for ambiguous and fallback case IDs",
+            "feature": "case-list"
+          },
+          {
+            "projectName": "chromium",
             "title": "case selection and select-all remain independent between list instances",
             "feature": "case-list"
           },
@@ -5177,6 +5195,10 @@
           {
             "projectName": "chromium",
             "title": "service selection adds a pointer-selected service and clears the search"
+          },
+          {
+            "projectName": "chromium",
+            "title": "service search preserves a preselected service and appends the pointer-selected option"
           },
           {
             "projectName": "chromium",
@@ -5574,6 +5596,11 @@
           {
             "projectName": "chromium",
             "title": "supplied control errors render and clear",
+            "feature": "form-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "textarea edits survive supplied errors appearing and clearing",
             "feature": "form-controls"
           },
           {
@@ -6576,7 +6603,8 @@
           "Markdown links in substituted case labels renders an interpolated HTML anchor as text rather than a clickable external link",
           "Markdown links in substituted case labels does not change placeholder interpolation outside Markdown label rendering",
           "Markdown invalid URL fallback keeps surrounding label text when a bare URL has an invalid host",
-          "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href"
+          "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href",
+          "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
         ]
       }
     },
@@ -6700,6 +6728,10 @@
           "Judicial writer real control lifecycle replaces both serialized identities when a second real autocomplete option is selected",
           "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete",
           "Judicial writer real control lifecycle hydrates a saved personal code only once and displays its real name without replacing host identity data",
+          "Judicial writer real control lifecycle skips saved-user hydration when the persisted personal code is null",
+          "Judicial writer real control lifecycle ignores a direct load with a null personal code and keeps the empty control",
+          "Judicial writer real control lifecycle displays only available name and email values in the selected input",
+          "Judicial writer real control lifecycle renders actual autocomplete options without placeholders for missing names or emails",
           "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal",
           "Judicial writer real control lifecycle cancels an older valid search and keeps only the newer actual options selectable",
           "Judicial writer real control lifecycle replaces the auxiliary control on remount and ignores changes to the removed control",
@@ -8704,6 +8736,18 @@
             "title": "shows cancelled service request details with no amount left to pay in WaysToPay",
             "file": "tests/editor/runner.spec.mjs"
           }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit internal-user parity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit internal-user parity rejects missing user details",
+          "Toolkit internal-user parity accepts a user with no roles",
+          "Toolkit internal-user parity rejects a case manager",
+          "Toolkit internal-user parity rejects a judge role",
+          "Toolkit internal-user parity accepts an unrelated role"
         ]
       }
     },
