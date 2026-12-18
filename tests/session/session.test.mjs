@@ -123,6 +123,19 @@ test('Timeout Notifications converts milliseconds and retains its idle, keepaliv
   assert.equal(interruptEvents(interrupts[1]), 'mousedown keydown DOMMouseScroll mousewheel touchstart touchmove scroll');
 });
 
+test('Timeout Notifications reset watches again without emitting an event', () => {
+  const context = idleContext();
+  const service = createServices(context).notifications;
+  const events = [];
+  service.notificationOnChange().subscribe(value => events.push(value));
+  service.initialise({ idleModalDisplayTime: 60_000, totalIdleTime: 900_000 });
+
+  service.reset();
+
+  assert.equal(context.calls.filter(([name]) => name === 'watch').length, 2);
+  assert.deepEqual(events, []);
+});
+
 test('Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources', () => {
   const context = idleContext();
   const service = createServices(context).notifications;

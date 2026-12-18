@@ -1261,12 +1261,13 @@
         },
         {
           "path": "playwright_tests/smoke/translation-language.spec.ts",
-          "disposition": "mapped",
+          "disposition": "partial",
           "sourceSpecSha256": "11ea635acfbf62212868e246988481b360052330aef48b7e0254e95e82ad65c8",
           "caseInventory": {
             "active": 2,
             "skipped": 0
-          }
+          },
+          "rationale": "The two parameterized source cases observe delayed 200/500 responses after a language switch. Core adds a rendered delayed-500 check for its existing no-cache policy, but this is not assertion-level parity: Core intentionally does not cache failed translations, while source behavior and capability-owner acceptance remain unresolved."
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/helpers/match-case/match-case.helper.spec.ts",
@@ -6284,9 +6285,9 @@
         {
           "path": "src/auth/models/strategy.class.spec.ts",
           "disposition": "mapped",
-          "sourceSpecSha256": "5c81b584e171fece7788a87bb941c40f4d326a1a48d80c66231fe9133d749cd4",
+          "sourceSpecSha256": "6c28e5058e13322624dcbc05db6e3a37396eee94d59a381feb0220915768e110",
           "caseInventory": {
-            "active": 4,
+            "active": 6,
             "skipped": 0
           }
         },
@@ -9451,6 +9452,10 @@
           "path": "projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
           "runner": "Angular CLI Karma/Jasmine library unit suite (pinned source test)",
           "sourceSpecSha256": "6857ef46fd17cfd37e96fd5a4488a72de8fab9c9118fad17bdf4a3ba1d9557c0",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
           "scenarios": [
             "should configure idle timing, interrupts and the default keepalive and start watching",
             "should use a positive custom keepalive interval unchanged",
@@ -9459,6 +9464,16 @@
             "should emit exact sign-out and keep-alive payloads",
             "should watch once more without notifying when reset",
             "should stop idle, clear interrupts and prevent all later notifications on close"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should watch once more without notifying when reset",
+              "coreIds": [
+                "Timeout Notifications reset watches again without emitting an event"
+              ],
+              "status": "mapped",
+              "note": "The Core contract subscribes to the public notification stream before initialise and reset, then asserts reset adds one watch and emits no event."
+            }
           ]
         }
       ],
@@ -9477,6 +9492,10 @@
         },
         {
           "lane": "unit",
+          "id": "Timeout Notifications reset watches again without emitting an event"
+        },
+        {
+          "lane": "unit",
           "id": "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources"
         },
         {
@@ -9489,10 +9508,10 @@
         "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"
       ],
       "disposition": "redesign",
-      "rationale": "All seven pinned TimeoutNotificationsService scenarios map to required Core service tests. Existing configuration coverage proves a positive custom interval, reset adds exactly one watch without events, and the event contract covers default keepalive, exact final-second output, sign-out, keep-alive, deduplication and closure. The added return-value assertion proves a countdown is emitted again after its formatted value changes. Manage Session uses a redesigned public state stream; its timed reset remains covered at 249/250 ms.",
+      "rationale": "All seven pinned TimeoutNotificationsService scenarios map to required Core service tests. The reset scenario has its own direct contract: a subscriber observes no event while reset starts one additional watch. Existing configuration coverage proves a positive custom interval, and the event contract covers default keepalive, exact final-second output, sign-out, keep-alive, deduplication and closure. The return-value assertion proves a countdown is emitted again after its formatted value changes. Manage Session uses a redesigned public state stream; its timed reset remains covered at 249/250 ms.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
         "tests/session/session.test.mjs",
         "tests/feature-evidence-map.json"
       ],
@@ -39034,21 +39053,21 @@
       "legacy": [
         {
           "path": "playwright_tests/tests/advanced-fields.positive.spec.ts",
-          "runner": "Toolkit Playwright at pinned source revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Toolkit Playwright at pinned source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "16d88048192b6dd2d4f58167cd1ea49bf2634414593e5e0673582dbcfaca05cd",
           "caseInventory": {
             "active": 4,
             "skipped": 0
           },
           "scenarios": [
-            "binds postcode and dynamic list controls (only the DynamicList, DynamicRadioList and DynamicMultiSelectList assertions are mapped here)",
+            "binds postcode and dynamic list controls (Postcode assertion mapped separately; dynamic selection assertions mapped here)",
             "preserves formatted dynamic multi-select values through editing",
             "preserves explicit dynamic multi-select values through editing"
           ]
         },
         {
           "path": "playwright_tests/tests/advanced-fields.negative.spec.ts",
-          "runner": "Toolkit Playwright at pinned source revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Toolkit Playwright at pinned source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "8933f6e4f0b461fd5a2eba7017b62f91faacd643bccd1d8fb8607e4a5c660e67",
           "caseInventory": {
             "active": 1,
@@ -39065,6 +39084,13 @@
           "id": {
             "projectName": "chromium",
             "title": "typed dynamic choices bind source options and preserve selected option objects"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "typed Postcode control binds its entered value to the owning form"
           }
         },
         {
@@ -39099,8 +39125,8 @@
       "disposition": "reuse",
       "rationale": "The browser contracts drive the actual public ccd-field-write components using source list_items and inspect the live form values, including full {code,label} objects for DynamicMultiSelectList. The mandatory dropdown test checks its own control validity and placeholder recovery. The existing CaseEdit unit contract separately proves DynamicList code-to-option payload serialization; it is included as complementary Core evidence, not as a claim that the Advanced Fields Playwright test exercises submitForm.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/advanced-fields.positive.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/advanced-fields.negative.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/playwright_tests/tests/advanced-fields.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/playwright_tests/tests/advanced-fields.negative.spec.ts",
         "tests/browser/typed-fields/typed-fields.spec.mjs",
         "apps/test-host/typed-fields.ts",
         "tests/editor/case-submit-data.spec.ts",
@@ -39113,7 +39139,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Postcode assertions and separate RichTextArea scenario in advanced-fields.positive.spec.ts are outside this mapping. The Core host does not claim a Postcode or rich-text parity result from these dynamic-control tests.",
+        "The separate RichTextArea scenario in advanced-fields.positive.spec.ts is outside this mapping. The Postcode assertion is covered by its own rendered Core contract.",
         "Consumer field-definition integration and Toolkit owner acceptance remain pending."
       ]
     },
@@ -63900,6 +63926,64 @@
       "gaps": [
         "The optional and mandatory writer behaviors are exercised in separate synthetic forms. The source demo also mounts both under one FormGroup.",
         "The synthetic form witnesses local FormGroup values. CCD submission and consumer app integration and adoption remain open."
+      ]
+    },
+    {
+      "id": "translation-delayed-failure-english-fallback",
+      "family": "translation",
+      "contract": "A delayed translation HTTP 500 after returning to English leaves Core on English, keeps the failed result uncached, and allows a later Welsh retry.",
+      "legacy": [
+        {
+          "path": "playwright_tests/smoke/translation-language.spec.ts",
+          "runner": "Pinned Translation Playwright source at 759c6264a9f39229ae442a2d6f45f21d3f69f6d7",
+          "sourceSpecSha256": "11ea635acfbf62212868e246988481b360052330aef48b7e0254e95e82ad65c8",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "keeps English selected after a delayed Welsh response (500)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "keeps English selected after a delayed Welsh response (500)",
+              "status": "partial",
+              "coreIds": [
+                "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry"
+              ],
+              "note": "Core contract proves its existing no-cache failure behavior after switching back to English; source parity is not claimed. HTTP 200 parameterization is not mapped by this contract."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry",
+            "file": "tests/browser/i18n/translation.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retain a rendered check of the existing Core no-cache and retry policy. This differs from the pinned source expectation and does not settle whether Core should cache failed translations.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/759c6264a9f39229ae442a2d6f45f21d3f69f6d7/playwright_tests/smoke/translation-language.spec.ts",
+        "tests/browser/i18n/translation.spec.mjs"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core deliberately does not cache failed translation responses; source owner must decide whether the source assertion or Core policy is authoritative.",
+        "The HTTP 200 parameterized source scenario is not covered by this delayed-failure contract."
       ]
     }
   ]

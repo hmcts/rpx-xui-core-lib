@@ -3,7 +3,7 @@
   "profiles": {
     "core": {
       "id": "core",
-      "gitHead": "26ee48d822d1fa3745b0ea99ee0297a8a22e2f15",
+      "gitHead": "381cdb4ea5550e642e9d5984192091b480e5e47e",
       "manager": "4.19.0",
       "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
       "manifest_packageManager": "yarn@4.19.0",
@@ -534,7 +534,7 @@
   "sources": {
     "core": {
       "repository": "hmcts/rpx-xui-core-lib",
-      "gitHead": "26ee48d822d1fa3745b0ea99ee0297a8a22e2f15",
+      "gitHead": "381cdb4ea5550e642e9d5984192091b480e5e47e",
       "files": {
         ".yarn/releases/yarn-4.19.0.cjs": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
         ".yarnrc.yml": "8862caaf38289e6a43b5fd2f5614adab55402f7c08a8cf269e020cc2b4079b81",
