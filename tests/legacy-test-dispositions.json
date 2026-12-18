@@ -1574,7 +1574,7 @@
         {
           "path": "playwright_tests/tests/field-boundary.negative.spec.ts",
           "disposition": "partial",
-          "rationale": "Pinned source SHA 54d1353a3678af3bd968103cc131cb88681ad15056200c63013665616cd64e4f; all 2 active scenarios are reconciled in toolkit-field-controls-browser-parity, with explicit partials for read-mode date, dynamic-list and rich-text assertions.",
+          "rationale": "The empty-reader case at Toolkit b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc maps in full. The rich-markup case remains partial for its execution side-effect sentinel.",
           "sourceSpecSha256": "54d1353a3678af3bd968103cc131cb88681ad15056200c63013665616cd64e4f",
           "caseInventory": {
             "active": 2,
@@ -1583,8 +1583,8 @@
         },
         {
           "path": "playwright_tests/tests/field-boundary.positive.spec.ts",
-          "disposition": "partial",
-          "rationale": "Pinned source SHA 713dc86a93adf781a94e26ce7a9d28274a62e7e4ba729e213d45f60f04ba6a4a; all 4 active scenarios are reconciled in toolkit-field-controls-browser-parity, with explicit partials for read-mode date, dynamic-list and rich-text assertions.",
+          "disposition": "mapped",
+          "rationale": "All 4 active read-boundary assertions at Toolkit b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc map to required Core field-reader contracts.",
           "sourceSpecSha256": "713dc86a93adf781a94e26ce7a9d28274a62e7e4ba729e213d45f60f04ba6a4a",
           "caseInventory": {
             "active": 4,
@@ -53336,7 +53336,7 @@
       "legacy": [
         {
           "path": "playwright_tests/tests/field-boundary.negative.spec.ts",
-          "runner": "Pinned Toolkit Playwright browser suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned Toolkit Playwright browser suite at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "54d1353a3678af3bd968103cc131cb88681ad15056200c63013665616cd64e4f",
           "caseInventory": {
             "active": 2,
@@ -53349,26 +53349,27 @@
           "caseMappings": [
             {
               "sourceScenario": "omits unrenderable money, absent dates and unknown dynamic codes",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "renders primitive read fields through the Core registry and the TextArea component directly"
+                "Toolkit rendered field read boundaries omits unrenderable money, absent dates and unknown dynamic codes"
               ],
-              "note": "Core read-money null/unsupported values are rendered empty, but the pinned combined date and unknown dynamic-list read boundary is not fully exercised."
+              "note": "Core mounts the real money, date and dynamic readers and checks empty output for invalid money, null money, null dates and unknown codes.",
+              "sourceLine": 5
             },
             {
               "sourceScenario": "removes executable rich markup and unsafe attributes while retaining readable text",
               "status": "partial",
               "coreIds": [
-                "terms display renders sanitized HTML and excludes unsafe attributes",
-                "Search result field rendering renders structured, rich text, linked case and document values using the real field outlets"
+                "Toolkit rendered field read boundaries removes forbidden rich markup and attributes while retaining readable text"
               ],
-              "note": "Core proves Angular-sanitized terms display and rich-text outlet rendering separately; it does not assert this exact rich-read fixture, retained text, or script non-execution together."
+              "note": "Core verifies the forbidden elements and attributes are removed and readable text remains using an inert fixture. The Toolkit execution side-effect sentinel requires separate evidence.",
+              "sourceLine": 19
             }
           ]
         },
         {
           "path": "playwright_tests/tests/field-boundary.positive.spec.ts",
-          "runner": "Pinned Toolkit Playwright browser suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned Toolkit Playwright browser suite at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "713dc86a93adf781a94e26ce7a9d28274a62e7e4ba729e213d45f60f04ba6a4a",
           "caseInventory": {
             "active": 4,
@@ -53383,38 +53384,39 @@
           "caseMappings": [
             {
               "sourceScenario": "formats pence including zero and negative amounts and preserves date/time values",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "renders primitive read fields through the Core registry and the TextArea component directly",
-                "date input preserves validation and values across translations"
+                "Toolkit rendered field read boundaries formats pence including zero and negative amounts and preserves date and time values"
               ],
-              "note": "The Core reader renders representative GBP values, while the DateInput contract is an editor and the combined read-only date/time value assertion is not represented."
+              "note": "Core renders the source pence inputs as £1,234.56, £0.00 and -£1.23 and preserves the leap-day and date-time text.",
+              "sourceLine": 9
             },
             {
               "sourceScenario": "resolves explicit and persisted dynamic codes and formatted multi-selection",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "typed dynamic choices bind source options and preserve selected option objects",
-                "typed dynamic multi-select restores formatted option data and edits full values",
-                "typed dynamic multi-select preserves explicit selected values over formatted data"
+                "Toolkit rendered field read boundaries resolves explicit and persisted dynamic codes and formatted multi-selection"
               ],
-              "note": "Core covers dynamic writer option identity and restoration; the source scenario exercises read rendering and formatted labels."
+              "note": "Core renders the option labels for the explicit code, persisted code with a stale label, explicit multi-selection and formatted multi-selection fallback.",
+              "sourceLine": 17
             },
             {
               "sourceScenario": "retains supported rich text structure, indentation and ordered-list numbering",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Search result field rendering renders structured, rich text, linked case and document values using the real field outlets"
+                "Toolkit rendered field read boundaries retains supported rich text structure, indentation and ordered-list numbering"
               ],
-              "note": "The Core rich-text outlet has a rendered contract, but this source heading/indent/list marker sequence is not asserted."
+              "note": "Core renders the visible level-two heading, bold and emphasis, the indent class and a lettered list starting at 3.",
+              "sourceLine": 24
             },
             {
               "sourceScenario": "renders plain text literally and preserves text-area line breaks",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "renders primitive read fields through the Core registry and the TextArea component directly"
+                "Toolkit rendered field read boundaries renders plain text literally and preserves text-area line breaks"
               ],
-              "note": "Core asserts TextArea line breaks and plain text output; literal markup escaping is not asserted by that same contract."
+              "note": "Core renders the literal strong markup as text without a strong element and preserves the two lines with computed pre-wrap whitespace.",
+              "sourceLine": 35
             }
           ]
         },
@@ -53873,6 +53875,30 @@
             "feature": "toolkit-field-controls",
             "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rendered field read boundaries formats pence including zero and negative amounts and preserves date and time values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rendered field read boundaries resolves explicit and persisted dynamic codes and formatted multi-selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rendered field read boundaries retains supported rich text structure, indentation and ordered-list numbering"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rendered field read boundaries renders plain text literally and preserves text-area line breaks"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rendered field read boundaries omits unrenderable money, absent dates and unknown dynamic codes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rendered field read boundaries removes forbidden rich markup and attributes while retaining readable text"
         }
       ],
       "entryPoints": [
@@ -53880,13 +53906,16 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Of the 31 active pinned Toolkit browser scenarios, 24 are assertion-level mapped and 7 remain partial: six read-boundary gaps and the text-blur submitted-value difference. Core keeps its existing normalization contract; consumer adoption and release acceptance remain separate.",
+      "rationale": "Of the 31 active pinned Toolkit browser scenarios, 29 have assertion-level mappings. The rich-markup execution sentinel and the text-blur submitted-value difference remain partial. Core retains its existing normalization contract. Consumer adoption and release acceptance remain separate.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/tree/64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs",
         "tests/editor/runner.spec.mjs",
         "tests/browser/typed-fields/typed-fields.spec.mjs",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/playwright_tests/tests/field-boundary.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/playwright_tests/tests/field-boundary.negative.spec.ts",
+        "tests/editor/toolkit-field-read-boundary-rendered-parity.spec.ts"
       ],
       "owner": {
         "role": "Toolkit maintainer and Core SDET",
@@ -53896,7 +53925,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The pinned text-field blur case retains surrounding spaces in the Toolkit form value; Core trims both the rendered and submitted value under its existing required contract.",
-        "Six read-boundary source scenarios remain partial as identified in their case mappings.",
+        "The rich-markup read case remains partial for the Toolkit execution side-effect sentinel.",
         "Consumer application adoption, package release and human acceptance remain separate gates."
       ]
     },
