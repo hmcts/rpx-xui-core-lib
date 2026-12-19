@@ -981,7 +981,11 @@ test('the current Core contract matches its actual source manifests, lock and bu
 
   const ccpay = '@hmcts/ccpay-web-component';
   assert.equal(root.devDependencies[ccpay], '6.6.1');
-  assert.equal(library.peerDependencies[ccpay], '6.6.1');
+  const ccpayPeerRange = library.peerDependencies[ccpay];
+  assert.equal(ccpayPeerRange, '6.6.1 || 6.6.3-cme-1202-angular-22.3');
+  assert.equal(semver.satisfies('6.6.1', ccpayPeerRange), true);
+  assert.equal(semver.satisfies('6.6.3-cme-1202-angular-22.3', ccpayPeerRange), true);
+  assert.equal(semver.satisfies('6.6.2', ccpayPeerRange), false);
   const payment = Object.entries(lock).find(([key]) => key.split(', ').includes(`${ccpay}@npm:6.6.1`))?.[1];
   assert.equal(payment?.resolution, `${ccpay}@npm:6.6.1`, 'Missing locked CCPay selection');
   assert.equal(require(`${ccpay}/package.json`).version, '6.6.1');
