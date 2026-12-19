@@ -1195,7 +1195,10 @@
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
               "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
-              "caseInventory": { "active": 16, "skipped": 0 },
+              "caseInventory": {
+                "active": 16,
+                "skipped": 0
+              },
               "disposition": "mapped",
               "rationale": "Current CommonLib adds three findByPersonRole cases; the existing Core contracts cover All-role combined results, Judicial selected-person filtering, and CTSC, Legal Operations, Admin and Enforcement dispatch with forwarded options."
             },
@@ -11615,7 +11618,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
-          "runner": "Karma/Jasmine via ccd-case-ui-toolkit-lib test target at Toolkit master 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Karma/Jasmine via ccd-case-ui-toolkit-lib test target at current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "b5cbc36afa559544b88f9d04b010fd69269239a40a3515b53e0705906c1601a3",
           "caseInventory": {
             "active": 8,
@@ -11649,7 +11652,7 @@
                 "Readonly collection table public composition renders the source-shaped two-column simple rows through four public readers"
               ],
               "status": "partial",
-              "note": "Core now renders the source-shaped two-column fixture with exact headings, two rows and four public reader values. The source also checks initial sort widgets, expanded header and reader order, and vertical metadata; these remain outside this assertion.",
+              "note": "Core checks the source-shaped fixture, selected header labels and four public reader values, and now verifies both initially unsorted sort controls show the source upward indicator. Toolkit-only exact header count, expanded-row headers/reader order and vertical metadata remain outside this assertion.",
               "sourceLine": 148
             },
             {
@@ -11758,7 +11761,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Open evidence includes exact source simple-row headers and sort metadata, the second row null reader value, and raw reference text.",
+        "Open evidence includes the source exact header count, expanded-row headers/reader order, vertical metadata, the second-row null reader value, and raw reference text.",
         "Live consumer navigation, keyboard focus and accessibility are separate acceptance gates."
       ]
     },
