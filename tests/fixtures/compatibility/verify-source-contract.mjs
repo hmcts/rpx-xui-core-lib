@@ -60,6 +60,84 @@ export function deriveCoreToolchain(manifest, lock) {
   return { '@angular/compiler': lockedVersion(lock, '@angular/compiler', declaration) };
 }
 
+const cohortSnapshotRoot = join(fileURLToPath(new URL('.', import.meta.url)), 'cohorts/angular22-approve-org');
+
+export function deriveAngular22CoreProfile(coreSource, cohort, prospective, providers) {
+  assert.equal(cohort.id, 'angular22-approve-org-pr1312', 'Unexpected Angular 22 cohort source');
+  assert.match(cohort.gitHead, /^[a-f0-9]{40}$/, 'Invalid Angular 22 cohort source head');
+  const files = Object.fromEntries(['package.json', 'yarn.lock', '.yarnrc.yml'].map((name) => {
+    const bytes = readFileSync(join(cohortSnapshotRoot, name));
+    assert.equal(hash(bytes), cohort.files[name], `Angular 22 cohort snapshot changed: ${name}`);
+    return [name, bytes];
+  }));
+  const hostManifest = JSON.parse(files['package.json'].toString('utf8'));
+  const hostLock = yaml.load(files['yarn.lock'].toString('utf8'));
+  const hostConfig = yaml.load(files['.yarnrc.yml'].toString('utf8'));
+  const managerPath = hostConfig.yarnPath;
+  const manager = /^\.yarn\/releases\/yarn-(.+)\.cjs$/.exec(managerPath)?.[1];
+  assert.ok(manager, 'Invalid Angular 22 cohort Yarn path');
+  const declarations = { ...hostManifest.dependencies, ...hostManifest.devDependencies, ...hostManifest.peerDependencies };
+  const names = new Set([...Object.keys(prospective.dependencies), ...Object.keys(prospective.peerDependencies), ...Object.keys(providers), '@ngrx/router-store', 'rpx-xui-translation']);
+  const actualRequirements = {};
+  const lockedPeerVersions = {};
+  for (const name of [...names].sort((left, right) => left.localeCompare(right))) {
+    const declaration = declarations[name];
+    if (!declaration) continue;
+    actualRequirements[name] = declaration;
+    lockedPeerVersions[name] = lockedVersion(hostLock, name, declaration);
+  }
+  const toolchainNames = ['@angular-devkit/build-angular', '@angular/cli', '@angular/compiler', '@angular/compiler-cli', 'typescript'];
+  const lockedToolchain = Object.fromEntries(toolchainNames.map((name) => {
+    const declaration = declarations[name];
+    assert.ok(declaration, `Angular 22 cohort is missing toolchain package: ${name}`);
+    return [name, lockedVersion(hostLock, name, declaration)];
+  }));
+  const installSettings = { ...hostConfig };
+  delete installSettings.yarnPath;
+  const coreManagerPath = '.yarn/releases/yarn-4.19.0.cjs';
+  assert.equal(cohort.manager_sha256, coreSource.files[coreManagerPath], 'Angular 22 cohort Yarn binary differs from the pinned Core Yarn manager');
+  return {
+    id: 'core-angular22', gitHead: coreSource.gitHead, cohort_gitHead: cohort.gitHead, manager,
+    manager_sha256: cohort.manager_sha256,
+    manifest_packageManager: hostManifest.packageManager,
+    engine: hostManifest.engines,
+    builder_family: 'ng-packagr',
+    actual_requirements: actualRequirements,
+    locked_peer_versions: lockedPeerVersions,
+    locked_toolchain: lockedToolchain,
+    install_settings: installSettings,
+    host_resolutions: hostManifest.resolutions ?? {},
+    manager_source_url: cohort.manager_source_url,
+    lock_source_url: cohort.lock_source_url,
+    lock_sha256: cohort.files['yarn.lock'],
+    cohort_source: cohort.id,
+    scope: `Synthetic Core consumer host from the pinned Angular 22.3 AO cohort at ${cohort.gitHead}; absent providers and candidate peer conflicts remain visible; not AO adoption evidence.`
+  };
+}
+
+export function deriveAngular20CoreProfile(coreSource, webappProjection) {
+  return {
+    id: 'core',
+    gitHead: coreSource.gitHead,
+    manager: webappProjection.manager,
+    manager_source_url: webappProjection.manager_source_url,
+    manager_sha256: webappProjection.manager_sha256,
+    manifest_packageManager: webappProjection.manifest_packageManager,
+    engine: webappProjection.engine,
+    builder_family: webappProjection.builder_family,
+    actual_requirements: webappProjection.actual_requirements,
+    locked_peer_versions: webappProjection.locked_peer_versions,
+    locked_toolchain: webappProjection.locked_toolchain,
+    install_settings: webappProjection.install_settings,
+    host_resolutions: webappProjection.host_resolutions,
+    lock_source_url: webappProjection.lock_source_url,
+    lock_sha256: webappProjection.lock_sha256,
+    cohort_source: 'rpx-xui-webapp',
+    cohort_gitHead: webappProjection.gitHead,
+    scope: `Synthetic Core host from the pinned Angular 20 Webapp master cohort at ${webappProjection.gitHead}; exact current consumer versions are used and candidate peer conflicts remain visible.`
+  };
+}
+
 export function deriveConsumerProjection(id, sha, manifest, lock, config, angular, prospective, providers, managerBytes) {
   const dependencies = { ...manifest.dependencies, ...manifest.devDependencies };
   const graph = new Set([...Object.keys(prospective.dependencies), ...Object.keys(prospective.peerDependencies), ...Object.keys(providers), 'rpx-xui-translation', '@ngrx/router-store']);
@@ -96,28 +174,31 @@ export function verifySourceProjections(contract, profiles, prospective, provide
   const json = (id, path) => JSON.parse(readSource(id, sourceSha(id), path));
   const yml = (id, path) => yaml.load(readSource(id, sourceSha(id), path).toString('utf8'));
   const byId = Object.fromEntries(constructProfiles(profiles, contract).map((profile) => [profile.id, profile]));
+  let webappProjection;
   for (const id of ['rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org']) {
     const config = yml(id, '.yarnrc.yml');
     const sha = sourceSha(id);
     const projection = deriveConsumerProjection(id, sha, json(id, 'package.json'), yml(id, 'yarn.lock'), config, json(id, 'angular.json'), prospective, providers, readSource(id, sha, config.yarnPath));
     if (id === 'rpx-xui-webapp') projection.lock_sha256 = hash(readSource(id, sha, 'yarn.lock'));
+    if (id === 'rpx-xui-webapp') webappProjection = projection;
     compareSourceProjection(byId[id], contract.profiles[id], projection);
   }
   const ngPackage = json('core', 'projects/core-lib/ng-package.json');
   assert.match(ngPackage.$schema, /ng-packagr/);
-  const coreManifest = json('core', 'package.json');
-  const coreLock = yml('core', 'yarn.lock');
-  const coreConfig = yml('core', '.yarnrc.yml');
-  const coreManager = /^\.yarn\/releases\/yarn-(.+)\.cjs$/.exec(coreConfig.yarnPath)?.[1];
-  const coreSettings = { ...coreConfig }; delete coreSettings.yarnPath;
-  compareSourceProjection(byId.core, contract.profiles.core, {
-    id: 'core', gitHead: sourceSha('core'), manager: coreManager,
-    manager_sha256: hash(readSource('core', sourceSha('core'), coreConfig.yarnPath)),
-    manifest_packageManager: coreManifest.packageManager, engine: coreManifest.engines,
-    builder_family: 'ng-packagr', actual_requirements: {}, locked_peer_versions: {},
-    locked_toolchain: deriveCoreToolchain(coreManifest, coreLock), install_settings: coreSettings,
-    host_resolutions: {}, scope: 'Synthetic prospective core host; runner installs the candidate and frozen peer providers, not the repository development graph.'
-  });
+  assert.ok(webappProjection, 'Missing exact Webapp current Angular20 host projection');
+  compareSourceProjection(byId.core, contract.profiles.core, deriveAngular20CoreProfile(contract.sources.core, webappProjection));
+  const cohort = contract.cohorts?.['angular22-approve-org-pr1312'];
+  assert.ok(cohort, 'Missing pinned Angular 22 synthetic-host cohort source');
+  for (const path of ['package.json', 'yarn.lock', '.yarnrc.yml']) {
+    const sourceBytes = readSource('rpx-xui-approve-org', cohort.gitHead, path);
+    const snapshotBytes = readFileSync(join(cohortSnapshotRoot, path));
+    assert.equal(hash(sourceBytes), cohort.files[path], `Angular 22 source hash mismatch: ${path}`);
+    assert.deepEqual(snapshotBytes, sourceBytes, `Angular 22 cohort fixture differs from its pinned source: ${path}`);
+  }
+  const cohortManagerPath = '.yarn/releases/yarn-4.19.0.cjs';
+  assert.equal(hash(readSource('rpx-xui-approve-org', cohort.gitHead, cohortManagerPath)), cohort.manager_sha256, 'Angular 22 Yarn manager differs from its pinned source');
+  const coreAngular22 = deriveAngular22CoreProfile(contract.sources.core, cohort, prospective, providers);
+  compareSourceProjection(byId['core-angular22'], contract.profiles['core-angular22'], coreAngular22);
   assert.equal(hash(managerBytes), '293632d8a095d8ea4786eb2c5798c83c37544abed17ed31186a3ec4549a07c06', 'Unapproved synthetic manager hash');
   const api = json('rpx-xui-webapp', 'api/package.json');
   const lock = yml('rpx-xui-webapp', 'yarn.lock');
