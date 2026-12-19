@@ -1010,6 +1010,8 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   const source = group?.legacy.find(item => item.path === sourcePath);
   const sourceFile = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
   const booking = source?.caseMappings.find(item => item.sourceLine === 466 && item.occurrence === 2);
+  const keyCode = source?.caseMappings.find(item => item.sourceScenario === 'should use keyCode when the keyboard event has no key');
+  const keyCodeTitle = 'work-type keyboard guard falls back to alphabetic and numeric key codes';
   const fallback = 'reset and booking session inputs retain source behavior';
   const browserTitle = 'keyboard search presents and selects a location';
   const baseBookingTitle = 'Gallery booking-and-base search sends stored base locations instead of bookable locations';
@@ -1020,6 +1022,10 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   assert.equal(booking?.sourceScenario, 'should call get locations with the correct parameters');
   assert.equal(booking.status, 'partial');
   assert.deepEqual(booking.coreIds, [fallback, browserTitle, baseBookingTitle]);
+  assert.deepEqual([keyCode?.status, keyCode?.coreIds], ['partial', [keyCodeTitle]]);
+  assert.match(keyCode?.note, /same keyCode 65\/49 fallback predicate in SearchWorkType/);
+  assert.ok(group.core.some(item => item.lane === 'unit' && item.id === keyCodeTitle)
+    && inventory.unit.required.includes(keyCodeTitle));
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === fallback) && inventory.unit.required.includes(fallback));
   for (const title of [browserTitle, baseBookingTitle]) {
     assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === title)

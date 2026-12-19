@@ -427,7 +427,7 @@
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The 22 pinned source cases are explicitly crosswalked in common-search-location-scenario-parity: 15 mapped, six partial and one unassessed. Core digit/Delete behavior differs from CommonLib and remains owner-gated.",
+          "rationale": "The 22 pinned source cases are explicitly crosswalked in common-search-location-scenario-parity: 15 mapped and seven partial. The keyCode fallback predicate is tested on Core SearchWorkType, not Core SearchLocation; rendered digit/Delete behavior also differs and remains owner-gated.",
           "sourceSpecSha256": "b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39",
           "caseInventory": {
             "active": 22,
@@ -25720,9 +25720,11 @@
             },
             {
               "sourceScenario": "should use keyCode when the keyboard event has no key",
-              "coreIds": [],
-              "status": "unassessed",
-              "note": "No direct Core keyCode fallback assertion was found."
+              "coreIds": [
+                "work-type keyboard guard falls back to alphabetic and numeric key codes"
+              ],
+              "status": "partial",
+              "note": "Core directly tests the same keyCode 65/49 fallback predicate in SearchWorkType, but SearchLocation has no equivalent guard or rendered input binding; cross-component coverage is partial."
             },
             {
               "sourceScenario": "should prevent invalid input but leave valid input actionable",
@@ -25820,6 +25822,10 @@
         {
           "lane": "editorUnit",
           "id": "SearchLocation rendered input contract waits 300ms before querying for a valid term"
+        },
+        {
+          "lane": "unit",
+          "id": "work-type keyboard guard falls back to alphabetic and numeric key codes"
         }
       ],
       "entryPoints": [
@@ -25827,7 +25833,7 @@
         "@hmcts/rpx-xui-core-lib/reference/locations"
       ],
       "disposition": "redesign",
-      "rationale": "The 22-case pinned source file is inventoried at CommonLib revision eb3300b6. Core has 15 mapped scenarios after adding the rendered 299/300ms boundary; six remain partial and keyCode fallback remains unassessed. Core intentionally allows digits while the source rejects them, so keyboard parity remains owner-gated.",
+      "rationale": "The 22-case pinned source file is inventoried at CommonLib revision eb3300b6. Core has 15 mapped scenarios and seven partial scenarios. The keyCode fallback predicate is directly tested in SearchWorkType, but Core SearchLocation has no corresponding guard or rendered binding, so that cross-component evidence remains partial. Core also intentionally allows digits in the rendered location search and uses Delete for editing while the source rejects both; owner acceptance remains open.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L478-L483",
@@ -25843,7 +25849,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Six source scenarios remain partial and one keyCode fallback scenario remains unassessed; do not claim full source-file parity.",
+        "Seven source scenarios remain partial; one has cross-component keyCode-predicate evidence but no SearchLocation guard. Do not claim full source-file parity.",
         "Core intentionally accepts digits and uses Delete for editing while pinned CommonLib rejects digits and Delete; CommonLib owner acceptance is pending.",
         "Tests use synthetic Core providers and do not prove real consumer endpoint, route wiring or human accessibility acceptance."
       ],
