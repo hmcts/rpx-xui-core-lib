@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, realpath, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { readArchiveMetadata } from './check-release-set.mjs';
+import { sourceSnapshot } from './evidence-source-snapshot.mjs';
 import yaml from 'js-yaml';
 import semver from 'semver';
 
@@ -199,6 +202,14 @@ export function checkLockedTelemetry(lock, expected) {
   return versions;
 }
 
+export function scratchInstallCommands(manager) {
+  return {
+    // CI defaults to immutable installs. Only the first pass may write the disposable host lock.
+    initial: [manager, 'install', '--no-immutable', '--json'],
+    replay: [manager, 'install', '--immutable', '--json']
+  };
+}
+
 export function hostInstallSettings(profile, cacheFolder, globalFolder) {
   return { ...profile.install_settings, nodeLinker: 'node-modules', enableGlobalCache: false, cacheFolder, globalFolder, enableTelemetry: false };
 }
@@ -221,6 +232,9 @@ export function validateDecisions(decisions, expected) {
     assert.ok(typeof decision.id === 'string' && decision.id.trim() && !ids.has(decision.id), 'Missing or duplicate decision id');
     assert.ok(requiredIds.includes(decision.id), `Unknown decision id: ${decision.id}`);
     ids.add(decision.id);
+    for (const field of ['selection', 'conflict', 'required_proof']) {
+      assert.ok(typeof decision[field] === 'string' && decision[field].trim(), `Missing decision ${field}: ${decision.id}`);
+    }
     assert.ok(['accepted', 'blocked'].includes(decision.status), `Unknown decision status: ${decision.id}`);
     if (decision.status !== 'accepted') continue;
     for (const field of ['owner', 'reviewer', 'evidence', 'sourceSha', 'artifactSha256']) {
@@ -230,6 +244,37 @@ export function validateDecisions(decisions, expected) {
     assert.equal(decision.artifactSha256, expected.artifactSha256, `Decision artifact mismatch: ${decision.id}`);
   }
   assert.equal(ids.size, requiredIds.length, 'Missing required compatibility decisions');
+}
+
+export function validateReviews(decisions, reviews, expected) {
+  validateDecisions(reviews, expected);
+  for (const review of reviews) {
+    const decision = decisions.find(entry => entry.id === review.id);
+    const { owner, reviewer, evidence } = review;
+    assert.ok(isDeepStrictEqual(review, { ...decision, status: 'accepted', owner, reviewer, evidence, ...expected }),
+      `Approval must accept the exact tracked decision: ${review.id}`);
+  }
+}
+
+async function releaseApprovals(path, decisions, expected) {
+  const external = await realpath(path);
+  assert.ok(!external.startsWith(root), 'Approval file must be outside the checkout');
+  const results = join(root, 'test-results');
+  const completion = JSON.parse(await readFile(join(results, 'lane-provenance/completion.json'), 'utf8'));
+  const receipt = JSON.parse(await readFile(join(results, 'package.json'), 'utf8'));
+  assert.ok(completion.schemaVersion === 1 && completion.scope === 'test:all' && completion.completed === true,
+    'Missing full suite completion');
+  assert.ok(receipt.schemaVersion === 1 && receipt.package?.sha256 === expected.artifactSha256, 'Tested artifact mismatch');
+  assert.ok(completion.dirty === false && completion.sourceSha === expected.sourceSha, 'Full suite requires the clean candidate HEAD');
+  assert.equal(completion.sourceSnapshot, sourceSnapshot(root), 'Full suite source snapshot differs from the checkout');
+  assert.equal(receipt.package.dirty, false, 'Package receipt requires a clean checkout');
+  for (const key of ['sourceSha', 'sourceSnapshot', 'runId', 'attempt', 'invocationId']) {
+    assert.ok(typeof completion[key] === 'string' && completion[key].trim() && receipt.package[key] === completion[key],
+      `Package receipt differs from suite completion: ${key}`);
+  }
+  const bytes = await readFile(external);
+  validateReviews(decisions, JSON.parse(bytes.toString('utf8')), expected);
+  return createHash('sha256').update(bytes).digest('hex');
 }
 
 export function checkMatrixReport(report) {
@@ -242,6 +287,7 @@ export function checkMatrixReport(report) {
     'Missing or duplicated required profile'
   );
   assert.equal(report.unresolvedDecisions.length, 0, 'Unresolved compatibility decision blocks support');
+  assert.match(report.approvalsSha256, /^[a-f0-9]{64}$/, 'Missing reviewed approval file digest');
   for (const profile of report.profiles) {
     assert.ok(profile.baselineNativeStatus === 0 && profile.baselineImmutableNativeStatus === 0, `${profile.id} no-Core baseline install failed`);
     assert.ok(profile.nativeStatus === 0 && profile.immutableNativeStatus === 0 && profile.cleanInstall && profile.immutableInstall, `${profile.id} native peer/install acceptance failed`);
@@ -258,7 +304,7 @@ export function matrixArtifactManifest(built, prospective, mode) {
   return mode === 'current' ? { ...built } : { ...built, ...prospective };
 }
 
-async function runMatrix(mode = 'prospective') {
+async function runMatrix(mode, candidatePath, approvalsPath) {
   const output = join(root, mode === 'current' ? 'test-results/compatibility-current' : 'test-results/compatibility');
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
@@ -284,7 +330,7 @@ async function runMatrix(mode = 'prospective') {
   const env = { ...process.env, PATH: `${dirname(process.execPath)}:${process.env.PATH}` };
   for (const name of Object.keys(env)) if (name === 'NODE_PATH' || name === 'NODE_OPTIONS' || name.startsWith('YARN_')) delete env[name];
   env.YARN_IGNORE_PATH = '1';
-  const report = { schemaVersion: 1, status: 'running', artifactMode: mode, scope: mode === 'current' ? 'Current built package graph; not full migrated runtime or application adoption' : 'Prospective full graph on current real core bytes; not full migrated runtime or application adoption', scratch, candidateSourceSha: '', candidateWorktreeClean: false, artifactSha256: '', profiles: [], unresolvedDecisions: decisions };
+  const report = { schemaVersion: 1, status: 'running', artifactMode: mode, scope: mode === 'current' ? 'Current built package graph; not full migrated runtime or application adoption' : 'Prospective full graph on current real core bytes; not full migrated runtime or application adoption', scratch, candidateSourceSha: '', candidateWorktreeClean: false, artifactSha256: '', approvalsSha256: null, profiles: [], unresolvedDecisions: decisions };
   async function command(name, args, cwd) {
     const result = spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8', timeout: 6 * 60_000 });
     await writeFile(join(output, `${name}.log`), `${result.stdout ?? ''}${result.stderr ?? ''}${result.error?.message ?? ''}`);
@@ -292,19 +338,30 @@ async function runMatrix(mode = 'prospective') {
   }
   try {
     const matrix = constructProfiles(profiles, sourceContract);
-    const staged = join(scratch, 'prospective-package');
-    await cp(join(root, 'dist/core-lib'), staged, { recursive: true });
-    const built = JSON.parse(await readFile(join(staged, 'package.json'), 'utf8'));
-    const artifactManifest = matrixArtifactManifest(built, manifest, mode);
-    await writeFile(join(staged, 'package.json'), `${JSON.stringify(artifactManifest, null, 2)}\n`);
-    await writeFile(join(staged, 'yarn.lock'), '');
     const candidate = join(scratch, 'prospective.tgz');
-    validateHostProfile(profiles.core, sourceContract);
     const coreYarn = join(root, coreConfig.yarnPath);
     checkManagerBytes(await readFile(coreYarn), sourceContract.sources.core.files[coreConfig.yarnPath]);
-    const packed = await command('pack-prospective', [coreYarn, 'pack', '--out', candidate], staged);
-    assert.equal(packed.status, 0, 'Prospective artifact pack failed');
-    report.artifactSha256 = createHash('sha256').update(await readFile(candidate)).digest('hex');
+    let artifactManifest;
+    let candidateBytes;
+    if (candidatePath) {
+      candidateBytes = await readFile(candidatePath);
+      artifactManifest = readArchiveMetadata(candidateBytes, candidatePath);
+      for (const key of ['name', 'version', 'dependencies', 'peerDependencies', 'peerDependenciesMeta']) {
+        assert.deepEqual(artifactManifest[key], coreLibrary[key], `Candidate archive differs from current Core: ${key}`);
+      }
+    } else {
+      const staged = join(scratch, 'prospective-package');
+      await cp(join(root, 'dist/core-lib'), staged, { recursive: true });
+      const built = JSON.parse(await readFile(join(staged, 'package.json'), 'utf8'));
+      artifactManifest = matrixArtifactManifest(built, manifest, mode);
+      await writeFile(join(staged, 'package.json'), `${JSON.stringify(artifactManifest, null, 2)}\n`);
+      await writeFile(join(staged, 'yarn.lock'), '');
+      const packed = await command('pack-prospective', [coreYarn, 'pack', '--out', candidate], staged);
+      assert.equal(packed.status, 0, 'Prospective artifact pack failed');
+      candidateBytes = await readFile(candidate);
+    }
+    // Every host receives the same bytes, even if the source path changes during the matrix.
+    report.artifactSha256 = createHash('sha256').update(candidateBytes).digest('hex');
     const source = spawnSync('/usr/bin/git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' });
     assert.equal(source.status, 0, 'Cannot identify candidate source');
     report.candidateSourceSha = source.stdout.trim();
@@ -313,8 +370,13 @@ async function runMatrix(mode = 'prospective') {
     report.candidateWorktreeClean = worktree.stdout.trim() === '';
     const expected = { sourceSha: report.candidateSourceSha, artifactSha256: report.artifactSha256 };
     validateDecisions(decisions, expected);
-    report.unresolvedDecisions = decisions.filter((entry) => entry.status !== 'accepted');
-    await cp(candidate, join(output, 'prospective.tgz'));
+    assert.ok(decisions.every(entry => entry.status === 'blocked'), 'Tracked compatibility decisions cannot grant release approval');
+    if (approvalsPath) {
+      assert.ok(report.candidateWorktreeClean, 'Release approvals require a clean checkout');
+      report.approvalsSha256 = await releaseApprovals(approvalsPath, decisions, expected);
+      report.unresolvedDecisions = [];
+    }
+    await writeFile(join(output, 'prospective.tgz'), candidateBytes);
     for (const name of ['prospective-package.json', 'profiles.json', 'decisions.json', 'peer-providers.json', 'source-contract.json', 'core-current-contract.json']) await cp(join(fixtures, name), join(output, name));
     async function runProfile(profile) {
       const { cwd, manager, baseline, baselineImmutable, baselineWarnings, baselineImmutableWarnings } = await prepareProfile();
@@ -337,16 +399,16 @@ async function runMatrix(mode = 'prospective') {
         const yarnrc = Object.entries(hostInstallSettings(profile, join(root, 'test-results/compatibility-cache'), join(scratch, 'global'))).map(([key, value]) => `${key}: ${JSON.stringify(value)}\n`).join('');
         await writeFile(join(baselineCwd, '.yarnrc.yml'), yarnrc);
         if (hostLock) await writeFile(join(baselineCwd, 'yarn.lock'), hostLock);
-        const baseline = await command(`${profile.id}-baseline-install`, [manager, 'install', '--json'], baselineCwd);
+        const baseline = await command(`${profile.id}-baseline-install`, scratchInstallCommands(manager).initial, baselineCwd);
         const baselineWarnings = `${baseline.stdout ?? ''}${baseline.stderr ?? ''}`;
-        const baselineImmutable = baseline.status === 0 ? await command(`${profile.id}-baseline-immutable`, [manager, 'install', '--immutable', '--json'], baselineCwd) : { status: null, stdout: '', stderr: '' };
+        const baselineImmutable = baseline.status === 0 ? await command(`${profile.id}-baseline-immutable`, scratchInstallCommands(manager).replay, baselineCwd) : { status: null, stdout: '', stderr: '' };
         const baselineImmutableWarnings = `${baselineImmutable.stdout ?? ''}${baselineImmutable.stderr ?? ''}`;
         await cp(join(baselineCwd, 'package.json'), join(output, `${profile.id}-baseline-package.json`));
         if (await readFile(join(baselineCwd, 'yarn.lock')).then(() => true, () => false)) await cp(join(baselineCwd, 'yarn.lock'), join(output, `${profile.id}-baseline-yarn.lock`));
 
         await writeFile(join(cwd, 'package.json'), `${JSON.stringify(hostManifest(artifactManifest, profile, peerProviders), null, 2)}\n`);
         await writeFile(join(cwd, '.yarnrc.yml'), yarnrc);
-        await cp(candidate, join(cwd, 'prospective.tgz'));
+        await writeFile(join(cwd, 'prospective.tgz'), candidateBytes);
         if (hostLock) await writeFile(join(cwd, 'yarn.lock'), hostLock);
         const version = await command(`${profile.id}-manager`, [manager, '--version'], cwd);
         assert.equal(version.stdout.trim(), profile.manager);
@@ -354,7 +416,7 @@ async function runMatrix(mode = 'prospective') {
         return { cwd, manager, baseline, baselineImmutable, baselineWarnings, baselineImmutableWarnings };
       }
       const started = Date.now();
-      const installed = await command(`${profile.id}-install`, [manager, 'install', '--json'], cwd);
+      const installed = await command(`${profile.id}-install`, scratchInstallCommands(manager).initial, cwd);
       const translationIdentityRequired = ['core', 'core-angular22'].includes(profile.id) || Boolean(profile.actual_requirements?.['rpx-xui-translation']);
       const row = createRow();
       function createRow() { return { id: profile.id, manager: profile.manager, gitHead: profile.gitHead ?? null, cohortSource: profile.cohort_source ?? null, cohortGitHead: profile.cohort_gitHead ?? null, hostResolutionCount: Object.keys(profile.host_resolutions ?? {}).length, hostResolutionSource: profile.source_contract ?? null, hostLockSource: profile.lock_source_url ?? null, lockedTelemetryVerified: null, baselineNativeStatus: baseline.status, baselineImmutableNativeStatus: baselineImmutable.status, baselinePeerDiagnostics: peerDiagnostics(baselineWarnings), nativeStatus: installed.status, immutableNativeStatus: null, elapsedMs: Date.now() - started, candidatePeerDiagnostics: peerDiagnostics(`${installed.stdout ?? ''}${installed.stderr ?? ''}`), newPeerDiagnostics: [], cleanInstall: false, immutableInstall: false, identity: translationIdentityRequired ? false : null, issues: [] }; }
@@ -384,7 +446,7 @@ async function runMatrix(mode = 'prospective') {
               } catch (error) { row.lockedTelemetryVerified = false; row.cleanInstall = false; row.issues.push(error.message); }
             }
           }
-          const immutable = await command(`${profile.id}-immutable`, [manager, 'install', '--immutable', '--json'], cwd);
+          const immutable = await command(`${profile.id}-immutable`, scratchInstallCommands(manager).replay, cwd);
           row.immutableNativeStatus = immutable.status;
           try {
             checkInstallResult(baselineImmutable);
@@ -420,11 +482,15 @@ async function runMatrix(mode = 'prospective') {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (args.length > 1 || (args.length === 1 && args[0] !== '--current')) {
-    console.error('Usage: check-compatibility.mjs [--current]');
+  const [mode, candidateFlag, candidate, approvalsFlag, approvals] = args;
+  const validPath = value => value?.trim() && !value.startsWith('--');
+  const current = mode === '--current' && (args.length === 1 || (candidateFlag === '--candidate' && validPath(candidate)
+    && (args.length === 3 || (args.length === 5 && approvalsFlag === '--approvals' && validPath(approvals)))));
+  if (args.length && !current) {
+    console.error('Usage: check-compatibility.mjs [--current [--candidate ARCHIVE.tgz [--approvals FILE.json]]]');
     process.exitCode = 1;
   } else {
-    try { await runMatrix(args[0] === '--current' ? 'current' : 'prospective'); }
+    try { await runMatrix(current ? 'current' : 'prospective', candidate, approvals); }
     catch (error) { console.error(error); process.exitCode = 1; }
   }
 }

@@ -16,9 +16,25 @@ The Core release owner and security owner must approve the exact version/tag, pu
 
 The public npm lookup used for this assessment returned E404 for this name. npm can return the same response when a package is private or the caller lacks permission, so this does not prove that the name is unclaimed. The package owner must verify the package state and scope ownership before configuring a publisher. If the package is new, approve a bootstrap path compatible with OIDC; if it already exists, confirm the authorized package and publisher settings. Do not substitute a long-lived publish token or publish an unapproved placeholder version.
 
-The workflow accepts only a prerelease tag matching `v<package version>`, requires the tag commit to be reachable from the default branch, runs immutable install, the full Core suite, strict five-profile compatibility and production dependency audit, and packages the exact tested tarball with a SHA-256 digest. The verify job checks the live `npm-publish` protections before running the suite; after environment approval, the publish job checks them again immediately before publishing. The publish job verifies the downloaded tarball digest, receives only `id-token: write`, clears token auth and publishes with npm provenance to the `next` tag. It never moves a prerelease onto `latest`.
+The workflow accepts only a prerelease tag matching `v<package version>`, requires the tag commit to be reachable from the default branch, runs immutable install, the full Core suite, strict current-profile compatibility and production dependency audit, and packages the exact tested tarball with a SHA-256 digest. The verify job checks the live `npm-publish` protections before running the suite; after environment approval, the publish job checks them again immediately before publishing. The publish job verifies the downloaded tarball digest, receives only `id-token: write`, clears token auth and publishes with npm provenance to the `next` tag. It never moves a prerelease onto `latest`.
 
 A green PR check or package build does not configure npm trusted publishing, approve public exposure, or approve a GitHub Release. A missing `CORE_NPM_PUBLISH_ENABLED` stops the release-verification job. A missing GitHub environment does not provide an approval gate: GitHub can create a referenced environment without protection rules. The workflow fails closed unless the environment still lists both eligible reviewer teams, has self-review disabled, denies administrator bypass, and allows exactly the `v*` tag policy. One listed reviewer/team approval is sufficient under GitHub's environment semantics; the two required PR approvals including CODEOWNER are a separate gate. Before setting the repository variable or publishing, an administrator must verify `npm-publish` and that npm Trusted Publishing names this exact repository, workflow, and environment. Do not bypass those checks or set the variable from a PR. See [GitHub environment configuration](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) and [reviewer behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+
+## Approving one frozen candidate
+
+Keep the list of required decisions and their scope in `tests/fixtures/compatibility/decisions.json`. The release owner collects the reviewed decisions separately once the commit and full-suite package are frozen. For each entry preserve its ID, selection, conflict and required proof. Record `status` as `accepted` only with actual owner and reviewer agreement. Include `owner`, `reviewer`, `evidence` (a review record reference), `sourceSha` (the full release commit) and `artifactSha256` (the digest of `test-results/package-evidence/candidate.tgz`). Keep credentials, personal data and confidential evidence out of this file.
+
+Before enabling the release, test the reviewed JSON array from outside the clean checkout.
+
+```sh
+node scripts/check-compatibility.mjs --current --candidate test-results/package-evidence/candidate.tgz --approvals "$APPROVALS_FILE"
+```
+
+An authorised administrator sets the repository variable `CORE_COMPATIBILITY_APPROVALS` to that reviewed JSON array for the release. Restrict variable administration to trusted release owners. Clear it after the release or when the candidate changes. The checks validate the supplied fields. The administrator and protected reviewer are responsible for verifying who authorised each decision.
+
+Before approving publication, download the verification artifact and compare the approval digest in `core-lib-verification.json` against the SHA-256 of the independently reviewed file, including its exact whitespace. Match the commit, package digest, suite run and profile results. Reject discrepancies. Archive the reviewed file and receipt with the release evidence before the 30-day artifact expiry. Raw approvals stay outside the uploaded artifact.
+
+The verification job checks the commit, approved package and native compatibility results. It compares the staged archive and approval digests with the report before upload. A new commit or different package bytes require new approval. Investigate any packaging drift before retrying. Existing peer, identity and protected environment checks still apply.
 
 ## Compatibility and adoption
 

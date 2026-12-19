@@ -3,8 +3,9 @@ import yaml from 'js-yaml';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import * as compatibility from '../scripts/check-compatibility.mjs';
+import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -101,6 +102,54 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
   assert.match(publishCommands, /npm install --global --ignore-scripts --no-audit --no-fund npm@11\.21\.2/);
   assert.match(publishCommands, /test \"\$\(npm --version\)\" = \"11\.21\.2\"/);
   assert.match(publishCommands, /npm publish .*--provenance/);
+});
+
+test('release staging requires the passed matrix for the same source, package and review file', context => {
+  const workflow = yaml.load(readFileSync(new URL('../.github/workflows/publish-core-npm.yml', import.meta.url), 'utf8'));
+  const steps = workflow.jobs['verify-release'].steps;
+  const verification = steps.find(step => step.run?.includes('check-compatibility.mjs'));
+  assert.equal(verification.env.CORE_COMPATIBILITY_APPROVALS, '${{ vars.CORE_COMPATIBILITY_APPROVALS }}');
+  assert.match(verification.run, /printf '%s' "\$CORE_COMPATIBILITY_APPROVALS" > "\$RUNNER_TEMP\/core-approvals.json"/);
+  assert.match(verification.run, /check-compatibility\.mjs --current --candidate test-results\/package-evidence\/candidate\.tgz --approvals "\$RUNNER_TEMP\/core-approvals.json"/);
+  const stage = steps.find(step => step.run?.includes('sha256sum core-lib-release.tgz'));
+  assert.ok(steps.indexOf(verification) > steps.findIndex(step => step.run?.includes('test:all')));
+  assert.ok(steps.indexOf(stage) > steps.indexOf(verification));
+  const script = stage.run.match(/node - "\$RUNNER_TEMP\/core-lib-release.tgz" "\$RUNNER_TEMP\/core-approvals.json" <<'NODE'\n([\s\S]*?)\nNODE/);
+  assert.ok(script, 'Release digest verification must run before staging');
+  const cwd = mkdtempSync(join(tmpdir(), 'release-stage-'));
+  context.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const output = join(cwd, 'test-results/compatibility-current');
+  mkdirSync(output, { recursive: true });
+  const digest = data => createHash('sha256').update(data).digest('hex');
+  writeFileSync(join(cwd, 'candidate.tgz'), 'fixture');
+  writeFileSync(join(cwd, 'reviews.json'), '[]');
+  const report = { status: 'passed', candidateSourceSha: 'c'.repeat(40), artifactSha256: digest('fixture'), approvalsSha256: digest('[]') };
+  const profile = { id: 'core', cleanInstall: true, immutableInstall: true, identity: true };
+  report.profiles = [{ ...profile, details: 'private diagnostics' }];
+  const provenance = join(cwd, 'test-results/lane-provenance');
+  mkdirSync(provenance);
+  const suite = { sourceSha: report.candidateSourceSha, runId: '71', attempt: '2', invocationId: 'invocation', sourceSnapshot: 'a'.repeat(64) };
+  const verify = (change, suiteChange = {}) => {
+    writeFileSync(join(provenance, 'completion.json'), JSON.stringify({ ...suite, completed: true, ...suiteChange }));
+    writeFileSync(join(output, 'report.json'), JSON.stringify({ ...report, ...change }));
+    return spawnSync(process.execPath, ['-', 'candidate.tgz', 'reviews.json'], {
+      cwd, input: script[1], env: { ...process.env, RUNNER_TEMP: cwd, GITHUB_SHA: report.candidateSourceSha,
+        GITHUB_RUN_ID: suite.runId, GITHUB_RUN_ATTEMPT: suite.attempt }
+    }).status;
+  };
+  assert.equal(verify({}), 0);
+  const receipt = JSON.parse(readFileSync(join(cwd, 'core-lib-verification.json'), 'utf8'));
+  assert.deepEqual(receipt, { ...suite, artifactSha256: report.artifactSha256, approvalsSha256: report.approvalsSha256,
+    status: 'passed', profiles: [profile] });
+  const upload = steps.find(step => step.uses?.startsWith('actions/upload-artifact@'));
+  assert.match(upload.with.path, /core-lib-verification\.json/);
+  assert.doesNotMatch(upload.with.path, /core-approvals/);
+  for (const change of [{ runId: '72' }, { attempt: '1' }, { completed: false }, { sourceSha: 'd'.repeat(40) }]) {
+    assert.equal(verify({}, change), 1);
+  }
+  for (const change of [{ status: 'blocked' }, { candidateSourceSha: 'd'.repeat(40) }, { artifactSha256: digest('other') }, { approvalsSha256: digest('changed') }]) {
+    assert.equal(verify(change), 1);
+  }
 });
 
 test('publish environment verification configures both eligible reviewer teams and the exact tag policy', async () => {
@@ -329,6 +378,41 @@ test('source projections retain canonical UTF-16 dependency ordering', () => {
 test('the complete prospective manifest classifies each required module without duplicated implementations', () => {
   validateManifest(manifest, ledger);
 });
+
+test('CI scratch installs create a baseline lock, update a seeded candidate lock and replay both immutably offline', (t) => {
+  const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'compatibility-ci-')));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const manager = fileURLToPath(new URL('../.yarn/releases/yarn-4.19.0.cjs', import.meta.url));
+  const { initial, replay } = compatibility.scratchInstallCommands(manager);
+  assert.ok(replay.includes('--immutable'), 'Replay must also be immutable outside CI');
+  const env = { CI: 'true', HOME: scratch, PATH: process.env.PATH, YARN_ENABLE_NETWORK: '0', YARN_IGNORE_PATH: '1' };
+  mkdirSync(join(scratch, 'provider'));
+  writeFileSync(join(scratch, 'provider/package.json'), JSON.stringify({ name: 'local-provider', version: '1.0.0' }));
+
+  for (const name of ['baseline', 'candidate']) {
+    const cwd = join(scratch, name);
+    mkdirSync(cwd);
+    const lock = join(cwd, 'yarn.lock');
+    const dependencies = name === 'candidate' ? { 'local-provider': 'file:../provider' } : {};
+    writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'scratch-host', private: true, dependencies }));
+    writeFileSync(join(cwd, '.yarnrc.yml'), 'nodeLinker: node-modules\nenableTelemetry: false\n');
+    if (name === 'candidate') cpSync(join(scratch, 'baseline/yarn.lock'), lock);
+    const run = (args) => spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8' });
+    const first = run(initial);
+    assert.equal(first.status, 0, `${name} initial install: ${first.stdout}${first.stderr}`);
+    const frozen = readFileSync(lock, 'utf8');
+    assert.equal(frozen.includes('local-provider'), name === 'candidate');
+    checkInstallResult(run(replay));
+    assert.equal(readFileSync(lock, 'utf8'), frozen);
+
+    writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'changed-host', private: true, dependencies }));
+    const drift = run(replay);
+    assert.notEqual(drift.status, 0);
+    assert.match(drift.stdout + drift.stderr, /YN0028/);
+    assert.equal(readFileSync(lock, 'utf8'), frozen);
+  }
+});
+
 for (const code of ['YN0002', 'YN0060', 'YN0086']) {
   test(`a zero-exit native Yarn install still fails for ${code}`, () => {
     assert.throws(() => checkInstallResult({ status: 0, stdout: `{"displayName":"${code}"}`, stderr: '' }), /peer/);
@@ -438,7 +522,7 @@ test('an unowned prospective dependency cannot evade the closure ledger', () => 
 });
 
 function completeReport() {
-  return { candidateSourceSha: 'c'.repeat(40), candidateWorktreeClean: true, artifactSha256: 'a'.repeat(64), unresolvedDecisions: [], profiles: ['core', 'core-angular22', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone'].map((id) => ({ id, nativeStatus: 0, immutableNativeStatus: 0, baselineNativeStatus: 0, baselineImmutableNativeStatus: 0, newPeerDiagnostics: [], cleanInstall: true, immutableInstall: true, translationIdentityRequired: true, identity: true, hostLockSource: null, lockedTelemetryVerified: null })) };
+  return { candidateSourceSha: 'c'.repeat(40), candidateWorktreeClean: true, artifactSha256: 'a'.repeat(64), approvalsSha256: 'b'.repeat(64), unresolvedDecisions: [], profiles: ['core', 'core-angular22', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone'].map((id) => ({ id, nativeStatus: 0, immutableNativeStatus: 0, baselineNativeStatus: 0, baselineImmutableNativeStatus: 0, newPeerDiagnostics: [], cleanInstall: true, immutableInstall: true, translationIdentityRequired: true, identity: true, hostLockSource: null, lockedTelemetryVerified: null })) };
 }
 test('a completed compatibility report identifies the exact Core source commit', () => {
   const report = completeReport();
@@ -465,6 +549,7 @@ test('native failures or unresolved decisions cannot produce accepted support', 
   const unresolved = completeReport();
   unresolved.unresolvedDecisions.push({ id: 'external-release' });
   assert.throws(() => checkMatrixReport(unresolved), /decision/);
+  assert.throws(() => checkMatrixReport({ ...completeReport(), approvalsSha256: null }), /approval/i);
   const failure = completeReport();
   failure.profiles[0].nativeStatus = 1;
   assert.throws(() => checkMatrixReport(failure), /native/);
@@ -665,6 +750,84 @@ test('complete decisions are validated against the actual candidate before accep
 });
 
 
+function reviewedFixture(decisions, expected) {
+  return decisions.map(row => ({ ...row, status: 'accepted', owner: 'fixture-owner', reviewer: 'fixture-reviewer', evidence: 'synthetic-only', ...expected }));
+}
+
+test('external reviews cannot replace, drop or change the tracked compatibility decisions', () => {
+  const decisions = fixture('decisions.json');
+  const expected = { sourceSha: '1'.repeat(40), artifactSha256: '2'.repeat(64) };
+  const reviews = reviewedFixture(decisions, expected);
+  compatibility.validateReviews(decisions, [...reviews].reverse(), expected);
+  const [first, ...rest] = reviews;
+  for (const change of [
+    { status: 'blocked' }, { id: 'unknown' }, { selection: 'different' }, { required_proof: '' },
+    { conflict: 'none' }, { waiver: true }, { reviewer: ' ' }, { evidence: '' }, { owner: '' },
+    { sourceSha: '3'.repeat(40) }, { artifactSha256: '4'.repeat(64) }
+  ]) {
+    assert.throws(() => compatibility.validateReviews(decisions, [{ ...first, ...change }, ...rest], expected));
+  }
+  assert.throws(() => compatibility.validateReviews(decisions, rest, expected));
+  assert.throws(() => compatibility.validateReviews(decisions, [...reviews, first], expected));
+});
+
+test('current matrix stages the tested archive and validates external approvals before any host install', context => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'compatibility-release-')));
+  context.after(() => rmSync(dir, { recursive: true, force: true }));
+  const repo = join(dir, 'checkout');
+  const results = join(repo, 'test-results');
+  mkdirSync(join(results, 'lane-provenance'), { recursive: true });
+  for (const file of ['.nvmrc', 'package.json', 'yarn.lock', '.yarnrc.yml', '.yarn/releases/yarn-4.19.0.cjs',
+    'projects/core-lib/package.json', 'projects/core-lib/ng-package.json', 'projects/core-lib/node/package.json',
+    'scripts/check-compatibility.mjs', 'scripts/check-release-set.mjs', 'scripts/evidence-source-snapshot.mjs', 'tests/fixtures/compatibility']) {
+    cpSync(new URL(`../${file}`, import.meta.url), join(repo, file), { recursive: true });
+  }
+  symlinkSync(fileURLToPath(new URL('../node_modules', import.meta.url)), join(repo, 'node_modules'));
+  writeFileSync(join(repo, '.gitignore'), 'node_modules\ntest-results/\n');
+  const git = (...args) => execFileSync('/usr/bin/git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
+  git('init', '-q');
+  git('add', '.');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture');
+  const sourceSha = git('rev-parse', 'HEAD');
+  const candidate = join(results, 'candidate.tgz');
+  mkdirSync(join(dir, 'package'));
+  cpSync(join(repo, 'projects/core-lib/package.json'), join(dir, 'package/package.json'));
+  execFileSync('/usr/bin/tar', ['-czf', candidate, '-C', dir, 'package/package.json']);
+  const artifactSha256 = createHash('sha256').update(readFileSync(candidate)).digest('hex');
+  const receipt = { schemaVersion: 1, sourceSha, sourceSnapshot: sourceSnapshot(repo), dirty: false, runId: 'fixture', invocationId: 'fixture', attempt: '1' };
+  writeFileSync(join(results, 'package.json'), JSON.stringify({ schemaVersion: 1, package: { ...receipt, sha256: artifactSha256 } }));
+  const completion = join(results, 'lane-provenance/completion.json');
+  const approvals = join(dir, 'reviews.json');
+  const reviews = reviewedFixture(fixture('decisions.json'), { sourceSha, artifactSha256 });
+  writeFileSync(approvals, JSON.stringify(reviews));
+  // Stop at the first manager fetch. This fixture proves preflight only.
+  const run = (...args) => spawnSync(process.execPath, ['--import', 'data:text/javascript,globalThis.fetch=()=>{throw Error("offline-fixture")}',
+    'scripts/check-compatibility.mjs', '--current', '--candidate', candidate, ...args], { cwd: repo, env: { ...process.env, TMPDIR: dir }, encoding: 'utf8' });
+  const output = join(results, 'compatibility-current');
+  const report = () => JSON.parse(readFileSync(join(output, 'report.json'), 'utf8'));
+  assert.match(run().stderr, /offline-fixture/);
+  assert.equal(report().unresolvedDecisions.length, reviews.length);
+  const approved = () => run('--approvals', approvals);
+  for (const change of [{ completed: false }, { invocationId: 'different' }, { attempt: '' }, { sourceSnapshot: '5'.repeat(64) }]) {
+    writeFileSync(completion, JSON.stringify({ ...receipt, scope: 'test:all', completed: true, ...change }));
+    assert.match(approved().stderr, /completion|snapshot/i);
+  }
+  writeFileSync(completion, JSON.stringify({ ...receipt, scope: 'test:all', completed: true }));
+  const link = join(dir, 'linked.json');
+  symlinkSync(join(repo, 'tests/fixtures/compatibility/decisions.json'), link);
+  assert.match(run('--approvals', link).stderr, /outside/i);
+  assert.match(approved().stderr, /offline-fixture/);
+  assert.equal(report().status, 'failed');
+  assert.equal(report().unresolvedDecisions.length, 0);
+  assert.equal(report().approvalsSha256, createHash('sha256').update(readFileSync(approvals)).digest('hex'));
+  assert.deepEqual(readFileSync(join(output, 'prospective.tgz')), readFileSync(candidate));
+  writeFileSync(join(repo, 'untracked'), 'dirty');
+  assert.match(approved().stderr, /clean/i);
+  rmSync(join(repo, 'untracked'));
+  writeFileSync(candidate, Buffer.concat([readFileSync(candidate), Buffer.from('changed')]));
+  assert.match(approved().stderr, /artifact|archive/i);
+});
+
 test('matrix CLI rejects invalid decisions and profiles before any host install', () => {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'compatibility-cli-')));
   try {
@@ -678,7 +841,9 @@ test('matrix CLI rejects invalid decisions and profiles before any host install'
 
     for (const file of ['package.json', 'yarn.lock', '.yarnrc.yml', 'projects/core-lib/package.json', 'projects/core-lib/ng-package.json', 'projects/core-lib/node/package.json']) cpSync(new URL(`../${file}`, import.meta.url), join(dir, file));
     writeFileSync(join(dir, 'projects/core-lib/ng-package.json'), JSON.stringify(fixture('core-current-contract.json').ngPackage));
-    cpSync(new URL('../scripts/check-compatibility.mjs', import.meta.url), join(dir, 'scripts/check-compatibility.mjs'));
+    for (const name of ['check-compatibility.mjs', 'check-release-set.mjs', 'evidence-source-snapshot.mjs']) {
+      cpSync(new URL(`../scripts/${name}`, import.meta.url), join(dir, 'scripts', name));
+    }
     cpSync(new URL('./fixtures/compatibility', import.meta.url), join(dir, 'tests/fixtures/compatibility'), { recursive: true });
     const prospective = fixture('prospective-package.json');
     prospective.dependencies['reflect-metadata'] = '0.2.2';
@@ -1008,7 +1173,12 @@ test('current artifact host uses delivered peers without injecting prospective-o
 });
 
 test('matrix CLI rejects unknown or duplicate artifact options before executing the matrix', () => {
-  for (const args of [['--unknown'], ['--current', '--current']]) {
+  for (const args of [
+    ['--unknown'], ['--current', '--current'], ['--candidate', 'candidate.tgz'],
+    ['--current', '--approvals', 'file'], ['--current', '--candidate', ''],
+    ['--current', '--candidate', 'candidate.tgz', '--approvals'],
+    ['--current', '--candidate', 'candidate.tgz', '--candidate', 'second.tgz']
+  ]) {
     const result = spawnSync(process.execPath, ['scripts/check-compatibility.mjs', ...args], { encoding: 'utf8' });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Usage:/);
