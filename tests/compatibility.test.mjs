@@ -90,6 +90,7 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
   assert.match(releaseDocs, /A missing `CORE_NPM_PUBLISH_ENABLED` stops the release-verification job/);
   assert.match(releaseDocs, /A missing GitHub environment does not provide an approval gate/);
   assert.match(releaseDocs, /XUI Admins and ExUI team as eligible required reviewers/);
+  assert.match(releaseDocs, /administrator bypass disabled/);
   assert.match(releaseDocs, /One listed reviewer\/team approval is sufficient/);
   assert.match(releaseDocs, /E404/);
   assert.match(releaseDocs, /does not prove that the name is unclaimed/);
@@ -105,6 +106,7 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
 test('publish environment verification configures both eligible reviewer teams and the exact tag policy', async () => {
   const environment = {
     name: 'npm-publish',
+    can_admins_bypass: false,
     protection_rules: [{
       type: 'required_reviewers',
       prevent_self_review: true,
@@ -126,22 +128,33 @@ test('publish environment verification configures both eligible reviewer teams a
       return { ok: true, status: 200, json: async () => requests.length === 1 ? environment : policies };
     }
   });
-  assert.deepEqual(result, { environment: 'npm-publish', configuredTeamsVerified: true, tagPolicy: 'v*' });
+  assert.deepEqual(result, { environment: 'npm-publish', configuredTeamsVerified: true, administratorBypassDisabled: true, tagPolicy: 'v*' });
   assert.equal(requests.length, 2);
   assert.equal(requests[0].options.headers.Authorization, 'Bearer test-token');
 });
 
 test('publish environment verification rejects missing reviewer protection', async () => {
-  const environment = { name: 'npm-publish', protection_rules: [], deployment_branch_policy: { custom_branch_policies: true } };
+  const environment = { name: 'npm-publish', can_admins_bypass: false, protection_rules: [], deployment_branch_policy: { custom_branch_policies: true } };
   await assert.rejects(verifyPublishEnvironment({
     repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
     fetchImpl: async () => ({ ok: true, status: 200, json: async () => environment })
   }), /required reviewer protection/);
 });
 
+test('publish environment verification rejects administrator bypass or missing bypass evidence', async () => {
+  for (const canAdminsBypass of [true, undefined]) {
+    const environment = { name: 'npm-publish', ...(canAdminsBypass === undefined ? {} : { can_admins_bypass: canAdminsBypass }) };
+    await assert.rejects(verifyPublishEnvironment({
+      repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+      fetchImpl: async () => ({ ok: true, status: 200, json: async () => environment })
+    }), /administrator bypass is enabled or could not be verified/);
+  }
+});
+
 test('publish environment verification rejects a missing required team', async () => {
   const environment = {
     name: 'npm-publish',
+    can_admins_bypass: false,
     protection_rules: [{
       type: 'required_reviewers',
       prevent_self_review: true,
@@ -158,6 +171,7 @@ test('publish environment verification rejects a missing required team', async (
 test('publish environment verification rejects a branch policy in place of a tag policy', async () => {
   const environment = {
     name: 'npm-publish',
+    can_admins_bypass: false,
     protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [
       { type: 'Team', reviewer: { id: 3534647 } }, { type: 'Team', reviewer: { id: 16408344 } }
     ] }],
@@ -174,6 +188,7 @@ test('publish environment verification rejects a branch policy in place of a tag
 test('publish environment verification rejects extra deployment policies', async () => {
   const environment = {
     name: 'npm-publish',
+    can_admins_bypass: false,
     protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [
       { type: 'Team', reviewer: { id: 3534647 } }, { type: 'Team', reviewer: { id: 16408344 } }
     ] }],

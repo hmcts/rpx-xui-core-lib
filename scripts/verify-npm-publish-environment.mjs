@@ -35,6 +35,9 @@ export async function verifyPublishEnvironment({ repository, token, apiUrl, fetc
 
   const environment = await request(endpoint);
   if (environment.name !== environmentName) fail(`expected environment ${environmentName}`);
+  if (environment.can_admins_bypass !== false) {
+    fail('administrator bypass is enabled or could not be verified');
+  }
 
   const reviewerRule = environment.protection_rules?.find((rule) => rule.type === 'required_reviewers');
   if (reviewerRule?.prevent_self_review !== true) {
@@ -60,7 +63,7 @@ export async function verifyPublishEnvironment({ repository, token, apiUrl, fetc
     fail(`expected exactly one ${requiredTagPattern} tag policy`);
   }
 
-  return { environment: environmentName, configuredTeamsVerified: true, tagPolicy: requiredTagPattern };
+  return { environment: environmentName, configuredTeamsVerified: true, administratorBypassDisabled: true, tagPolicy: requiredTagPattern };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
