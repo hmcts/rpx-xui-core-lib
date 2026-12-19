@@ -337,7 +337,7 @@ export class RpxTranslationService implements OnDestroy {
   }
 
   private persistLanguage(): void {
-    document.cookie = `${this.languageKey}=${this.currentLanguage}; Path=/; Max-Age=31536000; SameSite=Strict;${location.protocol === 'https:' ? ' Secure;' : ''}`;
+    document.cookie = `${this.languageKey}=${this.currentLanguage}; SameSite=Strict;`;
   }
 
   private getPersistedLanguage(): RpxLanguage | undefined {

@@ -2408,7 +2408,7 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
   const identity = ledger.groups.find(group => group.id === 'toolkit-public-caselink-writer-formats');
   for (const [file, active, mapped] of [
     ['identity-writer.positive.spec.ts', 6, 6],
-    ['identity-writer.negative.spec.ts', 8, 6],
+    ['identity-writer.negative.spec.ts', 8, 7],
   ]) {
     const path = `playwright_tests/tests/${file}`;
     const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
@@ -2692,7 +2692,7 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
-test('Toolkit current case-flag writer records only the evidenced internal Welsh status-reason saves', () => {
+test('Toolkit current case-flag writer maps the collection update and internal Welsh status-reason saves', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
@@ -2703,10 +2703,11 @@ test('Toolkit current case-flag writer records only the evidenced internal Welsh
   const source = group?.legacy.find(item => item.path === path);
   const records = overlay?.testFiles.filter(item => item.path === path);
   const writer = 'Case flag writer collection contracts ';
-  /** @type {Array<[string, number, 'mapped' | 'partial', string]>} */
+  /** @type {Array<[string, number, 'mapped' | 'partial', ...string[]]>} */
   const expected = [
-    ['should update flag in collection when updating a case flag', 753, 'partial',
-      writer + 'persists both status reasons from the translation form'],
+    ['should update flag in collection when updating a case flag', 753, 'mapped',
+      writer + 'persists both status reasons from the translation form',
+      writer + 'updates the selected Other flag and restores untouched details across both collections'],
     ['should set only flagUpdateComment_cy when language is Welsh and only one update is made', 813, 'mapped',
       writer + 'persists a Welsh-only status reason from the update form without replacing English'],
     ['should set flagUpdateComment_cy to null when Welsh reason is blank and language is not Welsh', 847, 'mapped',
@@ -2731,12 +2732,13 @@ test('Toolkit current case-flag writer records only the evidenced internal Welsh
     'should move the Case Flag field to the next state, and update the validity if it is at the final state (FLAG_SUMMARY)'
   ]);
   assert.deepEqual(source.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, ...item.coreIds]), expected);
-  assert.deepEqual(group.core, expected.map(([, , , id]) => ({ lane: 'editorUnit', id })));
+  const mappedCoreIds = [...new Set(expected.flatMap(([, , , ...ids]) => ids))].sort();
+  assert.deepEqual(group.core.map(({ id }) => id).sort(), mappedCoreIds);
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 
   const feature = mapping.features.find(item => item.feature === 'Case editor: flags and language');
-  for (const id of [...expected.map(([, , , coreId]) => coreId), ...coreOnly]) {
+  for (const id of [...expected.flatMap(([, , , ...ids]) => ids), ...coreOnly]) {
     assert.ok(inventory.editorUnit.required.includes(id), id);
     assert.ok(required.includes(id), id);
     assert.ok(feature?.contracts.editorUnit.includes(id), id);

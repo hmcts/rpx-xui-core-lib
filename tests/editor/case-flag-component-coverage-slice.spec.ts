@@ -179,6 +179,88 @@ describe('Case flag writer collection contracts', () => {
     }
   });
 
+  it('updates the selected Other flag and restores untouched details across both collections', () => {
+    const targetOriginal: FlagDetail = {
+      id: 'target', name: 'Other', flagCode: 'OT0001', status: CaseFlagStatus.ACTIVE,
+      otherDescription: null, otherDescription_cy: null,
+      flagComment: null, flagComment_cy: null, flagUpdateComment: null, flagUpdateComment_cy: null,
+      hearingRelevant: false, dateTimeCreated: '2026-01-01T00:00:00.000Z',
+      dateTimeModified: '2022-02-13T00:00:00.000', path: []
+    };
+    const siblingOriginal: FlagDetail = {
+      id: 'sibling', name: 'Sign language', flagCode: 'BSL', status: CaseFlagStatus.ACTIVE,
+      otherDescription: 'Original description', otherDescription_cy: 'Welsh description',
+      flagComment: 'Original new comment 1', flagComment_cy: 'Welsh new comment 1',
+      flagUpdateComment: 'Status change 1', flagUpdateComment_cy: 'Status change 1 (Welsh)',
+      hearingRelevant: false, dateTimeCreated: '2026-01-01T00:00:00.000Z',
+      dateTimeModified: '2022-02-14T00:00:00.000', path: []
+    };
+    const otherCollectionFirst: FlagDetail = {
+      ...targetOriginal, id: 'other-first', name: 'Wheelchair access', flagCode: 'WCA'
+    };
+    const otherCollectionSecond: FlagDetail = {
+      ...siblingOriginal, id: 'other-second', name: 'Foreign national offender', flagCode: 'FNO',
+      otherDescription: 'Another description', otherDescription_cy: 'Cymraeg',
+      flagComment: 'Original new comment 2', flagComment_cy: 'Welsh new comment 2',
+      flagUpdateComment: 'Status change 2', flagUpdateComment_cy: 'Status change 2 (Welsh)',
+      dateTimeModified: '2022-02-15T00:00:00.000'
+    };
+    const selectedValue = {
+      details: [
+        { id: targetOriginal.id, value: { ...targetOriginal, otherDescription: 'Unsaved description', status: CaseFlagStatus.INACTIVE } },
+        { id: siblingOriginal.id, value: { ...siblingOriginal, otherDescription: 'Unsaved sibling description', status: CaseFlagStatus.INACTIVE } }
+      ]
+    };
+    const otherCollectionValue = {
+      details: [
+        { id: otherCollectionFirst.id, value: { ...otherCollectionFirst, otherDescription: 'Unsaved other description' } },
+        { id: otherCollectionSecond.id, value: { ...otherCollectionSecond, flagComment: 'Unsaved other comment' } }
+      ]
+    };
+    const selectedField = caseField('CaseFlag1', selectedValue as never);
+    selectedField.formatted_value = { details: [targetOriginal, siblingOriginal].map(value => ({ id: value.id, value })) } as never;
+    const otherField = caseField('CaseFlag2', otherCollectionValue as never);
+    otherField.formatted_value = {
+      details: [otherCollectionFirst, otherCollectionSecond].map(value => ({ id: value.id, value }))
+    } as never;
+
+    const { writer } = setupWriter('en');
+    writer.flagsData = [
+      { flags: {}, caseField: selectedField, pathToFlagsFormGroup: 'CaseFlag1' },
+      { flags: {}, caseField: otherField, pathToFlagsFormGroup: 'CaseFlag2' }
+    ];
+    writer.selectedFlag = {
+      flagDetailDisplay: { partyName: 'John Smith', flagDetail: targetOriginal, flagsCaseFieldId: 'CaseFlag1' },
+      pathToFlagsFormGroup: 'CaseFlag1', caseField: selectedField
+    } as never;
+    writer.caseFlagParentFormGroup = new FormGroup({
+      [CaseFlagFormFields.OTHER_FLAG_DESCRIPTION]: new FormControl('A description'),
+      [CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH]: new FormControl('A description (Welsh)'),
+      [CaseFlagFormFields.COMMENTS]: new FormControl('An updated comment'),
+      [CaseFlagFormFields.COMMENTS_WELSH]: new FormControl('An updated comment (Welsh)'),
+      [CaseFlagFormFields.STATUS_CHANGE_REASON]: new FormControl('Status set to inactive'),
+      [CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH]: new FormControl('Status set to inactive (Welsh)'),
+      [CaseFlagFormFields.STATUS]: new FormControl('INACTIVE')
+    });
+
+    writer.updateFlagInCollection();
+
+    expect(selectedValue.details[0].value).toMatchObject({
+      otherDescription: 'A description', otherDescription_cy: 'A description (Welsh)',
+      flagComment: 'An updated comment', flagComment_cy: 'An updated comment (Welsh)',
+      flagUpdateComment: 'Status set to inactive', flagUpdateComment_cy: 'Status set to inactive (Welsh)',
+      status: CaseFlagStatus.INACTIVE
+    });
+    expect(Date.parse(String(selectedValue.details[0].value.dateTimeModified)))
+      .toBeGreaterThan(Date.parse(targetOriginal.dateTimeModified as string));
+    expect(writer.selectedFlag?.originalStatus).toBe(CaseFlagStatus.ACTIVE);
+    expect(selectedValue.details[1].value).toEqual(siblingOriginal);
+    expect(otherCollectionValue.details).toEqual([
+      { id: otherCollectionFirst.id, value: otherCollectionFirst },
+      { id: otherCollectionSecond.id, value: otherCollectionSecond }
+    ]);
+  });
+
   it('stores a blank Welsh status reason as null when the translation form explicitly clears it', () => {
     const { writer, target } = setupStatusReasonWriter('en');
     writer.caseFlagParentFormGroup.addControl(CaseFlagFormFields.STATUS, new FormControl('INACTIVE'));
