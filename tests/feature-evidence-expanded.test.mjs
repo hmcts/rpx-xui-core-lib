@@ -371,6 +371,23 @@ test('CommonLib spinner and loading lifecycle mappings preserve their partial so
   assert.ok(inventory.browser.required.some(item => item.title === 'spinner start and stop controls track the mounted component state'));
 });
 
+test('CommonLib composed public modules map the direct combined mount scenario', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'common-composed-components-mount');
+  const sourcePath = 'e2e/src/remaining-coverage.spec.ts';
+  const sourceHash = 'd8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369';
+  const contract = 'CommonLib composed public modules rendered parity mounts direct terms displays and share confirmation in one host';
+  const source = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const mapped = group?.legacy.find(item => item.path === sourcePath)?.caseMappings?.[0];
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [sourceHash, { active: 11, skipped: 0 }, 'partial']);
+  assert.deepEqual([mapped?.sourceScenario, mapped?.sourceLine, mapped?.status, mapped?.coreIds], ['mounts the remaining composed components directly', 9, 'mapped', [contract]]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === contract));
+  assert.ok(inventory.editorUnit.required.includes(contract));
+  assert.ok(requiredSpecs.includes(contract));
+  assert.ok(mapping.features.some(item => item.feature === 'CommonLib composed public modules rendered parity' && item.contracts.editorUnit.includes(contract)));
+});
+
 test('CommonLib address crosswalk maps only observed service behavior and retains fixture gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'common-address-public-journey-partial');
