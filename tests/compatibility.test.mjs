@@ -452,7 +452,7 @@ test('the current MC profile preserves its declared and locked marked requiremen
 
 test('the current MC master profile preserves telemetry, proxy, webpack and host resolution selections', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
-  assert.equal(profile.gitHead, 'd2b42099e51b9bd3458483e174203796b47e0bf3');
+  assert.equal(profile.gitHead, '8b29274cbb069f3a9c5dd05b55aac43b8a5338f3');
   assert.equal(profile.actual_requirements.applicationinsights, '^3.17.1');
   assert.equal(profile.locked_peer_versions.applicationinsights, '3.17.1');
   assert.equal(profile.actual_requirements['global-agent'], '^4.1.3');
@@ -476,8 +476,8 @@ test('compatibility snapshots pin the currently fetched application master cohor
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
   const expectedHeads = {
-    core: 'dd4a7d283afecb3dfd542bb8cb50faec69bd64d9',
-    'rpx-xui-webapp': 'd2b42099e51b9bd3458483e174203796b47e0bf3',
+    core: 'e32f0e3af64b86b210ed28662708a07d372ece5e',
+    'rpx-xui-webapp': '8b29274cbb069f3a9c5dd05b55aac43b8a5338f3',
     'rpx-xui-manage-organisations': 'e6c35acc9aa9cabbcdba7942511a1103080138c1',
     'rpx-xui-approve-org': '75a385b585d900cfb39f8b5c3d653d5a799ef6fd',
   };
@@ -500,7 +500,7 @@ test('compatibility snapshots pin the currently fetched application master cohor
 
 test('standalone MC API retains declared runtime dependencies and explicit inherited-lock provenance', () => {
   const profile = fixture('profiles.json').standalone_mc_api;
-  assert.equal(profile.gitHead, 'd2b42099e51b9bd3458483e174203796b47e0bf3');
+  assert.equal(profile.gitHead, '8b29274cbb069f3a9c5dd05b55aac43b8a5338f3');
   assert.deepEqual(profile.actual_requirements, { applicationinsights: '^3.17.1', express: '^5.3.0' });
   assert.deepEqual(profile.locked_peer_versions, { applicationinsights: '3.17.1', express: '5.3.0' });
   assert.equal(profile.lock_source, 'yarn.lock (root); no api/yarn.lock exists');
@@ -544,7 +544,7 @@ test('only frozen source-owned MC resolutions enter the generated root and peer 
 test('MC root seeds the exact committed host lock before resolving prospective additions', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   const source = fixture('source-contract.json');
-  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/d2b42099e51b9bd3458483e174203796b47e0bf3/yarn.lock');
+  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/8b29274cbb069f3a9c5dd05b55aac43b8a5338f3/yarn.lock');
   assert.equal(profile.lock_sha256, source.sources['rpx-xui-webapp'].files['yarn.lock']);
   assert.equal(profile.host_resolutions['@opentelemetry/core'], undefined);
 });
