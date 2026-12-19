@@ -1010,6 +1010,8 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   const source = group?.legacy.find(item => item.path === sourcePath);
   const sourceFile = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
   const booking = source?.caseMappings.find(item => item.sourceLine === 466 && item.occurrence === 2);
+  const keyCode = source?.caseMappings.find(item => item.sourceScenario === 'should use keyCode when the keyboard event has no key');
+  const keyCodeTitle = 'work-type keyboard guard falls back to alphabetic and numeric key codes';
   const fallback = 'reset and booking session inputs retain source behavior';
   const browserTitle = 'keyboard search presents and selects a location';
   const baseBookingTitle = 'Gallery booking-and-base search sends stored base locations instead of bookable locations';
@@ -1020,6 +1022,10 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   assert.equal(booking?.sourceScenario, 'should call get locations with the correct parameters');
   assert.equal(booking.status, 'partial');
   assert.deepEqual(booking.coreIds, [fallback, browserTitle, baseBookingTitle]);
+  assert.deepEqual([keyCode?.status, keyCode?.coreIds], ['partial', [keyCodeTitle]]);
+  assert.match(keyCode?.note, /same keyCode 65\/49 fallback predicate in SearchWorkType/);
+  assert.ok(group.core.some(item => item.lane === 'unit' && item.id === keyCodeTitle)
+    && inventory.unit.required.includes(keyCodeTitle));
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === fallback) && inventory.unit.required.includes(fallback));
   for (const title of [browserTitle, baseBookingTitle]) {
     assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === title)
@@ -6729,8 +6735,8 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts',
       digest: '4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa',
       active: 23, overlayDisposition: 'partial',
-      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 377, 408, 418, 427],
-      partial: [218, 276, 357, 362, 393, 413, 457, 474, 487, 511, 533],
+      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 377, 408, 413, 418, 427],
+      partial: [218, 276, 357, 362, 393, 457, 474, 487, 511, 533],
       unmapped: [],
       confirmedLines: [263, 292, 308], contractId: recoveryId
     },
@@ -6762,6 +6768,12 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
     }
     for (const line of entry.confirmedLines) {
       assert.deepEqual(legacy.caseMappings.find(item => item.sourceLine === line)?.coreIds, [entry.contractId]);
+    }
+    if (entry.family === 'toolkit') {
+      const nullFormatterId = 'Judicial writer real control lifecycle returns undefined when direct display formatting receives a null judicial user';
+      const nullFormatter = legacy.caseMappings.find(item => item.sourceLine === 413);
+      assert.deepEqual([nullFormatter?.status, nullFormatter?.coreIds], ['mapped', [nullFormatterId]]);
+      assert.ok(inventory.editorUnit.required.includes(nullFormatterId));
     }
     const coreIds = legacy.caseMappings.flatMap(item => item.coreIds);
     assert.ok(coreIds.every(id => inventory.editorUnit.required.includes(id)
