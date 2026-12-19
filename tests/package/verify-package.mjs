@@ -347,55 +347,73 @@ try {
     await run('node-public-consumer-auth-session-smoke', ['node-public-consumer-smoke.cjs'], nodeOnlyConsumer, 0, 30_000);
   });
 
-  await check('package.angular-20_3_31-cohort-build', async () => {
-    const uiConsumer = join(scratch, 'angular-20.3.31-consumer');
-    await mkdir(uiConsumer, { recursive: true });
-    await cp(candidate, join(uiConsumer, 'candidate.tgz'));
-    await cp(join(root, 'tests/fixtures/packed-loading'), join(uiConsumer, 'loading-host'), { recursive: true });
-    await cp(join(uiConsumer, 'loading-host/angular.json'), join(uiConsumer, 'angular.json'));
-    await writeFile(join(uiConsumer, 'loading-host/main.ts'), `
-      import { Component, importProvidersFrom, provideZonelessChangeDetection } from '@angular/core';
-      import { bootstrapApplication } from '@angular/platform-browser';
-      import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-      import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/validation';
-      @Component({ selector: 'consumer-cohort', template: '<main>{{ form.valid }}</main>' })
-      class ConsumerCohort {
-        form = new FormGroup({ selected: new FormControl(false, { nonNullable: true }) }, checkboxesBeCheckedValidator());
+  for (const angularVersion of ['20.3.31', '22.3.0']) {
+    const angular22 = angularVersion.startsWith('22.');
+    const cohortId = `package.angular-${angularVersion.replaceAll('.', '_')}-cohort-${angular22 ? 'compile' : 'build'}`;
+    const materialVersion = angular22 ? angularVersion : '20.2.14';
+    await check(cohortId, async () => {
+      const uiConsumer = join(scratch, `angular-${angularVersion}-consumer`);
+      await mkdir(uiConsumer, { recursive: true });
+      await cp(candidate, join(uiConsumer, 'candidate.tgz'));
+      await cp(join(root, 'tests/fixtures/packed-loading'), join(uiConsumer, 'loading-host'), { recursive: true });
+      await cp(join(uiConsumer, 'loading-host/angular.json'), join(uiConsumer, 'angular.json'));
+      await writeFile(join(uiConsumer, 'loading-host/main.ts'), `
+        import { Component, importProvidersFrom, provideZonelessChangeDetection } from '@angular/core';
+        import { bootstrapApplication } from '@angular/platform-browser';
+        import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+        import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/validation';
+        @Component({ selector: 'consumer-cohort', template: '<main>{{ form.valid }}</main>' })
+        class ConsumerCohort {
+          form = new FormGroup({ selected: new FormControl(false, { nonNullable: true }) }, checkboxesBeCheckedValidator());
+        }
+        bootstrapApplication(ConsumerCohort, { providers: [provideZonelessChangeDetection(), importProvidersFrom(ReactiveFormsModule)] });
+      `);
+      await writeFile(join(uiConsumer, '.yarnrc.yml'), 'nodeLinker: node-modules\nnpmMinimalAgeGate: 0\n');
+      await writeFile(join(uiConsumer, 'package.json'), `${JSON.stringify({
+        name: 'core-lib-angular-cohort-consumer',
+        version: '0.0.0',
+        private: true,
+        type: 'module',
+        packageManager: 'yarn@4.19.0',
+        dependencies: {
+          '@hmcts/rpx-xui-core-lib': 'file:./candidate.tgz',
+          '@angular/cdk': materialVersion,
+          '@angular/common': angularVersion,
+          '@angular/compiler': angularVersion,
+          '@angular/compiler-cli': angularVersion,
+          '@angular/core': angularVersion,
+          '@angular/forms': angularVersion,
+          '@angular/material': materialVersion,
+          '@angular/platform-browser': angularVersion,
+          rxjs: '7.8.2',
+          tslib: '2.8.1',
+          typescript: angular22 ? '6.0.3' : '5.9.3',
+          ...(angular22 ? {
+            '@angular/animations': angularVersion,
+            '@angular/material-moment-adapter': angularVersion,
+            '@angular/router': angularVersion,
+            moment: '2.30.1',
+            'zone.js': '0.16.3',
+          } : {
+            '@angular/animations': angularVersion,
+            '@angular/build': angularVersion,
+            '@angular/cli': angularVersion,
+          }),
+        },
+      }, null, 2)}\n`);
+      await run('angular-cohort-lock', [yarn, 'install', '--mode=update-lockfile'], uiConsumer);
+      const lock = await readFile(join(uiConsumer, 'yarn.lock'), 'utf8');
+      await run('angular-cohort-install', [yarn, 'install', '--immutable'], uiConsumer);
+      assert.equal(await readFile(join(uiConsumer, 'yarn.lock'), 'utf8'), lock);
+      if (angular22) {
+        await run('angular-cohort-compile', [join(uiConsumer, 'node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js'), '-p', 'loading-host/tsconfig.json', '--outDir', 'loading-dist'], uiConsumer);
+        assert.ok((await stat(join(uiConsumer, 'loading-dist/main.js'))).isFile());
+      } else {
+        await run('angular-cohort-build', [join(uiConsumer, 'node_modules/@angular/cli/bin/ng.js'), 'build', 'loading-host'], uiConsumer);
+        assert.ok((await stat(join(uiConsumer, 'loading-dist/browser/index.html'))).isFile());
       }
-      bootstrapApplication(ConsumerCohort, { providers: [provideZonelessChangeDetection(), importProvidersFrom(ReactiveFormsModule)] });
-    `);
-    await writeFile(join(uiConsumer, '.yarnrc.yml'), 'nodeLinker: node-modules\nnpmMinimalAgeGate: 0\n');
-    await writeFile(join(uiConsumer, 'package.json'), `${JSON.stringify({
-      name: 'core-lib-angular-cohort-consumer',
-      version: '0.0.0',
-      private: true,
-      type: 'module',
-      packageManager: 'yarn@4.19.0',
-      dependencies: {
-        '@hmcts/rpx-xui-core-lib': 'file:./candidate.tgz',
-        '@angular/animations': '20.3.31',
-        '@angular/build': '20.3.31',
-        '@angular/cdk': '20.2.14',
-        '@angular/cli': '20.3.31',
-        '@angular/common': '20.3.31',
-        '@angular/compiler': '20.3.31',
-        '@angular/compiler-cli': '20.3.31',
-        '@angular/core': '20.3.31',
-        '@angular/forms': '20.3.31',
-        '@angular/material': '20.2.14',
-        '@angular/platform-browser': '20.3.31',
-        rxjs: '7.8.2',
-        tslib: '2.8.1',
-        typescript: '5.9.3',
-      },
-    }, null, 2)}\n`);
-    await run('angular-cohort-lock', [yarn, 'install', '--mode=update-lockfile'], uiConsumer);
-    const lock = await readFile(join(uiConsumer, 'yarn.lock'), 'utf8');
-    await run('angular-cohort-install', [yarn, 'install', '--immutable'], uiConsumer);
-    assert.equal(await readFile(join(uiConsumer, 'yarn.lock'), 'utf8'), lock);
-    await run('angular-cohort-build', [join(uiConsumer, 'node_modules/@angular/cli/bin/ng.js'), 'build', 'loading-host'], uiConsumer);
-    assert.ok((await stat(join(uiConsumer, 'loading-dist/browser/index.html'))).isFile());
-  });
+    });
+  }
 
   const translationCounterpart = await check('package.translation-counterpart-artifact', async () => {
     const profile = JSON.parse(await readFile(join(root, 'tests/fixtures/compatibility/translation-counterpart.json'), 'utf8'));

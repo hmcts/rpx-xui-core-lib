@@ -3668,6 +3668,7 @@
       "package.node-only-peer-install",
       "package.node-public-type-closure",
       "package.angular-20_3_31-cohort-build",
+      "package.angular-22_3_0-cohort-compile",
       "package.strict-node-node-types",
       "package.strict-node-server-types",
       "package.strict-node-auth-types",
