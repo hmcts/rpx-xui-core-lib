@@ -2946,7 +2946,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
           "disposition": "partial",
-          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 12 active cases have scenario-level mappings. Core directly asserts whole-table absence, all five named headers without a blank column, empty update-reason omission, complete English values and Welsh Other-description selection. The language-interpreter-specific subtype and exact active PF0021 label markup/capitalization remain partial.",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 12 active cases have scenario-level mappings. Core directly asserts whole-table absence, all five named headers without a blank column, empty update-reason omission, complete English values and Welsh Other-description selection. The language-interpreter-specific subtype remains partial.",
           "sourceSpecSha256": "241c72645ca2a50d9d0f97bafdd2dfd736235ef0ac411dd9e5cf2f1cf6180ee7",
           "caseInventory": {
             "active": 12,
@@ -21794,8 +21794,8 @@
                 "Case flag table rendered contracts uses the PVP override only for active PF0021 and retains its ordinary name when inactive"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core verifies the active override text, icon and bold comment; it does not assert every source label markup/capitalization detail."
+              "status": "mapped",
+              "note": "Core verifies the source contains(PVP_DISPLAY_TEXT) behavior, bold span and tag, icon role, bold comment styling and comment text. It does not claim exact case normalization beyond the source assertion."
             },
             {
               "sourceScenario": "should not render PF0021 override label/icon when the PVP flag is inactive",
@@ -21960,7 +21960,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles for multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
-        "Table partials remain for the language-interpreter-specific subtype row and exact active PF0021 label markup/capitalization. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions.",
+        "Table partials remain for the language-interpreter-specific subtype row. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions.",
         "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
     },
