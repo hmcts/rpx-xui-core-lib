@@ -3779,7 +3779,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
           "disposition": "partial",
-          "rationale": "Current partial proof covers validation, exact lookup and rendered recovery behavior on the required public writer. Direct null handling and unavailable name/email combinations remain unproved, and unmatched replacement intentionally clears stale Core identity.",
+          "rationale": "The direct null formatter result is covered by a registered Core editor contract. Unmatched replacement intentionally clears stale Core identity; remaining partial source cases and consumer lifecycle evidence are recorded individually.",
           "sourceSpecSha256": "4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa",
           "caseInventory": {
             "active": 23,
@@ -6232,7 +6232,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
               "disposition": "partial",
-              "rationale": "Current partial proof covers validation, exact lookup and rendered recovery behavior on the required public writer. Direct null handling and unavailable name/email combinations remain unproved, and unmatched replacement intentionally clears stale Core identity.",
+              "rationale": "The direct null formatter result is covered by a registered Core editor contract. Unmatched replacement intentionally clears stale Core identity; remaining partial source cases and consumer lifecycle evidence are recorded individually.",
               "sourceSpecSha256": "4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa",
               "caseInventory": {
                 "active": 23,
@@ -15425,10 +15425,10 @@
               "sourceScenario": "should not display anything if the judicial user is falsy",
               "sourceLine": 413,
               "coreIds": [
-                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+                "Judicial writer real control lifecycle returns undefined when direct display formatting receives a null judicial user"
               ],
-              "status": "partial",
-              "note": "Core observes an empty displayed field after clearing. The direct formatter call with null and literal undefined return are outside this evidence."
+              "status": "mapped",
+              "note": "Core directly calls the public display formatter with null and asserts the source result is undefined."
             },
             {
               "sourceScenario": "should show nothing for the user's full name and/or email in the JudicialUser field if these are not available",
@@ -15562,6 +15562,10 @@
           "id": "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
         },
         {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle returns undefined when direct display formatting receives a null judicial user"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
@@ -15595,7 +15599,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact-current source cases are mapped by individual assertion. Remaining gaps include private stream and direct null-user formatter results, exact blur-phase behavior and the selected-identity divergence.",
+        "Exact-current source cases are mapped by individual assertion. Remaining gaps include private stream, exact blur-phase behavior and the selected-identity divergence.",
         "Hydration lookup failures and actual consumer identity/lifecycle integration are not established by the successful-hydration repair."
       ]
     },

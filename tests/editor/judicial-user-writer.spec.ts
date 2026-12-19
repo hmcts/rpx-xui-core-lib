@@ -436,6 +436,11 @@ describe('Judicial writer real control lifecycle', () => {
     }
   });
 
+  it('returns undefined when direct display formatting receives a null judicial user', async () => {
+    const h = await mount();
+    expect(h.writer().displayJudicialUser(null as unknown as JudicialUserModel)).toBeUndefined();
+  });
+
   it('renders actual autocomplete options without placeholders for missing names or emails', async () => {
     const h = await mount();
     const options = page.getByRole('listbox').getByRole('option');
