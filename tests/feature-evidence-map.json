@@ -6629,7 +6629,8 @@
           "Markdown links in substituted case labels does not change placeholder interpolation outside Markdown label rendering",
           "Markdown invalid URL fallback keeps surrounding label text when a bare URL has an invalid host",
           "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href",
-          "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
+          "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href",
+          "Markdown named external link parity renders an anchor when Markdown link syntax is detected"
         ]
       }
     },
