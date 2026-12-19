@@ -80,6 +80,9 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
   assert.match(releaseDocs, /A missing `CORE_NPM_PUBLISH_ENABLED` stops the release-verification job/);
   assert.match(releaseDocs, /A missing GitHub environment does not provide an approval gate/);
   assert.match(releaseDocs, /required reviewers and branch\/tag restrictions/);
+  assert.match(releaseDocs, /E404/);
+  assert.match(releaseDocs, /does not prove that the name is unclaimed/);
+  assert.match(releaseDocs, /verify the package state and scope ownership/);
   const publishCommands = workflow.jobs.publish.steps.map((step) => step.run ?? '').join('\n');
   assert.match(publishCommands, /sha256sum --check/);
   assert.match(publishCommands, /unset NODE_AUTH_TOKEN/);
