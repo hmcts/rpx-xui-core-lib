@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { verifySourceHashes } from './fixtures/compatibility/verify-source-contract.mjs';
 import * as sourceVerification from './fixtures/compatibility/verify-source-contract.mjs';
+import { verifyPublishEnvironment } from '../scripts/verify-npm-publish-environment.mjs';
 import { createHash } from 'node:crypto';
 import { bodyParserRange, checkNodeHttpDependencies, expressMinimum } from './package/node-http-dependencies.mjs';
 import { checkInstallResult, validateManifest, hostDependencies, checkMatrixReport, validateHostProfile, hostManifest, hostInstallSettings, hostLockBytes, checkLockedTelemetry, newPeerDiagnostics } from '../scripts/check-compatibility.mjs';
@@ -72,14 +73,23 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
   assert.equal(workflow.jobs.publish.needs, 'verify-release');
   assert.equal(workflow.jobs.publish.environment.name, 'npm-publish');
   assert.equal(workflow.jobs.publish.permissions['id-token'], 'write');
+  assert.equal(workflow.jobs.publish.permissions.actions, 'read');
+  assert.equal(workflow.permissions.actions, 'read');
   const verifyCommands = workflow.jobs['verify-release'].steps.map((step) => step.run ?? '').join('\n');
+  assert.match(verifyCommands, /verify-npm-publish-environment\.mjs/);
+  const publishSteps = workflow.jobs.publish.steps;
+  const publishEnvironmentCheck = publishSteps.findIndex((step) => step.name?.includes('Recheck protected npm publication environment'));
+  const publishAction = publishSteps.findIndex((step) => step.name === 'Publish prerelease using OIDC provenance');
+  assert.ok(publishEnvironmentCheck >= 0 && publishEnvironmentCheck < publishAction);
+  assert.match(publishSteps[publishEnvironmentCheck].run, /verify-npm-publish-environment\.mjs/);
   assert.match(verifyCommands, /CORE_NPM_PUBLISH_ENABLED/);
   assert.match(verifyCommands, /test:all/);
   assert.match(verifyCommands, /check-compatibility\.mjs --current/);
   assert.match(verifyCommands, /npm audit/);
   assert.match(releaseDocs, /A missing `CORE_NPM_PUBLISH_ENABLED` stops the release-verification job/);
   assert.match(releaseDocs, /A missing GitHub environment does not provide an approval gate/);
-  assert.match(releaseDocs, /required reviewers and branch\/tag restrictions/);
+  assert.match(releaseDocs, /XUI Admins and ExUI team as eligible required reviewers/);
+  assert.match(releaseDocs, /One listed reviewer\/team approval is sufficient/);
   assert.match(releaseDocs, /E404/);
   assert.match(releaseDocs, /does not prove that the name is unclaimed/);
   assert.match(releaseDocs, /verify the package state and scope ownership/);
@@ -89,6 +99,98 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
   assert.match(publishCommands, /npm install --global --ignore-scripts --no-audit --no-fund npm@11\.21\.2/);
   assert.match(publishCommands, /test \"\$\(npm --version\)\" = \"11\.21\.2\"/);
   assert.match(publishCommands, /npm publish .*--provenance/);
+});
+
+test('publish environment verification configures both eligible reviewer teams and the exact tag policy', async () => {
+  const environment = {
+    name: 'npm-publish',
+    protection_rules: [{
+      type: 'required_reviewers',
+      prevent_self_review: true,
+      reviewers: [
+        { type: 'Team', reviewer: { id: 3534647 } },
+        { type: 'Team', reviewer: { id: 16408344 } }
+      ]
+    }],
+    deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }
+  };
+  const policies = { branch_policies: [{ name: 'v*', type: 'tag' }] };
+  const requests = [];
+  const result = await verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib',
+    token: 'test-token',
+    apiUrl: 'https://api.github.test',
+    fetchImpl: async (url, options) => {
+      requests.push({ url, options });
+      return { ok: true, status: 200, json: async () => requests.length === 1 ? environment : policies };
+    }
+  });
+  assert.deepEqual(result, { environment: 'npm-publish', configuredTeamsVerified: true, tagPolicy: 'v*' });
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].options.headers.Authorization, 'Bearer test-token');
+});
+
+test('publish environment verification rejects missing reviewer protection', async () => {
+  const environment = { name: 'npm-publish', protection_rules: [], deployment_branch_policy: { custom_branch_policies: true } };
+  await assert.rejects(verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => environment })
+  }), /required reviewer protection/);
+});
+
+test('publish environment verification rejects a missing required team', async () => {
+  const environment = {
+    name: 'npm-publish',
+    protection_rules: [{
+      type: 'required_reviewers',
+      prevent_self_review: true,
+      reviewers: [{ type: 'Team', reviewer: { id: 3534647 } }]
+    }],
+    deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }
+  };
+  await assert.rejects(verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => environment })
+  }), /required reviewer team 16408344 is missing/);
+});
+
+test('publish environment verification rejects a branch policy in place of a tag policy', async () => {
+  const environment = {
+    name: 'npm-publish',
+    protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [
+      { type: 'Team', reviewer: { id: 3534647 } }, { type: 'Team', reviewer: { id: 16408344 } }
+    ] }],
+    deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }
+  };
+  const policies = { branch_policies: [{ name: 'v*', type: 'branch' }] };
+  let calls = 0;
+  await assert.rejects(verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ++calls === 1 ? environment : policies })
+  }), /exactly one v\* tag policy/);
+});
+
+test('publish environment verification rejects extra deployment policies', async () => {
+  const environment = {
+    name: 'npm-publish',
+    protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [
+      { type: 'Team', reviewer: { id: 3534647 } }, { type: 'Team', reviewer: { id: 16408344 } }
+    ] }],
+    deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }
+  };
+  const policies = { branch_policies: [{ name: 'v*', type: 'tag' }, { name: '*', type: 'branch' }] };
+  let calls = 0;
+  await assert.rejects(verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ++calls === 1 ? environment : policies })
+  }), /exactly one v\* tag policy/);
+});
+
+test('publish environment verification fails closed on API authorization or lookup errors', async () => {
+  await assert.rejects(verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async () => ({ ok: false, status: 404, json: async () => ({}) })
+  }), /HTTP 404/);
 });
 
 test('Core Node metadata and the packed consumer use the current Express minimum', () => {

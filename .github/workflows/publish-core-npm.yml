@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: core-npm-${{ github.event.release.tag_name }}
@@ -28,6 +29,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      - name: Verify protected npm publication environment
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: node scripts/verify-npm-publish-environment.mjs
       - name: Verify explicit release enablement and tag identity
         id: release-source
         env:
@@ -92,6 +99,7 @@ jobs:
       url: https://www.npmjs.com/package/@hmcts/rpx-xui-core-lib
     permissions:
       contents: read
+      actions: read
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -111,6 +119,12 @@ jobs:
         run: |
           npm install --global --ignore-scripts --no-audit --no-fund npm@11.21.2
           test "$(npm --version)" = "11.21.2"
+      - name: Recheck protected npm publication environment before publishing
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: node scripts/verify-npm-publish-environment.mjs
       - name: Publish prerelease using OIDC provenance
         working-directory: release-package
         env:
