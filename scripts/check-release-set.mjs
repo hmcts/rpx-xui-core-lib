@@ -39,7 +39,7 @@ function readExpectedPackages(expectedPath) {
 }
 
 /** @param {Buffer} bytes @param {string} path */
-function readArchiveMetadata(bytes, path) {
+export function readArchiveMetadata(bytes, path) {
   const listing = inspectArchive(bytes, '-tzf');
   const manifests = listing.stdout.split('\n').filter(file => posix.normalize(file) === manifest);
   const metadataEntry = inspectArchive(bytes, '-tvzf', manifest);
@@ -75,11 +75,13 @@ function checkReleaseSet(expectedPath, archives) {
   return { scope: 'offline-rehearsal', packages: [...packages.values()] };
 }
 
-try {
-  const [expectedPath, ...archives] = process.argv.slice(2);
-  if (!expectedPath) throw new Error('Usage: node scripts/check-release-set.mjs EXPECTED.json [ARCHIVE.tgz ...]');
-  console.log(JSON.stringify(checkReleaseSet(expectedPath, archives), null, 2));
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+if (import.meta.main) {
+  try {
+    const [expectedPath, ...archives] = process.argv.slice(2);
+    if (!expectedPath) throw new Error('Usage: node scripts/check-release-set.mjs EXPECTED.json [ARCHIVE.tgz ...]');
+    console.log(JSON.stringify(checkReleaseSet(expectedPath, archives), null, 2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }
