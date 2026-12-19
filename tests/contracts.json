@@ -3882,8 +3882,8 @@
       "replacePlaceholders treats replacement values as literal text without recursive substitution",
       "RpxTranslatePipe transform keeps one stream across equivalent render arguments and observes in-place changes",
       "RpxTranslatePipe transform releases the previous phrase when its rendered value becomes blank",
-      "translation boundary validation keeps language preference across deep application paths",
-      "translation boundary validation writes a persistent root preference and prefers it to a stale deeper cookie",
+      "translation boundary validation restores the language preference from the session cookie",
+      "translation boundary validation writes a session preference without explicit path or persistence attributes",
       "translation real cache recovery does not write already-expired cache rows for validity {}",
       "translation real cache recovery does not write already-expired cache rows for validity {\"days\":0}",
       "translation real cache recovery does not write already-expired cache rows for validity {\"days\":-1}",
@@ -8028,7 +8028,8 @@
       "CurrentUserService Toolkit session contract returns a safe empty details record before any store response is loaded",
       "CurrentUserService Toolkit session contract scrubs legacy stored credentials without losing role assignments",
       "CurrentUserService Toolkit session contract writes safe identity data under the legacy key and validates stored JSON",
-      "CurrentUserService Toolkit session contract accepts selectors over primitive store state"
+      "CurrentUserService Toolkit session contract accepts selectors over primitive store state",
+      "Case flag writer collection contracts updates the selected Other flag and restores untouched details across both collections"
     ]
   },
   "cookieBannerUnit": {

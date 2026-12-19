@@ -1637,7 +1637,7 @@
         {
           "path": "playwright_tests/tests/identity-writer.negative.spec.ts",
           "disposition": "partial",
-          "rationale": "6 CaseLink and Organisation cases map. The two judicial and staff cases remain open. See toolkit-public-caselink-writer-formats.",
+          "rationale": "The six CaseLink and Organisation cases map to rendered Core contracts. The judicial recovery sequence maps to an existing Core editor contract; the staff sequence remains partial because Core proves its constituent states across separate editor contracts rather than one atomic journey.",
           "sourceSpecSha256": "09fb860b94e1d65d0686732fcb6f93b49b73dce2f189989fd516da784012a09e",
           "caseInventory": {
             "active": 8,
@@ -6186,7 +6186,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
               "disposition": "partial",
-              "rationale": "The toolkit-case-flag-current-welsh-status-reason group maps two internal saves and the two status-reason assertions in an existing broader update case. The rest of this current inventory remains outside this mapping.",
+              "rationale": "The selected collection-update source case is mapped across toolkit-case-flag-current-welsh-status-reason and toolkit-case-flag-writer-unit-parity; the remaining 68 active cases are not claimed by those mappings.",
               "sourceSpecSha256": "e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05",
               "caseInventory": {
                 "active": 69,
@@ -16577,6 +16577,61 @@
       ]
     },
     {
+      "id": "common-service-message-public-role-fallback",
+      "family": "common",
+      "contract": "A single public service message may be shown before user roles load when its role pattern is .+; multiple messages still require a role match.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
+          "runner": "CommonLib Angular/Jasmine unit suite at master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "sourceSpecSha256": "39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "scenarios": [
+            "allow message through if userRoles is empty and roles is .+"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "allow message through if userRoles is empty and roles is .+",
+              "sourceLine": 249,
+              "coreIds": [
+                "a single public message can display before roles load, but multiple messages require a role match"
+              ],
+              "status": "mapped",
+              "note": "The Core unit contract exercises the same single-message public-role fallback with empty userRoles and roles .+, then confirms multiple unmatched messages remain hidden. The mapped source assertion is the single-message scenario."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "a single public message can display before roles load, but multiple messages require a role match"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/service-messages"
+      ],
+      "disposition": "reuse",
+      "rationale": "The source assertion is covered by the existing direct public Core service-message behavior contract; no implementation or test change is needed for this scenario.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
+        "tests/service-messages/service-messages.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The direct service contract does not reproduce the complete CommonLib service-message rendered component or prove consumer wiring."
+      ]
+    },
+    {
       "id": "toolkit-timeline-parent-navigation",
       "family": "toolkit",
       "contract": "The loaded timeline opens the selected event and returns to its list; failed loading alerts without publishing an incomplete view.",
@@ -23904,7 +23959,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
-          "runner": "Toolkit Angular/Jasmine at pinned source revision b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "runner": "Toolkit Angular/Jasmine at master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05",
           "caseInventory": {
             "active": 69,
@@ -23922,11 +23977,12 @@
             {
               "sourceScenario": "should update flag in collection when updating a case flag",
               "sourceLine": 753,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Case flag writer collection contracts persists both status reasons from the translation form"
+                "Case flag writer collection contracts persists both status reasons from the translation form",
+                "Case flag writer collection contracts updates the selected Other flag and restores untouched details across both collections"
               ],
-              "note": "Core verifies the two status reasons written to the selected flag, corresponding to source lines 777–780. The broader fields, timestamps and other source collection assertions remain outside this mapping."
+              "note": "The two Core writer contracts together cover the selected Other description, bilingual comments and status reasons, updated status and timestamp, cached original status, restoration of the sibling detail from formatted_value, and an unchanged second collection. Core tests the public writer method directly, as the source spec does."
             },
             {
               "sourceScenario": "should set only flagUpdateComment_cy when language is Welsh and only one update is made",
@@ -23961,15 +24017,19 @@
         {
           "lane": "editorUnit",
           "id": "Case flag writer collection contracts stores a blank Welsh status reason as null when the translation form explicitly clears it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts updates the selected Other flag and restores untouched details across both collections"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Only the three source rows listed here have current status-reason evidence. The L830 ordinary Welsh comment case retains its existing Core contract. Other Core-only coverage adds no source-case credit.",
+      "rationale": "The source update scenario is mapped across focused Core writer contracts for status-reason persistence and the full collection mutation, restoration and isolation behavior. Other source writer cases remain outside this scenario mapping.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
         "tests/editor/case-flag-component-coverage-slice.spec.ts",
         "tests/editor/required-specs.json"
       ],
@@ -23980,7 +24040,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining current writer cases and the broader multi-field assertions at source line 753 are outside the scoped mapping.",
+        "Other current writer source scenarios remain outside the three enumerated case mappings; aggregate file counts are not treated as one-to-one parity.",
         "Case-flag reader behavior, real consumer review and capability-owner acceptance remain open."
       ]
     },
@@ -63040,16 +63100,22 @@
             {
               "sourceScenario": "Judicial assignee rejects unmatched free text and recovers after a service failure",
               "sourceLine": 43,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The remaining identity flow is outside the exact CaseLink checks and stays open for current consumer evidence."
+              "status": "mapped",
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+              ],
+              "note": "This Core editor contract covers the no-results state, blur clearing and null identity payload, disabled invalid-search state after failure, and later successful selection with a valid serialized identity. The assertions are equivalent at the behavior level; the source and Core fixtures use different synthetic identities."
             },
             {
               "sourceScenario": "Staff assignee rejects unmatched free text and recovers after a service failure",
               "sourceLine": 43,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The remaining identity flow is outside the exact CaseLink checks and stays open for current consumer evidence."
+              "status": "partial",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state",
+                "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling",
+                "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings"
+              ],
+              "note": "Core proves the empty result, blur/null payload, failed-search and recovered selection behaviors with real StaffUser controls, but spreads them across three editor contracts rather than one atomic sequence as in this Toolkit scenario."
             }
           ]
         }
@@ -63108,13 +63174,29 @@
             "feature": "reference-writers",
             "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Rendered Gallery contracts use the real public writer controls and capture form output from synthetic reference data.",
+      "rationale": "Rendered Gallery contracts use the real public writer controls and capture form output from synthetic reference data. Existing editor contracts add the judicial recovery sequence and the staff recovery component behaviors; the staff source scenario remains partial because those assertions are split across three Core contracts.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.positive.spec.ts#L9-L14",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.negative.spec.ts#L9-L18",
@@ -63133,7 +63215,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The judicial and Staff unmatched/failure recovery journeys remain unmapped in this source crosswalk. Directory transport, consuming application admission and owner acceptance remain open."
+        "Directory transport, consuming application admission and Toolkit capability owner acceptance remain open."
       ]
     },
     {

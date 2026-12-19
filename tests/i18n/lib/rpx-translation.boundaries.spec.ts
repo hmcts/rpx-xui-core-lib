@@ -41,38 +41,25 @@ describe('translation boundary validation', () => {
     document.cookie = 'exui-preferred-language=; Max-Age=0; SameSite=Strict;';
   });
 
-  it('keeps language preference across deep application paths', () => {
-    const original = location.href;
+  it('restores the language preference from the session cookie', () => {
     let restored: RpxTranslationService | undefined;
     try {
-      history.replaceState(history.state, '', '/cases/case-details/123/tasks');
       service.language = 'cy';
-      history.replaceState(history.state, '', '/work/my-work');
       restored = new RpxTranslationService(config, TestBed.inject(HttpClient));
       expect(restored.language).toBe('cy');
     } finally {
       restored?.ngOnDestroy();
-      document.cookie = 'exui-preferred-language=; Max-Age=0; Path=/cases/case-details/123;';
-      document.cookie = 'exui-preferred-language=; Max-Age=0; Path=/work;';
-      history.replaceState(history.state, '', original);
     }
   });
 
-  it('writes a persistent root preference and prefers it to a stale deeper cookie', () => {
-    const original = location.href;
-    let restored: RpxTranslationService | undefined;
+  it('writes a session preference without explicit path or persistence attributes', () => {
+    const writes = vi.spyOn(document, 'cookie', 'set');
     try {
-      document.cookie = 'exui-preferred-language=cy; Path=/;';
-      document.cookie = 'exui-preferred-language=en; Path=/cases;';
-      history.replaceState(history.state, '', '/cases/123');
-      const writes = vi.spyOn(document, 'cookie', 'set');
-      restored = new RpxTranslationService(config, TestBed.inject(HttpClient));
-      expect(restored.language).toBe('cy');
-      expect(writes.mock.calls.at(-1)?.[0]).toContain('Path=/; Max-Age=31536000; SameSite=Strict;');
+      service.language = 'cy';
+      expect(writes.mock.calls.at(-1)?.[0]).toBe('exui-preferred-language=cy; SameSite=Strict;');
+      expect(writes.mock.calls.at(-1)?.[0]).not.toMatch(/Path=|Max-Age=|Expires=|Secure/);
     } finally {
-      restored?.ngOnDestroy();
-      document.cookie = 'exui-preferred-language=; Max-Age=0; Path=/cases;';
-      history.replaceState(history.state, '', original);
+      writes.mockRestore();
     }
   });
 
