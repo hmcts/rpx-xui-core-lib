@@ -1865,7 +1865,8 @@
       "feature": "Packed Angular consumer cohort",
       "contracts": {
         "package": [
-          "package.angular-20_3_31-cohort-build"
+          "package.angular-20_3_31-cohort-build",
+          "package.angular-22_3_0-cohort-compile"
         ]
       }
     },
