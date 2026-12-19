@@ -73,15 +73,21 @@ export function newPeerDiagnostics(candidateOutput, baselineOutput) {
 }
 
 export function hostDependencies(manifest, profile, peerProviders = {}) {
-  const coreHost = profile.id === 'core';
+  const currentCoreArtifactHost = profile.id === 'core' && !profile.cohort_source;
   const hasLockedMarkedProvider = Boolean(profile.locked_peer_versions?.marked);
-  const needsMarkdownProvider = coreHost || hasLockedMarkedProvider;
-  return { ...(coreHost ? manifest.peerDependencies : {}), ...(needsMarkdownProvider ? peerProviders : {}), ...(coreHost ? { 'rpx-xui-translation': '1.2.18', typescript: '5.9.3' } : {}), ...profile.actual_requirements, ...profile.locked_peer_versions, ...profile.locked_toolchain };
+  return {
+    ...(currentCoreArtifactHost ? manifest.peerDependencies : {}),
+    ...(currentCoreArtifactHost || hasLockedMarkedProvider ? peerProviders : {}),
+    ...(currentCoreArtifactHost ? { 'rpx-xui-translation': '1.2.18', typescript: '5.9.3' } : {}),
+    ...profile.actual_requirements,
+    ...profile.locked_peer_versions,
+    ...profile.locked_toolchain
+  };
 }
 
 export function constructProfiles(profiles, sourceContract) {
-  const matrix = [profiles.core, ...profiles.profiles, profiles.standalone_mc_api];
-  const required = ['core', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone'];
+  const matrix = [profiles.core, profiles.core_angular22, ...profiles.profiles, profiles.standalone_mc_api];
+  const required = ['core', 'core-angular22', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone'];
   assert.deepEqual(matrix.map((profile) => profile.id).sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), required.sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), 'Missing or duplicated required profile');
   for (const profile of matrix) validateHostProfile(profile, sourceContract);
   return matrix;
@@ -90,7 +96,8 @@ export function constructProfiles(profiles, sourceContract) {
 const commonProfileFields = ['id', 'gitHead', 'manager', 'manager_sha256', 'manifest_packageManager', 'engine', 'builder_family', 'actual_requirements', 'locked_peer_versions', 'locked_toolchain', 'install_settings', 'host_resolutions'];
 const consumerFields = [...commonProfileFields, 'manager_source_url', 'requirement_scope', 'resolution_scope', 'source_contract'];
 const profileFields = {
-  core: [...commonProfileFields, 'scope'],
+  core: [...commonProfileFields, 'manager_source_url', 'lock_source_url', 'lock_sha256', 'cohort_source', 'cohort_gitHead', 'scope'],
+  'core-angular22': [...commonProfileFields, 'manager_source_url', 'lock_source_url', 'lock_sha256', 'cohort_source', 'cohort_gitHead', 'scope'],
   'rpx-xui-webapp': [...consumerFields, 'lock_source_url', 'lock_sha256'],
   'rpx-xui-manage-organisations': consumerFields,
   'rpx-xui-approve-org': consumerFields,
@@ -104,16 +111,33 @@ export function validateHostProfile(profile, sourceContract) {
   const source = sourceContract.profiles[profile.id];
   assert.ok(source, `Missing source contract: ${profile.id}`);
   assert.deepEqual(Object.keys(source).sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), [...expectedFields].sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), `Invalid source contract fields: ${profile.id}`);
-  const sourceId = profile.id === 'mc-api-standalone' ? 'rpx-xui-webapp' : profile.id;
+  const sourceId = ['core', 'core-angular22'].includes(profile.id) ? 'core' : profile.id === 'mc-api-standalone' ? 'rpx-xui-webapp' : profile.id;
   const metadata = sourceContract.sources[sourceId];
   assert.ok(metadata, `Missing source metadata: ${profile.id}`);
   assert.equal(profile.gitHead, metadata.gitHead, 'Host source head differs from its frozen contract');
   const managerPath = `.yarn/releases/yarn-${profile.manager}.cjs`;
-  if (profile.id === 'mc-api-standalone') {
+  if (['core', 'core-angular22'].includes(profile.id)) {
+    const cohort = profile.id === 'core'
+      ? sourceContract.sources[profile.cohort_source]
+      : sourceContract.cohorts?.[profile.cohort_source];
+    const missingCohortMessage = profile.id === 'core'
+      ? 'Missing pinned Angular 20 Webapp cohort source'
+      : 'Missing pinned Angular 22 cohort source';
+    assert.ok(cohort, missingCohortMessage);
+    const cohortManagerHash = cohort.manager_sha256 ?? cohort.files?.[managerPath];
+    const cohortManagerUrl = cohort.manager_source_url ?? `https://raw.githubusercontent.com/hmcts/${profile.cohort_source}/${cohort.gitHead}/${managerPath}`;
+    const cohortLockUrl = cohort.lock_source_url ?? `https://raw.githubusercontent.com/hmcts/${profile.cohort_source}/${cohort.gitHead}/yarn.lock`;
+    assert.equal(profile.manager_sha256, cohortManagerHash, 'Consumer cohort manager hash differs from its source');
+    assert.equal(profile.manager_source_url, cohortManagerUrl, 'Consumer cohort manager URL differs from its source');
+    assert.equal(profile.lock_source_url, cohortLockUrl, 'Consumer cohort lock URL differs from its source');
+    assert.equal(profile.lock_sha256, cohort.files?.['yarn.lock'], 'Consumer cohort lock hash differs from its source');
+    assert.equal(profile.cohort_gitHead, cohort.gitHead, 'Consumer cohort source head differs from its pin');
+    assert.equal(profile.gitHead, metadata.gitHead, 'Synthetic Core profile must remain bound to the Core candidate');
+  } else if (profile.id === 'mc-api-standalone') {
     assert.equal(profile.manager_sha256, sourceContract.harness.standalone_api_manager.sha256, 'Synthetic manager hash differs from evidence');
     assert.equal(profile.manager_source_url, sourceContract.harness.standalone_api_manager.url, 'Synthetic manager URL differs from evidence');
   } else assert.equal(profile.manager_sha256, metadata.files[managerPath], 'Host manager hash differs from source');
-  if (profile.lock_source_url) assert.equal(profile.lock_sha256, metadata.files['yarn.lock'], 'Host lock hash differs from source');
+  if (profile.lock_source_url && !['core', 'core-angular22'].includes(profile.id)) assert.equal(profile.lock_sha256, metadata.files['yarn.lock'], 'Host lock hash differs from source');
   const fields = new Set([...Object.keys(profile), ...Object.keys(source)]);
   for (const field of fields) {
     assert.deepEqual(profile[field], source[field], `Host ${field.replaceAll('_', ' ')} differs from source contract`);
@@ -214,7 +238,7 @@ export function checkMatrixReport(report) {
   assert.match(report.artifactSha256, /^[a-f0-9]{64}$/, 'Missing candidate artifact hash');
   assert.deepEqual(
     report.profiles.map((entry) => entry.id).sort((left, right) => left.localeCompare(right)),
-    ['core', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone'].sort((left, right) => left.localeCompare(right)),
+    ['core', 'core-angular22', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone'].sort((left, right) => left.localeCompare(right)),
     'Missing or duplicated required profile'
   );
   assert.equal(report.unresolvedDecisions.length, 0, 'Unresolved compatibility decision blocks support');
@@ -297,8 +321,8 @@ async function runMatrix(mode = 'prospective') {
       async function prepareProfile() {
         const cwd = join(scratch, profile.id);
         await mkdir(cwd, { recursive: true });
-        const manager = profile.id === 'core' ? coreYarn : join(scratch, `yarn-${profile.manager}.cjs`);
-        if (profile.id !== 'core') {
+        const manager = profile.manager_source_url ? join(scratch, `yarn-${profile.manager}.cjs`) : coreYarn;
+        if (profile.manager_source_url) {
           const response = await fetch(profile.manager_source_url);
           assert.equal(response.ok, true, `Missing frozen manager ${profile.id}`);
           const bytes = Buffer.from(await response.arrayBuffer());
@@ -331,9 +355,9 @@ async function runMatrix(mode = 'prospective') {
       }
       const started = Date.now();
       const installed = await command(`${profile.id}-install`, [manager, 'install', '--json'], cwd);
-      const translationIdentityRequired = profile.id === 'core' || Boolean(profile.actual_requirements?.['rpx-xui-translation']);
+      const translationIdentityRequired = ['core', 'core-angular22'].includes(profile.id) || Boolean(profile.actual_requirements?.['rpx-xui-translation']);
       const row = createRow();
-      function createRow() { return { id: profile.id, manager: profile.manager, gitHead: profile.gitHead ?? null, hostResolutionCount: Object.keys(profile.host_resolutions ?? {}).length, hostResolutionSource: profile.source_contract ?? null, hostLockSource: profile.lock_source_url ?? null, lockedTelemetryVerified: null, translationIdentityRequired, baselineNativeStatus: baseline.status, baselineImmutableNativeStatus: baselineImmutable.status, baselinePeerDiagnostics: peerDiagnostics(baselineWarnings), nativeStatus: installed.status, immutableNativeStatus: null, elapsedMs: Date.now() - started, candidatePeerDiagnostics: peerDiagnostics(`${installed.stdout ?? ''}${installed.stderr ?? ''}`), newPeerDiagnostics: [], cleanInstall: false, immutableInstall: false, identity: translationIdentityRequired ? false : null, issues: [] }; }
+      function createRow() { return { id: profile.id, manager: profile.manager, gitHead: profile.gitHead ?? null, cohortSource: profile.cohort_source ?? null, cohortGitHead: profile.cohort_gitHead ?? null, hostResolutionCount: Object.keys(profile.host_resolutions ?? {}).length, hostResolutionSource: profile.source_contract ?? null, hostLockSource: profile.lock_source_url ?? null, lockedTelemetryVerified: null, baselineNativeStatus: baseline.status, baselineImmutableNativeStatus: baselineImmutable.status, baselinePeerDiagnostics: peerDiagnostics(baselineWarnings), nativeStatus: installed.status, immutableNativeStatus: null, elapsedMs: Date.now() - started, candidatePeerDiagnostics: peerDiagnostics(`${installed.stdout ?? ''}${installed.stderr ?? ''}`), newPeerDiagnostics: [], cleanInstall: false, immutableInstall: false, identity: translationIdentityRequired ? false : null, issues: [] }; }
       if (baseline.status !== 0 || baselineImmutable.status !== 0) row.issues.push('No-Core source-host baseline did not install immutably');
       try {
         row.newPeerDiagnostics = newPeerDiagnostics(`${installed.stdout ?? ''}${installed.stderr ?? ''}`, baselineWarnings);
