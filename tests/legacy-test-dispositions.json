@@ -3908,7 +3908,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The two explicit self-labelled Markdown URL cases map to rendered Core contracts. The two named-link scenarios remain unmapped pending their own exact rendered or lifecycle crosswalk.",
+          "rationale": "The two explicit self-labelled Markdown URL cases and the detected named-link rendering case map to rendered Core contracts. The Markdown-without-link scenario remains unmapped because its source input is [Docs](https://example.com) but it expects plain Docs text, so that assertion is internally inconsistent.",
           "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
           "caseInventory": {
             "active": 4,
@@ -59114,11 +59114,11 @@
     {
       "id": "toolkit-markdown-same-origin-link-parity",
       "family": "toolkit",
-      "contract": "Core Markdown rendering links a same-origin URL and leaves a blocked-origin URL as text when each label matches its destination; the other pinned scenarios remain explicit gaps.",
+      "contract": "Core Markdown rendering links a same-origin URL and a detected named Markdown destination while leaving a blocked-origin equal-label URL as text; the inconsistent no-link source expectation remains open.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
-          "runner": "Jasmine/TestBed at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Jasmine/TestBed at current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
           "caseInventory": {
             "active": 4,
@@ -59150,15 +59150,17 @@
             },
             {
               "sourceScenario": "should render markdown link text as anchor when markdown links are detected in content",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "coreIds": [
+                "Markdown named external link parity renders an anchor when Markdown link syntax is detected"
+              ],
+              "status": "mapped",
+              "note": "Core renders the source-shaped [Docs](https://example.com) input through the public Markdown component and asserts the resulting anchor href and visible label."
             },
             {
               "sourceScenario": "should render markdown link text without anchor when markdown links are not detected in content",
               "coreIds": [],
               "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "note": "Unmapped: the source input is [Docs](https://example.com) but the assertion expects plain Docs text with no anchor. This conflicts with detected-link behavior, so Core does not claim parity for it."
             }
           ]
         }
@@ -59171,15 +59173,19 @@
         {
           "lane": "editorUnit",
           "id": "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Markdown named external link parity renders an anchor when Markdown link syntax is detected"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Two rendered contracts match Toolkit’s equal-label allowed and blocked URL branches. Named Markdown links and Markdown-without-link detection remain unclaimed.",
+      "rationale": "Three rendered contracts match Toolkit’s equal-label allowed and blocked URL branches and detected named Markdown links. The Markdown-without-link source expectation remains unclaimed because its Markdown input contains a link destination but expects plain text.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
         "tests/editor/markdown-same-origin-link-parity.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -59191,7 +59197,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The two named-link Toolkit Markdown component scenarios remain unmapped in this crosswalk.",
+        "The Toolkit Markdown-without-link assertion remains unmapped because its source supplies Markdown link syntax but expects plain text.",
         "Consumer-level Markdown configuration and adoption remain outside this Core contract."
       ]
     },

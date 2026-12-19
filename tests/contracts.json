@@ -7927,6 +7927,7 @@
       "Toolkit FocusService parity looks up the configured target and focuses it when present",
       "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href",
       "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href",
+      "Markdown named external link parity renders an anchor when Markdown link syntax is detected",
       "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option",
       "CommonLib service-message error rendering parity renders configuration error messages as literal text instead of parsing markup",
       "Address lookup migration contract should expect Country to be in welsh if Language and country code are welsh",
