@@ -66,9 +66,9 @@ test('locale switches reuse persisted translations across English and page reloa
   await expect(page.getByTestId('translation')).toHaveText('Helo byd');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'cy');
   await expect.poll(async () => (await context.cookies()).filter(cookie => cookie.name === 'exui-preferred-language'))
-    .toEqual([expect.objectContaining({ value: 'cy', path: '/', sameSite: 'Strict', expires: expect.any(Number) })]);
+    .toEqual([expect.objectContaining({ value: 'cy', path: '/', sameSite: 'Strict', expires: -1 })]);
   const preference = (await context.cookies()).find(cookie => cookie.name === 'exui-preferred-language');
-  expect(preference.expires).toBeGreaterThan(Date.now() / 1000 + 3600 * 24 * 300);
+  expect(preference.expires, 'the legacy language preference is a browser-session cookie').toBe(-1);
   await page.goto('/primitives');
   expect((await context.cookies()).find(cookie => cookie.name === 'exui-preferred-language')?.value).toBe('cy');
   await page.goto('/translation');
