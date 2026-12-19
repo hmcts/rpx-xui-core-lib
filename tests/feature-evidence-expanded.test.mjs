@@ -1339,17 +1339,20 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   const currentOverlay = ledger.sources.common.sourceOverlays.find(
     overlay => overlay.revision === '1594ec65f6262368fb7e013c773961dd59aecf81'
   );
+  const latestCurrentOverlay = ledger.sources.common.sourceOverlays.find(
+    overlay => overlay.revision === '6451c0abbc0bfc692dc95cd07c1e4b95877c3033'
+  );
   for (const [sourcePath, scenario] of [
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', 'can filter through both judicial and caseworkers'],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', 'should return judicial and caseworker people for all person roles'],
   ]) {
+    const directService = sourcePath.endsWith('/services/find-person/find-person.service.spec.ts');
     const exactSource = group?.legacy.find(item => item.path === sourcePath);
-    const currentInventory = currentOverlay?.testFiles.find(item => item.path === sourcePath);
+    const currentInventory = (directService ? latestCurrentOverlay : currentOverlay)?.testFiles.find(item => item.path === sourcePath);
     assert.ok(exactSource && currentInventory, sourcePath);
     assert.equal(exactSource.sourceSpecSha256, currentInventory.sourceSpecSha256);
     assert.deepEqual(exactSource.caseInventory, currentInventory.caseInventory);
     const sourceCase = exactSource.caseMappings.find(item => item.sourceScenario === scenario);
-    const directService = sourcePath.endsWith('/services/find-person/find-person.service.spec.ts');
     assert.equal(sourceCase?.status, directService ? 'mapped' : 'partial');
     assert.deepEqual(sourceCase?.coreIds, directService ? [directAll, combinedBrowser] : [combinedBrowser]);
     if (directService) assert.equal(sourceCase?.sourceLine, 294);
@@ -1364,7 +1367,7 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   const servicePath = 'projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts';
   const judicialCase = 'should return judicial or CTSC people for judicial person roles';
   const service = group?.legacy.find(item => item.path === servicePath);
-  const serviceInventory = currentOverlay?.testFiles.find(item => item.path === servicePath);
+  const serviceInventory = latestCurrentOverlay?.testFiles.find(item => item.path === servicePath);
   assert.equal(serviceInventory?.disposition, 'mapped');
   assert.deepEqual([serviceInventory?.sourceSpecSha256, serviceInventory?.caseInventory], [
     '2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }

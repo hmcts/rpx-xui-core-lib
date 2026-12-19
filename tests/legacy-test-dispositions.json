@@ -1193,6 +1193,13 @@
           "note": "Current source pin for this tested feature only. The source spec is byte-identical to the historical inventory; this overlay does not advance the aggregate inventory.",
           "testFiles": [
             {
+              "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+              "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
+              "caseInventory": { "active": 16, "skipped": 0 },
+              "disposition": "mapped",
+              "rationale": "Current CommonLib adds three findByPersonRole cases; the existing Core contracts cover All-role combined results, Judicial selected-person filtering, and CTSC, Legal Operations, Admin and Enforcement dispatch with forwarded options."
+            },
+            {
               "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
               "disposition": "mapped",
               "rationale": "All four source cases map to the real Core permission wrapper and checkboxes. Core verifies wrapper error identity, exact ordered roles, independent preselection and simultaneous case-manager and user-manager preselection in the shared roles group.",
