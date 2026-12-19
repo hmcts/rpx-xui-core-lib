@@ -1637,7 +1637,7 @@
         {
           "path": "playwright_tests/tests/identity-writer.negative.spec.ts",
           "disposition": "partial",
-          "rationale": "6 CaseLink and Organisation cases map. The two judicial and staff cases remain open. See toolkit-public-caselink-writer-formats.",
+          "rationale": "The six CaseLink and Organisation cases map to rendered Core contracts. The judicial recovery sequence maps to an existing Core editor contract; the staff sequence remains partial because Core proves its constituent states across separate editor contracts rather than one atomic journey.",
           "sourceSpecSha256": "09fb860b94e1d65d0686732fcb6f93b49b73dce2f189989fd516da784012a09e",
           "caseInventory": {
             "active": 8,
@@ -63100,16 +63100,22 @@
             {
               "sourceScenario": "Judicial assignee rejects unmatched free text and recovers after a service failure",
               "sourceLine": 43,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The remaining identity flow is outside the exact CaseLink checks and stays open for current consumer evidence."
+              "status": "mapped",
+              "coreIds": [
+                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+              ],
+              "note": "This Core editor contract covers the no-results state, blur clearing and null identity payload, disabled invalid-search state after failure, and later successful selection with a valid serialized identity. The assertions are equivalent at the behavior level; the source and Core fixtures use different synthetic identities."
             },
             {
               "sourceScenario": "Staff assignee rejects unmatched free text and recovers after a service failure",
               "sourceLine": 43,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The remaining identity flow is outside the exact CaseLink checks and stays open for current consumer evidence."
+              "status": "partial",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state",
+                "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling",
+                "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings"
+              ],
+              "note": "Core proves the empty result, blur/null payload, failed-search and recovered selection behaviors with real StaffUser controls, but spreads them across three editor contracts rather than one atomic sequence as in this Toolkit scenario."
             }
           ]
         }
@@ -63168,13 +63174,29 @@
             "feature": "reference-writers",
             "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Rendered Gallery contracts use the real public writer controls and capture form output from synthetic reference data.",
+      "rationale": "Rendered Gallery contracts use the real public writer controls and capture form output from synthetic reference data. Existing editor contracts add the judicial recovery sequence and the staff recovery component behaviors; the staff source scenario remains partial because those assertions are split across three Core contracts.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.positive.spec.ts#L9-L14",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.negative.spec.ts#L9-L18",
@@ -63193,7 +63215,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The judicial and Staff unmatched/failure recovery journeys remain unmapped in this source crosswalk. Directory transport, consuming application admission and owner acceptance remain open."
+        "Directory transport, consuming application admission and Toolkit capability owner acceptance remain open."
       ]
     },
     {
