@@ -37,7 +37,7 @@ export async function verifyPublishEnvironment({ repository, token, apiUrl, fetc
   if (environment.name !== environmentName) fail(`expected environment ${environmentName}`);
 
   const reviewerRule = environment.protection_rules?.find((rule) => rule.type === 'required_reviewers');
-  if (!reviewerRule || reviewerRule.prevent_self_review !== true) {
+  if (reviewerRule?.prevent_self_review !== true) {
     fail('required reviewer protection with self-review disabled is missing');
   }
 

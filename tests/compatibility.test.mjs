@@ -74,7 +74,8 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
   assert.equal(workflow.jobs.publish.environment.name, 'npm-publish');
   assert.equal(workflow.jobs.publish.permissions['id-token'], 'write');
   assert.equal(workflow.jobs.publish.permissions.actions, 'read');
-  assert.equal(workflow.permissions.actions, 'read');
+  assert.equal(workflow.jobs['verify-release'].permissions.actions, 'read');
+  assert.equal(workflow.permissions.actions, undefined);
   const verifyCommands = workflow.jobs['verify-release'].steps.map((step) => step.run ?? '').join('\n');
   assert.match(verifyCommands, /verify-npm-publish-environment\.mjs/);
   const publishSteps = workflow.jobs.publish.steps;
