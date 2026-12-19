@@ -193,12 +193,13 @@ async function vendoredFixture(t) {
   t.after(() => rm(root, { recursive: true, force: true }));
   const source = join(root, 'snapshot');
   await mkdir(source);
+  const corePeerRange = '0.0.0 || ^0.1.0-alpha.1';
   const packageJson = { name: 'rpx-xui-translation', version: '0.0.0-core-preview.0', private: true,
-    peerDependencies: { '@hmcts/rpx-xui-core-lib': '0.0.0' }, files: names.filter(name => name !== 'package.json') };
+    peerDependencies: { '@hmcts/rpx-xui-core-lib': corePeerRange }, files: names.filter(name => name !== 'package.json') };
   const contents = { 'LICENCE': 'Pinned upstream licence\n', 'index.d.ts': "export * from '@hmcts/rpx-xui-core-lib/i18n';\n",
     'index.mjs': "export * from '@hmcts/rpx-xui-core-lib/i18n';\n", 'package.json': JSON.stringify(packageJson, null, 2) + '\n' };
   for (const [name, value] of Object.entries(contents)) await writeFile(join(source, name), value);
-  const profile = { repository, upstreamCommit: '5'.repeat(40), files: Object.fromEntries(Object.entries(contents).map(([name, value]) => [name, sha256(Buffer.from(value))])) };
+  const profile = { repository, upstreamCommit: '5'.repeat(40), corePeerRange, files: Object.fromEntries(Object.entries(contents).map(([name, value]) => [name, sha256(Buffer.from(value))])) };
   return { source, output: join(root, 'packed'), profile };
 }
 

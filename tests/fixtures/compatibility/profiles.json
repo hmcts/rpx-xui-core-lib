@@ -8,9 +8,9 @@
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults; retained host telemetry/proxy runtime and production API webpack toolchain",
       "resolution_scope": "Exact pre-existing host-owned resolutions; applied graph is not unmodified and native peer errors remain blockers",
       "id": "rpx-xui-webapp",
-      "gitHead": "d2b42099e51b9bd3458483e174203796b47e0bf3",
+      "gitHead": "8b29274cbb069f3a9c5dd05b55aac43b8a5338f3",
       "manager": "4.17.1",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/d2b42099e51b9bd3458483e174203796b47e0bf3/.yarn/releases/yarn-4.17.1.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/8b29274cbb069f3a9c5dd05b55aac43b8a5338f3/.yarn/releases/yarn-4.17.1.cjs",
       "manager_sha256": "471ffb15e0523663865bbf46a69e7d157ecf532412eb436c48dfab6e3f2abe88",
       "manifest_packageManager": "yarn@4.17.1",
       "engine": {
@@ -184,7 +184,7 @@
         "mermaid/katex": "^0.18.2"
       },
       "source_contract": "source-contract.json",
-      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/d2b42099e51b9bd3458483e174203796b47e0bf3/yarn.lock",
+      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/8b29274cbb069f3a9c5dd05b55aac43b8a5338f3/yarn.lock",
       "lock_sha256": "708f908c089f7e762f162e3ef4ccbed7e90261508a87f322d226b91457e8df32"
     },
     {
@@ -482,7 +482,7 @@
   ],
   "standalone_mc_api": {
     "id": "mc-api-standalone",
-    "gitHead": "d2b42099e51b9bd3458483e174203796b47e0bf3",
+    "gitHead": "8b29274cbb069f3a9c5dd05b55aac43b8a5338f3",
     "manager": "4.7.0",
     "manager_source_url": "https://repo.yarnpkg.com/4.7.0/packages/yarnpkg-cli/bin/yarn.js",
     "manager_sha256": "293632d8a095d8ea4786eb2c5798c83c37544abed17ed31186a3ec4549a07c06",
@@ -508,7 +508,7 @@
   },
   "core": {
     "id": "core",
-    "gitHead": "dd4a7d283afecb3dfd542bb8cb50faec69bd64d9",
+    "gitHead": "e32f0e3af64b86b210ed28662708a07d372ece5e",
     "manager": "4.19.0",
     "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
     "manifest_packageManager": "yarn@4.19.0",

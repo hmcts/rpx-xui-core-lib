@@ -1,0 +1,29 @@
+# Core library package release
+
+## Selected direction
+
+The migration delivery decision is to prepare a public npm package using GitHub OIDC Trusted Publishing, with Core peer support for Angular 20.3 and Angular 22.3. The proposed first version is `0.1.0-alpha.1`, published only with the `next` dist-tag. This is a candidate, not an approved release. No package is published by this repository change.
+
+## Required owner setup before any release
+
+The Core release owner and security owner must approve the exact version/tag, public exposure, supported peer cohort and rollback/deprecation policy. Before a GitHub Release is created, an administrator must:
+
+1. Configure npm Trusted Publishing for `hmcts/rpx-xui-core-lib` and `.github/workflows/publish-core-npm.yml`.
+2. In npm's trusted-publisher settings, explicitly allow `npm publish`, select the exact repository/workflow and `npm-publish` environment, and complete the first successful publish within npm's two-day publisher-configuration window.
+3. Configure the GitHub `npm-publish` environment with XUI Admins and ExUI team as eligible required reviewers, self-review disabled, administrator bypass disabled, and the `v*` tag policy. GitHub requires approval from one listed reviewer/team, not both teams.
+4. Set repository variable `CORE_NPM_PUBLISH_ENABLED=true` only after those controls and required PR/master gates are verified.
+5. Confirm that the exact version is available and not already published.
+
+The public npm lookup used for this assessment returned E404 for this name. npm can return the same response when a package is private or the caller lacks permission, so this does not prove that the name is unclaimed. The package owner must verify the package state and scope ownership before configuring a publisher. If the package is new, approve a bootstrap path compatible with OIDC; if it already exists, confirm the authorized package and publisher settings. Do not substitute a long-lived publish token or publish an unapproved placeholder version.
+
+The workflow accepts only a prerelease tag matching `v<package version>`, requires the tag commit to be reachable from the default branch, runs immutable install, the full Core suite, strict five-profile compatibility and production dependency audit, and packages the exact tested tarball with a SHA-256 digest. The verify job checks the live `npm-publish` protections before running the suite; after environment approval, the publish job checks them again immediately before publishing. The publish job verifies the downloaded tarball digest, receives only `id-token: write`, clears token auth and publishes with npm provenance to the `next` tag. It never moves a prerelease onto `latest`.
+
+A green PR check or package build does not configure npm trusted publishing, approve public exposure, or approve a GitHub Release. A missing `CORE_NPM_PUBLISH_ENABLED` stops the release-verification job. A missing GitHub environment does not provide an approval gate: GitHub can create a referenced environment without protection rules. The workflow fails closed unless the environment still lists both eligible reviewer teams, has self-review disabled, denies administrator bypass, and allows exactly the `v*` tag policy. One listed reviewer/team approval is sufficient under GitHub's environment semantics; the two required PR approvals including CODEOWNER are a separate gate. Before setting the repository variable or publishing, an administrator must verify `npm-publish` and that npm Trusted Publishing names this exact repository, workflow, and environment. Do not bypass those checks or set the variable from a PR. See [GitHub environment configuration](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) and [reviewer behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+
+## Compatibility and adoption
+
+The package metadata proposes Angular 20.3 and 22.3 peer ranges, but this does not establish dual-cohort compatibility. A disposable AO Angular 22.3 consumer build and two Reinvite boundary tests passed; this is narrow evidence only. The current candidate now accepts CCPay `6.5.28` alongside `6.6.1` and `6.6.3-cme-1202-angular-22.3`. In the refreshed strict matrix, that removes the direct CCPay peer diagnostic for current Webapp and MO profiles; the full matrix remains blocked by other peer errors and Translation identity failures. Other Angular-cohort conflicts remain: Core UI uses `@ngxmc/datetime-picker@20.1.0`, which is Angular 20-only, and the Angular 22 `ngx-editor@19.1.1` cohort conflicts with current Angular 20 consumers. Media Viewer and consumer dependency graphs also need exact packed validation. These are blockers, not accepted warnings. The release workflow requires the strict matrix to pass, so publication remains blocked until the relevant library owners resolve the graph and complete packed validation for both Angular cohorts.
+
+After a prerelease is approved, AO should adopt the exact registry version and integrity digest in a reviewed change, run install/build, focused and full journeys, rollback proof, then AAT against the deployed revision with the package digest recorded. MO/Webapp adoption and MC deployed artifact identity are separate owner gates. A local `file:` tarball is not a release.
+
+Do not unpublish a consumed package as rollback. Deprecate an unsafe prerelease and publish a corrected successor; keep the prior version immutable and record the digest and consumer state.

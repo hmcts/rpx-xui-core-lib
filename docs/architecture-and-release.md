@@ -143,7 +143,7 @@ Before bulk migration:
 3. Prove canonical translation ownership and the legacy facade with compatible external Media Viewer/payment releases and a representative case path.
 4. Measure small-consumer, startup-versus-renderer and list-only loading with the consumers' real builders.
 
-Broader supported Angular cohorts and the complete future manifest remain design/compatibility gates. This foundation proves only its concrete initial APF dependency graph; publishing credentials and release automation remain absent. Package release must eventually publish the exact tested tarball without rebuilding it.
+The selected direction is to evaluate dual Angular 20.3 and 22.3 peer support; the package metadata proposal is not proof of either cohort. A disposable AO Angular 22.3 Reinvite preview built the exact #453 tarball and passed two focused tests, which is narrow evidence only. Full packed and application validation remains incomplete. The current graph includes Angular 20-only `@ngxmc/datetime-picker@20.1.0` and `@hmcts/ccpay-web-component@6.6.1`, while the Angular 22 `ngx-editor@19.1.1` cohort conflicts with current Angular 20 consumers. The strict compatibility matrix also remains blocked by Helmet and Translation peer/identity issues, and Media Viewer and consumer dependency graphs need exact verification. A protected GitHub OIDC prerelease workflow is proposed in [the package release runbook](package-release.md); npm Trusted Publishing and GitHub environment controls are not configured or approved. Any release must publish the exact tested tarball without rebuilding it.
 
 ## Dependency and release assurance
 
@@ -161,7 +161,7 @@ Library package publication remains disabled. Before adoption, consumer and rele
 
 ### Rehearse a candidate release set offline
 
-Use Node 24.22.2, the installed workspace dependencies and `/usr/bin/tar`. Prepare an expected release set from the independently retained package records, with one `name`, exact `version` and lowercase SHA-256 `sha256` per member. Include each Core, Translation facade, Media Viewer and payment artifact required by the candidate plan. This example shows the record shape for one member of a local preview set.
+Use the repository's `.nvmrc` Node version (currently 24.24.0), the installed workspace dependencies and `/usr/bin/tar`. Prepare an expected release set from the independently retained package records, with one `name`, exact `version` and lowercase SHA-256 `sha256` per member. Include each Core, Translation facade, Media Viewer and payment artifact required by the candidate plan. This example shows the record shape for one member of a local preview set.
 
 ```json
 {
@@ -169,7 +169,7 @@ Use Node 24.22.2, the installed workspace dependencies and `/usr/bin/tar`. Prepa
   "packages": [
     {
       "name": "@hmcts/rpx-xui-core-lib",
-      "version": "0.0.0",
+      "version": "0.1.0-alpha.1",
       "sha256": "<SHA-256 from the retained package evidence>"
     }
   ]

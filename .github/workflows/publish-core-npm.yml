@@ -1,0 +1,146 @@
+name: Publish Core library to npm
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-npm-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify-release:
+    if: ${{ github.event.release.prerelease == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      verified-source-sha: ${{ steps.release-source.outputs.source_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Verify protected npm publication environment
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: node scripts/verify-npm-publish-environment.mjs
+      - name: Verify explicit release enablement and tag identity
+        id: release-source
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+          CORE_NPM_PUBLISH_ENABLED: ${{ vars.CORE_NPM_PUBLISH_ENABLED }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          test "$RELEASE_PRERELEASE" = true
+          test "$CORE_NPM_PUBLISH_ENABLED" = true || { echo 'CORE_NPM_PUBLISH_ENABLED must be set by the release owner after approval' >&2; exit 1; }
+          checked_out_sha=$(git rev-parse HEAD)
+          test "$checked_out_sha" = "$GITHUB_SHA" || { echo "Release tag resolved to $checked_out_sha, expected event commit $GITHUB_SHA" >&2; exit 1; }
+          package_version=$(node -p "require('./projects/core-lib/package.json').version")
+          test "$RELEASE_TAG" = "v$package_version" || { echo "Release tag $RELEASE_TAG does not match v$package_version" >&2; exit 1; }
+          node -e "const p=require('./projects/core-lib/package.json'); if (p.private || p.publishConfig?.tag !== 'next' || p.publishConfig?.access !== 'public') process.exit(1)"
+          git fetch --no-tags origin "refs/heads/${DEFAULT_BRANCH}:refs/remotes/origin/${DEFAULT_BRANCH}"
+          git merge-base --is-ancestor "$GITHUB_SHA" "refs/remotes/origin/${DEFAULT_BRANCH}"
+          echo "source_sha=$checked_out_sha" >> "$GITHUB_OUTPUT"
+      - name: Verify Yarn and install immutable dependencies
+        run: |
+          node scripts/verify-yarn-release.mjs
+          node .yarn/releases/yarn-4.19.0.cjs install --immutable --mode=skip-build
+          node scripts/native-dependency-integrity.mjs
+          node .yarn/releases/yarn-4.19.0.cjs rebuild
+      - name: Run the full Core validation suite
+        run: node .yarn/releases/yarn-4.19.0.cjs test:all
+      - name: Require the current five-profile compatibility matrix
+        run: node scripts/check-compatibility.mjs --current
+      - name: Require a clean production dependency audit
+        run: node .yarn/releases/yarn-4.19.0.cjs npm audit --all --recursive --no-deprecations --json > test-results/release-audit.json
+      - name: Verify and stage the exact tested package
+        run: |
+          set -euo pipefail
+          package_json="$RUNNER_TEMP/core-lib-package.json"
+          tar -xOzf test-results/package-evidence/candidate.tgz package/package.json > "$package_json"
+          node - "$package_json" <<'NODE'
+          const p = require(process.argv[2]);
+          if (p.name !== '@hmcts/rpx-xui-core-lib') throw new Error(`Unexpected package ${p.name}`);
+          if (p.version !== '0.1.0-alpha.1') throw new Error(`Unexpected version ${p.version}`);
+          if (p.private) throw new Error('Package must be publishable');
+          if (p.publishConfig?.access !== 'public' || p.publishConfig?.tag !== 'next') throw new Error('Unexpected publish configuration');
+          NODE
+          cp test-results/package-evidence/candidate.tgz "$RUNNER_TEMP/core-lib-release.tgz"
+          cd "$RUNNER_TEMP"
+          sha256sum core-lib-release.tgz > core-lib-release.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-lib-release-candidate
+          path: |
+            ${{ runner.temp }}/core-lib-release.tgz
+            ${{ runner.temp }}/core-lib-release.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: verify-release
+    if: ${{ github.event.release.prerelease == true }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: npm-publish
+      url: https://www.npmjs.com/package/@hmcts/rpx-xui-core-lib
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.verify-release.outputs.verified-source-sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: core-lib-release-candidate
+          path: release-package
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
+      - name: Install pinned npm without running lifecycle scripts
+        run: |
+          npm install --global --ignore-scripts --no-audit --no-fund npm@11.21.2
+          test "$(npm --version)" = "11.21.2"
+      - name: Recheck protected npm publication environment before publishing
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: node scripts/verify-npm-publish-environment.mjs
+      - name: Publish prerelease using OIDC provenance
+        working-directory: release-package
+        env:
+          NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/npmrc-noauth
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          VERIFIED_SOURCE_SHA: ${{ needs.verify-release.outputs.verified-source-sha }}
+        run: |
+          set -euo pipefail
+          unset NODE_AUTH_TOKEN
+          checked_out_sha=$(git rev-parse HEAD)
+          test "$checked_out_sha" = "$VERIFIED_SOURCE_SHA" || { echo "Publish checkout $checked_out_sha differs from verified source $VERIFIED_SOURCE_SHA" >&2; exit 1; }
+          test "$checked_out_sha" = "$GITHUB_SHA" || { echo "Publish checkout $checked_out_sha differs from release event $GITHUB_SHA" >&2; exit 1; }
+          sha256sum --check core-lib-release.sha256
+          tar -xOzf core-lib-release.tgz package/package.json > package.json
+          node -e "const p=require('./package.json'); if (p.name !== '@hmcts/rpx-xui-core-lib' || 'v' + p.version !== process.env.RELEASE_TAG || p.private || p.publishConfig?.tag !== 'next' || p.publishConfig?.access !== 'public') process.exit(1)"
+          printf 'registry=https://registry.npmjs.org/\n' > "$NPM_CONFIG_USERCONFIG"
+          npm publish core-lib-release.tgz --access public --tag next --provenance --ignore-scripts

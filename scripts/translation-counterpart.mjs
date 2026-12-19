@@ -131,7 +131,8 @@ export async function prepareVendoredTranslationCounterpart({ profile, source, o
   assert.equal(manifest.name, 'rpx-xui-translation', 'Unexpected counterpart package');
   assert.equal(manifest.version, '0.0.0-core-preview.0', 'Counterpart must use the private preview version');
   assert.equal(manifest.private, true, 'Counterpart must remain private');
-  assert.deepEqual(manifest.peerDependencies, { '@hmcts/rpx-xui-core-lib': '0.0.0' }, 'Counterpart must use the exact Core peer');
+  assert.equal(profile.corePeerRange, '0.0.0 || ^0.1.0-alpha.1', 'Vendored counterpart peer range must bind the current preview and selected prerelease');
+  assert.deepEqual(manifest.peerDependencies, { '@hmcts/rpx-xui-core-lib': profile.corePeerRange }, 'Vendored counterpart peer range differs from its frozen profile');
   assert.deepEqual(manifest.files?.slice().sort(compareCodeUnits), files.filter(name => name !== 'package.json').sort(compareCodeUnits), 'Counterpart package must publish exactly the pinned facade files');
   await mkdir(output, { recursive: true });
   const cache = join(output, '..', 'npm-cache');

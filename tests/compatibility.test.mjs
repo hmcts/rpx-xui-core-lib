@@ -10,14 +10,204 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { verifySourceHashes } from './fixtures/compatibility/verify-source-contract.mjs';
 import * as sourceVerification from './fixtures/compatibility/verify-source-contract.mjs';
+import { verifyPublishEnvironment } from '../scripts/verify-npm-publish-environment.mjs';
 import { createHash } from 'node:crypto';
 import { bodyParserRange, checkNodeHttpDependencies, expressMinimum } from './package/node-http-dependencies.mjs';
 import { checkInstallResult, validateManifest, hostDependencies, checkMatrixReport, validateHostProfile, hostManifest, hostInstallSettings, hostLockBytes, checkLockedTelemetry, newPeerDiagnostics } from '../scripts/check-compatibility.mjs';
 
 const require = createRequire(import.meta.url);
+const semver = require('semver');
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/compatibility/${name}`, import.meta.url), 'utf8'));
 const manifest = fixture('prospective-package.json');
 const ledger = fixture('dependency-ledger.json');
+
+test('the release candidate declares its proposed prerelease and dual Angular peer ranges without claiming install compatibility', () => {
+  const core = require('../projects/core-lib/package.json');
+  assert.equal(core.name, '@hmcts/rpx-xui-core-lib');
+  assert.equal(core.version, '0.1.0-alpha.1');
+  assert.equal(Object.hasOwn(core, 'private'), false);
+  assert.deepEqual(core.publishConfig, {
+    access: 'public',
+    registry: 'https://registry.npmjs.org/',
+    tag: 'next'
+  });
+
+  const dualRanges = {
+    '@angular/common': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/core': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/forms': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/platform-browser': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/router': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/material': ['~20.2.14 || ~22.3.0', '20.2.14', '22.3.0'],
+    '@angular/cdk': ['~20.2.14 || ~22.3.0', '20.2.14', '22.3.0'],
+    '@angular/material-moment-adapter': ['~20.2.14 || ~22.3.0', '20.2.14', '22.3.0']
+  };
+  for (const [name, [range, angular20, angular22]] of Object.entries(dualRanges)) {
+    assert.equal(core.peerDependencies[name], range, `${name} must declare the proposed peer range`);
+    assert.ok(semver.satisfies(angular20, range), `${name} declared ranges must accept ${angular20}`);
+    assert.ok(semver.satisfies(angular22, range), `${name} declared ranges must accept ${angular22}`);
+    assert.ok(!semver.satisfies('21.0.0', range), `${name} must not imply unselected Angular 21 support`);
+  }
+  assert.equal(core.peerDependencies['ngx-editor'], '>=19.0.0-beta.1 <20.0.0');
+  assert.ok(semver.satisfies('19.0.0-beta.1', core.peerDependencies['ngx-editor']));
+  assert.ok(semver.satisfies('19.1.1', core.peerDependencies['ngx-editor']));
+  assert.equal(core.peerDependencies['ngx-markdown'], '^20.1.0 || ^22.1.1');
+  assert.ok(semver.satisfies('20.1.0', core.peerDependencies['ngx-markdown']));
+  assert.ok(semver.satisfies('22.1.1', core.peerDependencies['ngx-markdown']));
+});
+
+test('the proposed Translation facade peer range accepts current and prerelease Core versions', () => {
+  const counterpart = fixture('translation-counterpart.json');
+  assert.equal(counterpart.corePeerRange, '0.0.0 || ^0.1.0-alpha.1');
+  assert.equal(counterpart.status.includes('unmerged and unpublished'), true);
+  assert.ok(semver.satisfies('0.0.0', counterpart.corePeerRange));
+  assert.ok(semver.satisfies('0.1.0-alpha.1', counterpart.corePeerRange));
+  assert.ok(!semver.satisfies('0.2.0', counterpart.corePeerRange));
+});
+
+test('npm OIDC publication waits for the full verification gate and names its GitHub environment', () => {
+  const workflow = yaml.load(readFileSync(new URL('../.github/workflows/publish-core-npm.yml', import.meta.url), 'utf8'));
+  const releaseDocs = readFileSync(new URL('../docs/package-release.md', import.meta.url), 'utf8');
+  assert.deepEqual(workflow.on.release.types, ['published']);
+  assert.match(workflow.jobs['verify-release'].if, /release\.prerelease/);
+  assert.equal(workflow.jobs.publish.needs, 'verify-release');
+  assert.equal(workflow.jobs.publish.environment.name, 'npm-publish');
+  assert.equal(workflow.jobs.publish.permissions['id-token'], 'write');
+  assert.equal(workflow.jobs.publish.permissions.actions, 'read');
+  assert.equal(workflow.jobs['verify-release'].permissions.actions, 'read');
+  assert.equal(workflow.permissions.actions, undefined);
+  const verifyCommands = workflow.jobs['verify-release'].steps.map((step) => step.run ?? '').join('\n');
+  assert.match(verifyCommands, /verify-npm-publish-environment\.mjs/);
+  const publishSteps = workflow.jobs.publish.steps;
+  const publishEnvironmentCheck = publishSteps.findIndex((step) => step.name?.includes('Recheck protected npm publication environment'));
+  const publishAction = publishSteps.findIndex((step) => step.name === 'Publish prerelease using OIDC provenance');
+  assert.ok(publishEnvironmentCheck >= 0 && publishEnvironmentCheck < publishAction);
+  assert.match(publishSteps[publishEnvironmentCheck].run, /verify-npm-publish-environment\.mjs/);
+  assert.match(verifyCommands, /CORE_NPM_PUBLISH_ENABLED/);
+  assert.match(verifyCommands, /test:all/);
+  assert.match(verifyCommands, /check-compatibility\.mjs --current/);
+  assert.match(verifyCommands, /npm audit/);
+  assert.match(releaseDocs, /A missing `CORE_NPM_PUBLISH_ENABLED` stops the release-verification job/);
+  assert.match(releaseDocs, /A missing GitHub environment does not provide an approval gate/);
+  assert.match(releaseDocs, /XUI Admins and ExUI team as eligible required reviewers/);
+  assert.match(releaseDocs, /administrator bypass disabled/);
+  assert.match(releaseDocs, /One listed reviewer\/team approval is sufficient/);
+  assert.match(releaseDocs, /E404/);
+  assert.match(releaseDocs, /does not prove that the name is unclaimed/);
+  assert.match(releaseDocs, /verify the package state and scope ownership/);
+  const publishCommands = workflow.jobs.publish.steps.map((step) => step.run ?? '').join('\n');
+  assert.match(publishCommands, /sha256sum --check/);
+  assert.match(publishCommands, /unset NODE_AUTH_TOKEN/);
+  assert.match(publishCommands, /npm install --global --ignore-scripts --no-audit --no-fund npm@11\.21\.2/);
+  assert.match(publishCommands, /test \"\$\(npm --version\)\" = \"11\.21\.2\"/);
+  assert.match(publishCommands, /npm publish .*--provenance/);
+});
+
+test('publish environment verification configures both eligible reviewer teams and the exact tag policy', async () => {
+  const environment = {
+    name: 'npm-publish',
+    can_admins_bypass: false,
+    protection_rules: [{
+      type: 'required_reviewers',
+      prevent_self_review: true,
+      reviewers: [
+        { type: 'Team', reviewer: { id: 3534647 } },
+        { type: 'Team', reviewer: { id: 16408344 } }
+      ]
+    }],
+    deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }
+  };
+  const policies = { branch_policies: [{ name: 'v*', type: 'tag' }] };
+  const requests = [];
+  const result = await verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib',
+    token: 'test-token',
+    apiUrl: 'https://api.github.test',
+    fetchImpl: async (url, options) => {
+      requests.push({ url, options });
+      return { ok: true, status: 200, json: async () => requests.length === 1 ? environment : policies };
+    }
+  });
+  assert.deepEqual(result, { environment: 'npm-publish', configuredTeamsVerified: true, administratorBypassDisabled: true, tagPolicy: 'v*' });
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].options.headers.Authorization, 'Bearer test-token');
+});
+
+test('publish environment verification rejects missing reviewer protection', async () => {
+  const environment = { name: 'npm-publish', can_admins_bypass: false, protection_rules: [], deployment_branch_policy: { custom_branch_policies: true } };
+  await assert.rejects(verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => environment })
+  }), /required reviewer protection/);
+});
+
+test('publish environment verification rejects administrator bypass or missing bypass evidence', async () => {
+  for (const canAdminsBypass of [true, undefined]) {
+    const environment = { name: 'npm-publish', ...(canAdminsBypass === undefined ? {} : { can_admins_bypass: canAdminsBypass }) };
+    await assert.rejects(verifyPublishEnvironment({
+      repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+      fetchImpl: async () => ({ ok: true, status: 200, json: async () => environment })
+    }), /administrator bypass is enabled or could not be verified/);
+  }
+});
+
+test('publish environment verification rejects a missing required team', async () => {
+  const environment = {
+    name: 'npm-publish',
+    can_admins_bypass: false,
+    protection_rules: [{
+      type: 'required_reviewers',
+      prevent_self_review: true,
+      reviewers: [{ type: 'Team', reviewer: { id: 3534647 } }]
+    }],
+    deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }
+  };
+  await assert.rejects(verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => environment })
+  }), /required reviewer team 16408344 is missing/);
+});
+
+test('publish environment verification rejects a branch policy in place of a tag policy', async () => {
+  const environment = {
+    name: 'npm-publish',
+    can_admins_bypass: false,
+    protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [
+      { type: 'Team', reviewer: { id: 3534647 } }, { type: 'Team', reviewer: { id: 16408344 } }
+    ] }],
+    deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }
+  };
+  const policies = { branch_policies: [{ name: 'v*', type: 'branch' }] };
+  let calls = 0;
+  await assert.rejects(verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ++calls === 1 ? environment : policies })
+  }), /exactly one v\* tag policy/);
+});
+
+test('publish environment verification rejects extra deployment policies', async () => {
+  const environment = {
+    name: 'npm-publish',
+    can_admins_bypass: false,
+    protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [
+      { type: 'Team', reviewer: { id: 3534647 } }, { type: 'Team', reviewer: { id: 16408344 } }
+    ] }],
+    deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }
+  };
+  const policies = { branch_policies: [{ name: 'v*', type: 'tag' }, { name: '*', type: 'branch' }] };
+  let calls = 0;
+  await assert.rejects(verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ++calls === 1 ? environment : policies })
+  }), /exactly one v\* tag policy/);
+});
+
+test('publish environment verification fails closed on API authorization or lookup errors', async () => {
+  await assert.rejects(verifyPublishEnvironment({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async () => ({ ok: false, status: 404, json: async () => ({}) })
+  }), /HTTP 404/);
+});
 
 test('Core Node metadata and the packed consumer use the current Express minimum', () => {
   const core = require('../projects/core-lib/package.json');
@@ -277,7 +467,7 @@ test('the current MC profile preserves its declared and locked marked requiremen
 
 test('the current MC master profile preserves telemetry, proxy, webpack and host resolution selections', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
-  assert.equal(profile.gitHead, 'd2b42099e51b9bd3458483e174203796b47e0bf3');
+  assert.equal(profile.gitHead, '8b29274cbb069f3a9c5dd05b55aac43b8a5338f3');
   assert.equal(profile.actual_requirements.applicationinsights, '^3.17.1');
   assert.equal(profile.locked_peer_versions.applicationinsights, '3.17.1');
   assert.equal(profile.actual_requirements['global-agent'], '^4.1.3');
@@ -301,8 +491,8 @@ test('compatibility snapshots pin the currently fetched application master cohor
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
   const expectedHeads = {
-    core: 'dd4a7d283afecb3dfd542bb8cb50faec69bd64d9',
-    'rpx-xui-webapp': 'd2b42099e51b9bd3458483e174203796b47e0bf3',
+    core: 'e32f0e3af64b86b210ed28662708a07d372ece5e',
+    'rpx-xui-webapp': '8b29274cbb069f3a9c5dd05b55aac43b8a5338f3',
     'rpx-xui-manage-organisations': 'e6c35acc9aa9cabbcdba7942511a1103080138c1',
     'rpx-xui-approve-org': '75a385b585d900cfb39f8b5c3d653d5a799ef6fd',
   };
@@ -325,7 +515,7 @@ test('compatibility snapshots pin the currently fetched application master cohor
 
 test('standalone MC API retains declared runtime dependencies and explicit inherited-lock provenance', () => {
   const profile = fixture('profiles.json').standalone_mc_api;
-  assert.equal(profile.gitHead, 'd2b42099e51b9bd3458483e174203796b47e0bf3');
+  assert.equal(profile.gitHead, '8b29274cbb069f3a9c5dd05b55aac43b8a5338f3');
   assert.deepEqual(profile.actual_requirements, { applicationinsights: '^3.17.1', express: '^5.3.0' });
   assert.deepEqual(profile.locked_peer_versions, { applicationinsights: '3.17.1', express: '5.3.0' });
   assert.equal(profile.lock_source, 'yarn.lock (root); no api/yarn.lock exists');
@@ -369,7 +559,7 @@ test('only frozen source-owned MC resolutions enter the generated root and peer 
 test('MC root seeds the exact committed host lock before resolving prospective additions', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   const source = fixture('source-contract.json');
-  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/d2b42099e51b9bd3458483e174203796b47e0bf3/yarn.lock');
+  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/8b29274cbb069f3a9c5dd05b55aac43b8a5338f3/yarn.lock');
   assert.equal(profile.lock_sha256, source.sources['rpx-xui-webapp'].files['yarn.lock']);
   assert.equal(profile.host_resolutions['@opentelemetry/core'], undefined);
 });
@@ -806,7 +996,12 @@ test('the current Core contract matches its actual source manifests, lock and bu
 
   const ccpay = '@hmcts/ccpay-web-component';
   assert.equal(root.devDependencies[ccpay], '6.6.1');
-  assert.equal(library.peerDependencies[ccpay], '6.6.1');
+  const ccpayPeerRange = library.peerDependencies[ccpay];
+  assert.equal(ccpayPeerRange, '6.5.28 || 6.6.1 || 6.6.3-cme-1202-angular-22.3');
+  assert.equal(semver.satisfies('6.5.28', ccpayPeerRange), true);
+  assert.equal(semver.satisfies('6.6.1', ccpayPeerRange), true);
+  assert.equal(semver.satisfies('6.6.3-cme-1202-angular-22.3', ccpayPeerRange), true);
+  assert.equal(semver.satisfies('6.6.2', ccpayPeerRange), false);
   const payment = Object.entries(lock).find(([key]) => key.split(', ').includes(`${ccpay}@npm:6.6.1`))?.[1];
   assert.equal(payment?.resolution, `${ccpay}@npm:6.6.1`, 'Missing locked CCPay selection');
   assert.equal(require(`${ccpay}/package.json`).version, '6.6.1');
