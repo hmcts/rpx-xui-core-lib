@@ -6506,7 +6506,7 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   }
 });
 
-test('CommonLib service-message dates and Toolkit FieldTypeSanitiser map only their pinned source cases', () => {
+test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSanitiser retains its partials', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -6517,7 +6517,7 @@ test('CommonLib service-message dates and Toolkit FieldTypeSanitiser map only th
   const commonPinned = commonGroup?.legacy.find(item => item.path === commonPath && item.sourceSpecSha256 ===
     '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581');
   assert.deepEqual([commonSource?.disposition, commonSource?.sourceSpecSha256, commonSource?.caseInventory], [
-    'partial', '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }
+    'mapped', '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }
   ]);
   const featureBrowserId = {
     projectName: 'chromium',
@@ -6525,11 +6525,39 @@ test('CommonLib service-message dates and Toolkit FieldTypeSanitiser map only th
     feature: 'service-messages'
   };
   const dateWindowBrowser = { ...featureBrowserId, file: 'tests/browser/service-messages/service-messages.spec.mjs' };
+  const reversedRangeId = 'CommonLib service-message date-window parity does not render a message when its start is later than its end and exposes the warning';
+  const unboundedWindowId = 'CommonLib service-message date-window parity renders messages with no date bounds or either single date bound';
   assert.deepEqual(commonPinned?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]), [
-    ['should show error message if start date or end date is not well formed', undefined, 'mapped', [commonId]],
+    ['should show error message if start date or end date is not well formed', 230, 'mapped', [commonId]],
     ['should filter out message if start date is in the future', 88, 'mapped', [dateWindowBrowser]],
-    ['should filter out message if end date is in the past', 156, 'mapped', [dateWindowBrowser]]
+    ['should show message when no start date or end date provided', 112, 'mapped', [unboundedWindowId]],
+    ['should show message when no start date provided', 126, 'mapped', [unboundedWindowId]],
+    ['should show message when no end date provided', 141, 'mapped', [unboundedWindowId]],
+    ['should filter out message if end date is in the past', 156, 'mapped', [dateWindowBrowser]],
+    ['should filter out message if start date is greater than end date', 172, 'mapped', [reversedRangeId]],
+    ['should filter out message if date format is wrong', 188, 'mapped', [commonId]],
+    ['should show error message if start date is greater than the end date', 212, 'mapped', [reversedRangeId]]
   ]);
+  const componentUnitGroup = ledger.groups.find(item => item.id === 'common-service-message-component-unit-parity');
+  const componentUnitPinned = componentUnitGroup?.legacy.find(item => item.path === commonPath && item.sourceSpecSha256 === commonSource.sourceSpecSha256);
+  const roleFallbackGroup = ledger.groups.find(item => item.id === 'common-service-message-public-role-fallback');
+  const roleFallbackPinned = roleFallbackGroup?.legacy.find(item => item.path === commonPath && item.sourceSpecSha256 === commonSource.sourceSpecSha256);
+  assert.deepEqual(componentUnitPinned?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.occurrence, item.status]), [
+    ['should create', 68, undefined, 'mapped'],
+    ['should get the service messages and filter according to roles', 73, 1, 'mapped'],
+    ['should get the service messages and filter according to roles', 80, 2, 'mapped'],
+    ['should add an item to the hidden message list', 205, undefined, 'mapped']
+  ]);
+  assert.deepEqual(roleFallbackPinned?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status]), [
+    ['should allow message through if userRoles is empty and roles is .+', 249, 'mapped']
+  ]);
+  const sourceMappings = [
+    ...commonPinned.caseMappings,
+    ...componentUnitPinned.caseMappings,
+    ...roleFallbackPinned.caseMappings
+  ];
+  assert.equal(sourceMappings.length, 14);
+  assert.ok(sourceMappings.every(item => item.status === 'mapped'));
   assert.deepEqual(commonGroup?.core.filter(item => item.lane === 'browser').map(item => item.id), [dateWindowBrowser]);
   assert.deepEqual(required.browser.required.filter(item => item.title === dateWindowBrowser.title), [dateWindowBrowser]);
   const serviceMessages = featureMap.features.find(item => item.feature === 'Service messages');
