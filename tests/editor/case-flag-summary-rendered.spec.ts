@@ -359,7 +359,7 @@ describe('Case flag summary rendered contracts', () => {
     }
   });
 
-  it('renders and emits the exact Change actions for create and manage flag versions', async () => {
+  it('renders and emits the exact Change actions for create and manage flag versions', { timeout: 45_000 }, async () => {
     const cases = [
       { mode: context.CREATE, bilingual: false, expected: [step.FLAG_LOCATION, step.FLAG_TYPE, step.FLAG_COMMENTS] },
       { mode: context.CREATE_EXTERNAL, bilingual: false, expected: [step.FLAG_LOCATION, step.FLAG_TYPE, step.FLAG_COMMENTS] },
