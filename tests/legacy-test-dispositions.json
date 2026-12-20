@@ -219,7 +219,7 @@
             "active": 11,
             "skipped": 0
           },
-          "rationale": "Five scenarios are mapped across common-find-person-caseworker-transport, common-location-search-transport and common-filter-session-reload-and-clear. The successful address lookup has a behavior-level partial mapping with a different fixture and component wrapper. Four other scenarios retain partial mappings and the composed-components mount remains unassessed."
+          "rationale": "The direct composed-components browser scenario is mapped to a Core TestBed host that imports the same public TermsDisplayModule and ShareCaseModule together and asserts both terms displays and the share confirmation in one render. Five other source scenarios are already mapped; the successful address journey remains partial and four other scenarios remain partial."
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -64304,6 +64304,61 @@
         "Toolkit keeps transient token and loaded-details flags in process-wide static fields; Core scopes these to each Storage object to prevent cross-storage state sharing. This adaptation needs owner review.",
         "A direct Core type/runtime adapter contract now verifies selectUserDetails accepts primitive state through a structural selector-store adapter without an @ngrx/store package dependency; actual consumer and application wiring remains unverified.",
         "No Webapp, AO, MO or MC application wiring, published package, or deployed session behavior is established by these synthetic service tests."
+      ]
+    },
+    {
+      "id": "common-composed-components-mount",
+      "family": "common",
+      "contract": "The CommonLib public terms display and share confirmation modules mount together in one consumer host.",
+      "legacy": [
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Playwright at CommonLib master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "mounts the remaining composed components directly"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "mounts the remaining composed components directly",
+              "sourceLine": 9,
+              "coreIds": [
+                "CommonLib composed public modules rendered parity mounts direct terms displays and share confirmation in one host"
+              ],
+              "status": "mapped",
+              "note": "The Core TestBed host imports the same public terms-display and share-case modules together and verifies the HTML terms, projected plain terms, and Confirm action in one render. The host is synthetic and does not claim the CommonLib demo route or consuming-application wiring."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib composed public modules rendered parity mounts direct terms displays and share confirmation in one host"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/terms/display",
+        "@hmcts/rpx-xui-core-lib/case/share-case"
+      ],
+      "disposition": "redesign",
+      "rationale": "A single rendered TestBed host imports both public modules and asserts their composed direct-mount behavior. This closes only the source composition scenario; app wiring and live service behavior remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/remaining-coverage.spec.ts#L9-L17",
+        "tests/editor/commonlib-composed-modules-rendered-parity.spec.ts"
+      ],
+      "owner": {
+        "role": "CommonLib component maintainers and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic TestBed composition does not prove consuming-application wiring, backend behavior, or human accessibility acceptance."
       ]
     }
   ]

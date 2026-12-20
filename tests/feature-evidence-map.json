@@ -8811,6 +8811,14 @@
           "CurrentUserService Toolkit session contract accepts selectors over primitive store state"
         ]
       }
+    },
+    {
+      "feature": "CommonLib composed public modules rendered parity",
+      "contracts": {
+        "editorUnit": [
+          "CommonLib composed public modules rendered parity mounts direct terms displays and share confirmation in one host"
+        ]
+      }
     }
   ],
   "suiteGroups": [
