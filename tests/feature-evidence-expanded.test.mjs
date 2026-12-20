@@ -3173,6 +3173,78 @@ test('Toolkit current shared utilities retain exact case mappings and source tit
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('Toolkit current shared utilities retain exact case mappings and unresolved access policy', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts';
+  const hash = '46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0';
+  const counts = { active: 29, skipped: 0 };
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-shared-utils');
+  const caseEdit = 'Toolkit Case Edit support parity CaseAccessUtils ';
+  const expected = [
+    [7, "safeJsonParse", "returns fallback when value is null", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
+    [12, "safeJsonParse", "parses valid JSON", 1, "mapped", ["safeJsonParse preserves valid JSON values including primitives"]],
+    [17, "safeJsonParse", "returns fallback when value is invalid JSON", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
+    [26, "isInternalUser", "is false when no user details", 1, "mapped", ["Toolkit internal-user parity rejects missing user details"]],
+    [31, "isInternalUser", "is true when user has no roles", 1, "mapped", ["Toolkit internal-user parity accepts a user with no roles"]],
+    [36, "isInternalUser", "is false when user has case manager role", 1, "mapped", ["Toolkit internal-user parity rejects a case manager"]],
+    [41, "isInternalUser", "is false when user has judge role", 1, "mapped", ["Toolkit internal-user parity rejects a judge role"]],
+    [46, "isInternalUser", "is true when user has some other role that is not a judge or case manager", 1, "mapped", ["Toolkit internal-user parity accepts an unrelated role"]],
+    [51, "isInternalUser", "is false when user has an enforcement role name", 1, "mapped", ["Toolkit internal-user parity follows the source assertion for an enforcement-named role"]],
+    [60, "isWorkAllocationUser", "is false when no user details", 2, "mapped", ["Toolkit work-allocation user parity rejects missing user details"]],
+    [65, "isWorkAllocationUser", "is false when user has no roles", 1, "mapped", ["Toolkit work-allocation user parity rejects a user with no roles"]],
+    [70, "isWorkAllocationUser", "is false when user has case manager role", 2, "mapped", ["Toolkit work-allocation user parity rejects case managers even when they also have an eligible role"]],
+    [75, "isWorkAllocationUser", "is false when user has no specified work allocation role", 1, "mapped", ["Toolkit work-allocation user parity rejects an unrelated caseworker role"]],
+    [80, "isWorkAllocationUser", "is true when user has a specified work allocation role", 1, "mapped", ["Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"]],
+    [100, "getMappedRoleCategories", "should return a role category when role category is present", 1, "mapped", [caseEdit + "maps caseworker role categories"]],
+    [109, "getMappedRoleCategories", "should return a role category when role category is not present", 1, "mapped", [caseEdit + "maps solicitor role categories"]],
+    [118, "getMappedRoleCategories", "should return LEGAL_OPERATIONS as default", 1, "mapped", [caseEdit + "retains the legal operations default mapping"]],
+    [127, "getMappedRoleCategories", "should return ADMIN as response", 1, "mapped", [caseEdit + "maps admin and caseworker categories together"]],
+    [136, "getMappedRoleCategories", "should return CITIZEN as response", 1, "mapped", [caseEdit + "maps citizen role categories"]],
+    [145, "getMappedRoleCategories", "should return CTSC as response", 1, "mapped", [caseEdit + "maps CTSC role categories"]],
+    [154, "getMappedRoleCategories", "should return multiple categories as response", 1, "mapped", [caseEdit + "maps multiple role categories in source order"]],
+    [164, "getMappedRoleCategories", "should return ENFORCEMENT role category when role keyword is present", 1, "mapped", ["Case access public utility contract maps the enforcement keyword to the enforcement role category"]],
+    [177, "getAMRoleName", "should return judicial role name", 1, "mapped", [caseEdit + "creates the judicial access role name"]],
+    [182, "getAMRoleName", "should return citizen role name", 1, "mapped", [caseEdit + "creates the citizen access role name"]],
+    [187, "getAMRoleName", "should return professional role name", 1, "mapped", [caseEdit + "creates the professional access role name"]],
+    [192, "getAMRoleName", "should return legal-ops role name", 1, "mapped", [caseEdit + "creates the legal operations access role name"]],
+    [197, "getAMRoleName", "should return admin role name", 1, "mapped", [caseEdit + "creates the admin access role name"]],
+    [202, "getAMRoleName", "should return ctsc role name", 1, "mapped", [caseEdit + "creates the CTSC access role name"]],
+    [207, "getAMRoleName", "should return enforcement role name", 1, "mapped", ["Case access public utility contract builds the enforcement access-manager role name"]]
+  ];
+
+  assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
+    .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
+  [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  assert.deepEqual(current?.testFiles.filter(item => item.path === path)
+    .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.match(source.runner, new RegExp(revision));
+  assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios],
+    [path, hash, counts, expected.map(item => item[2])]);
+  assert.deepEqual(source.caseMappings.map(item => [
+    item.sourceLine, item.sourceContext, item.sourceScenario, item.sourceOccurrence, item.status, item.coreIds
+  ]), expected);
+  assert.deepEqual(Object.fromEntries(['mapped', 'partial', 'unmapped'].map(status =>
+    [status, source.caseMappings.filter(item => item.status === status).length])),
+  { mapped: 29, partial: 0, unmapped: 0 });
+  assert.match(source.caseMappings.find(item => item.sourceLine === 51)?.note ?? '', /title says false.*truthy/);
+  const ids = new Set(source.caseMappings.flatMap(item => item.coreIds));
+  assert.deepEqual(group.core.map(item => item.id), [...ids]);
+  for (const { lane, id } of group.core) {
+    assert.equal(lane, id.startsWith('safeJsonParse ') ? 'unit' : 'editorUnit', id);
+    assert.ok(inventory[lane].required.includes(id), id);
+    if (lane === 'editorUnit') assert.ok(requiredSpecs.includes(id), id);
+  }
+  assert.ok(group.gaps.some(gap => /Live work-allocation routing and enforcement authorization policies remain open/.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to required Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
