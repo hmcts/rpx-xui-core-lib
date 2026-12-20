@@ -6296,6 +6296,16 @@
               },
               "disposition": "mapped",
               "rationale": "All active declarations are individually mapped to Core contracts; the enforcement-role source title conflicts with its truthy assertion and is recorded for owner correction."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
+              "sourceSpecSha256": "cec541b061d63747c3f02aee7e1f6ac3584f47c03d72606748006c3a07acb46a",
+              "caseInventory": {
+                "active": 19,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "At the current Toolkit pin, the route-transition case is exercised through the public Core wrapper and a real router harness."
             }
           ]
         }
@@ -63098,11 +63108,11 @@
     {
       "id": "toolkit-current-query-external-followup-button",
       "family": "toolkit",
-      "contract": "The public query wrapper gives the external response follow-up the ID used by the current Webapp and keeps the established ID for legacy sequential journeys.",
+      "contract": "The public query wrapper preserves typed and legacy follow-up button identity and routes the selected external query to its detail destination with case, sequence and query identity.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
-          "runner": "Pinned Toolkit Jasmine spec at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Pinned Toolkit Jasmine spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "cec541b061d63747c3f02aee7e1f6ac3584f47c03d72606748006c3a07acb46a",
           "caseInventory": {
             "active": 19,
@@ -63123,10 +63133,14 @@
                     "feature": "query-details",
                     "file": "tests/browser/query-details/query-details.spec.mjs"
                   }
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers"
                 }
               ],
-              "status": "partial",
-              "boundary": "The Core gallery asserts the external button ID and keeps responder identity hidden, but the source also clicks through to a consuming router URL."
+              "status": "mapped",
+              "sourceLine": 257
             }
           ]
         }
@@ -63140,17 +63154,22 @@
             "feature": "query-details",
             "file": "tests/browser/query-details/query-details.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/query-read"
       ],
       "disposition": "redesign",
-      "rationale": "The real Core wrapper renders both a typed response and a legacy sequential query. The rendered contract keeps the two ID values distinct without changing link routing or viewer permissions.",
+      "rationale": "The Core rendered contract checks the external and legacy button IDs; a separate public-wrapper router harness activates the external follow-up and verifies the destination params and URL preserve case ID, sequence and query ID.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts#L257-L275",
         "apps/test-host/query-details.ts",
-        "tests/browser/query-details/query-details.spec.mjs"
+        "tests/browser/query-details/query-details.spec.mjs",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts#L257-L275",
+        "tests/editor/query-management-followup-route-transition.spec.ts"
       ],
       "owner": {
         "role": "Toolkit query-management capability maintainer and SDET",
@@ -63159,7 +63178,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source router URL assertion, live identity and Webapp consumption remain open. Other current source cases retain their existing scoped dispositions."
+        "Live identity, consumer application routing and owner acceptance remain separate from this local public-wrapper route proof."
       ]
     },
     {
