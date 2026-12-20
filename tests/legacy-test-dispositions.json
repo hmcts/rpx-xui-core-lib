@@ -1192,10 +1192,7 @@
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
               "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
-              "caseInventory": {
-                "active": 16,
-                "skipped": 0
-              },
+              "caseInventory": { "active": 16, "skipped": 0 },
               "disposition": "mapped",
               "rationale": "Current CommonLib adds three findByPersonRole cases; the existing Core contracts cover All-role combined results, Judicial selected-person filtering, and CTSC, Legal Operations, Admin and Enforcement dispatch with forwarded options."
             },
