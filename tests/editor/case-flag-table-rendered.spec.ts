@@ -184,15 +184,22 @@ describe('Case flag table rendered contracts', () => {
     const tableRows = rows();
     const activeNameCell = tableRows[0].querySelectorAll('td')[0];
     const inactiveNameCell = tableRows[1].querySelectorAll('td')[0];
+    const activePvpLabel = activeNameCell.querySelector('[class~="govuk-!-font-weight-bold"]');
 
     expect(activeNameCell.querySelector('svg.hmcts-banner__icon')?.getAttribute('role')).toBe('presentation');
     expect(activeNameCell.textContent).toContain(PVP_DISPLAY_TEXT);
+    expect(activePvpLabel?.tagName.toLowerCase()).toBe('span');
+    expect(activePvpLabel?.textContent).toContain(PVP_DISPLAY_TEXT);
     expect(activeNameCell.textContent).not.toContain('Original PVP name');
-    expect(tableRows[0].querySelectorAll('td')[1].firstElementChild?.classList)
-      .toContain('govuk-!-font-weight-bold');
+    const activePvpComment = tableRows[0].querySelectorAll('td')[1].firstElementChild;
+    expect(activePvpComment?.classList).toContain('govuk-!-font-weight-bold');
+    expect(activePvpComment?.textContent).toContain('PVP comment');
     expect(inactiveNameCell.querySelector('svg.hmcts-banner__icon')).toBeNull();
+    expect(inactiveNameCell.querySelector('[class~="govuk-!-font-weight-bold"]')).toBeNull();
     expect(inactiveNameCell.textContent).toContain('Inactive PVP name');
     expect(inactiveNameCell.textContent).not.toContain(PVP_DISPLAY_TEXT);
+    expect(tableRows[1].querySelectorAll('td')[1].firstElementChild?.classList)
+      .not.toContain('govuk-!-font-weight-bold');
   });
 
   it('renders the None row when details are absent or empty', async () => {
