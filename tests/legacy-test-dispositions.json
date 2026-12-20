@@ -427,7 +427,7 @@
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The 22 pinned source cases are explicitly crosswalked in common-search-location-scenario-parity: 15 mapped, six partial and one unassessed. Core digit/Delete behavior differs from CommonLib and remains owner-gated.",
+          "rationale": "The 22 pinned source cases are explicitly crosswalked in common-search-location-scenario-parity: 15 mapped and seven partial. The keyCode fallback predicate is tested on Core SearchWorkType, not Core SearchLocation; rendered digit/Delete behavior also differs and remains owner-gated.",
           "sourceSpecSha256": "b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39",
           "caseInventory": {
             "active": 22,
@@ -1192,6 +1192,13 @@
           "revision": "6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "note": "Current source pin for this tested feature only. The source spec is byte-identical to the historical inventory; this overlay does not advance the aggregate inventory.",
           "testFiles": [
+            {
+              "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+              "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
+              "caseInventory": { "active": 16, "skipped": 0 },
+              "disposition": "mapped",
+              "rationale": "Current CommonLib adds three findByPersonRole cases; the existing Core contracts cover All-role combined results, Judicial selected-person filtering, and CTSC, Legal Operations, Admin and Enforcement dispatch with forwarded options."
+            },
             {
               "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
               "disposition": "mapped",
@@ -2946,7 +2953,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
           "disposition": "partial",
-          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 12 active cases have scenario-level mappings. Core directly asserts whole-table absence, all five named headers without a blank column, empty update-reason omission, complete English values and Welsh Other-description selection. The language-interpreter-specific subtype and exact active PF0021 label markup/capitalization remain partial.",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 12 active cases have scenario-level mappings. Core directly asserts whole-table absence, all five named headers without a blank column, empty update-reason omission, complete English values and Welsh Other-description selection. The language-interpreter-specific subtype remains partial.",
           "sourceSpecSha256": "241c72645ca2a50d9d0f97bafdd2dfd736235ef0ac411dd9e5cf2f1cf6180ee7",
           "caseInventory": {
             "active": 12,
@@ -21794,8 +21801,8 @@
                 "Case flag table rendered contracts uses the PVP override only for active PF0021 and retains its ordinary name when inactive"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core verifies the active override text, icon and bold comment; it does not assert every source label markup/capitalization detail."
+              "status": "mapped",
+              "note": "Core verifies the source contains(PVP_DISPLAY_TEXT) behavior, bold span and tag, icon role, bold comment styling and comment text. It does not claim exact case normalization beyond the source assertion."
             },
             {
               "sourceScenario": "should not render PF0021 override label/icon when the PVP flag is inactive",
@@ -21960,7 +21967,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles for multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
-        "Table partials remain for the language-interpreter-specific subtype row and exact active PF0021 label markup/capitalization. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions.",
+        "Table partials remain for the language-interpreter-specific subtype row. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions.",
         "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
     },
@@ -25720,9 +25727,11 @@
             },
             {
               "sourceScenario": "should use keyCode when the keyboard event has no key",
-              "coreIds": [],
-              "status": "unassessed",
-              "note": "No direct Core keyCode fallback assertion was found."
+              "coreIds": [
+                "work-type keyboard guard falls back to alphabetic and numeric key codes"
+              ],
+              "status": "partial",
+              "note": "Core directly tests the same keyCode 65/49 fallback predicate in SearchWorkType, but SearchLocation has no equivalent guard or rendered input binding; cross-component coverage is partial."
             },
             {
               "sourceScenario": "should prevent invalid input but leave valid input actionable",
@@ -25820,6 +25829,10 @@
         {
           "lane": "editorUnit",
           "id": "SearchLocation rendered input contract waits 300ms before querying for a valid term"
+        },
+        {
+          "lane": "unit",
+          "id": "work-type keyboard guard falls back to alphabetic and numeric key codes"
         }
       ],
       "entryPoints": [
@@ -25827,7 +25840,7 @@
         "@hmcts/rpx-xui-core-lib/reference/locations"
       ],
       "disposition": "redesign",
-      "rationale": "The 22-case pinned source file is inventoried at CommonLib revision eb3300b6. Core has 15 mapped scenarios after adding the rendered 299/300ms boundary; six remain partial and keyCode fallback remains unassessed. Core intentionally allows digits while the source rejects them, so keyboard parity remains owner-gated.",
+      "rationale": "The 22-case pinned source file is inventoried at CommonLib revision eb3300b6. Core has 15 mapped scenarios and seven partial scenarios. The keyCode fallback predicate is directly tested in SearchWorkType, but Core SearchLocation has no corresponding guard or rendered binding, so that cross-component evidence remains partial. Core also intentionally allows digits in the rendered location search and uses Delete for editing while the source rejects both; owner acceptance remains open.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L478-L483",
@@ -25843,7 +25856,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Six source scenarios remain partial and one keyCode fallback scenario remains unassessed; do not claim full source-file parity.",
+        "Seven source scenarios remain partial; one has cross-component keyCode-predicate evidence but no SearchLocation guard. Do not claim full source-file parity.",
         "Core intentionally accepts digits and uses Delete for editing while pinned CommonLib rejects digits and Delete; CommonLib owner acceptance is pending.",
         "Tests use synthetic Core providers and do not prove real consumer endpoint, route wiring or human accessibility acceptance."
       ],

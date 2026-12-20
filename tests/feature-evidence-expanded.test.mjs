@@ -1010,6 +1010,8 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   const source = group?.legacy.find(item => item.path === sourcePath);
   const sourceFile = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
   const booking = source?.caseMappings.find(item => item.sourceLine === 466 && item.occurrence === 2);
+  const keyCode = source?.caseMappings.find(item => item.sourceScenario === 'should use keyCode when the keyboard event has no key');
+  const keyCodeTitle = 'work-type keyboard guard falls back to alphabetic and numeric key codes';
   const fallback = 'reset and booking session inputs retain source behavior';
   const browserTitle = 'keyboard search presents and selects a location';
   const baseBookingTitle = 'Gallery booking-and-base search sends stored base locations instead of bookable locations';
@@ -1020,6 +1022,10 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   assert.equal(booking?.sourceScenario, 'should call get locations with the correct parameters');
   assert.equal(booking.status, 'partial');
   assert.deepEqual(booking.coreIds, [fallback, browserTitle, baseBookingTitle]);
+  assert.deepEqual([keyCode?.status, keyCode?.coreIds], ['partial', [keyCodeTitle]]);
+  assert.match(keyCode?.note, /same keyCode 65\/49 fallback predicate in SearchWorkType/);
+  assert.ok(group.core.some(item => item.lane === 'unit' && item.id === keyCodeTitle)
+    && inventory.unit.required.includes(keyCodeTitle));
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === fallback) && inventory.unit.required.includes(fallback));
   for (const title of [browserTitle, baseBookingTitle]) {
     assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === title)
@@ -1339,17 +1345,20 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   const currentOverlay = ledger.sources.common.sourceOverlays.find(
     overlay => overlay.revision === '1594ec65f6262368fb7e013c773961dd59aecf81'
   );
+  const latestCurrentOverlay = ledger.sources.common.sourceOverlays.find(
+    overlay => overlay.revision === '6451c0abbc0bfc692dc95cd07c1e4b95877c3033'
+  );
   for (const [sourcePath, scenario] of [
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', 'can filter through both judicial and caseworkers'],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', 'should return judicial and caseworker people for all person roles'],
   ]) {
+    const directService = sourcePath.endsWith('/services/find-person/find-person.service.spec.ts');
     const exactSource = group?.legacy.find(item => item.path === sourcePath);
-    const currentInventory = currentOverlay?.testFiles.find(item => item.path === sourcePath);
+    const currentInventory = (directService ? latestCurrentOverlay : currentOverlay)?.testFiles.find(item => item.path === sourcePath);
     assert.ok(exactSource && currentInventory, sourcePath);
     assert.equal(exactSource.sourceSpecSha256, currentInventory.sourceSpecSha256);
     assert.deepEqual(exactSource.caseInventory, currentInventory.caseInventory);
     const sourceCase = exactSource.caseMappings.find(item => item.sourceScenario === scenario);
-    const directService = sourcePath.endsWith('/services/find-person/find-person.service.spec.ts');
     assert.equal(sourceCase?.status, directService ? 'mapped' : 'partial');
     assert.deepEqual(sourceCase?.coreIds, directService ? [directAll, combinedBrowser] : [combinedBrowser]);
     if (directService) assert.equal(sourceCase?.sourceLine, 294);
@@ -1364,7 +1373,7 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   const servicePath = 'projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts';
   const judicialCase = 'should return judicial or CTSC people for judicial person roles';
   const service = group?.legacy.find(item => item.path === servicePath);
-  const serviceInventory = currentOverlay?.testFiles.find(item => item.path === servicePath);
+  const serviceInventory = latestCurrentOverlay?.testFiles.find(item => item.path === servicePath);
   assert.equal(serviceInventory?.disposition, 'mapped');
   assert.deepEqual([serviceInventory?.sourceSpecSha256, serviceInventory?.caseInventory], [
     '2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }
@@ -5554,7 +5563,9 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
     [sourceSpecs[1][0], 'should not display the blank column when displaying case flags', 'Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates'],
     [sourceSpecs[1][0], 'should not display "Update Reason: " for internal users if no flag update comment for "Not approved" or "Inactive" flag', 'Case flag table rendered contracts omits empty update reasons for Inactive and Not approved flags'],
     [sourceSpecs[1][0], 'should display English values for flag name, "Other" description, sub-type value, and comments if in default language', 'Case flag table rendered contracts renders the complete English flag name, Other description, subtype, and comment'],
-    [sourceSpecs[1][0], 'should display Welsh values for flag name, "Other" description, sub-type value, and comments if in Welsh language mode', 'Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent']
+    [sourceSpecs[1][0], 'should display Welsh values for flag name, "Other" description, sub-type value, and comments if in Welsh language mode', 'Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent'],
+    [sourceSpecs[1][0], 'should render active PF0021 with icon and uppercase & bold PVP prefix label', 'Case flag table rendered contracts uses the PVP override only for active PF0021 and retains its ordinary name when inactive'],
+    [sourceSpecs[1][0], 'should not render PF0021 override label/icon when the PVP flag is inactive', 'Case flag table rendered contracts uses the PVP override only for active PF0021 and retains its ordinary name when inactive']
   ];
 
   assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
@@ -5603,7 +5614,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'partial', [launcherId]]);
   assert.match(launcher?.note ?? '', /raw 9-to-1 count, field identifiers and role assertions remain uncovered/);
   assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles for multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
-  assert.ok(group?.gaps.some(gap => /language-interpreter-specific subtype row.*exact active PF0021 label markup\/capitalization/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /language-interpreter-specific subtype row/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
