@@ -6763,7 +6763,8 @@
           "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus",
           "Judicial writer real control lifecycle uses the service-name fallback when the primary lookup returns empty service details",
           "Judicial writer real control lifecycle uses the service-name fallback when the primary lookup returns null service details",
-          "Judicial writer real control lifecycle keeps autocomplete alive when both service lookups fail and a later lookup recovers"
+          "Judicial writer real control lifecycle keeps autocomplete alive when both service lookups fail and a later lookup recovers",
+          "Judicial writer real control lifecycle returns undefined when direct display formatting receives a null judicial user"
         ],
         "browser": [
           {

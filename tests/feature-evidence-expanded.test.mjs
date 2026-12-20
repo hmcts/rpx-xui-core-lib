@@ -6724,8 +6724,8 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts',
       digest: '4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa',
       active: 23, overlayDisposition: 'partial',
-      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 377, 408, 418, 427],
-      partial: [218, 276, 357, 362, 393, 413, 457, 474, 487, 511, 533],
+      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 377, 408, 413, 418, 427],
+      partial: [218, 276, 357, 362, 393, 457, 474, 487, 511, 533],
       unmapped: [],
       confirmedLines: [263, 292, 308], contractId: recoveryId
     },
@@ -6757,6 +6757,12 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
     }
     for (const line of entry.confirmedLines) {
       assert.deepEqual(legacy.caseMappings.find(item => item.sourceLine === line)?.coreIds, [entry.contractId]);
+    }
+    if (entry.family === 'toolkit') {
+      const nullFormatterId = 'Judicial writer real control lifecycle returns undefined when direct display formatting receives a null judicial user';
+      const nullFormatter = legacy.caseMappings.find(item => item.sourceLine === 413);
+      assert.deepEqual([nullFormatter?.status, nullFormatter?.coreIds], ['mapped', [nullFormatterId]]);
+      assert.ok(inventory.editorUnit.required.includes(nullFormatterId));
     }
     const coreIds = legacy.caseMappings.flatMap(item => item.coreIds);
     assert.ok(coreIds.every(id => inventory.editorUnit.required.includes(id)
