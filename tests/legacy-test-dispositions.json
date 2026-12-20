@@ -6286,6 +6286,16 @@
                 "active": 12,
                 "skipped": 0
               }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
+              "sourceSpecSha256": "46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0",
+              "caseInventory": {
+                "active": 29,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "All active declarations are individually mapped to Core contracts; the enforcement-role source title conflicts with its truthy assertion and is recorded for owner correction."
             }
           ]
         }
@@ -29027,7 +29037,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit suite at current source 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at current source b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0",
           "caseInventory": {
             "active": 29,
@@ -29151,9 +29161,11 @@
               "sourceContext": "isInternalUser",
               "sourceLine": 51,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The literal title says false, while the assertion expects a truthy result. Resolve the intended enforcement policy with the owner before mapping this case."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit internal-user parity follows the source assertion for an enforcement-named role"
+              ],
+              "note": "The source title says false, but its executable assertion expects a truthy result; Core follows that assertion for this exact enforcement-named role input. The Toolkit owner should correct or confirm the contradictory title."
             },
             {
               "sourceScenario": "is false when no user details",
@@ -29356,7 +29368,8 @@
                 "Case access public utility contract builds the enforcement access-manager role name"
               ]
             }
-          ]
+          ],
+          "disposition": "mapped"
         }
       ],
       "core": [
@@ -29387,6 +29400,10 @@
         {
           "lane": "editorUnit",
           "id": "Toolkit internal-user parity accepts an unrelated role"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit internal-user parity follows the source assertion for an enforcement-named role"
         },
         {
           "lane": "editorUnit",
@@ -29475,9 +29492,9 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The current file has 23 mapped, three partial and three unmapped declarations. Direct Core utility and resolver contracts cover the mapped outcomes. Related wrapper evidence is retained for three internal-user cases.",
+      "rationale": "All 29 active assertions in the pinned Toolkit utils spec have direct Core contract mappings, including the exact enforcement-named role input. Core follows the executable truthy assertion while recording the contradictory source title for owner correction. Unit-level mappings do not establish live session wiring, consumer authorization, owner acceptance or release.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts#L6-L211",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts#L6-L211",
         "tests/json/safe-json-parse.test.mjs",
         "tests/editor/case-edit-support-parity.spec.ts",
         "tests/editor/case-access-utils-contract.spec.ts",
@@ -29493,7 +29510,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source case about internal-user enforcement behavior has a contradictory title and assertion. The intended outcome needs an owner decision.",
+        "The source test title says false while the executable assertion expects truthy; Core maps the executable result and the Toolkit owner should correct or confirm the title.",
         "Live work-allocation routing and enforcement authorization policies remain open. Core utility and resolver contracts do not establish owner acceptance or consumer authorization.",
         "Live session storage, authenticated application integration, release and human acceptance remain open."
       ]
