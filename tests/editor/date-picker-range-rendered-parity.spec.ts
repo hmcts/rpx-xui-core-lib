@@ -1,0 +1,102 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { DatetimePickerRangeModuleV22 } from '@hmcts/rpx-xui-core-lib/case/date-picker-range-v22';
+import { DatetimePickerRangeModuleV20 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { of } from 'rxjs';
+
+@Component({
+  selector: 'test-date-picker-range-v20-host',
+  template: '<rpx-date-picker-range-v20 [formGroup]="formGroup"></rpx-date-picker-range-v20>',
+  standalone: false
+})
+class DatePickerRangeV20Host {
+  public readonly formGroup = new FormGroup({
+    dateFrom: new FormControl(null),
+    dateTo: new FormControl(null)
+  });
+}
+
+@Component({
+  selector: 'test-date-picker-range-v22-host',
+  template: '<rpx-date-picker-range-v22 [formGroup]="formGroup"></rpx-date-picker-range-v22>',
+  standalone: false
+})
+class DatePickerRangeV22Host {
+  public readonly formGroup = new FormGroup({
+    dateFrom: new FormControl(null),
+    dateTo: new FormControl(null)
+  });
+}
+
+const translationService = {
+  getTranslation$: (value: string) => of(value),
+  getTranslationWithReplacements$: (value: string) => of(value),
+  getTranslationWithYesOrNo$: (value: string) => of(value)
+} as unknown as RpxTranslationService;
+
+describe('DatePickerRange rendered parity', () => {
+  it('v20 exposes paired DateTime pickers with both field labels', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DatetimePickerRangeModuleV20],
+      declarations: [DatePickerRangeV20Host],
+      providers: [{ provide: RpxTranslationService, useValue: translationService }]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(DatePickerRangeV20Host);
+    fixture.detectChanges();
+
+    const range = fixture.nativeElement.querySelector('rpx-date-picker-range-v20') as HTMLElement;
+    const pickers = range.querySelectorAll('ccd-datetime-picker');
+    const pickerInstances = fixture.debugElement.queryAll(By.css('ccd-datetime-picker'))
+      .map(debugElement => debugElement.componentInstance as { dateControl: FormControl; dateChange: { emit(value: string): void } });
+    const rangeInstance = fixture.debugElement.query(By.css('rpx-date-picker-range-v20'))
+      .componentInstance as { validateDateRange: () => unknown };
+    const labels = Array.from(range.querySelectorAll('ccd-datetime-picker input.govuk-input'))
+      .map(input => input.getAttribute('aria-label'));
+
+    expect(pickers).toHaveLength(2);
+    expect(labels).toEqual(['Date From', 'Date To']);
+    expect(fixture.componentInstance.formGroup.get('dateFrom')).not.toBeNull();
+    expect(fixture.componentInstance.formGroup.get('dateTo')).not.toBeNull();
+    expect(pickerInstances[0].dateControl).toBe(fixture.componentInstance.formGroup.get('dateFrom'));
+    expect(pickerInstances[1].dateControl).toBe(fixture.componentInstance.formGroup.get('dateTo'));
+    const validateRange = vi.spyOn(rangeInstance, 'validateDateRange');
+    pickerInstances[1].dateChange.emit('2024-01-01T00:00:00.000');
+    expect(validateRange).toHaveBeenCalledTimes(1);
+    fixture.destroy();
+  });
+
+  it('v22 exposes paired Core-owned DateTime pickers with both field labels', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DatetimePickerRangeModuleV22],
+      declarations: [DatePickerRangeV22Host],
+      providers: [{ provide: RpxTranslationService, useValue: translationService }]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(DatePickerRangeV22Host);
+    fixture.detectChanges();
+
+    const range = fixture.nativeElement.querySelector('rpx-date-picker-range-v22') as HTMLElement;
+    const pickers = range.querySelectorAll('ccd-datetime-picker');
+    const pickerInstances = fixture.debugElement.queryAll(By.css('ccd-datetime-picker'))
+      .map(debugElement => debugElement.componentInstance as { dateControl: FormControl; dateChange: { emit(value: string): void } });
+    const rangeInstance = fixture.debugElement.query(By.css('rpx-date-picker-range-v22'))
+      .componentInstance as { validateDateRange: () => unknown };
+    const labels = Array.from(range.querySelectorAll('ccd-datetime-picker input.govuk-input'))
+      .map(input => input.getAttribute('aria-label'));
+
+    expect(pickers).toHaveLength(2);
+    expect(labels).toEqual(['Date From', 'Date To']);
+    expect(fixture.componentInstance.formGroup.get('dateFrom')).not.toBeNull();
+    expect(fixture.componentInstance.formGroup.get('dateTo')).not.toBeNull();
+    expect(pickerInstances[0].dateControl).toBe(fixture.componentInstance.formGroup.get('dateFrom'));
+    expect(pickerInstances[1].dateControl).toBe(fixture.componentInstance.formGroup.get('dateTo'));
+    const validateRange = vi.spyOn(rangeInstance, 'validateDateRange');
+    pickerInstances[1].dateChange.emit('2024-01-01T00:00:00.000');
+    expect(validateRange).toHaveBeenCalledTimes(1);
+    fixture.destroy();
+  });
+});

@@ -1086,13 +1086,32 @@ test('source inventories record the latest fetched masters without overwriting t
   const caseState = ledger.groups.find(item => item.id === 'toolkit-case-state-multi-select');
   assert.equal(caseState?.legacy[0]?.caseMappings.length, 10);
   assert.ok(caseState?.legacy[0]?.caseMappings.every(item => item.status === 'mapped'));
+  const caseStateCoreIds = [
+    'CaseStateMultiSelectComponent shows Any for an empty selection and starts collapsed',
+    'CaseStateMultiSelectComponent uses a labelled fieldset for the selection actions',
+    'CaseStateMultiSelectComponent keeps the panel open and emits each selected state',
+    'CaseStateMultiSelectComponent selects all states and disables Select All',
+    'CaseStateMultiSelectComponent unselects all states and returns the trigger to Any',
+    'CaseStateMultiSelectComponent selects a state when its label is clicked and keeps the panel open',
+    'CaseStateMultiSelectComponent keeps the panel open when a pointer interaction starts on a label',
+    'CaseStateMultiSelectComponent closes immediately when focus moves outside the control',
+    'CaseStateMultiSelectComponent closes on Escape and returns focus to the trigger',
+    'CaseStateMultiSelectComponent does not open when disabled and disables both selection actions'
+  ];
+  assert.deepEqual(caseState?.core.map(item => item.id), caseStateCoreIds);
+  const caseStateFeature = mapping.features.find(item => item.feature === 'Workbasket filters');
+  assert.ok(caseStateCoreIds.every(id => inventory.editorUnit.required.includes(id)
+    && caseStateFeature?.contracts.editorUnit.includes(id)));
   assert.ok(caseState?.gaps.some(gap => gap.includes('DatePickerRange')));
   const dateRange = ledger.groups.find(item => item.id === 'toolkit-date-picker-range');
   assert.equal(dateRange?.legacy[0]?.caseMappings.length, 12);
   assert.ok(dateRange?.legacy[0]?.caseMappings.every(item => item.status === 'mapped'));
   assert.ok(dateRange?.gaps.some(gap => /configured date-bound enforcement is not claimed/i.test(gap)));
-  assert.ok(dateRange?.gaps.some(gap => /native date inputs instead of Toolkit's paired ccd-datetime-picker/i.test(gap)));
-  assert.ok(dateRange?.gaps.some(gap => /translated labels\/errors and error markers produced by a real picker are not demonstrated/i.test(gap)));
+  assert.ok(dateRange?.core.some(item => item.lane === 'editorUnit' &&
+    item.id === 'DatePickerRange rendered parity v20 exposes paired DateTime pickers with both field labels'));
+  assert.ok(dateRange?.core.some(item => item.lane === 'editorUnit' &&
+    item.id === 'DatePickerRange rendered parity v22 exposes paired Core-owned DateTime pickers with both field labels'));
+  assert.ok(dateRange?.gaps.some(gap => /do not exercise picker selection or render picker-originated parse\/min\/max errors/i.test(gap)));
   const currentTemplates = ledger.groups.find(item => item.id === 'common-current-template-deltas');
   assert.equal(currentTemplates?.core.filter(item => item.lane === 'editorUnit').length, 4);
   assert.ok(currentTemplates?.core.some(item => item.lane === 'browser' &&
@@ -2873,8 +2892,8 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 14);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 109);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 13);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 110);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 3);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 4);
@@ -2974,12 +2993,13 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     'Case flag priority migration contract preserves a single party when it has no flags',
     'Case flag priority migration contract preserves party order when multiple parties have no flags',
     'Case flag priority migration contract sorts each party flags by date without changing party order',
-    'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'
+    'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary',
+    'Case flag type selection contracts restores a nested selection and sibling choices on Previous'
   ];
   const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
   assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
-  assert.equal(covered.length, 48);
-  assert.equal(covered.filter(item => item.status === 'mapped').length, 48);
+  assert.equal(covered.length, 49);
+  assert.equal(covered.filter(item => item.status === 'mapped').length, 49);
   assert.equal(covered.filter(item => item.status === 'partial').length, 0);
   const selectFlagTypeSpec = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts';
   const selectFlagTypeCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === selectFlagTypeSpec);
@@ -3013,8 +3033,7 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   for (const sourceScenario of [
     'should create component',
     'should call super.previous when subJourneyIndex is less than or equal to 0',
-    'should not call super.previous when subJourneyIndex is greater than 0',
-    'should handle previous flag type selection correctly when path > 1'
+    'should not call super.previous when subJourneyIndex is greater than 0'
   ]) {
     const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
     assert.deepEqual([mapping?.status, mapping?.coreId], ['unmapped', null], sourceScenario);
@@ -3034,6 +3053,11 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     assert.equal(mapping?.status, 'mapped', `${sourceScenario} must be mapped`);
     assert.equal(mapping?.coreId, coreId, `${sourceScenario} must point to its direct Core assertion`);
   }
+  const deepPreviousMapping = selectFlagTypeCases.find(item => item.sourceScenario ===
+    'should handle previous flag type selection correctly when path > 1');
+  assert.deepEqual([deepPreviousMapping?.status, deepPreviousMapping?.coreId], [
+    'mapped', 'Case flag type selection contracts restores a nested selection and sibling choices on Previous'
+  ]);
   const interpreterCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec.endsWith('search-language-interpreter.component.spec.ts'));
   assert.deepEqual(interpreterCases.slice(2, 10).map(item => item.coreId), [
     'Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh',
@@ -3057,9 +3081,9 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     interpreterCases[index].coreId === 'Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden'));
   assert.ok(interpreterCases.slice(20, 23).every(item => item.status === 'mapped' &&
     item.coreId === 'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries'));
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 71);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 72);
   assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 1);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 4);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 3);
   const skippedInventory = group.legacy.flatMap(source => source.skippedScenarios.map(sourceScenario => `${source.path}\n${sourceScenario}`)).sort();
   const skippedCrosswalk = group.sourceCaseCrosswalk.filter(item => item.status === 'skipped')
     .map(item => `${item.sourceSpec}\n${item.sourceScenario}`).sort();
@@ -3077,11 +3101,11 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   assert.equal(group.legacy.find(item => item.path.endsWith('search-language-interpreter.component.spec.ts')).skippedScenarios.length, 1);
 });
 
-test('Toolkit current shared utilities retain exact case mappings and unresolved access policy', () => {
+test('Toolkit current shared utilities retain exact case mappings and source title discrepancy', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const toolkit = ledger.sources.toolkit;
-  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts';
   const hash = '46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0';
   const counts = { active: 29, skipped: 0 };
@@ -3097,7 +3121,7 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
     [36, "isInternalUser", "is false when user has case manager role", 1, "mapped", ["Toolkit internal-user parity rejects a case manager"]],
     [41, "isInternalUser", "is false when user has judge role", 1, "mapped", ["Toolkit internal-user parity rejects a judge role"]],
     [46, "isInternalUser", "is true when user has some other role that is not a judge or case manager", 1, "mapped", ["Toolkit internal-user parity accepts an unrelated role"]],
-    [51, "isInternalUser", "is false when user has an enforcement role name", 1, "unmapped", []],
+    [51, "isInternalUser", "is false when user has an enforcement role name", 1, "mapped", ["Toolkit internal-user parity follows the source assertion for an enforcement-named role"]],
     [60, "isWorkAllocationUser", "is false when no user details", 2, "mapped", ["Toolkit work-allocation user parity rejects missing user details"]],
     [65, "isWorkAllocationUser", "is false when user has no roles", 1, "mapped", ["Toolkit work-allocation user parity rejects a user with no roles"]],
     [70, "isWorkAllocationUser", "is false when user has case manager role", 2, "mapped", ["Toolkit work-allocation user parity rejects case managers even when they also have an eligible role"]],
@@ -3124,7 +3148,7 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
   [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
   assert.deepEqual(current?.testFiles.filter(item => item.path === path)
-    .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['partial', hash, counts]]);
+    .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
   assert.equal(group?.legacy.length, 1);
   const [source] = group.legacy;
   assert.match(source.runner, new RegExp(revision));
@@ -3135,7 +3159,79 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
   ]), expected);
   assert.deepEqual(Object.fromEntries(['mapped', 'partial', 'unmapped'].map(status =>
     [status, source.caseMappings.filter(item => item.status === status).length])),
-  { mapped: 28, partial: 0, unmapped: 1 });
+  { mapped: 29, partial: 0, unmapped: 0 });
+  assert.match(source.caseMappings.find(item => item.sourceLine === 51)?.note ?? '', /title says false.*assertion expects a truthy result/);
+  const ids = new Set(source.caseMappings.flatMap(item => item.coreIds));
+  assert.deepEqual(group.core.map(item => item.id), [...ids]);
+  for (const { lane, id } of group.core) {
+    assert.equal(lane, id.startsWith('safeJsonParse ') ? 'unit' : 'editorUnit', id);
+    assert.ok(inventory[lane].required.includes(id), id);
+    if (lane === 'editorUnit') assert.ok(requiredSpecs.includes(id), id);
+  }
+  assert.ok(group.gaps.some(gap => /Live work-allocation routing and enforcement authorization policies remain open/.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit current shared utilities retain exact case mappings and unresolved access policy', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const toolkit = ledger.sources.toolkit;
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts';
+  const hash = '46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0';
+  const counts = { active: 29, skipped: 0 };
+  const current = toolkit.sourceOverlays.find(item => item.revision === revision);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-shared-utils');
+  const caseEdit = 'Toolkit Case Edit support parity CaseAccessUtils ';
+  const expected = [
+    [7, "safeJsonParse", "returns fallback when value is null", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
+    [12, "safeJsonParse", "parses valid JSON", 1, "mapped", ["safeJsonParse preserves valid JSON values including primitives"]],
+    [17, "safeJsonParse", "returns fallback when value is invalid JSON", 1, "mapped", ["safeJsonParse returns the supplied fallback for missing and invalid input"]],
+    [26, "isInternalUser", "is false when no user details", 1, "mapped", ["Toolkit internal-user parity rejects missing user details"]],
+    [31, "isInternalUser", "is true when user has no roles", 1, "mapped", ["Toolkit internal-user parity accepts a user with no roles"]],
+    [36, "isInternalUser", "is false when user has case manager role", 1, "mapped", ["Toolkit internal-user parity rejects a case manager"]],
+    [41, "isInternalUser", "is false when user has judge role", 1, "mapped", ["Toolkit internal-user parity rejects a judge role"]],
+    [46, "isInternalUser", "is true when user has some other role that is not a judge or case manager", 1, "mapped", ["Toolkit internal-user parity accepts an unrelated role"]],
+    [51, "isInternalUser", "is false when user has an enforcement role name", 1, "mapped", ["Toolkit internal-user parity follows the source assertion for an enforcement-named role"]],
+    [60, "isWorkAllocationUser", "is false when no user details", 2, "mapped", ["Toolkit work-allocation user parity rejects missing user details"]],
+    [65, "isWorkAllocationUser", "is false when user has no roles", 1, "mapped", ["Toolkit work-allocation user parity rejects a user with no roles"]],
+    [70, "isWorkAllocationUser", "is false when user has case manager role", 2, "mapped", ["Toolkit work-allocation user parity rejects case managers even when they also have an eligible role"]],
+    [75, "isWorkAllocationUser", "is false when user has no specified work allocation role", 1, "mapped", ["Toolkit work-allocation user parity rejects an unrelated caseworker role"]],
+    [80, "isWorkAllocationUser", "is true when user has a specified work allocation role", 1, "mapped", ["Toolkit work-allocation user parity accepts each of the five Toolkit work-allocation roles"]],
+    [100, "getMappedRoleCategories", "should return a role category when role category is present", 1, "mapped", [caseEdit + "maps caseworker role categories"]],
+    [109, "getMappedRoleCategories", "should return a role category when role category is not present", 1, "mapped", [caseEdit + "maps solicitor role categories"]],
+    [118, "getMappedRoleCategories", "should return LEGAL_OPERATIONS as default", 1, "mapped", [caseEdit + "retains the legal operations default mapping"]],
+    [127, "getMappedRoleCategories", "should return ADMIN as response", 1, "mapped", [caseEdit + "maps admin and caseworker categories together"]],
+    [136, "getMappedRoleCategories", "should return CITIZEN as response", 1, "mapped", [caseEdit + "maps citizen role categories"]],
+    [145, "getMappedRoleCategories", "should return CTSC as response", 1, "mapped", [caseEdit + "maps CTSC role categories"]],
+    [154, "getMappedRoleCategories", "should return multiple categories as response", 1, "mapped", [caseEdit + "maps multiple role categories in source order"]],
+    [164, "getMappedRoleCategories", "should return ENFORCEMENT role category when role keyword is present", 1, "mapped", ["Case access public utility contract maps the enforcement keyword to the enforcement role category"]],
+    [177, "getAMRoleName", "should return judicial role name", 1, "mapped", [caseEdit + "creates the judicial access role name"]],
+    [182, "getAMRoleName", "should return citizen role name", 1, "mapped", [caseEdit + "creates the citizen access role name"]],
+    [187, "getAMRoleName", "should return professional role name", 1, "mapped", [caseEdit + "creates the professional access role name"]],
+    [192, "getAMRoleName", "should return legal-ops role name", 1, "mapped", [caseEdit + "creates the legal operations access role name"]],
+    [197, "getAMRoleName", "should return admin role name", 1, "mapped", [caseEdit + "creates the admin access role name"]],
+    [202, "getAMRoleName", "should return ctsc role name", 1, "mapped", [caseEdit + "creates the CTSC access role name"]],
+    [207, "getAMRoleName", "should return enforcement role name", 1, "mapped", ["Case access public utility contract builds the enforcement access-manager role name"]]
+  ];
+
+  assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
+    .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
+  [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  assert.deepEqual(current?.testFiles.filter(item => item.path === path)
+    .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
+  assert.equal(group?.legacy.length, 1);
+  const [source] = group.legacy;
+  assert.match(source.runner, new RegExp(revision));
+  assert.deepEqual([source.path, source.sourceSpecSha256, source.caseInventory, source.scenarios],
+    [path, hash, counts, expected.map(item => item[2])]);
+  assert.deepEqual(source.caseMappings.map(item => [
+    item.sourceLine, item.sourceContext, item.sourceScenario, item.sourceOccurrence, item.status, item.coreIds
+  ]), expected);
+  assert.deepEqual(Object.fromEntries(['mapped', 'partial', 'unmapped'].map(status =>
+    [status, source.caseMappings.filter(item => item.status === status).length])),
+  { mapped: 29, partial: 0, unmapped: 0 });
   assert.match(source.caseMappings.find(item => item.sourceLine === 51)?.note ?? '', /title says false.*truthy/);
   const ids = new Set(source.caseMappings.flatMap(item => item.coreIds));
   assert.deepEqual(group.core.map(item => item.id), [...ids]);
@@ -5681,6 +5777,8 @@ test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only
   assert.deepEqual(source?.caseInventory, { active: 12, skipped: 0 });
   assert.match(source?.rationale ?? '', /Ten exact source cases map.*Two remain partial/);
   assert.equal(group?.legacy[0].sourceSpecSha256, sourceHash);
+  assert.equal(group?.legacy[0].runner, 'Karma/Jasmine at current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+  assert.ok(group?.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts'));
   assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 10);
   assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 2);
   assert.equal(mapped?.status, 'mapped');
@@ -5765,6 +5863,8 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
     [scenarios[12], 'mapped', 'Query management utility migration contract prefers uid over id when both user identifiers are present'],
     [scenarios[13], 'mapped', 'Query management utility migration contract falls back to id when uid is missing and display name is unavailable'],
     [scenarios[5], 'mapped', 'Query management utility migration contract uses the forename and surname when display name is missing'],
+    [scenarios[16], 'mapped', "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"],
+    [scenarios[18], 'mapped', 'Query management utility migration contract preserves the author fallback in a FOLLOWUP payload'],
     [scenarios[4], 'mapped', 'Query management utility migration contract falls back to id when uid is missing and display name is unavailable'],
     [scenarios[19], 'mapped', 'Query management utility migration contract leaves messageType undefined when an unknown response type is supplied'],
   ];
@@ -5789,6 +5889,16 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   }
   assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[16])?.status === 'mapped',
     'response author fallback is covered by the focused required Core payload assertion');
+  assert.deepEqual(
+    legacy?.caseMappings.find(item => item.sourceScenario === scenarios[16])?.coreIds,
+    ["Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"],
+    'RESPOND source fallback maps to the RESPOND payload contract'
+  );
+  assert.deepEqual(
+    legacy?.caseMappings.find(item => item.sourceScenario === scenarios[18])?.coreIds,
+    ["Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker", 'Query management utility migration contract preserves the author fallback in a FOLLOWUP payload'],
+    'FOLLOWUP source type maps to the existing payload and the new utility assertion'
+  );
   const respondCloseFalseId = "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker";
   assert.deepEqual(
     legacy?.caseMappings.find(item => item.sourceScenario === scenarios[15]),
@@ -5803,7 +5913,7 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   assert.ok(invalidMessageType?.coreIds.includes(invalidMessageTypeId));
   assert.ok(inventory.editorUnit.required.includes(invalidMessageTypeId));
   assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === invalidMessageTypeId));
-  assert.ok(group?.gaps.some(gap => /fallback when both uid and id are absent.*follow-up name fallback/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /fallback when both uid and id are absent/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /source Complex\/non-empty-object and Collection-type fixture mismatches/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
@@ -6260,10 +6370,15 @@ test('Toolkit FullAccessView keeps its historical inventory separate from two cu
   assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory, current?.disposition],
     ['9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45', { active: 83, skipped: 9 }, 'partial']);
   assert.equal(historical?.sourceSpecSha256, baseline?.sourceSpecSha256);
+  assert.deepEqual(historical?.scenarios.filter(scenario => /should (set error|not set error)/.test(scenario)), [
+    'should set error and emit value for non-401/403 status codes',
+    'should not set error or emit value for 401/403 status codes'
+  ]);
   assert.deepEqual(historical?.caseMappings.map(({ sourceScenario, sourceLine, status }) => [sourceScenario, sourceLine, status]),
     [
       ['should contain a print link', 1185, 'mapped'],
-      ['should not set error or emit value for 401/403 status codes', 978, 'partial']
+      ['should set error and emit value for non-401/403 status codes', 962, 'partial'],
+      ['should not set error or emit value for 401/403 status codes', 978, 'mapped']
     ]);
   assert.ok(historical?.caseMappings[0]?.coreIds.includes('Full-access case viewer rendered contracts links Print to the printer for the current case'));
   assert.equal(specialTabs?.sourceSpecSha256, current?.sourceSpecSha256);
@@ -6311,7 +6426,12 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
     assert.deepEqual(mapped?.coreIds, ids, scenario);
   };
   assertMapped('should initialize with a date value', [renderedId]);
-  assertMapped('should expose the field name as the accessible label and the entry format as its description', [accessibleId]);
+  assertMapped('should expose the field name as the accessible label and the entry format as its description', [
+    accessibleId,
+    'Angular 22 Core DateTimePicker rendered contracts translates the label and optional suffix in the source field-label contract',
+    'Angular 22 Core DateTimePicker rendered contracts keeps pre-translated optional labels and appends the translated suffix',
+    'Angular 22 Core DateTimePicker rendered contracts translates non-optional display contexts without adding a suffix'
+  ]);
   assertMapped('should set datetime format when input clicked', [dateIds[1]]);
   assertMapped('should set datetime format when datetime picker opened', [dateIds[2]]);
   assertMapped('should open view when datetime picker opened', [dateIds[0]]);
@@ -6330,15 +6450,17 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assertMapped('should set the correct maximum and minimum', [dateIds[3]]);
   const validFocusOut = mappingFor('should set the correct formatted value in dateControl on focusOut', 0);
   const duplicateFocusOut = mappingFor('should set the correct formatted value in dateControl on focusOut', 1);
-  assert.equal(validFocusOut.status, 'partial');
-  assert.deepEqual(validFocusOut.coreIds, [focusOutId]);
-  assert.match(validFocusOut.note, /dateChange\.emit/);
+  const typedChangeId = 'Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output';
+  assert.equal(validFocusOut.status, 'mapped');
+  assert.deepEqual(validFocusOut.coreIds, [focusOutId, typedChangeId]);
+  assert.match(validFocusOut.note, /source template also binds dateChange to valueChanged/);
   assert.equal(duplicateFocusOut.status, 'partial');
   assert.deepEqual(duplicateFocusOut.coreIds, []);
   assert.equal(mappings.filter(item => item.status === 'gap').length, 2);
   assert.equal(mappings.filter(item => item.status === 'skipped').length, 2);
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === renderedId));
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === focusOutId));
+  assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === typedChangeId));
   assert.ok(group.core.some(item => item.lane === 'browser' && item.id?.title === accessibleId));
   for (const id of dateIds) {
     assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === id));
@@ -6358,7 +6480,7 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assert.match(spec, /await userEvent\.click\(confirm\)/);
   assert.match(overlaySpec, /selects a year, month and day from the visible multi-year picker/);
   assert.match(overlaySpec, /opens a date-only field without a time panel/);
-  assert.match(group?.rationale ?? '', /CaseField-derived format scenario remains partial.*source dateChange\.emit assertion is also partial/i);
+  assert.match(group?.rationale ?? '', /CaseField-derived format scenario remains partial.*duplicate weak focusOut assertion/i);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -6628,7 +6750,8 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
     'FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList',
     'FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options',
     'FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields',
-    'FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value'
+    'FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value',
+    'FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value'
   ];
   const fieldScenarios = [
     'should enrich dynamiclist casefields values with correct format ',
@@ -6648,8 +6771,8 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
   ]);
   assert.deepEqual(fieldPinned?.scenarios, fieldScenarios);
   assert.deepEqual(fieldPinned?.caseMappings.map(item => item.sourceScenario), fieldScenarios);
-  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'mapped').length, 9);
-  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'partial').length, 2);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'mapped').length, 10);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'partial').length, 1);
   assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'unmapped').length, 0);
   assert.deepEqual(fieldPinned?.caseMappings.slice(2, 7).map(item => [item.status, item.coreIds]), [
     ['mapped', [fieldIds[0]]],
@@ -6659,12 +6782,18 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
     ['mapped', [fieldIds[4]]]
   ]);
   assert.match(fieldPinned?.caseMappings[3]?.note ?? '', /Toolkit source does not assert sibling preservation/);
+  assert.deepEqual(fieldPinned?.caseMappings[7], {
+    sourceScenario: fieldScenarios[7],
+    coreIds: [fieldIds[5]],
+    status: 'mapped',
+    note: 'Core directly asserts that the source-shaped deeply nested DynamicMultiSelectList receives the populated list_items array from its parent case value.'
+  });
   assert.ok([...fieldIds, commonId].every(id => required.editorUnit.required.includes(id)));
   const toolkitFeature = featureMap.features.find(item => item.feature === 'Toolkit FieldTypeSanitiser scalar and nested parity');
   const commonFeature = featureMap.features.find(item => item.feature === 'Service messages');
   assert.ok(fieldIds.every(id => toolkitFeature?.contracts.editorUnit.includes(id)));
   assert.ok(commonFeature?.contracts.editorUnit.includes(commonId));
-  assert.match(fieldGroup?.gaps.join(' ') ?? '', /Two nested DynamicMultiSelectList source cases remain partial/);
+  assert.match(fieldGroup?.gaps.join(' ') ?? '', /One nested DynamicMultiSelectList source case remains partial/);
 });
 
 test('Toolkit organisation readers map exact selected identity and formatted address while leaving construction smokes unmapped', () => {
@@ -6896,6 +7025,29 @@ test('Toolkit Markdown mappings distinguish supported and inconsistent source ou
 test('Angular 22 date-time picker required contracts are mapped to their isolated package entry', () => {
   const feature = mapping.features.find(item => item.feature === 'Angular 22 Core date-time picker entry');
   const required = inventory.editorUnit.required.filter(id => id.startsWith('Angular 22 Core DateTimePicker rendered contracts '));
-  assert.equal(required.length, 14);
+  assert.equal(required.length, 24);
   assert.deepEqual(feature?.contracts.editorUnit, required);
+});
+
+test('Toolkit external query follow-up maps selected identity to a real Core route transition', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
+  const hash = 'cec541b061d63747c3f02aee7e1f6ac3584f47c03d72606748006c3a07acb46a';
+  const source = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
+    ?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-query-external-followup-button');
+  const scenario = 'should display and navigate to query details page on click 2';
+  const coreId = 'Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers';
+  const mappingEntry = group?.legacy.find(item => item.path === path)?.caseMappings.find(item => item.sourceScenario === scenario);
+  const feature = mapping.features.find(item => item.feature === 'Case query detail display and response policy');
+
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [hash, { active: 19, skipped: 0 }, 'mapped']);
+  assert.deepEqual([mappingEntry?.sourceLine, mappingEntry?.status], [257, 'mapped']);
+  assert.ok(mappingEntry?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+  assert.ok(inventory.editorUnit.required.includes(coreId) && requiredSpecs.includes(coreId));
+  assert.ok(feature?.contracts.editorUnit.includes(coreId));
+  assert.match(group?.rationale ?? '', /public-wrapper router harness/);
 });

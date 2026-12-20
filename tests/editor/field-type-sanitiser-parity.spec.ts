@@ -48,6 +48,17 @@ describe('FieldTypeSanitiser pinned Toolkit parity', () => {
     expect(leaf.list_items).toEqual([{ code: 'A', label: 'Alpha' }]);
   });
 
+  it('hydrates a deeply nested DynamicMultiSelectList from its parent case value', () => {
+    const { root } = nestedField('DynamicMultiSelectList');
+    const options = ['nestedItem1', 'nestedItem2'];
+    root._value = { middle: { choice: { list_items: options } } };
+
+    const result = new FieldTypeSanitiser().ensureDynamicMultiSelectListPopulated([root]);
+    const updatedLeaf = result[0].field_type.complex_fields[0].field_type.complex_fields[0];
+
+    expect(updatedLeaf.list_items).toEqual(options);
+  });
+
   it('does not hydrate list items for a deeply nested FixedList', () => {
     const { root, leaf } = nestedField('FixedList');
 

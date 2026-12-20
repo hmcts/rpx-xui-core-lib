@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FormControl, FormGroup } from '@angular/forms';
 import { QueryManagementUtils } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/utils/query-management.utils';
 import { QueryListItem } from '../../projects/core-lib/case/query-read/lib/query-management/models/query-list/query-list-item/query-list-item.model';
+import { QueryCreateContext } from '../../projects/core-lib/case/query-read/lib/query-management/models/query-create-context.enum';
 
 export const registered = true;
 
@@ -30,6 +31,34 @@ describe('Query management utility migration contract', () => {
 
     expect(message.createdBy).toBe('preferred-uid');
     expect(message.name).toBe('Morgan Lee');
+  });
+
+  it('preserves the author fallback in a FOLLOWUP payload', () => {
+    const query = new QueryListItem();
+    query.subject = 'Follow up';
+    query.id = 'query-001';
+    query.isHearingRelated = 'No';
+    query.hearingDate = '';
+
+    const followupForm = new FormGroup({
+      body: new FormControl('Follow-up body'),
+      attachments: new FormControl([]),
+      closeQuery: new FormControl(false),
+    });
+
+    const message = QueryManagementUtils.getRespondOrFollowupQueryData(
+      followupForm,
+      query,
+      { uid: 'followup-author-id', forename: 'Charlie', surname: 'Doe' },
+      QueryCreateContext.FOLLOWUP,
+      'No',
+    );
+
+    expect(message).toMatchObject({
+      name: 'Charlie Doe',
+      createdBy: 'followup-author-id',
+      messageType: QueryCreateContext.FOLLOWUP,
+    });
   });
 
   it('falls back to id when uid is missing and display name is unavailable', () => {

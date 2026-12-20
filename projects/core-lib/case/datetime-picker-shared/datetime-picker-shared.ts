@@ -146,7 +146,7 @@ export function setDateControlFromInput(
   }
 
   const enteredValue = input.value;
-  const formattedValue = moment(enteredValue, entryFormat).format(momentFormat);
+  const formattedValue = moment(enteredValue, entryFormat, true).format(momentFormat);
   if (formattedValue === 'Invalid date') {
     setValue(enteredValue);
     input.value = enteredValue;

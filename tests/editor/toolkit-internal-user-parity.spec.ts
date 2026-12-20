@@ -27,4 +27,8 @@ describe('Toolkit internal-user parity', () => {
   it('accepts an unrelated role', () => {
     expect(isInternalUser(storage(['some-other-role']))).toBe(true);
   });
+
+  it('follows the source assertion for an enforcement-named role', () => {
+    expect(isInternalUser(storage(['some-enforcement-role']))).toBe(true);
+  });
 });

@@ -1,8 +1,8 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { Observable, Subject, Subscription, timer, zip } from 'rxjs';
+import { Observable, Subject, Subscription, timer } from 'rxjs';
 import { of } from 'rxjs/internal/observable/of';
-import { catchError, filter, map, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { catchError, filter, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { Person, PersonRole } from './models';
 import { FindAPersonService } from './find-person.service';
 
@@ -82,28 +82,14 @@ export class FindPersonComponent implements OnInit, OnDestroy {
 
   public filter(searchTerm: string): Observable<Person[]> {
     if (searchTerm && searchTerm.length > this.minSearchCharacters) {
-      const findJudicialOrCTSCPeople = this.findPersonService.find({ searchTerm, userRole: this.domain, services: [this.services], userIncluded: this.userIncluded, assignedUser: this.assignedUser });
-      const findCaseworkersOrAdminsOrCtsc = this.findPersonService.findCaseworkers({ searchTerm, userRole: this.domain, services: [this.services], userIncluded: this.userIncluded, assignedUser: this.assignedUser });
-      switch (this.domain) {
-        case PersonRole.JUDICIAL: {
-          return findJudicialOrCTSCPeople.pipe(map((persons) => {
-            const ids: string[] = this.selectedPersons.map(({ id }) => id);
-            return persons.filter(({ id }) => !ids.includes(id));
-          }));
-        }
-        case PersonRole.ALL: {
-          return zip(findJudicialOrCTSCPeople, findCaseworkersOrAdminsOrCtsc).pipe(map((separatePeople) => separatePeople[0].concat(separatePeople[1])));
-        }
-        case PersonRole.CTSC:
-        case PersonRole.LEGAL_OPERATIONS:
-        case PersonRole.ADMIN:
-        case PersonRole.ENFORCEMENT: {
-          return findCaseworkersOrAdminsOrCtsc;
-        }
-        default: {
-          return of([]);
-        }
-      }
+      return this.findPersonService.findByPersonRole(
+        searchTerm,
+        this.domain,
+        this.selectedPersons,
+        this.services,
+        this.userIncluded,
+        this.assignedUser
+      );
     }
     return of([]);
   }

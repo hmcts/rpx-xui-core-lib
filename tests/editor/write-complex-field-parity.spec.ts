@@ -112,6 +112,30 @@ describe('Toolkit write-complex component parity', () => {
       .toEqual(['first', 'empty']);
   });
 
+  it('reuses an existing child control and registers a new child control', async () => {
+    const existing = child('existing', { value: 'preserved value' });
+    const fixture = await mount(complexField([existing]));
+    const writer = fixture.debugElement.query(By.directive(WriteComplexFieldComponent))
+      .componentInstance as WriteComplexFieldComponent;
+    const existingControl = writer.complexGroup.get('existing');
+    expect(existingControl).not.toBeNull();
+    const addControl = vi.spyOn(writer.complexGroup, 'addControl');
+
+    expect(writer.buildField(existing)).toBe(existing);
+    expect(addControl).not.toHaveBeenCalled();
+    expect(writer.complexGroup.get('existing')).toBe(existingControl);
+    expect(existingControl?.value).toBe('preserved value');
+
+    const added = child('added', { value: 'new value' });
+    expect(writer.buildField(added)).toBe(added);
+    const addedControl = writer.complexGroup.get('added');
+    expect(addedControl).not.toBeNull();
+    expect(addControl).toHaveBeenCalledOnce();
+    expect(addControl).toHaveBeenCalledWith('added', addedControl);
+    expect(addedControl?.value).toBe('new value');
+    expect((addedControl as typeof addedControl & { caseField?: CaseField })?.caseField).toBe(added);
+  });
+
   it('invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines', async () => {
     const line1 = child('AddressLine1', { typeId: 'TextMax150', display_context: 'MANDATORY', value: '' });
     const line2 = child('AddressLine2', { display_context: 'MANDATORY', value: '' });

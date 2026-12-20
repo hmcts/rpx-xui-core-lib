@@ -1,6 +1,6 @@
 import { NgxMatDatetimepicker } from '@ngxmc/datetime-picker';
 import { MAT_DATE_FORMATS, MatDateFormats, ThemePalette } from '@angular/material/core';
-import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { Moment } from 'moment/moment';
 import { Subscription } from 'rxjs';
@@ -39,6 +39,8 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   public minError = false;
   public maxError = false;
   public dateTimeEntryFormat: string;
+  @Input() public caseFieldLabel = true;
+  @Output() public readonly dateChange = new EventEmitter<string>();
 
   // Preserve the Toolkit public type until consumers migrate.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -61,6 +63,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   public ngOnInit(): void {
     this.dateTimeEntryFormat = this.formatTranslationService.showOnlyDates(this.caseField.dateTimeEntryFormat);
     this.configureDatePicker(this.dateTimeEntryFormat);
+    this.setDateTimeFormat();
     // set date control based on mandatory field
     this.dateControl = (this.caseField.isMandatory ?
       this.registerControl(new FormControl(this.caseField.value || '', [Validators.required]))
@@ -93,6 +96,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   */
   public valueChanged(): void {
     this.formatValueAndSetErrors();
+    this.dateChange.emit(this.dateControl.value);
   }
 
   public focusIn(): void {
@@ -101,7 +105,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
 
   public focusOut(): void {
     // focus out needed to obtain errors (relevant to formatting)
-    this.formatValueAndSetErrors();
+    this.valueChanged();
   }
 
   public toggleClick(): void {

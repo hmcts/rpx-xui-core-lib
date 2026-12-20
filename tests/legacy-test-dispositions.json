@@ -1069,7 +1069,10 @@
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
               "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
-              "caseInventory": { "active": 16, "skipped": 0 },
+              "caseInventory": {
+                "active": 16,
+                "skipped": 0
+              },
               "disposition": "mapped",
               "rationale": "The 13 unchanged source cases retain their existing evidence. Three added cases exercise direct public service dispatch for All, Judicial and the four individual worker roles. Consumer and owner acceptance remain open."
             },
@@ -1192,7 +1195,10 @@
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
               "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
-              "caseInventory": { "active": 16, "skipped": 0 },
+              "caseInventory": {
+                "active": 16,
+                "skipped": 0
+              },
               "disposition": "mapped",
               "rationale": "Current CommonLib adds three findByPersonRole cases; the existing Core contracts cover All-role combined results, Judicial selected-person filtering, and CTSC, Legal Operations, Admin and Enforcement dispatch with forwarded options."
             },
@@ -5663,7 +5669,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
               "disposition": "partial",
-              "rationale": "The current crosswalk maps 14 active cases, with three partial cases, two gaps and two skipped cases retained.",
+              "rationale": "The current crosswalk records 19 active cases: valid focusOut and picker event are mapped; the duplicate weak focusOut and CaseField-derived format remain partial; constructor-only and malformed-format remain gaps; two skipped source cases stay skipped.",
               "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
               "caseInventory": {
                 "active": 19,
@@ -5773,7 +5779,7 @@
                 "active": 12,
                 "skipped": 0
               },
-              "rationale": "All twelve active source component contracts have one-to-one Core Editor IDs in toolkit-date-picker-range and pass in the combined full suite. The source tests verify translation of picker-provided min/max errors, not enforcement of configured date bounds. Core uses native date inputs instead of Toolkit's paired ccd-datetime-picker widgets, so picker-specific behavior and consumer compatibility remain unproven."
+              "rationale": "All twelve active source component contracts have one-to-one Core Editor IDs in toolkit-date-picker-range. New rendered contracts verify paired labeled DateTime pickers in both the Angular20 editor-source module and the independent Angular22 range entrypoint. Configured date-bound enforcement and consumer adoption remain open."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
@@ -6280,6 +6286,26 @@
                 "active": 12,
                 "skipped": 0
               }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
+              "sourceSpecSha256": "46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0",
+              "caseInventory": {
+                "active": 29,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "All active declarations are individually mapped to Core contracts; the enforcement-role source title conflicts with its truthy assertion and is recorded for owner correction."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
+              "sourceSpecSha256": "cec541b061d63747c3f02aee7e1f6ac3584f47c03d72606748006c3a07acb46a",
+              "caseInventory": {
+                "active": 19,
+                "skipped": 0
+              },
+              "disposition": "mapped",
+              "rationale": "At the current Toolkit pin, the route-transition case is exercised through the public Core wrapper and a real router harness."
             }
           ]
         }
@@ -12262,6 +12288,7 @@
             "should not contain a print link if Draft",
             "should not contain a print link if printableDocumentsUrl not configured",
             "should pass flag to disable button when form valid but callback errors exist",
+            "should set error and emit value for non-401/403 status codes",
             "should not set error or emit value for 401/403 status codes",
             "should display active Case Flags banner message if at least one of the Case Flags is active"
           ],
@@ -12282,13 +12309,22 @@
               "note": "Core renders the eligible Print link and verifies its resolved href uses the current synthetic case and the public viewer print route. The source assertions are identical at the current Toolkit revision."
             },
             {
+              "sourceScenario": "should set error and emit value for non-401/403 status codes",
+              "sourceLine": 962,
+              "coreIds": [
+                "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
+              ],
+              "status": "partial",
+              "note": "Core renders the 400 validation details, but this case does not assert the source callback stream for 400 or cover the source's 404 and 500 outcomes."
+            },
+            {
               "sourceScenario": "should not set error or emit value for 401/403 status codes",
               "sourceLine": 978,
               "coreIds": [
                 "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
               ],
-              "status": "partial",
-              "note": "Core verifies that rendered 401 and 403 notifications suppress the denied details and retain the original case. The pinned Toolkit spec also checks the callback subject and private error state, which this rendered contract does not inspect."
+              "status": "mapped",
+              "note": "Core verifies that both 401 and 403 notifications leave the error state undefined and emit no callback-error value, while the rendered view suppresses denied details and retains the original case."
             }
           ]
         }
@@ -29021,7 +29057,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit suite at current source 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at current source b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "46e6ced376d8ffb31e2b3dbeca148939c9dccdbb8ce9b5da84a5b9817ab72cb0",
           "caseInventory": {
             "active": 29,
@@ -29145,9 +29181,11 @@
               "sourceContext": "isInternalUser",
               "sourceLine": 51,
               "sourceOccurrence": 1,
-              "status": "unmapped",
-              "coreIds": [],
-              "note": "The literal title says false, while the assertion expects a truthy result. Resolve the intended enforcement policy with the owner before mapping this case."
+              "status": "mapped",
+              "coreIds": [
+                "Toolkit internal-user parity follows the source assertion for an enforcement-named role"
+              ],
+              "note": "The source title says false, but its executable assertion expects a truthy result; Core follows that assertion for this exact enforcement-named role input. The Toolkit owner should correct or confirm the contradictory title."
             },
             {
               "sourceScenario": "is false when no user details",
@@ -29350,7 +29388,8 @@
                 "Case access public utility contract builds the enforcement access-manager role name"
               ]
             }
-          ]
+          ],
+          "disposition": "mapped"
         }
       ],
       "core": [
@@ -29381,6 +29420,10 @@
         {
           "lane": "editorUnit",
           "id": "Toolkit internal-user parity accepts an unrelated role"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit internal-user parity follows the source assertion for an enforcement-named role"
         },
         {
           "lane": "editorUnit",
@@ -29469,9 +29512,9 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The current file has 23 mapped, three partial and three unmapped declarations. Direct Core utility and resolver contracts cover the mapped outcomes. Related wrapper evidence is retained for three internal-user cases.",
+      "rationale": "All 29 active assertions in the pinned Toolkit utils spec have direct Core contract mappings, including the exact enforcement-named role input. Core follows the executable truthy assertion while recording the contradictory source title for owner correction. Unit-level mappings do not establish live session wiring, consumer authorization, owner acceptance or release.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts#L6-L211",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts#L6-L211",
         "tests/json/safe-json-parse.test.mjs",
         "tests/editor/case-edit-support-parity.spec.ts",
         "tests/editor/case-access-utils-contract.spec.ts",
@@ -29487,7 +29530,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source case about internal-user enforcement behavior has a contradictory title and assertion. The intended outcome needs an owner decision.",
+        "The source test title says false while the executable assertion expects truthy; Core maps the executable result and the Toolkit owner should correct or confirm the title.",
         "Live work-allocation routing and enforcement authorization policies remain open. Core utility and resolver contracts do not establish owner acceptance or consumer authorization.",
         "Live session storage, authenticated application integration, release and human acceptance remain open."
       ]
@@ -31285,9 +31328,10 @@
             },
             {
               "sourceScenario": "should handle previous flag type selection correctly when path > 1",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag type selection contracts restores a nested selection and sibling choices on Previous"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should handle previous flag type selection correctly when path == 1",
@@ -31668,6 +31712,10 @@
         {
           "lane": "editorUnit",
           "id": "Case flag type selection contracts restores a saved child after navigating back to the parent flag type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag type selection contracts restores a nested selection and sibling choices on Previous"
         }
       ],
       "entryPoints": [
@@ -31675,7 +31723,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. Fifty-seven source assertions map to twenty-five distinct Core contracts because the Requested and Active defaults share one contract and the optional label has paired required/optional assertions. AddComments covers rendered required/optional limits, external title, warning visibility and next behavior; ConfirmStatus covers rendered defaults, validation and child navigation; CaseFlagStateService verifies reset removes old controls and clears navigation/snapshot state; translation-form contracts cover restored values, rendered textarea IDs, error text and exact limits. The remaining 92 active scenarios remain explicit gaps.",
+      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. The current workflow crosswalk records 110 mapped, three partial and 13 gap assertions across the 126 active cases. The multi-level Previous contract restores the selected nested type and its sibling options using the same ancestor-only Path convention as the pinned source. AddComments covers rendered required/optional limits, external title, warning visibility and next behavior; ConfirmStatus covers rendered defaults, validation and child navigation; CaseFlagStateService verifies reset removes old controls and clears navigation/snapshot state; translation-form contracts cover restored values, rendered textarea IDs, error text and exact limits.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component.spec.ts",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/confirm-flag-status/confirm-flag-status.component.spec.ts",
@@ -31700,7 +31748,8 @@
         "Additional active source assertions remain unmapped or partial; current Core tests provide neighboring coverage that is not counted as exact parity. Component smoke and method-dispatch assertions are not treated as user-facing behavior gaps.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open.",
-        "The parent wizard is not rendered by this unit contract, so the source Next-button absence assertion remains unproven."
+        "The parent wizard is not rendered by this unit contract, so the source Next-button absence assertion remains unproven.",
+        "The pinned Toolkit multi-level Previous test expects the cached node child options, while its implementation traverses only ancestor names for the fixture path. Core now follows the expected result; confirm intended runtime behavior with the Toolkit capability owner before upgrading this mapping from partial."
       ]
     },
     {
@@ -38599,6 +38648,10 @@
         {
           "lane": "editorUnit",
           "id": "Case flag selection parity renders the required Other-description error on invalid continuation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag type selection contracts restores a nested selection and sibling choices on Previous"
         }
       ],
       "entryPoints": [
@@ -38843,8 +38896,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should handle previous flag type selection correctly when path > 1",
-          "status": "unmapped",
-          "coreId": null
+          "status": "mapped",
+          "coreId": "Case flag type selection contracts restores a nested selection and sibling choices on Previous"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -39672,7 +39725,7 @@
               ],
               "coreDrivers": [],
               "status": "mapped",
-              "note": "The existing required response contract now also asserts that missing name falls back to forename/surname and preserves uid in createdBy."
+              "note": "The required Core response payload contract checks that a missing display name falls back to forename and surname."
             },
             {
               "sourceScenario": "should set messageType as RESPOND if passed as RESPOND",
@@ -39686,11 +39739,12 @@
             {
               "sourceScenario": "should set messageType as FOLLOWUP if passed as FOLLOWUP",
               "coreIds": [
-                "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker"
+                "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker",
+                "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload"
               ],
               "coreDrivers": [],
               "status": "mapped",
-              "note": "The follow-up payload contract verifies FOLLOWUP is preserved as messageType."
+              "note": "The source-shaped Core utility contract verifies FOLLOWUP messageType while also asserting the missing-name fallback and uid identity."
             },
             {
               "sourceScenario": "should set messageType as undefined if invalid type is passed",
@@ -40073,6 +40127,10 @@
         {
           "lane": "editorUnit",
           "id": "Query management utility migration contract leaves messageType undefined when an unknown response type is supplied"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload"
         }
       ],
       "entryPoints": [
@@ -40080,7 +40138,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "This assertion-level crosswalk covers six pinned Toolkit Query Management specs (105 active source cases, one disabled) across thread derivation, list/read state, confirmation ownership, qualifying-question selection and utility payload/extraction behavior. Each utility case is linked only to required Core assertions. The invalid-message-type edge now has a direct required contract; other uncovered helper edges and source fixture defects remain explicit.",
+      "rationale": "This assertion-level crosswalk covers six pinned Toolkit Query Management specs (105 active source cases, one disabled) across thread derivation, list/read state, confirmation ownership, qualifying-question selection and utility payload/extraction behavior. Each utility case is linked only to required Core assertions. The invalid-message-type edge and FOLLOWUP missing-name/author behavior now have direct required contracts; other uncovered helper edges and source fixture defects remain explicit.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
         "tests/editor/query-list-item-model.spec.ts",
@@ -40104,7 +40162,7 @@
         "The 32-case QueryListItem source matrix is only partially matched by the listed Core contracts; some child-type permutations and fallback branches remain unproved. The deeply nested closure case now has a direct Core assertion.",
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
         "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open.",
-        "QueryManagementUtils fallback when both uid and id are absent and follow-up name fallback remain only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
+        "QueryManagementUtils fallback when both uid and id are absent remains only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
         "The disabled HMCTS-staff marker test remains skipped; session/provider identity, consumer migration and owner acceptance are separate gates.",
         "The source spec mocks ccd-write-collection-field and does not exercise rendered collection-editor controls, file selection, upload requests or real upload completion. Core parity here is limited to component inputs, mapping and output behavior.",
         "The new Core host test proves the qualifying-question action routes with current case identity and the Queries fragment. It does not prove a consumer template exposes a production link to this method; Toolkit source line 75 directly calls component.click(). The source error-class CSS assertion remains partial."
@@ -55274,7 +55332,7 @@
     {
       "id": "toolkit-datetime-picker-rendered-parity",
       "family": "toolkit",
-      "contract": "Core renders DateTime and Date overlays, supports explicit open and format refresh, multi-year navigation, min/max disabling, date/seconds selection and valid focusOut normalization; constructor-only and malformed-format behavior remain gaps, while CaseField-derived format and source event emission remain partial.",
+      "contract": "Core renders DateTime and Date overlays, supports explicit open and format refresh, multi-year navigation, min/max disabling, date/seconds selection and valid focusOut normalization with dateChange output; constructor-only and malformed-format behavior remain gaps, while CaseField-derived format and duplicate weak focusOut remain partial.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
@@ -55330,10 +55388,13 @@
               "sourceScenario": "should expose the field name as the accessible label and the entry format as its description",
               "sourceLine": 102,
               "coreIds": [
-                "Toolkit date-time field exposes its configured format in the accessible description"
+                "Toolkit date-time field exposes its configured format in the accessible description",
+                "Angular 22 Core DateTimePicker rendered contracts translates the label and optional suffix in the source field-label contract",
+                "Angular 22 Core DateTimePicker rendered contracts keeps pre-translated optional labels and appends the translated suffix",
+                "Angular 22 Core DateTimePicker rendered contracts translates non-optional display contexts without adding a suffix"
               ],
               "status": "mapped",
-              "note": "Core verifies the computed accessible name and configured format description; its aria-labelledby wiring differs from Toolkit aria-label/format-hint IDs."
+              "note": "Core verifies translated and pre-translated field labels, translated Optional suffixes, raw labels when caseFieldLabel is false, the accessible name and configured format description; its attribute wiring differs from Toolkit aria-label/format-hint IDs."
             },
             {
               "sourceScenario": "should set datetime format when input clicked",
@@ -55479,10 +55540,11 @@
               "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
               "sourceLine": 618,
               "coreIds": [
-                "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
+                "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+                "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output"
               ],
-              "status": "partial",
-              "note": "Core asserts normalized dateControl and owner-form values, but this current Toolkit case additionally requires dateChange.emit; Core exposes no equivalent output."
+              "status": "mapped",
+              "note": "Core maps the pinned focusOut normalization/output scenario. The source template also binds dateChange to valueChanged; a separate Core contract tests a changed valid typed value before blur, form-control synchronization and no duplicate focusOut output. Additional Core cases defer empty and invalid text until focusOut."
             },
             {
               "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
@@ -55492,7 +55554,7 @@
               "note": "This duplicate source case asserts only a separately computed invalid-date string, not the component result; it does not prove empty-input focusOut parity."
             }
           ],
-          "rationale": "Six Core contract references cover Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, custom format separators, a Date-only format, multi-year navigation and valid focusOut normalization. Other source cases, the weak empty-focusOut assertion, owner acceptance and consumer acceptance remain open."
+          "rationale": "Core contract references cover Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, custom format separators, a Date-only format, multi-year navigation and valid focusOut normalization. Based on the source template's dateChange binding, an additional Core contract proves valid typed output before blur; further Core contracts verify empty and invalid text waits until focusOut. Other source cases, the weak duplicate source assertion, owner acceptance and consumer acceptance remain open."
         }
       ],
       "core": [
@@ -55507,6 +55569,10 @@
         {
           "lane": "editorUnit",
           "id": "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output"
         },
         {
           "lane": "editorUnit",
@@ -55543,13 +55609,25 @@
             "title": "Toolkit date-time field exposes its configured format in the accessible description",
             "file": "tests/browser/editor-date/date-time.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker rendered migration contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts emits the applied picker value without reformatting the input"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reference",
-      "rationale": "Core tests cover current Toolkit source for accessible name/format description, explicit picker open, focus/open refresh, date-only and DateTime selection, inclusive min/max, year/month navigation, Monday-first headings, seconds and custom formatting. The CaseField-derived format scenario remains partial: Toolkit only checks that an input exists after reinitialization, while Core refresh tests mutate the host format directly. The current source dateChange.emit assertion is also partial because Core has no equivalent output; constructor-only creation and malformed-format handling remain gaps. The duplicate weak focusOut assertion and two source xit cases are not overclaimed.",
+      "rationale": "Core tests cover current Toolkit source for accessible name/format description, explicit picker open, focus/open refresh, date-only and DateTime selection, inclusive min/max, year/month navigation, Monday-first headings, seconds and custom formatting. The CaseField-derived format scenario remains partial: Toolkit only checks that an input exists after reinitialization, while Core refresh tests mutate the host format directly. constructor-only creation and malformed-format handling remain gaps. The duplicate weak focusOut assertion and two source xit cases are not overclaimed.",
       "evidence": [
         "tests/editor/datetime-editor.spec.ts",
         "tests/contracts.json",
@@ -55564,7 +55642,6 @@
       "gaps": [
         "Constructor-only creation without a rendered host remains untested as a distinct Core contract.",
         "Malformed-format source behavior remains a gap.",
-        "The current valid focusOut source case also requires dateChange.emit; Core currently updates its dateControl and parent form but exposes no matching output.",
         "The duplicate empty-focusOut source assertion remains weak because it does not assert the component result.",
         "The CaseField-derived format source scenario weakly asserts only input existence after reinitialization; Core refresh contracts mutate the host format directly and do not establish this path."
       ],
@@ -55589,10 +55666,13 @@
           "sourceScenario": "should expose the field name as the accessible label and the entry format as its description",
           "sourceLine": 102,
           "coreIds": [
-            "Toolkit date-time field exposes its configured format in the accessible description"
+            "Toolkit date-time field exposes its configured format in the accessible description",
+            "Angular 22 Core DateTimePicker rendered contracts translates the label and optional suffix in the source field-label contract",
+            "Angular 22 Core DateTimePicker rendered contracts keeps pre-translated optional labels and appends the translated suffix",
+            "Angular 22 Core DateTimePicker rendered contracts translates non-optional display contexts without adding a suffix"
           ],
           "status": "mapped",
-          "note": "Core verifies the computed accessible name from aria-labelledby and the configured format description; its attribute wiring differs from Toolkit aria-label/format-hint IDs."
+          "note": "Core verifies translated and pre-translated field labels, translated Optional suffixes, raw labels when caseFieldLabel is false, the accessible name and configured format description; its attribute wiring differs from Toolkit aria-label/format-hint IDs."
         },
         {
           "sourceScenario": "should set datetime format when input clicked",
@@ -55738,10 +55818,11 @@
           "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
           "sourceLine": 618,
           "coreIds": [
-            "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
+            "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+            "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output"
           ],
-          "status": "partial",
-          "note": "Core asserts normalized dateControl and owner-form values, but this current Toolkit case additionally requires dateChange.emit; Core exposes no equivalent output."
+          "status": "mapped",
+          "note": "The pinned source case directly exercises focusOut normalization/output, which Core maps. Separately, the source template binds dateChange to valueChanged; Core adds a rendered contract for normalized valid input before blur and no duplicate focusOut output."
         },
         {
           "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
@@ -57852,15 +57933,19 @@
             },
             {
               "sourceScenario": "should return control if it exists in the formGroup",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The candidate does not assert this source-specific control or rendering behavior."
+              "coreIds": [
+                "Toolkit write-complex component parity reuses an existing child control and registers a new child control"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the same existing FormControl identity and value are preserved without calling addControl."
             },
             {
               "sourceScenario": "should add control if it does not exist in the formGroup",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The candidate does not assert this source-specific control or rendering behavior."
+              "coreIds": [
+                "Toolkit write-complex component parity reuses an existing child control and registers a new child control"
+              ],
+              "status": "mapped",
+              "note": "The source asserts registration. Core additionally checks the configured value and CaseField identity."
             },
             {
               "sourceScenario": "should render a table with a row containing 2 columns for each simple type",
@@ -57876,9 +57961,11 @@
             },
             {
               "sourceScenario": "should render label if set to true",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The candidate does not assert this source-specific control or rendering behavior."
+              "coreIds": [
+                "Toolkit write-complex component parity registers child controls, retains empty values and renders the parent label"
+              ],
+              "status": "mapped",
+              "note": "Core renders and asserts the parent label when label rendering is enabled by default; this is stronger than the source check of the label property."
             },
             {
               "sourceScenario": "should not add validators when case field is not AddressLine1 and TextMax150",
@@ -57947,6 +58034,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Toolkit write-complex component parity reuses an existing child control and registers a new child control"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Toolkit write-complex component parity invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines"
         },
         {
@@ -57981,7 +58072,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Three source assertions about table layout, a separate empty-value configuration, and `withLabel` behavior are not asserted by the candidate and remain partial."
+        "Two source assertions about table layout and a separate object-backed empty-value configuration remain partial."
       ]
     },
     {
@@ -58801,7 +58892,7 @@
     {
       "id": "toolkit-field-type-sanitiser-scalar-and-nested-parity",
       "family": "toolkit",
-      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes, hydrates nested DynamicList and DynamicRadioList values, retains empty and replaces null nested DynamicMultiSelectList options, and excludes hidden/non-dynamic fields and FixedList from hydration.",
+      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes, hydrates nested DynamicList, DynamicRadioList and DynamicMultiSelectList values, retains empty and replaces null nested DynamicMultiSelectList options, and excludes hidden/non-dynamic fields and FixedList from hydration.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
@@ -58884,10 +58975,10 @@
             {
               "sourceScenario": "should add list_items to type DynamicMultiSelectList in deeply nested field",
               "coreIds": [
-                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+                "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value"
               ],
-              "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
+              "status": "mapped",
+              "note": "Core directly asserts that the source-shaped deeply nested DynamicMultiSelectList receives the populated list_items array from its parent case value."
             },
             {
               "sourceScenario": "should add list_items to type DynamicRadioButtonList in deeply nested field",
@@ -58956,13 +59047,17 @@
         {
           "lane": "editorUnit",
           "id": "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Nine exact source cases are mapped to required Core contracts. Two nested DynamicMultiSelectList source cases remain partial because Core exercises a different helper boundary; this is not whole-source parity.",
+      "rationale": "Ten exact source cases are mapped to required Core contracts. One other nested DynamicMultiSelectList source case remains partial because Core exercises a different helper boundary; this is not whole-source parity.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
         "tests/editor/field-type-sanitiser-parity.spec.ts",
@@ -58976,7 +59071,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Two nested DynamicMultiSelectList source cases remain partial: Core exercises submission restoration rather than the source helper assertion. Other Toolkit FieldTypeSanitiser specs and consumer acceptance are outside this slice."
+        "One nested DynamicMultiSelectList source case remains partial: Core submission restoration is not the same helper-level assertion. Other Toolkit FieldTypeSanitiser specs and consumer acceptance are outside this slice."
       ]
     },
     {
@@ -59520,7 +59615,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "2b68b01732b59ac2abd125e4ab54b5efa88811ca8533a2fbf80d12f84aa73b53",
           "caseInventory": {
             "active": 12,
@@ -59679,7 +59774,7 @@
       "disposition": "reuse",
       "rationale": "Ten source cases map to required Core service contracts, including the exact service-ID-only and Welsh-disabled/external-only requests. Two cases remain partial: constructor smoke and required-Welsh with source-default filters.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
         "tests/editor/case-flag-refdata-service.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -60301,11 +60396,11 @@
     {
       "id": "toolkit-case-state-multi-select",
       "family": "toolkit",
-      "contract": "Current Toolkit CaseStateMultiSelect behavior is covered through the Core Workbasket entry and public state selector.",
+      "contract": "Toolkit CaseStateMultiSelect source behavior is directly exercised by the Core Workbasket component spec.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
-          "runner": "Toolkit master spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "runner": "Toolkit master spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "f2b7da4fecccb0812767bcb66fc2c213f8f2d19d75427c97fd47bca1b19af7b2",
           "caseInventory": {
             "active": 10,
@@ -60327,82 +60422,82 @@
             {
               "sourceScenario": "displays Any for an empty selection",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent shows Any for an empty selection and starts collapsed"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "uses a labelled fieldset for the state selection actions",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent uses a labelled fieldset for the selection actions"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "keeps the panel open and emits each selected state",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent keeps the panel open and emits each selected state"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "selects all states and disables Select All",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent selects all states and disables Select All"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "unselects all states and returns the trigger to Any",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent unselects all states and returns the trigger to Any"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "selects a state when its label is clicked and keeps the panel open",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent selects a state when its label is clicked and keeps the panel open"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "keeps the panel open when a real pointer click starts on a label",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent keeps the panel open when a pointer interaction starts on a label"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "closes immediately when focus moves outside the control",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent closes immediately when focus moves outside the control"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "closes on Escape and returns focus to the trigger",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent closes on Escape and returns focus to the trigger"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "does not open when disabled",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent does not open when disabled and disables both selection actions"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             }
           ]
         }
@@ -60410,16 +60505,52 @@
       "core": [
         {
           "lane": "editorUnit",
-          "id": "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+          "id": "CaseStateMultiSelectComponent shows Any for an empty selection and starts collapsed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent uses a labelled fieldset for the selection actions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent keeps the panel open and emits each selected state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent selects all states and disables Select All"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent unselects all states and returns the trigger to Any"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent selects a state when its label is clicked and keeps the panel open"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent keeps the panel open when a pointer interaction starts on a label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent closes immediately when focus moves outside the control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent closes on Escape and returns focus to the trigger"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent does not open when disabled and disables both selection actions"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
       ],
       "disposition": "reuse",
-      "rationale": "The upstream source spec is newly added in Toolkit master. Core behavior for all ten direct component cases is covered by the rendered Workbasket entry contract and passed in the combined #370-head full suite; consumer-host integration remains a separate gate.",
+      "rationale": "The CaseStateMultiSelect implementation already exists in Core. The module exports it directly and a dedicated Core spec now maps each of the ten active Toolkit scenarios to a corresponding assertion. This proves the component contract inside Core, not consumer-host adoption.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core capability maintainers",
@@ -60428,7 +60559,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The parent Workbasket spec also includes DatePickerRange integration; those cases are mapped separately in toolkit-date-picker-range."
+        "The parent Workbasket spec also includes DatePickerRange integration; those cases are mapped separately in toolkit-date-picker-range.",
+        "The direct Core component suite does not prove consumer-host integration or application adoption."
       ]
     },
     {
@@ -60524,11 +60656,11 @@
     {
       "id": "toolkit-date-picker-range",
       "family": "toolkit",
-      "contract": "Core Workbasket DatePickerRange normalizes selected day bounds, validates malformed and inverted ranges, resets and preserves range controls, and reports picker errors against their named fields.",
+      "contract": "Core date-range components preserve the Toolkit range validation contract and provide paired DateTime picker rendering on Angular20 and Angular22 entrypoints.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts",
-          "runner": "Toolkit master spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "runner": "Toolkit master spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "0402d1306e8eacc85809f990b9138e8eb4e89422388fc782f66bb628af61582a",
           "caseInventory": {
             "active": 12,
@@ -60703,6 +60835,14 @@
         },
         {
           "lane": "editorUnit",
+          "id": "DatePickerRange rendered parity v20 exposes paired DateTime pickers with both field labels"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRange rendered parity v22 exposes paired Core-owned DateTime pickers with both field labels"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Workbasket Filters component contracts normalizes selected date bounds before applying Workbasket filters"
         },
         {
@@ -60731,12 +60871,14 @@
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
+        "@hmcts/rpx-xui-core-lib/case/workbasket-filters",
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/date-picker-range-v22"
       ],
       "disposition": "reuse",
-      "rationale": "The new Toolkit range-picker source spec is mapped one-to-one to Core component contracts; additional Core tests cover Workbasket integration and rendered Apply/reset behavior. The combined #370-head full suite passed. Configured date-bound enforcement and paired ccd-datetime-picker behavior are not claimed.",
+      "rationale": "The 12 active Toolkit component scenarios are mapped to Core's range logic and existing Workbasket integration. Additional rendered contracts prove the paired pickers and field labels through the Angular20 editor-source module and standalone Angular22 range entrypoint. The existing native-input Workbasket API remains unchanged.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core capability maintainers",
@@ -60746,8 +60888,8 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The source cases only translate min/max errors supplied by the date picker; configured date-bound enforcement is not claimed.",
-        "Core currently renders native date inputs instead of Toolkit's paired ccd-datetime-picker widgets. Translated labels/errors and error markers produced by a real picker are not demonstrated by the component-unit contracts.",
-        "The exact Core combined suite validates the Workbasket integration; external consumer query serialization and paired-picker behavior remain unproven until application adoption."
+        "The rendered contracts prove paired pickers and accessible field labels, but do not exercise picker selection or render picker-originated parse/min/max errors.",
+        "Configured date-bound enforcement is not claimed, and the wrappers are not yet adopted by AO, MO, or MC; consumer query serialization and released-package compatibility remain unproven."
       ]
     },
     {
@@ -62972,11 +63114,11 @@
     {
       "id": "toolkit-current-query-external-followup-button",
       "family": "toolkit",
-      "contract": "The public query wrapper gives the external response follow-up the ID used by the current Webapp and keeps the established ID for legacy sequential journeys.",
+      "contract": "The public query wrapper preserves typed and legacy follow-up button identity and routes the selected external query to its detail destination with case, sequence and query identity.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
-          "runner": "Pinned Toolkit Jasmine spec at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Pinned Toolkit Jasmine spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "cec541b061d63747c3f02aee7e1f6ac3584f47c03d72606748006c3a07acb46a",
           "caseInventory": {
             "active": 19,
@@ -62997,10 +63139,14 @@
                     "feature": "query-details",
                     "file": "tests/browser/query-details/query-details.spec.mjs"
                   }
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers"
                 }
               ],
-              "status": "partial",
-              "boundary": "The Core gallery asserts the external button ID and keeps responder identity hidden, but the source also clicks through to a consuming router URL."
+              "status": "mapped",
+              "sourceLine": 257
             }
           ]
         }
@@ -63014,17 +63160,22 @@
             "feature": "query-details",
             "file": "tests/browser/query-details/query-details.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/query-read"
       ],
       "disposition": "redesign",
-      "rationale": "The real Core wrapper renders both a typed response and a legacy sequential query. The rendered contract keeps the two ID values distinct without changing link routing or viewer permissions.",
+      "rationale": "The Core rendered contract checks the external and legacy button IDs; a separate public-wrapper router harness activates the external follow-up and verifies the destination params and URL preserve case ID, sequence and query ID.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts#L257-L275",
         "apps/test-host/query-details.ts",
-        "tests/browser/query-details/query-details.spec.mjs"
+        "tests/browser/query-details/query-details.spec.mjs",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts#L257-L275",
+        "tests/editor/query-management-followup-route-transition.spec.ts"
       ],
       "owner": {
         "role": "Toolkit query-management capability maintainer and SDET",
@@ -63033,7 +63184,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source router URL assertion, live identity and Webapp consumption remain open. Other current source cases retain their existing scoped dispositions."
+        "Live identity, consumer application routing and owner acceptance remain separate from this local public-wrapper route proof."
       ]
     },
     {

@@ -11,9 +11,12 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { DatetimePickerComponentV22 as DatetimePickerComponent } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/datetime-picker.component';
 import { CoreDateTimePanelComponent } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/core-date-time-panel.component';
 import { CoreDateTimeFirstErrorPipe, resolveCoreDateTimeFirstError } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/first-error.pipe';
+import { CoreDateTimeFieldLabelPipe } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/field-label.pipe';
 import { FirstErrorPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/utils/first-error.pipe';
 import { CaseField, FieldType, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { RpxTranslatePipe } from '@hmcts/rpx-xui-core-lib/i18n';
+import moment from 'moment';
 import { of } from 'rxjs';
 import 'moment/locale/en-gb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -50,11 +53,16 @@ afterEach(() => {
   translatedLabels.clear();
 });
 
-async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min: Date; max: Date }) {
+async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min: Date; max: Date }, caseFieldLabel = true, invalid = false, fieldOverrides: Partial<CaseField> = {}) {
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatDatepickerModule, OverlayModule, A11yModule],
-    declarations: [DatetimePickerComponent, CoreDateTimePanelComponent, CoreDateTimeFirstErrorPipe, TranslatePipe],
-    providers: [provideNoopAnimations(), { provide: MAT_DATE_LOCALE, useValue: 'en-GB' }, FormatTranslatorService]
+    declarations: [DatetimePickerComponent, CoreDateTimePanelComponent, CoreDateTimeFirstErrorPipe, CoreDateTimeFieldLabelPipe, TranslatePipe],
+    providers: [
+      provideNoopAnimations(),
+      { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },
+      FormatTranslatorService,
+      { provide: RpxTranslatePipe, useValue: { transform: (value: string) => translatedLabels.get(value) ?? value } }
+    ]
   }).compileComponents();
   fixture = TestBed.createComponent(DatetimePickerComponent);
   const host = fixture.componentInstance;
@@ -65,10 +73,16 @@ async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min
       id: 'DateTime',
       type: 'DateTime',
       ...(bounds ? { min: bounds.min, max: bounds.max } : {})
-    })
+    }),
+    ...fieldOverrides
   });
   host.caseField = caseField;
   host.formGroup = new FormGroup({ eventDate: new FormControl(caseField.value) });
+  host.caseFieldLabel = caseFieldLabel;
+  if (invalid) {
+    host.dateControl.setErrors({ matDatetimePickerParse: true });
+    host.dateControl.markAsDirty();
+  }
   expect(host.caseField).toBe(caseField);
   fixture.detectChanges();
   await fixture.whenStable();
@@ -146,6 +160,32 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(current.nativeElement.querySelector('#pickerOpener')?.getAttribute('aria-label'))
       .toBe('Dewis dyddiad ac amser');
     await expect(page.getByRole('button', { name: 'Dewis dyddiad ac amser' })).toBeVisible();
+  });
+
+  it('translates the label and optional suffix in the source field-label contract', async () => {
+    translatedLabels.set('Event date', 'Dyddiad y digwyddiad');
+    translatedLabels.set('Optional', 'Dewisol');
+    const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', undefined, true, false, { display_context: 'OPTIONAL' });
+    expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim())
+      .toBe('Dyddiad y digwyddiad (Dewisol)');
+    expect(current.nativeElement.querySelector('input')?.getAttribute('aria-labelledby')).toBe('eventDate-label');
+  });
+
+  it('keeps pre-translated optional labels and appends the translated suffix', async () => {
+    translatedLabels.set('Optional', 'Dewisol');
+    const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', undefined, true, false, {
+      label: 'Label already translated', isTranslated: true, display_context: 'OPTIONAL'
+    });
+    expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim())
+      .toBe('Label already translated (Dewisol)');
+  });
+
+  it('translates non-optional display contexts without adding a suffix', async () => {
+    translatedLabels.set('Label already translated', 'Label wedi ei gyfieithu');
+    const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', undefined, true, false, {
+      label: 'Label already translated', display_context: 'READONLY'
+    });
+    expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim()).toBe('Label wedi ei gyfieithu');
   });
 
   it('applies the current date format when the input receives focus', async () => {
@@ -269,6 +309,8 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
 
   it('normalizes a valid focusOut value to the saved ISO date-time form value', async () => {
     const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(value => changes.push(value));
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;
     input.value = '23/11/2022 12:34:56';
     input.dispatchEvent(new Event('input'));
@@ -276,6 +318,119 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     current.detectChanges();
     expect(host.dateControl.value).toBe('2022-11-23T12:34:56.000');
     expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
+    expect(changes).toEqual(['2022-11-23T12:34:56.000']);
+  });
+
+  it('preserves single-digit date and time parts that fail the strict entry format', async () => {
+    const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(value => changes.push(value));
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    const enteredValue = '3/2/2024 9:10:11';
+    input.value = enteredValue;
+    input.dispatchEvent(new Event('input'));
+    current.detectChanges();
+    expect(host.dateControl.value).toBe(enteredValue);
+    expect(changes).toEqual([]);
+    input.dispatchEvent(new Event('focusout'));
+    current.detectChanges();
+    expect(input.value).toBe(enteredValue);
+    expect(host.dateControl.value).toBe(enteredValue);
+    expect(changes).toEqual([enteredValue]);
+  });
+
+  it('emits a normalized typed value before focus-out without duplicate output', async () => {
+    const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(value => changes.push(value));
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    input.value = '23/11/2022 12:34:56';
+    input.dispatchEvent(new Event('input'));
+    current.detectChanges();
+
+    expect(changes).toEqual(['2022-11-23T12:34:56.000']);
+    expect(host.dateControl.value).toBe('2022-11-23T12:34:56.000');
+    expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
+    input.dispatchEvent(new Event('input'));
+    current.detectChanges();
+    expect(changes).toEqual(['2022-11-23T12:34:56.000']);
+    input.dispatchEvent(new Event('focusout'));
+    current.detectChanges();
+    expect(changes).toEqual(['2022-11-23T12:34:56.000']);
+    expect(host.dateControl.value).toBe('2022-11-23T12:34:56.000');
+  });
+
+  it('defers invalid typed text until focus-out', async () => {
+    const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(change => changes.push(change));
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    input.value = 'not a date';
+    input.dispatchEvent(new Event('input'));
+    current.detectChanges();
+    expect(changes).toEqual([]);
+
+    input.dispatchEvent(new Event('focusout'));
+    current.detectChanges();
+    expect(changes).toEqual(['not a date']);
+    expect(host.dateControl.value).toBe('not a date');
+  });
+
+  it('keeps an impossible typed date unnormalized through focus-out', async () => {
+    const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(change => changes.push(change));
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    input.value = '31/02/2024 12:34:56';
+    input.dispatchEvent(new Event('input'));
+    current.detectChanges();
+
+    expect(changes).toEqual([]);
+    expect(host.dateControl.value).toBe('31/02/2024 12:34:56');
+
+    input.dispatchEvent(new Event('focusout'));
+    current.detectChanges();
+    expect(changes).toEqual(['31/02/2024 12:34:56']);
+    expect(host.dateControl.value).toBe('31/02/2024 12:34:56');
+  });
+
+  it('defers an empty typed value until focus-out', async () => {
+    const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(change => changes.push(change));
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    current.detectChanges();
+    expect(changes).toEqual([]);
+
+    input.dispatchEvent(new Event('focusout'));
+    current.detectChanges();
+    expect(changes).toEqual(['']);
+    expect(host.dateControl.value).toBe('');
+  });
+
+  it('emits the applied picker value without reformatting the input', async () => {
+    const { host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(value => changes.push(value));
+    host.applyPickerSelection(moment('2024-01-20T09:10:14.000'));
+    expect(host.dateControl.value).toBe('2024-01-20T09:10:14.000');
+    expect(changes).toEqual(['2024-01-20T09:10:14.000']);
+  });
+
+  it('keeps the field label visible when caseFieldLabel is false and retains the input accessible name', async () => {
+    translatedLabels.set('Event date', 'Dyddiad y digwyddiad');
+    const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', undefined, false, true);
+    current.detectChanges();
+    expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim()).toBe('Event date');
+    expect(current.nativeElement.querySelector('.form-group-error')).toBeNull();
+    expect(current.nativeElement.querySelector('.error-message')).toBeNull();
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('aria-label')).toBe('Dyddiad y digwyddiad');
+    const labelledBy = input.getAttribute('aria-labelledby');
+    expect(labelledBy).toBeNull();
+    await expect.element(page.getByRole('textbox', { name: 'Dyddiad y digwyddiad' })).toBeVisible();
   });
 
   it('updates its registered form value as the user types', async () => {
@@ -287,15 +442,15 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     input.value = '09/01/2024 12:00:00';
     input.dispatchEvent(new Event('input'));
     current.detectChanges();
-    expect(host.dateControl.value).toBe('09/01/2024 12:00:00');
-    expect(host.formGroup.get('eventDate')?.value).toBe('09/01/2024 12:00:00');
+    expect(host.dateControl.value).toBe('2024-01-09T12:00:00.000');
+    expect(host.formGroup.get('eventDate')?.value).toBe('2024-01-09T12:00:00.000');
     expect(host.dateControl.hasError('matDatetimePickerMin')).toBe(true);
 
     input.value = '15/01/2024 12:34:56';
     input.dispatchEvent(new Event('input'));
     current.detectChanges();
-    expect(host.dateControl.value).toBe('15/01/2024 12:34:56');
-    expect(host.formGroup.get('eventDate')?.value).toBe('15/01/2024 12:34:56');
+    expect(host.dateControl.value).toBe('2024-01-15T12:34:56.000');
+    expect(host.formGroup.get('eventDate')?.value).toBe('2024-01-15T12:34:56.000');
     expect(host.dateControl.hasError('matDatetimePickerMin')).toBe(false);
   });
 

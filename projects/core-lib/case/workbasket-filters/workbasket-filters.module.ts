@@ -9,6 +9,6 @@ import { DatePickerRangeComponent } from './date-picker-range.component';
 @NgModule({
   imports: [CommonModule, FormsModule, ReactiveFormsModule, RpxTranslationModule.forChild()],
   declarations: [CaseStateMultiSelectComponent, WorkbasketFiltersComponent, DatePickerRangeComponent],
-  exports: [WorkbasketFiltersComponent]
+  exports: [WorkbasketFiltersComponent, CaseStateMultiSelectComponent]
 })
 export class WorkbasketFiltersModule {}

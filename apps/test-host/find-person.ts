@@ -7,6 +7,7 @@ import { of, Subject, tap } from 'rxjs';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { FindAPersonService, FindPersonModule, Person, PersonRole } from '@hmcts/rpx-xui-core-lib/ui/find-person';
+import { createFindPersonServiceStub } from './find-person-service-stub';
 
 const pending: Subject<Person[]>[] = [];
 const caseworkerServiceMode = new URLSearchParams(window.location.search).has('caseworker-service');
@@ -141,7 +142,7 @@ export function startFindPersonGallery() {
   return bootstrapApplication(FindPersonGallery, { providers: [
     importProvidersFrom(RpxTranslationModule.forRoot({baseUrl:'/translations', debounceTimeMs:20, validity:{days:1}, testMode:false})),
     ...(httpMode || caseworkerServiceMode ? [httpClient, SessionStorageService] : [
-      {provide:FindAPersonService, useValue:{find:judicialMode ? request : ignore, findCaseworkers:judicialMode ? ignore : request}}
+      {provide:FindAPersonService, useValue:createFindPersonServiceStub({find:judicialMode ? request : ignore, findCaseworkers:judicialMode ? ignore : request})}
     ])
   ] });
 }

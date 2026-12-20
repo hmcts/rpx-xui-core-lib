@@ -3728,6 +3728,7 @@
           "Case flag writer collection contracts restores saved status reasons on selecting another collection and keeps drafts only for the same flag",
           "Case flag type selection contracts distinguishes a missing external support type from a missing child option",
           "Case flag type selection contracts restores a saved child after navigating back to the parent flag type",
+          "Case flag type selection contracts restores a nested selection and sibling choices on Previous",
           "Case flag final-step decisions finishes external support journeys after comments or an update",
           "Case flag final-step decisions uses the correct final step for internal v1, v2.1 and Welsh-update journeys",
           "Case flag final-step decisions recognizes the last page for each create and manage journey version",
@@ -6074,6 +6075,16 @@
           "Workbasket Filters component contracts ignores failure from a stale request and recovers from failure in the current request",
           "Workbasket Filters component contracts ignores a stale successful response after the selection changes",
           "selective Workbasket Filters entry stops route and input subscriptions when destroyed",
+          "CaseStateMultiSelectComponent shows Any for an empty selection and starts collapsed",
+          "CaseStateMultiSelectComponent uses a labelled fieldset for the selection actions",
+          "CaseStateMultiSelectComponent keeps the panel open and emits each selected state",
+          "CaseStateMultiSelectComponent selects all states and disables Select All",
+          "CaseStateMultiSelectComponent unselects all states and returns the trigger to Any",
+          "CaseStateMultiSelectComponent selects a state when its label is clicked and keeps the panel open",
+          "CaseStateMultiSelectComponent keeps the panel open when a pointer interaction starts on a label",
+          "CaseStateMultiSelectComponent closes immediately when focus moves outside the control",
+          "CaseStateMultiSelectComponent closes on Escape and returns focus to the trigger",
+          "CaseStateMultiSelectComponent does not open when disabled and disables both selection actions",
           "Workbasket Filters component contracts retains active controls when the region is unchanged or the form has no region control",
           "Workbasket Filters component contracts keeps an existing alert when the renderer applies filters",
           "Workbasket Filters component contracts does not restore or retain workbasket criteria owned by another user",
@@ -6094,6 +6105,8 @@
           "DatePickerRangeComponent Toolkit source parity should report picker errors against the named date fields on the range",
           "DatePickerRangeComponent Toolkit source parity should report a maximum date error against the named date field on the range",
           "DatePickerRangeComponent Toolkit source parity should not add an inverted-range error when a date control already has a picker error",
+          "DatePickerRange rendered parity v20 exposes paired DateTime pickers with both field labels",
+          "DatePickerRange rendered parity v22 exposes paired Core-owned DateTime pickers with both field labels",
           "Workbasket Filters component contracts normalizes selected date bounds before applying Workbasket filters",
           "Workbasket Filters component contracts emits invalid range errors and applies without persisting the filters",
           "Workbasket Filters component contracts preserves date controls while clearing case-type-specific filters"
@@ -6178,7 +6191,8 @@
           "Query management utility migration contract prefers uid over id when both user identifiers are present",
           "Query management utility migration contract rejects empty objects and non-object values as non-empty query collections",
           "Query management utility migration contract uses the forename and surname when display name is missing",
-          "Query management utility migration contract leaves messageType undefined when an unknown response type is supplied"
+          "Query management utility migration contract leaves messageType undefined when an unknown response type is supplied",
+          "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload"
         ]
       }
     },
@@ -7091,7 +7105,8 @@
           "Query details public composition emits false and returns false when the last child is a response message",
           "Query details public composition allows a final follow-up for configured jurisdictions and retains the awaiting decision elsewhere",
           "Query details public composition shows the back link on a query detail route and hides it on response and follow-up routes",
-          "Query details public composition stops applying case jurisdiction changes after the component is destroyed"
+          "Query details public composition stops applying case jurisdiction changes after the component is destroyed",
+          "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers"
         ]
       }
     },
@@ -7974,15 +7989,17 @@
           }
         ],
         "editorUnit": [
-          "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
-          "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value",
-          "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators",
-          "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form",
           "DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format",
-          "DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle",
+          "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form",
           "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
           "DateTimePicker rendered migration contracts applies the current date format when the picker opens",
-          "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar"
+          "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar",
+          "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators",
+          "DateTimePicker rendered migration contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name",
+          "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+          "DateTimePicker rendered migration contracts preserves single-digit date and time parts that fail the strict entry format",
+          "DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle",
+          "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
         ]
       }
     },
@@ -8544,6 +8561,7 @@
       "contracts": {
         "editorUnit": [
           "Toolkit write-complex component parity registers child controls, retains empty values and renders the parent label",
+          "Toolkit write-complex component parity reuses an existing child control and registers a new child control",
           "Toolkit write-complex component parity invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines",
           "Toolkit write-complex component parity inherits retain_hidden_value from an Address parent",
           "Toolkit write-complex component parity does not inherit retain_hidden_value from a generic Complex parent",
@@ -8598,7 +8616,8 @@
           "FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList",
           "FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options",
           "FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields",
-          "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value"
+          "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value",
+          "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value"
         ]
       }
     },
@@ -8779,7 +8798,8 @@
           "Toolkit internal-user parity accepts a user with no roles",
           "Toolkit internal-user parity rejects a case manager",
           "Toolkit internal-user parity rejects a judge role",
-          "Toolkit internal-user parity accepts an unrelated role"
+          "Toolkit internal-user parity accepts an unrelated role",
+          "Toolkit internal-user parity follows the source assertion for an enforcement-named role"
         ]
       }
     },
@@ -8831,6 +8851,9 @@
           "Angular 22 Core DateTimePicker rendered contracts translates the field label before replacing it in the selected error message",
           "Angular 22 Core DateTimePicker rendered contracts opens the Core-owned overlay through its accessible trigger",
           "Angular 22 Core DateTimePicker rendered contracts uses the translated accessible name for the date-time trigger",
+          "Angular 22 Core DateTimePicker rendered contracts translates the label and optional suffix in the source field-label contract",
+          "Angular 22 Core DateTimePicker rendered contracts translates non-optional display contexts without adding a suffix",
+          "Angular 22 Core DateTimePicker rendered contracts keeps pre-translated optional labels and appends the translated suffix",
           "Angular 22 Core DateTimePicker rendered contracts applies the current date format when the input receives focus",
           "Angular 22 Core DateTimePicker rendered contracts applies the current date format when the picker opens",
           "Angular 22 Core DateTimePicker rendered contracts applies the field minimum and maximum dates to the rendered calendar",
@@ -8838,9 +8861,16 @@
           "Angular 22 Core DateTimePicker rendered contracts discards the draft and restores input focus when the overlay backdrop is clicked",
           "Angular 22 Core DateTimePicker rendered contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
           "Angular 22 Core DateTimePicker rendered contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+          "Angular 22 Core DateTimePicker rendered contracts preserves single-digit date and time parts that fail the strict entry format",
           "Angular 22 Core DateTimePicker rendered contracts updates its registered form value as the user types",
           "Angular 22 Core DateTimePicker rendered contracts formats a confirmed calendar selection with custom separators",
-          "Angular 22 Core DateTimePicker rendered contracts discards draft date and time changes when cancelled or dismissed with Escape"
+          "Angular 22 Core DateTimePicker rendered contracts discards draft date and time changes when cancelled or dismissed with Escape",
+          "Angular 22 Core DateTimePicker rendered contracts emits the applied picker value without reformatting the input",
+          "Angular 22 Core DateTimePicker rendered contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name",
+          "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output",
+          "Angular 22 Core DateTimePicker rendered contracts defers invalid typed text until focus-out",
+          "Angular 22 Core DateTimePicker rendered contracts defers an empty typed value until focus-out",
+          "Angular 22 Core DateTimePicker rendered contracts keeps an impossible typed date unnormalized through focus-out"
         ]
       }
     }
