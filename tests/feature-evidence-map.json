@@ -3728,6 +3728,7 @@
           "Case flag writer collection contracts restores saved status reasons on selecting another collection and keeps drafts only for the same flag",
           "Case flag type selection contracts distinguishes a missing external support type from a missing child option",
           "Case flag type selection contracts restores a saved child after navigating back to the parent flag type",
+          "Case flag type selection contracts restores a nested selection and its child choices on Previous",
           "Case flag final-step decisions finishes external support journeys after comments or an update",
           "Case flag final-step decisions uses the correct final step for internal v1, v2.1 and Welsh-update journeys",
           "Case flag final-step decisions recognizes the last page for each create and manage journey version",

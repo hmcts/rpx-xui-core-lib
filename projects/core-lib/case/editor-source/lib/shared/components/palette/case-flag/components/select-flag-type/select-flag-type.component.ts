@@ -224,7 +224,7 @@ export class SelectFlagTypeComponent extends AbstractJourneyComponent implements
         this.flagTypes = this.cachedRDFlagTypes[0].childFlags;
       } else {
         let currentPath = this.cachedRDFlagTypes[0];
-        const pathToSearch = this.cachedFlagType.Path.slice(1);
+        const pathToSearch = [...this.cachedFlagType.Path.slice(1), this.cachedFlagType.name];
         for (const pathElement of pathToSearch) {
           const foundFlag = currentPath.childFlags.find((flag) => flag.name === pathElement);
           if (foundFlag) {

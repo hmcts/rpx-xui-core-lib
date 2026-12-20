@@ -664,6 +664,27 @@ describe('Case flag type selection contracts', () => {
     }
   });
 
+  it('restores a nested selection and its child choices on Previous', () => {
+    const selectedChild = flagType('Hearing support', 'LEAF001', ['Root', 'Adjustments', 'Forms']);
+    const alternateChild = flagType('Communication support', 'LEAF002', ['Root', 'Adjustments', 'Forms']);
+    const grandparent = flagType('Forms', 'FORMS001', ['Root', 'Adjustments'], [selectedChild, alternateChild]);
+    const parent = flagType('Adjustments', 'PARENT001', ['Root'], [grandparent]);
+    const root = flagType('Root', 'ROOT', [], [parent]);
+    const component = selectType(root, selectedChild, false);
+    component.cachedFlagType = grandparent;
+    component.subJourneyIndex = 3;
+
+    try {
+      component.previous();
+
+      expect(component.selectedFlagType).toBe(grandparent);
+      expect(component.flagTypes).toEqual([selectedChild, alternateChild]);
+      expect(component.subJourneyIndex).toBe(2);
+    } finally {
+      component.ngOnDestroy();
+    }
+  });
+
   it('delegates valid and invalid Next and returns to the parent page only at the root selection boundary', () => {
     const leaf = flagType('Hearing support', 'LEAF001', ['Root', 'Adjustments', 'Forms']);
     const grandparent = flagType('Forms', 'FORMS001', ['Root', 'Adjustments'], [leaf]);
