@@ -5216,7 +5216,7 @@
             "active": 12,
             "skipped": 0
           },
-          "rationale": "Nine exact source cases map to required Core service contracts, including the explicit welsh-required=N and service-ID-only default requests. Three remain partial: the construction smoke case, the required-Welsh filter combined with source defaults, and the external-only plus Welsh-disabled combination."
+          "rationale": "Ten exact source cases map to required Core service contracts, including the explicit welsh-required=N plus external-only=Y combination. Two remain partial: the construction smoke case and the required-Welsh filter combined with source defaults."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
@@ -59519,7 +59519,7 @@
     {
       "id": "toolkit-case-flag-refdata-service-parity",
       "family": "toolkit",
-      "contract": "CaseFlagRefdataService Core request parity includes the explicit Welsh-disabled query while retaining exact per-case limits for other source combinations.",
+      "contract": "CaseFlagRefdataService Core request parity covers Welsh and external-only query combinations with exact limits for the remaining source cases.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
@@ -59590,10 +59590,10 @@
               "sourceLine": 135,
               "coreIds": [
                 "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
-                "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+                "Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled"
               ],
-              "status": "partial",
-              "note": "Welsh-disabled and external-only=Y are separately exercised, but not in the source combination."
+              "status": "mapped",
+              "note": "The required Core contract asserts the same Welsh-disabled plus external-only=Y combination and exact query string as the pinned source case."
             },
             {
               "sourceScenario": "should return null if caseFlagsRefdataApiUrl in appConfig is null",
@@ -59653,6 +59653,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
         },
         {
@@ -59676,7 +59680,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Nine source cases map to required Core service contracts, including the exact service-ID-only request. Three setup/query-combination cases remain explicitly partial.",
+      "rationale": "Ten source cases map to required Core service contracts, including the exact service-ID-only and Welsh-disabled/external-only requests. Two cases remain partial: constructor smoke and required-Welsh with source-default filters.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
         "tests/editor/case-flag-refdata-service.spec.ts",
@@ -59691,7 +59695,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The Welsh-required source case uses PARTY and external-only=N; Core currently asserts the Y value with different additional filters.",
-        "The source external-only=Y plus Welsh-disabled combination is not asserted together.",
         "The constructor smoke case is not a distinct behavior contract."
       ]
     },
