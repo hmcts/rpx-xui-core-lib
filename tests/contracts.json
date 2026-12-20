@@ -8009,6 +8009,7 @@
       "Toolkit internal-user parity rejects a case manager",
       "Toolkit internal-user parity rejects a judge role",
       "Toolkit internal-user parity accepts an unrelated role",
+      "Toolkit internal-user parity follows the source assertion for an enforcement-named role",
       "Toolkit work-allocation user parity rejects missing user details",
       "Toolkit work-allocation user parity rejects a user with no roles",
       "Toolkit work-allocation user parity rejects case managers even when they also have an eligible role",

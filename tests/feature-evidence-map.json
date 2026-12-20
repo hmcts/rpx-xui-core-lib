@@ -8783,7 +8783,8 @@
           "Toolkit internal-user parity accepts a user with no roles",
           "Toolkit internal-user parity rejects a case manager",
           "Toolkit internal-user parity rejects a judge role",
-          "Toolkit internal-user parity accepts an unrelated role"
+          "Toolkit internal-user parity accepts an unrelated role",
+          "Toolkit internal-user parity follows the source assertion for an enforcement-named role"
         ]
       }
     },
