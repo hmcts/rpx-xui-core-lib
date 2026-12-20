@@ -5673,20 +5673,33 @@ test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only
   const sourceHash = '2b68b01732b59ac2abd125e4ab54b5efa88811ca8533a2fbf80d12f84aa73b53';
   const scenario = 'should retrieve the Case Flags reference data for the given service ID';
   const contractId = 'Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails';
+  const externalScenario = 'should retrieve the external Case Flags reference data for the given service ID if externalFlagsOnly is true';
+  const externalContractId = 'Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled';
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-refdata-service-parity');
   const mapped = group?.legacy[0].caseMappings.find(item => item.sourceScenario === scenario);
+  const external = group?.legacy[0].caseMappings.find(item => item.sourceScenario === externalScenario);
 
   assert.equal(source?.sourceSpecSha256, sourceHash);
   assert.deepEqual(source?.caseInventory, { active: 12, skipped: 0 });
-  assert.match(source?.rationale ?? '', /Nine exact source cases map.*Three remain partial/);
+  assert.match(source?.rationale ?? '', /Ten exact source cases map.*Two remain partial/);
   assert.equal(group?.legacy[0].sourceSpecSha256, sourceHash);
-  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 9);
-  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 3);
+  assert.equal(group?.legacy[0].runner, 'Karma/Jasmine at current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+  assert.ok(group?.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts'));
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 10);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 2);
   assert.equal(mapped?.status, 'mapped');
   assert.deepEqual(mapped?.coreIds, [contractId]);
   assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === contractId));
   assert.ok(inventory.editorUnit.required.includes(contractId));
+  assert.equal(external?.sourceLine, 135);
+  assert.equal(external?.status, 'mapped');
+  assert.deepEqual(external?.coreIds, [
+    'Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled',
+    externalContractId
+  ]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === externalContractId));
+  assert.ok(inventory.editorUnit.required.includes(externalContractId));
 });
 
 test('Toolkit QueryListItem deeply nested closure maps to the public Core contract', () => {
@@ -6909,6 +6922,6 @@ test('Toolkit Markdown mappings distinguish supported and inconsistent source ou
 test('Angular 22 date-time picker required contracts are mapped to their isolated package entry', () => {
   const feature = mapping.features.find(item => item.feature === 'Angular 22 Core date-time picker entry');
   const required = inventory.editorUnit.required.filter(id => id.startsWith('Angular 22 Core DateTimePicker rendered contracts '));
-  assert.equal(required.length, 19);
+  assert.equal(required.length, 21);
   assert.deepEqual(feature?.contracts.editorUnit, required);
 });

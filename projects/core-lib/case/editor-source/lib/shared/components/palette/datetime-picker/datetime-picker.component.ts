@@ -40,7 +40,6 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   public maxError = false;
   public dateTimeEntryFormat: string;
   @Input() public caseFieldLabel = true;
-  /** Emits the normalized value on picker changes and when focus-out normalizes the input. */
   @Output() public readonly dateChange = new EventEmitter<string>();
 
   // Preserve the Toolkit public type until consumers migrate.
@@ -64,6 +63,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   public ngOnInit(): void {
     this.dateTimeEntryFormat = this.formatTranslationService.showOnlyDates(this.caseField.dateTimeEntryFormat);
     this.configureDatePicker(this.dateTimeEntryFormat);
+    this.setDateTimeFormat();
     // set date control based on mandatory field
     this.dateControl = (this.caseField.isMandatory ?
       this.registerControl(new FormControl(this.caseField.value || '', [Validators.required]))

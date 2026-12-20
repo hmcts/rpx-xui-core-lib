@@ -39,7 +39,6 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   public maxError = false;
   public dateTimeEntryFormat: string;
   @Input() public caseFieldLabel = true;
-  /** Emits the normalized value on valid input/picker changes and when focus-out normalizes the input. */
   @Output() public readonly dateChange = new EventEmitter<string>();
   public inputValue = '';
   public pickerOpen = false;
@@ -69,6 +68,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   public ngOnInit(): void {
     this.dateTimeEntryFormat = this.formatTranslationService.showOnlyDates(this.caseField.dateTimeEntryFormat);
     this.configureDatePicker(this.dateTimeEntryFormat);
+    this.setDateTimeFormat();
     // set date control based on mandatory field
     this.dateControl = (this.caseField.isMandatory ?
       this.registerControl(new FormControl(this.caseField.value || '', [Validators.required]))
@@ -108,9 +108,8 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   */
   public valueChanged(): void {
     this.formatValueAndSetErrors();
-    const value = this.dateControl.value;
-    if (this.pendingTypedDateChange !== value) {
-      this.dateChange.emit(value);
+    if (this.pendingTypedDateChange !== this.dateControl.value) {
+      this.dateChange.emit(this.dateControl.value);
     }
     this.pendingTypedDateChange = undefined;
   }
@@ -171,7 +170,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   public inputChanged(value: string): void {
     this.inputValue = value;
     this.dateControl.markAsDirty();
-    const formattedValue = moment(value, this.dateTimeEntryFormat).format(this.momentFormat);
+    const formattedValue = moment(value, this.dateTimeEntryFormat, true).format(this.momentFormat);
     if (formattedValue === 'Invalid date') {
       this.pendingTypedDateChange = undefined;
       this.dateControl.setValue(value);

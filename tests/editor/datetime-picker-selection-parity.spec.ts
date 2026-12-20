@@ -13,7 +13,7 @@ import {
   NgxMatDatetimepicker
 } from '@ngxmc/datetime-picker';
 import { userEvent } from 'vitest/browser';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DatetimePickerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/datetime-picker/datetime-picker.component';
 import { CaseField, FieldType, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 
@@ -48,7 +48,7 @@ afterEach(async () => {
   }
 });
 
-async function mountPicker(options: { type: 'Date' | 'DateTime'; format: string; value: string }) {
+async function mountPicker(options: { type: 'Date' | 'DateTime'; format: string; value: string | Date }) {
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule, MatButtonModule, NgxMatDatepickerActions, NgxMatDatepickerApply,
       NgxMatDatepickerInput, NgxMatDatepickerToggle, NgxMatDatetimepicker],
@@ -84,9 +84,14 @@ describe('DateTimePicker overlay selection parity', () => {
   it('selects a year, month and day from the visible multi-year picker and updates the owning form', async () => {
     const { fixture: current, host } = await mountPicker({
       type: 'DateTime',
-      format: 'DD/MM/YYYY HH:mm:ss',
+      format: 'DD-MM-YYYY HH:mm:ss',
       value: '2024-01-15T09:10:11.000'
     });
+    const initialiseFormat = vi.spyOn(DatetimePickerComponent.prototype, 'setDateTimeFormat');
+    // The component's deferred initializer can otherwise normalize an intermediate calendar selection.
+    await vi.waitFor(() => expect(initialiseFormat).toHaveBeenCalledOnce(), { timeout: 1_500 });
+    initialiseFormat.mockRestore();
+    expect(host.dateControl.value).toBe('2024-01-15T09:10:11.000');
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;
     const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
 
@@ -128,7 +133,7 @@ describe('DateTimePicker overlay selection parity', () => {
     await current.whenStable();
     current.detectChanges();
 
-    expect(input.value).toBe('01/02/2025 09:10:11');
+    expect(input.value).toBe('01-02-2025 09:10:11');
     expect(host.dateControl.value).toBe('2025-02-01T09:10:11.000');
     expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
   }, 60_000);
@@ -137,7 +142,7 @@ describe('DateTimePicker overlay selection parity', () => {
     const { fixture: current, host } = await mountPicker({
       type: 'Date',
       format: 'DD-MM-YYYY HH+mm+ss',
-      value: '2024-01-15'
+      value: new Date('2024-01-15T00:00:00.000Z')
     });
     expect(host.hideTime).toBe(true);
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;

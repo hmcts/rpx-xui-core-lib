@@ -287,6 +287,24 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(changes).toEqual(['2022-11-23T12:34:56.000']);
   });
 
+  it('preserves single-digit date and time parts that fail the strict entry format', async () => {
+    const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(value => changes.push(value));
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    const enteredValue = '3/2/2024 9:10:11';
+    input.value = enteredValue;
+    input.dispatchEvent(new Event('input'));
+    current.detectChanges();
+    expect(host.dateControl.value).toBe(enteredValue);
+    expect(changes).toEqual([]);
+    input.dispatchEvent(new Event('focusout'));
+    current.detectChanges();
+    expect(input.value).toBe(enteredValue);
+    expect(host.dateControl.value).toBe(enteredValue);
+    expect(changes).toEqual([enteredValue]);
+  });
+
   it('emits a normalized typed value before focus-out without duplicate output', async () => {
     const { fixture: current, host } = await mount();
     const changes: string[] = [];
@@ -324,6 +342,24 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(host.dateControl.value).toBe('not a date');
   });
 
+  it('keeps an impossible typed date unnormalized through focus-out', async () => {
+    const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(change => changes.push(change));
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    input.value = '31/02/2024 12:34:56';
+    input.dispatchEvent(new Event('input'));
+    current.detectChanges();
+
+    expect(changes).toEqual([]);
+    expect(host.dateControl.value).toBe('31/02/2024 12:34:56');
+
+    input.dispatchEvent(new Event('focusout'));
+    current.detectChanges();
+    expect(changes).toEqual(['31/02/2024 12:34:56']);
+    expect(host.dateControl.value).toBe('31/02/2024 12:34:56');
+  });
+
   it('defers an empty typed value until focus-out', async () => {
     const { fixture: current, host } = await mount();
     const changes: string[] = [];
@@ -355,7 +391,15 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim()).toBe('Event date');
     expect(current.nativeElement.querySelector('.form-group-error')).toBeNull();
     expect(current.nativeElement.querySelector('.error-message')).toBeNull();
-    expect(current.nativeElement.querySelector('input')?.getAttribute('aria-label')).toBe('Event date');
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('aria-label')).toBe('Event date');
+    const labelledBy = input.getAttribute('aria-labelledby');
+    expect(labelledBy).toBeTruthy();
+    const labels = current.nativeElement.querySelectorAll('.form-label') as NodeListOf<HTMLElement>;
+    const label = Array.from(labels)
+      .find(candidate => candidate.id === labelledBy);
+    expect(label?.textContent?.trim()).toBe('Event date');
+    await expect.element(page.getByRole('textbox', { name: 'Event date' })).toBeVisible();
   });
 
   it('updates its registered form value as the user types', async () => {

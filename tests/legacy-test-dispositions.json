@@ -1069,10 +1069,7 @@
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
               "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
-              "caseInventory": {
-                "active": 16,
-                "skipped": 0
-              },
+              "caseInventory": { "active": 16, "skipped": 0 },
               "disposition": "mapped",
               "rationale": "The 13 unchanged source cases retain their existing evidence. Three added cases exercise direct public service dispatch for All, Judicial and the four individual worker roles. Consumer and owner acceptance remain open."
             },
@@ -5219,7 +5216,7 @@
             "active": 12,
             "skipped": 0
           },
-          "rationale": "Nine exact source cases map to required Core service contracts, including the explicit welsh-required=N and service-ID-only default requests. Three remain partial: the construction smoke case, the required-Welsh filter combined with source defaults, and the external-only plus Welsh-disabled combination."
+          "rationale": "Ten exact source cases map to required Core service contracts, including the explicit welsh-required=N plus external-only=Y combination. Two remain partial: the construction smoke case and the required-Welsh filter combined with source defaults."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
@@ -59565,11 +59562,11 @@
     {
       "id": "toolkit-case-flag-refdata-service-parity",
       "family": "toolkit",
-      "contract": "CaseFlagRefdataService Core request parity includes the explicit Welsh-disabled query while retaining exact per-case limits for other source combinations.",
+      "contract": "CaseFlagRefdataService Core request parity covers Welsh and external-only query combinations with exact limits for the remaining source cases.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "2b68b01732b59ac2abd125e4ab54b5efa88811ca8533a2fbf80d12f84aa73b53",
           "caseInventory": {
             "active": 12,
@@ -59636,10 +59633,10 @@
               "sourceLine": 135,
               "coreIds": [
                 "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
-                "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+                "Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled"
               ],
-              "status": "partial",
-              "note": "Welsh-disabled and external-only=Y are separately exercised, but not in the source combination."
+              "status": "mapped",
+              "note": "The required Core contract asserts the same Welsh-disabled plus external-only=Y combination and exact query string as the pinned source case."
             },
             {
               "sourceScenario": "should return null if caseFlagsRefdataApiUrl in appConfig is null",
@@ -59699,6 +59696,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
         },
         {
@@ -59722,9 +59723,9 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Nine source cases map to required Core service contracts, including the exact service-ID-only request. Three setup/query-combination cases remain explicitly partial.",
+      "rationale": "Ten source cases map to required Core service contracts, including the exact service-ID-only and Welsh-disabled/external-only requests. Two cases remain partial: constructor smoke and required-Welsh with source-default filters.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
         "tests/editor/case-flag-refdata-service.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -59737,7 +59738,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The Welsh-required source case uses PARTY and external-only=N; Core currently asserts the Y value with different additional filters.",
-        "The source external-only=Y plus Welsh-disabled combination is not asserted together.",
         "The constructor smoke case is not a distinct behavior contract."
       ]
     },

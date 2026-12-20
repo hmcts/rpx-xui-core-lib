@@ -1126,6 +1126,7 @@
   "Case flag reference data migration contract requests party flags without Welsh requirement or external-only filtering when omitted",
   "Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails",
   "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
+  "Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled",
   "Case flag reference data migration contract returns null when reference-data endpoints are not configured",
   "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context",
   "Case flag summary migration contract displays the selected new flag in legal-representative Request Support context",
@@ -2848,6 +2849,7 @@
   "Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data",
   "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
   "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+  "DateTimePicker rendered migration contracts preserves single-digit date and time parts that fail the strict entry format",
   "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators",
   "DynamicListPipe read parity returns matching list item labels",
   "DynamicListPipe read parity returns empty for unknown code",
@@ -3082,6 +3084,7 @@
   "Angular 22 Core DateTimePicker rendered contracts discards the draft and restores input focus when the overlay backdrop is clicked",
   "Angular 22 Core DateTimePicker rendered contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
   "Angular 22 Core DateTimePicker rendered contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+  "Angular 22 Core DateTimePicker rendered contracts preserves single-digit date and time parts that fail the strict entry format",
   "Angular 22 Core DateTimePicker rendered contracts updates its registered form value as the user types",
   "Angular 22 Core DateTimePicker rendered contracts formats a confirmed calendar selection with custom separators",
   "Angular 22 Core DateTimePicker rendered contracts discards draft date and time changes when cancelled or dismissed with Escape",
@@ -3091,6 +3094,7 @@
   "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output",
   "Angular 22 Core DateTimePicker rendered contracts defers invalid typed text until focus-out",
   "Angular 22 Core DateTimePicker rendered contracts defers an empty typed value until focus-out",
+  "Angular 22 Core DateTimePicker rendered contracts keeps an impossible typed date unnormalized through focus-out",
   "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value",
   "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload"
 ]

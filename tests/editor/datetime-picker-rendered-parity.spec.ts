@@ -142,7 +142,7 @@ describe('DateTimePicker rendered migration contracts', () => {
     expect(host.showSeconds).toBe(true);
     expect(host.hideTime).toBe(false);
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;
-    expect(input.value).toBe('15-01-2024 09:10:11');
+    expect(input.value).toBe('15/01/2024 09:10:11');
 
     const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
     expect(toggle).not.toBeNull();
@@ -223,6 +223,20 @@ describe('DateTimePicker rendered migration contracts', () => {
     expect(host.dateControl.value).toBe('2022-11-23T12:34:56.000');
     expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
     expect(changes).toEqual(['2022-11-23T12:34:56.000']);
+  });
+
+  it('preserves single-digit date and time parts that fail the strict entry format', async () => {
+    const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(value => changes.push(value));
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+    const enteredValue = '3/2/2024 9:10:11';
+    input.value = enteredValue;
+    input.dispatchEvent(new Event('focusout'));
+    current.detectChanges();
+    expect(input.value).toBe(enteredValue);
+    expect(host.dateControl.value).toBe(enteredValue);
+    expect(changes).toEqual([enteredValue]);
   });
 
   it('keeps the field label visible when caseFieldLabel is false and retains the input accessible name', async () => {
