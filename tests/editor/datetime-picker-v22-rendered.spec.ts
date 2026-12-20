@@ -11,6 +11,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { DatetimePickerComponentV22 as DatetimePickerComponent } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/datetime-picker.component';
 import { CoreDateTimePanelComponent } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/core-date-time-panel.component';
 import { CoreDateTimeFirstErrorPipe, resolveCoreDateTimeFirstError } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/first-error.pipe';
+import { FirstErrorPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/utils/first-error.pipe';
 import { CaseField, FieldType, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { of } from 'rxjs';
@@ -23,7 +24,10 @@ export const registered = true;
 
 const translatedLabels = new Map<string, string>();
 
-@Component({ template: '<span>{{ errors | coreDateTimeFirstError: fieldLabel }}</span>', standalone: false })
+@Component({
+  template: '<span class="source">{{ errors | ccdFirstError: fieldLabel }}</span><span class="core">{{ errors | coreDateTimeFirstError: fieldLabel }}</span>',
+  standalone: false
+})
 class FirstErrorPipeHostComponent {
   public errors: ValidationErrors | null = null;
   public fieldLabel = 'Event date';
@@ -108,15 +112,17 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     };
     await TestBed.configureTestingModule({
       imports: [CommonModule],
-      declarations: [FirstErrorPipeHostComponent, CoreDateTimeFirstErrorPipe],
+      declarations: [FirstErrorPipeHostComponent, FirstErrorPipe, CoreDateTimeFirstErrorPipe],
       providers: [{ provide: RpxTranslationService, useValue: translationService }]
     }).compileComponents();
     firstErrorFixture = TestBed.createComponent(FirstErrorPipeHostComponent);
     firstErrorFixture.componentInstance.errors = { required: true, pattern: true };
     firstErrorFixture.detectChanges();
 
-    expect(firstErrorFixture.nativeElement.querySelector('span')?.textContent)
-      .toBe('Dyddiad y digwyddiad is required');
+    const sourceMessage = firstErrorFixture.nativeElement.querySelector('.source')?.textContent;
+    const coreMessage = firstErrorFixture.nativeElement.querySelector('.core')?.textContent;
+    expect(sourceMessage).toBe('Dyddiad y digwyddiad is required');
+    expect(coreMessage).toBe(sourceMessage);
     expect(translationService.getTranslationWithReplacements$)
       .toHaveBeenCalledWith('%FIELDLABEL% is required', { FIELDLABEL: 'Dyddiad y digwyddiad' });
   });
