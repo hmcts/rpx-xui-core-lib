@@ -5670,20 +5670,31 @@ test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only
   const sourceHash = '2b68b01732b59ac2abd125e4ab54b5efa88811ca8533a2fbf80d12f84aa73b53';
   const scenario = 'should retrieve the Case Flags reference data for the given service ID';
   const contractId = 'Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails';
+  const externalScenario = 'should retrieve the external Case Flags reference data for the given service ID if externalFlagsOnly is true';
+  const externalContractId = 'Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled';
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-refdata-service-parity');
   const mapped = group?.legacy[0].caseMappings.find(item => item.sourceScenario === scenario);
+  const external = group?.legacy[0].caseMappings.find(item => item.sourceScenario === externalScenario);
 
   assert.equal(source?.sourceSpecSha256, sourceHash);
   assert.deepEqual(source?.caseInventory, { active: 12, skipped: 0 });
-  assert.match(source?.rationale ?? '', /Nine exact source cases map.*Three remain partial/);
+  assert.match(source?.rationale ?? '', /Ten exact source cases map.*Two remain partial/);
   assert.equal(group?.legacy[0].sourceSpecSha256, sourceHash);
-  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 9);
-  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 3);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 10);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 2);
   assert.equal(mapped?.status, 'mapped');
   assert.deepEqual(mapped?.coreIds, [contractId]);
   assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === contractId));
   assert.ok(inventory.editorUnit.required.includes(contractId));
+  assert.equal(external?.sourceLine, 135);
+  assert.equal(external?.status, 'mapped');
+  assert.deepEqual(external?.coreIds, [
+    'Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled',
+    externalContractId
+  ]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === externalContractId));
+  assert.ok(inventory.editorUnit.required.includes(externalContractId));
 });
 
 test('Toolkit QueryListItem deeply nested closure maps to the public Core contract', () => {
