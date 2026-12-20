@@ -1745,6 +1745,7 @@
   "Case flag writer collection contracts restores saved status reasons on selecting another collection and keeps drafts only for the same flag",
   "Case flag type selection contracts distinguishes a missing external support type from a missing child option",
   "Case flag type selection contracts restores a saved child after navigating back to the parent flag type",
+  "Case flag type selection contracts restores a nested selection and sibling choices on Previous",
   "FieldsUtils nested flag collection contracts maps flag values held by a parent complex field to indexed form paths",
   "FieldsUtils nested flag collection contracts extracts nested flag values from each complex collection row",
   "FieldsUtils nested flag collection contracts counts active flags from a collection value stored on its parent complex field",

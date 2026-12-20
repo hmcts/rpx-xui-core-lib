@@ -31318,9 +31318,10 @@
             },
             {
               "sourceScenario": "should handle previous flag type selection correctly when path > 1",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag type selection contracts restores a nested selection and sibling choices on Previous"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should handle previous flag type selection correctly when path == 1",
@@ -31701,6 +31702,10 @@
         {
           "lane": "editorUnit",
           "id": "Case flag type selection contracts restores a saved child after navigating back to the parent flag type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag type selection contracts restores a nested selection and sibling choices on Previous"
         }
       ],
       "entryPoints": [
@@ -31708,7 +31713,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. Fifty-seven source assertions map to twenty-five distinct Core contracts because the Requested and Active defaults share one contract and the optional label has paired required/optional assertions. AddComments covers rendered required/optional limits, external title, warning visibility and next behavior; ConfirmStatus covers rendered defaults, validation and child navigation; CaseFlagStateService verifies reset removes old controls and clears navigation/snapshot state; translation-form contracts cover restored values, rendered textarea IDs, error text and exact limits. The remaining 92 active scenarios remain explicit gaps.",
+      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. The current workflow crosswalk records 110 mapped, three partial and 13 gap assertions across the 126 active cases. The multi-level Previous contract restores the selected nested type and its sibling options using the same ancestor-only Path convention as the pinned source. AddComments covers rendered required/optional limits, external title, warning visibility and next behavior; ConfirmStatus covers rendered defaults, validation and child navigation; CaseFlagStateService verifies reset removes old controls and clears navigation/snapshot state; translation-form contracts cover restored values, rendered textarea IDs, error text and exact limits.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component.spec.ts",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/confirm-flag-status/confirm-flag-status.component.spec.ts",
@@ -31733,7 +31738,8 @@
         "Additional active source assertions remain unmapped or partial; current Core tests provide neighboring coverage that is not counted as exact parity. Component smoke and method-dispatch assertions are not treated as user-facing behavior gaps.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open.",
-        "The parent wizard is not rendered by this unit contract, so the source Next-button absence assertion remains unproven."
+        "The parent wizard is not rendered by this unit contract, so the source Next-button absence assertion remains unproven.",
+        "The pinned Toolkit multi-level Previous test expects the cached node child options, while its implementation traverses only ancestor names for the fixture path. Core now follows the expected result; confirm intended runtime behavior with the Toolkit capability owner before upgrading this mapping from partial."
       ]
     },
     {
@@ -38632,6 +38638,10 @@
         {
           "lane": "editorUnit",
           "id": "Case flag selection parity renders the required Other-description error on invalid continuation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag type selection contracts restores a nested selection and sibling choices on Previous"
         }
       ],
       "entryPoints": [
@@ -38876,8 +38886,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should handle previous flag type selection correctly when path > 1",
-          "status": "unmapped",
-          "coreId": null
+          "status": "mapped",
+          "coreId": "Case flag type selection contracts restores a nested selection and sibling choices on Previous"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
