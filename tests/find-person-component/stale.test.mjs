@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ChangeDetectorRef, Injector } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { Subject, of } from 'rxjs';
+import { Subject } from 'rxjs';
 import { FindAPersonService, FindPersonComponent, PersonRole } from '@hmcts/rpx-xui-core-lib/ui/find-person';
 
 const wait = () => new Promise(resolve => setTimeout(resolve, 350));
 function setup(t) {
   const requests = [];
-  const service = { find: () => of([]), findCaseworkers: () => { const request = new Subject(); requests.push(request); return request; } };
+  const service = { findByPersonRole: () => { const request = new Subject(); requests.push(request); return request; } };
   const injector = Injector.create({ providers: [FindPersonComponent, { provide: FindAPersonService, useValue: service }, { provide: ChangeDetectorRef, useValue: { detectChanges() {} } }] });
   const component = injector.get(FindPersonComponent);
   component.domain = PersonRole.ADMIN;

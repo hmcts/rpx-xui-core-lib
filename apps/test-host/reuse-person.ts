@@ -4,6 +4,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { of, Subject } from 'rxjs';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { FindAPersonService, FindPersonModule, Person, PersonRole } from '@hmcts/rpx-xui-core-lib/ui/find-person';
+import { createFindPersonServiceStub } from './find-person-service-stub';
 
 const requests: Subject<Person[]>[] = [];
 declare global { interface Window { reuseProbe: { requestCount(): number } } }
@@ -36,6 +37,6 @@ class ReusePersonHost {
 export function startReusePersonHost() {
   return bootstrapApplication(ReusePersonHost, { providers: [
     importProvidersFrom(RpxTranslationModule.forRoot({baseUrl:'/translations', debounceTimeMs:20, validity:{days:1}, testMode:false})),
-    {provide:FindAPersonService, useValue:{find:() => of([]), findCaseworkers:() => { const request = new Subject<Person[]>(); requests.push(request); return request; }}}
+    {provide:FindAPersonService, useValue:createFindPersonServiceStub({find:() => of([]), findCaseworkers:() => { const request = new Subject<Person[]>(); requests.push(request); return request; }})}
   ] });
 }

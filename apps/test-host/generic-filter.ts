@@ -8,6 +8,7 @@ import { BookingCheckType, LocationService, type LocationsByService } from '@hmc
 import { RefDataService } from '@hmcts/rpx-xui-core-lib/reference/ref-data';
 import { FilterService, type FilterConfig, type FilterError, type FilterFieldConfig, type FilterSetting } from '@hmcts/rpx-xui-core-lib/ui/filter-state';
 import { FindAPersonService, PersonRole, type SearchOptions } from '@hmcts/rpx-xui-core-lib/ui/find-person';
+import { createFindPersonServiceStub } from './find-person-service-stub';
 import { GenericFilterComponent, GenericFilterModule } from '@hmcts/rpx-xui-core-lib/ui/generic-filter';
 import { TaskService } from '@hmcts/rpx-xui-core-lib/ui/task-data';
 import { defer, of } from 'rxjs';
@@ -303,13 +304,13 @@ export function startGenericFilterGallery() {
     { provide: SessionStorageService, useValue: {
       getItem: (key: string) => key === 'userLocations' ? JSON.stringify(booking) : null,
     } },
-    { provide: FindAPersonService, useValue: {
+    { provide: FindAPersonService, useValue: createFindPersonServiceStub({
       find: () => of([]),
       findCaseworkers(options: SearchOptions) {
         personLookup.set(options);
         return of([person]);
       },
-    } },
+    }) },
     { provide: TaskService, useValue: {
       getTaskName(service: string) {
         taskService.set(service);

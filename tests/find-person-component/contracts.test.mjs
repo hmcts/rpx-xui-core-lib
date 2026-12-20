@@ -9,32 +9,33 @@ function setup(t) {
   const judicial = [{ id: 'j1', name: 'Judge One', domain: PersonRole.JUDICIAL }, { id: 'j2', name: 'Judge Two', domain: PersonRole.JUDICIAL }];
   const caseworkers = [{ id: 'c1', name: 'Worker One', domain: PersonRole.ADMIN }];
   const calls = [];
-  const service = { find: options => { calls.push(['judicial', options]); return of(judicial); }, findCaseworkers: options => { calls.push(['caseworkers', options]); return of(caseworkers); } };
+  let result = [];
+  const service = { findByPersonRole: (...args) => { calls.push(args); return of(result); } };
   const injector = Injector.create({ providers: [FindPersonComponent, { provide: FindAPersonService, useValue: service }, { provide: ChangeDetectorRef, useValue: { detectChanges() {} } }] });
   t.after(() => injector.destroy());
-  return { component: injector.get(FindPersonComponent), calls, judicial, caseworkers };
+  return { component: injector.get(FindPersonComponent), calls, judicial, caseworkers, setResult: value => { result = value; } };
 }
 test('judicial search excludes already selected people and forwards search options', async t => {
-  const { component, calls, judicial } = setup(t);
+  const { component, calls, judicial, setResult } = setup(t);
+  setResult([judicial[1]]);
   component.domain = PersonRole.JUDICIAL; component.selectedPersons = [judicial[0]];
   component.services = 'TEST'; component.assignedUser = ['already']; component.userIncluded = true;
   assert.deepEqual(await firstValueFrom(component.filter('Jud')), [judicial[1]]);
-  assert.deepEqual(calls.map(([kind]) => kind), ['judicial', 'caseworkers']);
-  assert.deepEqual(calls[0][1], { searchTerm: 'Jud', userRole: PersonRole.JUDICIAL, services: ['TEST'], userIncluded: true, assignedUser: ['already'] });
+  assert.deepEqual(calls, [['Jud', PersonRole.JUDICIAL, [judicial[0]], 'TEST', true, ['already']]]);
 });
 test('all-domain search joins both people lists in legacy order', async t => {
-  const { component, calls, judicial, caseworkers } = setup(t);
+  const { component, calls, judicial, caseworkers, setResult } = setup(t);
+  setResult([...judicial, ...caseworkers]);
   component.domain = PersonRole.ALL;
   component.services = 'IA';
   component.userIncluded = false;
   component.assignedUser = 'demo-assigned';
   assert.deepEqual(await firstValueFrom(component.filter('Alex')), [...judicial, ...caseworkers]);
-  const options = { searchTerm: 'Alex', userRole: PersonRole.ALL, services: ['IA'], userIncluded: false, assignedUser: 'demo-assigned' };
-  assert.deepEqual(calls, [['judicial', options], ['caseworkers', options]]);
+  assert.deepEqual(calls, [['Alex', PersonRole.ALL, [], 'IA', false, 'demo-assigned']]);
 });
 for (const role of [PersonRole.ADMIN, PersonRole.CTSC, PersonRole.LEGAL_OPERATIONS]) {
   test(`${role} domain returns caseworkers`, async t => {
-    const { component, caseworkers } = setup(t); component.domain = role;
+    const { component, caseworkers, setResult } = setup(t); component.domain = role; setResult(caseworkers);
     assert.deepEqual(await firstValueFrom(component.filter('worker')), caseworkers);
   });
 }
@@ -51,20 +52,15 @@ test('unknown domain and short term return empty results', async t => {
 });
 
 test('ENFORCEMENT domain forwards its role to caseworker lookup', async t => {
-  const { component, calls, caseworkers } = setup(t);
+  const { component, calls, caseworkers, setResult } = setup(t);
+  setResult(caseworkers);
   component.domain = PersonRole.ENFORCEMENT;
   component.services = 'IA';
   component.userIncluded = true;
   component.assignedUser = ['already-assigned'];
 
   assert.deepEqual(await firstValueFrom(component.filter('worker')), caseworkers);
-  assert.deepEqual(calls.find(([kind]) => kind === 'caseworkers'), ['caseworkers', {
-    searchTerm: 'worker',
-    userRole: PersonRole.ENFORCEMENT,
-    services: ['IA'],
-    userIncluded: true,
-    assignedUser: ['already-assigned']
-  }]);
+  assert.deepEqual(calls, [['worker', PersonRole.ENFORCEMENT, [], 'IA', true, ['already-assigned']]]);
 });
 test('display names and field-change event preserve the component contract', t => {
   const { component } = setup(t); let changes = 0;
@@ -103,8 +99,8 @@ test('find-person shared parent group uses one control with duplicate subscripti
     await new Promise(resolve => setTimeout(resolve, 350));
     assert.deepEqual(firstSelections, [null]);
     assert.deepEqual(secondSelections, [null]);
-    assert.equal(first.calls.length, 2);
-    assert.equal(second.calls.length, 2);
+    assert.equal(first.calls.length, 1);
+    assert.equal(second.calls.length, 1);
   } finally {
     first.component.ngOnDestroy();
     second.component.ngOnDestroy();
