@@ -6935,3 +6935,26 @@ test('Angular 22 date-time picker required contracts are mapped to their isolate
   assert.equal(required.length, 21);
   assert.deepEqual(feature?.contracts.editorUnit, required);
 });
+
+test('Toolkit external query follow-up maps selected identity to a real Core route transition', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
+  const hash = 'cec541b061d63747c3f02aee7e1f6ac3584f47c03d72606748006c3a07acb46a';
+  const source = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
+    ?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-query-external-followup-button');
+  const scenario = 'should display and navigate to query details page on click 2';
+  const coreId = 'Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers';
+  const mappingEntry = group?.legacy.find(item => item.path === path)?.caseMappings.find(item => item.sourceScenario === scenario);
+  const feature = mapping.features.find(item => item.feature === 'Case query detail display and response policy');
+
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [hash, { active: 19, skipped: 0 }, 'mapped']);
+  assert.deepEqual([mappingEntry?.sourceLine, mappingEntry?.status], [257, 'mapped']);
+  assert.ok(mappingEntry?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+  assert.ok(inventory.editorUnit.required.includes(coreId) && requiredSpecs.includes(coreId));
+  assert.ok(feature?.contracts.editorUnit.includes(coreId));
+  assert.match(group?.rationale ?? '', /public-wrapper router harness/);
+});

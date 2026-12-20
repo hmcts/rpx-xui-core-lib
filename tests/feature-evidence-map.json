@@ -7095,7 +7095,8 @@
           "Query details public composition emits false and returns false when the last child is a response message",
           "Query details public composition allows a final follow-up for configured jurisdictions and retains the awaiting decision elsewhere",
           "Query details public composition shows the back link on a query detail route and hides it on response and follow-up routes",
-          "Query details public composition stops applying case jurisdiction changes after the component is destroyed"
+          "Query details public composition stops applying case jurisdiction changes after the component is destroyed",
+          "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers"
         ]
       }
     },
