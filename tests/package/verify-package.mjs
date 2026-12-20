@@ -406,8 +406,46 @@ try {
       await run('angular-cohort-install', [yarn, 'install', '--immutable'], uiConsumer);
       assert.equal(await readFile(join(uiConsumer, 'yarn.lock'), 'utf8'), lock);
       if (angular22) {
+        const packedRoot = join(uiConsumer, 'node_modules/@hmcts/rpx-xui-core-lib');
+        const packedManifest = JSON.parse(await readFile(join(packedRoot, 'package.json'), 'utf8'));
+        const pickerEntry = packedManifest.exports['./case/datetime-picker-v22'];
+        assert.deepEqual(pickerEntry, {
+          types: './case/datetime-picker-v22/index.d.ts',
+          default: './fesm2022/hmcts-rpx-xui-core-lib-case-datetime-picker-v22.mjs'
+        });
+        const pickerDeclarations = await readFile(join(packedRoot, pickerEntry.types), 'utf8');
+        const pickerRuntime = await readFile(join(packedRoot, pickerEntry.default), 'utf8');
+        assert.doesNotMatch(pickerDeclarations, /@ngxmc\/datetime-picker|NgxMat/,
+          'The Angular 22 picker declarations must not expose the Angular 20-only picker');
+        assert.doesNotMatch(pickerRuntime, /@ngxmc\/datetime-picker|NgxMat/,
+          'The Angular 22 picker runtime must not load the Angular 20-only picker');
+        await assert.rejects(stat(join(uiConsumer, 'node_modules/@ngxmc/datetime-picker')), { code: 'ENOENT' },
+          'The Angular 22 cohort must compile without installing the Angular 20-only picker');
+        await writeFile(join(uiConsumer, 'loading-host/main.ts'), `
+          import { Component, provideZonelessChangeDetection } from '@angular/core';
+          import { bootstrapApplication } from '@angular/platform-browser';
+          import { FormControl } from '@angular/forms';
+          import { DatetimePickerModule } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-v22';
+          @Component({
+            selector: 'consumer-picker-cohort',
+            standalone: true,
+            imports: [DatetimePickerModule],
+            template: '<main><ccd-datetime-picker [dateControl]="control"></ccd-datetime-picker></main>'
+          })
+          class ConsumerPickerCohort {
+            control = new FormControl('2024-01-15T09:10:11.000');
+          }
+          bootstrapApplication(ConsumerPickerCohort, { providers: [provideZonelessChangeDetection()] });
+        `);
         await run('angular-cohort-compile', [join(uiConsumer, 'node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js'), '-p', 'loading-host/tsconfig.json', '--outDir', 'loading-dist'], uiConsumer);
         assert.ok((await stat(join(uiConsumer, 'loading-dist/main.js'))).isFile());
+        await writeFile(join(evidence, 'angular-22-picker-entry.json'), JSON.stringify({
+          export: pickerEntry,
+          declarationsExcludeNgxmc: true,
+          runtimeExcludesNgxmc: true,
+          ngxmcInstalled: false,
+          consumerCompile: 'passed'
+        }, null, 2) + '\n');
       } else {
         await run('angular-cohort-build', [join(uiConsumer, 'node_modules/@angular/cli/bin/ng.js'), 'build', 'loading-host'], uiConsumer);
         assert.ok((await stat(join(uiConsumer, 'loading-dist/browser/index.html'))).isFile());

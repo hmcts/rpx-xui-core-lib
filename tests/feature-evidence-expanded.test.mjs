@@ -6881,3 +6881,10 @@ test('Toolkit Markdown mappings distinguish supported and inconsistent source ou
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('Angular 22 date-time picker required contracts are mapped to their isolated package entry', () => {
+  const feature = mapping.features.find(item => item.feature === 'Angular 22 Core date-time picker entry');
+  const required = inventory.editorUnit.required.filter(id => id.startsWith('Angular 22 Core DateTimePicker rendered contracts '));
+  assert.equal(required.length, 12);
+  assert.deepEqual(feature?.contracts.editorUnit, required);
+});
