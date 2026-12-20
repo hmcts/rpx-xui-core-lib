@@ -1621,15 +1621,23 @@
         },
         {
           "path": "playwright_tests/tests/flag-writer.negative.spec.ts",
-          "disposition": "unassessed",
-          "sourceSpecSha256": "b6c7e479ba1a9162b03d6bc1cae249ba35a4e7a15395fac516c816731f03b1db",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "sourceSpecSha256": "43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "rationale": "All four active source assertions map to Core rendered contracts in toolkit-flag-writer-rendered-workflows. Keep partial because the real Toolkit leaf controls and host progression differ from Core's public wizard."
         },
         {
           "path": "playwright_tests/tests/flag-writer.positive.spec.ts",
-          "disposition": "unassessed",
-          "sourceSpecSha256": "c4d119c31b1eb29956eaaab9d606e0abab9ca9dd3769fcc08117c02362c3091c",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "sourceSpecSha256": "1abb337e45302b066e8d4f07150025fffc170a59e07166cd38754a7638b3d9b5",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "rationale": "Both active source assertions map to Core rendered contracts in toolkit-flag-writer-rendered-workflows. Keep partial because Toolkit's leaf form and submit boundary differ; Core tests the wizard's case-model update without transporting a service payload."
         },
         {
           "path": "playwright_tests/tests/identity-controls.positive.spec.ts",
@@ -62046,7 +62054,7 @@
       "legacy": [
         {
           "path": "playwright_tests/tests/flag-writer.positive.spec.ts",
-          "runner": "Toolkit Playwright at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Toolkit Playwright at current source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "1abb337e45302b066e8d4f07150025fffc170a59e07166cd38754a7638b3d9b5",
           "caseInventory": {
             "active": 2,
@@ -62073,7 +62081,7 @@
         },
         {
           "path": "playwright_tests/tests/flag-writer.negative.spec.ts",
-          "runner": "Toolkit Playwright at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Toolkit Playwright at current source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6",
           "caseInventory": {
             "active": 4,
@@ -62169,8 +62177,8 @@
       "disposition": "redesign",
       "rationale": "Verify the actual Core wizard through local synthetic case data rather than copying the Toolkit's leaf form or synthetic Continue rule.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/flag-writer.positive.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/flag-writer.negative.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/playwright_tests/tests/flag-writer.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/playwright_tests/tests/flag-writer.negative.spec.ts",
         "tests/editor/flag-writer-steps-host.ts",
         "tests/editor/runner.spec.mjs",
         "tests/contracts.json"

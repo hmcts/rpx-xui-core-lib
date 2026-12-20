@@ -2718,6 +2718,51 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit current FlagWriter source scenarios reuse the six rendered Core contracts without claiming leaf or host parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
+  const group = ledger.groups.find(item => item.id === 'toolkit-flag-writer-rendered-workflows');
+  const expected = [
+    {
+      path: 'playwright_tests/tests/flag-writer.positive.spec.ts',
+      hash: '1abb337e45302b066e8d4f07150025fffc170a59e07166cd38754a7638b3d9b5',
+      caseInventory: { active: 2, skipped: 0 },
+      mappings: [
+        ['selects a flag type and emits a valid selection event', 'mapped', 'selects Step-free access and moves the flag writer to comments'],
+        ['updates a requested flag to active with an explanation', 'partial', 'writes the activation reason to the case flag while retaining the original comment']
+      ]
+    },
+    {
+      path: 'playwright_tests/tests/flag-writer.negative.spec.ts',
+      hash: '43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6',
+      caseInventory: { active: 4, skipped: 0 },
+      mappings: [
+        ['requires a flag type and clears the error after a selection', 'mapped', 'requires a flag type and clears the rendered warning after a valid selection'],
+        ['reports unavailable flag reference data and prevents selection progression', 'partial', 'renders unavailable flag reference data with no flag type choices'],
+        ['requires a reason before rejecting a requested flag', 'mapped', 'requires a reason to reject a requested flag and clears the reason error after correction'],
+        ['external users cannot choose an internal flag or arbitrary update status', 'mapped', 'restricts external flag choices and records the required reason for making support inactive']
+      ]
+    }
+  ];
+  const expectedCoreTitles = expected.flatMap(item => item.mappings.map(([, , coreId]) => coreId));
+
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, revision);
+  for (const source of expected) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === source.path);
+    const evidence = group?.legacy.find(item => item.path === source.path);
+    assert.deepEqual([record?.disposition, record?.sourceSpecSha256, record?.caseInventory],
+      ['partial', source.hash, source.caseInventory]);
+    assert.deepEqual([evidence?.runner, evidence?.sourceSpecSha256, evidence?.caseInventory],
+      [`Toolkit Playwright at current source revision ${revision}`, source.hash, source.caseInventory]);
+    assert.deepEqual(evidence?.caseMappings.map(item => [item.sourceScenario, item.status, item.coreId]), source.mappings);
+  }
+  assert.deepEqual(group?.core.map(item => item.id.title).sort(), expectedCoreTitles.sort());
+  assert.ok(group?.core.every(contract => inventory.editorDrivers.required.some(required =>
+    required.projectName === contract.id.projectName && required.title === contract.id.title && required.file === contract.id.file
+  )));
+  assert.ok(group?.gaps.some(gap => /Toolkit leaf|host progression/.test(gap)));
+});
+
 test('Toolkit current case-flag writer maps the collection update and internal Welsh status-reason saves', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
