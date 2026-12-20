@@ -6293,10 +6293,15 @@ test('Toolkit FullAccessView keeps its historical inventory separate from two cu
   assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory, current?.disposition],
     ['9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45', { active: 83, skipped: 9 }, 'partial']);
   assert.equal(historical?.sourceSpecSha256, baseline?.sourceSpecSha256);
+  assert.deepEqual(historical?.scenarios.filter(scenario => /should (set error|not set error)/.test(scenario)), [
+    'should set error and emit value for non-401/403 status codes',
+    'should not set error or emit value for 401/403 status codes'
+  ]);
   assert.deepEqual(historical?.caseMappings.map(({ sourceScenario, sourceLine, status }) => [sourceScenario, sourceLine, status]),
     [
       ['should contain a print link', 1185, 'mapped'],
-      ['should not set error or emit value for 401/403 status codes', 978, 'partial']
+      ['should set error and emit value for non-401/403 status codes', 962, 'partial'],
+      ['should not set error or emit value for 401/403 status codes', 978, 'mapped']
     ]);
   assert.ok(historical?.caseMappings[0]?.coreIds.includes('Full-access case viewer rendered contracts links Print to the printer for the current case'));
   assert.equal(specialTabs?.sourceSpecSha256, current?.sourceSpecSha256);
