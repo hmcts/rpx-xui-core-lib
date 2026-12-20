@@ -2877,8 +2877,8 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 13);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 109);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 4);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 110);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 3);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 4);
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'mapped').length, 14);
@@ -2978,13 +2978,13 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     'Case flag priority migration contract preserves party order when multiple parties have no flags',
     'Case flag priority migration contract sorts each party flags by date without changing party order',
     'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary',
-    'Case flag type selection contracts restores a nested selection and its child choices on Previous'
+    'Case flag type selection contracts restores a nested selection and sibling choices on Previous'
   ];
   const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
   assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
   assert.equal(covered.length, 49);
-  assert.equal(covered.filter(item => item.status === 'mapped').length, 48);
-  assert.equal(covered.filter(item => item.status === 'partial').length, 1);
+  assert.equal(covered.filter(item => item.status === 'mapped').length, 49);
+  assert.equal(covered.filter(item => item.status === 'partial').length, 0);
   const selectFlagTypeSpec = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts';
   const selectFlagTypeCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === selectFlagTypeSpec);
   const skippedCachedTitle = selectFlagTypeCases.find(item => item.sourceScenario ===
@@ -3040,7 +3040,7 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   const deepPreviousMapping = selectFlagTypeCases.find(item => item.sourceScenario ===
     'should handle previous flag type selection correctly when path > 1');
   assert.deepEqual([deepPreviousMapping?.status, deepPreviousMapping?.coreId], [
-    'partial', 'Case flag type selection contracts restores a nested selection and its child choices on Previous'
+    'mapped', 'Case flag type selection contracts restores a nested selection and sibling choices on Previous'
   ]);
   const interpreterCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec.endsWith('search-language-interpreter.component.spec.ts'));
   assert.deepEqual(interpreterCases.slice(2, 10).map(item => item.coreId), [
@@ -3065,8 +3065,8 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     interpreterCases[index].coreId === 'Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden'));
   assert.ok(interpreterCases.slice(20, 23).every(item => item.status === 'mapped' &&
     item.coreId === 'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries'));
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 71);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 2);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 72);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 1);
   assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 3);
   const skippedInventory = group.legacy.flatMap(source => source.skippedScenarios.map(sourceScenario => `${source.path}\n${sourceScenario}`)).sort();
   const skippedCrosswalk = group.sourceCaseCrosswalk.filter(item => item.status === 'skipped')
