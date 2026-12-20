@@ -1069,7 +1069,10 @@
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
               "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
-              "caseInventory": { "active": 16, "skipped": 0 },
+              "caseInventory": {
+                "active": 16,
+                "skipped": 0
+              },
               "disposition": "mapped",
               "rationale": "The 13 unchanged source cases retain their existing evidence. Three added cases exercise direct public service dispatch for All, Judicial and the four individual worker roles. Consumer and owner acceptance remain open."
             },
@@ -60347,7 +60350,7 @@
     {
       "id": "toolkit-case-state-multi-select",
       "family": "toolkit",
-      "contract": "Current Toolkit CaseStateMultiSelect behavior is covered through the Core Workbasket entry and public state selector.",
+      "contract": "Toolkit CaseStateMultiSelect source behavior is directly exercised by the Core Workbasket component spec.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
@@ -60373,82 +60376,82 @@
             {
               "sourceScenario": "displays Any for an empty selection",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent shows Any for an empty selection and starts collapsed"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "uses a labelled fieldset for the state selection actions",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent uses a labelled fieldset for the selection actions"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "keeps the panel open and emits each selected state",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent keeps the panel open and emits each selected state"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "selects all states and disables Select All",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent selects all states and disables Select All"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "unselects all states and returns the trigger to Any",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent unselects all states and returns the trigger to Any"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "selects a state when its label is clicked and keeps the panel open",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent selects a state when its label is clicked and keeps the panel open"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "keeps the panel open when a real pointer click starts on a label",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent keeps the panel open when a pointer interaction starts on a label"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "closes immediately when focus moves outside the control",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent closes immediately when focus moves outside the control"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "closes on Escape and returns focus to the trigger",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent closes on Escape and returns focus to the trigger"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             },
             {
               "sourceScenario": "does not open when disabled",
               "coreIds": [
-                "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+                "CaseStateMultiSelectComponent does not open when disabled and disables both selection actions"
               ],
               "status": "mapped",
-              "note": "The Core entry contract renders the public CaseStateMultiSelect inside Workbasket and asserts this behavior."
+              "note": "A dedicated Core component assertion directly exercises this source behavior through the exported Workbasket filters module."
             }
           ]
         }
@@ -60456,16 +60459,52 @@
       "core": [
         {
           "lane": "editorUnit",
-          "id": "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract"
+          "id": "CaseStateMultiSelectComponent shows Any for an empty selection and starts collapsed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent uses a labelled fieldset for the selection actions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent keeps the panel open and emits each selected state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent selects all states and disables Select All"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent unselects all states and returns the trigger to Any"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent selects a state when its label is clicked and keeps the panel open"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent keeps the panel open when a pointer interaction starts on a label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent closes immediately when focus moves outside the control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent closes on Escape and returns focus to the trigger"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseStateMultiSelectComponent does not open when disabled and disables both selection actions"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
       ],
       "disposition": "reuse",
-      "rationale": "The upstream source spec is newly added in Toolkit master. Core behavior for all ten direct component cases is covered by the rendered Workbasket entry contract and passed in the combined #370-head full suite; consumer-host integration remains a separate gate.",
+      "rationale": "The CaseStateMultiSelect implementation already exists in Core. The module exports it directly and a dedicated Core spec now maps each of the ten active Toolkit scenarios to a corresponding assertion. This proves the component contract inside Core, not consumer-host adoption.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core capability maintainers",
@@ -60474,7 +60513,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The parent Workbasket spec also includes DatePickerRange integration; those cases are mapped separately in toolkit-date-picker-range."
+        "The parent Workbasket spec also includes DatePickerRange integration; those cases are mapped separately in toolkit-date-picker-range.",
+        "The direct Core component suite does not prove consumer-host integration or application adoption."
       ]
     },
     {
