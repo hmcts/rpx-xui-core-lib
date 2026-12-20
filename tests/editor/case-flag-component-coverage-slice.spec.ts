@@ -664,21 +664,22 @@ describe('Case flag type selection contracts', () => {
     }
   });
 
-  it('restores a nested selection and its child choices on Previous', () => {
-    const selectedChild = flagType('Hearing support', 'LEAF001', ['Root', 'Adjustments', 'Forms']);
-    const alternateChild = flagType('Communication support', 'LEAF002', ['Root', 'Adjustments', 'Forms']);
-    const grandparent = flagType('Forms', 'FORMS001', ['Root', 'Adjustments'], [selectedChild, alternateChild]);
-    const parent = flagType('Adjustments', 'PARENT001', ['Root'], [grandparent]);
+  it('restores a nested selection and sibling choices on Previous', () => {
+    const firstChild = flagType('Guidance on forms', 'LEAF001', ['Root', 'Adjustments', 'Forms']);
+    const secondChild = flagType('Support filling in forms', 'LEAF002', ['Root', 'Adjustments', 'Forms']);
+    const selectedNested = flagType('Forms', 'FORMS001', ['Root', 'Adjustments'], [firstChild, secondChild]);
+    const alternateNested = flagType('Communication support', 'COMM001', ['Root', 'Adjustments']);
+    const parent = flagType('Adjustments', 'PARENT001', ['Root'], [selectedNested, alternateNested]);
     const root = flagType('Root', 'ROOT', [], [parent]);
-    const component = selectType(root, selectedChild, false);
-    component.cachedFlagType = grandparent;
+    const component = selectType(root, selectedNested, false);
+    component.cachedFlagType = selectedNested;
     component.subJourneyIndex = 3;
 
     try {
       component.previous();
 
-      expect(component.selectedFlagType).toBe(grandparent);
-      expect(component.flagTypes).toEqual([selectedChild, alternateChild]);
+      expect(component.formGroup.get(CaseFlagFormFields.FLAG_TYPE)?.value).toBe(selectedNested);
+      expect(component.flagTypes).toEqual([selectedNested, alternateNested]);
       expect(component.subJourneyIndex).toBe(2);
     } finally {
       component.ngOnDestroy();
