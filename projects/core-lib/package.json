@@ -167,7 +167,7 @@
     "@dr.pogodin/csurf": "^1.17.1",
     "connect-redis": "^9.0.0",
     "debug": "^4.4.3",
-    "dexie": "4.4.7",
+    "dexie": "^4.4.4",
     "joi": "^18.3.2",
     "jwt-decode": "^4.0.0",
     "luxon": "2.5.2",
