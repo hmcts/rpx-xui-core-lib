@@ -7973,15 +7973,16 @@
           }
         ],
         "editorUnit": [
-          "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
-          "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value",
-          "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators",
-          "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form",
           "DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format",
-          "DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle",
+          "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form",
           "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
           "DateTimePicker rendered migration contracts applies the current date format when the picker opens",
-          "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar"
+          "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar",
+          "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators",
+          "DateTimePicker rendered migration contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name",
+          "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+          "DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle",
+          "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
         ]
       }
     },
@@ -8839,7 +8840,9 @@
           "Angular 22 Core DateTimePicker rendered contracts normalizes a valid focusOut value to the saved ISO date-time form value",
           "Angular 22 Core DateTimePicker rendered contracts updates its registered form value as the user types",
           "Angular 22 Core DateTimePicker rendered contracts formats a confirmed calendar selection with custom separators",
-          "Angular 22 Core DateTimePicker rendered contracts discards draft date and time changes when cancelled or dismissed with Escape"
+          "Angular 22 Core DateTimePicker rendered contracts discards draft date and time changes when cancelled or dismissed with Escape",
+          "Angular 22 Core DateTimePicker rendered contracts emits the applied picker value without reformatting the input",
+          "Angular 22 Core DateTimePicker rendered contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name"
         ]
       }
     }

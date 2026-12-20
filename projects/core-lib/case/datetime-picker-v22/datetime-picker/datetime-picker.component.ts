@@ -1,6 +1,6 @@
 import { MAT_DATE_FORMATS, MatDateFormats } from '@angular/material/core';
 import { ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild, ViewEncapsulation } from '@angular/core';
 import { AbstractControl, FormControl, ValidationErrors, Validators } from '@angular/forms';
 import { Moment } from 'moment/moment';
 import { Subscription } from 'rxjs';
@@ -38,6 +38,9 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   public minError = false;
   public maxError = false;
   public dateTimeEntryFormat: string;
+  @Input() public caseFieldLabel = true;
+  /** Emits the normalized value on picker changes and when focus-out normalizes the input. */
+  @Output() public readonly dateChange = new EventEmitter<string>();
   public inputValue = '';
   public pickerOpen = false;
   public pickerSelection: Moment;
@@ -104,6 +107,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   */
   public valueChanged(): void {
     this.formatValueAndSetErrors();
+    this.dateChange.emit(this.dateControl.value);
   }
 
   public focusIn(): void {
@@ -113,7 +117,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   public focusOut(): void {
     // focus out needed to obtain errors (relevant to formatting)
     this.dateControl.markAsTouched();
-    this.formatValueAndSetErrors();
+    this.valueChanged();
   }
 
   public toggleClick(): void {
@@ -142,6 +146,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
     this.dateControl.markAsDirty();
     this.dateControl.markAsTouched();
     this.pickerOpen = false;
+    this.dateChange.emit(this.dateControl.value);
   }
 
   public pickerSelectionChanged(value: Moment): void {

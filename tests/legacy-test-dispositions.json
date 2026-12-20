@@ -1069,7 +1069,10 @@
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
               "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
-              "caseInventory": { "active": 16, "skipped": 0 },
+              "caseInventory": {
+                "active": 16,
+                "skipped": 0
+              },
               "disposition": "mapped",
               "rationale": "The 13 unchanged source cases retain their existing evidence. Three added cases exercise direct public service dispatch for All, Judicial and the four individual worker roles. Consumer and owner acceptance remain open."
             },
@@ -5666,7 +5669,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
               "disposition": "partial",
-              "rationale": "The current crosswalk maps 14 active cases, with three partial cases, two gaps and two skipped cases retained.",
+              "rationale": "The current crosswalk records 19 active cases: valid focusOut and picker event are mapped; the duplicate weak focusOut and CaseField-derived format remain partial; constructor-only and malformed-format remain gaps; two skipped source cases stay skipped.",
               "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
               "caseInventory": {
                 "active": 19,
@@ -55277,7 +55280,7 @@
     {
       "id": "toolkit-datetime-picker-rendered-parity",
       "family": "toolkit",
-      "contract": "Core renders DateTime and Date overlays, supports explicit open and format refresh, multi-year navigation, min/max disabling, date/seconds selection and valid focusOut normalization; constructor-only and malformed-format behavior remain gaps, while CaseField-derived format and source event emission remain partial.",
+      "contract": "Core renders DateTime and Date overlays, supports explicit open and format refresh, multi-year navigation, min/max disabling, date/seconds selection and valid focusOut normalization with dateChange output; constructor-only and malformed-format behavior remain gaps, while CaseField-derived format and duplicate weak focusOut remain partial.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
@@ -55484,8 +55487,8 @@
               "coreIds": [
                 "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
               ],
-              "status": "partial",
-              "note": "Core asserts normalized dateControl and owner-form values, but this current Toolkit case additionally requires dateChange.emit; Core exposes no equivalent output."
+              "status": "mapped",
+              "note": "Core asserts the normalized dateControl and owner-form values and emits the formatted dateChange payload on valid focusOut."
             },
             {
               "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
@@ -55546,13 +55549,25 @@
             "title": "Toolkit date-time field exposes its configured format in the accessible description",
             "file": "tests/browser/editor-date/date-time.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker rendered migration contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts emits the applied picker value without reformatting the input"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reference",
-      "rationale": "Core tests cover current Toolkit source for accessible name/format description, explicit picker open, focus/open refresh, date-only and DateTime selection, inclusive min/max, year/month navigation, Monday-first headings, seconds and custom formatting. The CaseField-derived format scenario remains partial: Toolkit only checks that an input exists after reinitialization, while Core refresh tests mutate the host format directly. The current source dateChange.emit assertion is also partial because Core has no equivalent output; constructor-only creation and malformed-format handling remain gaps. The duplicate weak focusOut assertion and two source xit cases are not overclaimed.",
+      "rationale": "Core tests cover current Toolkit source for accessible name/format description, explicit picker open, focus/open refresh, date-only and DateTime selection, inclusive min/max, year/month navigation, Monday-first headings, seconds and custom formatting. The CaseField-derived format scenario remains partial: Toolkit only checks that an input exists after reinitialization, while Core refresh tests mutate the host format directly. constructor-only creation and malformed-format handling remain gaps. The duplicate weak focusOut assertion and two source xit cases are not overclaimed.",
       "evidence": [
         "tests/editor/datetime-editor.spec.ts",
         "tests/contracts.json",
@@ -55567,7 +55582,6 @@
       "gaps": [
         "Constructor-only creation without a rendered host remains untested as a distinct Core contract.",
         "Malformed-format source behavior remains a gap.",
-        "The current valid focusOut source case also requires dateChange.emit; Core currently updates its dateControl and parent form but exposes no matching output.",
         "The duplicate empty-focusOut source assertion remains weak because it does not assert the component result.",
         "The CaseField-derived format source scenario weakly asserts only input existence after reinitialization; Core refresh contracts mutate the host format directly and do not establish this path."
       ],

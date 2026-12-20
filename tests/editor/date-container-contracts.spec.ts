@@ -135,7 +135,7 @@ describe('Date container public composition', () => {
     const label = root.querySelector(`#${input.getAttribute('aria-labelledby')}`);
     const description = root.querySelector(`#${input.getAttribute('aria-describedby')}`);
 
-    expect(input.getAttribute('aria-label')).toBeNull();
+    expect(input.getAttribute('aria-label')).toBe('Event date');
     expect(label?.textContent).toContain('Event date');
     expect(description?.textContent).not.toContain('| rpxTranslate');
     expect(description?.textContent).toContain('DD/MM/YYYY HH:mm');

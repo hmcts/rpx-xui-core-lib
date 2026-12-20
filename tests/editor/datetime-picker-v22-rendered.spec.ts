@@ -14,6 +14,7 @@ import { CoreDateTimeFirstErrorPipe, resolveCoreDateTimeFirstError } from '../..
 import { FirstErrorPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/utils/first-error.pipe';
 import { CaseField, FieldType, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import moment from 'moment';
 import { of } from 'rxjs';
 import 'moment/locale/en-gb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -50,7 +51,7 @@ afterEach(() => {
   translatedLabels.clear();
 });
 
-async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min: Date; max: Date }) {
+async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min: Date; max: Date }, caseFieldLabel = true, invalid = false) {
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatDatepickerModule, OverlayModule, A11yModule],
     declarations: [DatetimePickerComponent, CoreDateTimePanelComponent, CoreDateTimeFirstErrorPipe, TranslatePipe],
@@ -69,6 +70,11 @@ async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min
   });
   host.caseField = caseField;
   host.formGroup = new FormGroup({ eventDate: new FormControl(caseField.value) });
+  host.caseFieldLabel = caseFieldLabel;
+  if (invalid) {
+    host.dateControl.setErrors({ matDatetimePickerParse: true });
+    host.dateControl.markAsDirty();
+  }
   expect(host.caseField).toBe(caseField);
   fixture.detectChanges();
   await fixture.whenStable();
@@ -269,6 +275,8 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
 
   it('normalizes a valid focusOut value to the saved ISO date-time form value', async () => {
     const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(value => changes.push(value));
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;
     input.value = '23/11/2022 12:34:56';
     input.dispatchEvent(new Event('input'));
@@ -276,6 +284,25 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     current.detectChanges();
     expect(host.dateControl.value).toBe('2022-11-23T12:34:56.000');
     expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
+    expect(changes).toEqual(['2022-11-23T12:34:56.000']);
+  });
+
+  it('emits the applied picker value without reformatting the input', async () => {
+    const { host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(value => changes.push(value));
+    host.applyPickerSelection(moment('2024-01-20T09:10:14.000'));
+    expect(host.dateControl.value).toBe('2024-01-20T09:10:14.000');
+    expect(changes).toEqual(['2024-01-20T09:10:14.000']);
+  });
+
+  it('keeps the field label visible when caseFieldLabel is false and retains the input accessible name', async () => {
+    const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', undefined, false, true);
+    current.detectChanges();
+    expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim()).toBe('Event date');
+    expect(current.nativeElement.querySelector('.form-group-error')).toBeNull();
+    expect(current.nativeElement.querySelector('.error-message')).toBeNull();
+    expect(current.nativeElement.querySelector('input')?.getAttribute('aria-label')).toBe('Event date');
   });
 
   it('updates its registered form value as the user types', async () => {

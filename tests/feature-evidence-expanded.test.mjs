@@ -6319,9 +6319,9 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assertMapped('should set the correct maximum and minimum', [dateIds[3]]);
   const validFocusOut = mappingFor('should set the correct formatted value in dateControl on focusOut', 0);
   const duplicateFocusOut = mappingFor('should set the correct formatted value in dateControl on focusOut', 1);
-  assert.equal(validFocusOut.status, 'partial');
+  assert.equal(validFocusOut.status, 'mapped');
   assert.deepEqual(validFocusOut.coreIds, [focusOutId]);
-  assert.match(validFocusOut.note, /dateChange\.emit/);
+  assert.match(validFocusOut.note, /dateChange payload/);
   assert.equal(duplicateFocusOut.status, 'partial');
   assert.deepEqual(duplicateFocusOut.coreIds, []);
   assert.equal(mappings.filter(item => item.status === 'gap').length, 2);
@@ -6347,7 +6347,7 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assert.match(spec, /await userEvent\.click\(confirm\)/);
   assert.match(overlaySpec, /selects a year, month and day from the visible multi-year picker/);
   assert.match(overlaySpec, /opens a date-only field without a time panel/);
-  assert.match(group?.rationale ?? '', /CaseField-derived format scenario remains partial.*source dateChange\.emit assertion is also partial/i);
+  assert.match(group?.rationale ?? '', /CaseField-derived format scenario remains partial.*duplicate weak focusOut assertion/i);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -6885,6 +6885,6 @@ test('Toolkit Markdown mappings distinguish supported and inconsistent source ou
 test('Angular 22 date-time picker required contracts are mapped to their isolated package entry', () => {
   const feature = mapping.features.find(item => item.feature === 'Angular 22 Core date-time picker entry');
   const required = inventory.editorUnit.required.filter(id => id.startsWith('Angular 22 Core DateTimePicker rendered contracts '));
-  assert.equal(required.length, 14);
+  assert.equal(required.length, 16);
   assert.deepEqual(feature?.contracts.editorUnit, required);
 });

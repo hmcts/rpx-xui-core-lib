@@ -35,7 +35,7 @@ class ErrorPipe implements PipeTransform { transform(value: unknown) { return va
 let fixture: ReturnType<typeof TestBed.createComponent<DatetimePickerComponent>> | undefined;
 afterEach(() => { fixture?.destroy(); fixture = undefined; });
 
-async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min: Date; max: Date }) {
+async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min: Date; max: Date }, caseFieldLabel = true, invalid = false) {
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule, MatButtonModule, NgxMatDatepickerActions, NgxMatDatepickerApply,
       NgxMatDatepickerInput, NgxMatDatepickerToggle, NgxMatDatetimepicker],
@@ -55,6 +55,11 @@ async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min
   });
   host.caseField = caseField;
   host.formGroup = new FormGroup({ eventDate: new FormControl(caseField.value) });
+  host.caseFieldLabel = caseFieldLabel;
+  if (invalid) {
+    host.dateControl.setErrors({ matDatetimePickerParse: true });
+    host.dateControl.markAsDirty();
+  }
   expect(host.caseField).toBe(caseField);
   fixture.detectChanges();
   await fixture.whenStable();
@@ -209,12 +214,24 @@ describe('DateTimePicker rendered migration contracts', () => {
 
   it('normalizes a valid focusOut value to the saved ISO date-time form value', async () => {
     const { fixture: current, host } = await mount();
+    const changes: string[] = [];
+    host.dateChange.subscribe(value => changes.push(value));
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;
     input.value = '23/11/2022 12:34:56';
     input.dispatchEvent(new Event('focusout'));
     current.detectChanges();
     expect(host.dateControl.value).toBe('2022-11-23T12:34:56.000');
     expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
+    expect(changes).toEqual(['2022-11-23T12:34:56.000']);
+  });
+
+  it('keeps the field label visible when caseFieldLabel is false and retains the input accessible name', async () => {
+    const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', undefined, false, true);
+    current.detectChanges();
+    expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim()).toBe('Event date');
+    expect(current.nativeElement.querySelector('.form-group-error')).toBeNull();
+    expect(current.nativeElement.querySelector('.error-message')).toBeNull();
+    expect(current.nativeElement.querySelector('input')?.getAttribute('aria-label')).toBe('Event date');
   });
 
   it('formats a confirmed calendar selection with custom separators', async () => {

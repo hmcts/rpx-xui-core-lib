@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { EventEmitter } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { of, Subject, throwError } from 'rxjs';
 import { CollectionCreateCheckerService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/collection/collection-create-checker.service';
@@ -80,11 +81,14 @@ describe('Editor low-coverage behavior contracts', () => {
       momentFormat: 'YYYY-MM-DD',
       dateTimeEntryFormat: 'YYYY-MM-DD',
       dateControl: new FormControl(''),
+      dateChange: new EventEmitter<string>(),
       inputElement: { nativeElement: { value: '' } },
       ngxMatDateFormats: { parse: { dateInput: '' }, display: { dateInput: '' } }
     }) as DatetimePickerComponent;
     const min = new Date('1900-01-01T00:00:00.000Z');
     const max = new Date('2100-01-01T00:00:00.000Z');
+    const changes: string[] = [];
+    picker.dateChange.subscribe((value: string) => changes.push(value));
 
     expect(picker.minDate({ field_type: { min } } as never)).toEqual(min);
     expect(picker.maxDate({ field_type: { max } } as never)).toEqual(max);
@@ -101,6 +105,7 @@ describe('Editor low-coverage behavior contracts', () => {
     picker.inputElement.nativeElement.value = '';
     picker.valueChanged();
     expect(picker.dateControl.value).toBe('');
+    expect(changes).toEqual(['2024-02-29', 'not a date', '']);
 
     picker.dateTimeEntryFormat = 'DD/MM/YYYY';
     picker.focusIn();
