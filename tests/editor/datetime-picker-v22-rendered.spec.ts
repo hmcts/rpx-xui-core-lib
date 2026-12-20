@@ -135,7 +135,7 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     const panel = overlay();
     expect(panel.querySelector('mat-calendar')).not.toBeNull();
     expect(panel.querySelector('input[aria-label="Hour"]')).not.toBeNull();
-    expect(panel.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull();
+    expect(panel.querySelector('dialog[aria-modal="true"]')).not.toBeNull();
     expect(panel.contains(document.activeElement)).toBe(true);
     expect(current.nativeElement.querySelector('#pickerOpener')?.getAttribute('aria-expanded')).toBe('true');
   });
@@ -205,7 +205,7 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     const { fixture: current } = await mount();
     await openPicker(current);
     const panel = overlay();
-    const dialog = panel.querySelector('[role="dialog"][aria-modal="true"]') as HTMLElement;
+    const dialog = panel.querySelector('dialog[aria-modal="true"]') as HTMLElement;
     expect(dialog).not.toBeNull();
     for (let index = 0; index < 12; index++) {
       await userEvent.keyboard('{Tab}');

@@ -1,4 +1,6 @@
 .core-date-time-panel {
+  position: relative;
+  inset: auto;
   display: grid;
   grid-template-columns: minmax(280px, 1fr) minmax(120px, auto);
   align-items: start;
@@ -7,6 +9,9 @@
   padding: 1rem;
   border: 1px solid #b1b4b6;
   background: #fff;
+  color: inherit;
+  font: inherit;
+  margin: 0;
 
   &__time {
     display: grid;

@@ -1,6 +1,6 @@
-<section class="core-date-time-panel" role="dialog" aria-modal="true"
-         [attr.aria-label]="(showTimeControls ? 'Choose date and time' : 'Choose date') | rpxTranslate"
-         cdkTrapFocus cdkTrapFocusAutoCapture>
+<dialog open class="core-date-time-panel" aria-modal="true"
+        [attr.aria-label]="(showTimeControls ? 'Choose date and time' : 'Choose date') | rpxTranslate"
+        cdkTrapFocus cdkTrapFocusAutoCapture>
   <mat-calendar
     [selected]="selectedDate"
     [startAt]="selectedDate"
@@ -8,8 +8,8 @@
     [minDate]="minimumDate"
     [maxDate]="maximumDate"
     (selectedChange)="dateSelected($event)"
-    (yearSelected)="yearSelected.emit($event)"
-    (monthSelected)="monthSelected.emit($event)">
+    (yearSelected)="yearPicked.emit($event)"
+    (monthSelected)="monthPicked.emit($event)">
   </mat-calendar>
 
   <fieldset *ngIf="showTimeControls" class="core-date-time-panel__time">
@@ -43,4 +43,4 @@
     <button type="button" (click)="cancel.emit()">{{'Cancel' | rpxTranslate}}</button>
     <button type="button" class="govuk-button" (click)="confirmSelection()">{{'Confirm' | rpxTranslate}}</button>
   </div>
-</section>
+</dialog>

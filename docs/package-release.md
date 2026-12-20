@@ -6,6 +6,8 @@ The migration delivery decision is to prepare a public npm package using GitHub 
 
 The package now has a separate `@hmcts/rpx-xui-core-lib/case/datetime-picker-v22` entry for the Core-owned date-time picker. Package admission verifies its declarations/runtime and compiles a minimal Angular 22.3 consumer, while the existing `case/editor-source` entry remains on the Angular 20 picker dependency. This proves the new entry can be consumed by the tested Angular 22 toolchain; it does not prove full editor-source or application compatibility with Angular 22. The v22 picker contract covers format-driven date/time fields, field bounds, keyboard/overlay behavior and date selection; unsupported legacy third-party presentation settings are not exposed.
 
+The `case/datetime-picker-shared` package subpath is an internal implementation seam used by Core's Angular 20 and Angular 22 picker entries. Consumers should import the picker entry they use, not this helper subpath; Core may change it without treating those helper exports as a supported application API.
+
 ## Required owner setup before any release
 
 The Core release owner and security owner must approve the exact version/tag, public exposure, supported peer cohort and rollback/deprecation policy. Before a GitHub Release is created, an administrator must:

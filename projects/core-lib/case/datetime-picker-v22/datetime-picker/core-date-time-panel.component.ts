@@ -23,8 +23,8 @@ export class CoreDateTimePanelComponent {
   @Output() public readonly selectedDateChange = new EventEmitter<Moment>();
   @Output() public readonly confirm = new EventEmitter<Moment>();
   @Output() public readonly cancel = new EventEmitter<void>();
-  @Output() public readonly yearSelected = new EventEmitter<Moment>();
-  @Output() public readonly monthSelected = new EventEmitter<Moment>();
+  @Output() public readonly yearPicked = new EventEmitter<Moment>();
+  @Output() public readonly monthPicked = new EventEmitter<Moment>();
 
   public get hourValue(): number {
     if (!this.selectedDate) {
@@ -35,7 +35,10 @@ export class CoreDateTimePanelComponent {
   }
 
   public get meridianValue(): 'AM' | 'PM' {
-    return this.selectedDate?.hour() >= 12 ? 'PM' : 'AM';
+    if (this.selectedDate && this.selectedDate.hour() >= 12) {
+      return 'PM';
+    }
+    return 'AM';
   }
 
   public dateSelected(value: Moment | null): void {

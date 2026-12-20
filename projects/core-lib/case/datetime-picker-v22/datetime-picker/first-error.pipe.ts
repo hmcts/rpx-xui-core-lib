@@ -24,7 +24,7 @@ export function resolveCoreDateTimeFirstError(errors: ValidationErrors | null): 
   if (firstKey === 'unsafeRichText') return 'The data entered is not valid for %FIELDLABEL%. Potentially unsafe HTML content is not allowed in this field';
   if (firstKey === 'minlength') return '%FIELDLABEL% is below the minimum length';
   if (firstKey === 'maxlength') return '%FIELDLABEL% exceeds the maximum length';
-  if (Object.prototype.hasOwnProperty.call(errors, 'matDatetimePickerParse')) {
+  if (Object.hasOwn(errors, 'matDatetimePickerParse')) {
     return 'The date entered is not valid. Please provide a valid date';
   }
 
@@ -42,12 +42,11 @@ export class CoreDateTimeFirstErrorPipe implements PipeTransform, OnDestroy {
     this.asyncPipe = new AsyncPipe(this.injector.get(ChangeDetectorRef));
   }
 
-  public transform(errors: ValidationErrors | null, fieldLabel?: string): string {
-    const label = fieldLabel || 'Field';
+  public transform(errors: ValidationErrors | null, fieldLabel = 'Field'): string {
     const errorMessage = resolveCoreDateTimeFirstError(errors);
     if (!errorMessage) return '';
 
-    const translation = this.translationService.getTranslation$(label).pipe(
+    const translation = this.translationService.getTranslation$(fieldLabel).pipe(
       switchMap(translatedLabel => this.translationService.getTranslationWithReplacements$(errorMessage, { FIELDLABEL: translatedLabel }))
     );
     return this.asyncPipe.transform(translation);

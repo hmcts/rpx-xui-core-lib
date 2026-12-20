@@ -51,8 +51,8 @@
           [showSeconds]="showSeconds"
           [useMeridian]="enableMeridian"
           (selectedDateChange)="pickerSelectionChanged($event)"
-          (yearSelected)="yearSelected($event)"
-          (monthSelected)="monthSelected($event)"
+          (yearPicked)="yearSelected($event)"
+          (monthPicked)="monthSelected($event)"
           (confirm)="applyPickerSelection($event)"
           (cancel)="cancelPicker()">
         </ccd-core-date-time-panel>
