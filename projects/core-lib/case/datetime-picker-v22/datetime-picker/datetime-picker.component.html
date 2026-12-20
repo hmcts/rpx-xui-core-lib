@@ -2,23 +2,23 @@
      [ngClass]="{'form-group-error': caseFieldLabel && dateControl && !dateControl.valid && dateControl.dirty}">
   <fieldset>
     <legend>
-      <span class="form-label" *ngIf="caseField.label && caseFieldLabel" [id]="id() + '-label'">{{caseField.label | rpxTranslate}}</span>
-      <span class="form-label" *ngIf="!caseFieldLabel" [id]="id() + '-label'">{{caseField.label}}</span>
+      <span class="form-label" *ngIf="caseField.label && caseFieldLabel" [id]="id() + '-label'">{{caseField | coreDateTimeFieldLabel}}</span>
+      <span class="form-label" *ngIf="!caseFieldLabel">{{caseField.label}}</span>
       <span class="form-hint" *ngIf="caseField.hint_text">{{caseField.hint_text | rpxTranslate}}</span>
       <ng-container *ngIf="caseFieldLabel">
-      <span class="error-message"
-            *ngIf="dateControl && dateControl.errors && dateControl.dirty && !(minError || maxError)">{{dateControl.errors | coreDateTimeFirstError:caseField.label}}</span>
-            <span class="error-message"
-            *ngIf="dateControl && dateControl.dirty && minError">{{'This date is older than the minimum date allowed' | rpxTranslate}}</span>
-            <span class="error-message"
-            *ngIf="dateControl && dateControl.dirty && maxError">{{'This date is later than the maximum date allowed' | rpxTranslate}}</span>
+        <span class="error-message"
+              *ngIf="dateControl && dateControl.errors && dateControl.dirty && !(minError || maxError)">{{dateControl.errors | coreDateTimeFirstError:caseField.label}}</span>
+        <span class="error-message"
+              *ngIf="dateControl && dateControl.dirty && minError">{{'This date is older than the minimum date allowed' | rpxTranslate}}</span>
+        <span class="error-message"
+              *ngIf="dateControl && dateControl.dirty && maxError">{{'This date is later than the maximum date allowed' | rpxTranslate}}</span>
       </ng-container>
     </legend>
     <div class="datepicker-container" cdkOverlayOrigin #pickerOrigin="cdkOverlayOrigin">
       <input class="govuk-input"
              #input
              [id]="id() + '-input'"
-             [attr.aria-labelledby]="caseField.label ? id() + '-label' : null"
+             [attr.aria-labelledby]="caseField.label && caseFieldLabel ? id() + '-label' : null"
              [attr.aria-label]="caseField.label | rpxTranslate"
              [attr.aria-describedby]="id() + '-format'"
              [attr.aria-invalid]="dateControl && !dateControl.valid && dateControl.dirty ? 'true' : null"

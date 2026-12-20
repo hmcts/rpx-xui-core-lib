@@ -11,9 +11,11 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { DatetimePickerComponentV22 as DatetimePickerComponent } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/datetime-picker.component';
 import { CoreDateTimePanelComponent } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/core-date-time-panel.component';
 import { CoreDateTimeFirstErrorPipe, resolveCoreDateTimeFirstError } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/first-error.pipe';
+import { CoreDateTimeFieldLabelPipe } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/field-label.pipe';
 import { FirstErrorPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/utils/first-error.pipe';
 import { CaseField, FieldType, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { RpxTranslatePipe } from '@hmcts/rpx-xui-core-lib/i18n';
 import moment from 'moment';
 import { of } from 'rxjs';
 import 'moment/locale/en-gb';
@@ -51,11 +53,16 @@ afterEach(() => {
   translatedLabels.clear();
 });
 
-async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min: Date; max: Date }, caseFieldLabel = true, invalid = false) {
+async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min: Date; max: Date }, caseFieldLabel = true, invalid = false, fieldOverrides: Partial<CaseField> = {}) {
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatDatepickerModule, OverlayModule, A11yModule],
-    declarations: [DatetimePickerComponent, CoreDateTimePanelComponent, CoreDateTimeFirstErrorPipe, TranslatePipe],
-    providers: [provideNoopAnimations(), { provide: MAT_DATE_LOCALE, useValue: 'en-GB' }, FormatTranslatorService]
+    declarations: [DatetimePickerComponent, CoreDateTimePanelComponent, CoreDateTimeFirstErrorPipe, CoreDateTimeFieldLabelPipe, TranslatePipe],
+    providers: [
+      provideNoopAnimations(),
+      { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },
+      FormatTranslatorService,
+      { provide: RpxTranslatePipe, useValue: { transform: (value: string) => translatedLabels.get(value) ?? value } }
+    ]
   }).compileComponents();
   fixture = TestBed.createComponent(DatetimePickerComponent);
   const host = fixture.componentInstance;
@@ -66,7 +73,8 @@ async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min
       id: 'DateTime',
       type: 'DateTime',
       ...(bounds ? { min: bounds.min, max: bounds.max } : {})
-    })
+    }),
+    ...fieldOverrides
   });
   host.caseField = caseField;
   host.formGroup = new FormGroup({ eventDate: new FormControl(caseField.value) });
@@ -152,6 +160,32 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(current.nativeElement.querySelector('#pickerOpener')?.getAttribute('aria-label'))
       .toBe('Dewis dyddiad ac amser');
     await expect(page.getByRole('button', { name: 'Dewis dyddiad ac amser' })).toBeVisible();
+  });
+
+  it('translates the label and optional suffix in the source field-label contract', async () => {
+    translatedLabels.set('Event date', 'Dyddiad y digwyddiad');
+    translatedLabels.set('Optional', 'Dewisol');
+    const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', undefined, true, false, { display_context: 'OPTIONAL' });
+    expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim())
+      .toBe('Dyddiad y digwyddiad (Dewisol)');
+    expect(current.nativeElement.querySelector('input')?.getAttribute('aria-labelledby')).toBe('eventDate-label');
+  });
+
+  it('keeps pre-translated optional labels and appends the translated suffix', async () => {
+    translatedLabels.set('Optional', 'Dewisol');
+    const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', undefined, true, false, {
+      label: 'Label already translated', isTranslated: true, display_context: 'OPTIONAL'
+    });
+    expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim())
+      .toBe('Label already translated (Dewisol)');
+  });
+
+  it('translates non-optional display contexts without adding a suffix', async () => {
+    translatedLabels.set('Label already translated', 'Label wedi ei gyfieithu');
+    const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', undefined, true, false, {
+      label: 'Label already translated', display_context: 'READONLY'
+    });
+    expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim()).toBe('Label wedi ei gyfieithu');
   });
 
   it('applies the current date format when the input receives focus', async () => {
@@ -386,20 +420,17 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
   });
 
   it('keeps the field label visible when caseFieldLabel is false and retains the input accessible name', async () => {
+    translatedLabels.set('Event date', 'Dyddiad y digwyddiad');
     const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', undefined, false, true);
     current.detectChanges();
     expect(current.nativeElement.querySelector('.form-label')?.textContent?.trim()).toBe('Event date');
     expect(current.nativeElement.querySelector('.form-group-error')).toBeNull();
     expect(current.nativeElement.querySelector('.error-message')).toBeNull();
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;
-    expect(input.getAttribute('aria-label')).toBe('Event date');
+    expect(input.getAttribute('aria-label')).toBe('Dyddiad y digwyddiad');
     const labelledBy = input.getAttribute('aria-labelledby');
-    expect(labelledBy).toBeTruthy();
-    const labels = current.nativeElement.querySelectorAll('.form-label') as NodeListOf<HTMLElement>;
-    const label = Array.from(labels)
-      .find(candidate => candidate.id === labelledBy);
-    expect(label?.textContent?.trim()).toBe('Event date');
-    await expect.element(page.getByRole('textbox', { name: 'Event date' })).toBeVisible();
+    expect(labelledBy).toBeNull();
+    await expect.element(page.getByRole('textbox', { name: 'Dyddiad y digwyddiad' })).toBeVisible();
   });
 
   it('updates its registered form value as the user types', async () => {

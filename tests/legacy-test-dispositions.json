@@ -55388,10 +55388,13 @@
               "sourceScenario": "should expose the field name as the accessible label and the entry format as its description",
               "sourceLine": 102,
               "coreIds": [
-                "Toolkit date-time field exposes its configured format in the accessible description"
+                "Toolkit date-time field exposes its configured format in the accessible description",
+                "Angular 22 Core DateTimePicker rendered contracts translates the label and optional suffix in the source field-label contract",
+                "Angular 22 Core DateTimePicker rendered contracts keeps pre-translated optional labels and appends the translated suffix",
+                "Angular 22 Core DateTimePicker rendered contracts translates non-optional display contexts without adding a suffix"
               ],
               "status": "mapped",
-              "note": "Core verifies the computed accessible name and configured format description; its aria-labelledby wiring differs from Toolkit aria-label/format-hint IDs."
+              "note": "Core verifies translated and pre-translated field labels, translated Optional suffixes, raw labels when caseFieldLabel is false, the accessible name and configured format description; its attribute wiring differs from Toolkit aria-label/format-hint IDs."
             },
             {
               "sourceScenario": "should set datetime format when input clicked",
@@ -55663,10 +55666,13 @@
           "sourceScenario": "should expose the field name as the accessible label and the entry format as its description",
           "sourceLine": 102,
           "coreIds": [
-            "Toolkit date-time field exposes its configured format in the accessible description"
+            "Toolkit date-time field exposes its configured format in the accessible description",
+            "Angular 22 Core DateTimePicker rendered contracts translates the label and optional suffix in the source field-label contract",
+            "Angular 22 Core DateTimePicker rendered contracts keeps pre-translated optional labels and appends the translated suffix",
+            "Angular 22 Core DateTimePicker rendered contracts translates non-optional display contexts without adding a suffix"
           ],
           "status": "mapped",
-          "note": "Core verifies the computed accessible name from aria-labelledby and the configured format description; its attribute wiring differs from Toolkit aria-label/format-hint IDs."
+          "note": "Core verifies translated and pre-translated field labels, translated Optional suffixes, raw labels when caseFieldLabel is false, the accessible name and configured format description; its attribute wiring differs from Toolkit aria-label/format-hint IDs."
         },
         {
           "sourceScenario": "should set datetime format when input clicked",

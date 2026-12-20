@@ -6426,7 +6426,12 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
     assert.deepEqual(mapped?.coreIds, ids, scenario);
   };
   assertMapped('should initialize with a date value', [renderedId]);
-  assertMapped('should expose the field name as the accessible label and the entry format as its description', [accessibleId]);
+  assertMapped('should expose the field name as the accessible label and the entry format as its description', [
+    accessibleId,
+    'Angular 22 Core DateTimePicker rendered contracts translates the label and optional suffix in the source field-label contract',
+    'Angular 22 Core DateTimePicker rendered contracts keeps pre-translated optional labels and appends the translated suffix',
+    'Angular 22 Core DateTimePicker rendered contracts translates non-optional display contexts without adding a suffix'
+  ]);
   assertMapped('should set datetime format when input clicked', [dateIds[1]]);
   assertMapped('should set datetime format when datetime picker opened', [dateIds[2]]);
   assertMapped('should open view when datetime picker opened', [dateIds[0]]);
@@ -7020,7 +7025,7 @@ test('Toolkit Markdown mappings distinguish supported and inconsistent source ou
 test('Angular 22 date-time picker required contracts are mapped to their isolated package entry', () => {
   const feature = mapping.features.find(item => item.feature === 'Angular 22 Core date-time picker entry');
   const required = inventory.editorUnit.required.filter(id => id.startsWith('Angular 22 Core DateTimePicker rendered contracts '));
-  assert.equal(required.length, 21);
+  assert.equal(required.length, 24);
   assert.deepEqual(feature?.contracts.editorUnit, required);
 });
 
