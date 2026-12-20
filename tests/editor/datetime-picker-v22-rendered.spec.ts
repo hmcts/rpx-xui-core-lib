@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Pipe, PipeTransform } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Component, Pipe, PipeTransform } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { A11yModule } from '@angular/cdk/a11y';
 import { TestBed } from '@angular/core/testing';
@@ -10,16 +10,24 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { DatetimePickerComponentV22 as DatetimePickerComponent } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/datetime-picker.component';
 import { CoreDateTimePanelComponent } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/core-date-time-panel.component';
-import { CoreDateTimeFirstErrorPipe } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/first-error.pipe';
+import { CoreDateTimeFirstErrorPipe, resolveCoreDateTimeFirstError } from '../../projects/core-lib/case/datetime-picker-v22/datetime-picker/first-error.pipe';
 import { CaseField, FieldType, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { of } from 'rxjs';
 import 'moment/locale/en-gb';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { userEvent } from 'vitest/browser';
 
 export const registered = true;
 
 const translatedLabels = new Map<string, string>();
+
+@Component({ template: '<span>{{ errors | coreDateTimeFirstError: fieldLabel }}</span>', standalone: false })
+class FirstErrorPipeHostComponent {
+  public errors: ValidationErrors | null = null;
+  public fieldLabel = 'Event date';
+}
 
 @Pipe({ name: 'rpxTranslate', standalone: false })
 class TranslatePipe implements PipeTransform {
@@ -29,9 +37,12 @@ class TranslatePipe implements PipeTransform {
 }
 
 let fixture: ReturnType<typeof TestBed.createComponent<DatetimePickerComponent>> | undefined;
+let firstErrorFixture: ReturnType<typeof TestBed.createComponent<FirstErrorPipeHostComponent>> | undefined;
 afterEach(() => {
   fixture?.destroy();
   fixture = undefined;
+  firstErrorFixture?.destroy();
+  firstErrorFixture = undefined;
   translatedLabels.clear();
 });
 
@@ -79,6 +90,37 @@ async function openPicker(fixtureRef: NonNullable<typeof fixture>): Promise<void
 }
 
 describe('Angular 22 Core DateTimePicker rendered contracts', () => {
+  it('retains editor-source first-error ordering and fallback messages', () => {
+    expect(resolveCoreDateTimeFirstError(null)).toBeNull();
+    expect(resolveCoreDateTimeFirstError({ required: true, pattern: true })).toBe('%FIELDLABEL% is required');
+    expect(resolveCoreDateTimeFirstError({ pattern: true, required: true }))
+      .toBe('The data entered is not valid for %FIELDLABEL%');
+    expect(resolveCoreDateTimeFirstError({ customRule: 'Custom validation message' })).toBe('Custom validation message');
+    expect(resolveCoreDateTimeFirstError({ customRule: 'ignored', matDatetimePickerParse: true }))
+      .toBe('The date entered is not valid. Please provide a valid date');
+  });
+
+  it('translates the field label before replacing it in the selected error message', async () => {
+    const translationService = {
+      getTranslation$: vi.fn((label: string) => of(label === 'Event date' ? 'Dyddiad y digwyddiad' : label)),
+      getTranslationWithReplacements$: vi.fn((phrase: string, replacements: { FIELDLABEL: string }) =>
+        of(phrase.replace('%FIELDLABEL%', replacements.FIELDLABEL)))
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule],
+      declarations: [FirstErrorPipeHostComponent, CoreDateTimeFirstErrorPipe],
+      providers: [{ provide: RpxTranslationService, useValue: translationService }]
+    }).compileComponents();
+    firstErrorFixture = TestBed.createComponent(FirstErrorPipeHostComponent);
+    firstErrorFixture.componentInstance.errors = { required: true, pattern: true };
+    firstErrorFixture.detectChanges();
+
+    expect(firstErrorFixture.nativeElement.querySelector('span')?.textContent)
+      .toBe('Dyddiad y digwyddiad is required');
+    expect(translationService.getTranslationWithReplacements$)
+      .toHaveBeenCalledWith('%FIELDLABEL% is required', { FIELDLABEL: 'Dyddiad y digwyddiad' });
+  });
+
   it('opens the Core-owned overlay through its accessible trigger', async () => {
     const { fixture: current } = await mount();
     expect(current.nativeElement.querySelector('#pickerOpener')?.getAttribute('aria-label')).toBe('Choose date and time');

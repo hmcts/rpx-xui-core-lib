@@ -1,4 +1,4 @@
-import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatDateFormats, ThemePalette } from '@angular/material/core';
+import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatDateFormats } from '@angular/material/core';
 import { MAT_MOMENT_DATE_ADAPTER_OPTIONS, MomentDateAdapter } from '@angular/material-moment-adapter';
 import { ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
@@ -10,6 +10,12 @@ import moment from 'moment';
 import { AbstractFormFieldComponent, CaseField, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CUSTOM_MOMENT_FORMATS } from './datetime-picker-utils';
 
+/**
+ * Picker-only Angular 22 entry. Supports calendar selection, field date bounds,
+ * format-driven hour/minute/second controls, meridian input and the documented
+ * keyboard/overlay behavior. It intentionally does not expose the legacy
+ * third-party spinner, touch UI, color or step-size settings.
+ */
 @Component({
   selector: 'ccd-datetime-picker',
   templateUrl: './datetime-picker.component.html',
@@ -35,15 +41,9 @@ import { CUSTOM_MOMENT_FORMATS } from './datetime-picker-utils';
 
 export class DatetimePickerComponentV22 extends AbstractFormFieldComponent implements OnInit, OnDestroy {
 
-  public showSpinners = true;
+  /** The v22 entry exposes the picker behavior implemented by its Core-owned panel. */
   public showSeconds = false;
-  public touchUi = false;
   public enableMeridian = false;
-  public stepHour = 1;
-  public stepMinute = 1;
-  public stepSecond = 1;
-  public color: ThemePalette = 'primary';
-  public disableMinute = true;
   public hideTime = true;
   public hideMinutes = true;
   public startView: 'month' | 'year' | 'multi-year' = 'month';
@@ -215,7 +215,6 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
       if (this.formatTranslationService.hasSeconds(dateTimePickerFormat)) {
         this.showSeconds = true;
         this.hideMinutes = false;
-        this.disableMinute = false;
         this.hideTime = false;
         if (!this.formatTranslationService.is24Hour(dateTimePickerFormat)) {
           this.enableMeridian = true;
@@ -231,7 +230,6 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
 
       if (this.formatTranslationService.hasMinutes(dateTimePickerFormat)) {
         this.hideMinutes = false;
-        this.disableMinute = false;
         this.hideTime = false;
         if (!this.formatTranslationService.is24Hour(dateTimePickerFormat)) {
           this.enableMeridian = true;

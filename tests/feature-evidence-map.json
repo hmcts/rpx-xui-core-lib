@@ -8826,6 +8826,8 @@
       "feature": "Angular 22 Core date-time picker entry",
       "contracts": {
         "editorUnit": [
+          "Angular 22 Core DateTimePicker rendered contracts retains editor-source first-error ordering and fallback messages",
+          "Angular 22 Core DateTimePicker rendered contracts translates the field label before replacing it in the selected error message",
           "Angular 22 Core DateTimePicker rendered contracts opens the Core-owned overlay through its accessible trigger",
           "Angular 22 Core DateTimePicker rendered contracts uses the translated accessible name for the date-time trigger",
           "Angular 22 Core DateTimePicker rendered contracts applies the current date format when the input receives focus",
