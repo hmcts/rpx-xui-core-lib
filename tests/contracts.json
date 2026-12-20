@@ -6092,6 +6092,7 @@
       "Case flag reference data migration contract requests party flags without Welsh requirement or external-only filtering when omitted",
       "Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails",
       "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
+      "Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled",
       "Case flag reference data migration contract returns null when reference-data endpoints are not configured",
       "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context",
       "Case flag summary migration contract displays the selected new flag in legal-representative Request Support context",
@@ -7927,6 +7928,7 @@
       "Toolkit FocusService parity looks up the configured target and focuses it when present",
       "Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href",
       "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href",
+      "Markdown named external link parity renders an anchor when Markdown link syntax is detected",
       "Fixed-choice writer editing contracts restores multiple saved fixed multiselect values in order and renders every declared option",
       "CommonLib service-message error rendering parity renders configuration error messages as literal text instead of parsing markup",
       "Address lookup migration contract should expect Country to be in welsh if Language and country code are welsh",
@@ -8032,7 +8034,21 @@
       "CurrentUserService Toolkit session contract accepts selectors over primitive store state",
       "Case flag writer collection contracts updates the selected Other flag and restores untouched details across both collections",
       "CommonLib composed public modules rendered parity mounts direct terms displays and share confirmation in one host",
-      "Judicial writer real control lifecycle returns undefined when direct display formatting receives a null judicial user"
+      "Judicial writer real control lifecycle returns undefined when direct display formatting receives a null judicial user",
+      "Angular 22 Core DateTimePicker rendered contracts retains editor-source first-error ordering and fallback messages",
+      "Angular 22 Core DateTimePicker rendered contracts translates the field label before replacing it in the selected error message",
+      "Angular 22 Core DateTimePicker rendered contracts opens the Core-owned overlay through its accessible trigger",
+      "Angular 22 Core DateTimePicker rendered contracts uses the translated accessible name for the date-time trigger",
+      "Angular 22 Core DateTimePicker rendered contracts applies the current date format when the input receives focus",
+      "Angular 22 Core DateTimePicker rendered contracts applies the current date format when the picker opens",
+      "Angular 22 Core DateTimePicker rendered contracts applies the field minimum and maximum dates to the rendered calendar",
+      "Angular 22 Core DateTimePicker rendered contracts keeps keyboard focus inside the picker dialog and restores it after dismissal",
+      "Angular 22 Core DateTimePicker rendered contracts discards the draft and restores input focus when the overlay backdrop is clicked",
+      "Angular 22 Core DateTimePicker rendered contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
+      "Angular 22 Core DateTimePicker rendered contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+      "Angular 22 Core DateTimePicker rendered contracts updates its registered form value as the user types",
+      "Angular 22 Core DateTimePicker rendered contracts formats a confirmed calendar selection with custom separators",
+      "Angular 22 Core DateTimePicker rendered contracts discards draft date and time changes when cancelled or dismissed with Escape"
     ]
   },
   "cookieBannerUnit": {

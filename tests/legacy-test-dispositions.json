@@ -497,13 +497,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
-          "disposition": "partial",
+          "disposition": "mapped",
           "sourceSpecSha256": "39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581",
           "caseInventory": {
             "active": 14,
             "skipped": 0
           },
-          "rationale": "The current-source date-window crosswalk maps malformed start plus future and expired finite windows. Other cases in the 14-case source file remain outside this crosswalk."
+          "rationale": "All 14 active assertions are cross-referenced across the date-window, public-role-fallback and component behavior groups. Core maps the observable outcomes rather than requiring CommonLib private helper names. This remains library-level evidence; consumer integration and owner acceptance are separate gates."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case-confirm/share-case-confirm.component.spec.ts",
@@ -1069,10 +1069,7 @@
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
               "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
-              "caseInventory": {
-                "active": 16,
-                "skipped": 0
-              },
+              "caseInventory": { "active": 16, "skipped": 0 },
               "disposition": "mapped",
               "rationale": "The 13 unchanged source cases retain their existing evidence. Three added cases exercise direct public service dispatch for All, Judicial and the four individual worker roles. Consumer and owner acceptance remain open."
             },
@@ -1621,15 +1618,23 @@
         },
         {
           "path": "playwright_tests/tests/flag-writer.negative.spec.ts",
-          "disposition": "unassessed",
-          "sourceSpecSha256": "b6c7e479ba1a9162b03d6bc1cae249ba35a4e7a15395fac516c816731f03b1db",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "sourceSpecSha256": "43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "rationale": "All four active source assertions map to Core rendered contracts in toolkit-flag-writer-rendered-workflows. Keep partial because the real Toolkit leaf controls and host progression differ from Core's public wizard."
         },
         {
           "path": "playwright_tests/tests/flag-writer.positive.spec.ts",
-          "disposition": "unassessed",
-          "sourceSpecSha256": "c4d119c31b1eb29956eaaab9d606e0abab9ca9dd3769fcc08117c02362c3091c",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "sourceSpecSha256": "1abb337e45302b066e8d4f07150025fffc170a59e07166cd38754a7638b3d9b5",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "rationale": "Both active source assertions map to Core rendered contracts in toolkit-flag-writer-rendered-workflows. Keep partial because Toolkit's leaf form and submit boundary differ; Core tests the wizard's case-model update without transporting a service payload."
         },
         {
           "path": "playwright_tests/tests/identity-controls.positive.spec.ts",
@@ -3905,7 +3910,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The two explicit self-labelled Markdown URL cases map to rendered Core contracts. The two named-link scenarios remain unmapped pending their own exact rendered or lifecycle crosswalk.",
+          "rationale": "The two explicit self-labelled Markdown URL cases and the detected named-link rendering case map to rendered Core contracts. The Markdown-without-link scenario remains unmapped because its source input is [Docs](https://example.com) but it expects plain Docs text, so that assertion is internally inconsistent.",
           "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
           "caseInventory": {
             "active": 4,
@@ -5208,7 +5213,7 @@
             "active": 12,
             "skipped": 0
           },
-          "rationale": "Nine exact source cases map to required Core service contracts, including the explicit welsh-required=N and service-ID-only default requests. Three remain partial: the construction smoke case, the required-Welsh filter combined with source defaults, and the external-only plus Welsh-disabled combination."
+          "rationale": "Ten exact source cases map to required Core service contracts, including the explicit welsh-required=N plus external-only=Y combination. Two remain partial: the construction smoke case and the required-Welsh filter combined with source defaults."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
@@ -11615,7 +11620,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
-          "runner": "Karma/Jasmine via ccd-case-ui-toolkit-lib test target at Toolkit master 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Karma/Jasmine via ccd-case-ui-toolkit-lib test target at current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "b5cbc36afa559544b88f9d04b010fd69269239a40a3515b53e0705906c1601a3",
           "caseInventory": {
             "active": 8,
@@ -11649,7 +11654,7 @@
                 "Readonly collection table public composition renders the source-shaped two-column simple rows through four public readers"
               ],
               "status": "partial",
-              "note": "Core now renders the source-shaped two-column fixture with exact headings, two rows and four public reader values. The source also checks initial sort widgets, expanded header and reader order, and vertical metadata; these remain outside this assertion.",
+              "note": "Core checks the source-shaped fixture, selected header labels and four public reader values, and now verifies both initially unsorted sort controls show the source upward indicator. Toolkit-only exact header count, expanded-row headers/reader order and vertical metadata remain outside this assertion.",
               "sourceLine": 148
             },
             {
@@ -11758,7 +11763,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Open evidence includes exact source simple-row headers and sort metadata, the second row null reader value, and raw reference text.",
+        "Open evidence includes the source exact header count, expanded-row headers/reader order, vertical metadata, the second-row null reader value, and raw reference text.",
         "Live consumer navigation, keyboard focus and accessibility are separate acceptance gates."
       ]
     },
@@ -16475,11 +16480,115 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
-          "runner": "Pinned original common baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "CommonLib Angular/Jasmine unit suite at master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "scenarios": [
-            "reversed dates are filtered with an indexed warning",
-            "malformed dates produce an indexed error",
-            "valid, missing-start, missing-end and unbounded dates remain visible"
+            "should show error message if start date or end date is not well formed",
+            "should filter out message if start date is in the future",
+            "should show message when no start date or end date provided",
+            "should show message when no start date provided",
+            "should show message when no end date provided",
+            "should filter out message if end date is in the past",
+            "should filter out message if start date is greater than end date",
+            "should filter out message if date format is wrong",
+            "should show error message if start date is greater than the end date"
+          ],
+          "sourceSpecSha256": "39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should show error message if start date or end date is not well formed",
+              "sourceLine": 230,
+              "coreIds": [
+                "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning"
+              ],
+              "status": "mapped",
+              "note": "Core rejects the malformed start date, suppresses the message and renders the same indexed warning."
+            },
+            {
+              "sourceScenario": "should filter out message if start date is in the future",
+              "sourceLine": 88,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+                  "feature": "service-messages",
+                  "file": "tests/browser/service-messages/service-messages.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The rendered Core contract excludes the future-window message and keeps the valid neighboring message visible."
+            },
+            {
+              "sourceScenario": "should show message when no start date or end date provided",
+              "sourceLine": 112,
+              "coreIds": [
+                "CommonLib service-message date-window parity renders messages with no date bounds or either single date bound"
+              ],
+              "status": "mapped",
+              "note": "Core renders the unbounded message in the source case."
+            },
+            {
+              "sourceScenario": "should show message when no start date provided",
+              "sourceLine": 126,
+              "coreIds": [
+                "CommonLib service-message date-window parity renders messages with no date bounds or either single date bound"
+              ],
+              "status": "mapped",
+              "note": "Core renders the end-only message in the source case."
+            },
+            {
+              "sourceScenario": "should show message when no end date provided",
+              "sourceLine": 141,
+              "coreIds": [
+                "CommonLib service-message date-window parity renders messages with no date bounds or either single date bound"
+              ],
+              "status": "mapped",
+              "note": "Core renders the start-only message in the source case."
+            },
+            {
+              "sourceScenario": "should filter out message if end date is in the past",
+              "sourceLine": 156,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+                  "feature": "service-messages",
+                  "file": "tests/browser/service-messages/service-messages.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The rendered Core contract excludes the message with an expired end date."
+            },
+            {
+              "sourceScenario": "should filter out message if start date is greater than end date",
+              "sourceLine": 172,
+              "coreIds": [
+                "CommonLib service-message date-window parity does not render a message when its start is later than its end and exposes the warning"
+              ],
+              "status": "mapped",
+              "note": "Core suppresses the reversed-window message and displays the indexed warning."
+            },
+            {
+              "sourceScenario": "should filter out message if date format is wrong",
+              "sourceLine": 188,
+              "coreIds": [
+                "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning"
+              ],
+              "status": "mapped",
+              "note": "Core rejects malformed start input and exposes the indexed warning; the source assertion checks only suppression."
+            },
+            {
+              "sourceScenario": "should show error message if start date is greater than the end date",
+              "sourceLine": 212,
+              "coreIds": [
+                "CommonLib service-message date-window parity does not render a message when its start is later than its end and exposes the warning"
+              ],
+              "status": "mapped",
+              "note": "Core renders the same start-greater-than-end warning and suppresses the message."
+            }
           ]
         },
         {
@@ -16588,6 +16697,92 @@
       ]
     },
     {
+      "id": "common-service-message-component-unit-parity",
+      "family": "common",
+      "contract": "ServiceMessages construction, role/date filtering and dismissal preserve the source unit behavior through Core public contracts.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
+          "runner": "CommonLib Angular/Jasmine unit suite at master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "sourceSpecSha256": "39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should get the service messages and filter according to roles",
+            "should add an item to the hidden message list"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "sourceLine": 68,
+              "coreIds": [
+                "filters messages by role and date, and persists a dismissal"
+              ],
+              "status": "mapped",
+              "note": "The Core unit contract constructs, initializes and exercises the public component; a separate construction-only assertion adds no behavior."
+            },
+            {
+              "sourceScenario": "should get the service messages and filter according to roles",
+              "sourceLine": 73,
+              "occurrence": 1,
+              "coreIds": [
+                "filters messages by role and date, and persists a dismissal"
+              ],
+              "status": "mapped",
+              "note": "Core proves the role-filtered public output; it does not require spying on the source private filtering helper."
+            },
+            {
+              "sourceScenario": "should get the service messages and filter according to roles",
+              "sourceLine": 80,
+              "occurrence": 2,
+              "coreIds": [
+                "filters messages by role and date, and persists a dismissal"
+              ],
+              "status": "mapped",
+              "note": "The duplicate source title is separately accounted for; Core proves the observable filtering result without spying on the private date helper."
+            },
+            {
+              "sourceScenario": "should add an item to the hidden message list",
+              "sourceLine": 205,
+              "coreIds": [
+                "filters messages by role and date, and persists a dismissal"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the message is hidden and its dismissal persists in the session cookie."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "filters messages by role and date, and persists a dismissal"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/service-messages"
+      ],
+      "disposition": "reuse",
+      "rationale": "Existing direct Core service-message contracts cover the source-visible construction, role/date filtering and dismissal outcomes. Assertions about CommonLib private helper invocation are represented by the public observable result instead of requiring matching internals.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
+        "tests/service-messages/service-messages.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This unit mapping does not certify the complete consuming-application FeatureToggleService wiring or owner acceptance."
+      ]
+    },
+    {
       "id": "common-service-message-public-role-fallback",
       "family": "common",
       "contract": "A single public service message may be shown before user roles load when its role pattern is .+; multiple messages still require a role match.",
@@ -16601,11 +16796,11 @@
             "skipped": 0
           },
           "scenarios": [
-            "allow message through if userRoles is empty and roles is .+"
+            "should allow message through if userRoles is empty and roles is .+"
           ],
           "caseMappings": [
             {
-              "sourceScenario": "allow message through if userRoles is empty and roles is .+",
+              "sourceScenario": "should allow message through if userRoles is empty and roles is .+",
               "sourceLine": 249,
               "coreIds": [
                 "a single public message can display before roles load, but multiple messages require a role match"
@@ -59121,11 +59316,11 @@
     {
       "id": "toolkit-markdown-same-origin-link-parity",
       "family": "toolkit",
-      "contract": "Core Markdown rendering links a same-origin URL and leaves a blocked-origin URL as text when each label matches its destination; the other pinned scenarios remain explicit gaps.",
+      "contract": "Core Markdown rendering links a same-origin URL and a detected named Markdown destination while leaving a blocked-origin equal-label URL as text; the inconsistent no-link source expectation remains open.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
-          "runner": "Jasmine/TestBed at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Jasmine/TestBed at current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
           "caseInventory": {
             "active": 4,
@@ -59157,15 +59352,17 @@
             },
             {
               "sourceScenario": "should render markdown link text as anchor when markdown links are detected in content",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "coreIds": [
+                "Markdown named external link parity renders an anchor when Markdown link syntax is detected"
+              ],
+              "status": "mapped",
+              "note": "Core renders the source-shaped [Docs](https://example.com) input through the public Markdown component and asserts the resulting anchor href and visible label."
             },
             {
               "sourceScenario": "should render markdown link text without anchor when markdown links are not detected in content",
               "coreIds": [],
               "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "note": "Unmapped: the source input is [Docs](https://example.com) but the assertion expects plain Docs text with no anchor. This conflicts with detected-link behavior, so Core does not claim parity for it."
             }
           ]
         }
@@ -59178,15 +59375,19 @@
         {
           "lane": "editorUnit",
           "id": "Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Markdown named external link parity renders an anchor when Markdown link syntax is detected"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Two rendered contracts match Toolkit’s equal-label allowed and blocked URL branches. Named Markdown links and Markdown-without-link detection remain unclaimed.",
+      "rationale": "Three rendered contracts match Toolkit’s equal-label allowed and blocked URL branches and detected named Markdown links. The Markdown-without-link source expectation remains unclaimed because its Markdown input contains a link destination but expects plain text.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
         "tests/editor/markdown-same-origin-link-parity.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -59198,7 +59399,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The two named-link Toolkit Markdown component scenarios remain unmapped in this crosswalk.",
+        "The Toolkit Markdown-without-link assertion remains unmapped because its source supplies Markdown link syntax but expects plain text.",
         "Consumer-level Markdown configuration and adoption remain outside this Core contract."
       ]
     },
@@ -59315,7 +59516,7 @@
     {
       "id": "toolkit-case-flag-refdata-service-parity",
       "family": "toolkit",
-      "contract": "CaseFlagRefdataService Core request parity includes the explicit Welsh-disabled query while retaining exact per-case limits for other source combinations.",
+      "contract": "CaseFlagRefdataService Core request parity covers Welsh and external-only query combinations with exact limits for the remaining source cases.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
@@ -59386,10 +59587,10 @@
               "sourceLine": 135,
               "coreIds": [
                 "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
-                "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+                "Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled"
               ],
-              "status": "partial",
-              "note": "Welsh-disabled and external-only=Y are separately exercised, but not in the source combination."
+              "status": "mapped",
+              "note": "The required Core contract asserts the same Welsh-disabled plus external-only=Y combination and exact query string as the pinned source case."
             },
             {
               "sourceScenario": "should return null if caseFlagsRefdataApiUrl in appConfig is null",
@@ -59449,6 +59650,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
         },
         {
@@ -59472,7 +59677,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Nine source cases map to required Core service contracts, including the exact service-ID-only request. Three setup/query-combination cases remain explicitly partial.",
+      "rationale": "Ten source cases map to required Core service contracts, including the exact service-ID-only and Welsh-disabled/external-only requests. Two cases remain partial: constructor smoke and required-Welsh with source-default filters.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
         "tests/editor/case-flag-refdata-service.spec.ts",
@@ -59487,7 +59692,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The Welsh-required source case uses PARTY and external-only=N; Core currently asserts the Y value with different additional filters.",
-        "The source external-only=Y plus Welsh-disabled combination is not asserted together.",
         "The constructor smoke case is not a distinct behavior contract."
       ]
     },
@@ -61850,7 +62054,7 @@
       "legacy": [
         {
           "path": "playwright_tests/tests/flag-writer.positive.spec.ts",
-          "runner": "Toolkit Playwright at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Toolkit Playwright at current source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "1abb337e45302b066e8d4f07150025fffc170a59e07166cd38754a7638b3d9b5",
           "caseInventory": {
             "active": 2,
@@ -61877,7 +62081,7 @@
         },
         {
           "path": "playwright_tests/tests/flag-writer.negative.spec.ts",
-          "runner": "Toolkit Playwright at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Toolkit Playwright at current source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6",
           "caseInventory": {
             "active": 4,
@@ -61973,8 +62177,8 @@
       "disposition": "redesign",
       "rationale": "Verify the actual Core wizard through local synthetic case data rather than copying the Toolkit's leaf form or synthetic Continue rule.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/flag-writer.positive.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/flag-writer.negative.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/playwright_tests/tests/flag-writer.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/playwright_tests/tests/flag-writer.negative.spec.ts",
         "tests/editor/flag-writer-steps-host.ts",
         "tests/editor/runner.spec.mjs",
         "tests/contracts.json"

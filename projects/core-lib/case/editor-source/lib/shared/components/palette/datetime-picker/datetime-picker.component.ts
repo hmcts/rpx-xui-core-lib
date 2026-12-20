@@ -1,37 +1,21 @@
 import { NgxMatDatetimepicker } from '@ngxmc/datetime-picker';
-import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatDateFormats, ThemePalette } from '@angular/material/core';
-import { MAT_MOMENT_DATE_ADAPTER_OPTIONS, MomentDateAdapter } from '@angular/material-moment-adapter';
+import { MAT_DATE_FORMATS, MatDateFormats, ThemePalette } from '@angular/material/core';
 import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { Moment } from 'moment/moment';
 import { Subscription } from 'rxjs';
 
-import moment from 'moment';
 import { CaseField } from '../../../domain/definition/case-field.model';
 import { FormatTranslatorService } from '../../../services/case-fields/format-translator.service';
 import { AbstractFormFieldComponent } from '../base-field/abstract-form-field.component';
-import { CUSTOM_MOMENT_FORMATS } from './datetime-picker-utils';
+import { DATE_TIME_PICKER_PROVIDERS, dateBound, setDateControlFromInput, updateDateTimeFormatState } from './datetime-picker-utils';
 
 @Component({
   selector: 'ccd-datetime-picker',
   templateUrl: './datetime-picker.component.html',
   styleUrls: ['./datetime-picker.component.scss'],
   encapsulation: ViewEncapsulation.None,
-  providers: [
-    {
-      provide: MAT_DATE_FORMATS,
-      useFactory: (): MatDateFormats => ({
-        parse: { ...CUSTOM_MOMENT_FORMATS.parse },
-        display: { ...CUSTOM_MOMENT_FORMATS.display }
-      })
-    },
-    {
-      provide: DateAdapter,
-      useClass: MomentDateAdapter,
-      deps: [MAT_DATE_LOCALE, MAT_MOMENT_DATE_ADAPTER_OPTIONS]
-    },
-    { provide: MAT_MOMENT_DATE_ADAPTER_OPTIONS, useValue: { useUtc: true } }
-  ],
+  providers: DATE_TIME_PICKER_PROVIDERS,
   standalone: false
 })
 
@@ -125,71 +109,22 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   }
 
   public minDate(caseField: CaseField): Date {
-    // set minimum date
-    if (caseField.field_type.min instanceof Date) {
-      this.minimumDate = caseField.field_type.min ? new Date(caseField.field_type.min) : this.minimumDate;
-    }
+    this.minimumDate = dateBound(caseField.field_type.min, this.minimumDate);
     return this.minimumDate;
   }
 
   public maxDate(caseField: CaseField): Date {
-    // set maximum date
-    if (caseField.field_type.max instanceof Date) {
-      this.maximumDate = caseField.field_type.max ? new Date(caseField.field_type.max) : this.maximumDate;
-    }
+    this.maximumDate = dateBound(caseField.field_type.max, this.maximumDate);
     return this.maximumDate;
   }
 
   public configureDatePicker(dateTimePickerFormat: string): void {
-    if (this.caseField.field_type.type === 'Date') {
-      this.hideTime = true;
-      this.checkTime = false;
-      this.dateTimeEntryFormat = this.formatTranslationService.removeTime(this.dateTimeEntryFormat);
-      this.momentFormat = 'YYYY-MM-DD';
-    }
-
-    if (this.checkTime) {
-
-      if (this.formatTranslationService.hasSeconds(dateTimePickerFormat)) {
-        this.showSeconds = true;
-        this.hideMinutes = false;
-        this.disableMinute = false;
-        this.hideTime = false;
-        if (!this.formatTranslationService.is24Hour(dateTimePickerFormat)) {
-          this.enableMeridian = true;
-        }
-      }
-      if (this.formatTranslationService.hasHours(dateTimePickerFormat)) {
-        this.hideTime = false;
-        if (!this.formatTranslationService.is24Hour(dateTimePickerFormat)) {
-          this.enableMeridian = true;
-        }
-        return;
-      }
-
-      if (this.formatTranslationService.hasMinutes(dateTimePickerFormat)) {
-        this.hideMinutes = false;
-        this.disableMinute = false;
-        this.hideTime = false;
-        if (!this.formatTranslationService.is24Hour(dateTimePickerFormat)) {
-          this.enableMeridian = true;
-        }
-        return;
-      }
-    }
-
-    if (this.formatTranslationService.hasDate(dateTimePickerFormat)) {
-      return;
-    }
-
-    if (this.formatTranslationService.hasNoDay(dateTimePickerFormat)) {
-      this.startView = 'multi-year';
-    }
-
-    if (this.formatTranslationService.hasNoDayAndMonth(dateTimePickerFormat)) {
-      this.startView = 'multi-year';
-      this.yearSelection = true;
-    }
+    this.momentFormat = updateDateTimeFormatState(
+      this.caseField.field_type.type,
+      dateTimePickerFormat,
+      this.formatTranslationService,
+      this
+    ) ?? this.momentFormat;
   }
 
   public yearSelected(event: Moment): void {
@@ -210,21 +145,11 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   }
 
   private formatValueAndSetErrors(): void {
-    if (this.inputElement.nativeElement.value) {
-      let formValue = this.inputElement.nativeElement.value;
-      formValue = moment(formValue, this.dateTimeEntryFormat).format(this.momentFormat);
-      if (formValue !== 'Invalid date') {
-        // if not invalid set the value as the formatted value
-        this.dateControl.setValue(formValue);
-      } else {
-        // ensure that the datepicker picks up the invalid error
-        const keepErrorText = this.inputElement.nativeElement.value;
-        this.dateControl.setValue(keepErrorText);
-        this.inputElement.nativeElement.value = keepErrorText;
-      }
-    } else {
-      // ensure required errors are picked up if relevant
-      this.dateControl.setValue('');
-    }
+    setDateControlFromInput(
+      this.inputElement.nativeElement,
+      value => this.dateControl.setValue(value),
+      this.dateTimeEntryFormat,
+      this.momentFormat
+    );
   }
 }

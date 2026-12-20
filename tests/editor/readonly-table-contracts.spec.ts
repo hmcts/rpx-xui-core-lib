@@ -134,6 +134,13 @@ describe('Readonly collection table public composition', () => {
     expect(header).toHaveLength(3);
     expect(Array.from(header).slice(0, 2).map(cell => cell.querySelector('span')?.textContent?.trim()))
       .toEqual(['Line 1', 'Line 2']);
+    const sortControls = Array.from(root.querySelectorAll<HTMLAnchorElement>(
+      '.complex-panel > table.complex-panel-table > tbody > tr:first-child > th a.sort-widget'));
+    expect(sortControls).toHaveLength(2);
+    expect(sortControls.map(control => control.textContent?.trim())).toEqual(['▲', '▲']);
+    expect(Object.values(mounted.componentInstance.columnsHorizontalLabel as Record<string, { sortOrder: SortOrder }>)
+      .map(column => column.sortOrder))
+      .toEqual([SortOrder.UNSORTED, SortOrder.UNSORTED]);
     expect(headings(mounted)).toHaveLength(2);
     expect(headings(mounted).map(cells)).toEqual([['Flat 9', '222'], ['AAFlat 10', '111']]);
     const readers = headings(mounted).flatMap(row => Array.from(row.querySelectorAll('ccd-field-read')))

@@ -2718,6 +2718,51 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit current FlagWriter source scenarios reuse the six rendered Core contracts without claiming leaf or host parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
+  const group = ledger.groups.find(item => item.id === 'toolkit-flag-writer-rendered-workflows');
+  const expected = [
+    {
+      path: 'playwright_tests/tests/flag-writer.positive.spec.ts',
+      hash: '1abb337e45302b066e8d4f07150025fffc170a59e07166cd38754a7638b3d9b5',
+      caseInventory: { active: 2, skipped: 0 },
+      mappings: [
+        ['selects a flag type and emits a valid selection event', 'mapped', 'selects Step-free access and moves the flag writer to comments'],
+        ['updates a requested flag to active with an explanation', 'partial', 'writes the activation reason to the case flag while retaining the original comment']
+      ]
+    },
+    {
+      path: 'playwright_tests/tests/flag-writer.negative.spec.ts',
+      hash: '43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6',
+      caseInventory: { active: 4, skipped: 0 },
+      mappings: [
+        ['requires a flag type and clears the error after a selection', 'mapped', 'requires a flag type and clears the rendered warning after a valid selection'],
+        ['reports unavailable flag reference data and prevents selection progression', 'partial', 'renders unavailable flag reference data with no flag type choices'],
+        ['requires a reason before rejecting a requested flag', 'mapped', 'requires a reason to reject a requested flag and clears the reason error after correction'],
+        ['external users cannot choose an internal flag or arbitrary update status', 'mapped', 'restricts external flag choices and records the required reason for making support inactive']
+      ]
+    }
+  ];
+  const expectedCoreTitles = expected.flatMap(item => item.mappings.map(([, , coreId]) => coreId));
+
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, revision);
+  for (const source of expected) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === source.path);
+    const evidence = group?.legacy.find(item => item.path === source.path);
+    assert.deepEqual([record?.disposition, record?.sourceSpecSha256, record?.caseInventory],
+      ['partial', source.hash, source.caseInventory]);
+    assert.deepEqual([evidence?.runner, evidence?.sourceSpecSha256, evidence?.caseInventory],
+      [`Toolkit Playwright at current source revision ${revision}`, source.hash, source.caseInventory]);
+    assert.deepEqual(evidence?.caseMappings.map(item => [item.sourceScenario, item.status, item.coreId]), source.mappings);
+  }
+  assert.deepEqual(group?.core.map(item => item.id.title).sort(), expectedCoreTitles.sort());
+  assert.ok(group?.core.every(contract => inventory.editorDrivers.required.some(required =>
+    required.projectName === contract.id.projectName && required.title === contract.id.title && required.file === contract.id.file
+  )));
+  assert.ok(group?.gaps.some(gap => /Toolkit leaf|host progression/.test(gap)));
+});
+
 test('Toolkit current case-flag writer maps the collection update and internal Welsh status-reason saves', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
@@ -5625,20 +5670,31 @@ test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only
   const sourceHash = '2b68b01732b59ac2abd125e4ab54b5efa88811ca8533a2fbf80d12f84aa73b53';
   const scenario = 'should retrieve the Case Flags reference data for the given service ID';
   const contractId = 'Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails';
+  const externalScenario = 'should retrieve the external Case Flags reference data for the given service ID if externalFlagsOnly is true';
+  const externalContractId = 'Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled';
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-refdata-service-parity');
   const mapped = group?.legacy[0].caseMappings.find(item => item.sourceScenario === scenario);
+  const external = group?.legacy[0].caseMappings.find(item => item.sourceScenario === externalScenario);
 
   assert.equal(source?.sourceSpecSha256, sourceHash);
   assert.deepEqual(source?.caseInventory, { active: 12, skipped: 0 });
-  assert.match(source?.rationale ?? '', /Nine exact source cases map.*Three remain partial/);
+  assert.match(source?.rationale ?? '', /Ten exact source cases map.*Two remain partial/);
   assert.equal(group?.legacy[0].sourceSpecSha256, sourceHash);
-  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 9);
-  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 3);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 10);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 2);
   assert.equal(mapped?.status, 'mapped');
   assert.deepEqual(mapped?.coreIds, [contractId]);
   assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === contractId));
   assert.ok(inventory.editorUnit.required.includes(contractId));
+  assert.equal(external?.sourceLine, 135);
+  assert.equal(external?.status, 'mapped');
+  assert.deepEqual(external?.coreIds, [
+    'Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled',
+    externalContractId
+  ]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === externalContractId));
+  assert.ok(inventory.editorUnit.required.includes(externalContractId));
 });
 
 test('Toolkit QueryListItem deeply nested closure maps to the public Core contract', () => {
@@ -6506,7 +6562,7 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   }
 });
 
-test('CommonLib service-message dates and Toolkit FieldTypeSanitiser map only their pinned source cases', () => {
+test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSanitiser retains its partials', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -6517,7 +6573,7 @@ test('CommonLib service-message dates and Toolkit FieldTypeSanitiser map only th
   const commonPinned = commonGroup?.legacy.find(item => item.path === commonPath && item.sourceSpecSha256 ===
     '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581');
   assert.deepEqual([commonSource?.disposition, commonSource?.sourceSpecSha256, commonSource?.caseInventory], [
-    'partial', '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }
+    'mapped', '39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }
   ]);
   const featureBrowserId = {
     projectName: 'chromium',
@@ -6525,11 +6581,39 @@ test('CommonLib service-message dates and Toolkit FieldTypeSanitiser map only th
     feature: 'service-messages'
   };
   const dateWindowBrowser = { ...featureBrowserId, file: 'tests/browser/service-messages/service-messages.spec.mjs' };
+  const reversedRangeId = 'CommonLib service-message date-window parity does not render a message when its start is later than its end and exposes the warning';
+  const unboundedWindowId = 'CommonLib service-message date-window parity renders messages with no date bounds or either single date bound';
   assert.deepEqual(commonPinned?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]), [
-    ['should show error message if start date or end date is not well formed', undefined, 'mapped', [commonId]],
+    ['should show error message if start date or end date is not well formed', 230, 'mapped', [commonId]],
     ['should filter out message if start date is in the future', 88, 'mapped', [dateWindowBrowser]],
-    ['should filter out message if end date is in the past', 156, 'mapped', [dateWindowBrowser]]
+    ['should show message when no start date or end date provided', 112, 'mapped', [unboundedWindowId]],
+    ['should show message when no start date provided', 126, 'mapped', [unboundedWindowId]],
+    ['should show message when no end date provided', 141, 'mapped', [unboundedWindowId]],
+    ['should filter out message if end date is in the past', 156, 'mapped', [dateWindowBrowser]],
+    ['should filter out message if start date is greater than end date', 172, 'mapped', [reversedRangeId]],
+    ['should filter out message if date format is wrong', 188, 'mapped', [commonId]],
+    ['should show error message if start date is greater than the end date', 212, 'mapped', [reversedRangeId]]
   ]);
+  const componentUnitGroup = ledger.groups.find(item => item.id === 'common-service-message-component-unit-parity');
+  const componentUnitPinned = componentUnitGroup?.legacy.find(item => item.path === commonPath && item.sourceSpecSha256 === commonSource.sourceSpecSha256);
+  const roleFallbackGroup = ledger.groups.find(item => item.id === 'common-service-message-public-role-fallback');
+  const roleFallbackPinned = roleFallbackGroup?.legacy.find(item => item.path === commonPath && item.sourceSpecSha256 === commonSource.sourceSpecSha256);
+  assert.deepEqual(componentUnitPinned?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.occurrence, item.status]), [
+    ['should create', 68, undefined, 'mapped'],
+    ['should get the service messages and filter according to roles', 73, 1, 'mapped'],
+    ['should get the service messages and filter according to roles', 80, 2, 'mapped'],
+    ['should add an item to the hidden message list', 205, undefined, 'mapped']
+  ]);
+  assert.deepEqual(roleFallbackPinned?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status]), [
+    ['should allow message through if userRoles is empty and roles is .+', 249, 'mapped']
+  ]);
+  const sourceMappings = [
+    ...commonPinned.caseMappings,
+    ...componentUnitPinned.caseMappings,
+    ...roleFallbackPinned.caseMappings
+  ];
+  assert.equal(sourceMappings.length, 14);
+  assert.ok(sourceMappings.every(item => item.status === 'mapped'));
   assert.deepEqual(commonGroup?.core.filter(item => item.lane === 'browser').map(item => item.id), [dateWindowBrowser]);
   assert.deepEqual(required.browser.required.filter(item => item.title === dateWindowBrowser.title), [dateWindowBrowser]);
   const serviceMessages = featureMap.features.find(item => item.feature === 'Service messages');
@@ -6788,7 +6872,7 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
   assert.deepEqual(invitationGroup?.gaps, ['Production AO and MO invitation wiring and adoption remain pending.']);
 });
 
-test('Toolkit Markdown equal-label URLs retain allowed and blocked source outcomes', () => {
+test('Toolkit Markdown mappings distinguish supported and inconsistent source outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts';
   const digest = '806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b';
@@ -6797,13 +6881,21 @@ test('Toolkit Markdown equal-label URLs retain allowed and blocked source outcom
   const legacy = group?.legacy.find(item => item.path === path);
   const allowed = 'Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href';
   const blocked = 'Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href';
+  const named = 'Markdown named external link parity renders an anchor when Markdown link syntax is detected';
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [digest, { active: 4, skipped: 0 }, 'partial']);
   assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [digest, { active: 4, skipped: 0 }]);
-  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'unmapped', 'unmapped']);
-  assert.deepEqual(legacy?.caseMappings.map(item => item.coreIds), [[allowed], [blocked], [], []]);
-  assert.deepEqual(group?.core.map(item => item.id), [allowed, blocked]);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'mapped', 'unmapped']);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.coreIds), [[allowed], [blocked], [named], []]);
+  assert.deepEqual(group?.core.map(item => item.id), [allowed, blocked, named]);
   const feature = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
-  assert.ok([allowed, blocked].every(id => inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.ok([allowed, blocked, named].every(id => inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Angular 22 date-time picker required contracts are mapped to their isolated package entry', () => {
+  const feature = mapping.features.find(item => item.feature === 'Angular 22 Core date-time picker entry');
+  const required = inventory.editorUnit.required.filter(id => id.startsWith('Angular 22 Core DateTimePicker rendered contracts '));
+  assert.equal(required.length, 14);
+  assert.deepEqual(feature?.contracts.editorUnit, required);
 });

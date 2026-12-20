@@ -54,3 +54,13 @@ describe('Markdown blocked-origin absolute link parity', () => {
     expect(host.querySelector('ccd-markdown markdown a')).toBeNull();
   });
 });
+
+describe('Markdown named external link parity', () => {
+  it('renders an anchor when Markdown link syntax is detected', async () => {
+    const host = await renderMarkdown('[Docs](https://example.com)');
+
+    const link = host.querySelector('ccd-markdown markdown a');
+    expect(link?.getAttribute('href')).toBe('https://example.com');
+    expect(link?.textContent).toBe('Docs');
+  });
+});
