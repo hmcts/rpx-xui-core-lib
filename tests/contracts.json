@@ -3821,6 +3821,7 @@
       "RpxTranslationService Null/Undefined handling should handle undefined phrase in getTranslation$",
       "RpxTranslationService Null/Undefined handling should safely get persisted language when cookie not set",
       "RpxTranslationService Null/Undefined handling should safely get persisted language when cookie is set",
+      "RpxTranslationService Null/Undefined handling restores the language from the first matching cookie when duplicates are present",
       "RpxTranslationService Null/Undefined handling should handle normalisePhraseSpacing with multiple spaces and null/undefined",
       "RpxTranslationService Null/Undefined handling should handle shouldTranslate with various null/undefined edge cases",
       "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue",

@@ -6,7 +6,7 @@ import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { db } from '../../../projects/core-lib/i18n/lib/db';
 import { RpxTranslationConfig } from '../../../projects/core-lib/i18n/lib/rpx-translation.config';
 import { RpxTranslationService } from '../../../projects/core-lib/i18n/lib/rpx-translation.service';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 afterEach(() => vi.useRealTimers());
 
@@ -216,6 +216,21 @@ describe('RpxTranslationService', () => {
       expect(result).toBe('cy');
       // Cleanup
       document.cookie = `${languageKey}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; SameSite=Strict;`;
+    });
+
+    it('restores the language from the first matching cookie when duplicates are present', () => {
+      const cookie = vi.spyOn(document, 'cookie', 'get').mockReturnValue(
+        'exui-preferred-language=cy; other=value; exui-preferred-language=en'
+      );
+      let restored: RpxTranslationService | undefined;
+
+      try {
+        restored = new RpxTranslationService(TestBed.inject(RpxTranslationConfig), TestBed.inject(HttpClient));
+        expect(restored.language).toBe('cy');
+      } finally {
+        restored?.ngOnDestroy();
+        cookie.mockRestore();
+      }
     });
 
     it('should handle normalisePhraseSpacing with multiple spaces and null/undefined', () => {
