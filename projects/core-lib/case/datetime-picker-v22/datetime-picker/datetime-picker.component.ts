@@ -39,7 +39,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   public maxError = false;
   public dateTimeEntryFormat: string;
   @Input() public caseFieldLabel = true;
-  /** Emits the normalized value on picker changes and when focus-out normalizes the input. */
+  /** Emits the normalized value on valid input/picker changes and when focus-out normalizes the input. */
   @Output() public readonly dateChange = new EventEmitter<string>();
   public inputValue = '';
   public pickerOpen = false;
@@ -59,6 +59,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   private formattingTimeout: ReturnType<typeof setTimeout>;
   private statusChangesSubscription: Subscription;
   private valueChangesSubscription: Subscription;
+  private pendingTypedDateChange?: string;
 
   constructor(private readonly formatTranslationService: FormatTranslatorService,
     @Inject(MAT_DATE_FORMATS) private readonly matDateFormats: MatDateFormats) {
@@ -107,7 +108,11 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   */
   public valueChanged(): void {
     this.formatValueAndSetErrors();
-    this.dateChange.emit(this.dateControl.value);
+    const value = this.dateControl.value;
+    if (this.pendingTypedDateChange !== value) {
+      this.dateChange.emit(value);
+    }
+    this.pendingTypedDateChange = undefined;
   }
 
   public focusIn(): void {
@@ -146,6 +151,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
     this.dateControl.markAsDirty();
     this.dateControl.markAsTouched();
     this.pickerOpen = false;
+    this.pendingTypedDateChange = undefined;
     this.dateChange.emit(this.dateControl.value);
   }
 
@@ -165,7 +171,17 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   public inputChanged(value: string): void {
     this.inputValue = value;
     this.dateControl.markAsDirty();
-    this.dateControl.setValue(value);
+    const formattedValue = moment(value, this.dateTimeEntryFormat).format(this.momentFormat);
+    if (formattedValue === 'Invalid date') {
+      this.pendingTypedDateChange = undefined;
+      this.dateControl.setValue(value);
+      return;
+    }
+    if (this.dateControl.value !== formattedValue) {
+      this.dateControl.setValue(formattedValue);
+      this.pendingTypedDateChange = formattedValue;
+      this.dateChange.emit(formattedValue);
+    }
   }
 
   public pickerKeydown(event: KeyboardEvent): void {

@@ -6319,15 +6319,17 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assertMapped('should set the correct maximum and minimum', [dateIds[3]]);
   const validFocusOut = mappingFor('should set the correct formatted value in dateControl on focusOut', 0);
   const duplicateFocusOut = mappingFor('should set the correct formatted value in dateControl on focusOut', 1);
+  const typedChangeId = 'Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output';
   assert.equal(validFocusOut.status, 'mapped');
-  assert.deepEqual(validFocusOut.coreIds, [focusOutId]);
-  assert.match(validFocusOut.note, /dateChange payload/);
+  assert.deepEqual(validFocusOut.coreIds, [focusOutId, typedChangeId]);
+  assert.match(validFocusOut.note, /source template also binds dateChange to valueChanged/);
   assert.equal(duplicateFocusOut.status, 'partial');
   assert.deepEqual(duplicateFocusOut.coreIds, []);
   assert.equal(mappings.filter(item => item.status === 'gap').length, 2);
   assert.equal(mappings.filter(item => item.status === 'skipped').length, 2);
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === renderedId));
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === focusOutId));
+  assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === typedChangeId));
   assert.ok(group.core.some(item => item.lane === 'browser' && item.id?.title === accessibleId));
   for (const id of dateIds) {
     assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === id));
@@ -6885,6 +6887,6 @@ test('Toolkit Markdown mappings distinguish supported and inconsistent source ou
 test('Angular 22 date-time picker required contracts are mapped to their isolated package entry', () => {
   const feature = mapping.features.find(item => item.feature === 'Angular 22 Core date-time picker entry');
   const required = inventory.editorUnit.required.filter(id => id.startsWith('Angular 22 Core DateTimePicker rendered contracts '));
-  assert.equal(required.length, 16);
+  assert.equal(required.length, 19);
   assert.deepEqual(feature?.contracts.editorUnit, required);
 });

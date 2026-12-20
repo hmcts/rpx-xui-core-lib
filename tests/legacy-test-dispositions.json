@@ -55485,10 +55485,11 @@
               "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
               "sourceLine": 618,
               "coreIds": [
-                "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
+                "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+                "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output"
               ],
               "status": "mapped",
-              "note": "Core asserts the normalized dateControl and owner-form values and emits the formatted dateChange payload on valid focusOut."
+              "note": "Core maps the pinned focusOut normalization/output scenario. The source template also binds dateChange to valueChanged; a separate Core contract tests a changed valid typed value before blur, form-control synchronization and no duplicate focusOut output. Additional Core cases defer empty and invalid text until focusOut."
             },
             {
               "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
@@ -55498,7 +55499,7 @@
               "note": "This duplicate source case asserts only a separately computed invalid-date string, not the component result; it does not prove empty-input focusOut parity."
             }
           ],
-          "rationale": "Six Core contract references cover Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, custom format separators, a Date-only format, multi-year navigation and valid focusOut normalization. Other source cases, the weak empty-focusOut assertion, owner acceptance and consumer acceptance remain open."
+          "rationale": "Core contract references cover Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, custom format separators, a Date-only format, multi-year navigation and valid focusOut normalization. Based on the source template's dateChange binding, an additional Core contract proves valid typed output before blur; further Core contracts verify empty and invalid text waits until focusOut. Other source cases, the weak duplicate source assertion, owner acceptance and consumer acceptance remain open."
         }
       ],
       "core": [
@@ -55513,6 +55514,10 @@
         {
           "lane": "editorUnit",
           "id": "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output"
         },
         {
           "lane": "editorUnit",
@@ -55755,10 +55760,11 @@
           "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
           "sourceLine": 618,
           "coreIds": [
-            "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
+            "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+            "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output"
           ],
-          "status": "partial",
-          "note": "Core asserts normalized dateControl and owner-form values, but this current Toolkit case additionally requires dateChange.emit; Core exposes no equivalent output."
+          "status": "mapped",
+          "note": "The pinned source case directly exercises focusOut normalization/output, which Core maps. Separately, the source template binds dateChange to valueChanged; Core adds a rendered contract for normalized valid input before blur and no duplicate focusOut output."
         },
         {
           "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
