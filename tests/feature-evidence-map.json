@@ -6177,7 +6177,8 @@
           "Query management utility migration contract prefers uid over id when both user identifiers are present",
           "Query management utility migration contract rejects empty objects and non-object values as non-empty query collections",
           "Query management utility migration contract uses the forename and surname when display name is missing",
-          "Query management utility migration contract leaves messageType undefined when an unknown response type is supplied"
+          "Query management utility migration contract leaves messageType undefined when an unknown response type is supplied",
+          "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload"
         ]
       }
     },
@@ -8598,7 +8599,8 @@
           "FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList",
           "FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options",
           "FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields",
-          "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value"
+          "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value",
+          "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value"
         ]
       }
     },

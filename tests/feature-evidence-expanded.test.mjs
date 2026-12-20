@@ -5754,6 +5754,8 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
     [scenarios[12], 'mapped', 'Query management utility migration contract prefers uid over id when both user identifiers are present'],
     [scenarios[13], 'mapped', 'Query management utility migration contract falls back to id when uid is missing and display name is unavailable'],
     [scenarios[5], 'mapped', 'Query management utility migration contract uses the forename and surname when display name is missing'],
+    [scenarios[16], 'mapped', "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"],
+    [scenarios[18], 'mapped', 'Query management utility migration contract preserves the author fallback in a FOLLOWUP payload'],
     [scenarios[4], 'mapped', 'Query management utility migration contract falls back to id when uid is missing and display name is unavailable'],
     [scenarios[19], 'mapped', 'Query management utility migration contract leaves messageType undefined when an unknown response type is supplied'],
   ];
@@ -5778,6 +5780,16 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   }
   assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[16])?.status === 'mapped',
     'response author fallback is covered by the focused required Core payload assertion');
+  assert.deepEqual(
+    legacy?.caseMappings.find(item => item.sourceScenario === scenarios[16])?.coreIds,
+    ["Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"],
+    'RESPOND source fallback maps to the RESPOND payload contract'
+  );
+  assert.deepEqual(
+    legacy?.caseMappings.find(item => item.sourceScenario === scenarios[18])?.coreIds,
+    ["Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker", 'Query management utility migration contract preserves the author fallback in a FOLLOWUP payload'],
+    'FOLLOWUP source type maps to the existing payload and the new utility assertion'
+  );
   const respondCloseFalseId = "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker";
   assert.deepEqual(
     legacy?.caseMappings.find(item => item.sourceScenario === scenarios[15]),
@@ -5792,7 +5804,7 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   assert.ok(invalidMessageType?.coreIds.includes(invalidMessageTypeId));
   assert.ok(inventory.editorUnit.required.includes(invalidMessageTypeId));
   assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === invalidMessageTypeId));
-  assert.ok(group?.gaps.some(gap => /fallback when both uid and id are absent.*follow-up name fallback/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /fallback when both uid and id are absent/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /source Complex\/non-empty-object and Collection-type fixture mismatches/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
@@ -6619,7 +6631,8 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
     'FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList',
     'FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options',
     'FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields',
-    'FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value'
+    'FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value',
+    'FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value'
   ];
   const fieldScenarios = [
     'should enrich dynamiclist casefields values with correct format ',
@@ -6639,8 +6652,8 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
   ]);
   assert.deepEqual(fieldPinned?.scenarios, fieldScenarios);
   assert.deepEqual(fieldPinned?.caseMappings.map(item => item.sourceScenario), fieldScenarios);
-  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'mapped').length, 9);
-  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'partial').length, 2);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'mapped').length, 10);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'partial').length, 1);
   assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'unmapped').length, 0);
   assert.deepEqual(fieldPinned?.caseMappings.slice(2, 7).map(item => [item.status, item.coreIds]), [
     ['mapped', [fieldIds[0]]],
@@ -6650,12 +6663,18 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
     ['mapped', [fieldIds[4]]]
   ]);
   assert.match(fieldPinned?.caseMappings[3]?.note ?? '', /Toolkit source does not assert sibling preservation/);
+  assert.deepEqual(fieldPinned?.caseMappings[7], {
+    sourceScenario: fieldScenarios[7],
+    coreIds: [fieldIds[5]],
+    status: 'mapped',
+    note: 'Core directly asserts that the source-shaped deeply nested DynamicMultiSelectList receives the populated list_items array from its parent case value.'
+  });
   assert.ok([...fieldIds, commonId].every(id => required.editorUnit.required.includes(id)));
   const toolkitFeature = featureMap.features.find(item => item.feature === 'Toolkit FieldTypeSanitiser scalar and nested parity');
   const commonFeature = featureMap.features.find(item => item.feature === 'Service messages');
   assert.ok(fieldIds.every(id => toolkitFeature?.contracts.editorUnit.includes(id)));
   assert.ok(commonFeature?.contracts.editorUnit.includes(commonId));
-  assert.match(fieldGroup?.gaps.join(' ') ?? '', /Two nested DynamicMultiSelectList source cases remain partial/);
+  assert.match(fieldGroup?.gaps.join(' ') ?? '', /One nested DynamicMultiSelectList source case remains partial/);
 });
 
 test('Toolkit organisation readers map exact selected identity and formatted address while leaving construction smokes unmapped', () => {
