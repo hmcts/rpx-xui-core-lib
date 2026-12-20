@@ -5779,7 +5779,7 @@
                 "active": 12,
                 "skipped": 0
               },
-              "rationale": "All twelve active source component contracts have one-to-one Core Editor IDs in toolkit-date-picker-range and pass in the combined full suite. The source tests verify translation of picker-provided min/max errors, not enforcement of configured date bounds. Core uses native date inputs instead of Toolkit's paired ccd-datetime-picker widgets, so picker-specific behavior and consumer compatibility remain unproven."
+              "rationale": "All twelve active source component contracts have one-to-one Core Editor IDs in toolkit-date-picker-range. New rendered contracts verify paired labeled DateTime pickers in both the Angular20 editor-source module and the independent Angular22 range entrypoint. Configured date-bound enforcement and consumer adoption remain open."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
@@ -60334,7 +60334,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/case-state-multi-select/case-state-multi-select.component.spec.ts",
-          "runner": "Toolkit master spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "runner": "Toolkit master spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "f2b7da4fecccb0812767bcb66fc2c213f8f2d19d75427c97fd47bca1b19af7b2",
           "caseInventory": {
             "active": 10,
@@ -60553,11 +60553,11 @@
     {
       "id": "toolkit-date-picker-range",
       "family": "toolkit",
-      "contract": "Core Workbasket DatePickerRange normalizes selected day bounds, validates malformed and inverted ranges, resets and preserves range controls, and reports picker errors against their named fields.",
+      "contract": "Core date-range components preserve the Toolkit range validation contract and provide paired DateTime picker rendering on Angular20 and Angular22 entrypoints.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts",
-          "runner": "Toolkit master spec at aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "runner": "Toolkit master spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "0402d1306e8eacc85809f990b9138e8eb4e89422388fc782f66bb628af61582a",
           "caseInventory": {
             "active": 12,
@@ -60732,6 +60732,14 @@
         },
         {
           "lane": "editorUnit",
+          "id": "DatePickerRange rendered parity v20 exposes paired DateTime pickers with both field labels"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRange rendered parity v22 exposes paired Core-owned DateTime pickers with both field labels"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Workbasket Filters component contracts normalizes selected date bounds before applying Workbasket filters"
         },
         {
@@ -60760,12 +60768,14 @@
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
+        "@hmcts/rpx-xui-core-lib/case/workbasket-filters",
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/date-picker-range-v22"
       ],
       "disposition": "reuse",
-      "rationale": "The new Toolkit range-picker source spec is mapped one-to-one to Core component contracts; additional Core tests cover Workbasket integration and rendered Apply/reset behavior. The combined #370-head full suite passed. Configured date-bound enforcement and paired ccd-datetime-picker behavior are not claimed.",
+      "rationale": "The 12 active Toolkit component scenarios are mapped to Core's range logic and existing Workbasket integration. Additional rendered contracts prove the paired pickers and field labels through the Angular20 editor-source module and standalone Angular22 range entrypoint. The existing native-input Workbasket API remains unchanged.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker-range/date-picker-range.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core capability maintainers",
@@ -60775,8 +60785,8 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The source cases only translate min/max errors supplied by the date picker; configured date-bound enforcement is not claimed.",
-        "Core currently renders native date inputs instead of Toolkit's paired ccd-datetime-picker widgets. Translated labels/errors and error markers produced by a real picker are not demonstrated by the component-unit contracts.",
-        "The exact Core combined suite validates the Workbasket integration; external consumer query serialization and paired-picker behavior remain unproven until application adoption."
+        "The rendered contracts prove paired pickers and accessible field labels, but do not exercise picker selection or render picker-originated parse/min/max errors.",
+        "Configured date-bound enforcement is not claimed, and the wrappers are not yet adopted by AO, MO, or MC; consumer query serialization and released-package compatibility remain unproven."
       ]
     },
     {

@@ -67,7 +67,7 @@ import { WriteCollectionFieldComponent } from './collection';
 import { CollectionCreateCheckerService } from './collection/collection-create-checker.service';
 import { WriteComplexFieldComponent } from './complex';
 import { WriteDateContainerFieldComponent, WriteDateFieldComponent } from './date';
-import { DatetimePickerComponent } from './datetime-picker';
+import { DatetimePickerModule } from './datetime-picker';
 import { DocumentUrlPipe } from './document';
 import { FileUploadProgressGuard } from './document/file-upload-progress.guard';
 import { FileUploadStateService } from './document/file-upload-state.service';
@@ -119,7 +119,6 @@ import { ErrorsModule } from '../error/errors.module';
 import { WriteRichTextAreaFieldComponent } from './rich-text-area';
 
 const PALETTE_COMPONENTS = [
-  DatetimePickerComponent,
   FieldWriteComponent,
   MoneyGbpInputComponent,
 
@@ -223,6 +222,7 @@ const PALETTE_COMPONENTS = [
     TabsModule,
     LabelSubstitutorModule,
     FocusElementModule,
+    DatetimePickerModule,
     MarkdownModule.forChild(),
     NgxMatDatepickerActions,
     NgxMatDatepickerApply,
@@ -278,6 +278,7 @@ const PALETTE_COMPONENTS = [
     NgxMatDatepickerInput,
     NgxMatDatetimepicker,
     TabsModule,
+    DatetimePickerModule,
     PaletteUtilsModule,
     PipesModule,
     MarkdownComponentModule,

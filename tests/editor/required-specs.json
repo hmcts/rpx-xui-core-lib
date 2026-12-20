@@ -2978,6 +2978,8 @@
   "DatePickerRangeComponent Toolkit source parity should report picker errors against the named date fields on the range",
   "DatePickerRangeComponent Toolkit source parity should report a maximum date error against the named date field on the range",
   "DatePickerRangeComponent Toolkit source parity should not add an inverted-range error when a date control already has a picker error",
+  "DatePickerRange rendered parity v20 exposes paired DateTime pickers with both field labels",
+  "DatePickerRange rendered parity v22 exposes paired Core-owned DateTime pickers with both field labels",
   "Workbasket Filters component contracts normalizes selected date bounds before applying Workbasket filters",
   "Workbasket Filters component contracts emits invalid range errors and applies without persisting the filters",
   "Workbasket Filters component contracts preserves date controls while clearing case-type-specific filters",

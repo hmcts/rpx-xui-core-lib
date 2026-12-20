@@ -1091,8 +1091,11 @@ test('source inventories record the latest fetched masters without overwriting t
   assert.equal(dateRange?.legacy[0]?.caseMappings.length, 12);
   assert.ok(dateRange?.legacy[0]?.caseMappings.every(item => item.status === 'mapped'));
   assert.ok(dateRange?.gaps.some(gap => /configured date-bound enforcement is not claimed/i.test(gap)));
-  assert.ok(dateRange?.gaps.some(gap => /native date inputs instead of Toolkit's paired ccd-datetime-picker/i.test(gap)));
-  assert.ok(dateRange?.gaps.some(gap => /translated labels\/errors and error markers produced by a real picker are not demonstrated/i.test(gap)));
+  assert.ok(dateRange?.core.some(item => item.lane === 'editorUnit' &&
+    item.id === 'DatePickerRange rendered parity v20 exposes paired DateTime pickers with both field labels'));
+  assert.ok(dateRange?.core.some(item => item.lane === 'editorUnit' &&
+    item.id === 'DatePickerRange rendered parity v22 exposes paired Core-owned DateTime pickers with both field labels'));
+  assert.ok(dateRange?.gaps.some(gap => /do not exercise picker selection or render picker-originated parse\/min\/max errors/i.test(gap)));
   const currentTemplates = ledger.groups.find(item => item.id === 'common-current-template-deltas');
   assert.equal(currentTemplates?.core.filter(item => item.lane === 'editorUnit').length, 4);
   assert.ok(currentTemplates?.core.some(item => item.lane === 'browser' &&
