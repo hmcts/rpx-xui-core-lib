@@ -12275,6 +12275,7 @@
             "should not contain a print link if Draft",
             "should not contain a print link if printableDocumentsUrl not configured",
             "should pass flag to disable button when form valid but callback errors exist",
+            "should set error and emit value for non-401/403 status codes",
             "should not set error or emit value for 401/403 status codes",
             "should display active Case Flags banner message if at least one of the Case Flags is active"
           ],
@@ -12295,13 +12296,22 @@
               "note": "Core renders the eligible Print link and verifies its resolved href uses the current synthetic case and the public viewer print route. The source assertions are identical at the current Toolkit revision."
             },
             {
+              "sourceScenario": "should set error and emit value for non-401/403 status codes",
+              "sourceLine": 962,
+              "coreIds": [
+                "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
+              ],
+              "status": "partial",
+              "note": "Core renders the 400 validation details, but this case does not assert the source callback stream for 400 or cover the source's 404 and 500 outcomes."
+            },
+            {
               "sourceScenario": "should not set error or emit value for 401/403 status codes",
               "sourceLine": 978,
               "coreIds": [
                 "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
               ],
-              "status": "partial",
-              "note": "Core verifies that rendered 401 and 403 notifications suppress the denied details and retain the original case. The pinned Toolkit spec also checks the callback subject and private error state, which this rendered contract does not inspect."
+              "status": "mapped",
+              "note": "Core verifies that both 401 and 403 notifications leave the error state undefined and emit no callback-error value, while the rendered view suppresses denied details and retains the original case."
             }
           ]
         }
@@ -57894,15 +57904,19 @@
             },
             {
               "sourceScenario": "should return control if it exists in the formGroup",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The candidate does not assert this source-specific control or rendering behavior."
+              "coreIds": [
+                "Toolkit write-complex component parity reuses an existing child control and registers a new child control"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the same existing FormControl identity and value are preserved without calling addControl."
             },
             {
               "sourceScenario": "should add control if it does not exist in the formGroup",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The candidate does not assert this source-specific control or rendering behavior."
+              "coreIds": [
+                "Toolkit write-complex component parity reuses an existing child control and registers a new child control"
+              ],
+              "status": "mapped",
+              "note": "The source asserts registration. Core additionally checks the configured value and CaseField identity."
             },
             {
               "sourceScenario": "should render a table with a row containing 2 columns for each simple type",
@@ -57918,9 +57932,11 @@
             },
             {
               "sourceScenario": "should render label if set to true",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The candidate does not assert this source-specific control or rendering behavior."
+              "coreIds": [
+                "Toolkit write-complex component parity registers child controls, retains empty values and renders the parent label"
+              ],
+              "status": "mapped",
+              "note": "Core renders and asserts the parent label when label rendering is enabled by default; this is stronger than the source check of the label property."
             },
             {
               "sourceScenario": "should not add validators when case field is not AddressLine1 and TextMax150",
@@ -57989,6 +58005,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Toolkit write-complex component parity reuses an existing child control and registers a new child control"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Toolkit write-complex component parity invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines"
         },
         {
@@ -58023,7 +58043,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Three source assertions about table layout, a separate empty-value configuration, and `withLabel` behavior are not asserted by the candidate and remain partial."
+        "Two source assertions about table layout and a separate object-backed empty-value configuration remain partial."
       ]
     },
     {

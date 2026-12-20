@@ -490,11 +490,16 @@ describe('Full-access case viewer rendered contracts', () => {
   it('shows specific validation errors and ignores access-denied notifications without replacing the current case', async () => {
     const { root, errors, view } = await mount();
     const original = view.caseDetails;
+    const callbackErrors: unknown[] = [];
+    const callbackSubscription = view.callbackErrorsSubject.subscribe(error => callbackErrors.push(error));
     for (const status of [401, 403]) {
       errors.next({ status, message: 'Do not display denied details' });
       await render();
       expect(root.textContent).not.toContain('Do not display denied details');
+      expect(view.error).toBeUndefined();
+      expect(callbackErrors).toEqual([]);
     }
+    callbackSubscription.unsubscribe();
     errors.next({ status: 400, message: 'Fix the entered field', details: { field_errors: [{ message: 'Answer is required' }] } });
     await render();
     expect(root.querySelector('#edit-case-event_error-details-heading')!.textContent).toContain('The callback data failed validation');
