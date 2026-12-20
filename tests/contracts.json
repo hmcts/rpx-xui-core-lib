@@ -8055,7 +8055,9 @@
       "DateTimePicker rendered migration contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name",
       "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output",
       "Angular 22 Core DateTimePicker rendered contracts defers invalid typed text until focus-out",
-      "Angular 22 Core DateTimePicker rendered contracts defers an empty typed value until focus-out"
+      "Angular 22 Core DateTimePicker rendered contracts defers an empty typed value until focus-out",
+      "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value",
+      "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload"
     ]
   },
   "cookieBannerUnit": {

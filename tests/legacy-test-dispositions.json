@@ -39678,7 +39678,7 @@
               ],
               "coreDrivers": [],
               "status": "mapped",
-              "note": "The existing required response contract now also asserts that missing name falls back to forename/surname and preserves uid in createdBy."
+              "note": "The required Core response payload contract checks that a missing display name falls back to forename and surname."
             },
             {
               "sourceScenario": "should set messageType as RESPOND if passed as RESPOND",
@@ -39692,11 +39692,12 @@
             {
               "sourceScenario": "should set messageType as FOLLOWUP if passed as FOLLOWUP",
               "coreIds": [
-                "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker"
+                "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker",
+                "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload"
               ],
               "coreDrivers": [],
               "status": "mapped",
-              "note": "The follow-up payload contract verifies FOLLOWUP is preserved as messageType."
+              "note": "The source-shaped Core utility contract verifies FOLLOWUP messageType while also asserting the missing-name fallback and uid identity."
             },
             {
               "sourceScenario": "should set messageType as undefined if invalid type is passed",
@@ -40079,6 +40080,10 @@
         {
           "lane": "editorUnit",
           "id": "Query management utility migration contract leaves messageType undefined when an unknown response type is supplied"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload"
         }
       ],
       "entryPoints": [
@@ -40086,7 +40091,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "This assertion-level crosswalk covers six pinned Toolkit Query Management specs (105 active source cases, one disabled) across thread derivation, list/read state, confirmation ownership, qualifying-question selection and utility payload/extraction behavior. Each utility case is linked only to required Core assertions. The invalid-message-type edge now has a direct required contract; other uncovered helper edges and source fixture defects remain explicit.",
+      "rationale": "This assertion-level crosswalk covers six pinned Toolkit Query Management specs (105 active source cases, one disabled) across thread derivation, list/read state, confirmation ownership, qualifying-question selection and utility payload/extraction behavior. Each utility case is linked only to required Core assertions. The invalid-message-type edge and FOLLOWUP missing-name/author behavior now have direct required contracts; other uncovered helper edges and source fixture defects remain explicit.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
         "tests/editor/query-list-item-model.spec.ts",
@@ -40110,7 +40115,7 @@
         "The 32-case QueryListItem source matrix is only partially matched by the listed Core contracts; some child-type permutations and fallback branches remain unproved. The deeply nested closure case now has a direct Core assertion.",
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
         "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open.",
-        "QueryManagementUtils fallback when both uid and id are absent and follow-up name fallback remain only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
+        "QueryManagementUtils fallback when both uid and id are absent remains only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
         "The disabled HMCTS-staff marker test remains skipped; session/provider identity, consumer migration and owner acceptance are separate gates.",
         "The source spec mocks ccd-write-collection-field and does not exercise rendered collection-editor controls, file selection, upload requests or real upload completion. Core parity here is limited to component inputs, mapping and output behavior.",
         "The new Core host test proves the qualifying-question action routes with current case identity and the Queries fragment. It does not prove a consumer template exposes a production link to this method; Toolkit source line 75 directly calls component.click(). The source error-class CSS assertion remains partial."
@@ -58824,7 +58829,7 @@
     {
       "id": "toolkit-field-type-sanitiser-scalar-and-nested-parity",
       "family": "toolkit",
-      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes, hydrates nested DynamicList and DynamicRadioList values, retains empty and replaces null nested DynamicMultiSelectList options, and excludes hidden/non-dynamic fields and FixedList from hydration.",
+      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes, hydrates nested DynamicList, DynamicRadioList and DynamicMultiSelectList values, retains empty and replaces null nested DynamicMultiSelectList options, and excludes hidden/non-dynamic fields and FixedList from hydration.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
@@ -58907,10 +58912,10 @@
             {
               "sourceScenario": "should add list_items to type DynamicMultiSelectList in deeply nested field",
               "coreIds": [
-                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+                "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value"
               ],
-              "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
+              "status": "mapped",
+              "note": "Core directly asserts that the source-shaped deeply nested DynamicMultiSelectList receives the populated list_items array from its parent case value."
             },
             {
               "sourceScenario": "should add list_items to type DynamicRadioButtonList in deeply nested field",
@@ -58979,13 +58984,17 @@
         {
           "lane": "editorUnit",
           "id": "FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Nine exact source cases are mapped to required Core contracts. Two nested DynamicMultiSelectList source cases remain partial because Core exercises a different helper boundary; this is not whole-source parity.",
+      "rationale": "Ten exact source cases are mapped to required Core contracts. One other nested DynamicMultiSelectList source case remains partial because Core exercises a different helper boundary; this is not whole-source parity.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
         "tests/editor/field-type-sanitiser-parity.spec.ts",
@@ -58999,7 +59008,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Two nested DynamicMultiSelectList source cases remain partial: Core exercises submission restoration rather than the source helper assertion. Other Toolkit FieldTypeSanitiser specs and consumer acceptance are outside this slice."
+        "One nested DynamicMultiSelectList source case remains partial: Core submission restoration is not the same helper-level assertion. Other Toolkit FieldTypeSanitiser specs and consumer acceptance are outside this slice."
       ]
     },
     {
