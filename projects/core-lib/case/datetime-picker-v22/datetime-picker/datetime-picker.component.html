@@ -1,0 +1,62 @@
+<div class="govuk-form-group  bottom-30" [id]="caseField.id"
+     [ngClass]="{'form-group-error': dateControl && !dateControl.valid && dateControl.dirty}">
+  <fieldset>
+    <legend>
+      <span class="form-label" *ngIf="caseField.label" [id]="id() + '-label'">{{caseField.label | rpxTranslate}}</span>
+      <span class="form-hint" *ngIf="caseField.hint_text">{{caseField.hint_text | rpxTranslate}}</span>
+      <span class="error-message"
+            *ngIf="dateControl && dateControl.errors && dateControl.dirty && !(minError || maxError)">{{dateControl.errors | coreDateTimeFirstError:caseField.label}}</span>
+            <span class="error-message"
+            *ngIf="dateControl && dateControl.dirty && minError">{{'This date is older than the minimum date allowed' | rpxTranslate}}</span>
+            <span class="error-message"
+            *ngIf="dateControl && dateControl.dirty && maxError">{{'This date is later than the maximum date allowed' | rpxTranslate}}</span>
+    </legend>
+    <div class="datepicker-container" cdkOverlayOrigin #pickerOrigin="cdkOverlayOrigin">
+      <input class="govuk-input"
+             #input
+             [id]="id() + '-input'"
+             [attr.aria-labelledby]="caseField.label ? id() + '-label' : null"
+             [attr.aria-describedby]="id() + '-format'"
+             [attr.aria-invalid]="dateControl && !dateControl.valid && dateControl.dirty ? 'true' : null"
+             [value]="inputValue"
+             (input)="inputChanged($any($event.target).value)"
+             (focusin)="focusIn()"
+             (focusout)="focusOut()"
+             ng-model-options="{timezone:'utc'}"
+      >
+      <span class="govuk-visually-hidden" [id]="id() + '-format'">
+        {{'Please enter a date and time in the format' | rpxTranslate}} {{dateTimeEntryFormat}}
+      </span>
+      <button id="pickerOpener" class="datepicker-open-button" type="button"
+              [attr.aria-label]="(hideTime ? 'Choose date' : 'Choose date and time') | rpxTranslate"
+              aria-haspopup="dialog" [attr.aria-expanded]="pickerOpen"
+              [disabled]="dateControl.disabled" (click)="openPicker()">
+        <span aria-hidden="true">▦</span>
+      </button>
+      <ng-template cdkConnectedOverlay
+                   [cdkConnectedOverlayOrigin]="pickerOrigin"
+                   [cdkConnectedOverlayOpen]="pickerOpen"
+                   [cdkConnectedOverlayPositions]="pickerPositions"
+                   [cdkConnectedOverlayHasBackdrop]="true"
+                   cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+                   (backdropClick)="cancelPicker()"
+                   (overlayKeydown)="pickerKeydown($event)">
+        <ccd-core-date-time-panel
+          [selectedDate]="pickerSelection"
+          [minimumDate]="pickerMinimumDate()"
+          [maximumDate]="pickerMaximumDate()"
+          [startView]="startView"
+          [showTimeControls]="!hideTime"
+          [showMinutes]="!hideMinutes"
+          [showSeconds]="showSeconds"
+          [useMeridian]="enableMeridian"
+          (selectedDateChange)="pickerSelectionChanged($event)"
+          (yearPicked)="yearSelected($event)"
+          (monthPicked)="monthSelected($event)"
+          (confirm)="applyPickerSelection($event)"
+          (cancel)="cancelPicker()">
+        </ccd-core-date-time-panel>
+      </ng-template>
+    </div>
+  </fieldset>
+</div>

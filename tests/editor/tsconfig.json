@@ -19,6 +19,12 @@
       "@hmcts/rpx-xui-core-lib/case/editor-source": [
         "../../projects/core-lib/case/editor-source/public-api.ts"
       ],
+      "@hmcts/rpx-xui-core-lib/case/datetime-picker-shared": [
+        "../../projects/core-lib/case/datetime-picker-shared/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/datetime-picker-v22": [
+        "../../projects/core-lib/case/datetime-picker-v22/public-api.ts"
+      ],
       "@hmcts/rpx-xui-core-lib/case/editor-tabs": [
         "../../projects/core-lib/case/editor-tabs/public-api.ts"
       ],

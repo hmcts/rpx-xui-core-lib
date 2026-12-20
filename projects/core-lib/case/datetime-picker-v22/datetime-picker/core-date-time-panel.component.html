@@ -1,0 +1,46 @@
+<dialog open class="core-date-time-panel" aria-modal="true"
+        [attr.aria-label]="(showTimeControls ? 'Choose date and time' : 'Choose date') | rpxTranslate"
+        cdkTrapFocus cdkTrapFocusAutoCapture>
+  <mat-calendar
+    [selected]="selectedDate"
+    [startAt]="selectedDate"
+    [startView]="startView"
+    [minDate]="minimumDate"
+    [maxDate]="maximumDate"
+    (selectedChange)="dateSelected($event)"
+    (yearSelected)="yearPicked.emit($event)"
+    (monthSelected)="monthPicked.emit($event)">
+  </mat-calendar>
+
+  <fieldset *ngIf="showTimeControls" class="core-date-time-panel__time">
+    <legend>{{'Time' | rpxTranslate}}</legend>
+    <label>
+      {{'Hour' | rpxTranslate}}
+      <input [attr.aria-label]="'Hour' | rpxTranslate" inputmode="numeric" type="number"
+             [min]="useMeridian ? 1 : 0" [max]="useMeridian ? 12 : 23"
+             [value]="hourValue" (input)="hourChanged($any($event.target).value)">
+    </label>
+    <label *ngIf="showMinutes">
+      {{'Minute' | rpxTranslate}}
+      <input [attr.aria-label]="'Minute' | rpxTranslate" inputmode="numeric" type="number" min="0" max="59"
+             [value]="selectedDate?.minute() ?? 0" (input)="minuteChanged($any($event.target).value)">
+    </label>
+    <label *ngIf="showSeconds">
+      {{'Second' | rpxTranslate}}
+      <input [attr.aria-label]="'Second' | rpxTranslate" inputmode="numeric" type="number" min="0" max="59"
+             [value]="selectedDate?.second() ?? 0" (input)="secondChanged($any($event.target).value)">
+    </label>
+    <label *ngIf="useMeridian">
+      {{'AM or PM' | rpxTranslate}}
+      <select [attr.aria-label]="'AM or PM' | rpxTranslate" [value]="meridianValue" (change)="meridianChanged($any($event.target).value)">
+        <option value="AM">{{'AM' | rpxTranslate}}</option>
+        <option value="PM">{{'PM' | rpxTranslate}}</option>
+      </select>
+    </label>
+  </fieldset>
+
+  <div class="core-date-time-panel__actions">
+    <button type="button" (click)="cancel.emit()">{{'Cancel' | rpxTranslate}}</button>
+    <button type="button" class="govuk-button" (click)="confirmSelection()">{{'Confirm' | rpxTranslate}}</button>
+  </div>
+</dialog>

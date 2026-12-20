@@ -8821,6 +8821,27 @@
           "CommonLib composed public modules rendered parity mounts direct terms displays and share confirmation in one host"
         ]
       }
+    },
+    {
+      "feature": "Angular 22 Core date-time picker entry",
+      "contracts": {
+        "editorUnit": [
+          "Angular 22 Core DateTimePicker rendered contracts retains editor-source first-error ordering and fallback messages",
+          "Angular 22 Core DateTimePicker rendered contracts translates the field label before replacing it in the selected error message",
+          "Angular 22 Core DateTimePicker rendered contracts opens the Core-owned overlay through its accessible trigger",
+          "Angular 22 Core DateTimePicker rendered contracts uses the translated accessible name for the date-time trigger",
+          "Angular 22 Core DateTimePicker rendered contracts applies the current date format when the input receives focus",
+          "Angular 22 Core DateTimePicker rendered contracts applies the current date format when the picker opens",
+          "Angular 22 Core DateTimePicker rendered contracts applies the field minimum and maximum dates to the rendered calendar",
+          "Angular 22 Core DateTimePicker rendered contracts keeps keyboard focus inside the picker dialog and restores it after dismissal",
+          "Angular 22 Core DateTimePicker rendered contracts discards the draft and restores input focus when the overlay backdrop is clicked",
+          "Angular 22 Core DateTimePicker rendered contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
+          "Angular 22 Core DateTimePicker rendered contracts normalizes a valid focusOut value to the saved ISO date-time form value",
+          "Angular 22 Core DateTimePicker rendered contracts updates its registered form value as the user types",
+          "Angular 22 Core DateTimePicker rendered contracts formats a confirmed calendar selection with custom separators",
+          "Angular 22 Core DateTimePicker rendered contracts discards draft date and time changes when cancelled or dismissed with Escape"
+        ]
+      }
     }
   ],
   "suiteGroups": [

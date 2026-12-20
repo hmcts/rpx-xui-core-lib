@@ -1,13 +1,7 @@
-import { MatDateFormats } from '@angular/material/core';
-
-export const CUSTOM_MOMENT_FORMATS: MatDateFormats = {
-  parse: {
-    dateInput: 'DD-MM-YYYY HH:mm:ss'
-  },
-  display: {
-    dateInput: 'DD-MM-YYYY HH:mm:ss',
-    monthYearLabel: 'MMMM YYYY',
-    dateA11yLabel: 'EEE/MMM/YYYY',
-    monthYearA11yLabel: 'MMMM YYYY',
-  },
-};
+export {
+  CUSTOM_MOMENT_FORMATS,
+  DATE_TIME_PICKER_PROVIDERS,
+  dateBound,
+  setDateControlFromInput,
+  updateDateTimeFormatState
+} from '@hmcts/rpx-xui-core-lib/case/datetime-picker-shared';
