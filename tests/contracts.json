@@ -8052,7 +8052,10 @@
       "Angular 22 Core DateTimePicker rendered contracts discards draft date and time changes when cancelled or dismissed with Escape",
       "Angular 22 Core DateTimePicker rendered contracts emits the applied picker value without reformatting the input",
       "Angular 22 Core DateTimePicker rendered contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name",
-      "DateTimePicker rendered migration contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name"
+      "DateTimePicker rendered migration contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name",
+      "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output",
+      "Angular 22 Core DateTimePicker rendered contracts defers invalid typed text until focus-out",
+      "Angular 22 Core DateTimePicker rendered contracts defers an empty typed value until focus-out"
     ]
   },
   "cookieBannerUnit": {
