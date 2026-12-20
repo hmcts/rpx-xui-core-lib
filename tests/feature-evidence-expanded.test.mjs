@@ -1086,6 +1086,22 @@ test('source inventories record the latest fetched masters without overwriting t
   const caseState = ledger.groups.find(item => item.id === 'toolkit-case-state-multi-select');
   assert.equal(caseState?.legacy[0]?.caseMappings.length, 10);
   assert.ok(caseState?.legacy[0]?.caseMappings.every(item => item.status === 'mapped'));
+  const caseStateCoreIds = [
+    'CaseStateMultiSelectComponent shows Any for an empty selection and starts collapsed',
+    'CaseStateMultiSelectComponent uses a labelled fieldset for the selection actions',
+    'CaseStateMultiSelectComponent keeps the panel open and emits each selected state',
+    'CaseStateMultiSelectComponent selects all states and disables Select All',
+    'CaseStateMultiSelectComponent unselects all states and returns the trigger to Any',
+    'CaseStateMultiSelectComponent selects a state when its label is clicked and keeps the panel open',
+    'CaseStateMultiSelectComponent keeps the panel open when a pointer interaction starts on a label',
+    'CaseStateMultiSelectComponent closes immediately when focus moves outside the control',
+    'CaseStateMultiSelectComponent closes on Escape and returns focus to the trigger',
+    'CaseStateMultiSelectComponent does not open when disabled and disables both selection actions'
+  ];
+  assert.deepEqual(caseState?.core.map(item => item.id), caseStateCoreIds);
+  const caseStateFeature = mapping.features.find(item => item.feature === 'Workbasket filters');
+  assert.ok(caseStateCoreIds.every(id => inventory.editorUnit.required.includes(id)
+    && caseStateFeature?.contracts.editorUnit.includes(id)));
   assert.ok(caseState?.gaps.some(gap => gap.includes('DatePickerRange')));
   const dateRange = ledger.groups.find(item => item.id === 'toolkit-date-picker-range');
   assert.equal(dateRange?.legacy[0]?.caseMappings.length, 12);
