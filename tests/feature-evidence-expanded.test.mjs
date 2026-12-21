@@ -5238,6 +5238,19 @@ test('Toolkit CaseFileViewField source cases map individually to required Core c
     ), `missing browser contract: ${item.id.title}`);
   }
   assert.ok(group.gaps.some(gap => /unknown-status coverage only exercises the generic fallback at 500/i.test(gap)));
+  const currentSourceHash = 'cd118dad1e5286f1b514e8c9a896558c97841da0179ec2f44c8da6494e170eea';
+  const currentSource = group.legacy.find(item => item.path === path && item.sourceSpecSha256 === currentSourceHash);
+  assert.equal(currentSource?.runner,
+    'CCD Toolkit Angular/Jasmine source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+  assert.deepEqual(currentSource?.caseInventory, { active: 24, skipped: 0 });
+  assert.deepEqual(currentSource?.caseMappings.map(item => [item.sourceScenario, item.coreIds, item.status]), [
+    ['should render and configure the media viewer', ['opens a selected PDF in the media viewer and exposes its document actions'], 'mapped'],
+    ['should not render the media viewer without a document', [
+      { projectName: 'chromium', title: 'renders an empty case-file shell when no categories or documents are returned', file: 'tests/editor/file-view-read.spec.mjs' }
+    ], 'mapped']
+  ]);
+  assert.match(currentSource.caseMappings[0].note,
+    /source URL, filename, content type, toolbar visibility and case ID/);
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });

@@ -50,7 +50,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'eslint@npm:10.17.0/minimatch': '11.0.18',
     '@eslint/config-array@npm:0.23.7/minimatch': '11.0.18',
     '@typescript-eslint/typescript-estree@npm:8.76.0/minimatch': '11.0.18',
-    'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.1',
+    'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.2',
     'ngx-editor@npm:19.0.0-beta.1/prosemirror-history': '1.5.3',
     '@npmcli/package-json@npm:7.0.5/glob': '14.0.9',
     'cacache@npm:20.0.4/glob': '14.0.9',

@@ -38,6 +38,16 @@ test('opens a selected PDF in the media viewer and exposes its document actions'
     throw error;
   }
 
+  const mediaViewerInputs = await page.evaluate(() => Reflect.get(window, '__coreMediaViewerInputs')?.());
+  expect(mediaViewerInputs).not.toBeNull();
+  expect(mediaViewerInputs).toEqual({
+    url: new URL('/fixtures/case-file-media.pdf', page.url()).href,
+    downloadFileName: 'Lager encyclopedia.pdf',
+    contentType: 'pdf',
+    showToolbar: true,
+    caseId: 'case-1'
+  });
+
   await controls.getByLabel('More options for Lager encyclopedia.pdf').click();
   const documentMenu = page.locator('.overlay-menu');
   await expect(documentMenu.getByText('Open in a new tab', { exact: true })).toBeVisible();
