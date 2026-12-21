@@ -9959,8 +9959,8 @@
               "coreIds": [
                 "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs"
               ],
-              "status": "partial",
-              "note": "The combined Core browser contract confirms the visible unsafe anchor has no href, matching this source assertion. Keep the scenario partial because it does not exercise the complete bilingual allowlist and supported-attribute matrix."
+              "status": "mapped",
+              "note": "The rendered Core contract exercises the same standalone bilingual message fixture and asserts the complete allowed tag and attribute matrix, including unsafe attributes, scripts, and javascript URLs."
             },
             {
               "sourceScenario": "L1 standalone keyboard dismissal emits the complete supplied key exactly once",
@@ -53173,12 +53173,14 @@
             },
             {
               "sourceScenario": "renders each supplied error against its configured control id",
+              "sourceLine": 60,
               "coreIds": [
                 "textarea instances have unique existing hint and error targets",
-                "radio group error descriptions follow the rendered error message state"
+                "radio group error descriptions follow the rendered error message state",
+                "configured supplied errors render against their target ids with their configured messages"
               ],
-              "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "status": "mapped",
+              "note": "The Core synthetic browser contract follows the supplied-error sequence and checks the textarea error plus both separately configured error-message IDs and exact messages. Consumer wiring remains separate."
             },
             {
               "sourceScenario": "renders projected fieldset content with and without a page-heading variant",
@@ -53392,6 +53394,15 @@
           "id": {
             "projectName": "chromium",
             "title": "textarea instances have unique existing hint and error targets",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "configured supplied errors render against their target ids with their configured messages",
             "feature": "gov-controls",
             "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
           }

@@ -9,8 +9,19 @@ import { GovCheckboxesModule } from '@hmcts/rpx-xui-core-lib/ui/gov-checkboxes';
 import { GovRadioModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radio';
 import { GovRadiosModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radios';
 import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload';
-@Component({ selector: 'core-test-host', imports: [JsonPipe, GovTextareaModule, GovCheckboxModule, GovCheckboxesModule, GovRadioModule, GovRadiosModule, GovFileUploadModule], template: `
-@if (checkboxLifecycle) {
+import { GovInputModule } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
+@Component({ selector: 'core-test-host', imports: [JsonPipe, GovInputModule, GovTextareaModule, GovCheckboxModule, GovCheckboxesModule, GovRadioModule, GovRadiosModule, GovFileUploadModule], template: `
+@if (configuredErrors) {
+<main>
+  <h1>Configured supplied errors</h1>
+  <button type="button" (click)="toggleConfiguredErrors()">Toggle supplied errors</button>
+  <xuilib-gov-uk-textarea [group]="form" [config]="notes" [errorMessage]="configuredNotesError" />
+  <section data-testid="supplied-error-messages">
+    <xuilib-gov-uk-error-message [config]="{id: 'notes'}" [errorMessage]="configuredNotesError" />
+    <xuilib-gov-uk-error-message [config]="{id: 'priority'}" [errorMessage]="configuredPriorityError" />
+  </section>
+</main>
+} @else if (checkboxLifecycle) {
 <main>
   <h1>Service selections</h1>
   <xuilib-gov-uk-checkboxes data-testid="service-selections" [group]="serviceForm" [config]="serviceSelections" [items]="serviceItems" [errorMessage]="serviceError" />
@@ -46,6 +57,8 @@ import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload'
 <output data-testid="owner-b-value">{{ownerFormB.controls.answer.value}}</output></main>}` })
 class GovControlsGallery {
   constructor(public translations: RpxTranslationService) {}
+  readonly configuredErrors = new URL(window.location.href).searchParams.has('configured-errors');
+  configuredErrorsVisible = false;
   readonly checkboxLifecycle = new URL(window.location.href).searchParams.has('checkbox-lifecycle');
   readonly serviceForm = new FormGroup({ name: new FormControl(''), selections: new FormControl<string[]>(['alpha']) });
   readonly serviceSelections = { id: 'service-selections', name: 'selections', legend: 'Services', hint: 'Select the services that apply.', rows: 2 };
@@ -82,6 +95,17 @@ class GovControlsGallery {
   singleRadio = { id: 'standalone', name: 'standaloneAnswer', value: 'yes', label: 'Standalone yes', focusOn: 'standalone-yes' };
   file = { id: 'document', name: 'document', label: 'Document', hint: 'Choose a synthetic document' };
   error = { isInvalid: false, messages: [] as string[] };
+  configuredNotesError = { isInvalid: false, messages: [] as string[] };
+  configuredPriorityError = { isInvalid: false, messages: [] as string[] };
+  toggleConfiguredErrors() {
+    this.configuredErrorsVisible = !this.configuredErrorsVisible;
+    this.configuredNotesError = this.configuredErrorsVisible
+      ? { isInvalid: true, messages: ['Enter notes'] }
+      : { isInvalid: false, messages: [] };
+    this.configuredPriorityError = this.configuredErrorsVisible
+      ? { isInvalid: true, messages: ['Choose a priority'] }
+      : { isInvalid: false, messages: [] };
+  }
   clearErrors() { this.error = { isInvalid: false, messages: [] }; }
   emptyErrors() { this.error = { isInvalid: true, messages: [] }; }
   showErrors() { this.error = { isInvalid: true, messages: ['Required'] }; }
