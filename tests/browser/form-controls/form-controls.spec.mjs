@@ -10,7 +10,7 @@ test('form controls keep select and keyboard textarea edits isolated', async ({p
   await notes.press('Enter');
   await notes.pressSequentially('Call witness');
   await expect(page.locator('option:checked')).toHaveText('Urgent');
-  await expect.poll(async () => JSON.parse(await page.getByTestId('controls-value').innerText())).toEqual({priority: 'urgent', notes: 'Review documents\nCall witness', supportingFile: '', untouched: 'preserved'});
+  await expect.poll(async () => JSON.parse(await page.getByTestId('controls-value').innerText())).toEqual({priority: 'urgent', notes: 'Review documents\nCall witness', disabledValue: 'Unavailable value', supportingFile: '', untouched: 'preserved'});
 });
 
 test('supplied control errors render and clear', async ({page}) => {
@@ -37,6 +37,27 @@ test('textarea edits survive supplied errors appearing and clearing', async ({pa
   await expect(page.locator('#case-notes-error')).toHaveCount(0);
   await expect(notes).toHaveValue(value);
   await expect.poll(async () => JSON.parse(await page.getByTestId('controls-value').innerText()).notes).toBe(value);
+});
+
+test('disabled text input can be re-enabled and edited without losing the supplied-error edit', async ({page}) => {
+  const notes = page.getByRole('textbox', {name: 'Case notes', exact: true});
+  const disabledValue = page.getByRole('textbox', {name: 'Disabled value', exact: true});
+  const formValue = page.getByTestId('controls-value');
+  await notes.fill('Keep this edit');
+  await page.getByRole('button', {name: 'Toggle supplied errors', exact: true}).click();
+  await expect(page.locator('#case-notes-error')).toHaveText('Error:Enter case notes');
+  await expect(notes).toHaveValue('Keep this edit');
+  await page.getByRole('button', {name: 'Toggle supplied errors', exact: true}).click();
+  await expect(page.locator('#case-notes-error')).toHaveCount(0);
+  await expect(notes).toHaveValue('Keep this edit');
+
+  await expect(disabledValue).toBeDisabled();
+  await page.getByRole('button', {name: 'Toggle disabled control', exact: true}).click();
+  await expect(disabledValue).toBeEnabled();
+  await disabledValue.fill('Re-enabled value');
+  await expect.poll(async () => JSON.parse(await formValue.innerText())).toEqual({
+    priority: 'routine', notes: 'Keep this edit', disabledValue: 'Re-enabled value', supportingFile: '', untouched: 'preserved'
+  });
 });
 
 test('valid date updates parent values and validity', async ({page}) => {

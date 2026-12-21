@@ -506,8 +506,8 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 13);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 6);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 14);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 5);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
   const replacement = mappings.find(item => item.sourceScenario === 'replacing a radio selection updates the parent control without changing other values');
   assert.equal(replacement?.status, 'mapped');
@@ -515,10 +515,11 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
   const preservedEdit = mappings.find(item => item.sourceScenario === 'clears supplied errors without losing edits and re-enables a disabled control');
   assert.equal(preservedEdit?.sourceLine, 44);
-  assert.equal(preservedEdit?.status, 'partial');
+  assert.equal(preservedEdit?.status, 'mapped');
   assert.ok(preservedEdit?.coreIds.includes('textarea edits survive supplied errors appearing and clearing'));
-  assert.match(preservedEdit?.note ?? '', /disabled-control re-enable sequence.*remains a parity gap/);
+  assert.ok(preservedEdit?.coreIds.includes('disabled text input can be re-enabled and edited without losing the supplied-error edit'));
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'textarea edits survive supplied errors appearing and clearing'));
+  assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'disabled text input can be re-enabled and edited without losing the supplied-error edit'));
   const extended = group.legacy.find(item => item.path === 'e2e/src/extended-coverage.spec.ts');
   assert.equal(extended?.runner, 'Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
   const checkbox = extended?.caseMappings.find(item => item.sourceScenario === 'preserves checkbox insertion order, removes only unchecked values and clears every selection');
@@ -6579,6 +6580,26 @@ test('Toolkit visible rich-text safety maps only three current active source cas
   assert.match(group?.rationale ?? '', /Three exact active Toolkit cases/);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit StaffUser writer maps the exact 300ms search debounce boundary', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-staff-user-writer-parity');
+  const mapping = group?.legacy.find(item => item.path === path)?.caseMappings.find(item => item.sourceScenario === 'should wait for more than two characters and 300ms before searching');
+  const id = 'Staff-user writer ownership and reference journeys waits 300ms after a qualifying query before searching';
+  const feature = featureEvidence.features.find(item => item.feature === 'Case editor: staff user');
+  assert.equal(source?.sourceSpecSha256, '13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3');
+  assert.deepEqual(source?.caseInventory, { active: 40, skipped: 0 });
+  assert.equal(mapping?.sourceLine, 446);
+  assert.equal(mapping?.status, 'mapped');
+  assert.deepEqual(mapping?.coreIds, [id]);
+  assert.ok(contracts.editorUnit.required.includes(id));
+  assert.ok(feature?.contracts.editorUnit.includes(id));
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
 });
 
 test('Toolkit StaffUser writer maps persisted-value cleanup for an empty control on blur', () => {

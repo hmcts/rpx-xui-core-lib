@@ -4556,8 +4556,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "All 40 active source cases have an individual Core crosswalk; 39 map to registered Core editor contracts, and only the 300 ms debounce boundary remains partial. Core uses synthetic providers, so real consumer identity and service integration remain open.",
+          "disposition": "mapped",
+          "rationale": "All 40 active source cases map to registered Core editor contracts, including the exact 300 ms debounce boundary. Core uses synthetic providers, so real consumer identity and service integration remain open.",
           "sourceSpecSha256": "13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3",
           "caseInventory": {
             "active": 40,
@@ -50537,11 +50537,12 @@
             },
             {
               "sourceScenario": "should wait for more than two characters and 300ms before searching",
-              "status": "partial",
+              "sourceLine": 446,
+              "status": "mapped",
               "coreIds": [
-                "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+                "Staff-user writer ownership and reference journeys waits 300ms after a qualifying query before searching"
               ],
-              "note": "Core proves two characters do not trigger a request after 330ms and a longer query eventually searches after the debounce; the exact 300ms threshold is not asserted."
+              "note": "Core Vitest fake timers assert no lookup at 299ms and exactly one expected service request at the 300ms boundary."
             },
             {
               "sourceScenario": "should ignore StaffUser object values emitted by the control",
@@ -50781,6 +50782,10 @@
         {
           "lane": "editorUnit",
           "id": "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys waits 300ms after a qualifying query before searching"
         },
         {
           "lane": "editorUnit",
@@ -53124,10 +53129,11 @@
               "coreIds": [
                 "textarea edits survive supplied errors appearing and clearing",
                 "textarea instances have unique existing hint and error targets",
-                "disabled checkbox and radio values persist and controls remain editable after re-enabling"
+                "disabled checkbox and radio values persist and controls remain editable after re-enabling",
+                "disabled text input can be re-enabled and edited without losing the supplied-error edit"
               ],
-              "status": "partial",
-              "note": "The rendered Core textarea keeps the exact user edit in the input and parent form while supplied errors appear and clear. This host does not exercise the source disabled-control re-enable sequence, which remains a parity gap."
+              "status": "mapped",
+              "note": "The Core browser contract follows the source sequence: retain the textarea edit while supplied errors appear and clear, then enable the initially disabled public GOV.UK text input, edit it, and assert the exact parent raw-form value. Consumer wiring remains separate."
             },
             {
               "sourceScenario": "renders each supplied error against its configured control id",
@@ -53359,6 +53365,15 @@
           "id": {
             "projectName": "chromium",
             "title": "textarea edits survive supplied errors appearing and clearing",
+            "feature": "form-controls",
+            "file": "tests/browser/form-controls/form-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "disabled text input can be re-enabled and edited without losing the supplied-error edit",
             "feature": "form-controls",
             "file": "tests/browser/form-controls/form-controls.spec.mjs"
           }
@@ -63575,6 +63590,10 @@
         {
           "lane": "editorUnit",
           "id": "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys waits 300ms after a qualifying query before searching"
         },
         {
           "lane": "editorUnit",
