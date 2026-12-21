@@ -1186,9 +1186,12 @@ test('matrix CLI rejects unknown or duplicate artifact options before executing 
   }
 });
 
-test('Core viewer peer matches current-source Media Viewer 4.2.50', () => {
+test('Core viewer peer accepts current stable and published Angular 22 Media Viewer', () => {
   const library = JSON.parse(readFileSync(new URL('../projects/core-lib/package.json', import.meta.url), 'utf8'));
-  assert.equal(library.peerDependencies['@hmcts/media-viewer'], '4.2.50');
+  const range = library.peerDependencies['@hmcts/media-viewer'];
+  assert.equal(range, '4.2.50 || 4.2.50-upgrade-angular-22.0');
+  assert.equal(semver.satisfies('4.2.50', range), true);
+  assert.equal(semver.satisfies('4.2.50-upgrade-angular-22.0', range), true);
   assert.equal(library.peerDependenciesMeta['@hmcts/media-viewer'].optional, true);
 });
 
@@ -1232,10 +1235,10 @@ test('the current Core contract matches its actual source manifests, lock and bu
   const ccpay = '@hmcts/ccpay-web-component';
   assert.equal(root.devDependencies[ccpay], '6.6.1');
   const ccpayPeerRange = library.peerDependencies[ccpay];
-  assert.equal(ccpayPeerRange, '6.5.28 || 6.6.1 || 6.6.3-cme-1202-angular-22.3');
+  assert.equal(ccpayPeerRange, '6.5.28 || 6.6.1 || 6.6.2-cme-1202-angular-22.1');
   assert.equal(semver.satisfies('6.5.28', ccpayPeerRange), true);
   assert.equal(semver.satisfies('6.6.1', ccpayPeerRange), true);
-  assert.equal(semver.satisfies('6.6.3-cme-1202-angular-22.3', ccpayPeerRange), true);
+  assert.equal(semver.satisfies('6.6.2-cme-1202-angular-22.1', ccpayPeerRange), true);
   assert.equal(semver.satisfies('6.6.2', ccpayPeerRange), false);
   const payment = Object.entries(lock).find(([key]) => key.split(', ').includes(`${ccpay}@npm:6.6.1`))?.[1];
   assert.equal(payment?.resolution, `${ccpay}@npm:6.6.1`, 'Missing locked CCPay selection');

@@ -47433,7 +47433,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine source at current master aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "runner": "CCD Toolkit Angular/Jasmine source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "cd118dad1e5286f1b514e8c9a896558c97841da0179ec2f44c8da6494e170eea",
           "caseInventory": {
             "active": 24,
@@ -47449,8 +47449,8 @@
               "coreIds": [
                 "opens a selected PDF in the media viewer and exposes its document actions"
               ],
-              "status": "partial",
-              "note": "The Core browser contract proves that the selected PDF mounts, renders on the canvas, and exposes Open, Download and Print actions; it does not inspect the exact internal MediaViewer input values asserted by the source unit spec."
+              "status": "mapped",
+              "note": "The required Core browser contract selects the PDF, mounts and renders Media Viewer, then inspects its Angular component inputs and asserts the source URL, filename, content type, toolbar visibility and case ID before checking document actions."
             },
             {
               "sourceScenario": "should not render the media viewer without a document",
@@ -47574,7 +47574,7 @@
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "reuse",
-      "rationale": "Core reader tests verify route/service initialization, malformed-session denial, HTML and Media Viewer paths, prior error reset on success, finalization for typed and untyped errors, ICP allow-list boundaries, and each pinned HTTP status. A real browser contract asserts move-error summary rendering. Current Toolkit additions are tracked separately: selected-PDF rendering and document actions are covered in the browser; absence without a document is asserted in the empty-shell journey; exact MediaViewer input configuration remains partial.",
+      "rationale": "Core reader tests verify route/service initialization, malformed-session denial, HTML and Media Viewer paths, prior error reset on success, finalization for typed and untyped errors, ICP allow-list boundaries, and each pinned HTTP status. The current-source selected-PDF browser contract also asserts the exact MediaViewer URL, filename, content type, toolbar visibility and case ID inputs; absence without a document remains asserted in the empty-shell journey. A11y and consumer-runtime acceptance remain separate.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/case-file-media.positive.spec.ts",

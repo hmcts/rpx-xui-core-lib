@@ -363,6 +363,11 @@ try {
       await cp(candidate, join(uiConsumer, 'candidate.tgz'));
       await cp(join(root, 'tests/fixtures/packed-loading'), join(uiConsumer, 'loading-host'), { recursive: true });
       await cp(join(uiConsumer, 'loading-host/angular.json'), join(uiConsumer, 'angular.json'));
+      const angularWorkspacePath = join(uiConsumer, 'angular.json');
+      const angularWorkspace = JSON.parse(await readFile(angularWorkspacePath, 'utf8'));
+      // These disposable packed consumers compile once; avoid invoking Angular's native LMDB cache addon.
+      angularWorkspace.cli = { ...angularWorkspace.cli, cache: { ...angularWorkspace.cli?.cache, enabled: false } };
+      await writeFile(angularWorkspacePath, JSON.stringify(angularWorkspace, null, 2) + '\n');
       await writeFile(join(uiConsumer, 'loading-host/main.ts'), `
         import { Component, importProvidersFrom, provideZonelessChangeDetection } from '@angular/core';
         import { bootstrapApplication } from '@angular/platform-browser';
