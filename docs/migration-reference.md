@@ -812,7 +812,7 @@ Fetched source and consumer refs were checked against the exact profile files be
 
 | Repository or cohort | Exact source/head | Current state relevant to migration |
 | --- | --- | --- |
-| Core master | `e274d8ff3fcd0fecb36bbce61c661dd1daff7d3d` | Package remains private `0.0.0`. No current Webapp, AO or MO master declares Core. Draft #480 adds dual Angular 20.3/22.3 peer ranges; it has hosted checks green and still requires owner review. |
+| Core master | `e274d8ff3fcd0fecb36bbce61c661dd1daff7d3d` | Package metadata is public `0.1.0-alpha.1` with `next` tag; npm lookup returned E404, so there is no published artifact yet. No current Webapp, AO or MO master declares Core. Draft #480 carries the dual Angular 20.3/22.3 peer ranges and still requires owner review. |
 | Core candidate | `77b933abec261188b32c95bc1fac9258e7b8c91c` (#490) | Current profile source for the Case Flag candidate stacked on #489/#480. Hosted build is pending; not a release artifact. |
 | Webapp master | `b0ece3cc769d06849543dc7051466ca9be0353f5` | Current lock snapshot refreshed (`yarn.lock` SHA-256 `b65eb10ef673ec3eb3b0b60dd39b0434d5bd476dc864f23016f39423912cefc3`). No Core dependency. |
 | Approve Org master | `75a385b585d900cfb39f8b5c3d653d5a799ef6fd` | No Core dependency. |
