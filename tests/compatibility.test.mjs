@@ -307,13 +307,13 @@ test('the locked engine.io-client and Vitest browser locators resolve the scoped
   for (const [name, descriptor, locator] of parents) {
     const selection = lock[descriptor];
     assert.equal(selection?.resolution, locator, `Unexpected locked ${name} selection`);
-    assert.equal(root.resolutions[`${locator}/ws`], '8.23.3');
+    assert.equal(root.resolutions[`${locator}/ws`], '8.23.4');
     assert.equal(require(`${name}/package.json`).version, selection.version);
     const parent = createRequire(require.resolve(`${name}/package.json`));
-    assert.equal(parent('ws/package.json').version, '8.23.3');
+    assert.equal(parent('ws/package.json').version, '8.23.4');
   }
-  const ws = Object.entries(lock).find(([key]) => key.split(', ').includes('ws@npm:8.23.3'))?.[1];
-  assert.equal(ws?.resolution, 'ws@npm:8.23.3', 'Missing patched ws lock entry');
+  const ws = Object.entries(lock).find(([key]) => key.split(', ').includes('ws@npm:8.23.4'))?.[1];
+  assert.equal(ws?.resolution, 'ws@npm:8.23.4', 'Missing patched ws lock entry');
 });
 
 test('current core projection resolves a Yarn patched package without changing its locked version', () => {
@@ -1235,10 +1235,11 @@ test('the current Core contract matches its actual source manifests, lock and bu
   const ccpay = '@hmcts/ccpay-web-component';
   assert.equal(root.devDependencies[ccpay], '6.6.1');
   const ccpayPeerRange = library.peerDependencies[ccpay];
-  assert.equal(ccpayPeerRange, '6.5.28 || 6.6.1 || 6.6.2-cme-1202-angular-22.1');
+  assert.equal(ccpayPeerRange, '6.5.28 || 6.6.1 || 6.6.2-cme-1202-angular-22.1 || 6.6.3-cme-1202-angular-22.3');
   assert.equal(semver.satisfies('6.5.28', ccpayPeerRange), true);
   assert.equal(semver.satisfies('6.6.1', ccpayPeerRange), true);
   assert.equal(semver.satisfies('6.6.2-cme-1202-angular-22.1', ccpayPeerRange), true);
+  assert.equal(semver.satisfies('6.6.3-cme-1202-angular-22.3', ccpayPeerRange), true);
   assert.equal(semver.satisfies('6.6.2', ccpayPeerRange), false);
   const payment = Object.entries(lock).find(([key]) => key.split(', ').includes(`${ccpay}@npm:6.6.1`))?.[1];
   assert.equal(payment?.resolution, `${ccpay}@npm:6.6.1`, 'Missing locked CCPay selection');

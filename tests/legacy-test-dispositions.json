@@ -1287,7 +1287,7 @@
             "active": 2,
             "skipped": 0
           },
-          "rationale": "The two parameterized source cases observe delayed 200/500 responses after a language switch. Core adds a rendered delayed-500 check for its existing no-cache policy, but this is not assertion-level parity: Core intentionally does not cache failed translations, while source behavior and capability-owner acceptance remain unresolved."
+          "rationale": "Core maps the delayed 200 and opt-in delayed 500 behavior in its browser gallery. Default Core behavior retries without persisting failed translations. Facade wiring and capability-owner acceptance remain unresolved."
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/helpers/match-case/match-case.helper.spec.ts",
@@ -5279,8 +5279,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
-          "disposition": "partial",
-          "rationale": "Nine of the 11 active pinned source cases have direct Core mappings; two nested DynamicMultiSelectList source assertions remain partial because Core tests a different helper boundary.",
+          "disposition": "mapped",
+          "rationale": "All 11 active pinned source cases have direct Core mappings, including source-shaped direct and deeply nested DynamicMultiSelectList parent-value hydration.",
           "sourceSpecSha256": "dbee5cc53ac993fba33922fbc1b7acb3e61dce93a7947be6eceac2d0cc629a59",
           "caseInventory": {
             "active": 11,
@@ -7916,7 +7916,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "English isolation is retained. Core keeps its no-cache behavior by default and now exposes an explicit compatibility option that caches the source fallback after HTTP failure. The Core unit contract proves that option writes the fallback; the current Translation facade candidate does not enable it. The exact public package cutover and consumer acceptance remain pending.",
+      "rationale": "English isolation is retained. Core keeps its no-cache behavior by default. The unit contract proves the compatibility option writes the fallback, and the translation-delayed-failure-english-fallback group covers rendered reuse with that option. The current Translation facade candidate does not enable it. Public package cutover and consumer acceptance remain pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
         "tests/i18n/lib/rpx-translation.language.spec.ts",
@@ -11702,10 +11702,10 @@
               "coreIds": [
                 "Readonly collection table public composition projects declared column order and exact row values through real field readers",
                 "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
-                "Readonly collection table public composition renders the source-shaped two-column simple rows through four public readers"
+                "Readonly collection table public composition renders source-shaped two-column rows and expanded values through public readers"
               ],
-              "status": "partial",
-              "note": "Core checks the source-shaped fixture, selected header labels and four public reader values, and now verifies both initially unsorted sort controls show the source upward indicator. Toolkit-only exact header count, expanded-row headers/reader order and vertical metadata remain outside this assertion.",
+              "status": "mapped",
+              "note": "Core checks the source-shaped fixture, exact header and expanded-row header order, both initial sort indicators, all four expanded public-reader values, and AddressPostcode vertical metadata and value. The source’s unrelated null-versus-undefined reader and case-link formatting differences remain partial on their own scenarios.",
               "sourceLine": 148
             },
             {
@@ -11795,14 +11795,14 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Readonly collection table public composition renders the source-shaped two-column simple rows through four public readers"
+          "id": "Readonly collection table public composition renders source-shaped two-column rows and expanded values through public readers"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Real Core readers verify the supplied heading, sort orders and row-specific projection. Expansion following the same row through sorting corrects inherited behavior. The current Toolkit cases sort without first expanding a row, so this correction adds no source-case credit.",
+      "rationale": "The rendered source-shaped contract directly covers the source expansion scenario. Expansion triggered after sorting is a separate Core regression guard; the current Toolkit sort cases sort without first expanding a row, so sort-triggered expansion adds no source-case credit.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
         "tests/editor/readonly-table-contracts.spec.ts"
@@ -43130,8 +43130,17 @@
             },
             {
               "sourceScenario": "keeps English selected after a delayed Welsh response (500)",
-              "status": "redesign",
+              "status": "mapped",
               "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/translation.spec.mjs"
+                  }
+                },
                 {
                   "lane": "browser",
                   "id": {
@@ -43142,7 +43151,7 @@
                   }
                 }
               ],
-              "boundary": "Both preserve English while the delayed failure arrives. Core intentionally leaves IndexedDB empty and the pinned test-mode demo stores and reuses its failed fallback. Carry the existing owner decision."
+              "boundary": "With cacheFailureFallback enabled, the Core Gallery preserves English through the delayed 500, persists the Welsh test-mode fallback in IndexedDB, and reuses it after switching back without a second POST in the source observation window. The companion contract verifies Core's default no-cache behavior. Facade wiring and owner acceptance remain open."
             }
           ]
         },
@@ -43366,6 +43375,15 @@
           "id": {
             "projectName": "chromium",
             "title": "a late Welsh response preserves English and is reused after switching back",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/translation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
             "feature": "i18n",
             "file": "tests/browser/i18n/translation.spec.mjs"
           }
@@ -59000,7 +59018,7 @@
     {
       "id": "toolkit-field-type-sanitiser-scalar-and-nested-parity",
       "family": "toolkit",
-      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes, hydrates nested DynamicList, DynamicRadioList and DynamicMultiSelectList values, retains empty and replaces null nested DynamicMultiSelectList options, and excludes hidden/non-dynamic fields and FixedList from hydration.",
+      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes, hydrates direct and nested DynamicList, DynamicRadioList and DynamicMultiSelectList values, retains empty and replaces null nested DynamicMultiSelectList options, and excludes hidden/non-dynamic fields and FixedList from hydration.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
@@ -59035,10 +59053,10 @@
             {
               "sourceScenario": "should populate list_items for DynamicMultiSelectList within complex fields",
               "coreIds": [
-                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+                "FieldTypeSanitiser pinned Toolkit parity hydrates a direct complex-field DynamicMultiSelectList from its parent case value"
               ],
-              "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
+              "status": "mapped",
+              "note": "Core calls the public FieldTypeSanitiser helper with the source-shaped sendMessageObject complex field and directly asserts that the child receives the parent value's list_items."
             },
             {
               "sourceScenario": "should update list_items with empty list_items in _value",
@@ -59122,6 +59140,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity hydrates a direct complex-field DynamicMultiSelectList from its parent case value"
+        },
+        {
+          "lane": "editorUnit",
           "id": "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value"
         },
         {
@@ -59164,8 +59186,8 @@
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
-      "disposition": "redesign",
-      "rationale": "Ten exact source cases are mapped to required Core contracts. One other nested DynamicMultiSelectList source case remains partial because Core exercises a different helper boundary; this is not whole-source parity.",
+      "disposition": "reuse",
+      "rationale": "All 11 active source cases map to required Core contracts. The direct complex-field and deeply nested DynamicMultiSelectList cases both exercise the public FieldTypeSanitiser helper with source-shaped parent values. Other Toolkit FieldTypeSanitiser specs and consumer acceptance are outside this slice.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
         "tests/editor/field-type-sanitiser-parity.spec.ts",
@@ -59178,9 +59200,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "One nested DynamicMultiSelectList source case remains partial: Core submission restoration is not the same helper-level assertion. Other Toolkit FieldTypeSanitiser specs and consumer acceptance are outside this slice."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-structured-logger-redaction",
@@ -64510,7 +64530,7 @@
     {
       "id": "translation-delayed-failure-english-fallback",
       "family": "translation",
-      "contract": "A delayed translation HTTP 500 after returning to English leaves Core on English, keeps the failed result uncached, and allows a later Welsh retry.",
+      "contract": "A delayed translation HTTP 500 after returning to English leaves Core on English. Default Core leaves the result uncached and allows a later retry. Legacy compatibility mode retains the fallback in IndexedDB and reuses it on switching back to Welsh.",
       "legacy": [
         {
           "path": "playwright_tests/smoke/translation-language.spec.ts",
@@ -64526,11 +64546,12 @@
           "caseMappings": [
             {
               "sourceScenario": "keeps English selected after a delayed Welsh response (500)",
-              "status": "partial",
+              "sourceLine": 9,
+              "status": "mapped",
               "coreIds": [
-                "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry"
+                "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST"
               ],
-              "note": "Core default behavior remains no-cache and is covered by the existing contract. The separate cacheFailureFallback compatibility option is covered by the new i18n unit contract, but the current Translation facade candidate does not enable it; public artifact cutover remains pending. HTTP 200 parameterization is not mapped by this contract."
+              "note": "The opt-in Core Gallery covers the legacy test-mode fallback, IndexedDB persistence and one POST across the language switches. Default Core remains no-cache and is covered by the existing contract. The current Translation facade candidate does not enable the opt-in."
             }
           ]
         }
@@ -64543,13 +64564,21 @@
             "title": "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry",
             "file": "tests/browser/i18n/translation.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
+            "file": "tests/browser/i18n/translation.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "Retain a rendered check of Core's default no-cache and retry policy. A Translation facade can preserve source behavior by enabling the compatibility option without changing Core's default; the current facade candidate does not enable it, and public package cutover remains pending.",
+      "rationale": "Retain the default no-cache and retry contract alongside a rendered opt-in check for source fallback persistence and reuse. The opt-in proof covers the Core Gallery. The current facade candidate does not enable it, and public package cutover remains pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/759c6264a9f39229ae442a2d6f45f21d3f69f6d7/playwright_tests/smoke/translation-language.spec.ts",
         "tests/browser/i18n/translation.spec.mjs"

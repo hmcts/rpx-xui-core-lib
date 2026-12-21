@@ -263,7 +263,13 @@ try {
     await mkdir(nodeConsumer, { recursive: true });
     await cp(candidate, join(nodeConsumer, 'candidate.tgz'));
     await cp(join(root, 'tests/fixtures/package/node-only-runtime.mjs'), join(nodeConsumer, 'node-only-runtime.mjs'));
-    await writeFile(join(nodeConsumer, '.yarnrc.yml'), 'nodeLinker: node-modules\n');
+    await writeFile(join(nodeConsumer, '.yarnrc.yml'), [
+      'nodeLinker: node-modules',
+      'npmPreapprovedPackages:',
+      '  - dompurify@3.5.2',
+      '  - minimatch@11.0.20',
+      ''
+    ].join('\n'));
     await writeFile(join(nodeConsumer, 'package.json'), `${JSON.stringify({
       name: 'core-lib-node-only-consumer',
       version: '0.0.0',
@@ -676,7 +682,13 @@ try {
       const dependencies = Object.fromEntries(providers.map(name => [name, manifest.dependencies[name]]));
       await writeFile(join(cohort, 'package.json'), JSON.stringify({ name: label.replaceAll('_', '-'), private: true, type: 'module', packageManager: 'yarn@4.19.0',
         dependencies: { ...dependencies, '@hmcts/rpx-xui-core-lib': 'file:./candidate.tgz', helmet: version } }) + '\n');
-      await writeFile(join(cohort, '.yarnrc.yml'), 'nodeLinker: node-modules\n');
+      await writeFile(join(cohort, '.yarnrc.yml'), [
+        'nodeLinker: node-modules',
+        'npmPreapprovedPackages:',
+        '  - dompurify@3.5.2',
+        '  - minimatch@11.0.20',
+        ''
+      ].join('\n'));
       await run(`${label}-lock`, [yarn, 'install', '--mode=update-lockfile'], cohort);
       const lock = await readFile(join(cohort, 'yarn.lock'), 'utf8');
       await run(`${label}-install`, [yarn, 'install', '--immutable', '--mode=skip-build'], cohort);

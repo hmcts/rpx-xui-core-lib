@@ -666,7 +666,7 @@
         }
       ],
       "classification": "peerDependency",
-      "selection": "6.5.28 || 6.6.1 || 6.6.2-cme-1202-angular-22.1",
+      "selection": "6.5.28 || 6.6.1 || 6.6.2-cme-1202-angular-22.1 || 6.6.3-cme-1202-angular-22.3",
       "decision": "Peer range accepts the exact current stable release and verified Angular 22 prerelease; same-artifact consumer validation remains required."
     },
     {
@@ -1068,7 +1068,7 @@
       "emitted_by": [],
       "classification": "dependency",
       "selection": "3.5.2",
-      "decision": "Core's new public SafeHtml directive owns this direct runtime dependency. Current CommonLib master 6451c0a declares DOMPurify ^3.5.0; keep the exact Core version pinned and validate the packed consumer."
+      "decision": "Core's new public SafeHtml directive owns this direct runtime dependency. Current CommonLib master 6451c0a declares DOMPurify ^3.5.0; the older frozen source cohort above predates that directive. Keep the exact Core version pinned and validate the packed consumer."
     },
     {
       "name": "events",

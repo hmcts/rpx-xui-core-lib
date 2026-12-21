@@ -75,7 +75,7 @@ test('Toolkit current-master StaffUser model spec is type-only supporting eviden
   }
 });
 
-test('Toolkit current readonly collection table accounts for all eight source cases without crediting the expansion fix', () => {
+test('Toolkit current readonly collection table maps source expansion separately from sort-triggered expansion', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts';
@@ -89,14 +89,14 @@ test('Toolkit current readonly collection table accounts for all eight source ca
   const projection = prefix + 'projects declared column order and exact row values through real field readers';
   const nested = prefix + 'expands distinct nested values and exact formatted case links without mixing persisted rows';
   const sourceShaped = prefix + 'renders the source-shaped nested company rows through their readers and two case links';
-  const simpleRows = prefix + 'renders the source-shaped two-column simple rows through four public readers';
+  const simpleRows = prefix + 'renders source-shaped two-column rows and expanded values through public readers';
 
   assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
     ['partial', sourceHash, { active: 8, skipped: 0 }]);
   assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [sourceHash, source.caseInventory]);
   assert.deepEqual(mappings.map(item => [item.sourceLine, item.status, item.coreIds]), [
     [139, 'mapped', [projection]],
-    [148, 'partial', [projection, nested, simpleRows]],
+    [148, 'mapped', [projection, nested, simpleRows]],
     [205, 'mapped', [prefix + 'sorts Text rows in both directions through the actual header without losing row data']],
     [213, 'mapped', [prefix + 'sorts RichTextArea rows in both directions through the actual header without losing row data']],
     [221, 'mapped', [prefix + 'sorts Number rows numerically in both directions through the actual header without losing row data']],
@@ -6815,7 +6815,7 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   }
 });
 
-test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSanitiser retains its partials', () => {
+test('CommonLib ServiceMessages and Toolkit FieldTypeSanitiser map their pinned scenarios', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -6882,7 +6882,8 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
     'FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options',
     'FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields',
     'FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value',
-    'FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value'
+    'FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value',
+    'FieldTypeSanitiser pinned Toolkit parity hydrates a direct complex-field DynamicMultiSelectList from its parent case value'
   ];
   const fieldScenarios = [
     'should enrich dynamiclist casefields values with correct format ',
@@ -6902,8 +6903,8 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
   ]);
   assert.deepEqual(fieldPinned?.scenarios, fieldScenarios);
   assert.deepEqual(fieldPinned?.caseMappings.map(item => item.sourceScenario), fieldScenarios);
-  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'mapped').length, 10);
-  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'partial').length, 1);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'mapped').length, 11);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'partial').length, 0);
   assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'unmapped').length, 0);
   assert.deepEqual(fieldPinned?.caseMappings.slice(2, 7).map(item => [item.status, item.coreIds]), [
     ['mapped', [fieldIds[0]]],
@@ -6919,12 +6920,19 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
     status: 'mapped',
     note: 'Core directly asserts that the source-shaped deeply nested DynamicMultiSelectList receives the populated list_items array from its parent case value.'
   });
+  assert.deepEqual(fieldPinned?.caseMappings[1], {
+    sourceScenario: fieldScenarios[1],
+    coreIds: [fieldIds[6]],
+    status: 'mapped',
+    note: 'Core calls the public FieldTypeSanitiser helper with the source-shaped sendMessageObject complex field and directly asserts that the child receives the parent value\'s list_items.'
+  });
   assert.ok([...fieldIds, commonId].every(id => required.editorUnit.required.includes(id)));
   const toolkitFeature = featureMap.features.find(item => item.feature === 'Toolkit FieldTypeSanitiser scalar and nested parity');
   const commonFeature = featureMap.features.find(item => item.feature === 'Service messages');
   assert.ok(fieldIds.every(id => toolkitFeature?.contracts.editorUnit.includes(id)));
   assert.ok(commonFeature?.contracts.editorUnit.includes(commonId));
-  assert.match(fieldGroup?.gaps.join(' ') ?? '', /One nested DynamicMultiSelectList source case remains partial/);
+  assert.equal(fieldGroup?.disposition, 'reuse');
+  assert.deepEqual(fieldGroup?.gaps, []);
 });
 
 test('Toolkit organisation readers map exact selected identity and formatted address while leaving construction smokes unmapped', () => {

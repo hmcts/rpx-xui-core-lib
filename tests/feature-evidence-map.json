@@ -747,6 +747,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
             "title": "local gallery translates through its own synthetic service",
             "feature": "i18n"
           },
@@ -7076,7 +7081,7 @@
           "Readonly collection table public composition reflects an in-place update to a nested collection cell",
           "Readonly collection table public composition projects declared column order and exact row values through real field readers",
           "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
-          "Readonly collection table public composition renders the source-shaped two-column simple rows through four public readers",
+          "Readonly collection table public composition renders source-shaped two-column rows and expanded values through public readers",
           "Readonly collection table public composition renders the source-shaped nested company rows through their readers and two case links",
           "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data",
           "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data",
@@ -8637,6 +8642,7 @@
       "contracts": {
         "editorUnit": [
           "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options",
+          "FieldTypeSanitiser pinned Toolkit parity hydrates a direct complex-field DynamicMultiSelectList from its parent case value",
           "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value",
           "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value",
           "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList",
