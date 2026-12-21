@@ -6590,7 +6590,7 @@ test('Toolkit StaffUser writer maps the exact 300ms search debounce boundary', (
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-staff-user-writer-parity');
   const mapping = group?.legacy.find(item => item.path === path)?.caseMappings.find(item => item.sourceScenario === 'should wait for more than two characters and 300ms before searching');
-  const id = 'Staff-user writer ownership and reference journeys waits 300ms after a qualifying query before searching';
+  const id = 'Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching';
   const feature = featureEvidence.features.find(item => item.feature === 'Case editor: staff user');
   assert.equal(source?.sourceSpecSha256, '13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3');
   assert.deepEqual(source?.caseInventory, { active: 40, skipped: 0 });

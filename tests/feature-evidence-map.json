@@ -6736,7 +6736,7 @@
           "Staff-user writer ownership and reference journeys hydrates a saved staff identity for display while keeping the submitted id and sibling unchanged",
           "Staff-user writer ownership and reference journeys recovers failed staff hydration through the judicial known-as name without changing its persisted identity",
           "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state",
-          "Staff-user writer ownership and reference journeys waits 300ms after a qualifying query before searching",
+          "Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching",
           "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings",
           "Staff-user writer ownership and reference journeys cancels an older search before accepting the newer selected identity",
           "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values",

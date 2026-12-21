@@ -570,6 +570,7 @@ reviewedContracts.push(...[
   ['chromium', 'event-only back and configured wrapper action count each pointer activation once', 'hmcts-main-wrapper'],
   ['chromium', 'HMCTS contract pagination renders the records for the selected page', 'pagination'],
   ['chromium', 'parent radio and checkbox values remain intact while the whole form is disabled', 'gov-controls'],
+  ['chromium', 'disabled text input can be re-enabled and edited without losing the supplied-error edit', 'form-controls'],
   ['chromium', 'radio replacement preserves sibling request values in the parent form', 'gov-controls'],
   ['chromium', 'GOV.UK checkbox options preserve insertion order and remove only the unchecked value', 'gov-controls'],
   ['chromium', 'service selection restores matching suggestions after a no-match search', 'filter-renderers'],

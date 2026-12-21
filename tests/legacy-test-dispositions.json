@@ -50540,7 +50540,7 @@
               "sourceLine": 446,
               "status": "mapped",
               "coreIds": [
-                "Staff-user writer ownership and reference journeys waits 300ms after a qualifying query before searching"
+                "Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching"
               ],
               "note": "Core Vitest fake timers assert no lookup at 299ms and exactly one expected service request at the 300ms boundary."
             },
@@ -50785,7 +50785,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Staff-user writer ownership and reference journeys waits 300ms after a qualifying query before searching"
+          "id": "Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching"
         },
         {
           "lane": "editorUnit",
@@ -63593,7 +63593,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Staff-user writer ownership and reference journeys waits 300ms after a qualifying query before searching"
+          "id": "Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching"
         },
         {
           "lane": "editorUnit",
