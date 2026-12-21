@@ -1211,6 +1211,16 @@
                 "active": 4,
                 "skipped": 0
               }
+            },
+            {
+              "path": "e2e/src/primitives.spec.ts",
+              "sourceSpecSha256": "487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "Current CommonLib master retains this spec unchanged. The combined parent-form sequence at line 10 now has direct rendered Core evidence; the remaining partial scenarios and aggregate inventory remain classified individually by the pinned case mappings."
             }
           ]
         }
@@ -53130,11 +53140,11 @@
             {
               "sourceScenario": "binds parent form values, preserves edits, and selects checkbox and radio options",
               "coreIds": [
-                "remaining GOV.UK controls update their reactive form values through real browser input",
-                "parent radio and checkbox values remain intact while the whole form is disabled"
+                "combined notes checkbox and radio edits preserve the full parent form value"
               ],
-              "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "status": "mapped",
+              "note": "The rendered Core contract performs the complete source sequence and checks the full parent raw value, retaining the initial SMS choice, preserved sibling, and disabled field.",
+              "sourceLine": 10
             },
             {
               "sourceScenario": "replacing a radio selection updates the parent control without changing other values",
@@ -53640,6 +53650,15 @@
             "title": "terms display treats plain text as text and handles unsupported MIME types",
             "feature": "terms-display",
             "file": "tests/browser/terms-display/terms-display.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "combined notes checkbox and radio edits preserve the full parent form value",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
           }
         }
       ],

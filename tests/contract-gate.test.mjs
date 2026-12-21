@@ -524,6 +524,7 @@ const addedBrowserJourneys = [
   "cookie deletion requires the matching real browser path and domain",
   "cookie reads and prefix deletion preserve the legacy boundaries in a browser",
   "radio replacement preserves sibling request values in the parent form",
+  "combined notes checkbox and radio edits preserve the full parent form value",
   "window provider injects the real browser global without copying it",
   "session storage isolates tabs, persists across reload, supports remove-after-read, and clears synthetic state",
   "feature directive shows at most one view and removes it when disabled",
@@ -565,6 +566,7 @@ const browserFixtureFiles = Object.fromEntries([
   ['refreshes a Welsh cache entry written by Core when it has expired', 'tests/browser/i18n/parity.spec.mjs'],
   ['SearchJudicials selects the visible result with a pointer action and records the exact model', 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs'],
   ['radio replacement preserves sibling request values in the parent form', 'tests/browser/gov-controls/additional-coverage.spec.mjs'],
+  ['combined notes checkbox and radio edits preserve the full parent form value', 'tests/browser/gov-controls/additional-coverage.spec.mjs'],
 ]);
 addedBrowserJourneys.push(
   'reference data renders the intercepted region, service and location responses',

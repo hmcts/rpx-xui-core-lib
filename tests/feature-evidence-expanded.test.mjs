@@ -524,9 +524,19 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 14);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 5);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 15);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 4);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
+  const combinedForm = mappings.find(item => item.sourceScenario === 'binds parent form values, preserves edits, and selects checkbox and radio options');
+  const combinedFormId = 'combined notes checkbox and radio edits preserve the full parent form value';
+  assert.deepEqual([combinedForm?.sourceLine, combinedForm?.status, combinedForm?.coreIds], [10, 'mapped', [combinedFormId]]);
+  assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === combinedFormId));
+  const currentPrimitives = ledger.sources.common.sourceOverlays
+    .find(item => item.revision === '6451c0abbc0bfc692dc95cd07c1e4b95877c3033')
+    ?.testFiles.find(item => item.path === 'e2e/src/primitives.spec.ts');
+  assert.deepEqual([currentPrimitives?.sourceSpecSha256, currentPrimitives?.caseInventory, currentPrimitives?.disposition], [
+    '487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124', { active: 10, skipped: 0 }, 'partial'
+  ]);
   const replacement = mappings.find(item => item.sourceScenario === 'replacing a radio selection updates the parent control without changing other values');
   assert.equal(replacement?.status, 'mapped');
   assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);

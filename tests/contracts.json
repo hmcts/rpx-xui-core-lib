@@ -2385,6 +2385,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "combined notes checkbox and radio edits preserve the full parent form value",
+        "feature": "gov-controls",
+        "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "radio errors use the fieldset association and clear with the error state",
         "feature": "gov-controls",
         "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"

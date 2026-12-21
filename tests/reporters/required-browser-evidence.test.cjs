@@ -573,6 +573,7 @@ reviewedContracts.push(...[
   ['chromium', 'parent radio and checkbox values remain intact while the whole form is disabled', 'gov-controls'],
   ['chromium', 'disabled text input can be re-enabled and edited without losing the supplied-error edit', 'form-controls'],
   ['chromium', 'radio replacement preserves sibling request values in the parent form', 'gov-controls'],
+  ['chromium', 'combined notes checkbox and radio edits preserve the full parent form value', 'gov-controls'],
   ['chromium', 'GOV.UK checkbox options preserve insertion order and remove only the unchecked value', 'gov-controls'],
   ['chromium', 'service selection restores matching suggestions after a no-match search', 'filter-renderers'],
   ['chromium', 'Core field writers bind mandatory Toolkit control values and keep optional and read-only states distinct', 'toolkit-field-controls'],
