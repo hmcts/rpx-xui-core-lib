@@ -6274,8 +6274,8 @@
                 "active": 40,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "The 40 current cases are reconciled in toolkit-case-flag-summary-presentation. Thirty-seven map to Core display and action proof, with three composition or localization cases still partial. The Create English reason handler difference and Welsh Create and edit behavior remain owner-gated."
+              "disposition": "mapped",
+              "rationale": "The 40 current cases are reconciled in toolkit-case-flag-summary-presentation. All source cases map to Core display and action proof, including exact rendered Manage, Manage v2.1, and Welsh UPDATE row sets. The Create English reason handler difference and Welsh Create and edit behavior remain owner-gated."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
@@ -37306,10 +37306,11 @@
               "sourceScenario": "should display the flag summary for a flag with comments, as part of the Manage Case Flags journey",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders the source Manage Case Flags summary rows for a flag with comments"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "The rendered Manage summary asserts the exact source-ordered party, flag name, comment, and status values in the same source context."
             },
             {
               "sourceScenario": "should display the flag update comments in the summary, as part of the Manage Case Flags journey for an external user",
@@ -37694,10 +37695,11 @@
               "sourceLine": 190,
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders the source Manage Case Flags summary rows for a flag with comments"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "The rendered Manage summary asserts the exact source-ordered party, flag name, comment, and status values in the same source context."
             },
             {
               "sourceScenario": "should display the flag update comments in the summary, as part of the Manage Case Flags journey for an external user",
@@ -37714,10 +37716,11 @@
               "coreIds": [
                 "Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state",
                 "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
-                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally",
+                "Case flag summary rendered contracts renders source Manage v2.1 details and saved reason together"
               ],
-              "status": "partial",
-              "note": "Core verifies the saved English reason and status through the internal v2.1 summary and checks internal comment rows in a related fixture. The combined source row set is unverified."
+              "status": "mapped",
+              "note": "The rendered Manage v2.1 summary asserts the complete source-ordered party, flag name, flag comment, status, and saved change-reason rows together."
             },
             {
               "sourceScenario": "should not display an empty status-change reason row for the Manage Case Flags v2.1 journey",
@@ -37771,10 +37774,11 @@
               "sourceLine": 351,
               "coreIds": [
                 "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
-                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally",
+                "Case flag summary rendered contracts renders the source Welsh name and subtype with the separate Welsh description row"
               ],
-              "status": "partial",
-              "note": "Checks the Welsh name/subtype together and the dedicated Welsh description in a related context rather than all three in the source context."
+              "status": "mapped",
+              "note": "The rendered Welsh UPDATE summary asserts the source's Welsh name and subtype, verbatim English otherDescription, separate Welsh description row, party, and status together."
             },
             {
               "sourceScenario": "should return correct flag type header text for \"CREATE\" display context parameter",
@@ -38037,11 +38041,23 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts renders the source Manage Case Flags summary rows for a flag with comments"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts renders source Manage v2.1 details and saved reason together"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts renders the source Welsh name and subtype with the separate Welsh description row"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason"
         }
       ],
       "disposition": "reuse",
-      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes. The current 40-case source has 37 mapped and three partial cases. The current proof covers saved external reasons, omission of empty saved reasons, the Create v2.1 link count and precise saved-reason Manage v2.1 actions. Composition and localization cases remain partial.",
+      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; the current 40-case source now maps all cases with exact rendered source contexts for Manage, Manage v2.1 and Welsh UPDATE. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes. The Create English reason handler difference and Welsh Create and edit behavior remain owner-gated.",
       "owner": {
         "role": "Toolkit case flags maintainer and SDET",
         "acceptance": "pending",
@@ -38049,7 +38065,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact unmatched summary-row combinations are marked partial; real consumer host, translation provider and deployed acceptance remain open.",
+        "Real consumer host, translation provider and deployed acceptance remain open.",
         "The Create v2.1 English reason link opens the Core FLAG_STATUS editor. The pinned Toolkit template emits FLAG_UPDATE. Capability-owner and consumer acceptance of the different handler remain pending.",
         "Welsh reason display in Create, Welsh reason editing and its Change link, and production persistence remain owner-gated. Update v2.1 displays a nonempty Welsh reason without an action."
       ],
