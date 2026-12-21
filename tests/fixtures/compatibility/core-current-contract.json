@@ -73,8 +73,8 @@
     "tar": "npm:tar@8.1.9",
     "cross-spawn": "7.1.2",
     "semver@npm:7.7.2": "npm:7.8.6",
-    "engine.io-client@npm:6.6.8/ws": "8.23.3",
-    "@vitest/browser@npm:4.1.12/ws": "8.23.3",
+    "engine.io-client@npm:6.6.8/ws": "8.23.4",
+    "@vitest/browser@npm:4.1.12/ws": "8.23.4",
     "@hmcts/media-viewer@npm:4.2.50": "patch:@hmcts/media-viewer@npm%3A4.2.50#~/.yarn/patches/hmcts-media-viewer-4.2.50-date-pipe-types.patch",
     "@ngxmc/datetime-picker@npm:20.1.0": "patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-core-lifecycle.patch",
     "ng-packagr@npm:20.3.2": "patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch",
@@ -927,5 +927,5 @@
     "@types/express": "5.0.6",
     "@types/express-serve-static-core": "5.1.5"
   },
-  "scope": "Current Core candidate based on master 14d76b41896e73a676805045a7629ccc460fa256 plus exact, expiring minimatch and Playwright dependency refreshes; source file hashes bind the tested candidate content."
+  "scope": "Current Core candidate based on hosted-green #480 head 6729fbcb plus #486 ws 8.23.4 resolution and matching lock refresh; minimatch and tar remain unchanged. Source file hashes bind this projection; it is not peer-compatibility or adoption acceptance."
 }

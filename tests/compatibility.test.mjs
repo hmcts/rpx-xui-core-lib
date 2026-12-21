@@ -307,13 +307,13 @@ test('the locked engine.io-client and Vitest browser locators resolve the scoped
   for (const [name, descriptor, locator] of parents) {
     const selection = lock[descriptor];
     assert.equal(selection?.resolution, locator, `Unexpected locked ${name} selection`);
-    assert.equal(root.resolutions[`${locator}/ws`], '8.23.3');
+    assert.equal(root.resolutions[`${locator}/ws`], '8.23.4');
     assert.equal(require(`${name}/package.json`).version, selection.version);
     const parent = createRequire(require.resolve(`${name}/package.json`));
-    assert.equal(parent('ws/package.json').version, '8.23.3');
+    assert.equal(parent('ws/package.json').version, '8.23.4');
   }
-  const ws = Object.entries(lock).find(([key]) => key.split(', ').includes('ws@npm:8.23.3'))?.[1];
-  assert.equal(ws?.resolution, 'ws@npm:8.23.3', 'Missing patched ws lock entry');
+  const ws = Object.entries(lock).find(([key]) => key.split(', ').includes('ws@npm:8.23.4'))?.[1];
+  assert.equal(ws?.resolution, 'ws@npm:8.23.4', 'Missing patched ws lock entry');
 });
 
 test('current core projection resolves a Yarn patched package without changing its locked version', () => {
