@@ -3594,6 +3594,12 @@
         "title": "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry",
         "feature": "i18n",
         "file": "tests/browser/i18n/translation.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
+        "feature": "i18n",
+        "file": "tests/browser/i18n/translation.spec.mjs"
       }
     ]
   },

@@ -747,6 +747,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
             "title": "local gallery translates through its own synthetic service",
             "feature": "i18n"
           },

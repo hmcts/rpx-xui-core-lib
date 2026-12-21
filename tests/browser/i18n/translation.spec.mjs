@@ -179,6 +179,73 @@ test('a delayed HTTP failure after returning to English keeps the fallback uncac
   }
 });
 
+test('legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST', async ({ page }) => {
+  const held = await holdWelshTranslation(page, { status: 500, json: { error: 'Unavailable' } });
+  const language = page.getByTestId('language');
+  const phrase = page.getByTestId('translation');
+  const fallback = '[Test translation for Hello world]';
+  const welsh = page.getByRole('button', { name: 'Cymraeg' });
+  const english = page.getByRole('button', { name: 'English' });
+  const unexpectedErrors = [];
+  page.on('pageerror', error => unexpectedErrors.push(error.message));
+  page.on('console', message => {
+    if (message.type() !== 'error') return;
+    const url = new URL(message.location().url || 'about:blank');
+    if (url.pathname !== '/translations/cy') unexpectedErrors.push(message.text());
+  });
+
+  try {
+    await page.goto('/translation?scenario=legacy-failure-cache');
+    await expect(language).toHaveText('en');
+    await expect(phrase).toHaveText('Hello world');
+
+    const [request] = await Promise.all([
+      page.waitForRequest('**/translations/cy'),
+      welsh.click(),
+    ]);
+    expect(request.method()).toBe('POST');
+    expect(request.postDataJSON()).toEqual({ phrases: ['Hello world'] });
+    await expect.poll(() => held.requests).toEqual([{ phrases: ['Hello world'] }]);
+    await expect(language).toHaveText('cy');
+    await expect(phrase).toHaveText('Hello world [Translation in progress]');
+    await english.click();
+    await expect(language).toHaveText('en');
+    await expect(phrase).toHaveText('Hello world');
+    expect(await cachedTranslations(page)).toEqual([]);
+
+    const responsePromise = page.waitForResponse(response => response.request() === request);
+    held.release();
+    const response = await responsePromise;
+    expect(response.status()).toBe(500);
+    expect(await response.finished()).toBeNull();
+    await expect.poll(() => cachedTranslations(page)).toEqual([
+      expect.objectContaining({ phrase: 'Hello world', lang: 'cy', translation: { translation: fallback } }),
+    ]);
+    await expect(language).toHaveText('en');
+    await expect(phrase).toHaveText('Hello world');
+
+    await welsh.click();
+    await expect(language).toHaveText('cy');
+    await expect(phrase).toHaveText(fallback);
+    await expect(phrase).toHaveAttribute('lang', 'en');
+
+    // Keep the legacy 700 ms observation window.
+    const unexpectedPost = await page.waitForRequest(
+      candidate => candidate.method() === 'POST' && new URL(candidate.url()).pathname === '/translations/cy',
+      { timeout: 700 },
+    ).catch(error => {
+      if (error.name !== 'TimeoutError') throw error;
+      return null;
+    });
+    expect(unexpectedPost, 'cached fallback reuse sends no translation POST').toBeNull();
+    expect(held.requests).toEqual([{ phrases: ['Hello world'] }]);
+    expect(unexpectedErrors).toEqual([]);
+  } finally {
+    held.release();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+});
+
 test('a malformed Welsh response falls back without caching and retries successfully', async ({ page }) => {
   const requests = [];
   await page.route('**/translations/cy', async (route) => {
