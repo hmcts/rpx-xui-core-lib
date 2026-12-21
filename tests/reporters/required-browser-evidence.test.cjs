@@ -368,6 +368,7 @@ gov-controls|the combined form entries render one shared fieldset and label impl
 gov-controls|the shared label supports the legacy raw and translated label modes
 gov-controls|remaining GOV.UK controls update their reactive form values through real browser input
 gov-controls|textarea instances have unique existing hint and error targets
+gov-controls|configured supplied errors render against their target ids with their configured messages
 gov-controls|migrated controls expose errors and remove missing error descriptions when messages clear
 gov-controls|migrated controls support form reset and have no automated accessibility violations
 gov-controls|the standalone GOV.UK radio entry binds the configured radio to its reactive control

@@ -132,13 +132,33 @@ test('L1 service messages preserve safe bilingual markup and strip unsafe markup
 test('L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs', async ({ page }) => {
   await page.goto('/service-messages?fixture=standalone');
   const message = page.locator('xuilib-service-message');
-  await expect(message.locator('h2').nth(0).locator('strong')).toHaveText('Safe English notice');
-  await expect(message.locator('h2').nth(1).locator('em')).toHaveText('Hysbysiad Cymraeg');
+  const localizedHeadings = message.locator('.hmcts-banner__message > h2');
+  const english = localizedHeadings.nth(0);
+  const welsh = localizedHeadings.nth(1);
+  await expect(english.locator('strong').first()).toHaveText('Safe English notice');
+  await expect(welsh.locator('em').first()).toHaveText('Hysbysiad Cymraeg');
   await expect(message.getByRole('link', { name: 'Read service details' })).toHaveAttribute('href', '/coverage');
-  await expect(message.locator('script, [onclick]')).toHaveCount(0);
+  await expect(message.locator('script, [onclick], [id="removed"], [style]')).toHaveCount(0);
+  const allowedTags = ['a', 'b', 'br', 'div', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'ol', 'li', 'p', 'span', 'strong', 'u', 'ul', 'li'];
+  for (const localizedMessage of [english, welsh]) {
+    await expect.poll(() => localizedMessage.locator('.allowed-tags').evaluate(element =>
+      Array.from(element.querySelectorAll('*'), child => child.tagName.toLowerCase())
+    )).toEqual(allowedTags);
+    await expect(localizedMessage.locator('.allowed-tags')).toHaveAttribute('aria-label', /Allowed (English|Welsh) markup/);
+    await expect(localizedMessage.locator('.allowed-tags a[href="/details"]')).toHaveAttribute('rel', 'nofollow');
+  }
+  const safeLink = english.getByRole('link', { name: 'Read service details' });
+  await expect(safeLink).toHaveAttribute('class', 'safe-link');
+  await expect(safeLink).toHaveAttribute('aria-label', 'Read service details');
+  await expect(safeLink).toHaveAttribute('title', 'Read service details');
+  await expect(safeLink).toHaveAttribute('target', '_blank');
+  await expect(safeLink).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(english.locator('.allowed-tags p.notice')).toHaveAttribute('aria-label', 'Notice content');
+  await expect(english.locator('.allowed-tags p.notice')).toHaveAttribute('title', 'Notice');
   const unsafeLink = message.locator('a').filter({ hasText: 'Unsafe link fixture' });
   await expect(unsafeLink).toBeVisible();
   expect(await unsafeLink.getAttribute('href')).toBeNull();
+  await expect(page.getByTestId('hide-events')).toHaveText('0');
 });
 
 test('L1 standalone keyboard dismissal emits the complete supplied key exactly once', async ({ page }) => {
@@ -152,8 +172,16 @@ test('L1 standalone keyboard dismissal emits the complete supplied key exactly o
   await expect(page.getByTestId('hidden-message-key')).toHaveText(JSON.stringify({
     index: 40,
     roles: '.+',
-    message_en: '<strong>Safe English notice</strong> <a href="/coverage">Read service details</a><script>void 0</script><a href="javascript:void(0)" onclick="void 0">Unsafe link fixture</a>',
-    message_cy: '<em>Hysbysiad Cymraeg</em><script>void 0</script>'
+    message_en: '<strong>Safe English notice</strong> <a aria-label="Read service details" class="safe-link" href="/coverage" rel="help" target="_blank" title="Read service details" id="removed" style="color:red" onclick="void 0">Read service details</a>' +
+      '<div class="allowed-tags" aria-label="Allowed English markup"><a href="/details" rel="nofollow">a</a><b>b</b><br><div>d</div><em>e</em>' +
+      '<h1>1</h1><h2>2</h2><h3>3</h3><h4>4</h4><h5>5</h5><h6>6</h6><li>i</li><ol><li>o</li></ol>' +
+      '<p class="notice" title="Notice" aria-label="Notice content" id="removed" style="color:red">p</p>' +
+      '<span>s</span><strong>strong</strong><u>u</u><ul><li>u</li></ul></div>' +
+      '<script>void 0</script><a href="javascript:void(0)" onclick="void 0">Unsafe link fixture</a>',
+    message_cy: '<em>Hysbysiad Cymraeg</em><div class="allowed-tags" aria-label="Allowed Welsh markup">' +
+      '<a href="/details" rel="nofollow">a</a><b>b</b><br><div>d</div><em>e</em><h1>1</h1><h2>2</h2><h3>3</h3>' +
+      '<h4>4</h4><h5>5</h5><h6>6</h6><li>i</li><ol><li>o</li></ol><p>p</p><span>s</span>' +
+      '<strong>strong</strong><u>u</u><ul><li>u</li></ul></div><script>void 0</script>'
   }));
 });
 

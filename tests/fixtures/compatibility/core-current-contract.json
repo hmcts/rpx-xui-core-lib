@@ -927,5 +927,5 @@
     "@types/express": "5.0.6",
     "@types/express-serve-static-core": "5.1.5"
   },
-  "scope": "Current Core candidate based on hosted-green #480 head 6729fbcb plus #486 ws 8.23.4 resolution and matching lock refresh; minimatch and tar remain unchanged. Source file hashes bind this projection; it is not peer-compatibility or adoption acceptance."
+  "scope": "Combined Core candidate includes the current-source profile refresh and ws 8.23.4 resolution with its matching lock; source metadata binds this build graph, not consumer compatibility or adoption acceptance."
 }

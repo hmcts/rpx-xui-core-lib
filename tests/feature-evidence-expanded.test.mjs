@@ -524,8 +524,8 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 15);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 4);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 16);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 3);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
   const combinedForm = mappings.find(item => item.sourceScenario === 'binds parent form values, preserves edits, and selects checkbox and radio options');
   const combinedFormId = 'combined notes checkbox and radio edits preserve the full parent form value';
@@ -548,6 +548,27 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.ok(preservedEdit?.coreIds.includes('disabled text input can be re-enabled and edited without losing the supplied-error edit'));
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'textarea edits survive supplied errors appearing and clearing'));
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'disabled text input can be re-enabled and edited without losing the supplied-error edit'));
+  const configuredErrors = mappings.find(item => item.sourceScenario === 'renders each supplied error against its configured control id');
+  const configuredErrorsId = {
+    projectName: 'chromium',
+    title: 'configured supplied errors render against their target ids with their configured messages',
+    feature: 'gov-controls',
+    file: 'tests/browser/gov-controls/gov-controls.spec.mjs',
+  };
+  assert.deepEqual([configuredErrors?.sourceLine, configuredErrors?.status, configuredErrors?.coreIds], [
+    60,
+    'mapped',
+    [
+      'textarea instances have unique existing hint and error targets',
+      'radio group error descriptions follow the rendered error message state',
+      configuredErrorsId.title,
+    ],
+  ]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === configuredErrorsId.title), [{ lane: 'browser', id: configuredErrorsId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === configuredErrorsId.title), [configuredErrorsId]);
+  assert.deepEqual(mapping.features.find(item => item.feature === 'CommonLib GOV.UK form controls')?.contracts.browser.filter(item => item.title === configuredErrorsId.title), [
+    { projectName: 'chromium', title: configuredErrorsId.title, feature: 'gov-controls' },
+  ]);
   const extended = group.legacy.find(item => item.path === 'e2e/src/extended-coverage.spec.ts');
   assert.equal(extended?.runner, 'Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
   const checkbox = extended?.caseMappings.find(item => item.sourceScenario === 'preserves checkbox insertion order, removes only unchecked values and clears every selection');
@@ -928,8 +949,8 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   assert.ok(messages.gaps.some(gap => /thirteen display.*mapped in common-lifecycle-service-message-display/i.test(gap)));
   const display = ledger.groups.find(item => item.id === 'common-lifecycle-service-message-display');
   assert.equal(display?.legacy[0].caseMappings.length, 13);
-  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 12);
-  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 1);
+  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 13);
+  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 0);
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
   assert.equal(session.legacy[0].caseMappings.length, 7);
   assert.ok(session.legacy[0].caseMappings.every(item => item.status === 'mapped'));
@@ -3657,13 +3678,16 @@ test('Toolkit localized manage-flag labels map every source case to required ren
   assert.equal(source.caseMappings.filter(item => item.coreIds.some(id => id.includes('renders the source '))).length, 8);
 });
 
-test('current Toolkit case-flag summary preserves source pins and separates display from unproven journeys', () => {
+test('current Toolkit case-flag summary maps exact rendered source contexts and keeps owner-gated journeys open', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts';
   const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const hash = 'cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a';
   const id = 'Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state';
+  const sourceManageRows = 'Case flag summary rendered contracts renders the source Manage Case Flags summary rows for a flag with comments';
+  const sourceManageV21Rows = 'Case flag summary rendered contracts renders source Manage v2.1 details and saved reason together';
+  const sourceWelshRows = 'Case flag summary rendered contracts renders the source Welsh name and subtype with the separate Welsh description row';
   const source = ledger.sources.toolkit;
   const overlay = source.sourceOverlays.find(item => item.revision === revision);
   const records = overlay?.testFiles.filter(item => item.path === sourcePath) ?? [];
@@ -3674,20 +3698,41 @@ test('current Toolkit case-flag summary preserves source pins and separates disp
 
   assert.equal(records.length, 1);
   assert.deepEqual([records[0].disposition, records[0].sourceSpecSha256, records[0].caseInventory], [
-    'partial', hash, { active: 40, skipped: 0 }
+    'mapped', hash, { active: 40, skipped: 0 }
   ]);
   assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory], [hash, records[0].caseInventory]);
   assert.equal(new Set(cases.map(item => item.sourceLine)).size, 40);
   assert.deepEqual(cases.map(item => item.sourceScenario), current?.scenarios);
-  assert.equal(cases.filter(item => item.status === 'mapped').length, 37);
-  assert.deepEqual(cases.filter(item => item.status === 'partial').map(item => item.sourceLine), [190, 217, 351]);
+  assert.equal(cases.filter(item => item.status === 'mapped').length, 40);
+  assert.deepEqual(cases.filter(item => item.status === 'partial'), []);
   const savedReason = 'Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row';
   const exactActions = 'Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions';
   const added = [
     "Case flag summary rendered contracts renders the saved external Manage reason 'with a saved English comment'",
     "Case flag summary rendered contracts renders the saved external Manage reason 'without Welsh detail rows'",
-    'Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason'
+    'Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason',
+    sourceManageRows,
+    sourceManageV21Rows,
+    sourceWelshRows
   ];
+  for (const [line, coreIds] of [
+    [190, [
+      'Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks',
+      exactActions,
+      sourceManageRows
+    ]],
+    [217, [
+      id,
+      savedReason,
+      'Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally',
+      sourceManageV21Rows
+    ]],
+    [351, [
+      savedReason,
+      'Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally',
+      sourceWelshRows
+    ]]
+  ]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', coreIds]);
   for (const line of [251, 274]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [id, savedReason]]);
   for (const [line, coreId] of [[204, added[0]], [235, savedReason], [320, added[1]], [495, added[2]], [593, exactActions]]) {
     assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [coreId]]);
