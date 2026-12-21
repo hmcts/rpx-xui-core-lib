@@ -99,6 +99,33 @@ async function renderQueryCaseDetailsHeader(titleDisplay: string) {
   return fixture;
 }
 
+async function renderCaseHeaderWithMarkdown(titleDisplay: string) {
+  const language$ = new BehaviorSubject('en');
+  await TestBed.configureTestingModule({
+    imports: [CommonModule, FieldReadModule, CaseReferenceModule],
+    declarations: [CaseHeaderComponent, CaseHeaderParityHost],
+    providers: [
+      provideRouter([]), provideCoreMarkdown(), FieldsUtils, PlaceholderService,
+      { provide: RpxTranslatePipe, useValue: { transform: (value: string) => value } },
+      {
+        provide: RpxTranslationService,
+        useValue: {
+          language: 'en', language$,
+          getTranslation$: (value: string) => of(value),
+          getTranslationWithReplacements$: (value: string) => of(value)
+        }
+      }
+    ]
+  }).compileComponents();
+
+  const fixture = TestBed.createComponent(CaseHeaderParityHost);
+  fixture.componentInstance.caseDetails = caseView(titleDisplay);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  return fixture;
+}
+
 describe('CaseHeader standalone rendering parity', () => {
   it('creates the standalone CaseHeader component', async () => {
     const fixture = await renderCaseHeader();
@@ -118,6 +145,15 @@ describe('CaseHeader standalone rendering parity', () => {
 
     expect(title).not.toBeNull();
     expect(title.textContent.trim()).toBe('Synthetic case title');
+  });
+
+  it('renders the configured title through the real Markdown child', async () => {
+    const fixture = await renderCaseHeaderWithMarkdown('Title');
+    const markdown = fixture.debugElement.query(By.directive(MarkdownComponent));
+
+    expect(fixture.nativeElement.querySelector('ccd-case-header ccd-label-field dl > dt > ccd-markdown')).not.toBeNull();
+    expect(markdown.componentInstance.content).toBe('Title');
+    expect(fixture.nativeElement.querySelector('ccd-case-header ccd-label-field dl > dt > ccd-markdown markdown')?.textContent.trim()).toBe('Title');
   });
 });
 
