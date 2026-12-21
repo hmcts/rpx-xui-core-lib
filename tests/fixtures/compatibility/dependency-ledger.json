@@ -666,8 +666,8 @@
         }
       ],
       "classification": "peerDependency",
-      "selection": "6.6.1",
-      "decision": "framework / host-visible provider or integration identity; exact initial cohort, not a support-range promise"
+      "selection": "6.5.28 || 6.6.1 || 6.6.2-cme-1202-angular-22.1 || 6.6.3-cme-1202-angular-22.3",
+      "decision": "Peer range accepts the exact current stable release and verified Angular 22 prerelease; same-artifact consumer validation remains required."
     },
     {
       "name": "@hmcts/media-viewer",
@@ -690,8 +690,8 @@
         }
       ],
       "classification": "peerDependency",
-      "selection": "4.2.50",
-      "decision": "framework / host-visible provider or integration identity; exact initial cohort, not a support-range promise"
+      "selection": "4.2.50 || 4.2.50-upgrade-angular-22.0",
+      "decision": "Peer range accepts the exact current stable release and verified Angular 22 prerelease; same-artifact consumer validation remains required."
     },
     {
       "name": "@napi-rs/canvas",
