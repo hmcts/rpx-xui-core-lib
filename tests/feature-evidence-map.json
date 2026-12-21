@@ -103,6 +103,7 @@
           "Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text",
           "Rich text migration contract pastes a rich URL as plain text without creating link markup",
           "Rich text migration contract pastes nested Word numbered lists with their ordered marker styles into the saved form value",
+          "Rich text migration contract preserves visual nesting when pasted Word list IDs conflict with declared levels",
           "Rich text visible-markup validation recognizes rejected tag text across ASCII control and space without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation recognizes rejected tag text across DEL C1 and non-breaking space without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation recognizes rejected tag text across Ogham space without rejecting ordinary Welsh prose",
@@ -536,7 +537,8 @@
           "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
           "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
           "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
-          "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+          "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
+          "RpxTranslationService request lifecycle caches the legacy source fallback after an HTTP failure when compatibility is enabled"
         ],
         "browser": [
           {
@@ -4650,6 +4652,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
             "title": "blank postcode shows an error without issuing a lookup",
             "feature": "address"
           },
@@ -5588,6 +5595,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "combined notes checkbox and radio edits preserve the full parent form value",
+            "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
             "title": "radio errors use the fieldset association and clear with the error state",
             "feature": "gov-controls"
           },
@@ -5629,6 +5641,12 @@
             "projectName": "chromium",
             "title": "textarea edits survive supplied errors appearing and clearing",
             "feature": "form-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "disabled text input can be re-enabled and edited without losing the supplied-error edit",
+            "feature": "form-controls",
+            "file": "tests/browser/form-controls/form-controls.spec.mjs"
           },
           {
             "projectName": "chromium",
@@ -6729,6 +6747,7 @@
           "Staff-user writer ownership and reference journeys hydrates a saved staff identity for display while keeping the submitted id and sibling unchanged",
           "Staff-user writer ownership and reference journeys recovers failed staff hydration through the judicial known-as name without changing its persisted identity",
           "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state",
+          "Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching",
           "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings",
           "Staff-user writer ownership and reference journeys cancels an older search before accepting the newer selected identity",
           "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values",

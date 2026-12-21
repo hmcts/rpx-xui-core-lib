@@ -294,6 +294,7 @@ pagination|pagination entries have no automated accessibility violations
 address|address lookup uses the external endpoint and writes the selected public model
 address|address lookup presents the empty state after an unsuccessful request
 address|address lookup recovers after an unavailable service and a later successful lookup
+address|CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model
 address|blank postcode shows an error without issuing a lookup
 address|an empty lookup is not selectable and emits no address selection
 address|manual international entry updates the form and switches country and postcode fields
@@ -570,7 +571,9 @@ reviewedContracts.push(...[
   ['chromium', 'event-only back and configured wrapper action count each pointer activation once', 'hmcts-main-wrapper'],
   ['chromium', 'HMCTS contract pagination renders the records for the selected page', 'pagination'],
   ['chromium', 'parent radio and checkbox values remain intact while the whole form is disabled', 'gov-controls'],
+  ['chromium', 'disabled text input can be re-enabled and edited without losing the supplied-error edit', 'form-controls'],
   ['chromium', 'radio replacement preserves sibling request values in the parent form', 'gov-controls'],
+  ['chromium', 'combined notes checkbox and radio edits preserve the full parent form value', 'gov-controls'],
   ['chromium', 'GOV.UK checkbox options preserve insertion order and remove only the unchecked value', 'gov-controls'],
   ['chromium', 'service selection restores matching suggestions after a no-match search', 'filter-renderers'],
   ['chromium', 'Core field writers bind mandatory Toolkit control values and keep optional and read-only states distinct', 'toolkit-field-controls'],

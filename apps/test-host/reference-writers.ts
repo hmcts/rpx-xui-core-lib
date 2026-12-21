@@ -8,7 +8,7 @@ import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { BehaviorSubject, of, throwError } from 'rxjs';
-import { CaseField, CaseNotifier, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { AbstractAppConfig, AuthService, CaseField, CaseNotifier, HttpErrorService, HttpService, LoadingService, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
   AddressModel, AddressesService, CaseFieldService, CaseFlagRefdataService,
   PaletteModule
@@ -58,6 +58,7 @@ class ReferenceWriterFixtures {
   readonly selectedJurisdiction = new BehaviorSubject({ id: 'CIVIL', currentCaseType: { id: 'CIVIL-GALLERY' } });
   readonly organisationMode = new URLSearchParams(window.location.search).get('organisation');
   readonly mixedStaffSearch = new URLSearchParams(window.location.search).has('mixed-staff');
+  readonly postcodeFailureMode = new URLSearchParams(window.location.search).has('postcode-503');
   readonly mandatoryAddress = new BehaviorSubject(false);
   readonly caseView = of(null);
   readonly staff = [
@@ -188,6 +189,9 @@ class ReferenceOrganisationWriter {
         <ccd-field-write [caseField]="home" [caseFields]="fields" [formGroup]="form" idPrefix="reference_" />
         <output data-testid="reference-writer-postcode">{{ fixture.lastPostcode }}</output>
         <output data-testid="reference-writer-requests">{{ fixture.requestedPostcodes | json }}</output>
+        @if (fixture.postcodeFailureMode) {
+          <output data-testid="reference-writer-home-value">{{ home.value | json }}</output>
+        }
         <ccd-field-write [caseField]="international" [caseFields]="fields" [formGroup]="form" idPrefix="reference_international_" />
       </section>
       <button type="submit">Show submission</button>
@@ -270,11 +274,18 @@ class ReferenceWritersGallery {
   declarations: [ReferenceWritersGallery],
   providers: [provideRouter([], withDisabledInitialNavigation()), provideHttpClient(), provideCoreMarkdown(),
     SessionStorageService, CaseFieldService, ReferenceWriterFixtures,
+    { provide: AbstractAppConfig, useValue: {
+      getPostcodeLookupUrl: () => '/external/addresses?postcode=${postcode}',
+      getLoginUrl: () => '', getOAuth2ClientId: () => ''
+    } },
+    AuthService, HttpErrorService, HttpService, LoadingService,
     { provide: CaseNotifier, useExisting: ReferenceWriterFixtures },
     { provide: JurisdictionService, useExisting: ReferenceWriterFixtures },
     { provide: CaseworkerService, useExisting: ReferenceWriterFixtures },
     { provide: CaseFlagRefdataService, useExisting: ReferenceWriterFixtures },
-    { provide: AddressesService, useExisting: ReferenceWriterFixtures }],
+    { provide: AddressesService, useFactory: (fixtures: ReferenceWriterFixtures, http: HttpService, config: AbstractAppConfig) =>
+      fixtures.postcodeFailureMode ? new AddressesService(http, config) : fixtures,
+    deps: [ReferenceWriterFixtures, HttpService, AbstractAppConfig] }],
   bootstrap: [ReferenceWritersGallery]
 })
 class ReferenceWritersGalleryModule {}

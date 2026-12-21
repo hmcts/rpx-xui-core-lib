@@ -46,6 +46,38 @@ test('never classifies pageerrors, even when their text matches native font diag
 test('retains an unrelated application console error alongside classified font diagnostics', () => {
   const input = valid(); input.consoleErrors.push({ messageType: 'error', text: 'Unknown application failure', location: { url: '', lineNumber: 0, columnNumber: 0 } });const result=classifyPageDiagnostics(input);assert.equal(result.classified.length,4);assert.equal(result.unexpected.length,1);
 });
+test('classifies only one explicitly expected same-origin console event and leaves unrelated errors unexpected', () => {
+  const input = valid();
+  const expectedEvent = { messageType: 'error', text: 'Expected local 503', location: { url: `${origin}/external/addresses?postcode=AB12CD`, lineNumber: 0, columnNumber: 0 } };
+  const unrelatedEvent = { messageType: 'error', text: 'Unexpected application failure', location: { url: `${origin}/main.js`, lineNumber: 1, columnNumber: 1 } };
+  const wrongOrigin = { ...expectedEvent, location: { ...expectedEvent.location, url: 'https://other.example/external/addresses?postcode=AB12CD' } };
+  input.consoleErrors.push(expectedEvent, wrongOrigin, unrelatedEvent);
+  const result = classifyPageDiagnostics(input, { expectedConsoleErrors: [{
+    label: 'local postcode 503',
+    count: 1,
+    matches: (event, url) => url.pathname === '/external/addresses'
+      && url.search === '?postcode=AB12CD'
+      && event.text === expectedEvent.text
+  }] });
+  assert.deepEqual(result.expected, [expectedEvent]);
+  assert.equal(result.unexpected.length, 2);
+  assert.deepEqual(result.unexpected.map(item => item.event), [wrongOrigin, unrelatedEvent]);
+});
+
+test('reports duplicate occurrences of an explicitly expected console error', () => {
+  const input = valid();
+  const expectedEvent = { messageType: 'error', text: 'Expected local 503', location: { url: `${origin}/external/addresses?postcode=AB12CD`, lineNumber: 0, columnNumber: 0 } };
+  input.consoleErrors.push(expectedEvent, { ...expectedEvent });
+  const result = classifyPageDiagnostics(input, { expectedConsoleErrors: [{
+    label: 'local postcode 503',
+    count: 1,
+    matches: (event, url) => url.pathname === '/external/addresses'
+      && url.search === '?postcode=AB12CD'
+      && event.text === expectedEvent.text
+  }] });
+  assert.equal(result.expected.length, 2);
+  assert.deepEqual(result.unexpected, [{ kind: 'expected-console-count', label: 'local postcode 503', expected: 1, actual: 2 }]);
+});
 
 test('afterEach retains raw errors when an earlier assertion and font sampling already failed', async () => {
   const listeners = new Map();

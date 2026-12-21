@@ -1211,6 +1211,16 @@
                 "active": 4,
                 "skipped": 0
               }
+            },
+            {
+              "path": "e2e/src/primitives.spec.ts",
+              "sourceSpecSha256": "487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "Current CommonLib master retains this spec unchanged. The combined parent-form sequence at line 10 now has direct rendered Core evidence; the remaining partial scenarios and aggregate inventory remain classified individually by the pinned case mappings."
             }
           ]
         }
@@ -4537,7 +4547,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
           "disposition": "partial",
-          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "caseInventory": {
             "active": 140,
             "skipped": 0
@@ -4556,8 +4566,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "All 40 active source cases have an individual Core crosswalk; 39 map to registered Core editor contracts, and only the 300 ms debounce boundary remains partial. Core uses synthetic providers, so real consumer identity and service integration remain open.",
+          "disposition": "mapped",
+          "rationale": "All 40 active source cases map to registered Core editor contracts, including the exact 300 ms debounce boundary. Core uses synthetic providers, so real consumer identity and service integration remain open.",
           "sourceSpecSha256": "13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3",
           "caseInventory": {
             "active": 40,
@@ -6298,6 +6308,16 @@
               "rationale": "All active declarations are individually mapped to Core contracts; the enforcement-role source title conflicts with its truthy assertion and is recorded for owner correction."
             },
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts",
+              "disposition": "supporting",
+              "rationale": "This single declaration is type-only: it instantiates StaffUser, StaffUserRoleCategory, and StaffUserSearchConfiguration without exercising runtime behavior. Core's packed public-type compilation exports these exact types; this is supporting API-shape evidence, not a runtime parity claim.",
+              "sourceSpecSha256": "884e27a2c06b5134442b60a287562e443071250239a1cbd1f66e7c20a7afe7a4",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
+            },
+            {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
               "sourceSpecSha256": "cec541b061d63747c3f02aee7e1f6ac3584f47c03d72606748006c3a07acb46a",
               "caseInventory": {
@@ -7881,6 +7901,10 @@
           "id": "RpxTranslationService language changes does not replace English with a stale failed-request fallback"
         },
         {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService request lifecycle caches the legacy source fallback after an HTTP failure when compatibility is enabled"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
@@ -7892,7 +7916,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "English isolation is retained. Legacy expected an HTTP-error fallback cache write; Core explicitly forbids it so an outage cannot persist fallback text as a successful translation. README documents the difference; owner acceptance remains pending.",
+      "rationale": "English isolation is retained. Core keeps its no-cache behavior by default and now exposes an explicit compatibility option that caches the source fallback after HTTP failure. The Core unit contract proves that option writes the fallback; the current Translation facade candidate does not enable it. The exact public package cutover and consumer acceptance remain pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
         "tests/i18n/lib/rpx-translation.language.spec.ts",
@@ -7907,7 +7931,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Source-owner acceptance of the documented HTTP-error fallback persistence difference is pending."
+        "The compatibility option is not yet part of a released Core artifact, and Translation's actual published package has not cut over to the Core-backed facade.",
+        "Source-owner and consumer acceptance of the public package cutover remain pending."
       ]
     },
     {
@@ -12439,11 +12464,28 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
+          "caseInventory": {
+            "active": 140,
+            "skipped": 0
+          },
           "scenarios": [
             "should retain nested numbered, lettered and Roman Word list styles",
+            "should preserve visual nesting when Word list IDs report conflicting declared levels",
             "should retain nested list text when a Word wrapper contains both the marker and content",
             "should remove XSS payloads from pasted rich text while retaining supported formatting"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should preserve visual nesting when Word list IDs report conflicting declared levels",
+              "sourceLine": 2604,
+              "coreIds": [
+                "Rich text migration contract preserves visual nesting when pasted Word list IDs conflict with declared levels"
+              ],
+              "status": "mapped",
+              "note": "Core pastes the exact conflicting Word list ID/level structure into the rendered editor, retains the two root bullets and lettered/Roman nesting, and checks both Roman text items in the saved form value."
+            }
           ]
         }
       ],
@@ -12451,6 +12493,10 @@
         {
           "lane": "editorUnit",
           "id": "Rich text migration contract pastes nested Word numbered lists with their ordered marker styles into the saved form value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract preserves visual nesting when pasted Word list IDs conflict with declared levels"
         },
         {
           "lane": "editorUnit",
@@ -12463,7 +12509,7 @@
       "disposition": "reuse",
       "rationale": "Core exercises the real editable control with browser clipboard events and asserts the serialized form value, preserved formatting and removal of Word-specific layout markup.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/editor/rich-text-browser.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -22458,10 +22504,11 @@
               "sourceScenario": "address service exposes a controlled 5xx failure",
               "sourceLine": 36,
               "coreIds": [
-                "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
+                "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller",
+                "CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model"
               ],
               "status": "partial-subscenario",
-              "note": "Angular HttpClient testing verifies the exact postcode request and the original error delivered to the caller. The CommonLib demo error display and null address remain outside this contract."
+              "note": "The Core service contract preserves the exact 503 response. The rendered Core CaseField contract additionally verifies the real HTTP request, visible No address found option and null field value; Core represents this as a no-address option rather than the source's explicit error state, so state parity remains partial."
             }
           ]
         }
@@ -22470,13 +22517,22 @@
         {
           "lane": "editorUnit",
           "id": "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model",
+            "feature": "address",
+            "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/address"
       ],
       "disposition": "redesign",
-      "rationale": "The pinned browser scenario calls the postcode service and renders an error state. Core exercises the public service through Angular DI and its HTTP testing backend.",
+      "rationale": "The pinned browser scenario calls the postcode service and renders an explicit error state and null address. Core exercises the public service through Angular DI and its HTTP testing backend, and now tests the actual CaseField palette through HTTP 503 to the visible No address found option and null field. Because Core's visible state differs, the mapping stays partial.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L36-L46",
         "tests/editor/common-address-service-transport.spec.ts"
@@ -22488,7 +22544,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The original demo state, real provider response and consuming-application wiring remain open."
+        "Core's visible No address found state does not expose the source's explicit error state; exact state parity remains open.",
+        "Synthetic provider responses do not establish live provider response or consuming-application wiring."
       ]
     },
     {
@@ -50516,11 +50573,12 @@
             },
             {
               "sourceScenario": "should wait for more than two characters and 300ms before searching",
-              "status": "partial",
+              "sourceLine": 446,
+              "status": "mapped",
               "coreIds": [
-                "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+                "Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching"
               ],
-              "note": "Core proves two characters do not trigger a request after 330ms and a longer query eventually searches after the debounce; the exact 300ms threshold is not asserted."
+              "note": "Core Vitest fake timers assert no lookup at 299ms and exactly one expected service request at the 300ms boundary."
             },
             {
               "sourceScenario": "should ignore StaffUser object values emitted by the control",
@@ -50760,6 +50818,10 @@
         {
           "lane": "editorUnit",
           "id": "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching"
         },
         {
           "lane": "editorUnit",
@@ -53083,11 +53145,11 @@
             {
               "sourceScenario": "binds parent form values, preserves edits, and selects checkbox and radio options",
               "coreIds": [
-                "remaining GOV.UK controls update their reactive form values through real browser input",
-                "parent radio and checkbox values remain intact while the whole form is disabled"
+                "combined notes checkbox and radio edits preserve the full parent form value"
               ],
-              "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "status": "mapped",
+              "note": "The rendered Core contract performs the complete source sequence and checks the full parent raw value, retaining the initial SMS choice, preserved sibling, and disabled field.",
+              "sourceLine": 10
             },
             {
               "sourceScenario": "replacing a radio selection updates the parent control without changing other values",
@@ -53103,10 +53165,11 @@
               "coreIds": [
                 "textarea edits survive supplied errors appearing and clearing",
                 "textarea instances have unique existing hint and error targets",
-                "disabled checkbox and radio values persist and controls remain editable after re-enabling"
+                "disabled checkbox and radio values persist and controls remain editable after re-enabling",
+                "disabled text input can be re-enabled and edited without losing the supplied-error edit"
               ],
-              "status": "partial",
-              "note": "The rendered Core textarea keeps the exact user edit in the input and parent form while supplied errors appear and clear. This host does not exercise the source disabled-control re-enable sequence, which remains a parity gap."
+              "status": "mapped",
+              "note": "The Core browser contract follows the source sequence: retain the textarea edit while supplied errors appear and clear, then enable the initially disabled public GOV.UK text input, edit it, and assert the exact parent raw-form value. Consumer wiring remains separate."
             },
             {
               "sourceScenario": "renders each supplied error against its configured control id",
@@ -53338,6 +53401,15 @@
           "id": {
             "projectName": "chromium",
             "title": "textarea edits survive supplied errors appearing and clearing",
+            "feature": "form-controls",
+            "file": "tests/browser/form-controls/form-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "disabled text input can be re-enabled and edited without losing the supplied-error edit",
             "feature": "form-controls",
             "file": "tests/browser/form-controls/form-controls.spec.mjs"
           }
@@ -53583,6 +53655,15 @@
             "title": "terms display treats plain text as text and handles unsupported MIME types",
             "feature": "terms-display",
             "file": "tests/browser/terms-display/terms-display.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "combined notes checkbox and radio edits preserve the full parent form value",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
           }
         }
       ],
@@ -56413,8 +56494,8 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "caseInventory": {
             "active": 140,
             "skipped": 0
@@ -56533,8 +56614,8 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "caseInventory": {
             "active": 140,
             "skipped": 0
@@ -56614,8 +56695,8 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "caseInventory": {
             "active": 140,
             "skipped": 0
@@ -63557,6 +63638,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling"
         },
         {
@@ -64418,7 +64503,7 @@
               "coreIds": [
                 "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry"
               ],
-              "note": "Core contract proves its existing no-cache failure behavior after switching back to English; source parity is not claimed. HTTP 200 parameterization is not mapped by this contract."
+              "note": "Core default behavior remains no-cache and is covered by the existing contract. The separate cacheFailureFallback compatibility option is covered by the new i18n unit contract, but the current Translation facade candidate does not enable it; public artifact cutover remains pending. HTTP 200 parameterization is not mapped by this contract."
             }
           ]
         }
@@ -64437,7 +64522,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "Retain a rendered check of the existing Core no-cache and retry policy. This differs from the pinned source expectation and does not settle whether Core should cache failed translations.",
+      "rationale": "Retain a rendered check of Core's default no-cache and retry policy. A Translation facade can preserve source behavior by enabling the compatibility option without changing Core's default; the current facade candidate does not enable it, and public package cutover remains pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/759c6264a9f39229ae442a2d6f45f21d3f69f6d7/playwright_tests/smoke/translation-language.spec.ts",
         "tests/browser/i18n/translation.spec.mjs"
@@ -64449,7 +64534,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core deliberately does not cache failed translation responses; source owner must decide whether the source assertion or Core policy is authoritative.",
+        "The compatibility option and Translation facade have not yet shipped in a public artifact.",
         "The HTTP 200 parameterized source scenario is not covered by this delayed-failure contract."
       ]
     },

@@ -33,20 +33,34 @@ function matchNativeFontNotice(event, browserName, origin) {
 
 // Mozilla OTS drops this optional table, not the font. Accept only paired native
 // diagnostics after independently proving both locked faces and responses loaded.
-export function classifyPageDiagnostics(raw) {
+export function classifyPageDiagnostics(raw, { expectedConsoleErrors = [] } = {}) {
   const unexpected = raw.pageErrors.map(error => ({ kind: 'pageerror', error }));
   const classified = [];
+  const expected = [];
+  const expectedCounts = new Map(expectedConsoleErrors.map(rule => [rule, 0]));
+  let origin;
   try {
-    const origin = new URL(raw.origin);
+    origin = new URL(raw.origin);
     if (!['http:', 'https:'].includes(origin.protocol) || origin.origin !== raw.origin) throw new Error('Unproven font origin');
   } catch {
     unexpected.push({ kind: 'font-origin', error: raw.origin }, ...raw.consoleErrors.map(event => ({ kind: 'console', event })));
-    return { raw, classified, unexpected };
+    return { raw, classified, expected, unexpected };
   }
   const fontProblems = fontEvidenceProblems(raw);
   if (fontProblems.length) unexpected.push({ kind: 'font-evidence', error: fontProblems });
   const pairs = new Map();
   for (const event of raw.consoleErrors) {
+    const eventUrl = (() => {
+      try { return new URL(event.location.url); } catch { return null; }
+    })();
+    const expectedRule = eventUrl?.origin === origin.origin
+      ? expectedConsoleErrors.find(rule => rule.matches(event, eventUrl))
+      : undefined;
+    if (expectedRule) {
+      expected.push(event);
+      expectedCounts.set(expectedRule, expectedCounts.get(expectedRule) + 1);
+      continue;
+    }
     const match = matchNativeFontNotice(event, raw.browserName, raw.origin);
     if (!match || fontProblems.length) { unexpected.push({ kind: 'console', event }); continue; }
     const key = `${match.font.weight}:${event.location.lineNumber}`;
@@ -58,12 +72,16 @@ export function classifyPageDiagnostics(raw) {
     if (pair[0].length === pair[1].length) classified.push(...pair[0], ...pair[1]);
     else for (const event of pair.flat()) unexpected.push({ kind: 'unpaired-font-diagnostic', event });
   }
-  return { raw, classified, unexpected };
+  for (const [rule, actual] of expectedCounts) {
+    const count = rule.count ?? 1;
+    if (actual !== count) unexpected.push({ kind: 'expected-console-count', label: rule.label ?? 'unnamed expected console error', expected: count, actual });
+  }
+  return { raw, classified, expected, unexpected };
 }
 
 const collectors = new WeakMap();
 
-export function collectPageDiagnostics(page) {
+export function collectPageDiagnostics(page, options) {
   const consoleErrors = [];
   const pageErrors = [];
   const responses = [];
@@ -97,7 +115,7 @@ export function collectPageDiagnostics(page) {
       fontLoadErrors.push(`Font evidence sampling failed: ${String(error)}`);
     }
     await Promise.all(pendingBodies);
-    const result = classifyPageDiagnostics({ browserName, pageUrl: page.url(), origin: new URL(page.url()).origin, consoleErrors, pageErrors, responses, failedFontRequests, fontFaces, fontLoadErrors });
+    const result = classifyPageDiagnostics({ browserName, pageUrl: page.url(), origin: new URL(page.url()).origin, consoleErrors, pageErrors, responses, failedFontRequests, fontFaces, fontLoadErrors }, options);
     await testInfo.attach('page-diagnostics-and-font-evidence', { body: JSON.stringify(result, null, 2), contentType: 'application/json' });
     if (testInfo.status === testInfo.expectedStatus) expect(result.unexpected, 'Unclassified page/console errors or unproven font loading; see attached raw diagnostics').toEqual([]);
   };

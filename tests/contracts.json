@@ -1905,6 +1905,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model",
+        "feature": "address",
+        "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "blank postcode shows an error without issuing a lookup",
         "feature": "address",
         "file": "tests/browser/address/address.spec.mjs"
@@ -2379,6 +2385,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "combined notes checkbox and radio edits preserve the full parent form value",
+        "feature": "gov-controls",
+        "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "radio errors use the fieldset association and clear with the error state",
         "feature": "gov-controls",
         "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
@@ -2410,6 +2422,12 @@
       {
         "projectName": "chromium",
         "title": "textarea edits survive supplied errors appearing and clearing",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "disabled text input can be re-enabled and edited without losing the supplied-error edit",
         "feature": "form-controls",
         "file": "tests/browser/form-controls/form-controls.spec.mjs"
       },
@@ -3837,6 +3855,7 @@
       "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request",
       "RpxTranslationService public API composition restores original Yes/No inputs after a successful response without answer metadata",
       "RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases",
+      "RpxTranslationService request lifecycle caches the legacy source fallback after an HTTP failure when compatibility is enabled",
       "RpxTranslationService request lifecycle uses source fallback in production mode and allows a subsequent phrase to translate",
       "RpxTranslationService overlapping batches keeps a queued second batch after an in-flight success",
       "RpxTranslationService overlapping batches keeps a queued second batch after an in-flight failure",
@@ -5307,6 +5326,7 @@
       "Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text",
       "Rich text migration contract pastes a rich URL as plain text without creating link markup",
       "Rich text migration contract pastes nested Word numbered lists with their ordered marker styles into the saved form value",
+      "Rich text migration contract preserves visual nesting when pasted Word list IDs conflict with declared levels",
       "Editor notifier migration contract replays the latest navigation to late subscribers without copying it",
       "Case event lifecycle preserves task context and answers after a validation submission failure until a successful retry",
       "Case event lifecycle preserves task context and answers after a warning submission failure until a successful retry",
@@ -5811,6 +5831,7 @@
       "Staff-user writer ownership and reference journeys hydrates a saved staff identity for display while keeping the submitted id and sibling unchanged",
       "Staff-user writer ownership and reference journeys recovers failed staff hydration through the judicial known-as name without changing its persisted identity",
       "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state",
+      "Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching",
       "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings",
       "Staff-user writer ownership and reference journeys cancels an older search before accepting the newer selected identity",
       "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values",

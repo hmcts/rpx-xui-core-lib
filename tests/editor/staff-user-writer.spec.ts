@@ -329,6 +329,23 @@ describe('Staff-user writer ownership and reference journeys', () => {
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
   });
 
+  it('waits 300ms after a qualifying StaffUser query before searching', async () => {
+    const { fixture, component, refs } = await mount(definition('AssignedStaff', '#ARGUMENT(CATEGORY-ADMIN)'));
+    vi.useFakeTimers();
+    try {
+      component.staffUserControl.setValue('alex');
+
+      await vi.advanceTimersByTimeAsync(299);
+      expect(refs.staff.searchStaffUsers).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1);
+      expect(refs.staff.searchStaffUsers).toHaveBeenCalledExactlyOnceWith(['Civil Service'], 'alex', ['ADMIN']);
+    } finally {
+      vi.useRealTimers();
+      fixture.destroy();
+    }
+  });
+
   it('shows a failed-search state and accepts a later real Material selection without clearing siblings', async () => {
     const refs = references();
     refs.staff.searchStaffUsers.mockReturnValueOnce(throwError(() => new Error('synthetic search failure')))

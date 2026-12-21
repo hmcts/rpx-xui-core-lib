@@ -455,7 +455,8 @@ i18nNames.push(
   "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
   "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
   "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
-  "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+  "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
+  "RpxTranslationService request lifecycle caches the legacy source fallback after an HTTP failure when compatibility is enabled"
 );
 const i18nJourneys = [
   "contact links are keyboard reachable and remain accessible through data changes",
@@ -524,6 +525,7 @@ const addedBrowserJourneys = [
   "cookie deletion requires the matching real browser path and domain",
   "cookie reads and prefix deletion preserve the legacy boundaries in a browser",
   "radio replacement preserves sibling request values in the parent form",
+  "combined notes checkbox and radio edits preserve the full parent form value",
   "window provider injects the real browser global without copying it",
   "session storage isolates tabs, persists across reload, supports remove-after-read, and clears synthetic state",
   "feature directive shows at most one view and removes it when disabled",
@@ -541,7 +543,9 @@ const addedBrowserJourneys = [
   "FindAPersonService excludes the assigned caseworker from the HTTP results",
   "FindAPersonService exposes a caseworker network failure after a successful search",
   "FindPerson waits for both all-role lookups before showing judicial-first results",
-  "SearchJudicials selects the visible result with a pointer action and records the exact model"
+  "SearchJudicials selects the visible result with a pointer action and records the exact model",
+  "disabled text input can be re-enabled and edited without losing the supplied-error edit",
+  "CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model"
 ];
 const locationTransportJourneys = [
   'LocationService sends the location search GET and exposes the returned location',
@@ -557,10 +561,13 @@ const browserFixtureFiles = Object.fromEntries([
     'FindAPersonService exposes a caseworker network failure after a successful search',
     'FindPerson waits for both all-role lookups before showing judicial-first results',
   ].map(title => [title, 'tests/browser/find-person/person.spec.mjs']),
+  ['disabled text input can be re-enabled and edited without losing the supplied-error edit', 'tests/browser/form-controls/form-controls.spec.mjs'],
+  ['CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model', 'tests/browser/reference-writers/reference-writers.spec.mjs'],
   ...locationTransportJourneys.map(title => [title, 'tests/browser/search-location/search-location.spec.mjs']),
   ['refreshes a Welsh cache entry written by Core when it has expired', 'tests/browser/i18n/parity.spec.mjs'],
   ['SearchJudicials selects the visible result with a pointer action and records the exact model', 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs'],
   ['radio replacement preserves sibling request values in the parent form', 'tests/browser/gov-controls/additional-coverage.spec.mjs'],
+  ['combined notes checkbox and radio edits preserve the full parent form value', 'tests/browser/gov-controls/additional-coverage.spec.mjs'],
 ]);
 addedBrowserJourneys.push(
   'reference data renders the intercepted region, service and location responses',
