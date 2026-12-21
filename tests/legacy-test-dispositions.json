@@ -64873,6 +64873,152 @@
       "gaps": [
         "Synthetic TestBed composition does not prove consuming-application wiring, backend behavior, or human accessibility acceptance."
       ]
+    },
+    {
+      "id": "toolkit-search-result-cap-and-activity-header",
+      "family": "toolkit",
+      "contract": "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine source at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "caseInventory": {
+            "active": 43,
+            "skipped": 0
+          },
+          "sourceSpecSha256": "287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c",
+          "scenarios": [
+            "should not render the pagination limit warning ",
+            "should render the pagination limit warning ",
+            "should render an case activity column with header",
+            "should not render an case activity column when activity is disabled"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should not render the pagination limit warning ",
+              "sourceLine": 263,
+              "coreIds": [
+                "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached"
+              ],
+              "status": "mapped",
+              "note": "Rendered warning is absent at 9,999, present at 10,000 and remains present while the result total is clamped."
+            },
+            {
+              "sourceScenario": "should render the pagination limit warning ",
+              "sourceLine": 268,
+              "coreIds": [
+                "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached"
+              ],
+              "status": "mapped",
+              "note": "The source asserts the 10,000 cap; Core checks the exact threshold and an over-limit value."
+            },
+            {
+              "sourceScenario": "should render an case activity column with header",
+              "sourceLine": 354,
+              "coreIds": [
+                "Search result field rendering renders activity for the matching result after the host authorizes and returns batched case activity"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the rendered activity header appears after host authorization."
+            },
+            {
+              "sourceScenario": "should not render an case activity column when activity is disabled",
+              "sourceLine": 359,
+              "coreIds": [
+                "Search result field rendering renders activity for the matching result after the host authorizes and returns batched case activity"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the rendered activity header is absent before authorization."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Search result field rendering renders activity for the matching result after the host authorizes and returns batched case activity"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/search-results"
+      ],
+      "disposition": "reuse",
+      "rationale": "Adds current-source rendered evidence for the pagination warning boundary and activity-column header visibility; no runtime change.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
+        "tests/editor/search-result-table.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit search-result capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This crosswalk covers four source scenarios from a 43-case spec; all other source cases retain their existing dispositions. Consumer integration remains separate."
+      ]
+    },
+    {
+      "id": "toolkit-full-access-non-pvp-active-banner",
+      "family": "toolkit",
+      "contract": "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine source at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+          "caseInventory": {
+            "active": 83,
+            "skipped": 9
+          },
+          "scenarios": [
+            "should not prefix active Case Flags banner message when the active party flag code is not PF0021"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should not prefix active Case Flags banner message when the active party flag code is not PF0021",
+              "sourceLine": 1685,
+              "coreIds": [
+                "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode"
+              ],
+              "status": "mapped",
+              "note": "Core renders an active PF0003 flag, the singular active-count message, and no PVP display text."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Pins the explicit non-PF0021 active-party-flag branch through the rendered public Core viewer.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+        "tests/editor/full-access-view.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit case-viewer capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Only this one active source case is mapped; remaining source inventory and consumer acceptance are unchanged."
+      ]
     }
   ]
 }

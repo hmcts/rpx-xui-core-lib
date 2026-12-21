@@ -388,6 +388,27 @@ describe('Search result pagination summary', () => {
   const summary = (fixture: DebugElement) =>
     (fixture.nativeElement as HTMLElement).querySelector('[data-test="search-result-summary__text"]')?.textContent.replace(/\s+/g, ' ').trim();
 
+  it('clamps result totals at 10,000 and shows the pagination limit warning only when reached', async () => {
+    const [table] = await createTables({ total: 9999 });
+    const component = table.componentInstance as SearchResultComponent;
+    const host = table.parent.componentInstance as ResultsHost;
+    const root = table.nativeElement as HTMLElement;
+
+    expect(component.resultTotal).toBe(9999);
+    table.injector.get(ChangeDetectorRef).detectChanges();
+    expect(root.querySelector('.pagination-limit-warning')).toBeNull();
+
+    host.pagination.totalResultsCount = 10000;
+    expect(component.resultTotal).toBe(10000);
+    table.injector.get(ChangeDetectorRef).detectChanges();
+    expect(root.querySelector('.pagination-limit-warning')).not.toBeNull();
+
+    host.pagination.totalResultsCount = 10100;
+    expect(component.resultTotal).toBe(10000);
+    table.injector.get(ChangeDetectorRef).detectChanges();
+    expect(root.querySelector('.pagination-limit-warning')).not.toBeNull();
+  });
+
   it('uses the sliced local page window and does not count an included draft twice', async () => {
     const fullResults = viewWith(rows(26, 1));
     const [firstPage, lastPage] = await createTables({ count: 2, pages: [
@@ -569,9 +590,11 @@ describe('Search result field rendering', () => {
     const storage = vi.spyOn(table.injector.get(SessionStorageService), 'getItem').mockReturnValue('{}');
     try {
       expect(root.querySelector('ccd-activity')).toBeNull();
+      expect(root.querySelectorAll('thead th')).toHaveLength(1);
       activity.verifyUserIsAuthorized();
       http.expectOne('/activity/cases/0/activity').flush([]);
       table.injector.get(ChangeDetectorRef).detectChanges();
+      expect(root.querySelectorAll('thead th')).toHaveLength(2);
       expect(root.querySelectorAll('ccd-activity')).toHaveLength(2);
       polling.flushRequests();
       const request = http.expectOne('/activity/cases/' + shareable + ',' + locked + '/activity');
