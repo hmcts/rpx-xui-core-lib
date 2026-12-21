@@ -3728,6 +3728,7 @@
       "package.translation-counterpart-browser",
       "package.translation-counterpart-types",
       "package.translation-counterpart-identity",
+      "package.angular-22-translation-counterpart-identity",
       "package.translation-counterpart-identity-fault",
       "package.selected-case-behavior",
       "package.share-case-behavior",
