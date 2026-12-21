@@ -3,8 +3,8 @@ import { collectPageDiagnostics, finishPageDiagnostics } from '../diagnostics/fo
 
 test.afterEach(finishPageDiagnostics);
 
-async function openWriters(page, path = '/reference-writers') {
-  collectPageDiagnostics(page);
+async function openWriters(page, path = '/reference-writers', diagnosticOptions) {
+  collectPageDiagnostics(page, diagnosticOptions);
   await page.goto(path);
   await expect(page.getByRole('heading', { name: 'Reference-backed case writers', exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('textbox', { name: 'Unrelated note', exact: true })).toHaveValue('Keep this note');
@@ -18,6 +18,52 @@ async function submission(page) {
   const text = await page.getByTestId('reference-writer-submission').innerText();
   return text ? JSON.parse(text) : null;
 }
+
+test('CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model', async ({ page }) => {
+  await openWriters(page, '/reference-writers?postcode-503', {
+    expectedConsoleErrors: [
+      {
+        label: 'postcode 503 console response',
+        count: 1,
+        matches: (event, url) => event.messageType === 'error'
+          && event.text === 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)'
+          && url.pathname === '/external/addresses'
+          && url.search === '?postcode=AB12CD'
+      },
+      {
+        label: 'Core postcode lookup error log',
+        count: 1,
+        matches: (event, url) => event.messageType === 'error'
+          && event.text.startsWith('{level: error, message: An error occurred retrieving addresses for postcode., timestamp:')
+          && /^\/chunk-[A-Z0-9_-]+\.js$/.test(url.pathname)
+      }
+    ]
+  });
+  const address = page.getByRole('region', { name: 'Address writer', exact: true });
+  await page.route(url => {
+    const requestUrl = new URL(url);
+    return requestUrl.pathname === '/external/addresses' && requestUrl.searchParams.get('postcode') === 'AB12CD';
+  }, route => route.fulfill({
+    status: 503,
+    contentType: 'application/json',
+    body: JSON.stringify({ message: 'address service unavailable' })
+  }));
+
+  const responsePromise = page.waitForResponse(response => {
+    const url = new URL(response.url());
+    return url.pathname === '/external/addresses' && url.searchParams.get('postcode') === 'AB12CD';
+  });
+  const homePostcode = address.locator('#reference_home_postcodeInput');
+  await homePostcode.fill('AB12 CD');
+  await address.getByRole('button', { name: 'Find address', exact: true }).first().click();
+
+  const response = await responsePromise;
+  expect(response.status()).toBe(503);
+  const addressSelect = address.getByRole('combobox', { name: 'Select an address', exact: true });
+  await expect(addressSelect).toBeVisible();
+  await expect(addressSelect).toHaveText('No address found');
+  await expect(page.getByTestId('reference-writer-home-value')).toHaveText('null');
+});
 
 test('reference writers restore formatted dynamic choices and submit edited codes without losing a sibling', async ({ page }) => {
   await openWriters(page);

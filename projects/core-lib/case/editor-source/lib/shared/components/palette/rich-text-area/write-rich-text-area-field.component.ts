@@ -2212,7 +2212,7 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
       return;
     }
 
-    textNode.textContent = textNode.textContent.replace(/^\s*(?:[\u2022\u00b7o-]|\d+\.|[a-z]\.|[ivxlcdm]+\.)\s*/i, '');
+    textNode.textContent = textNode.textContent.replace(/^\s*(?:[\u2022\u00b7-]|o(?=\s)|\d+\.|[a-z]\.|[ivxlcdm]+\.)(?=\s|$)\s*/i, '');
   }
 
   private updateToolbarState(): void {

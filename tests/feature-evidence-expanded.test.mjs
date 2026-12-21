@@ -57,6 +57,24 @@ test('Toolkit current-master caseworker source maps all ten active scenarios', (
   assert.ok([adminId, emptyCacheId].every(id => group?.core.some(contract => contract.id === id)));
 });
 
+test('Toolkit current-master StaffUser model spec is type-only supporting evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const source = ledger.sources.toolkit.sourceOverlays
+    .find(item => item.revision === 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc')
+    ?.testFiles.find(item => item.path === 'projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts');
+  const publicTypeContract = readFileSync(new URL('./package/toolkit-public-contract-types.ts', import.meta.url), 'utf8');
+
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], [
+    'supporting',
+    '884e27a2c06b5134442b60a287562e443071250239a1cbd1f66e7c20a7afe7a4',
+    { active: 1, skipped: 0 }
+  ]);
+  assert.match(source?.rationale ?? '', /type-only.*not a runtime parity claim/);
+  for (const typeName of ['StaffUser', 'StaffUserRoleCategory', 'StaffUserSearchConfiguration']) {
+    assert.match(publicTypeContract, new RegExp(`\\b${typeName}: ${typeName};`));
+  }
+});
+
 test('Toolkit current readonly collection table accounts for all eight source cases without crediting the expansion fix', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
@@ -506,19 +524,30 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 13);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 6);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 15);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 4);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
+  const combinedForm = mappings.find(item => item.sourceScenario === 'binds parent form values, preserves edits, and selects checkbox and radio options');
+  const combinedFormId = 'combined notes checkbox and radio edits preserve the full parent form value';
+  assert.deepEqual([combinedForm?.sourceLine, combinedForm?.status, combinedForm?.coreIds], [10, 'mapped', [combinedFormId]]);
+  assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === combinedFormId));
+  const currentPrimitives = ledger.sources.common.sourceOverlays
+    .find(item => item.revision === '6451c0abbc0bfc692dc95cd07c1e4b95877c3033')
+    ?.testFiles.find(item => item.path === 'e2e/src/primitives.spec.ts');
+  assert.deepEqual([currentPrimitives?.sourceSpecSha256, currentPrimitives?.caseInventory, currentPrimitives?.disposition], [
+    '487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124', { active: 10, skipped: 0 }, 'partial'
+  ]);
   const replacement = mappings.find(item => item.sourceScenario === 'replacing a radio selection updates the parent control without changing other values');
   assert.equal(replacement?.status, 'mapped');
   assert.deepEqual(replacement?.coreIds, ['radio replacement preserves sibling request values in the parent form']);
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'radio replacement preserves sibling request values in the parent form'));
   const preservedEdit = mappings.find(item => item.sourceScenario === 'clears supplied errors without losing edits and re-enables a disabled control');
   assert.equal(preservedEdit?.sourceLine, 44);
-  assert.equal(preservedEdit?.status, 'partial');
+  assert.equal(preservedEdit?.status, 'mapped');
   assert.ok(preservedEdit?.coreIds.includes('textarea edits survive supplied errors appearing and clearing'));
-  assert.match(preservedEdit?.note ?? '', /disabled-control re-enable sequence.*remains a parity gap/);
+  assert.ok(preservedEdit?.coreIds.includes('disabled text input can be re-enabled and edited without losing the supplied-error edit'));
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'textarea edits survive supplied errors appearing and clearing'));
+  assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'disabled text input can be re-enabled and edited without losing the supplied-error edit'));
   const extended = group.legacy.find(item => item.path === 'e2e/src/extended-coverage.spec.ts');
   assert.equal(extended?.runner, 'Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
   const checkbox = extended?.caseMappings.find(item => item.sourceScenario === 'preserves checkbox insertion order, removes only unchecked values and clears every selection');
@@ -975,6 +1004,30 @@ test('CommonLib current-source overlay records verified wave-five and template-d
   assert.equal(addressGroup.disposition, 'redesign');
   assert.equal(addressGroup.owner.acceptance, 'pending');
   assert.equal(addressGroup.consumerAcceptance, 'pending');
+});
+
+test('CommonLib 503 address source keeps the Core CaseField UI difference explicit', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'common-address-postcode-503-transport');
+  const source = group?.legacy.find(item => item.path === 'e2e/src/remaining-coverage.spec.ts');
+  const browserId = 'CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model';
+  assert.equal(source?.sourceSpecSha256, 'd8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369');
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status]), [
+    ['address service exposes a controlled 5xx failure', 36, 'partial-subscenario']
+  ]);
+  assert.deepEqual(source?.caseMappings[0]?.coreIds, [
+    'CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller',
+    browserId
+  ]);
+  assert.match(source?.caseMappings[0]?.note ?? '', /no-address option.*explicit error state/i);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit'
+    && item.id === 'CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller'));
+  assert.ok(group?.core.some(item => item.lane === 'browser' && item.id.title === browserId
+    && item.id.file === 'tests/browser/reference-writers/reference-writers.spec.mjs'));
+  assert.ok(inventory.browser.required.some(item => item.title === browserId
+    && item.file === 'tests/browser/reference-writers/reference-writers.spec.mjs'));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });
 
 test('CommonLib SafeHtml source cases map directly to the Core public directive', () => {
@@ -6500,7 +6553,7 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
     'Rich text Word paste normalization parity retains supported Word formatting and removes Word layout styling'
   ];
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [
-    'c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb', { active: 140, skipped: 0 }, 'partial'
+    '617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699', { active: 140, skipped: 0 }, 'partial'
   ]);
   assert.deepEqual(group?.core.slice(0, ids.length).map(item => item.id), ids);
   assert.equal(group?.core[ids.length]?.id, 'Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup');
@@ -6579,6 +6632,26 @@ test('Toolkit visible rich-text safety maps only three current active source cas
   assert.match(group?.rationale ?? '', /Three exact active Toolkit cases/);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit StaffUser writer maps the exact 300ms search debounce boundary', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-staff-user-writer-parity');
+  const mapping = group?.legacy.find(item => item.path === path)?.caseMappings.find(item => item.sourceScenario === 'should wait for more than two characters and 300ms before searching');
+  const id = 'Staff-user writer ownership and reference journeys waits 300ms after a qualifying StaffUser query before searching';
+  const feature = featureEvidence.features.find(item => item.feature === 'Case editor: staff user');
+  assert.equal(source?.sourceSpecSha256, '13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3');
+  assert.deepEqual(source?.caseInventory, { active: 40, skipped: 0 });
+  assert.equal(mapping?.sourceLine, 446);
+  assert.equal(mapping?.status, 'mapped');
+  assert.deepEqual(mapping?.coreIds, [id]);
+  assert.ok(contracts.editorUnit.required.includes(id));
+  assert.ok(feature?.contracts.editorUnit.includes(id));
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
 });
 
 test('Toolkit StaffUser writer maps persisted-value cleanup for an empty control on blur', () => {
