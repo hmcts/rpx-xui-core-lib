@@ -6298,6 +6298,16 @@
               "rationale": "All active declarations are individually mapped to Core contracts; the enforcement-role source title conflicts with its truthy assertion and is recorded for owner correction."
             },
             {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts",
+              "disposition": "supporting",
+              "rationale": "This single declaration is type-only: it instantiates StaffUser, StaffUserRoleCategory, and StaffUserSearchConfiguration without exercising runtime behavior. Core's packed public-type compilation exports these exact types; this is supporting API-shape evidence, not a runtime parity claim.",
+              "sourceSpecSha256": "884e27a2c06b5134442b60a287562e443071250239a1cbd1f66e7c20a7afe7a4",
+              "caseInventory": {
+                "active": 1,
+                "skipped": 0
+              }
+            },
+            {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
               "sourceSpecSha256": "cec541b061d63747c3f02aee7e1f6ac3584f47c03d72606748006c3a07acb46a",
               "caseInventory": {

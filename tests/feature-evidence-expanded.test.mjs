@@ -57,6 +57,24 @@ test('Toolkit current-master caseworker source maps all ten active scenarios', (
   assert.ok([adminId, emptyCacheId].every(id => group?.core.some(contract => contract.id === id)));
 });
 
+test('Toolkit current-master StaffUser model spec is type-only supporting evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const source = ledger.sources.toolkit.sourceOverlays
+    .find(item => item.revision === 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc')
+    ?.testFiles.find(item => item.path === 'projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts');
+  const publicTypeContract = readFileSync(new URL('./package/toolkit-public-contract-types.ts', import.meta.url), 'utf8');
+
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], [
+    'supporting',
+    '884e27a2c06b5134442b60a287562e443071250239a1cbd1f66e7c20a7afe7a4',
+    { active: 1, skipped: 0 }
+  ]);
+  assert.match(source?.rationale ?? '', /type-only.*not a runtime parity claim/);
+  for (const typeName of ['StaffUser', 'StaffUserRoleCategory', 'StaffUserSearchConfiguration']) {
+    assert.match(publicTypeContract, new RegExp(`\\b${typeName}: ${typeName};`));
+  }
+});
+
 test('Toolkit current readonly collection table accounts for all eight source cases without crediting the expansion fix', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
