@@ -38,7 +38,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.equal(typescriptEslint('@typescript-eslint/typescript-estree/package.json').version, '8.76.0');
   assert.deepEqual(manifest.resolutions, {
     'prosemirror-history': '1.5.3',
-    tar: 'npm:tar@8.1.9',
+    tar: 'npm:tar@8.1.12',
     'cross-spawn': '7.1.2',
     'semver@npm:7.7.2': 'npm:7.8.6',
     'vite@npm:7.3.7': 'npm:vite@7.3.8',
@@ -93,7 +93,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.equal(htmlParser('css-what/package.json').version, '8.1.0');
   assert.equal(beasties('css-what/package.json').version, '8.1.0');
   assert.equal(createRequire(beasties.resolve('css-select'))('css-what/package.json').version, '8.1.0');
-  assert.equal(require(pacote.resolve('tar/package.json')).version, '8.1.9');
+  assert.equal(require(pacote.resolve('tar/package.json')).version, '8.1.12');
   assert.equal(packageJson('glob/package.json').version, '14.0.9');
   const cache = createRequire(pacote.resolve('cacache'));
   assert.equal(cache('glob/package.json').version, '14.0.9');
