@@ -542,7 +542,8 @@ const addedBrowserJourneys = [
   "FindAPersonService exposes a caseworker network failure after a successful search",
   "FindPerson waits for both all-role lookups before showing judicial-first results",
   "SearchJudicials selects the visible result with a pointer action and records the exact model",
-  "disabled text input can be re-enabled and edited without losing the supplied-error edit"
+  "disabled text input can be re-enabled and edited without losing the supplied-error edit",
+  "CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model"
 ];
 const locationTransportJourneys = [
   'LocationService sends the location search GET and exposes the returned location',
@@ -559,6 +560,7 @@ const browserFixtureFiles = Object.fromEntries([
     'FindPerson waits for both all-role lookups before showing judicial-first results',
   ].map(title => [title, 'tests/browser/find-person/person.spec.mjs']),
   ['disabled text input can be re-enabled and edited without losing the supplied-error edit', 'tests/browser/form-controls/form-controls.spec.mjs'],
+  ['CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model', 'tests/browser/reference-writers/reference-writers.spec.mjs'],
   ...locationTransportJourneys.map(title => [title, 'tests/browser/search-location/search-location.spec.mjs']),
   ['refreshes a Welsh cache entry written by Core when it has expired', 'tests/browser/i18n/parity.spec.mjs'],
   ['SearchJudicials selects the visible result with a pointer action and records the exact model', 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs'],

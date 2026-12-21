@@ -1905,6 +1905,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model",
+        "feature": "address",
+        "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "blank postcode shows an error without issuing a lookup",
         "feature": "address",
         "file": "tests/browser/address/address.spec.mjs"
