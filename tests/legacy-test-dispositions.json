@@ -64503,7 +64503,7 @@
               "coreIds": [
                 "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry"
               ],
-          "note": "Core default behavior remains no-cache and is covered by the existing contract. The separate cacheFailureFallback compatibility option is covered by the new i18n unit contract and is enabled by the Translation facade candidate; public artifact cutover remains pending. HTTP 200 parameterization is not mapped by this contract."
+              "note": "Core default behavior remains no-cache and is covered by the existing contract. The separate cacheFailureFallback compatibility option is covered by the new i18n unit contract and is enabled by the Translation facade candidate; public artifact cutover remains pending. HTTP 200 parameterization is not mapped by this contract."
             }
           ]
         }
