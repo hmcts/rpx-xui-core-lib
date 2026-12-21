@@ -42,29 +42,29 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'cross-spawn': '7.1.2',
     'semver@npm:7.7.2': 'npm:7.8.6',
     'vite@npm:7.3.7': 'npm:vite@7.3.8',
-    'engine.io-client@npm:6.6.8/ws': '8.23.3',
-    '@vitest/browser@npm:4.1.12/ws': '8.23.3',
+    'engine.io-client@npm:6.6.8/ws': '8.23.4',
+    '@vitest/browser@npm:4.1.12/ws': '8.23.4',
     '@hmcts/media-viewer@npm:4.2.50': 'patch:@hmcts/media-viewer@npm%3A4.2.50#~/.yarn/patches/hmcts-media-viewer-4.2.50-date-pipe-types.patch',
     '@ngxmc/datetime-picker@npm:20.1.0': 'patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-core-lifecycle.patch',
     'ng-packagr@npm:20.3.2': 'patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch',
-    'eslint@npm:10.17.0/minimatch': '11.0.18',
-    '@eslint/config-array@npm:0.23.7/minimatch': '11.0.18',
-    '@typescript-eslint/typescript-estree@npm:8.76.0/minimatch': '11.0.18',
-    'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.1',
+    'eslint@npm:10.17.0/minimatch': '11.0.20',
+    '@eslint/config-array@npm:0.23.7/minimatch': '11.0.20',
+    '@typescript-eslint/typescript-estree@npm:8.76.0/minimatch': '11.0.20',
+    'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.2',
     'ngx-editor@npm:19.0.0-beta.1/prosemirror-history': '1.5.3',
     '@npmcli/package-json@npm:7.0.5/glob': '14.0.9',
     'cacache@npm:20.0.4/glob': '14.0.9',
-    'ignore-walk@npm:8.0.0/minimatch': '11.0.18',
-    '@tufjs/models@npm:4.1.0/minimatch': '11.0.18',
+    'ignore-walk@npm:8.0.0/minimatch': '11.0.20',
+    '@tufjs/models@npm:4.1.0/minimatch': '11.0.20',
     'glob@npm:^7.1.3': '14.0.9',
     'glob@npm:^7.1.4': '14.0.9',
     'glob@npm:^7.2.3': '14.0.9',
-    'glob@npm:14.0.9/minimatch': '11.0.18',
+    'glob@npm:14.0.9/minimatch': '11.0.20',
     '@jest/reporters@npm:30.5.2/glob': '14.0.9',
     'jest-config@npm:30.5.2/glob': '14.0.9',
     'jest-runtime@npm:30.5.2/glob': '14.0.9',
     'test-exclude@npm:7.0.2/glob': '14.0.9',
-    'test-exclude@npm:7.0.2/minimatch': '11.0.18',
+    'test-exclude@npm:7.0.2/minimatch': '11.0.20',
     'jest-config@npm:30.5.2/deepmerge': 'npm:@shivammathur/deepmerge@4.3.2',
     'ngx-markdown@npm:20.1.0/katex': '0.19.1',
     'mermaid@npm:11.17.2/katex': '0.19.1',
@@ -87,7 +87,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   });
   const angularBuild = createRequire(require.resolve('@angular/build/package.json'));
   for (const parent of [angularBuild, cli]) assert.equal(parent('semver/package.json').version, '7.8.6');
-  for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.18');
+  for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.20');
   const htmlParser = createRequire(require.resolve('node-html-parser'));
   const beasties = createRequire(require.resolve('beasties'));
   assert.equal(htmlParser('css-what/package.json').version, '8.1.0');
@@ -104,7 +104,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   for (const parent of ['@jest/reporters', 'jest-config', 'jest-runtime', 'test-exclude']) {
     assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '14.0.9');
   }
-  assert.equal(createRequire(nodeWorkspace.resolve('test-exclude'))('minimatch/package.json').version, '11.0.18');
+  assert.equal(createRequire(nodeWorkspace.resolve('test-exclude'))('minimatch/package.json').version, '11.0.20');
   const patchedMerge = createRequire(nodeWorkspace.resolve('jest-config'))('deepmerge/package.json');
   assert.equal(patchedMerge.name, '@shivammathur/deepmerge');
   assert.equal(patchedMerge.version, '4.3.2');
@@ -114,7 +114,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   ];
   for (const parent of legacyGlobConsumers) {
     assert.equal(parent('glob/package.json').version, '14.0.9');
-    assert.equal(parent('minimatch/package.json').version, '11.0.18');
+    assert.equal(parent('minimatch/package.json').version, '11.0.20');
   }
 });
 

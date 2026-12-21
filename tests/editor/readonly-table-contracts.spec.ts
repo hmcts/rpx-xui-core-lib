@@ -111,11 +111,12 @@ describe('Readonly collection table public composition', () => {
     expect(headings(mounted).map(cells)).toEqual([['Alpha', '2'], ['Zulu', '10']]);
   });
 
-  it('renders the source-shaped two-column simple rows through four public readers', async () => {
+  it('renders source-shaped two-column rows and expanded values through public readers', async () => {
     const children = [
       field('AddressLine2', 'Number'), field('AddressLine1'), field('AddressPostcode', 'Complex'),
       field('AddressLine4'), field('AddressLine3')
     ];
+    children[2].field_type.id = 'Complex';
     children.forEach(child => { child.label = child.id === 'AddressPostcode' ? 'Post code' : `Line ${child.id.slice(-1)}`; });
     children[2].value = 'tw45ed';
     const definition = Object.assign(field('', 'Complex', children), {
@@ -143,9 +144,25 @@ describe('Readonly collection table public composition', () => {
       .toEqual([SortOrder.UNSORTED, SortOrder.UNSORTED]);
     expect(headings(mounted)).toHaveLength(2);
     expect(headings(mounted).map(cells)).toEqual([['Flat 9', '222'], ['AAFlat 10', '111']]);
-    const readers = headings(mounted).flatMap(row => Array.from(row.querySelectorAll('ccd-field-read')))
+    const simpleReaders = headings(mounted).flatMap(row => Array.from(row.querySelectorAll('ccd-field-read')))
       .map(element => element.textContent?.trim());
-    expect(readers).toEqual(['Flat 9', '222', 'AAFlat 10', '111']);
+    expect(simpleReaders).toEqual(['Flat 9', '222', 'AAFlat 10', '111']);
+    const expandedRows = headings(mounted).map(row => row.nextElementSibling as HTMLTableRowElement);
+    const expandedHeaders = expandedRows.flatMap(row =>
+      Array.from(row.querySelectorAll('tr.complex-panel-simple-field > th > span, tr.complex-panel-nested-field > th > span'))
+        .map(header => header.textContent?.trim()));
+    expect(expandedHeaders).toEqual(['Post code', 'Line 4', 'Line 3', 'Post code', 'Line 4', 'Line 3']);
+    const expandedReaders = expandedRows.flatMap(row => Array.from(row.querySelectorAll('tr.complex-panel-simple-field ccd-field-read')))
+      .map(element => element.textContent?.trim());
+    expect(expandedReaders).toEqual(['555', '333', '666', '444']);
+    const postcode = mounted.componentInstance.columnsVerticalLabel.AddressPostcode;
+    expect(postcode).toMatchObject({ label: 'Post code', type: 'Complex' });
+    expect(postcode.caseField).toMatchObject({
+      id: 'AddressPostcode',
+      label: 'Post code',
+      field_type: { id: 'Complex', type: 'Complex' },
+      value: 'tw45ed'
+    });
   });
 
   it('projects declared column order and exact row values through real field readers', async () => {
