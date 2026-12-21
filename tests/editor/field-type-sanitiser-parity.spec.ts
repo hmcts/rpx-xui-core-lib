@@ -48,6 +48,28 @@ describe('FieldTypeSanitiser pinned Toolkit parity', () => {
     expect(leaf.list_items).toEqual([{ code: 'A', label: 'Alpha' }]);
   });
 
+  it('hydrates a direct complex-field DynamicMultiSelectList from its parent case value', () => {
+    const options = [
+      { code: '123', label: 'John Doe' },
+      { code: '456', label: 'Jane Doe' },
+      { code: '789', label: 'Peter Piper' },
+      { code: '192', label: 'Peter Pan' }
+    ];
+    const recipient = caseField('externalMessageWhoToSendTo', 'DynamicMultiSelectList');
+    const root = caseField('sendMessageObject', 'Complex', [recipient]);
+    root._value = {
+      externalMessageWhoToSendTo: { value: null, list_items: options }
+    };
+
+    const result = new FieldTypeSanitiser().ensureDynamicMultiSelectListPopulated([root]);
+    const updatedField = result.find(field => field.id === 'sendMessageObject');
+    const updatedRecipient = updatedField.field_type.complex_fields.find(
+      field => field.id === 'externalMessageWhoToSendTo'
+    );
+
+    expect(updatedRecipient.list_items).toEqual(options);
+  });
+
   it('hydrates a deeply nested DynamicMultiSelectList from its parent case value', () => {
     const { root } = nestedField('DynamicMultiSelectList');
     const options = ['nestedItem1', 'nestedItem2'];

@@ -128,7 +128,7 @@ try {
   await check('package.physical-secondary-declaration', async () => {
     const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
     assert.equal(manifest.dependencies.tslib, '^2.8.1', 'The packed library must own its tslib dependency');
-    assert.equal(manifest.dependencies.dompurify, '3.5.1', 'The packed safe HTML directive must own DOMPurify');
+    assert.equal(manifest.dependencies.dompurify, '3.5.2', 'The packed safe HTML directive must own DOMPurify');
     assert.ok((await stat(join(dist, declaration))).isFile());
     assert.ok((await stat(join(dist, 'forms/validation/LICENCE'))).isFile());
     for (const entry of sourceLicenceEntries) {
@@ -263,7 +263,13 @@ try {
     await mkdir(nodeConsumer, { recursive: true });
     await cp(candidate, join(nodeConsumer, 'candidate.tgz'));
     await cp(join(root, 'tests/fixtures/package/node-only-runtime.mjs'), join(nodeConsumer, 'node-only-runtime.mjs'));
-    await writeFile(join(nodeConsumer, '.yarnrc.yml'), 'nodeLinker: node-modules\n');
+    await writeFile(join(nodeConsumer, '.yarnrc.yml'), [
+      'nodeLinker: node-modules',
+      'npmPreapprovedPackages:',
+      '  - dompurify@3.5.2',
+      '  - minimatch@11.0.20',
+      ''
+    ].join('\n'));
     await writeFile(join(nodeConsumer, 'package.json'), `${JSON.stringify({
       name: 'core-lib-node-only-consumer',
       version: '0.0.0',
@@ -357,6 +363,11 @@ try {
       await cp(candidate, join(uiConsumer, 'candidate.tgz'));
       await cp(join(root, 'tests/fixtures/packed-loading'), join(uiConsumer, 'loading-host'), { recursive: true });
       await cp(join(uiConsumer, 'loading-host/angular.json'), join(uiConsumer, 'angular.json'));
+      const angularWorkspacePath = join(uiConsumer, 'angular.json');
+      const angularWorkspace = JSON.parse(await readFile(angularWorkspacePath, 'utf8'));
+      // These disposable packed consumers compile once; avoid invoking Angular's native LMDB cache addon.
+      angularWorkspace.cli = { ...angularWorkspace.cli, cache: { ...angularWorkspace.cli?.cache, enabled: false } };
+      await writeFile(angularWorkspacePath, JSON.stringify(angularWorkspace, null, 2) + '\n');
       await writeFile(join(uiConsumer, 'loading-host/main.ts'), `
         import { Component, importProvidersFrom, provideZonelessChangeDetection } from '@angular/core';
         import { bootstrapApplication } from '@angular/platform-browser';
@@ -671,7 +682,13 @@ try {
       const dependencies = Object.fromEntries(providers.map(name => [name, manifest.dependencies[name]]));
       await writeFile(join(cohort, 'package.json'), JSON.stringify({ name: label.replaceAll('_', '-'), private: true, type: 'module', packageManager: 'yarn@4.19.0',
         dependencies: { ...dependencies, '@hmcts/rpx-xui-core-lib': 'file:./candidate.tgz', helmet: version } }) + '\n');
-      await writeFile(join(cohort, '.yarnrc.yml'), 'nodeLinker: node-modules\n');
+      await writeFile(join(cohort, '.yarnrc.yml'), [
+        'nodeLinker: node-modules',
+        'npmPreapprovedPackages:',
+        '  - dompurify@3.5.2',
+        '  - minimatch@11.0.20',
+        ''
+      ].join('\n'));
       await run(`${label}-lock`, [yarn, 'install', '--mode=update-lockfile'], cohort);
       const lock = await readFile(join(cohort, 'yarn.lock'), 'utf8');
       await run(`${label}-install`, [yarn, 'install', '--immutable', '--mode=skip-build'], cohort);

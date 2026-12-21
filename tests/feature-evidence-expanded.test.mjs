@@ -75,7 +75,7 @@ test('Toolkit current-master StaffUser model spec is type-only supporting eviden
   }
 });
 
-test('Toolkit current readonly collection table accounts for all eight source cases without crediting the expansion fix', () => {
+test('Toolkit current readonly collection table maps source expansion separately from sort-triggered expansion', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts';
@@ -89,14 +89,14 @@ test('Toolkit current readonly collection table accounts for all eight source ca
   const projection = prefix + 'projects declared column order and exact row values through real field readers';
   const nested = prefix + 'expands distinct nested values and exact formatted case links without mixing persisted rows';
   const sourceShaped = prefix + 'renders the source-shaped nested company rows through their readers and two case links';
-  const simpleRows = prefix + 'renders the source-shaped two-column simple rows through four public readers';
+  const simpleRows = prefix + 'renders source-shaped two-column rows and expanded values through public readers';
 
   assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
     ['partial', sourceHash, { active: 8, skipped: 0 }]);
   assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [sourceHash, source.caseInventory]);
   assert.deepEqual(mappings.map(item => [item.sourceLine, item.status, item.coreIds]), [
     [139, 'mapped', [projection]],
-    [148, 'partial', [projection, nested, simpleRows]],
+    [148, 'mapped', [projection, nested, simpleRows]],
     [205, 'mapped', [prefix + 'sorts Text rows in both directions through the actual header without losing row data']],
     [213, 'mapped', [prefix + 'sorts RichTextArea rows in both directions through the actual header without losing row data']],
     [221, 'mapped', [prefix + 'sorts Number rows numerically in both directions through the actual header without losing row data']],
@@ -524,8 +524,8 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 15);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 4);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 16);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 3);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
   const combinedForm = mappings.find(item => item.sourceScenario === 'binds parent form values, preserves edits, and selects checkbox and radio options');
   const combinedFormId = 'combined notes checkbox and radio edits preserve the full parent form value';
@@ -548,6 +548,27 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.ok(preservedEdit?.coreIds.includes('disabled text input can be re-enabled and edited without losing the supplied-error edit'));
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'textarea edits survive supplied errors appearing and clearing'));
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'disabled text input can be re-enabled and edited without losing the supplied-error edit'));
+  const configuredErrors = mappings.find(item => item.sourceScenario === 'renders each supplied error against its configured control id');
+  const configuredErrorsId = {
+    projectName: 'chromium',
+    title: 'configured supplied errors render against their target ids with their configured messages',
+    feature: 'gov-controls',
+    file: 'tests/browser/gov-controls/gov-controls.spec.mjs',
+  };
+  assert.deepEqual([configuredErrors?.sourceLine, configuredErrors?.status, configuredErrors?.coreIds], [
+    60,
+    'mapped',
+    [
+      'textarea instances have unique existing hint and error targets',
+      'radio group error descriptions follow the rendered error message state',
+      configuredErrorsId.title,
+    ],
+  ]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === configuredErrorsId.title), [{ lane: 'browser', id: configuredErrorsId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === configuredErrorsId.title), [configuredErrorsId]);
+  assert.deepEqual(mapping.features.find(item => item.feature === 'CommonLib GOV.UK form controls')?.contracts.browser.filter(item => item.title === configuredErrorsId.title), [
+    { projectName: 'chromium', title: configuredErrorsId.title, feature: 'gov-controls' },
+  ]);
   const extended = group.legacy.find(item => item.path === 'e2e/src/extended-coverage.spec.ts');
   assert.equal(extended?.runner, 'Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
   const checkbox = extended?.caseMappings.find(item => item.sourceScenario === 'preserves checkbox insertion order, removes only unchecked values and clears every selection');
@@ -928,8 +949,8 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   assert.ok(messages.gaps.some(gap => /thirteen display.*mapped in common-lifecycle-service-message-display/i.test(gap)));
   const display = ledger.groups.find(item => item.id === 'common-lifecycle-service-message-display');
   assert.equal(display?.legacy[0].caseMappings.length, 13);
-  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 12);
-  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 1);
+  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 13);
+  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 0);
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
   assert.equal(session.legacy[0].caseMappings.length, 7);
   assert.ok(session.legacy[0].caseMappings.every(item => item.status === 'mapped'));
@@ -3657,13 +3678,16 @@ test('Toolkit localized manage-flag labels map every source case to required ren
   assert.equal(source.caseMappings.filter(item => item.coreIds.some(id => id.includes('renders the source '))).length, 8);
 });
 
-test('current Toolkit case-flag summary preserves source pins and separates display from unproven journeys', () => {
+test('current Toolkit case-flag summary maps exact rendered source contexts and keeps owner-gated journeys open', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts';
   const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const hash = 'cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a';
   const id = 'Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state';
+  const sourceManageRows = 'Case flag summary rendered contracts renders the source Manage Case Flags summary rows for a flag with comments';
+  const sourceManageV21Rows = 'Case flag summary rendered contracts renders source Manage v2.1 details and saved reason together';
+  const sourceWelshRows = 'Case flag summary rendered contracts renders the source Welsh name and subtype with the separate Welsh description row';
   const source = ledger.sources.toolkit;
   const overlay = source.sourceOverlays.find(item => item.revision === revision);
   const records = overlay?.testFiles.filter(item => item.path === sourcePath) ?? [];
@@ -3674,20 +3698,41 @@ test('current Toolkit case-flag summary preserves source pins and separates disp
 
   assert.equal(records.length, 1);
   assert.deepEqual([records[0].disposition, records[0].sourceSpecSha256, records[0].caseInventory], [
-    'partial', hash, { active: 40, skipped: 0 }
+    'mapped', hash, { active: 40, skipped: 0 }
   ]);
   assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory], [hash, records[0].caseInventory]);
   assert.equal(new Set(cases.map(item => item.sourceLine)).size, 40);
   assert.deepEqual(cases.map(item => item.sourceScenario), current?.scenarios);
-  assert.equal(cases.filter(item => item.status === 'mapped').length, 37);
-  assert.deepEqual(cases.filter(item => item.status === 'partial').map(item => item.sourceLine), [190, 217, 351]);
+  assert.equal(cases.filter(item => item.status === 'mapped').length, 40);
+  assert.deepEqual(cases.filter(item => item.status === 'partial'), []);
   const savedReason = 'Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row';
   const exactActions = 'Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions';
   const added = [
     "Case flag summary rendered contracts renders the saved external Manage reason 'with a saved English comment'",
     "Case flag summary rendered contracts renders the saved external Manage reason 'without Welsh detail rows'",
-    'Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason'
+    'Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason',
+    sourceManageRows,
+    sourceManageV21Rows,
+    sourceWelshRows
   ];
+  for (const [line, coreIds] of [
+    [190, [
+      'Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks',
+      exactActions,
+      sourceManageRows
+    ]],
+    [217, [
+      id,
+      savedReason,
+      'Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally',
+      sourceManageV21Rows
+    ]],
+    [351, [
+      savedReason,
+      'Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally',
+      sourceWelshRows
+    ]]
+  ]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', coreIds]);
   for (const line of [251, 274]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [id, savedReason]]);
   for (const [line, coreId] of [[204, added[0]], [235, savedReason], [320, added[1]], [495, added[2]], [593, exactActions]]) {
     assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [coreId]]);
@@ -5238,6 +5283,19 @@ test('Toolkit CaseFileViewField source cases map individually to required Core c
     ), `missing browser contract: ${item.id.title}`);
   }
   assert.ok(group.gaps.some(gap => /unknown-status coverage only exercises the generic fallback at 500/i.test(gap)));
+  const currentSourceHash = 'cd118dad1e5286f1b514e8c9a896558c97841da0179ec2f44c8da6494e170eea';
+  const currentSource = group.legacy.find(item => item.path === path && item.sourceSpecSha256 === currentSourceHash);
+  assert.equal(currentSource?.runner,
+    'CCD Toolkit Angular/Jasmine source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+  assert.deepEqual(currentSource?.caseInventory, { active: 24, skipped: 0 });
+  assert.deepEqual(currentSource?.caseMappings.map(item => [item.sourceScenario, item.coreIds, item.status]), [
+    ['should render and configure the media viewer', ['opens a selected PDF in the media viewer and exposes its document actions'], 'mapped'],
+    ['should not render the media viewer without a document', [
+      { projectName: 'chromium', title: 'renders an empty case-file shell when no categories or documents are returned', file: 'tests/editor/file-view-read.spec.mjs' }
+    ], 'mapped']
+  ]);
+  assert.match(currentSource.caseMappings[0].note,
+    /source URL, filename, content type, toolbar visibility and case ID/);
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });
@@ -6757,7 +6815,7 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   }
 });
 
-test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSanitiser retains its partials', () => {
+test('CommonLib ServiceMessages and Toolkit FieldTypeSanitiser map their pinned scenarios', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -6824,7 +6882,8 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
     'FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options',
     'FieldTypeSanitiser pinned Toolkit parity does not hydrate options for nested MultiSelectList fields',
     'FieldTypeSanitiser pinned Toolkit parity replaces null nested DynamicMultiSelectList options from the parent case value',
-    'FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value'
+    'FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value',
+    'FieldTypeSanitiser pinned Toolkit parity hydrates a direct complex-field DynamicMultiSelectList from its parent case value'
   ];
   const fieldScenarios = [
     'should enrich dynamiclist casefields values with correct format ',
@@ -6844,8 +6903,8 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
   ]);
   assert.deepEqual(fieldPinned?.scenarios, fieldScenarios);
   assert.deepEqual(fieldPinned?.caseMappings.map(item => item.sourceScenario), fieldScenarios);
-  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'mapped').length, 10);
-  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'partial').length, 1);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'mapped').length, 11);
+  assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'partial').length, 0);
   assert.equal(fieldPinned?.caseMappings.filter(item => item.status === 'unmapped').length, 0);
   assert.deepEqual(fieldPinned?.caseMappings.slice(2, 7).map(item => [item.status, item.coreIds]), [
     ['mapped', [fieldIds[0]]],
@@ -6861,12 +6920,19 @@ test('CommonLib ServiceMessages maps all current cases while Toolkit FieldTypeSa
     status: 'mapped',
     note: 'Core directly asserts that the source-shaped deeply nested DynamicMultiSelectList receives the populated list_items array from its parent case value.'
   });
+  assert.deepEqual(fieldPinned?.caseMappings[1], {
+    sourceScenario: fieldScenarios[1],
+    coreIds: [fieldIds[6]],
+    status: 'mapped',
+    note: 'Core calls the public FieldTypeSanitiser helper with the source-shaped sendMessageObject complex field and directly asserts that the child receives the parent value\'s list_items.'
+  });
   assert.ok([...fieldIds, commonId].every(id => required.editorUnit.required.includes(id)));
   const toolkitFeature = featureMap.features.find(item => item.feature === 'Toolkit FieldTypeSanitiser scalar and nested parity');
   const commonFeature = featureMap.features.find(item => item.feature === 'Service messages');
   assert.ok(fieldIds.every(id => toolkitFeature?.contracts.editorUnit.includes(id)));
   assert.ok(commonFeature?.contracts.editorUnit.includes(commonId));
-  assert.match(fieldGroup?.gaps.join(' ') ?? '', /One nested DynamicMultiSelectList source case remains partial/);
+  assert.equal(fieldGroup?.disposition, 'reuse');
+  assert.deepEqual(fieldGroup?.gaps, []);
 });
 
 test('Toolkit organisation readers map exact selected identity and formatted address while leaving construction smokes unmapped', () => {
