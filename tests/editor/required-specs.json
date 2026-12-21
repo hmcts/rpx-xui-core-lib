@@ -951,7 +951,7 @@
   "Readonly collection table public composition reflects an in-place update to a nested collection cell",
   "Readonly collection table public composition projects declared column order and exact row values through real field readers",
   "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
-  "Readonly collection table public composition renders the source-shaped two-column simple rows through four public readers",
+  "Readonly collection table public composition renders source-shaped two-column rows and expanded values through public readers",
   "Readonly collection table public composition renders the source-shaped nested company rows through their readers and two case links",
   "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data",
   "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data",

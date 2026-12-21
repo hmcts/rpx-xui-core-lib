@@ -11702,10 +11702,10 @@
               "coreIds": [
                 "Readonly collection table public composition projects declared column order and exact row values through real field readers",
                 "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
-                "Readonly collection table public composition renders the source-shaped two-column simple rows through four public readers"
+                "Readonly collection table public composition renders source-shaped two-column rows and expanded values through public readers"
               ],
-              "status": "partial",
-              "note": "Core checks the source-shaped fixture, selected header labels and four public reader values, and now verifies both initially unsorted sort controls show the source upward indicator. Toolkit-only exact header count, expanded-row headers/reader order and vertical metadata remain outside this assertion.",
+              "status": "mapped",
+              "note": "Core checks the source-shaped fixture, exact header and expanded-row header order, both initial sort indicators, all four expanded public-reader values, and AddressPostcode vertical metadata and value. The source’s unrelated null-versus-undefined reader and case-link formatting differences remain partial on their own scenarios.",
               "sourceLine": 148
             },
             {
@@ -11795,14 +11795,14 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Readonly collection table public composition renders the source-shaped two-column simple rows through four public readers"
+          "id": "Readonly collection table public composition renders source-shaped two-column rows and expanded values through public readers"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Real Core readers verify the supplied heading, sort orders and row-specific projection. Expansion following the same row through sorting corrects inherited behavior. The current Toolkit cases sort without first expanding a row, so this correction adds no source-case credit.",
+      "rationale": "The rendered source-shaped contract directly covers the source expansion scenario. Expansion triggered after sorting is a separate Core regression guard; the current Toolkit sort cases sort without first expanding a row, so sort-triggered expansion adds no source-case credit.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
         "tests/editor/readonly-table-contracts.spec.ts"

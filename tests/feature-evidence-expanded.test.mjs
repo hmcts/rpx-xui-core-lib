@@ -75,7 +75,7 @@ test('Toolkit current-master StaffUser model spec is type-only supporting eviden
   }
 });
 
-test('Toolkit current readonly collection table accounts for all eight source cases without crediting the expansion fix', () => {
+test('Toolkit current readonly collection table maps source expansion separately from sort-triggered expansion', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts';
@@ -89,14 +89,14 @@ test('Toolkit current readonly collection table accounts for all eight source ca
   const projection = prefix + 'projects declared column order and exact row values through real field readers';
   const nested = prefix + 'expands distinct nested values and exact formatted case links without mixing persisted rows';
   const sourceShaped = prefix + 'renders the source-shaped nested company rows through their readers and two case links';
-  const simpleRows = prefix + 'renders the source-shaped two-column simple rows through four public readers';
+  const simpleRows = prefix + 'renders source-shaped two-column rows and expanded values through public readers';
 
   assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
     ['partial', sourceHash, { active: 8, skipped: 0 }]);
   assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [sourceHash, source.caseInventory]);
   assert.deepEqual(mappings.map(item => [item.sourceLine, item.status, item.coreIds]), [
     [139, 'mapped', [projection]],
-    [148, 'partial', [projection, nested, simpleRows]],
+    [148, 'mapped', [projection, nested, simpleRows]],
     [205, 'mapped', [prefix + 'sorts Text rows in both directions through the actual header without losing row data']],
     [213, 'mapped', [prefix + 'sorts RichTextArea rows in both directions through the actual header without losing row data']],
     [221, 'mapped', [prefix + 'sorts Number rows numerically in both directions through the actual header without losing row data']],
