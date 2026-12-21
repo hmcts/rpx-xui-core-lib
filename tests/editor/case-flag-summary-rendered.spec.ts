@@ -290,6 +290,58 @@ describe('Case flag summary rendered contracts', () => {
     }
   });
 
+  it('renders the source Manage Case Flags summary rows for a flag with comments', () => {
+    const fixture = renderSummary(context.UPDATE, sourceFlag, 'Rose Bank');
+    try {
+      const root = fixture.nativeElement as HTMLElement;
+      expect(Array.from(summaryRows(root).values())).toEqual([
+        'Rose Bank', 'Flag 1', 'First flag', CaseFlagStatus.ACTIVE
+      ]);
+      expect(root.querySelector('dt')?.textContent.trim()).toBe('Update flag for');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('renders source Manage v2.1 details and saved reason together', () => {
+    const fixture = renderSummary(context.UPDATE_2_POINT_1, savedFlag, 'Rose Bank');
+    try {
+      const root = fixture.nativeElement as HTMLElement;
+      const rows = summaryRows(root);
+      expect(Array.from(rows.values())).toEqual([
+        'Rose Bank', 'Flag 1', 'First flag', CaseFlagStatus.ACTIVE, 'Change of status'
+      ]);
+      expect(rows.get('Reason for change')).toBe('Change of status');
+      expect(root.querySelector('dt')?.textContent.trim()).toBe('Update flag for');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('renders the source Welsh name and subtype with the separate Welsh description row', () => {
+    language$.next('cy');
+    const welshSourceFlag: FlagDetail = {
+      ...sourceFlag,
+      flagComment: undefined,
+      name_cy: 'Flag 1 (Cymraeg)',
+      otherDescription: 'Other description',
+      otherDescription_cy: 'Other description for Welsh',
+      subTypeValue_cy: 'Sub-type value (Cymraeg)'
+    };
+    const fixture = renderSummary(context.UPDATE, welshSourceFlag, 'Rose Bank');
+    try {
+      const root = fixture.nativeElement as HTMLElement;
+      const rows = summaryRows(root);
+      expect(Array.from(rows.values())).toEqual([
+        'Rose Bank', 'Flag 1 (Cymraeg) - Other description - Sub-type value (Cymraeg)',
+        'Other description for Welsh', CaseFlagStatus.ACTIVE
+      ]);
+      expect(rows.get('Other description (Welsh)')).toBe('Other description for Welsh');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
   it('renders pinned Create Case Flag summary rows across six source cases', () => {
     const englishOnly = { name_cy: '', otherDescription_cy: '', subTypeValue_cy: '', flagComment_cy: '' };
     const standardFlag = { ...englishOnly, otherDescription: '', subTypeValue: '' };
