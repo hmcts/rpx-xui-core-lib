@@ -265,9 +265,6 @@ try {
     await cp(join(root, 'tests/fixtures/package/node-only-runtime.mjs'), join(nodeConsumer, 'node-only-runtime.mjs'));
     await writeFile(join(nodeConsumer, '.yarnrc.yml'), [
       'nodeLinker: node-modules',
-      'npmPreapprovedPackages:',
-      '  - dompurify@3.5.2',
-      '  - minimatch@11.0.20',
       ''
     ].join('\n'));
     await writeFile(join(nodeConsumer, 'package.json'), `${JSON.stringify({
@@ -684,9 +681,6 @@ try {
         dependencies: { ...dependencies, '@hmcts/rpx-xui-core-lib': 'file:./candidate.tgz', helmet: version } }) + '\n');
       await writeFile(join(cohort, '.yarnrc.yml'), [
         'nodeLinker: node-modules',
-        'npmPreapprovedPackages:',
-        '  - dompurify@3.5.2',
-        '  - minimatch@11.0.20',
         ''
       ].join('\n'));
       await run(`${label}-lock`, [yarn, 'install', '--mode=update-lockfile'], cohort);
