@@ -455,7 +455,8 @@ i18nNames.push(
   "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
   "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
   "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
-  "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+  "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
+  "RpxTranslationService request lifecycle caches the legacy source fallback after an HTTP failure when compatibility is enabled"
 );
 const i18nJourneys = [
   "contact links are keyboard reachable and remain accessible through data changes",

@@ -16,4 +16,6 @@ export class RpxTranslationConfig {
 
   debounceTimeMs = 300;
   testMode = false;
+  /** Preserve legacy Translation behavior by caching source fallback rows after HTTP failures. */
+  cacheFailureFallback?: boolean;
 }
