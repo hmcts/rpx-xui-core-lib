@@ -859,9 +859,6 @@
     "nodeLinker": "node-modules",
     "yarnPath": ".yarn/releases/yarn-4.19.0.cjs",
     "npmPreapprovedPackages": [
-      "dompurify@3.5.2",
-      "minimatch@11.0.20",
-      "tar@8.1.12",
       "@isaacs/nonrecursive-glob-match@1.1.8",
       "glob@14.0.8",
       "css-what@8.1.0"
