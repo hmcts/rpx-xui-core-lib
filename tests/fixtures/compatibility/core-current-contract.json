@@ -927,5 +927,5 @@
     "@types/express": "5.0.6",
     "@types/express-serve-static-core": "5.1.5"
   },
-  "scope": "Current Core candidate based on master 14d76b41896e73a676805045a7629ccc460fa256 plus exact, expiring minimatch and Playwright dependency refreshes; source file hashes bind the tested candidate content."
+  "scope": "Exact Core candidate 77b933abec261188b32c95bc1fac9258e7b8c91c on PR #490, source metadata bound to its current package manifest and lock; this is a current build graph projection, not compatibility acceptance."
 }
