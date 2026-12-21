@@ -160,7 +160,7 @@
     "node/package.json"
   ],
   "dependencies": {
-    "dompurify": "3.5.1",
+    "dompurify": "3.5.2",
     "@types/express-session": "1.19.0",
     "@types/node": "^24.10.1",
     "@types/passport-oauth2": "^1.4.9",
