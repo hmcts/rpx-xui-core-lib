@@ -5279,8 +5279,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
-          "disposition": "partial",
-          "rationale": "Nine of the 11 active pinned source cases have direct Core mappings; two nested DynamicMultiSelectList source assertions remain partial because Core tests a different helper boundary.",
+          "disposition": "mapped",
+          "rationale": "All 11 active pinned source cases have direct Core mappings, including source-shaped direct and deeply nested DynamicMultiSelectList parent-value hydration.",
           "sourceSpecSha256": "dbee5cc53ac993fba33922fbc1b7acb3e61dce93a7947be6eceac2d0cc629a59",
           "caseInventory": {
             "active": 11,
@@ -59007,7 +59007,7 @@
     {
       "id": "toolkit-field-type-sanitiser-scalar-and-nested-parity",
       "family": "toolkit",
-      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes, hydrates nested DynamicList, DynamicRadioList and DynamicMultiSelectList values, retains empty and replaces null nested DynamicMultiSelectList options, and excludes hidden/non-dynamic fields and FixedList from hydration.",
+      "contract": "FieldTypeSanitiser converts matching scalar DynamicList codes, hydrates direct and nested DynamicList, DynamicRadioList and DynamicMultiSelectList values, retains empty and replaces null nested DynamicMultiSelectList options, and excludes hidden/non-dynamic fields and FixedList from hydration.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
@@ -59042,10 +59042,10 @@
             {
               "sourceScenario": "should populate list_items for DynamicMultiSelectList within complex fields",
               "coreIds": [
-                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+                "FieldTypeSanitiser pinned Toolkit parity hydrates a direct complex-field DynamicMultiSelectList from its parent case value"
               ],
-              "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
+              "status": "mapped",
+              "note": "Core calls the public FieldTypeSanitiser helper with the source-shaped sendMessageObject complex field and directly asserts that the child receives the parent value's list_items."
             },
             {
               "sourceScenario": "should update list_items with empty list_items in _value",
@@ -59129,6 +59129,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "FieldTypeSanitiser pinned Toolkit parity hydrates a direct complex-field DynamicMultiSelectList from its parent case value"
+        },
+        {
+          "lane": "editorUnit",
           "id": "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value"
         },
         {
@@ -59171,8 +59175,8 @@
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
-      "disposition": "redesign",
-      "rationale": "Ten exact source cases are mapped to required Core contracts. One other nested DynamicMultiSelectList source case remains partial because Core exercises a different helper boundary; this is not whole-source parity.",
+      "disposition": "reuse",
+      "rationale": "All 11 active source cases map to required Core contracts. The direct complex-field and deeply nested DynamicMultiSelectList cases both exercise the public FieldTypeSanitiser helper with source-shaped parent values. Other Toolkit FieldTypeSanitiser specs and consumer acceptance are outside this slice.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
         "tests/editor/field-type-sanitiser-parity.spec.ts",
@@ -59185,9 +59189,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "One nested DynamicMultiSelectList source case remains partial: Core submission restoration is not the same helper-level assertion. Other Toolkit FieldTypeSanitiser specs and consumer acceptance are outside this slice."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-structured-logger-redaction",

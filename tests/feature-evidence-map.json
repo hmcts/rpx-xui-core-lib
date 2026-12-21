@@ -8637,6 +8637,7 @@
       "contracts": {
         "editorUnit": [
           "FieldTypeSanitiser pinned Toolkit parity converts a matching scalar DynamicList code to its selected option and complete options",
+          "FieldTypeSanitiser pinned Toolkit parity hydrates a direct complex-field DynamicMultiSelectList from its parent case value",
           "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicList from the parent case value",
           "FieldTypeSanitiser pinned Toolkit parity hydrates list items for a deeply nested DynamicRadioList from the parent case value",
           "FieldTypeSanitiser pinned Toolkit parity does not hydrate list items for a deeply nested FixedList",
