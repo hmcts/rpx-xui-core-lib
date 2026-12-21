@@ -7901,6 +7901,10 @@
           "id": "RpxTranslationService language changes does not replace English with a stale failed-request fallback"
         },
         {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService request lifecycle caches the legacy source fallback after an HTTP failure when compatibility is enabled"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
@@ -7912,7 +7916,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "English isolation is retained. Legacy expected an HTTP-error fallback cache write; Core explicitly forbids it so an outage cannot persist fallback text as a successful translation. README documents the difference; owner acceptance remains pending.",
+      "rationale": "English isolation is retained. Core keeps its no-cache behavior by default and now exposes an explicit compatibility option that caches the source fallback after HTTP failure. The Core unit contract proves that option writes the fallback; the Translation facade candidate enables it. The exact public package cutover and consumer acceptance remain pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
         "tests/i18n/lib/rpx-translation.language.spec.ts",
@@ -7927,7 +7931,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Source-owner acceptance of the documented HTTP-error fallback persistence difference is pending."
+        "The compatibility option is not yet part of a released Core artifact, and Translation's actual published package has not cut over to the Core-backed facade.",
+        "Source-owner and consumer acceptance of the public package cutover remain pending."
       ]
     },
     {
@@ -64498,7 +64503,7 @@
               "coreIds": [
                 "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry"
               ],
-              "note": "Core contract proves its existing no-cache failure behavior after switching back to English; source parity is not claimed. HTTP 200 parameterization is not mapped by this contract."
+          "note": "Core default behavior remains no-cache and is covered by the existing contract. The separate cacheFailureFallback compatibility option is covered by the new i18n unit contract and is enabled by the Translation facade candidate; public artifact cutover remains pending. HTTP 200 parameterization is not mapped by this contract."
             }
           ]
         }
@@ -64517,7 +64522,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "Retain a rendered check of the existing Core no-cache and retry policy. This differs from the pinned source expectation and does not settle whether Core should cache failed translations.",
+      "rationale": "Retain a rendered check of Core's default no-cache and retry policy. The compatibility option preserves source behavior for the Translation facade without changing Core's default; the public package cutover remains pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/759c6264a9f39229ae442a2d6f45f21d3f69f6d7/playwright_tests/smoke/translation-language.spec.ts",
         "tests/browser/i18n/translation.spec.mjs"
@@ -64529,7 +64534,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core deliberately does not cache failed translation responses; source owner must decide whether the source assertion or Core policy is authoritative.",
+        "The compatibility option and Translation facade have not yet shipped in a public artifact.",
         "The HTTP 200 parameterized source scenario is not covered by this delayed-failure contract."
       ]
     },
