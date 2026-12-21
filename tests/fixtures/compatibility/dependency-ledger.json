@@ -1067,7 +1067,7 @@
       "declared_by": [],
       "emitted_by": [],
       "classification": "dependency",
-      "selection": "3.5.1",
+      "selection": "3.5.2",
       "decision": "Core's new public SafeHtml directive owns this direct runtime dependency. Current CommonLib master 6451c0a declares DOMPurify ^3.5.0; the older frozen source cohort above predates that directive. Keep the exact Core version pinned and validate the packed consumer."
     },
     {
