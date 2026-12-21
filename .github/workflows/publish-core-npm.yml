@@ -65,17 +65,36 @@ jobs:
       - name: Run the full Core validation suite
         run: node .yarn/releases/yarn-4.19.0.cjs test:all
       - name: Verify approved compatibility against the tested archive
+        id: compatibility
         env:
           CORE_COMPATIBILITY_APPROVALS: ${{ vars.CORE_COMPATIBILITY_APPROVALS }}
+          CORE_FIRST_ALPHA_BOOTSTRAP_APPROVAL: ${{ vars.CORE_FIRST_ALPHA_BOOTSTRAP_APPROVAL }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          : "${CORE_COMPATIBILITY_APPROVALS:?Release owners must supply the reviewed compatibility decisions}"
-          printf '%s' "$CORE_COMPATIBILITY_APPROVALS" > "$RUNNER_TEMP/core-approvals.json"
-          unset CORE_COMPATIBILITY_APPROVALS
-          node scripts/check-compatibility.mjs --current --candidate test-results/package-evidence/candidate.tgz --approvals "$RUNNER_TEMP/core-approvals.json"
+          if test -n "$CORE_FIRST_ALPHA_BOOTSTRAP_APPROVAL"; then
+            test "$RELEASE_TAG" = v0.1.0-alpha.1
+            printf '%s' "$CORE_FIRST_ALPHA_BOOTSTRAP_APPROVAL" > "$RUNNER_TEMP/core-approvals.json"
+            unset CORE_FIRST_ALPHA_BOOTSTRAP_APPROVAL CORE_COMPATIBILITY_APPROVALS
+            rm -f test-results/compatibility-current/report.json
+            matrix_status=0
+            node scripts/check-compatibility.mjs --current --candidate test-results/package-evidence/candidate.tgz || matrix_status=$?
+            test "$matrix_status" -eq 1
+            test -s test-results/compatibility-current/report.json
+            node scripts/verify-first-alpha-bootstrap.mjs "$RUNNER_TEMP/core-approvals.json" test-results/package-evidence/candidate.tgz
+            echo 'mode=first-alpha-bootstrap' >> "$GITHUB_OUTPUT"
+          else
+            : "${CORE_COMPATIBILITY_APPROVALS:?Release owners must supply the reviewed compatibility decisions}"
+            printf '%s' "$CORE_COMPATIBILITY_APPROVALS" > "$RUNNER_TEMP/core-approvals.json"
+            unset CORE_COMPATIBILITY_APPROVALS
+            node scripts/check-compatibility.mjs --current --candidate test-results/package-evidence/candidate.tgz --approvals "$RUNNER_TEMP/core-approvals.json"
+            echo 'mode=strict' >> "$GITHUB_OUTPUT"
+          fi
       - name: Require a clean production dependency audit
         run: node .yarn/releases/yarn-4.19.0.cjs npm audit --all --recursive --no-deprecations --json > test-results/release-audit.json
       - name: Verify and stage the exact tested package
+        env:
+          RELEASE_VERIFICATION_MODE: ${{ steps.compatibility.outputs.mode }}
         run: |
           set -euo pipefail
           package_json="$RUNNER_TEMP/core-lib-package.json"
@@ -93,22 +112,47 @@ jobs:
           const { readFileSync, writeFileSync } = require('node:fs');
           const { createHash } = require('node:crypto');
           const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
-          const report = require('./test-results/compatibility-current/report.json');
-          assert.equal(report.status, 'passed');
-          assert.equal(report.candidateSourceSha, process.env.GITHUB_SHA);
-          assert.equal(report.artifactSha256, digest(process.argv[2]));
-          assert.equal(report.approvalsSha256, digest(process.argv[3]));
           const suite = require('./test-results/lane-provenance/completion.json');
           assert.equal(suite.completed, true);
-          assert.equal(suite.sourceSha, report.candidateSourceSha);
+          assert.equal(suite.sourceSha, process.env.GITHUB_SHA);
           assert.equal(suite.runId, process.env.GITHUB_RUN_ID);
           assert.equal(suite.attempt, process.env.GITHUB_RUN_ATTEMPT);
           const { sourceSha, runId, attempt, invocationId, sourceSnapshot } = suite;
-          const { artifactSha256, approvalsSha256, status } = report;
-          const profiles = report.profiles.map(({ id, cleanInstall, immutableInstall, identity }) =>
-            ({ id, cleanInstall, immutableInstall, identity }));
+          const report = require('./test-results/compatibility-current/report.json');
+          const mode = process.env.RELEASE_VERIFICATION_MODE;
+          assert.ok(['strict', 'first-alpha-bootstrap'].includes(mode));
+          const bootstrap = mode === 'first-alpha-bootstrap'
+            ? require('./test-results/first-alpha-bootstrap.json') : null;
+          const artifactSha256 = digest(process.argv[2]);
+          const approvalsSha256 = digest(process.argv[3]);
+          assert.equal(report.candidateSourceSha, sourceSha);
+          assert.equal(report.artifactSha256, artifactSha256);
+          let status, profiles;
+          if (mode === 'first-alpha-bootstrap') {
+            assert.equal(bootstrap.status, 'passed');
+            assert.equal(bootstrap.mode, 'first-alpha-bootstrap');
+            assert.equal(bootstrap.sourceSha, sourceSha);
+            assert.equal(bootstrap.sourceSnapshot, sourceSnapshot);
+            assert.equal(bootstrap.runId, runId);
+            assert.equal(bootstrap.attempt, attempt);
+            assert.equal(bootstrap.invocationId, invocationId);
+            assert.equal(bootstrap.artifactSha256, artifactSha256);
+            assert.equal(bootstrap.approvalSha256, approvalsSha256);
+            assert.equal(bootstrap.matrixStatus, 'blocked');
+            assert.equal(report.status, 'blocked');
+            status = 'first-alpha-bootstrap';
+            profiles = report.profiles.map(({ id, cleanInstall, immutableInstall, identity }) =>
+              ({ id, cleanInstall, immutableInstall, identity }));
+          } else {
+            assert.equal(report.status, 'passed');
+            assert.equal(report.approvalsSha256, approvalsSha256);
+            status = 'passed';
+            profiles = report.profiles.map(({ id, cleanInstall, immutableInstall, identity }) =>
+              ({ id, cleanInstall, immutableInstall, identity }));
+          }
           writeFileSync(process.env.RUNNER_TEMP + '/core-lib-verification.json', JSON.stringify({
-            sourceSha, runId, attempt, invocationId, sourceSnapshot, artifactSha256, approvalsSha256, status, profiles
+            sourceSha, runId, attempt, invocationId, sourceSnapshot, artifactSha256, approvalsSha256,
+            status, matrixStatus: report.status, profiles
           }, null, 2));
           NODE
           cd "$RUNNER_TEMP"
