@@ -3678,13 +3678,16 @@ test('Toolkit localized manage-flag labels map every source case to required ren
   assert.equal(source.caseMappings.filter(item => item.coreIds.some(id => id.includes('renders the source '))).length, 8);
 });
 
-test('current Toolkit case-flag summary preserves source pins and separates display from unproven journeys', () => {
+test('current Toolkit case-flag summary maps exact rendered source contexts and keeps owner-gated journeys open', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts';
   const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const hash = 'cad276363319370a8dd4e86ce8c7c192d5ce37e19f690b4d71c99277ef34a41a';
   const id = 'Case flag summary rendered contracts renders only the selected internal v2.1 flag reasons without mutating saved or draft state';
+  const sourceManageRows = 'Case flag summary rendered contracts renders the source Manage Case Flags summary rows for a flag with comments';
+  const sourceManageV21Rows = 'Case flag summary rendered contracts renders source Manage v2.1 details and saved reason together';
+  const sourceWelshRows = 'Case flag summary rendered contracts renders the source Welsh name and subtype with the separate Welsh description row';
   const source = ledger.sources.toolkit;
   const overlay = source.sourceOverlays.find(item => item.revision === revision);
   const records = overlay?.testFiles.filter(item => item.path === sourcePath) ?? [];
@@ -3695,20 +3698,41 @@ test('current Toolkit case-flag summary preserves source pins and separates disp
 
   assert.equal(records.length, 1);
   assert.deepEqual([records[0].disposition, records[0].sourceSpecSha256, records[0].caseInventory], [
-    'partial', hash, { active: 40, skipped: 0 }
+    'mapped', hash, { active: 40, skipped: 0 }
   ]);
   assert.deepEqual([current?.sourceSpecSha256, current?.caseInventory], [hash, records[0].caseInventory]);
   assert.equal(new Set(cases.map(item => item.sourceLine)).size, 40);
   assert.deepEqual(cases.map(item => item.sourceScenario), current?.scenarios);
-  assert.equal(cases.filter(item => item.status === 'mapped').length, 37);
-  assert.deepEqual(cases.filter(item => item.status === 'partial').map(item => item.sourceLine), [190, 217, 351]);
+  assert.equal(cases.filter(item => item.status === 'mapped').length, 40);
+  assert.deepEqual(cases.filter(item => item.status === 'partial'), []);
   const savedReason = 'Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row';
   const exactActions = 'Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions';
   const added = [
     "Case flag summary rendered contracts renders the saved external Manage reason 'with a saved English comment'",
     "Case flag summary rendered contracts renders the saved external Manage reason 'without Welsh detail rows'",
-    'Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason'
+    'Case flag summary rendered contracts shows five Create v2.1 Change links and reopens the status editor for the saved reason',
+    sourceManageRows,
+    sourceManageV21Rows,
+    sourceWelshRows
   ];
+  for (const [line, coreIds] of [
+    [190, [
+      'Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks',
+      exactActions,
+      sourceManageRows
+    ]],
+    [217, [
+      id,
+      savedReason,
+      'Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally',
+      sourceManageV21Rows
+    ]],
+    [351, [
+      savedReason,
+      'Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally',
+      sourceWelshRows
+    ]]
+  ]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', coreIds]);
   for (const line of [251, 274]) assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [id, savedReason]]);
   for (const [line, coreId] of [[204, added[0]], [235, savedReason], [320, added[1]], [495, added[2]], [593, exactActions]]) {
     assert.deepEqual([at(line)?.status, at(line)?.coreIds], ['mapped', [coreId]]);
