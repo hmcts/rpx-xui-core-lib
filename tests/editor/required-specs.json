@@ -2273,6 +2273,7 @@
   "Collection writer branch contracts still reads permissions from a COLLECTION parameter after unrelated parameters",
   "Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates",
   "Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent",
+  "Case flag table rendered contracts renders the language interpreter subtype in the second flag row",
   "Case flag table rendered contracts shows update reasons to internal users for Inactive and Not approved flags but hides them externally",
   "Case flag table rendered contracts uses the PVP override only for active PF0021 and retains its ordinary name when inactive",
   "Case flag table rendered contracts renders the None row when details are absent or empty",

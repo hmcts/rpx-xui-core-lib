@@ -2973,8 +2973,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 12 active cases have scenario-level mappings. Core directly asserts whole-table absence, all five named headers without a blank column, empty update-reason omission, complete English values and Welsh Other-description selection. The language-interpreter-specific subtype remains partial.",
+          "disposition": "mapped",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 12 active cases have scenario-level mappings. Core directly asserts whole-table absence, all five named headers without a blank column, empty update-reason omission, complete English values, Welsh Other-description selection and the language-interpreter subtype row. Consumer acceptance remains pending.",
           "sourceSpecSha256": "241c72645ca2a50d9d0f97bafdd2dfd736235ef0ac411dd9e5cf2f1cf6180ee7",
           "caseInventory": {
             "active": 12,
@@ -22021,11 +22021,11 @@
             {
               "sourceScenario": "should display the sub-type value (i.e. language name) when displaying a \"language interpreter\" case flag type",
               "coreIds": [
-                "Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent"
+                "Case flag table rendered contracts renders the language interpreter subtype in the second flag row"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core renders subtype values and Welsh fallback, but does not exercise the language-interpreter flag case specifically."
+              "status": "mapped",
+              "note": "Core renders the source-shaped second language-interpreter row and asserts its subtype value in the flag cell."
             },
             {
               "sourceScenario": "should display the flag update comment for internal users if the case flag status is \"Not approved\" or \"Inactive\"",
@@ -22193,6 +22193,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag table rendered contracts renders the language interpreter subtype in the second flag row"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag table rendered contracts shows update reasons to internal users for Inactive and Not approved flags but hides them externally"
         },
         {
@@ -22244,7 +22248,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles for multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
-        "Table partials remain for the language-interpreter-specific subtype row. Whole-table absence, blank-column omission, empty-comment omission, complete default-English values and Welsh Other-description selection now have direct Core assertions.",
+        "Whole-table absence, blank-column omission, empty-comment omission, the language-interpreter subtype row, complete default-English values and Welsh Other-description selection have direct Core assertions.",
         "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
     },

@@ -5812,6 +5812,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
     [sourceSpecs[0][0], 'should not map a Flags case field to a Flags object when the case field value is falsy', 'Case flag summary migration contract omits Flags fields with null or undefined values'],
     [sourceSpecs[0][0], 'should select the correct (i.e. new) flag to display on the summary page, as part of the Request Support journey for legal reps', 'Case flag summary migration contract displays the selected new flag in legal-representative Request Support context'],
     [sourceSpecs[1][0], 'should not display case flag table if there is no case flag data', 'Case flag table rendered contracts does not render a table when flag data is absent'],
+    [sourceSpecs[1][0], 'should display the sub-type value (i.e. language name) when displaying a "language interpreter" case flag type', 'Case flag table rendered contracts renders the language interpreter subtype in the second flag row'],
     [sourceSpecs[1][0], 'should not display the blank column when displaying case flags', 'Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates'],
     [sourceSpecs[1][0], 'should not display "Update Reason: " for internal users if no flag update comment for "Not approved" or "Inactive" flag', 'Case flag table rendered contracts omits empty update reasons for Inactive and Not approved flags'],
     [sourceSpecs[1][0], 'should display English values for flag name, "Other" description, sub-type value, and comments if in default language', 'Case flag table rendered contracts renders the complete English flag name, Other description, subtype, and comment'],
@@ -5824,7 +5825,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   for (const [path, hash, active, skipped] of sourceSpecs) {
     const source = sources.find(item => item.path === path);
     const legacy = group?.legacy.find(item => item.path === path);
-    assert.equal(source?.disposition, 'partial', path);
+    assert.equal(source?.disposition, path === sourceSpecs[1][0] ? 'mapped' : 'partial', path);
     assert.equal(source?.sourceSpecSha256, hash, path);
     assert.deepEqual(source?.caseInventory, { active, skipped }, path);
     assert.ok(group?.evidence.includes(path), `${path}: read-workflow crosswalk evidence`);
@@ -5866,7 +5867,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'partial', [launcherId]]);
   assert.match(launcher?.note ?? '', /raw 9-to-1 count, field identifiers and role assertions remain uncovered/);
   assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles for multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
-  assert.ok(group?.gaps.some(gap => /language-interpreter-specific subtype row/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /language-interpreter subtype row.*direct Core assertions/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
