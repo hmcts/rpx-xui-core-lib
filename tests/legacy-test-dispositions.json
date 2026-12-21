@@ -58011,7 +58011,7 @@
     {
       "id": "toolkit-write-complex-field-parity",
       "family": "toolkit",
-      "contract": "Core Toolkit WriteComplexField behavior parity is covered by registered Editor contracts, with uncovered source-specific cases retained as partial.",
+      "contract": "All 16 active Toolkit WriteComplexField source cases map to registered Core Editor behavior contracts; consumer acceptance remains pending.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/write-complex-field.component.spec.ts",
@@ -58191,7 +58191,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Additive Core behavior contracts are mapped to the pinned Toolkit scenarios; partials and skipped source cases remain explicit.",
+      "rationale": "Registered Core contracts cover the pinned Toolkit source assertions, including the nested Postcode child bindings. The historical two-column title does not assert table markup.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/write-complex-field.component.spec.ts",
         "tests/editor/write-complex-field-parity.spec.ts",
@@ -58205,9 +58205,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "The source-specific two-column table layout remains partial."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-order-service-parity",
