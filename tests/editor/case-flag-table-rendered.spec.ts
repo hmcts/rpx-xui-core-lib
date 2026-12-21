@@ -68,6 +68,7 @@ describe('Case flag table rendered contracts', () => {
 
     const tableRows = rows();
     expect(tableRows).toHaveLength(2);
+    expect(tableRows.map(row => row.querySelectorAll('td').length)).toEqual([5, 5]);
     expect(tableRows[1].querySelectorAll('td')[0].textContent).toContain('British Sign Language (BSL)');
   });
 
