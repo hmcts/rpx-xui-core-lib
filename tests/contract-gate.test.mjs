@@ -468,6 +468,7 @@ const i18nJourneys = [
   "spinner stays visible until the last registered loading operation finishes",
   "a late Welsh response preserves English and is reused after switching back",
   "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry",
+  "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
   "defaults to English and switches to Welsh with one translation request",
   "locale switches reuse persisted translations across English and page reloads",
   "a translation HTTP failure returns the source fallback without caching and retries successfully",
@@ -829,7 +830,7 @@ unitNames.push("task-name retries incompatible cached results without modifying 
 
 unitNames.push("task-name cancels an active request when its service changes");
 unitNames.push(...["radio preserves caller configuration identity and focus/class initialization", "checkbox columns and selection preserve legacy order without mutating the prior value", "textarea and file upload preserve configured hint and error descriptions", "file upload retains legacy label sizing and reload default", "invitation and standalone form-group entries share their wrapper and fieldset classes", "date, form-group, form-label and input entries share their canonical fieldset and label classes", "the standalone host-removal directive preserves the existing selector", "host-removal moves children out in order and removes an empty host"]);
-addedBrowserJourneys.push(...["remaining GOV.UK controls update their reactive form values through real browser input", "textarea instances have unique existing hint and error targets", "migrated controls expose errors and remove missing error descriptions when messages clear", "migrated controls support form reset and have no automated accessibility violations"]);
+addedBrowserJourneys.push(...["remaining GOV.UK controls update their reactive form values through real browser input", "textarea instances have unique existing hint and error targets", "configured supplied errors render against their target ids with their configured messages", "migrated controls expose errors and remove missing error descriptions when messages clear", "migrated controls support form reset and have no automated accessibility violations"]);
 packageIds.push(...["package.gov-controls-browser", "package.gov-controls-types", "package.gov-controls-behavior", "package.gov-controls-graphs"]);
 addedBrowserJourneys.push(...[
   'let directive updates both template variables without recreating its view',

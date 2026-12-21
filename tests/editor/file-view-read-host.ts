@@ -1,9 +1,10 @@
-import { Component, OnInit, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
+import { Component, ComponentRef, OnInit, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { ActivatedRoute, provideRouter } from '@angular/router';
+import { enableDebugTools } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -256,4 +257,30 @@ export async function createFileViewReadHost(): Promise<void> {
   fixture.detectChanges();
   await Promise.resolve();
   fixture.detectChanges();
+  if (rendersMediaViewer) {
+    // This query flag can only render FileViewReadBrowserHost; the union is due to
+    // the shared test helper also supporting the palette host.
+    enableDebugTools(fixture.componentRef as ComponentRef<FileViewReadBrowserHost>);
+    Object.assign(window, {
+      __coreMediaViewerInputs: () => {
+        const element = fixture.nativeElement.querySelector('mv-media-viewer');
+        const debugTools = (window as Window & { ng?: { getComponent<T>(element: Element): T | null } }).ng;
+        const component = element && debugTools?.getComponent<{
+          url: string;
+          downloadFileName: string;
+          contentType: string;
+          showToolbar: boolean;
+          caseId: string;
+        }>(element);
+        if (!component) return null;
+        return {
+          url: component.url,
+          downloadFileName: component.downloadFileName,
+          contentType: component.contentType,
+          showToolbar: component.showToolbar,
+          caseId: component.caseId
+        };
+      }
+    });
+  }
 }
