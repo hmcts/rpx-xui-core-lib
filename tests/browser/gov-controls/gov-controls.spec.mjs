@@ -151,6 +151,21 @@ test('textarea instances have unique existing hint and error targets', async ({ 
   }
 });
 
+test('configured supplied errors render against their target ids with their configured messages', async ({ page }) => {
+  await page.goto('/gov-controls?configured-errors');
+  const suppliedErrors = page.getByTestId('supplied-error-messages');
+
+  await expect(page.locator('xuilib-gov-uk-textarea [id="notes-error"]')).toHaveCount(0);
+  await expect(suppliedErrors.locator('[id="notes-error"]')).toHaveCount(0);
+  await expect(suppliedErrors.locator('[id="priority-error"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Toggle supplied errors', exact: true }).click();
+
+  await expect(page.locator('xuilib-gov-uk-textarea [id="notes-error"]'))
+    .toHaveText('Error:Enter notes');
+  await expect(suppliedErrors.locator('[id="notes-error"]')).toHaveText('Error:Enter notes');
+  await expect(suppliedErrors.locator('[id="priority-error"]')).toHaveText('Error:Choose a priority');
+});
+
 
 test('migrated controls expose errors and remove missing error descriptions when messages clear', async ({ page }) => {
   await page.goto('/gov-controls');

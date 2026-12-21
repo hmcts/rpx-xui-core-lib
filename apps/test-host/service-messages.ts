@@ -9,8 +9,16 @@ import type { ServiceMessages } from '@hmcts/rpx-xui-core-lib/ui/service-message
 const standaloneMessage: ServiceMessages = {
   index: 40,
   roles: '.+',
-  message_en: '<strong>Safe English notice</strong> <a href="/coverage">Read service details</a><script>void 0</script><a href="javascript:void(0)" onclick="void 0">Unsafe link fixture</a>',
-  message_cy: '<em>Hysbysiad Cymraeg</em><script>void 0</script>'
+  message_en: '<strong>Safe English notice</strong> <a aria-label="Read service details" class="safe-link" href="/coverage" rel="help" target="_blank" title="Read service details" id="removed" style="color:red" onclick="void 0">Read service details</a>' +
+    '<div class="allowed-tags" aria-label="Allowed English markup"><a href="/details" rel="nofollow">a</a><b>b</b><br><div>d</div><em>e</em>' +
+    '<h1>1</h1><h2>2</h2><h3>3</h3><h4>4</h4><h5>5</h5><h6>6</h6><li>i</li><ol><li>o</li></ol>' +
+    '<p class="notice" title="Notice" aria-label="Notice content" id="removed" style="color:red">p</p>' +
+    '<span>s</span><strong>strong</strong><u>u</u><ul><li>u</li></ul></div>' +
+    '<script>void 0</script><a href="javascript:void(0)" onclick="void 0">Unsafe link fixture</a>',
+  message_cy: '<em>Hysbysiad Cymraeg</em><div class="allowed-tags" aria-label="Allowed Welsh markup">' +
+    '<a href="/details" rel="nofollow">a</a><b>b</b><br><div>d</div><em>e</em><h1>1</h1><h2>2</h2><h3>3</h3>' +
+    '<h4>4</h4><h5>5</h5><h6>6</h6><li>i</li><ol><li>o</li></ol><p>p</p><span>s</span>' +
+    '<strong>strong</strong><u>u</u><ul><li>u</li></ul></div><script>void 0</script>'
 };
 
 @Component({
