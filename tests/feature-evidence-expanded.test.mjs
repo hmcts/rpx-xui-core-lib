@@ -524,8 +524,8 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 15);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 4);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 16);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 3);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
   const combinedForm = mappings.find(item => item.sourceScenario === 'binds parent form values, preserves edits, and selects checkbox and radio options');
   const combinedFormId = 'combined notes checkbox and radio edits preserve the full parent form value';
@@ -548,6 +548,27 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.ok(preservedEdit?.coreIds.includes('disabled text input can be re-enabled and edited without losing the supplied-error edit'));
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'textarea edits survive supplied errors appearing and clearing'));
   assert.ok(group.core.some(ref => ref.lane === 'browser' && ref.id.title === 'disabled text input can be re-enabled and edited without losing the supplied-error edit'));
+  const configuredErrors = mappings.find(item => item.sourceScenario === 'renders each supplied error against its configured control id');
+  const configuredErrorsId = {
+    projectName: 'chromium',
+    title: 'configured supplied errors render against their target ids with their configured messages',
+    feature: 'gov-controls',
+    file: 'tests/browser/gov-controls/gov-controls.spec.mjs',
+  };
+  assert.deepEqual([configuredErrors?.sourceLine, configuredErrors?.status, configuredErrors?.coreIds], [
+    60,
+    'mapped',
+    [
+      'textarea instances have unique existing hint and error targets',
+      'radio group error descriptions follow the rendered error message state',
+      configuredErrorsId.title,
+    ],
+  ]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === configuredErrorsId.title), [{ lane: 'browser', id: configuredErrorsId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === configuredErrorsId.title), [configuredErrorsId]);
+  assert.deepEqual(mapping.features.find(item => item.feature === 'CommonLib GOV.UK form controls')?.contracts.browser.filter(item => item.title === configuredErrorsId.title), [
+    { projectName: 'chromium', title: configuredErrorsId.title, feature: 'gov-controls' },
+  ]);
   const extended = group.legacy.find(item => item.path === 'e2e/src/extended-coverage.spec.ts');
   assert.equal(extended?.runner, 'Playwright Chromium at pinned CommonLib commit 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
   const checkbox = extended?.caseMappings.find(item => item.sourceScenario === 'preserves checkbox insertion order, removes only unchecked values and clears every selection');
@@ -928,8 +949,8 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   assert.ok(messages.gaps.some(gap => /thirteen display.*mapped in common-lifecycle-service-message-display/i.test(gap)));
   const display = ledger.groups.find(item => item.id === 'common-lifecycle-service-message-display');
   assert.equal(display?.legacy[0].caseMappings.length, 13);
-  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 12);
-  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 1);
+  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 13);
+  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 0);
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
   assert.equal(session.legacy[0].caseMappings.length, 7);
   assert.ok(session.legacy[0].caseMappings.every(item => item.status === 'mapped'));
@@ -5262,6 +5283,19 @@ test('Toolkit CaseFileViewField source cases map individually to required Core c
     ), `missing browser contract: ${item.id.title}`);
   }
   assert.ok(group.gaps.some(gap => /unknown-status coverage only exercises the generic fallback at 500/i.test(gap)));
+  const currentSourceHash = 'cd118dad1e5286f1b514e8c9a896558c97841da0179ec2f44c8da6494e170eea';
+  const currentSource = group.legacy.find(item => item.path === path && item.sourceSpecSha256 === currentSourceHash);
+  assert.equal(currentSource?.runner,
+    'CCD Toolkit Angular/Jasmine source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+  assert.deepEqual(currentSource?.caseInventory, { active: 24, skipped: 0 });
+  assert.deepEqual(currentSource?.caseMappings.map(item => [item.sourceScenario, item.coreIds, item.status]), [
+    ['should render and configure the media viewer', ['opens a selected PDF in the media viewer and exposes its document actions'], 'mapped'],
+    ['should not render the media viewer without a document', [
+      { projectName: 'chromium', title: 'renders an empty case-file shell when no categories or documents are returned', file: 'tests/editor/file-view-read.spec.mjs' }
+    ], 'mapped']
+  ]);
+  assert.match(currentSource.caseMappings[0].note,
+    /source URL, filename, content type, toolbar visibility and case ID/);
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });

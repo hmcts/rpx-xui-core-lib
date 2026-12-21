@@ -6275,7 +6275,7 @@
                 "skipped": 0
               },
               "disposition": "mapped",
-              "rationale": "The 40 current cases are reconciled in toolkit-case-flag-summary-presentation. All source cases map to Core display and action proof, including exact rendered Manage, Manage v2.1, and Welsh UPDATE row sets. The Create English reason handler difference and Welsh Create and edit behavior remain owner-gated."
+              "rationale": "The 40 current source assertions map to Core display or action tests, including exact rendered Manage, Manage v2.1, and Welsh UPDATE rows. This test mapping does not claim owner acceptance of all runtime behavior: the differing Create English reason handler and Welsh Create and edit behavior remain outside the parity claim and owner-gated."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
@@ -9959,8 +9959,8 @@
               "coreIds": [
                 "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs"
               ],
-              "status": "partial",
-              "note": "The combined Core browser contract confirms the visible unsafe anchor has no href, matching this source assertion. Keep the scenario partial because it does not exercise the complete bilingual allowlist and supported-attribute matrix."
+              "status": "mapped",
+              "note": "The rendered Core contract exercises the same standalone bilingual message fixture and asserts the complete allowed tag and attribute matrix, including unsafe attributes, scripts, and javascript URLs."
             },
             {
               "sourceScenario": "L1 standalone keyboard dismissal emits the complete supplied key exactly once",
@@ -38057,7 +38057,7 @@
         }
       ],
       "disposition": "reuse",
-      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; the current 40-case source now maps all cases with exact rendered source contexts for Manage, Manage v2.1 and Welsh UPDATE. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes. The Create English reason handler difference and Welsh Create and edit behavior remain owner-gated.",
+      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; the current 40-case source assertion inventory is mapped, with exact rendered source contexts for Manage, Manage v2.1 and Welsh UPDATE. This mapping does not assert accepted runtime equivalence for owner-gated behavior: the differing Create English reason handler and Welsh Create and edit behavior remain outside the parity claim pending owner acceptance. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes.",
       "owner": {
         "role": "Toolkit case flags maintainer and SDET",
         "acceptance": "pending",
@@ -47433,7 +47433,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine source at current master aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "runner": "CCD Toolkit Angular/Jasmine source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "cd118dad1e5286f1b514e8c9a896558c97841da0179ec2f44c8da6494e170eea",
           "caseInventory": {
             "active": 24,
@@ -47449,8 +47449,8 @@
               "coreIds": [
                 "opens a selected PDF in the media viewer and exposes its document actions"
               ],
-              "status": "partial",
-              "note": "The Core browser contract proves that the selected PDF mounts, renders on the canvas, and exposes Open, Download and Print actions; it does not inspect the exact internal MediaViewer input values asserted by the source unit spec."
+              "status": "mapped",
+              "note": "The required Core browser contract selects the PDF, mounts and renders Media Viewer, then inspects its Angular component inputs and asserts the source URL, filename, content type, toolbar visibility and case ID before checking document actions."
             },
             {
               "sourceScenario": "should not render the media viewer without a document",
@@ -47574,7 +47574,7 @@
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "reuse",
-      "rationale": "Core reader tests verify route/service initialization, malformed-session denial, HTML and Media Viewer paths, prior error reset on success, finalization for typed and untyped errors, ICP allow-list boundaries, and each pinned HTTP status. A real browser contract asserts move-error summary rendering. Current Toolkit additions are tracked separately: selected-PDF rendering and document actions are covered in the browser; absence without a document is asserted in the empty-shell journey; exact MediaViewer input configuration remains partial.",
+      "rationale": "Core reader tests verify route/service initialization, malformed-session denial, HTML and Media Viewer paths, prior error reset on success, finalization for typed and untyped errors, ICP allow-list boundaries, and each pinned HTTP status. The current-source selected-PDF browser contract also asserts the exact MediaViewer URL, filename, content type, toolbar visibility and case ID inputs; absence without a document remains asserted in the empty-shell journey. A11y and consumer-runtime acceptance remain separate.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/case-file-media.positive.spec.ts",
@@ -53207,12 +53207,14 @@
             },
             {
               "sourceScenario": "renders each supplied error against its configured control id",
+              "sourceLine": 60,
               "coreIds": [
                 "textarea instances have unique existing hint and error targets",
-                "radio group error descriptions follow the rendered error message state"
+                "radio group error descriptions follow the rendered error message state",
+                "configured supplied errors render against their target ids with their configured messages"
               ],
-              "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "status": "mapped",
+              "note": "The Core synthetic browser contract follows the supplied-error sequence and checks the textarea error plus both separately configured error-message IDs and exact messages. Consumer wiring remains separate."
             },
             {
               "sourceScenario": "renders projected fieldset content with and without a page-heading variant",
@@ -53426,6 +53428,15 @@
           "id": {
             "projectName": "chromium",
             "title": "textarea instances have unique existing hint and error targets",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "configured supplied errors render against their target ids with their configured messages",
             "feature": "gov-controls",
             "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
           }
