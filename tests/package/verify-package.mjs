@@ -1456,6 +1456,42 @@ try {
 
   await check('package.translation-counterpart-types', () => run('translation-counterpart-types', [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', 'i18n-counterpart-types.ts'], consumer));
   await check('package.translation-counterpart-identity', () => run('translation-counterpart-identity', ['i18n-runtime.mjs'], consumer));
+  await check('package.angular-22-translation-counterpart-identity', async () => {
+    const angular22Consumer = join(scratch, 'angular-22.3.0-consumer');
+    const installedCoreArchive = join(angular22Consumer, 'candidate.tgz');
+    const installedFacadeArchive = join(angular22Consumer, 'translation-counterpart.tgz');
+    const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+    const candidateSha256 = digest(await readFile(candidate));
+    const counterpartSha256 = digest(await readFile(translationCounterpart.tarball));
+    assert.equal(digest(await readFile(installedCoreArchive)), candidateSha256,
+      'Angular 22 identity host must use the same tested Core archive');
+    await cp(translationCounterpart.tarball, installedFacadeArchive);
+    assert.equal(digest(await readFile(installedFacadeArchive)), counterpartSha256,
+      'Angular 22 identity host must use the same frozen Translation counterpart archive');
+    const manifestPath = join(angular22Consumer, 'package.json');
+    const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+    assert.equal(manifest.dependencies['@hmcts/rpx-xui-core-lib'], 'file:./candidate.tgz');
+    assert.equal(manifest.dependencies['@angular/core'], '22.3.0');
+    manifest.dependencies['rpx-xui-translation'] = 'file:./translation-counterpart.tgz';
+    await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    await run('angular-22-counterpart-lock', [yarn, 'install', '--mode=update-lockfile'], angular22Consumer);
+    const lockPath = join(angular22Consumer, 'yarn.lock');
+    const lock = await readFile(lockPath);
+    await run('angular-22-counterpart-immutable', [yarn, 'install', '--immutable'], angular22Consumer);
+    assert.deepEqual(await readFile(lockPath), lock);
+    await cp(join(root, 'tests/fixtures/package/i18n-counterpart-types.ts'),
+      join(angular22Consumer, 'i18n-counterpart-types.ts'));
+    await run('angular-22-counterpart-types', [join(angular22Consumer, 'node_modules/typescript/bin/tsc'),
+      '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022',
+      '--moduleResolution', 'bundler', '--noEmit', 'i18n-counterpart-types.ts'], angular22Consumer);
+    await cp(join(root, 'tests/fixtures/package/i18n-runtime.mjs'), join(angular22Consumer, 'i18n-runtime.mjs'));
+    await run('angular-22-counterpart-identity', ['i18n-runtime.mjs'], angular22Consumer);
+    await writeFile(join(evidence, 'angular-22-counterpart-identity.json'), JSON.stringify({
+      angular: '22.3.0', candidateSha256, counterpartSha256,
+      manifestSha256: digest(await readFile(manifestPath)), lockSha256: digest(lock),
+      immutableInstall: true, typeClosure: true, identity: true
+    }, null, 2) + '\n');
+  });
   await check('package.translation-counterpart-identity-fault', async () => {
     const entry = join(consumer, 'node_modules/rpx-xui-translation/index.mjs');
     const original = await readFile(entry);
