@@ -6275,7 +6275,7 @@
                 "skipped": 0
               },
               "disposition": "mapped",
-              "rationale": "The 40 current cases are reconciled in toolkit-case-flag-summary-presentation. All source cases map to Core display and action proof, including exact rendered Manage, Manage v2.1, and Welsh UPDATE row sets. The Create English reason handler difference and Welsh Create and edit behavior remain owner-gated."
+              "rationale": "The 40 current source assertions map to Core display or action tests, including exact rendered Manage, Manage v2.1, and Welsh UPDATE rows. This test mapping does not claim owner acceptance of all runtime behavior: the differing Create English reason handler and Welsh Create and edit behavior remain outside the parity claim and owner-gated."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
@@ -38057,7 +38057,7 @@
         }
       ],
       "disposition": "reuse",
-      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; the current 40-case source now maps all cases with exact rendered source contexts for Manage, Manage v2.1 and Welsh UPDATE. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes. The Create English reason handler difference and Welsh Create and edit behavior remain owner-gated.",
+      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; the current 40-case source assertion inventory is mapped, with exact rendered source contexts for Manage, Manage v2.1 and Welsh UPDATE. This mapping does not assert accepted runtime equivalence for owner-gated behavior: the differing Create English reason handler and Welsh Create and edit behavior remain outside the parity claim pending owner acceptance. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes.",
       "owner": {
         "role": "Toolkit case flags maintainer and SDET",
         "acceptance": "pending",
