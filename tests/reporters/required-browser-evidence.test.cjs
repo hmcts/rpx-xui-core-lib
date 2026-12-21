@@ -100,6 +100,7 @@ i18n|a translation HTTP failure returns the source fallback without caching and 
 i18n|a malformed Welsh response falls back without caching and retries successfully
 i18n|a late Welsh response preserves English and is reused after switching back
 i18n|a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry
+i18n|legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST
 i18n|local gallery translates through its own synthetic service
 i18n|local gallery demonstrates a synthetic service failure
 i18n|local translation endpoint validates requests

@@ -468,6 +468,7 @@ const i18nJourneys = [
   "spinner stays visible until the last registered loading operation finishes",
   "a late Welsh response preserves English and is reused after switching back",
   "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry",
+  "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
   "defaults to English and switches to Welsh with one translation request",
   "locale switches reuse persisted translations across English and page reloads",
   "a translation HTTP failure returns the source fallback without caching and retries successfully",
