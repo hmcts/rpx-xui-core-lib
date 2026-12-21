@@ -2451,10 +2451,10 @@
             {
               "sourceScenario": "should render a header with markdown element when title display is not empty",
               "coreIds": [
-                "CaseHeader standalone rendering parity passes the configured title display to the label field"
+                "CaseHeader standalone rendering parity renders the configured title through the real Markdown child"
               ],
-              "status": "partial",
-              "note": "The related Core CaseHeader contract renders a stubbed label field but does not prove the source Markdown child assertion; QueryCaseDetailsHeader is a separate wrapper and is not credited here."
+              "status": "mapped",
+              "note": "Core mounts CaseHeader with the real public read-field module and verifies the Markdown child receives and renders the configured title."
             }
           ]
         },
