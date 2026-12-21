@@ -6500,7 +6500,7 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
     'Rich text Word paste normalization parity retains supported Word formatting and removes Word layout styling'
   ];
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [
-    'c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb', { active: 140, skipped: 0 }, 'partial'
+    '617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699', { active: 140, skipped: 0 }, 'partial'
   ]);
   assert.deepEqual(group?.core.slice(0, ids.length).map(item => item.id), ids);
   assert.equal(group?.core[ids.length]?.id, 'Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup');

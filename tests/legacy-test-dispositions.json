@@ -4537,7 +4537,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
           "disposition": "partial",
-          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "caseInventory": {
             "active": 140,
             "skipped": 0
@@ -12439,11 +12439,28 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
+          "caseInventory": {
+            "active": 140,
+            "skipped": 0
+          },
           "scenarios": [
             "should retain nested numbered, lettered and Roman Word list styles",
+            "should preserve visual nesting when Word list IDs report conflicting declared levels",
             "should retain nested list text when a Word wrapper contains both the marker and content",
             "should remove XSS payloads from pasted rich text while retaining supported formatting"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should preserve visual nesting when Word list IDs report conflicting declared levels",
+              "sourceLine": 2604,
+              "coreIds": [
+                "Rich text migration contract preserves visual nesting when pasted Word list IDs conflict with declared levels"
+              ],
+              "status": "mapped",
+              "note": "Core pastes the exact conflicting Word list ID/level structure into the rendered editor, retains the two root bullets and lettered/Roman nesting, and checks both Roman text items in the saved form value."
+            }
           ]
         }
       ],
@@ -12451,6 +12468,10 @@
         {
           "lane": "editorUnit",
           "id": "Rich text migration contract pastes nested Word numbered lists with their ordered marker styles into the saved form value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract preserves visual nesting when pasted Word list IDs conflict with declared levels"
         },
         {
           "lane": "editorUnit",
@@ -12463,7 +12484,7 @@
       "disposition": "reuse",
       "rationale": "Core exercises the real editable control with browser clipboard events and asserts the serialized form value, preserved formatting and removal of Word-specific layout markup.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/editor/rich-text-browser.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -56413,8 +56434,8 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "caseInventory": {
             "active": 140,
             "skipped": 0
@@ -56533,8 +56554,8 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "caseInventory": {
             "active": 140,
             "skipped": 0
@@ -56614,8 +56635,8 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "caseInventory": {
             "active": 140,
             "skipped": 0

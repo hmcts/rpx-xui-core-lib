@@ -367,6 +367,58 @@ describe('Rich text migration contract', () => {
     }
   });
 
+  it('preserves visual nesting when pasted Word list IDs conflict with declared levels', async () => {
+    const fixture = await createRichTextHost();
+    try {
+      const editor = fixture.nativeElement.querySelector('[contenteditable="true"]') as HTMLElement;
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/html', [
+        '<p class="MsoListParagraph" style="margin-left:36pt;mso-list:l0 level2 lfo1">',
+        '<span style="mso-list:Ignore">&#8226;<span>&nbsp;</span></span>The issues were as follows:</p>',
+        '<p class="MsoListParagraph" style="margin-left:72pt;mso-list:l1 level1 lfo2">',
+        '<span style="mso-list:Ignore">a.<span>&nbsp;</span></span>First issue</p>',
+        '<p class="MsoListParagraph" style="margin-left:72pt;mso-list:l1 level1 lfo2">',
+        '<span style="mso-list:Ignore">b.<span>&nbsp;</span></span>Second issue</p>',
+        '<p class="MsoListParagraph" style="margin-left:72pt;mso-list:l1 level1 lfo2">',
+        '<span style="mso-list:Ignore">c.<span>&nbsp;</span></span>Contact issue</p>',
+        '<p class="MsoListParagraph" style="margin-left:108pt;mso-list:l1 level2 lfo2">',
+        '<span style="mso-list:Ignore">i.<span>&nbsp;</span></span>Overnight stays</p>',
+        '<p class="MsoListParagraph" style="margin-left:108pt;mso-list:l1 level2 lfo2">',
+        '<span style="mso-list:Ignore">ii.<span>&nbsp;</span></span>Supervised contact</p>',
+        '<p class="MsoListParagraph" style="margin-left:72pt;mso-list:l1 level1 lfo2">',
+        '<span style="mso-list:Ignore">d.<span>&nbsp;</span></span>Education</p>',
+        '<p class="MsoListParagraph" style="margin-left:36pt;mso-list:l0 level2 lfo1">',
+        '<span style="mso-list:Ignore">&#8226;<span>&nbsp;</span></span>The court is satisfied</p>'
+      ].join(''));
+
+      editor.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const rootList = editor.querySelector(':scope > ul');
+      const bulletItems = rootList?.querySelectorAll(':scope > li');
+      const letteredList = bulletItems?.[0]?.querySelector(':scope > ol[type="a"]');
+      const romanList = letteredList?.querySelector(':scope > li:nth-child(3) > ol[type="i"]');
+      expect(bulletItems?.length).toBe(2);
+      expect(Array.from(letteredList?.children || []).map((item) => item.firstChild?.textContent?.trim()))
+        .toEqual(['First issue', 'Second issue', 'Contact issue', 'Education']);
+      expect(Array.from(romanList?.children || []).map((item) => item.textContent?.trim()))
+        .toEqual(['Overnight stays', 'Supervised contact']);
+      expect(editor.querySelector(':scope > ol')).toBeNull();
+
+      const persisted = new DOMParser().parseFromString(
+        fixture.componentInstance.formGroup.get('notes').value as string, 'text/html'
+      );
+      const persistedRomanItems = persisted.body.querySelectorAll(
+        'ul > li > ol[type="a"] > li:nth-child(3) > ol[type="i"] > li'
+      );
+      expect(Array.from(persistedRomanItems).map((item) => item.textContent?.trim()))
+        .toEqual(['Overnight stays', 'Supervised contact']);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
   it('pastes Word table rows as readable rich text while keeping supported emphasis and removing Word markup', async () => {
     const fixture = await createRichTextHost();
     try {

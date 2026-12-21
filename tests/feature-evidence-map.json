@@ -103,6 +103,7 @@
           "Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text",
           "Rich text migration contract pastes a rich URL as plain text without creating link markup",
           "Rich text migration contract pastes nested Word numbered lists with their ordered marker styles into the saved form value",
+          "Rich text migration contract preserves visual nesting when pasted Word list IDs conflict with declared levels",
           "Rich text visible-markup validation recognizes rejected tag text across ASCII control and space without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation recognizes rejected tag text across DEL C1 and non-breaking space without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation recognizes rejected tag text across Ogham space without rejecting ordinary Welsh prose",
