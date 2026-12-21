@@ -8595,6 +8595,7 @@
       "contracts": {
         "editorUnit": [
           "Toolkit write-complex component parity registers child controls, retains empty values and renders the parent label",
+          "Toolkit write-complex component parity renders distinct Address child values and labels while retaining missing siblings",
           "Toolkit write-complex component parity reuses an existing child control and registers a new child control",
           "Toolkit write-complex component parity invokes validator registration for mandatory AddressLine1 TextMax150 and not sibling lines",
           "Toolkit write-complex component parity inherits retain_hidden_value from an Address parent",

@@ -112,6 +112,35 @@ describe('Toolkit write-complex component parity', () => {
       .toEqual(['first', 'empty']);
   });
 
+  it('renders distinct Address child values and labels while retaining missing siblings', async () => {
+    const children = ['AddressLine1', 'AddressLine2', 'AddressPostcode'].map(id =>
+      child(id, { label: `Label ${id}`, value: undefined }));
+    const field = complexField(children, { typeId: 'AddressUK', value: {
+      AddressLine1: 'Flat 9', AddressLine2: 'High Street', AddressPostcode: 'AB1 2CD'
+    } });
+    const fixture = await mount(field);
+    const writer = fixture.debugElement.query(By.directive(WriteComplexFieldComponent))
+      .componentInstance as WriteComplexFieldComponent;
+    const rendered = fixture.debugElement.queryAll(By.directive(FieldWriteStub))
+      .map(item => item.componentInstance.caseField as CaseField);
+
+    expect(rendered.map(item => ({ id: item.id, label: item.label, value: item.value })))
+      .toEqual(children.map(item => ({
+        id: item.id, label: item.label, value: field.value[item.id as keyof typeof field.value]
+      })));
+    expect(writer.complexGroup.value).toEqual(field.value);
+
+    const missing = complexField(children.map(item => child(item.id, { label: item.label, value: undefined })),
+      { typeId: 'AddressUK', value: { AddressLine1: 'Flat 9' } });
+    TestBed.resetTestingModule();
+    const missingFixture = await mount(missing);
+    const missingRows = missingFixture.debugElement.queryAll(By.directive(FieldWriteStub))
+      .map(item => item.componentInstance.caseField as CaseField);
+    expect(missingRows.map(item => item.id)).toEqual(['AddressLine1', 'AddressLine2', 'AddressPostcode']);
+    expect(missingRows.map(item => item.label)).toEqual(children.map(item => item.label));
+    expect(missingRows.map(item => item.value)).toEqual(['Flat 9', undefined, undefined]);
+  });
+
   it('reuses an existing child control and registers a new child control', async () => {
     const existing = child('existing', { value: 'preserved value' });
     const fixture = await mount(complexField([existing]));

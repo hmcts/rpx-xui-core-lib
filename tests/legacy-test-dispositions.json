@@ -58079,15 +58079,15 @@
             },
             {
               "sourceScenario": "should render a table with a row containing 2 columns for each simple type",
-              "coreIds": [],
+              "coreIds": ["Toolkit write-complex component parity renders distinct Address child values and labels while retaining missing siblings"],
               "status": "partial",
-              "note": "The candidate does not assert this source-specific control or rendering behavior."
+              "note": "Core proves three distinct rendered child fields with IDs, labels and values; the source table's two-column layout and parent assignment are not asserted."
             },
             {
               "sourceScenario": "should render fields with empty value",
-              "coreIds": [],
-              "status": "partial",
-              "note": "The candidate does not assert this source-specific control or rendering behavior."
+              "coreIds": ["Toolkit write-complex component parity renders distinct Address child values and labels while retaining missing siblings"],
+              "status": "mapped",
+              "note": "Core renders all three Address child fields when only AddressLine1 is present and preserves labels for missing siblings."
             },
             {
               "sourceScenario": "should render label if set to true",
@@ -58164,6 +58164,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Toolkit write-complex component parity renders distinct Address child values and labels while retaining missing siblings"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Toolkit write-complex component parity reuses an existing child control and registers a new child control"
         },
         {
@@ -58202,7 +58206,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Two source assertions about table layout and a separate object-backed empty-value configuration remain partial."
+        "The source-specific two-column table layout remains partial."
       ]
     },
     {
