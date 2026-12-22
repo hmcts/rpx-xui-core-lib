@@ -806,11 +806,11 @@ A rich-text field inside a collection takes its accessible name from the owning 
 
 Core allows ArrowUp and ArrowDown for autocomplete navigation, Home and End for caret movement, Delete for forward deletion, and Escape for closing the suggestion panel. CommonLib's pinned guard blocked these keys and prevented their browser defaults. Core continues to reject numeric input. This intentional compatibility improvement has unit and Chromium evidence; consuming applications still need to verify their autocomplete keyboard behavior.
 
-### Current source, consumer and profile refresh — 2026-12-21 15:18 UTC
+### Recorded source, consumer and profile refresh — 2026-12-21 15:18 UTC
 
-Fetched source and consumer refs were checked against the exact profile files before refreshing the compatibility fixtures. The fixtures now bind to the current Webapp, Manage Organisations, Approve Org and Toolkit sources; the Core source projection binds to the exact #490 candidate, while the Core master row remains separate. The Angular 22 synthetic cohort pins AO #1312's current head and its own immutable package/lock snapshot.
+This table records the frozen validation state at 2026-12-21 15:18 UTC. Fetched source and consumer refs were checked against the exact profile files at that time. The fixtures bound to those Webapp, Manage Organisations, Approve Org and Toolkit revisions; the Core source projection bound to the exact #490 candidate, while the Core master row remained separate. The Angular 22 synthetic cohort pinned AO #1312's then-current head and its own immutable package/lock snapshot.
 
-| Repository or cohort | Exact source/head | Current state relevant to migration |
+| Repository or cohort | Exact source/head at refresh | State relevant to migration at refresh |
 | --- | --- | --- |
 | Core master | `e274d8ff3fcd0fecb36bbce61c661dd1daff7d3d` | Package metadata is public `0.1.0-alpha.1` with `next` tag; npm lookup returned E404, so there is no published artifact yet. No current Webapp, AO or MO master declares Core. Draft #480 carries the dual Angular 20.3/22.3 peer ranges and still requires owner review. |
 | Core candidate | `77b933abec261188b32c95bc1fac9258e7b8c91c` (#490) | Current profile source for the Case Flag candidate stacked on #489/#480. Hosted build is pending; not a release artifact. |
