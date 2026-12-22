@@ -3233,7 +3233,13 @@ test('Toolkit current shared utilities retain exact case mappings and source tit
 
   assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
-  [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  [['mapped', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  const historical = toolkit.testFiles.find(item => item.path === path);
+  assert.deepEqual(historical.caseMappings.map(item => [item.sourceScenario, item.status, item.coreIds]), [
+    ['returns fallback when value is null', 'mapped', ['safeJsonParse returns the supplied fallback for missing and invalid input']],
+    ['parses valid JSON', 'mapped', ['safeJsonParse preserves valid JSON values including primitives']],
+    ['returns fallback when value is invalid JSON', 'mapped', ['safeJsonParse returns the supplied fallback for missing and invalid input']]
+  ]);
   assert.deepEqual(current?.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
   assert.equal(group?.legacy.length, 1);
@@ -3305,7 +3311,7 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
 
   assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
-  [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  [['mapped', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
   assert.deepEqual(current?.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
   assert.equal(group?.legacy.length, 1);
