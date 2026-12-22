@@ -7,18 +7,15 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const hex = /^[a-f0-9]{64}$/;
 
-export function validateFirstAlphaBootstrap({ approval, matrix, suite, packageReport, angular22, artifactSha256, sourceSha, runId, attempt, tag }) {
+export function validateFirstAlphaBootstrap({ record, matrix, suite, packageReport, angular22, artifactSha256, sourceSha, runId, attempt, tag }) {
   assert.equal(tag, 'v0.1.0-alpha.1', 'Bootstrap is limited to the first Core alpha');
   assert.match(sourceSha, /^[a-f0-9]{40}$/);
   assert.match(artifactSha256, hex);
-  assert.deepEqual(approval, {
-    schemaVersion: 1, mode: 'first-alpha-bootstrap', decision: 'approved', tag, sourceSha, artifactSha256,
-    coreOwner: approval.coreOwner, securityOwner: approval.securityOwner,
-    translationOwner: approval.translationOwner, auditReference: approval.auditReference
+  assert.deepEqual(record, {
+    schemaVersion: 1, mode: 'first-alpha-bootstrap', decision: 'requested', tag, sourceSha, artifactSha256,
+    auditReference: record.auditReference
   });
-  for (const key of ['coreOwner', 'securityOwner', 'translationOwner', 'auditReference']) {
-    assert.ok(typeof approval[key] === 'string' && approval[key].trim(), `Missing ${key} approval reference`);
-  }
+  assert.ok(typeof record.auditReference === 'string' && record.auditReference.trim(), 'Missing audit reference');
   assert.equal(matrix.status, 'blocked', 'Bootstrap must retain a blocked current matrix');
   assert.equal(matrix.candidateWorktreeClean, true, 'Matrix must bind to a clean checkout');
   assert.equal(matrix.candidateSourceSha, sourceSha);
@@ -55,26 +52,26 @@ export function validateFirstAlphaBootstrap({ approval, matrix, suite, packageRe
 }
 
 async function main() {
-  const [approvalPath, candidatePath] = process.argv.slice(2);
-  assert.ok(approvalPath && candidatePath, 'Usage: verify-first-alpha-bootstrap.mjs APPROVAL.json CANDIDATE.tgz');
-  const external = await realpath(approvalPath);
-  assert.ok(!external.startsWith(`${root}/`), 'Approval must be outside the checkout');
+  const [recordPath, candidatePath] = process.argv.slice(2);
+  assert.ok(recordPath && candidatePath, 'Usage: verify-first-alpha-bootstrap.mjs RECORD.json CANDIDATE.tgz');
+  const external = await realpath(recordPath);
+  assert.ok(!external.startsWith(`${root}/`), 'Record must be outside the checkout');
   const bytes = await readFile(candidatePath);
   const artifactSha256 = createHash('sha256').update(bytes).digest('hex');
   const read = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'));
-  const approvalBytes = await readFile(external);
-  const approval = JSON.parse(approvalBytes.toString('utf8'));
+  const recordBytes = await readFile(external);
+  const record = JSON.parse(recordBytes.toString('utf8'));
   const matrix = await read('test-results/compatibility-current/report.json');
   const suite = await read('test-results/lane-provenance/completion.json');
   const packageReport = await read('test-results/package.json');
   const angular22 = await read('test-results/package-evidence/angular-22-counterpart-identity.json');
-  validateFirstAlphaBootstrap({ approval, matrix, suite, packageReport, angular22, artifactSha256,
+  validateFirstAlphaBootstrap({ record, matrix, suite, packageReport, angular22, artifactSha256,
     sourceSha: process.env.GITHUB_SHA, runId: process.env.GITHUB_RUN_ID,
     attempt: process.env.GITHUB_RUN_ATTEMPT, tag: process.env.RELEASE_TAG });
   const receipt = { schemaVersion: 1, mode: 'first-alpha-bootstrap', status: 'passed',
     sourceSha: suite.sourceSha, sourceSnapshot: suite.sourceSnapshot, runId: suite.runId,
     attempt: suite.attempt, invocationId: suite.invocationId, artifactSha256,
-    approvalSha256: createHash('sha256').update(approvalBytes).digest('hex'),
+    recordSha256: createHash('sha256').update(recordBytes).digest('hex'),
     matrixStatus: 'blocked', angular22 };
   await writeFile(resolve(root, 'test-results/first-alpha-bootstrap.json'), `${JSON.stringify(receipt, null, 2)}\n`);
 }

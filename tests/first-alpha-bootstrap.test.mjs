@@ -12,8 +12,8 @@ function fixture() {
   const suite = { completed: true, dirty: false, sourceSha, sourceSnapshot: 'd'.repeat(64), runId: '123', attempt: '1', invocationId: 'invocation' };
   return {
     tag, sourceSha, artifactSha256, runId: '123', attempt: '1',
-    approval: { schemaVersion: 1, mode: 'first-alpha-bootstrap', decision: 'approved', tag, sourceSha, artifactSha256,
-      coreOwner: 'core-owner', securityOwner: 'security-owner', translationOwner: 'translation-owner', auditReference: 'EXUI-5327' },
+    record: { schemaVersion: 1, mode: 'first-alpha-bootstrap', decision: 'requested', tag, sourceSha, artifactSha256,
+      auditReference: 'EXUI-5327' },
     matrix: { status: 'blocked', candidateWorktreeClean: true, candidateSourceSha: sourceSha, artifactSha256,
       unresolvedDecisions: ['translation-identity'], profiles: profiles.map(id => ({ id,
         baselineNativeStatus: 0, baselineImmutableNativeStatus: 0, nativeStatus: 0, immutableNativeStatus: 0 })) },
@@ -26,15 +26,16 @@ function fixture() {
   };
 }
 
-test('first-alpha bootstrap accepts the exact blocked-matrix proof and owner record', () => {
+test('first-alpha bootstrap accepts the exact blocked-matrix proof and request record', () => {
   assert.doesNotThrow(() => validateFirstAlphaBootstrap(fixture()));
 });
 
 /** @type {[string, (value: ReturnType<typeof fixture>) => void][]} */
 const invalidCases = [
   ['later version', value => { value.tag = 'v0.1.0-alpha.2'; }],
-  ['wrong artifact approval', value => { value.approval.artifactSha256 = '0'.repeat(64); }],
-  ['missing security owner', value => { value.approval.securityOwner = ''; }],
+  ['wrong artifact request', value => { value.record.artifactSha256 = '0'.repeat(64); }],
+  ['claimed approval', value => { value.record.decision = 'approved'; }],
+  ['missing audit reference', value => { value.record.auditReference = ''; }],
   ['matrix not retained as blocked', value => { value.matrix.status = 'passed'; }],
   ['dirty matrix checkout', value => { value.matrix.candidateWorktreeClean = false; }],
   ['missing unresolved decision evidence', value => { value.matrix.unresolvedDecisions = []; }],

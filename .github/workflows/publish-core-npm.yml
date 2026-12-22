@@ -21,6 +21,7 @@ jobs:
       contents: read
     outputs:
       verified-source-sha: ${{ steps.release-source.outputs.source_sha }}
+      compatibility-mode: ${{ steps.compatibility.outputs.mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -68,20 +69,20 @@ jobs:
         id: compatibility
         env:
           CORE_COMPATIBILITY_APPROVALS: ${{ vars.CORE_COMPATIBILITY_APPROVALS }}
-          CORE_FIRST_ALPHA_BOOTSTRAP_APPROVAL: ${{ vars.CORE_FIRST_ALPHA_BOOTSTRAP_APPROVAL }}
+          CORE_FIRST_ALPHA_BOOTSTRAP_RECORD: ${{ vars.CORE_FIRST_ALPHA_BOOTSTRAP_RECORD }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          if test -n "$CORE_FIRST_ALPHA_BOOTSTRAP_APPROVAL"; then
+          if test -n "$CORE_FIRST_ALPHA_BOOTSTRAP_RECORD"; then
             test "$RELEASE_TAG" = v0.1.0-alpha.1
-            printf '%s' "$CORE_FIRST_ALPHA_BOOTSTRAP_APPROVAL" > "$RUNNER_TEMP/core-approvals.json"
-            unset CORE_FIRST_ALPHA_BOOTSTRAP_APPROVAL CORE_COMPATIBILITY_APPROVALS
+            printf '%s' "$CORE_FIRST_ALPHA_BOOTSTRAP_RECORD" > "$RUNNER_TEMP/core-bootstrap-record.json"
+            unset CORE_FIRST_ALPHA_BOOTSTRAP_RECORD CORE_COMPATIBILITY_APPROVALS
             rm -f test-results/compatibility-current/report.json
             matrix_status=0
             node scripts/check-compatibility.mjs --current --candidate test-results/package-evidence/candidate.tgz || matrix_status=$?
             test "$matrix_status" -eq 1
             test -s test-results/compatibility-current/report.json
-            node scripts/verify-first-alpha-bootstrap.mjs "$RUNNER_TEMP/core-approvals.json" test-results/package-evidence/candidate.tgz
+            node scripts/verify-first-alpha-bootstrap.mjs "$RUNNER_TEMP/core-bootstrap-record.json" test-results/package-evidence/candidate.tgz
             echo 'mode=first-alpha-bootstrap' >> "$GITHUB_OUTPUT"
           else
             : "${CORE_COMPATIBILITY_APPROVALS:?Release owners must supply the reviewed compatibility decisions}"
@@ -90,6 +91,13 @@ jobs:
             node scripts/check-compatibility.mjs --current --candidate test-results/package-evidence/candidate.tgz --approvals "$RUNNER_TEMP/core-approvals.json"
             echo 'mode=strict' >> "$GITHUB_OUTPUT"
           fi
+      - name: Verify separate first-alpha owner approval environments
+        if: ${{ steps.compatibility.outputs.mode == 'first-alpha-bootstrap' }}
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: node scripts/verify-npm-publish-environment.mjs --first-alpha
       - name: Require a clean production dependency audit
         run: node .yarn/releases/yarn-4.19.0.cjs npm audit --all --recursive --no-deprecations --json > test-results/release-audit.json
       - name: Verify and stage the exact tested package
@@ -107,7 +115,11 @@ jobs:
           if (p.publishConfig?.access !== 'public' || p.publishConfig?.tag !== 'next') throw new Error('Unexpected publish configuration');
           NODE
           cp test-results/package-evidence/candidate.tgz "$RUNNER_TEMP/core-lib-release.tgz"
-          node - "$RUNNER_TEMP/core-lib-release.tgz" "$RUNNER_TEMP/core-approvals.json" <<'NODE'
+          review_record="$RUNNER_TEMP/core-approvals.json"
+          if test "$RELEASE_VERIFICATION_MODE" = first-alpha-bootstrap; then
+            review_record="$RUNNER_TEMP/core-bootstrap-record.json"
+          fi
+          node - "$RUNNER_TEMP/core-lib-release.tgz" "$review_record" <<'NODE'
           const assert = require('node:assert/strict');
           const { readFileSync, writeFileSync } = require('node:fs');
           const { createHash } = require('node:crypto');
@@ -124,7 +136,7 @@ jobs:
           const bootstrap = mode === 'first-alpha-bootstrap'
             ? require('./test-results/first-alpha-bootstrap.json') : null;
           const artifactSha256 = digest(process.argv[2]);
-          const approvalsSha256 = digest(process.argv[3]);
+          const reviewDigest = digest(process.argv[3]);
           assert.equal(report.candidateSourceSha, sourceSha);
           assert.equal(report.artifactSha256, artifactSha256);
           let status, profiles;
@@ -137,7 +149,7 @@ jobs:
             assert.equal(bootstrap.attempt, attempt);
             assert.equal(bootstrap.invocationId, invocationId);
             assert.equal(bootstrap.artifactSha256, artifactSha256);
-            assert.equal(bootstrap.approvalSha256, approvalsSha256);
+            assert.equal(bootstrap.recordSha256, reviewDigest);
             assert.equal(bootstrap.matrixStatus, 'blocked');
             assert.equal(report.status, 'blocked');
             status = 'first-alpha-bootstrap';
@@ -145,13 +157,14 @@ jobs:
               ({ id, cleanInstall, immutableInstall, identity }));
           } else {
             assert.equal(report.status, 'passed');
-            assert.equal(report.approvalsSha256, approvalsSha256);
+            assert.equal(report.approvalsSha256, reviewDigest);
             status = 'passed';
             profiles = report.profiles.map(({ id, cleanInstall, immutableInstall, identity }) =>
               ({ id, cleanInstall, immutableInstall, identity }));
           }
           writeFileSync(process.env.RUNNER_TEMP + '/core-lib-verification.json', JSON.stringify({
-            sourceSha, runId, attempt, invocationId, sourceSnapshot, artifactSha256, approvalsSha256,
+            sourceSha, runId, attempt, invocationId, sourceSnapshot, artifactSha256,
+            ...(mode === 'strict' ? { approvalsSha256: reviewDigest } : { recordSha256: reviewDigest }),
             status, matrixStatus: report.status, profiles
           }, null, 2));
           NODE
@@ -167,9 +180,47 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  publish:
+  approve_core_alpha:
     needs: verify-release
-    if: ${{ github.event.release.prerelease == true }}
+    if: ${{ needs.verify-release.outputs.compatibility-mode == 'first-alpha-bootstrap' }}
+    runs-on: ubuntu-24.04
+    environment: core-alpha-approval
+    permissions:
+      contents: read
+    steps:
+      - name: Record Core owner approval of the exact release run
+        run: test "$GITHUB_SHA" = "${{ needs.verify-release.outputs.verified-source-sha }}"
+
+  approve_security_alpha:
+    needs: verify-release
+    if: ${{ needs.verify-release.outputs.compatibility-mode == 'first-alpha-bootstrap' }}
+    runs-on: ubuntu-24.04
+    environment: security-alpha-approval
+    permissions:
+      contents: read
+    steps:
+      - name: Record security owner approval of the exact release run
+        run: test "$GITHUB_SHA" = "${{ needs.verify-release.outputs.verified-source-sha }}"
+
+  approve_translation_alpha:
+    needs: verify-release
+    if: ${{ needs.verify-release.outputs.compatibility-mode == 'first-alpha-bootstrap' }}
+    runs-on: ubuntu-24.04
+    environment: translation-alpha-approval
+    permissions:
+      contents: read
+    steps:
+      - name: Record Translation owner approval of the exact release run
+        run: test "$GITHUB_SHA" = "${{ needs.verify-release.outputs.verified-source-sha }}"
+
+  publish:
+    needs: [verify-release, approve_core_alpha, approve_security_alpha, approve_translation_alpha]
+    if: >-
+      ${{ always() && github.event.release.prerelease == true && needs.verify-release.result == 'success' &&
+      (needs.verify-release.outputs.compatibility-mode == 'strict' ||
+      (needs.verify-release.outputs.compatibility-mode == 'first-alpha-bootstrap' &&
+      needs.approve_core_alpha.result == 'success' && needs.approve_security_alpha.result == 'success' &&
+      needs.approve_translation_alpha.result == 'success')) }}
     runs-on: ubuntu-24.04
     environment:
       name: npm-publish
@@ -201,7 +252,12 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_API_URL: ${{ github.api_url }}
-        run: node scripts/verify-npm-publish-environment.mjs
+          COMPATIBILITY_MODE: ${{ needs.verify-release.outputs.compatibility-mode }}
+        run: |
+          node scripts/verify-npm-publish-environment.mjs
+          if test "$COMPATIBILITY_MODE" = first-alpha-bootstrap; then
+            node scripts/verify-npm-publish-environment.mjs --first-alpha
+          fi
       - name: Publish prerelease using OIDC provenance
         working-directory: release-package
         env:

@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { verifySourceHashes } from './fixtures/compatibility/verify-source-contract.mjs';
 import * as sourceVerification from './fixtures/compatibility/verify-source-contract.mjs';
-import { verifyPublishEnvironment } from '../scripts/verify-npm-publish-environment.mjs';
+import { verifyFirstAlphaApprovalEnvironments, verifyPublishEnvironment } from '../scripts/verify-npm-publish-environment.mjs';
 import { createHash } from 'node:crypto';
 import { bodyParserRange, checkNodeHttpDependencies, expressMinimum } from './package/node-http-dependencies.mjs';
 import { checkInstallResult, validateManifest, hostDependencies, checkMatrixReport, validateHostProfile, hostManifest, hostInstallSettings, hostLockBytes, checkLockedTelemetry, newPeerDiagnostics } from '../scripts/check-compatibility.mjs';
@@ -71,7 +71,15 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
   const releaseDocs = readFileSync(new URL('../docs/package-release.md', import.meta.url), 'utf8');
   assert.deepEqual(workflow.on.release.types, ['published']);
   assert.match(workflow.jobs['verify-release'].if, /release\.prerelease/);
-  assert.equal(workflow.jobs.publish.needs, 'verify-release');
+  assert.deepEqual(workflow.jobs.publish.needs,
+    ['verify-release', 'approve_core_alpha', 'approve_security_alpha', 'approve_translation_alpha']);
+  for (const [job, environment] of [['approve_core_alpha', 'core-alpha-approval'],
+    ['approve_security_alpha', 'security-alpha-approval'], ['approve_translation_alpha', 'translation-alpha-approval']]) {
+    assert.equal(workflow.jobs[job].environment, environment);
+    assert.equal(workflow.jobs[job].needs, 'verify-release');
+    assert.equal(workflow.jobs[job].permissions['id-token'], undefined);
+    assert.match(workflow.jobs.publish.if, new RegExp(`needs\\.${job}\\.result == 'success'`));
+  }
   assert.equal(workflow.jobs.publish.environment.name, 'npm-publish');
   assert.equal(workflow.jobs.publish.permissions['id-token'], 'write');
   assert.equal(workflow.jobs.publish.permissions.actions, 'read');
@@ -79,11 +87,13 @@ test('npm OIDC publication waits for the full verification gate and names its Gi
   assert.equal(workflow.permissions.actions, undefined);
   const verifyCommands = workflow.jobs['verify-release'].steps.map((step) => step.run ?? '').join('\n');
   assert.match(verifyCommands, /verify-npm-publish-environment\.mjs/);
+  assert.match(verifyCommands, /verify-npm-publish-environment\.mjs --first-alpha/);
   const publishSteps = workflow.jobs.publish.steps;
   const publishEnvironmentCheck = publishSteps.findIndex((step) => step.name?.includes('Recheck protected npm publication environment'));
   const publishAction = publishSteps.findIndex((step) => step.name === 'Publish prerelease using OIDC provenance');
   assert.ok(publishEnvironmentCheck >= 0 && publishEnvironmentCheck < publishAction);
   assert.match(publishSteps[publishEnvironmentCheck].run, /verify-npm-publish-environment\.mjs/);
+  assert.match(publishSteps[publishEnvironmentCheck].run, /verify-npm-publish-environment\.mjs --first-alpha/);
   assert.match(verifyCommands, /CORE_NPM_PUBLISH_ENABLED/);
   assert.match(verifyCommands, /test:all/);
   assert.match(verifyCommands, /check-compatibility\.mjs --current/);
@@ -114,7 +124,7 @@ test('release staging requires the passed matrix for the same source, package an
   const stage = steps.find(step => step.run?.includes('sha256sum core-lib-release.tgz'));
   assert.ok(steps.indexOf(verification) > steps.findIndex(step => step.run?.includes('test:all')));
   assert.ok(steps.indexOf(stage) > steps.indexOf(verification));
-  const script = stage.run.match(/node - "\$RUNNER_TEMP\/core-lib-release.tgz" "\$RUNNER_TEMP\/core-approvals.json" <<'NODE'\n([\s\S]*?)\nNODE/);
+  const script = stage.run.match(/node - "\$RUNNER_TEMP\/core-lib-release.tgz" "\$review_record" <<'NODE'\n([\s\S]*?)\nNODE/);
   assert.ok(script, 'Release digest verification must run before staging');
   const cwd = mkdtempSync(join(tmpdir(), 'release-stage-'));
   context.after(() => rmSync(cwd, { recursive: true, force: true }));
@@ -133,14 +143,14 @@ test('release staging requires the passed matrix for the same source, package an
     writeFileSync(join(provenance, 'completion.json'), JSON.stringify({ ...suite, completed: true, ...suiteChange }));
     writeFileSync(join(output, 'report.json'), JSON.stringify({ ...report, ...change }));
     return spawnSync(process.execPath, ['-', 'candidate.tgz', 'reviews.json'], {
-      cwd, input: script[1], env: { ...process.env, RUNNER_TEMP: cwd, GITHUB_SHA: report.candidateSourceSha,
+      cwd, input: script[1], env: { ...process.env, RELEASE_VERIFICATION_MODE: 'strict', RUNNER_TEMP: cwd, GITHUB_SHA: report.candidateSourceSha,
         GITHUB_RUN_ID: suite.runId, GITHUB_RUN_ATTEMPT: suite.attempt }
     }).status;
   };
   assert.equal(verify({}), 0);
   const receipt = JSON.parse(readFileSync(join(cwd, 'core-lib-verification.json'), 'utf8'));
   assert.deepEqual(receipt, { ...suite, artifactSha256: report.artifactSha256, approvalsSha256: report.approvalsSha256,
-    status: 'passed', profiles: [profile] });
+    status: 'passed', matrixStatus: 'passed', profiles: [profile] });
   const upload = steps.find(step => step.uses?.startsWith('actions/upload-artifact@'));
   assert.match(upload.with.path, /core-lib-verification\.json/);
   assert.doesNotMatch(upload.with.path, /core-approvals/);
@@ -150,6 +160,30 @@ test('release staging requires the passed matrix for the same source, package an
   for (const change of [{ status: 'blocked' }, { candidateSourceSha: 'd'.repeat(40) }, { artifactSha256: digest('other') }, { approvalsSha256: digest('changed') }]) {
     assert.equal(verify(change), 1);
   }
+
+  writeFileSync(join(cwd, 'bootstrap-record.json'), 'requested');
+  const recordSha256 = digest('requested');
+  const bootstrap = { status: 'passed', mode: 'first-alpha-bootstrap', ...suite,
+    artifactSha256: report.artifactSha256, recordSha256, matrixStatus: 'blocked' };
+  writeFileSync(join(cwd, 'test-results/first-alpha-bootstrap.json'), JSON.stringify(bootstrap));
+  const verifyBootstrap = (change = {}) => {
+    writeFileSync(join(provenance, 'completion.json'), JSON.stringify({ ...suite, completed: true }));
+    writeFileSync(join(output, 'report.json'), JSON.stringify({ ...report, status: 'blocked', ...change }));
+    return spawnSync(process.execPath, ['-', 'candidate.tgz', 'bootstrap-record.json'], {
+      cwd, input: script[1], env: { ...process.env, RELEASE_VERIFICATION_MODE: 'first-alpha-bootstrap',
+        RUNNER_TEMP: cwd, GITHUB_SHA: report.candidateSourceSha,
+        GITHUB_RUN_ID: suite.runId, GITHUB_RUN_ATTEMPT: suite.attempt }
+    }).status;
+  };
+  assert.equal(verifyBootstrap(), 0);
+  const bootstrapReceipt = JSON.parse(readFileSync(join(cwd, 'core-lib-verification.json'), 'utf8'));
+  assert.equal(bootstrapReceipt.recordSha256, recordSha256);
+  assert.equal(bootstrapReceipt.approvalsSha256, undefined);
+  assert.equal(bootstrapReceipt.status, 'first-alpha-bootstrap');
+  assert.equal(bootstrapReceipt.matrixStatus, 'blocked');
+  assert.equal(verifyBootstrap({ status: 'passed' }), 1);
+  writeFileSync(join(cwd, 'bootstrap-record.json'), 'changed');
+  assert.equal(verifyBootstrap(), 1);
 });
 
 test('publish environment verification configures both eligible reviewer teams and the exact tag policy', async () => {
@@ -180,6 +214,37 @@ test('publish environment verification configures both eligible reviewer teams a
   assert.deepEqual(result, { environment: 'npm-publish', configuredTeamsVerified: true, administratorBypassDisabled: true, tagPolicy: 'v*' });
   assert.equal(requests.length, 2);
   assert.equal(requests[0].options.headers.Authorization, 'Bearer test-token');
+});
+
+test('first-alpha approvals require three distinct protected owner environments', async () => {
+  const teams = new Map([
+    ['core-alpha-approval', 3534647], ['security-alpha-approval', 3328044],
+    ['translation-alpha-approval', 16408344]
+  ]);
+  const options = (change = {}) => ({
+    repository: 'hmcts/rpx-xui-core-lib', token: 'test-token', apiUrl: 'https://api.github.test',
+    fetchImpl: async (url) => {
+      const name = [...teams.keys()].find(value => url.includes(`/environments/${value}`));
+      const environment = { name, can_admins_bypass: false,
+        protection_rules: [{ type: 'required_reviewers', prevent_self_review: true,
+          reviewers: [{ type: 'Team', reviewer: { id: teams.get(name) } }] }],
+        deployment_branch_policy: { protected_branches: false, custom_branch_policies: true } };
+      Object.assign(environment, change[name] ?? {});
+      return { ok: true, status: 200, json: async () => url.endsWith('deployment-branch-policies')
+        ? { branch_policies: [{ name: 'v*', type: 'tag' }] } : environment };
+    }
+  });
+  const result = await verifyFirstAlphaApprovalEnvironments(options());
+  assert.deepEqual(result.map(value => value.environment), [...teams.keys()]);
+  await assert.rejects(verifyFirstAlphaApprovalEnvironments(options({ 'security-alpha-approval': { can_admins_bypass: true } })), /administrator bypass/);
+  await assert.rejects(verifyFirstAlphaApprovalEnvironments(options({ 'translation-alpha-approval': {
+    protection_rules: [{ type: 'required_reviewers', prevent_self_review: true,
+      reviewers: [{ type: 'Team', reviewer: { id: 3534647 } }] }]
+  } })), /required reviewer team 16408344/);
+  await assert.rejects(verifyFirstAlphaApprovalEnvironments(options({ 'core-alpha-approval': {
+    protection_rules: [{ type: 'required_reviewers', prevent_self_review: true,
+      reviewers: [{ type: 'Team', reviewer: { id: 3534647 } }, { type: 'Team', reviewer: { id: 16408344 } }] }]
+  } })), /exactly one owner-team/);
 });
 
 test('publish environment verification rejects missing reviewer protection', async () => {
