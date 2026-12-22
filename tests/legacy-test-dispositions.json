@@ -52570,7 +52570,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-fields/format-translator.service.spec.ts",
-          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "d8168c5256b6fb01a099b35d17c6dbf1997e531eb1029cb9e6b92fd4b82ba6bf",
           "caseInventory": {
             "active": 15,
@@ -52598,25 +52598,25 @@
               "sourceScenario": "should pass through normal date strings",
               "status": "mapped",
               "coreIds": [
-                "FormatTranslatorService migration contract translates date tokens and preserves literal handling"
+                "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases"
               ],
-              "note": "Core contract “FormatTranslatorService migration contract translates date tokens and preserves literal handling” asserts this token or classifier behavior."
+              "note": "The grouped parity contract asserts the exact Toolkit input dd MMM yyyy HH:mm:ss and output DD MMM YYYY HH:mm:ss."
             },
             {
               "sourceScenario": "should translate unhandled characters",
               "status": "mapped",
               "coreIds": [
-                "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens"
+                "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases"
               ],
-              "note": "Core contract “FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens” asserts this token or classifier behavior."
+              "note": "The grouped parity contract asserts the exact Toolkit input dYecFKkVOxX and output DYEEWHhzzZZ."
             },
             {
               "sourceScenario": "should reject AnN",
               "status": "mapped",
               "coreIds": [
-                "FormatTranslatorService migration contract marks unsupported nanosecond tokens"
+                "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases"
               ],
-              "note": "Core contract “FormatTranslatorService migration contract marks unsupported nanosecond tokens” asserts this token or classifier behavior."
+              "note": "The grouped parity contract asserts the exact Toolkit input AnN and output A***n******N***."
             },
             {
               "sourceScenario": "should ignore the contents of quoted strings",
