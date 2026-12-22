@@ -60,6 +60,18 @@ afterEach(() => {
 });
 
 describe('Case flag table rendered contracts', () => {
+  it('renders the language interpreter subtype in the second flag row', async () => {
+    await render([
+      flag({ id: 'pvp', name: 'Original PVP label', flagCode: PVP_FLAG_CODE }),
+      flag({ id: 'interpreter', name: 'Sign Language Interpreter', subTypeValue: 'British Sign Language (BSL)', subTypeKey: 'bfi', flagCode: '' })
+    ]);
+
+    const tableRows = rows();
+    expect(tableRows).toHaveLength(2);
+    expect(tableRows.map(row => row.querySelectorAll('td').length)).toEqual([5, 5]);
+    expect(tableRows[1].querySelectorAll('td')[0].textContent).toContain('British Sign Language (BSL)');
+  });
+
   it('renders the supplied caption and column heading with all four translated status tags and formatted dates', async () => {
     const details = [
       flag({ id: 'active', name: 'Active flag', status: CaseFlagStatus.ACTIVE }),
