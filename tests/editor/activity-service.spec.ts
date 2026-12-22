@@ -2,6 +2,7 @@ import { HttpHeaders } from '@angular/common/http';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
+import { CurrentUserService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { USER_DETAILS } from '../../projects/core-lib/case/notifier/lib/shared/utils';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
 
@@ -11,11 +12,13 @@ const activityUrl = '/activity-api';
 
 function createService({
   url = activityUrl,
-  userDetails = JSON.stringify({ token: 'session-token' }),
+  userDetails = JSON.stringify({ id: 'user-1' }),
+  transientToken = 'session-token',
   response = []
 }: {
   url?: string;
   userDetails?: string | null;
+  transientToken?: string | null;
   response?: unknown;
 } = {}) {
   const http = {
@@ -23,7 +26,17 @@ function createService({
     post: vi.fn().mockReturnValue(of(response))
   };
   const config = { getActivityUrl: vi.fn(() => url) };
-  const storage = { getItem: vi.fn((key: string) => key === USER_DETAILS ? userDetails : null) };
+  let stored = userDetails;
+  const storage = {
+    getItem: vi.fn((key: string) => key === USER_DETAILS ? stored : null),
+    setItem: vi.fn((key: string, value: string) => { if (key === USER_DETAILS) stored = value; })
+  };
+  if (transientToken) {
+    CurrentUserService.writeUserInfo(storage as never, {
+      id: 'user-1', token: transientToken, forename: 'Synthetic', surname: 'User',
+      email: 'synthetic@example.invalid', active: true, roles: []
+    });
+  }
   const service = new ActivityService(http as never, config as never, storage as never);
   return { service, http, config, storage };
 }
@@ -52,7 +65,7 @@ describe('ActivityService migration contract', () => {
   });
 
   it('continues the activity request without an authorization header when session JSON is malformed', async () => {
-    const { service, http } = createService({ userDetails: '{not-json' });
+    const { service, http } = createService({ userDetails: '{not-json', transientToken: null });
     vi.spyOn(StructuredLoggerService.prototype, 'error').mockImplementation(() => {});
 
     await expect(firstValueFrom(service.getActivities('case-2'))).resolves.toEqual([]);
@@ -61,6 +74,17 @@ describe('ActivityService migration contract', () => {
     const [, options] = http.get.mock.calls[0];
     expect(options.headers.get('Authorization')).toBeNull();
     expect(options.withCredentials).toBe(true);
+  });
+
+  it('does not use a token left in a legacy stored profile for authorization', async () => {
+    const { service, http } = createService({
+      userDetails: JSON.stringify({ id: 'user-1', token: 'legacy-stored-token' }), transientToken: null
+    });
+
+    await expect(firstValueFrom(service.getActivities('case-legacy'))).resolves.toEqual([]);
+
+    expect(http.get.mock.calls[0][1].headers.get('Authorization')).toBeNull();
+    expect(http.get.mock.calls[0][1].withCredentials).toBe(true);
   });
 
   it.each(['view', 'edit'])('posts the %s activity using the case URL and session options', async activityType => {

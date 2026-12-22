@@ -28,7 +28,7 @@ describe('Payment bindings migration contract', () => {
       declarations: [PaymentStub, TranslateStub, CasePaymentHistoryViewerFieldComponent, WaysToPayFieldComponent],
       providers: [
         { provide: AbstractAppConfig, useValue: { getPaymentsUrl: () => '/pay', getPayBulkScanBaseUrl: () => '/bulk', getRefundsUrl: () => '/refund', getNotificationUrl: () => '/notify', getPaymentReturnUrl: () => '/return' } },
-        { provide: SessionStorageService, useValue: { getItem: () => JSON.stringify({ roles: ['role'], sub: 'user@example.test' }) } }
+        { provide: SessionStorageService, useValue: { getItem: () => JSON.stringify({ roles: ['role'], email: 'user@example.test', sub: 'legacy-subject@example.test' }) } }
       ]
     }).compileComponents();
   });
@@ -88,6 +88,10 @@ describe('Payment bindings migration contract', () => {
     vi.spyOn(TestBed.inject(SessionStorageService), 'getItem').mockReturnValue(null);
     const fixture = TestBed.createComponent(CasePaymentHistoryViewerFieldComponent);
     expect(fixture.componentInstance.getUserEmail()).toBe('');
+  });
+  it('uses stored email rather than a legacy subject for payment identity', () => {
+    const fixture = TestBed.createComponent(CasePaymentHistoryViewerFieldComponent);
+    expect(fixture.componentInstance.getUserEmail()).toBe('user@example.test');
   });
   it('does not create ways-to-pay when the user has no roles', () => {
     const storage = TestBed.inject(SessionStorageService);
