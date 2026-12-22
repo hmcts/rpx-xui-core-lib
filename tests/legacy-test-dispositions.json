@@ -1664,8 +1664,8 @@
         },
         {
           "path": "playwright_tests/tests/identity-writer.negative.spec.ts",
-          "disposition": "partial",
-          "rationale": "The six CaseLink and Organisation cases map to rendered Core contracts. The judicial recovery sequence maps to an existing Core editor contract; the staff sequence remains partial because Core proves its constituent states across separate editor contracts rather than one atomic journey.",
+          "disposition": "mapped",
+          "rationale": "The six CaseLink and Organisation cases map to rendered Core contracts. The judicial and staff recovery sequences each map to a single rendered Core journey using the public writer controls and synthetic service responses.",
           "sourceSpecSha256": "09fb860b94e1d65d0686732fcb6f93b49b73dce2f189989fd516da784012a09e",
           "caseInventory": {
             "active": 8,
@@ -63708,13 +63708,18 @@
             {
               "sourceScenario": "Staff assignee rejects unmatched free text and recovers after a service failure",
               "sourceLine": 43,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "staff identity rejects unmatched text and recovers after a failed search in one rendered journey",
+                  "file": "tests/editor/runner.spec.mjs"
+                },
                 "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state",
                 "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling",
                 "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings"
               ],
-              "note": "Core proves the empty result, blur/null payload, failed-search and recovered selection behaviors with real StaffUser controls, but spreads them across three editor contracts rather than one atomic sequence as in this Toolkit scenario."
+              "note": "One Core browser journey uses the real StaffUser control to show no results, clear the input and identity on blur without losing a sibling, show a disabled service-error option, and select a later result with its exact ID. The existing editor contracts retain the individual state and debounce proofs. Source and Core synthetic user labels differ."
             }
           ]
         }
@@ -63793,13 +63798,21 @@
         {
           "lane": "editorUnit",
           "id": "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "staff identity rejects unmatched text and recovers after a failed search in one rendered journey",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Rendered Gallery contracts use the real public writer controls and capture form output from synthetic reference data. Existing editor contracts add the judicial recovery sequence and the staff recovery component behaviors; the staff source scenario remains partial because those assertions are split across three Core contracts.",
+      "rationale": "Rendered Gallery contracts use the real public writer controls and capture form output from synthetic reference data. Editor browser journeys prove the judicial and staff recovery sequences; the staff journey combines unmatched input, blur clearing, failed search and later selection on one mounted control.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.positive.spec.ts#L9-L14",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.negative.spec.ts#L9-L18",
@@ -63808,6 +63821,8 @@
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.negative.spec.ts#L32-L38",
         "apps/test-host/reference-writers.ts",
         "tests/browser/reference-writers/reference-writers.spec.mjs",
+        "tests/editor/user-identity-host.ts",
+        "tests/editor/runner.spec.mjs",
         "tests/contracts.json",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/playwright_tests/tests/identity-writer.positive.spec.ts#L32-L61"
       ],

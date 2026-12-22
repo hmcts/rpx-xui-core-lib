@@ -2527,7 +2527,7 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
   const identity = ledger.groups.find(group => group.id === 'toolkit-public-caselink-writer-formats');
   for (const [file, active, mapped] of [
     ['identity-writer.positive.spec.ts', 6, 6],
-    ['identity-writer.negative.spec.ts', 8, 7],
+    ['identity-writer.negative.spec.ts', 8, 8],
   ]) {
     const path = `playwright_tests/tests/${file}`;
     const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);

@@ -4441,6 +4441,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "staff identity rejects unmatched text and recovers after a failed search in one rendered journey",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "closes the delete-or-cancel dialog using Enter",
         "file": "tests/editor/runner.spec.mjs"
       },

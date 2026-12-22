@@ -6800,6 +6800,10 @@
           {
             "projectName": "chromium",
             "title": "clears a stale staff identity after unmatched replacement text loses focus"
+          },
+          {
+            "projectName": "chromium",
+            "title": "staff identity rejects unmatched text and recovers after a failed search in one rendered journey"
           }
         ]
       }
