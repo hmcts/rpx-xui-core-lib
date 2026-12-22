@@ -2218,7 +2218,7 @@
             "active": 63,
             "skipped": 0
           },
-          "rationale": "Twenty active scenarios across task matching, submission outcomes, dynamic-list submission, and hidden-field navigation are cross-referenced to Core tests. The remaining 43 active cases are unassessed; this file-level status means partial reference, not complete suite parity."
+          "rationale": "Twenty-four active scenarios across task matching, submission outcomes, dynamic-list submission, navigation and hidden-field purging are cross-referenced to Core tests. The remaining 39 active cases are unassessed; this file-level status means partial reference, not complete suite parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -24356,6 +24356,47 @@
       "gaps": [
         "Other current writer source scenarios remain outside the three enumerated case mappings; aggregate file counts are not treated as one-to-one parity.",
         "Case-flag reader behavior, real consumer review and capability-owner acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-basic-navigation",
+      "family": "toolkit",
+      "contract": "The public CaseEdit wizard methods report previous-page availability, navigate to the first or selected page and emit cancellation through the existing output.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "caseInventory": { "active": 63, "skipped": 0 },
+          "scenarios": [
+            "should return true for hasPrevious",
+            "should navigate to first page when first is called",
+            "should navigate to the page when navigateToPage is called",
+            "should emit cancel event when cancel is called"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs" },
+        { "lane": "editorUnit", "id": "Case edit navigation and completion contract uses the wizard first page or submit fallback for direct entry" },
+        { "lane": "editorUnit", "id": "Case edit navigation and completion contract gets pages using the current visibility predicate and falls back to submit for unknown routes" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "reuse",
+      "rationale": "Four source method-level assertions map to existing required Core tests of the real CaseEditComponent methods. Core also checks the first-page submit fallback and selected-page visibility. This does not prove the rendered Manage Cases journey or consumer adoption.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CCD Toolkit capability maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["The remaining CaseEdit source scenarios and rendered application journey still need assessment and owner acceptance."],
+      "scenarioMappings": [
+        { "legacy": "should return true for hasPrevious", "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts", "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc", "core": { "lane": "editorUnit", "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs" }, "status": "mapped" },
+        { "legacy": "should navigate to first page when first is called", "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts", "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc", "core": { "lane": "editorUnit", "id": "Case edit navigation and completion contract uses the wizard first page or submit fallback for direct entry" }, "status": "mapped" },
+        { "legacy": "should navigate to the page when navigateToPage is called", "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts", "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc", "core": { "lane": "editorUnit", "id": "Case edit navigation and completion contract gets pages using the current visibility predicate and falls back to submit for unknown routes" }, "status": "mapped" },
+        { "legacy": "should emit cancel event when cancel is called", "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts", "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc", "core": { "lane": "editorUnit", "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs" }, "status": "mapped" }
       ]
     },
     {
