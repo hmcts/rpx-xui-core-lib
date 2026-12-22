@@ -260,9 +260,13 @@ test('HMCTS contract pagination caps the visible page window at maxSize', async 
 
   await expect(numberedPages).toHaveCount(3);
   await expect(numberedPages).toHaveText(['1', 'page ...', 'page 10']);
+  const firstPageItem = navigation.locator('.hmcts-pagination__item').nth(1);
+  await expect(firstPageItem).toContainText('1');
+  await firstPageItem.evaluate((element) => element.setAttribute('data-test-original-page', '1'));
   await navigation.getByRole('button', { name: /next/i }).click();
   await expect(page.getByTestId('hmcts-contract-page')).toHaveText('2');
   await expect(numberedPages).toHaveCount(3);
+  await expect(firstPageItem).toHaveAttribute('data-test-original-page', '1');
 });
 
 test('HMCTS contract pagination exposes first, middle and final ranges', async ({ page }) => {
