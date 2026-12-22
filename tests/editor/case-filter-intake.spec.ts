@@ -202,6 +202,8 @@ describe('Case filter intake', () => {
 
   it('filters to eligible events, sorts them and resets dependent choices on upstream changes', async () => {
     const fixture = renderIntake();
+    const intake = fixture.debugElement.query(By.directive(CreateCaseFiltersComponent))
+      .componentInstance as CreateCaseFiltersComponent;
     const fields = controls(fixture);
     expect(fields.start.disabled).toBe(true);
     expect(fields.start.textContent?.trim()).toBe('Start a fixture case');
@@ -229,10 +231,17 @@ describe('Case filter intake', () => {
     fixture.detectChanges();
 
     select(fixture, fields.jurisdiction, 'Family');
+    expect(fields.jurisdiction.selectedIndex).toBe(1);
+    expect(fields.jurisdiction.value).toBe(family.id);
+    expect(intake.selected.jurisdiction).toBe(family);
     expect(fields.type.disabled).toBe(false);
     expect(fields.event.disabled).toBe(true);
     expect(fields.start.disabled).toBe(true);
+    const sort = vi.spyOn(TestBed.inject(OrderService), 'sort');
     select(fixture, fields.type, 'Open');
+    expect(sort).toHaveBeenCalledExactlyOnceWith([allowed, allowedLater, allowedFirst]);
+    expect(intake.selectedCaseTypeEvents).toBe(sort.mock.results[0].value);
+    sort.mockRestore();
     expect(Array.from(fields.event.options, option => option.value)).toEqual(['', 'First', 'Later', 'Unordered']);
     select(fixture, fields.event, 'Later');
     expect(fields.start.disabled).toBe(false);

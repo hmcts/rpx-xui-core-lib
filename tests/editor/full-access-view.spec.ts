@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { MediaViewerModule } from '@hmcts/media-viewer';
+import { PVP_DISPLAY_TEXT } from '@hmcts/rpx-xui-core-lib/case/flags-read';
 import {
   CaseFullAccessViewComponent, CaseNotifier, CaseViewerComponent, CaseViewerModule, DraftService, viewerRouting
 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
@@ -516,7 +517,7 @@ describe('Full-access case viewer rendered contracts', () => {
       data.tabs.push(Object.assign(new CaseTab(), { id: 'flags', label: 'Case flags', order: 3, fields: [
         Object.assign(new CaseField(), { id: 'launcher', field_type: { id: 'FlagLauncher', type: 'FlagLauncher' }, display_context_parameter: external ? '#ARGUMENT(READ,EXTERNAL)' : '#ARGUMENT(READ)' }),
         Object.assign(new CaseField(), { id: 'partyFlags', field_type: { id: 'Flags', type: 'Complex', complex_fields: [] },
-          value: { details: [{ id: 'active', value: { name: 'Synthetic concern', status: 'Active' } }, { id: 'inactive', value: { status: 'Inactive' } }] } })
+          value: { details: [{ id: 'active', value: { name: 'Synthetic concern', flagCode: 'PF0003', status: 'Active' } }, { id: 'inactive', value: { status: 'Inactive' } }] } })
       ] }));
       const { root, view } = await mount(data);
       expect(view.activeCaseFlags).toBe(true);
@@ -525,6 +526,7 @@ describe('Full-access case viewer rendered contracts', () => {
       if (external) expect(banner).toBeNull();
       else {
         expect(banner!.textContent).toContain('There is 1 active flag on this case.');
+        expect(banner!.textContent).not.toContain(PVP_DISPLAY_TEXT);
         expect(banner!.querySelector('a')!.textContent).toBe('View case flags');
       }
     });

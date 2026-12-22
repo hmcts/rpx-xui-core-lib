@@ -30,7 +30,7 @@ function field(type: DynamicType, id: string, value: unknown, listItems = option
 
 @Component({ standalone: false, providers: [RpxTranslatePipe], template: `
   <ccd-write-dynamic-list-field [caseField]="dropdown" [formGroup]="form" idPrefix="primary_" />
-  <ccd-write-dynamic-radio-list-field [caseField]="radio" [formGroup]="form" idPrefix="primary_" />
+  <ccd-write-dynamic-radio-list-field [caseField]="radio" [formGroup]="form" [parent]="radioParent" idPrefix="primary_" />
   <ccd-write-dynamic-multi-select-list-field [caseField]="multi" [formGroup]="form" idPrefix="primary_" />
   <ccd-write-dynamic-list-field [caseField]="otherDropdown" [formGroup]="other" idPrefix="other_" />
   <ccd-write-dynamic-radio-list-field [caseField]="otherRadio" [formGroup]="other" idPrefix="other_" />
@@ -38,6 +38,7 @@ function field(type: DynamicType, id: string, value: unknown, listItems = option
 class DynamicWriterHost {
   dropdown = field('DynamicList', 'choice', 'a');
   radio = field('DynamicRadioList', 'direction', 'b');
+  radioParent?: FormGroup;
   multi = field('DynamicMultiSelectList', 'choices', [options()[1]]);
   otherDropdown = field('DynamicList', 'choice', 'c');
   otherRadio = field('DynamicRadioList', 'direction', 'c');
@@ -251,6 +252,26 @@ describe('Dynamic writer real control contracts', () => {
     element.querySelector<HTMLInputElement>('#primary_choices_a')!.click();
     fixture.detectChanges();
     expect(host.form.controls.choices.value).toEqual([options()[0]]);
+  });
+
+  it('keeps parent-present radio option IDs distinct and activates each option through its label', async () => {
+    const fixture = await mount(host => {
+      host.radioParent = new FormGroup({ id: new FormControl('1'), value: new FormControl('value') });
+    });
+
+    const radioGroup = (fixture.nativeElement as HTMLElement).querySelector('ccd-write-dynamic-radio-list-field')!;
+    const radios = Array.from(radioGroup.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    const labels = Array.from(radioGroup.querySelectorAll<HTMLLabelElement>('label[for]'));
+    expect(radios.map(radio => radio.id)).toEqual(['1a', '1b', '1c']);
+    expect(new Set(radios.map(radio => radio.id)).size).toBe(radios.length);
+    expect(labels.map(label => label.htmlFor)).toEqual(radios.map(radio => radio.id));
+
+    for (const [index, code] of ['a', 'b', 'c'].entries()) {
+      labels[index].click();
+      fixture.detectChanges();
+      expect(radios[index].checked).toBe(true);
+      expect(fixture.componentInstance.radioParent!.controls.direction.value).toBe(code);
+    }
   });
 
   it('keeps same-key controls in separate host groups independent during dropdown and radio changes', async () => {

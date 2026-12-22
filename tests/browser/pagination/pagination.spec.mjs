@@ -330,6 +330,32 @@ test('HMCTS contract display flags preserve multi-page navigation independently'
   await expect(navigation.getByRole('button', { name: /next/i })).toBeVisible();
 });
 
+test('HMCTS pagination keeps its page when displays toggle and corrects it after the list shrinks', async ({ page }) => {
+  await page.goto('/pagination?hmctsContract=true');
+  const section = page.getByRole('region', { name: 'HMCTS contract list paging' });
+  const navigation = section.getByRole('navigation', { name: 'HMCTS contract list pagination' });
+  const currentPage = page.getByTestId('hmcts-contract-page');
+
+  await navigation.getByRole('button', { name: /next/i }).click();
+  await expect(currentPage).toHaveText('2');
+  await section.getByRole('button', { name: 'Hide page numbers' }).click();
+  await section.getByRole('button', { name: 'Hide result count' }).click();
+  await expect(navigation.getByRole('button', { name: /page 3/i })).toHaveCount(0);
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveCount(0);
+
+  await navigation.getByRole('button', { name: /next/i }).click();
+  await expect(currentPage).toHaveText('3');
+  await section.getByRole('button', { name: 'Show page numbers' }).click();
+  await section.getByRole('button', { name: 'Show result count' }).click();
+  await expect(navigation.locator('[aria-current="page"]')).toHaveText('3');
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 21 to 25 of 25 results');
+
+  await section.getByRole('button', { name: 'Show one HMCTS contract page' }).click();
+  await expect(currentPage).toHaveText('1');
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 1 to 5 of 5 results');
+  await expect(navigation.getByRole('button', { name: /previous|next/i })).toHaveCount(0);
+});
+
 test('HMCTS contract pagination reports the corrected page after its list shrinks', async ({ page }) => {
   await page.goto('/pagination?hmctsContract=true');
   const section = page.getByRole('region', { name: 'HMCTS contract list paging' });
