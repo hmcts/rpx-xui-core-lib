@@ -10,7 +10,7 @@
             }
           </li>
           @if (showPageNumbers) {
-            @for (page of p.pages; track page) {
+            @for (page of p.pages; track page.value) {
               <li class="hmcts-pagination__item" [class.hmcts-pagination__item--active]="p.getCurrent() === page.value"
                 [class.hmcts-pagination__item--dots]="page.label === '...'">
                 @if (p.getCurrent() !== page.value) {
