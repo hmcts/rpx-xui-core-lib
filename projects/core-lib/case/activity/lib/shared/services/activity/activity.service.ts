@@ -10,7 +10,6 @@ import {
   HttpErrorService,
   HttpService,
   OptionsType,
-  USER_DETAILS
 } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { Activity } from '../../domain/activity/activity.model';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
@@ -31,11 +30,15 @@ export class ActivityService {
   ) {}
 
   public get isEnabled(): boolean {
-    return this.activityUrl() && this.userAuthorised;
+    const generation = CurrentUserService.getTransientGeneration(this.sessionStorageService);
+    return Boolean(this.activityUrl() && generation !== null && generation === this.authorizedGeneration && this.userAuthorised);
   }
   public static readonly DUMMY_CASE_REFERENCE = '0';
 
   private userAuthorised: boolean = undefined;
+  private authorizedGeneration: number | null = null;
+  private verifyingGeneration: number | null = null;
+  private verificationSequence = 0;
 
   private static handleHttpError(response: HttpErrorResponse): HttpError {
     const error: HttpError = HttpErrorService.convertToHttpError(response);
@@ -88,14 +91,43 @@ export class ActivityService {
   }
 
   public verifyUserIsAuthorized(): void {
-    if (this.sessionStorageService.getItem(USER_DETAILS) && this.activityUrl() && this.userAuthorised === undefined) {
-      this.getActivities(ActivityService.DUMMY_CASE_REFERENCE).subscribe(
-        () => this.userAuthorised = true,
-        error => {
-          this.userAuthorised = [401, 403].indexOf(error.status) <= -1;
-        }
-      );
+    const generation = CurrentUserService.getTransientGeneration(this.sessionStorageService);
+    if (generation === null || !this.activityUrl()) {
+      this.verificationSequence++;
+      this.verifyingGeneration = null;
+      this.authorizedGeneration = null;
+      this.userAuthorised = undefined;
+      return;
     }
+    if (this.authorizedGeneration === generation && this.userAuthorised !== undefined) return;
+    if (this.verifyingGeneration === generation) return;
+
+    this.userAuthorised = undefined;
+    this.authorizedGeneration = null;
+    this.verifyingGeneration = generation;
+    const sequence = ++this.verificationSequence;
+    const request = this.getActivities(ActivityService.DUMMY_CASE_REFERENCE);
+    if (!request) {
+      this.verifyingGeneration = null;
+      return;
+    }
+    request.subscribe(
+      () => this.finishVerification(generation, sequence, true),
+      error => this.finishVerification(generation, sequence, ![401, 403].includes(error.status)),
+      () => {
+        if (sequence === this.verificationSequence && this.verifyingGeneration === generation) {
+          this.verifyingGeneration = null;
+        }
+      }
+    );
+  }
+
+  private finishVerification(generation: number, sequence: number, authorized: boolean): void {
+    if (sequence !== this.verificationSequence) return;
+    this.verifyingGeneration = null;
+    if (generation !== CurrentUserService.getTransientGeneration(this.sessionStorageService)) return;
+    this.authorizedGeneration = generation;
+    this.userAuthorised = authorized;
   }
 
   private activityUrl(): string {
