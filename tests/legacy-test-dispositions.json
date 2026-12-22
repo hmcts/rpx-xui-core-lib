@@ -5246,7 +5246,7 @@
             "active": 12,
             "skipped": 0
           },
-          "rationale": "Ten exact source cases map to required Core service contracts, including the explicit welsh-required=N plus external-only=Y combination. Two remain partial: the construction smoke case and the required-Welsh filter combined with source defaults."
+          "rationale": "Eleven exact source cases map to required Core service contracts, including PARTY with welsh-required=Y and external-only=N. The construction smoke case remains partial."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
@@ -59935,10 +59935,10 @@
               "sourceScenario": "should retrieve the Case Flags reference data for the given service ID, flag type, and Welsh language versions required",
               "sourceLine": 114,
               "coreIds": [
-                "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+                "Case flag reference data migration contract requests Welsh party flags without external-only filtering and returns FlagDetails"
               ],
-              "status": "partial",
-              "note": "Core proves welsh-required=Y with extra CASE and external-only filters; source defaults to PARTY and external-only=N."
+              "status": "mapped",
+              "note": "Core asserts the source combination of PARTY, welsh-required=Y and external-only=N with the exact GET URL and returned FlagDetails."
             },
             {
               "sourceScenario": "should retrieve the Case Flags reference data for the given service ID and Welsh language versions not required",
@@ -60028,6 +60028,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag reference data migration contract requests Welsh party flags without external-only filtering and returns FlagDetails"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails"
         },
         {
@@ -60043,7 +60047,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Ten source cases map to required Core service contracts, including the exact service-ID-only and Welsh-disabled/external-only requests. Two cases remain partial: constructor smoke and required-Welsh with source-default filters.",
+      "rationale": "Eleven source cases map to required Core service contracts, including the exact PARTY, Welsh-required and external-only=N request. Constructor smoke remains partial.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
         "tests/editor/case-flag-refdata-service.spec.ts",
@@ -60057,7 +60061,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Welsh-required source case uses PARTY and external-only=N; Core currently asserts the Y value with different additional filters.",
         "The constructor smoke case is not a distinct behavior contract."
       ]
     },

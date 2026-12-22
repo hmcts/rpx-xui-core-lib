@@ -3658,6 +3658,7 @@
           "Case flag reference data migration contract looks up service names and case types using their established query keys",
           "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters",
           "Case flag reference data migration contract requests party flags without Welsh requirement or external-only filtering when omitted",
+          "Case flag reference data migration contract requests Welsh party flags without external-only filtering and returns FlagDetails",
           "Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails",
           "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
           "Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled",
