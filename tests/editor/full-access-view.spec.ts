@@ -20,7 +20,7 @@ import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib
 import { Activity, ActivityPollingService, ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
 import { AlertService } from '@hmcts/rpx-xui-core-lib/case/feedback';
 import { ErrorNotifierService, NavigationNotifierService } from '@hmcts/rpx-xui-core-lib/case/feedback/state';
-import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CurrentUserService, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { ConvertHrefToRouterService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/convert-href-to-router.service';
 import { LinkedCasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/services';
 import { CaseFlagStateService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/case-flag-state.service';
@@ -63,6 +63,12 @@ async function configureViewer(caseDetails: CaseView, options: ViewerFixtureOpti
   const announceError = vi.fn((value: unknown) => errors.next(value));
   const activity = new Subject();
   const language = options.welshLabels ? 'cy' : 'en';
+  let storedUserDetails: string | null = null;
+  const sessionStorage = {
+    getItem: (key: string) => key === 'userDetails' ? storedUserDetails : null,
+    setItem: (key: string, value: string) => { if (key === 'userDetails') storedUserDetails = value; },
+    removeItem: (key: string) => { if (key === 'userDetails') storedUserDetails = null; }
+  };
   // Retained viewer/payment integration is outside this viewer-only fixture; real viewer children stay compiled.
   TestBed.overrideModule(MediaViewerModule, { set: { imports: [], declarations: [], exports: [], providers: [] } });
   await TestBed.configureTestingModule({
@@ -95,7 +101,7 @@ async function configureViewer(caseDetails: CaseView, options: ViewerFixtureOpti
       { provide: DraftService, useValue: { deleteDraft: vi.fn() } },
       { provide: NavigationNotifierService, useValue: { announceNavigation: vi.fn() } },
       { provide: ConvertHrefToRouterService, useValue: { getHrefMarkdownLinkContent: () => of('Default'), callAngularRouter: vi.fn() } },
-      { provide: SessionStorageService, useValue: { getItem: () => options.activityEnabled ? '{}' : null, removeItem: vi.fn() } },
+      { provide: SessionStorageService, useValue: sessionStorage },
       { provide: LinkedCasesService, useValue: { resetLinkedCaseData: vi.fn() } },
       { provide: CaseFlagStateService, useValue: { resetInitialCaseFlags: vi.fn() } }
     ]
@@ -103,8 +109,15 @@ async function configureViewer(caseDetails: CaseView, options: ViewerFixtureOpti
   const activityService = options.activityEnabled ? TestBed.inject(ActivityService) : undefined;
   const http = TestBed.inject(HttpTestingController);
   if (activityService) {
+    CurrentUserService.writeUserInfo(TestBed.inject(SessionStorageService), {
+      id: 'viewer-user', token: 'Bearer viewer-token', forename: 'Synthetic', surname: 'Viewer',
+      email: 'viewer@example.invalid', active: true, roles: []
+    });
+    expect(storedUserDetails).not.toContain('viewer-token');
     activityService.verifyUserIsAuthorized();
-    http.expectOne('/activity/cases/0/activity').flush([]);
+    const authorization = http.expectOne('/activity/cases/0/activity');
+    expect(authorization.request.headers.get('Authorization')).toBe('Bearer viewer-token');
+    authorization.flush([]);
   }
   return {
     errors,
