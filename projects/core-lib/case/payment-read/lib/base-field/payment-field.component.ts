@@ -1,4 +1,4 @@
-import { AbstractAppConfig, SessionStorageService, safeJsonParse } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { AbstractAppConfig, CurrentUserService, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { AbstractFieldReadComponent } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 
 export abstract class PaymentField extends AbstractFieldReadComponent {
@@ -26,9 +26,7 @@ export abstract class PaymentField extends AbstractFieldReadComponent {
     }
 
     public getUserRoles() {
-        // Preserve the Toolkit payment return values for arbitrary stored user data.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const userDetails = safeJsonParse<any>(this.sessionStorage.getItem('userDetails'), null);
+        const userDetails = CurrentUserService.readUserInfo(this.sessionStorage);
         if (!userDetails || !userDetails.hasOwnProperty('roles')) {
             return [];
         }
@@ -36,12 +34,10 @@ export abstract class PaymentField extends AbstractFieldReadComponent {
     }
 
     public getUserEmail() {
-        // Preserve the Toolkit payment return values for arbitrary stored user data.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const userDetails = safeJsonParse<any>(this.sessionStorage.getItem('userDetails'), null);
-        if (!userDetails || !userDetails.hasOwnProperty('sub')) {
+        const userDetails = CurrentUserService.readUserInfo(this.sessionStorage);
+        if (!userDetails || !userDetails.hasOwnProperty('email')) {
             return '';
         }
-        return userDetails.sub;
+        return userDetails.email;
     }
 }
