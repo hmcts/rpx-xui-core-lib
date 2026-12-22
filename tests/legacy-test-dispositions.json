@@ -2202,8 +2202,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "supporting",
+          "rationale": "Current Toolkit source has no test cases in this file; it exports the aWizardPage fixture used by case-edit-submit. The current-source overlay records it as supporting, with no Core behavior mapping needed.",
+          "sourceSpecSha256": "eb766457fa43b0581a65dfc688cc487ffc5385964e5d780c1f8b36744aeca311",
+          "caseInventory": {
+            "active": 0,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
