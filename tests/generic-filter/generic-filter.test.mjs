@@ -337,6 +337,20 @@ test('conditional fields toggle disabled state, required validators, location re
   assert.deepEqual(component.form.get('person.email').errors, { required: true });
 });
 
+test('person input activates the specific-person radio choice', () => {
+  const person = makeField('find-person', 'person', {
+    enableCondition: 'selectPerson=Specific person',
+    radioSelectionChange: 'selectPerson=Specific person',
+  });
+  const { component } = fixture([
+    makeField('radio', 'selectPerson'), person,
+  ], {}, setting({ selectPerson: ['All'] }));
+
+  assert.equal(component.form.get('selectPerson').value, 'All');
+  component.inputChanged(person);
+  assert.equal(component.form.get('selectPerson').value, 'Specific person');
+});
+
 test('template condition checks do not emit form changes that clear the submitted state', () => {
   const location = makeField('find-location', 'venue', { enableCondition: 'scope=search' });
   const person = makeField('find-person', 'person', { showCondition: 'scope=search' });
