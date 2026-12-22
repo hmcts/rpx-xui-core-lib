@@ -1,7 +1,7 @@
 import { Inject, Injectable, Optional, InjectionToken } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
-import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
+import { SessionStorageService, scrubStoredCredentials } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 
 export type SessionJsonErrorLogger = (error: unknown) => void;
 
@@ -37,6 +37,9 @@ export class SessionStorageGuard implements CanActivate {
       parsed = null;
     }
     if (parsed !== null) {
+      if (typeof parsed === 'object' && !Array.isArray(parsed)) {
+        scrubStoredCredentials(this.sessionStorageService, 'userDetails', parsed);
+      }
       return true;
     }
 

@@ -4,11 +4,9 @@ import { SessionStorageGuard as EditorSessionStorageGuard } from '../../projects
 
 describe('SessionStorageGuard', () => {
   it('allows navigation when user details are absent or valid JSON', () => {
-    const profile = JSON.stringify({
-      id: 'user-1', token: 'synthetic-test-token', sub: 'synthetic-caseworker@example.invalid'
-    });
+    const profile = JSON.stringify({ id: 'user-1' });
     const storage = {
-      getItem: vi.fn().mockReturnValueOnce(null).mockReturnValueOnce(profile),
+      getItem: vi.fn().mockReturnValueOnce(null).mockReturnValue(profile),
       setItem: vi.fn()
     };
     const router = { navigate: vi.fn() };
@@ -17,6 +15,37 @@ describe('SessionStorageGuard', () => {
     expect(guard.canActivate()).toBe(true);
     expect(guard.canActivate()).toBe(true);
     expect(storage.setItem).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('removes legacy credentials before allowing navigation without losing roles or assignments', () => {
+    let stored = JSON.stringify({
+      id: 'user-1', token: 'synthetic-test-token', sub: 'synthetic-subject',
+      roles: ['caseworker'], roleAssignmentInfo: [{ jurisdiction: 'IA' }]
+    });
+    const storage = {
+      getItem: vi.fn(() => stored),
+      setItem: vi.fn((_key: string, value: string) => { stored = value; })
+    };
+    const router = { navigate: vi.fn() };
+
+    expect(new SessionStorageGuard(storage as never, router as never).canActivate()).toBe(true);
+    expect(storage.setItem).toHaveBeenCalledExactlyOnceWith('userDetails', JSON.stringify({
+      id: 'user-1', roles: ['caseworker'], roleAssignmentInfo: [{ jurisdiction: 'IA' }]
+    }));
+    expect(stored).not.toContain('synthetic-test-token');
+    expect(stored).not.toContain('synthetic-subject');
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('does not allow navigation when legacy credentials cannot be removed', () => {
+    const storage = {
+      getItem: vi.fn(() => JSON.stringify({ id: 'user-1', token: 'synthetic-test-token' })),
+      setItem: vi.fn(() => { throw new Error('storage write failed'); })
+    };
+    const router = { navigate: vi.fn() };
+
+    expect(() => new SessionStorageGuard(storage as never, router as never).canActivate()).toThrow('storage write failed');
     expect(router.navigate).not.toHaveBeenCalled();
   });
 

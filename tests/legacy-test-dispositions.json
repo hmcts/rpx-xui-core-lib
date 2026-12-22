@@ -6260,8 +6260,8 @@
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
-              "disposition": "partial",
-              "rationale": "Four source assertions are linked to required Core contracts. The stored-profile cleanup is deferred pending an owner-approved migration of callers, and Core still accepts existing non-object JSON.",
+              "disposition": "mapped",
+              "rationale": "All five active source assertions have required Core guard contracts, including removal of legacy credentials. Core still accepts existing non-object JSON; consumer adoption remains pending.",
               "sourceSpecSha256": "6ce0a3e8b3163f30bb2eb703425459082d41dec9faae15ef6d345b4f0c3af525",
               "caseInventory": {
                 "active": 5,
@@ -27787,9 +27787,11 @@
             {
               "sourceScenario": "removes sensitive fields left in session storage by an older app version",
               "sourceLine": 30,
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "Core defers this rewrite while ActivityService and PaymentField still read the stored token and subject. Cleanup requires the session capability owners to agree the caller migration and storage-write failure behavior."
+              "coreIds": [
+                "SessionStorageGuard removes legacy credentials before allowing navigation without losing roles or assignments"
+              ],
+              "status": "mapped",
+              "note": "Core removes legacy credentials before activation while retaining roles and assignments. Activity uses the transient token, Payment reads email, and a failed storage rewrite rejects activation."
             },
             {
               "sourceScenario": "should log via injected logger and navigate to custom route on invalid JSON",
@@ -27819,6 +27821,14 @@
         },
         {
           "lane": "editorUnit",
+          "id": "SessionStorageGuard removes legacy credentials before allowing navigation without losing roles or assignments"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard does not allow navigation when legacy credentials cannot be removed"
+        },
+        {
+          "lane": "editorUnit",
           "id": "SessionStorageGuard redirects malformed user details without logging the stored value"
         },
         {
@@ -27830,7 +27840,7 @@
         "@hmcts/rpx-xui-core-lib/case/session-guard"
       ],
       "disposition": "redesign",
-      "rationale": "Four current source outcomes remain linked to required Core contracts. Core retains its existing non-object JSON navigation behavior, rejects JSON null, and provides sanitized diagnostics on malformed JSON. Stored-profile cleanup is deferred until its dependent callers and failure behavior are agreed.",
+      "rationale": "All five current source outcomes link to required Core guard contracts. Core removes legacy credentials before activation, retains its existing non-object JSON navigation behavior, rejects JSON null, and provides sanitized diagnostics on malformed JSON. Activity and Payment use the migrated session APIs; consumer acceptance remains pending.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts#L30-L35",
@@ -27846,7 +27856,7 @@
       "gaps": [
         "Core's sanitized structured logging is intentionally safer than the source logger behavior; owner acceptance remains pending.",
         "Toolkit now rejects arrays and primitive JSON as an invalid stored profile. Core retains acceptance for parsed non-null JSON without rewriting non-object values. Aligning those navigation rules requires a session capability-owner decision.",
-        "Core deliberately leaves the stored profile intact while its activity and payment callers still depend on the stored token and subject. Session capability owners must approve caller migration and storage-write failure behavior before enabling cleanup."
+        "Application owners must verify Activity transient-token and Payment email behavior against real consumer sessions before acceptance."
       ]
     },
     {

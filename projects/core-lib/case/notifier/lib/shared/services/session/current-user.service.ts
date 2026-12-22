@@ -5,6 +5,7 @@ import type { UserDetails } from '../../domain/user/user-details.model';
 import type { UserInfo } from '../../domain/user/user-info.model';
 import { safeJsonParse } from '../../json-utils';
 import { SessionStorageService } from './session-storage.service';
+import { scrubStoredCredentials } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 
 /** The session holds UserInfo and non-sensitive UserDetails fields under the legacy key. */
 export const USER_INFO_SESSION_KEY = 'userDetails';
@@ -78,9 +79,7 @@ export class CurrentUserService {
   /** Remove sensitive fields left by an older app version without changing the user record. */
   public static scrubStoredUserInfo(storage: Pick<Storage, 'getItem' | 'setItem'>): void {
     const stored = CurrentUserService.parseStoredCurrentUser(storage.getItem(USER_INFO_SESSION_KEY));
-    if (stored && ['token', 'iss', 'ssoProvider', 'sub', 'subname'].some((field) => field in stored)) {
-      storage.setItem(USER_INFO_SESSION_KEY, JSON.stringify(CurrentUserService.toSessionUserInfo(stored)));
-    }
+    if (stored) scrubStoredCredentials(storage, USER_INFO_SESSION_KEY, stored);
   }
 
   /** Persist identity, permissions, assignments, and timeout in one session record. */
