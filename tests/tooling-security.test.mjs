@@ -32,6 +32,7 @@ async function fixture(/** @type {import('node:test').TestContext} */ t) {
 
 test('only the reviewed dependency parents receive pinned resolutions', () => {
   const manifest = require('../package.json');
+  const installedVersion = name => JSON.parse(fs.readFileSync(new URL(`../node_modules/${name}/package.json`, import.meta.url), 'utf8')).version;
   assert.equal(manifest.devDependencies.eslint, '10.17.0');
   assert.equal(manifest.devDependencies['typescript-eslint'], '8.77.0');
   assert.equal(require('typescript-eslint/package.json').version, '8.77.0');
@@ -71,7 +72,8 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'mermaid@npm:11.17.2/katex': '0.19.1',
     'exceljs@npm:4.4.0/uuid': '11.1.1',
     'exceljs@npm:4.4.0/unzipper': '0.12.5',
-    'beasties@npm:0.3.5/css-what': '8.1.0',
+    'hono@npm:^4.11.4': '4.13.26',
+    'beasties@npm:0.3.5': 'npm:beasties@0.5.7',
     'css-select@npm:5.2.2/css-what': '8.1.0',
     'css-select@npm:6.0.0/css-what': '8.1.0',
     // Keep the patched body-parser floor scoped to the tested Express 5.3 server cohort.
@@ -91,9 +93,13 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.21');
   const htmlParser = createRequire(require.resolve('node-html-parser'));
   const beasties = createRequire(require.resolve('beasties'));
+  assert.equal(installedVersion('node-html-parser'), '9.0.22');
+  assert.equal(installedVersion('beasties'), '0.5.7');
+  assert.equal(installedVersion('hono'), '4.13.26');
   assert.equal(htmlParser('css-what/package.json').version, '8.1.0');
   assert.equal(beasties('css-what/package.json').version, '8.1.0');
-  assert.equal(createRequire(beasties.resolve('css-select'))('css-what/package.json').version, '8.1.0');
+  assert.equal(installedVersion('css-select'), '7.0.0');
+  assert.equal(installedVersion('domutils'), '4.1.2');
   assert.equal(require(pacote.resolve('tar/package.json')).version, '8.1.12');
   assert.equal(packageJson('glob/package.json').version, '14.0.9');
   const cache = createRequire(pacote.resolve('cacache'));
