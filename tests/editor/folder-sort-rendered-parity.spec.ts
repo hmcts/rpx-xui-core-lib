@@ -41,7 +41,7 @@ describe('Case-file folder sort rendered menu', () => {
     fixture.componentInstance.sortAscending.subscribe(ascending);
     fixture.componentInstance.sortDescending.subscribe(descending);
 
-    const buttons = [...overlayContainer.getContainerElement().querySelectorAll<HTMLButtonElement>('.overlay-menu__item')];
+    const buttons = Array.from(overlayContainer.getContainerElement().querySelectorAll<HTMLButtonElement>('.overlay-menu__item'));
     expect(buttons.map(button => button.textContent?.trim())).toEqual([
       'A to Z ascending', 'Z to A descending', 'Recent first', 'Oldest first'
     ]);
