@@ -2923,6 +2923,8 @@ test('Toolkit current flag translation maps all six form fields and their length
   const advances = 'Case flag translation form lets comment translation advance with unused overlength Other descriptions';
   const restoreId = 'Case flag translation form restores the selected flag translations and balances the parent journey page';
   const allSix = 'Case flag translation form covers all six translation fields and the 200 character boundary';
+  const renderedFour = 'Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200';
+  const renderedStatus = 'Case flag translation form renders and validates both status reason translation inputs';
 
   assert.deepEqual([record?.disposition, record?.sourceSpecSha256, record?.caseInventory],
     ['mapped', hash, { active: 10, skipped: 0 }]);
@@ -2936,7 +2938,9 @@ test('Toolkit current flag translation maps all six form fields and their length
   assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 104)?.coreIds, [hides, advances]);
   assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 111)?.coreIds, [hides]);
   assert.deepEqual(source?.caseMappings.filter(item => [118, 126].includes(item.sourceLine)).map(item => item.coreIds), [[restoreId], [restoreId]]);
-  assert.deepEqual(source?.caseMappings.filter(item => [137, 146, 210].includes(item.sourceLine)).map(item => item.coreIds), [[allSix], [allSix], [allSix]]);
+  assert.deepEqual(source?.caseMappings.filter(item => [137, 146, 210].includes(item.sourceLine)).map(item => item.coreIds), [
+    [allSix], [allSix, renderedFour, renderedStatus], [allSix]
+  ]);
   assert.ok([restoreId, allSix].every(id => group?.core.some(contract => contract.lane === 'editorUnit' && contract.id === id)));
   assert.ok([hides, advances, restoreId, allSix].every(id => inventory.editorUnit.required.includes(id)));
   assert.ok([hides, advances, restoreId, allSix].every(id => required.includes(id)));

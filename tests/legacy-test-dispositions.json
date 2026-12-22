@@ -30358,9 +30358,11 @@
               "sourceLine": 146,
               "status": "mapped",
               "coreIds": [
-                "Case flag translation form covers all six translation fields and the 200 character boundary"
+                "Case flag translation form covers all six translation fields and the 200 character boundary",
+                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200",
+                "Case flag translation form renders and validates both status reason translation inputs"
               ],
-              "note": "The Core rendered contract sets all six fields to 201 characters and verifies each field is rejected."
+              "note": "Core coverage combines validation state for all six fields with rendered character-limit errors for the four description/comment fields and rendered errors for both status-reason fields."
             },
             {
               "sourceScenario": "should not show an error message for any textarea input equalling a 200-character limit",
