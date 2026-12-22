@@ -112,6 +112,49 @@ describe('Toolkit write-complex component parity', () => {
       .toEqual(['first', 'empty']);
   });
 
+  it('renders distinct Address child values and labels while retaining missing siblings', async () => {
+    const children = [
+      child('AddressLine1', { label: 'Line 1', value: undefined }),
+      child('AddressLine2', { label: 'Line 2', value: undefined }),
+      child('AddressPostcode', { label: 'Post code', value: undefined })
+    ];
+    children[2].field_type = {
+      id: 'Postcode', type: 'Complex',
+      complex_fields: [
+        child('PostcodeCity', { label: 'City', value: undefined }),
+        child('PostcodeCountry', { label: 'Country', value: undefined })
+      ]
+    };
+    const postcode = { PostcodeCity: 'London', PostcodeCountry: 'UK' };
+    const field = complexField(children, { id: 'SomeFieldId', label: 'Complex Field', typeId: 'IAmVeryComplex', value: {
+      AddressLine1: 'Flat 9', AddressLine2: '111 East India road', AddressPostcode: postcode
+    } });
+    const fixture = await mount(field);
+    const writer = fixture.debugElement.query(By.directive(WriteComplexFieldComponent))
+      .componentInstance as WriteComplexFieldComponent;
+    const rendered = fixture.debugElement.queryAll(By.directive(FieldWriteStub))
+      .map(item => item.componentInstance.caseField as CaseField);
+
+    expect(rendered.map(item => ({ id: item.id, label: item.label, context: item.display_context,
+      type: item.field_type, value: item.value })))
+      .toEqual(children.map(item => ({
+        id: item.id, label: item.label, context: 'OPTIONAL', type: item.field_type,
+        value: field.value[item.id as keyof typeof field.value]
+      })));
+    expect(writer.complexGroup.get('AddressPostcode')?.value).toEqual(postcode);
+    expect(writer.complexGroup.value).toEqual(field.value);
+
+    const missing = complexField(children.map(item => child(item.id, { label: item.label, value: undefined })),
+      { typeId: 'AddressUK', value: { AddressLine1: 'Flat 9' } });
+    TestBed.resetTestingModule();
+    const missingFixture = await mount(missing);
+    const missingRows = missingFixture.debugElement.queryAll(By.directive(FieldWriteStub))
+      .map(item => item.componentInstance.caseField as CaseField);
+    expect(missingRows.map(item => item.id)).toEqual(['AddressLine1', 'AddressLine2', 'AddressPostcode']);
+    expect(missingRows.map(item => item.label)).toEqual(children.map(item => item.label));
+    expect(missingRows.map(item => item.value)).toEqual(['Flat 9', undefined, undefined]);
+  });
+
   it('reuses an existing child control and registers a new child control', async () => {
     const existing = child('existing', { value: 'preserved value' });
     const fixture = await mount(complexField([existing]));

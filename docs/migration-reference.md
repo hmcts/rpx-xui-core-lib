@@ -806,11 +806,11 @@ A rich-text field inside a collection takes its accessible name from the owning 
 
 Core allows ArrowUp and ArrowDown for autocomplete navigation, Home and End for caret movement, Delete for forward deletion, and Escape for closing the suggestion panel. CommonLib's pinned guard blocked these keys and prevented their browser defaults. Core continues to reject numeric input. This intentional compatibility improvement has unit and Chromium evidence; consuming applications still need to verify their autocomplete keyboard behavior.
 
-### Current source, consumer and profile refresh — 2026-12-21 15:18 UTC
+### Recorded source, consumer and profile refresh — 2026-12-21 15:18 UTC
 
-Fetched source and consumer refs were checked against the exact profile files before refreshing the compatibility fixtures. The fixtures now bind to the current Webapp, Manage Organisations, Approve Org and Toolkit sources; the Core source projection binds to the exact #490 candidate, while the Core master row remains separate. The Angular 22 synthetic cohort pins AO #1312's current head and its own immutable package/lock snapshot.
+This table records the frozen validation state at 2026-12-21 15:18 UTC. Fetched source and consumer refs were checked against the exact profile files at that time. The fixtures bound to those Webapp, Manage Organisations, Approve Org and Toolkit revisions; the Core source projection bound to the exact #490 candidate, while the Core master row remained separate. The Angular 22 synthetic cohort pinned AO #1312's then-current head and its own immutable package/lock snapshot.
 
-| Repository or cohort | Exact source/head | Current state relevant to migration |
+| Repository or cohort | Exact source/head at refresh | State relevant to migration at refresh |
 | --- | --- | --- |
 | Core master | `e274d8ff3fcd0fecb36bbce61c661dd1daff7d3d` | Package metadata is public `0.1.0-alpha.1` with `next` tag; npm lookup returned E404, so there is no published artifact yet. No current Webapp, AO or MO master declares Core. Draft #480 carries the dual Angular 20.3/22.3 peer ranges and still requires owner review. |
 | Core candidate | `77b933abec261188b32c95bc1fac9258e7b8c91c` (#490) | Current profile source for the Case Flag candidate stacked on #489/#480. Hosted build is pending; not a release artifact. |
@@ -824,3 +824,7 @@ Fetched source and consumer refs were checked against the exact profile files be
 The refreshed strict `node scripts/check-compatibility.mjs --current` matrix completed all six profiles and correctly returned `blocked` (exit 1). It tested Core source `77b933abec261188b32c95bc1fac9258e7b8c91c` and package archive SHA-256 `8e315a9b11add8d53027566560c5cb753e89640ecc95308d8bc24ad66d2a3e5c`; report SHA-256 `6fe8b232e45c2f1f7d2ed3034389e6ef6b797a5d5c840e523d1e18554a55c365`. All native Yarn commands exited zero, but every profile failed the strict clean/immutable peer check. Canonical Translation class identity failed for Core, Webapp, AO and MO; the MC API profile remains derived from the Webapp root and has no independent identity probe. AO adds an Angular Router 20.3.35 versus NgRx Router Store 21 peer diagnostic. The known CCPay, Zone/Angular, Markdown, provider, Media Viewer/Translation and ngx-editor cohort differences remain visible. This matrix is not consumer adoption or release approval.
 
 Dexie has moved forward in both Angular 22 preview locks: the previous AO/MO lock selections were 4.4.5/4.4.6 and are now 4.4.7; their declared range remains `^4.4.4`, which admits 4.4.7. Core's dependency remains exact `4.4.7`. No change lowers the Core version or rewinds either lock.
+
+### Core source projection prepared for age-gate cleanup — 2026-12-22
+
+The Core compatibility profile in this candidate now pins `93f1fe8cd3f4b295a80e9c73345f82c7c692b042`, the unmerged no-preapproval cleanup commit based on master `3b709d3c61554e676d07bf38f243ac7bedb9f7b3`. Its recorded `.yarnrc.yml`, `package.json` and `yarn.lock` hashes come from that exact commit. This prepares a current dependency-graph comparison; it does not turn the historical #490 matrix receipt above into evidence for the cleaned graph. Recheck the pin if the cleanup branch is merged or changed before the final strict matrix and full-suite validation.

@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/hmcts/rpx-xui-translation.git",
-  "upstreamCommit": "06c3ca5ceb1f3d1e2d99f055fde7c58d19c9847f",
-  "status": "prospective facade candidate based on Translation PR #111 with a peer range for current Core preview and selected prerelease; unmerged and unpublished",
+  "upstreamCommit": "091e73c2b71284648d9893eca1c4ac76dd288b18",
+  "status": "prospective facade at Translation PR #111 head with a peer range for current Core preview and selected prerelease; unmerged and unpublished",
   "corePeerRange": "0.0.0 || ^0.1.0-alpha.1",
   "files": {
     "LICENCE": "2dfcf3934777a2c65fe3e19907ea91cdfacb28fca5d811bdd2032d82f958a460",

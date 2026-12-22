@@ -505,6 +505,7 @@ pagination|HMCTS contract pagination caps the visible page window at maxSize
 pagination|HMCTS contract pagination exposes first, middle and final ranges
 pagination|HMCTS contract display flags preserve multi-page navigation independently
 pagination|HMCTS contract pagination reports the corrected page after its list shrinks
+pagination|HMCTS pagination keeps its page when displays toggle and corrects it after the list shrinks
 task-lookups|SearchWorkType waits for the minimum term and prevents numeric input
 task-lookups|work-type empty results recover to a new keyboard selection
 task-lookups|SearchWorkType supports Home, End and Delete while editing

@@ -3,7 +3,7 @@
   "profiles": {
     "core": {
       "id": "core",
-      "gitHead": "77b933abec261188b32c95bc1fac9258e7b8c91c",
+      "gitHead": "93f1fe8cd3f4b295a80e9c73345f82c7c692b042",
       "manager": "4.17.1",
       "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/b0ece3cc769d06849543dc7051466ca9be0353f5/.yarn/releases/yarn-4.17.1.cjs",
       "manager_sha256": "471ffb15e0523663865bbf46a69e7d157ecf532412eb436c48dfab6e3f2abe88",
@@ -687,7 +687,7 @@
     },
     "core-angular22": {
       "id": "core-angular22",
-      "gitHead": "77b933abec261188b32c95bc1fac9258e7b8c91c",
+      "gitHead": "93f1fe8cd3f4b295a80e9c73345f82c7c692b042",
       "cohort_gitHead": "1de257ed5d4b77bf7489884b18107a645b5e9b19",
       "manager": "4.19.0",
       "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
@@ -817,13 +817,13 @@
   "sources": {
     "core": {
       "repository": "hmcts/rpx-xui-core-lib",
-      "gitHead": "77b933abec261188b32c95bc1fac9258e7b8c91c",
+      "gitHead": "93f1fe8cd3f4b295a80e9c73345f82c7c692b042",
       "files": {
         ".yarn/releases/yarn-4.19.0.cjs": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
-        ".yarnrc.yml": "c6a01dae01c57293f4334ef6756828d2acb7e693e130d050a80a2cfbdb7b2c9b",
-        "package.json": "9567f82d16b67400f5038b00d1d5c917522159bac6303172655d785c5c286542",
+        ".yarnrc.yml": "7c683531a08f8495857cead3df3d6ab904b83dbbedeba62a81481b75d27bde6f",
+        "package.json": "8e59a0fb1dda098b7be0d50fecd64b1d865f35ffa208becbd5c8d11b48303827",
         "projects/core-lib/ng-package.json": "0f084d278c9868f7d76bf3d92495517bcc0167ef56e30acfbb547a134bffd9eb",
-        "yarn.lock": "75a02c028da991eca83d3f53fcd728cfa227f79d5cac644a0e3156632f140a3b"
+        "yarn.lock": "b31b8bdad5b330353f4af62d189f8a5d9c0a83d8d60a299f66f2272d0c6a2d95"
       }
     },
     "rpx-xui-webapp": {

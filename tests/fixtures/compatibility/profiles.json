@@ -508,7 +508,7 @@
   },
   "core": {
     "id": "core",
-    "gitHead": "77b933abec261188b32c95bc1fac9258e7b8c91c",
+    "gitHead": "93f1fe8cd3f4b295a80e9c73345f82c7c692b042",
     "manager": "4.17.1",
     "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/b0ece3cc769d06849543dc7051466ca9be0353f5/.yarn/releases/yarn-4.17.1.cjs",
     "manager_sha256": "471ffb15e0523663865bbf46a69e7d157ecf532412eb436c48dfab6e3f2abe88",
@@ -691,7 +691,7 @@
   },
   "core_angular22": {
     "id": "core-angular22",
-    "gitHead": "77b933abec261188b32c95bc1fac9258e7b8c91c",
+    "gitHead": "93f1fe8cd3f4b295a80e9c73345f82c7c692b042",
     "cohort_gitHead": "1de257ed5d4b77bf7489884b18107a645b5e9b19",
     "manager": "4.19.0",
     "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
