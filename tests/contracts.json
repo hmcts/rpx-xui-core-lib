@@ -8116,7 +8116,8 @@
       "Angular 22 Core DateTimePicker rendered contracts keeps an impossible typed date unnormalized through focus-out",
       "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value",
       "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload",
-      "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers"
+      "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers",
+      "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached"
     ]
   },
   "cookieBannerUnit": {

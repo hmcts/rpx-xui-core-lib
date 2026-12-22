@@ -6287,7 +6287,8 @@
           "Linked case reason label rendering migration contract renders an unknown outgoing reason as undefined",
           "Linked case reason label rendering migration contract renders an empty outgoing reason as undefined",
           "Linked case reason label rendering migration contract renders an unknown incoming reason as undefined",
-          "Linked case reason label rendering migration contract renders an empty incoming reason as undefined"
+          "Linked case reason label rendering migration contract renders an empty incoming reason as undefined",
+          "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached"
         ],
         "package": [
           "package.search-results-installed"
