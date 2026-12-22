@@ -7024,6 +7024,7 @@ test('Toolkit LabelField pins current form-helper semantics without awarding par
   ];
   const formId = prefix + 'keeps disabled form-only label text literal through repeated language switches';
   const contextId = prefix + 'keeps template links but renders interpolated Markdown as literal text';
+  const plainId = 'CaseHeader standalone rendering parity renders the configured title through the real Markdown child';
 
   assert.deepEqual([current?.disposition, current?.caseInventory, current?.sourceSpecSha256],
     ['partial', { active: 3, skipped: 0 }, digest]);
@@ -7031,14 +7032,17 @@ test('Toolkit LabelField pins current form-helper semantics without awarding par
   assert.ok(legacy?.runner.endsWith(revision));
   assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), [
     [82, 'keeps event document links when switching languages with a helper value only in the form', 'partial', [formId]],
-    [124, 'Should render a table with the field label in the markdown tag in the header', 'partial', [contextId]],
+    [124, 'Should render a table with the field label in the markdown tag in the header', 'mapped', [plainId]],
     [140, 'Should render label after substitution of fields in label', 'mapped', [contextId]],
   ]);
-  assert.deepEqual(group?.core.map(item => item.id), [contextId, formId]);
+  assert.deepEqual(group?.core.map(item => item.id), [plainId, contextId, formId]);
   assert.ok(group?.gaps.some(item => /Raw form-helper anchor activation/.test(item)));
   const feature = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
   assert.ok([...additiveIds, formId].every(id =>
     requiredSpecs.includes(id) && inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  const caseHeader = mapping.features.find(item => item.feature === 'Toolkit CaseHeader standalone rendering');
+  assert.ok(requiredSpecs.includes(plainId) && inventory.editorUnit.required.includes(plainId)
+    && caseHeader?.contracts.editorUnit.includes(plainId));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

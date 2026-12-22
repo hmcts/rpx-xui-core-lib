@@ -58850,10 +58850,10 @@
             {
               "sourceScenario": "Should render a table with the field label in the markdown tag in the header",
               "coreIds": [
-                "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
+                "CaseHeader standalone rendering parity renders the configured title through the real Markdown child"
               ],
-              "status": "partial",
-              "note": "Core renders and sanitizes an actual substituted label; it does not isolate the plain, non-substituted label content assertion.",
+              "status": "mapped",
+              "note": "Core's CaseHeader host mounts the real LabelField and Markdown child with a plain title, then asserts both child content and rendered text. The source only checks the plain LabelField content binding.",
               "sourceContext": "LabelFieldComponent without label substitution",
               "sourceLine": 124
             },
@@ -58873,6 +58873,10 @@
       "core": [
         {
           "lane": "editorUnit",
+          "id": "CaseHeader standalone rendering parity renders the configured title through the real Markdown child"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text"
         },
         {
@@ -58884,10 +58888,11 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "The current Toolkit spec has one directly mapped context-substitution case and two partial cases. Three Core cached-initialization contracts provide additional local regression coverage.",
+      "rationale": "The pinned Toolkit spec maps plain LabelField rendering through the real CaseHeader child and context substitution through the direct LabelField host; raw document-anchor activation remains partial. Three Core cached-initialization contracts provide additional local regression coverage.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
         "tests/editor/markdown-rendered-probe.spec.ts",
+        "tests/editor/case-header-parity.spec.ts",
         "tests/contracts.json",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
@@ -58899,7 +58904,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Plain non-substituted LabelField output is not isolated in the current Core rendered contract.",
         "Raw form-helper anchor activation and deployed document-link behavior remain separate from Core’s literal interpolation contract."
       ]
     },
