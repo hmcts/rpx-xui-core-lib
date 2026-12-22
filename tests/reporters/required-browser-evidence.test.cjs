@@ -353,6 +353,9 @@ advanced-filter|advanced filter conditional detail becomes required only when en
 advanced-filter|advanced filter conditional detail follows its controlling radio visibility
 advanced-filter|advanced filter conditional submission persists its controlling value with the detail
 advanced-filter|advanced filter grouped skills are restricted to the selected service
+advanced-filter|advanced filter grouped skills include every selected service
+advanced-filter|advanced filter person mode and role changes clear the selected person
+advanced-filter|advanced filter service changes restore defaults and clear dependent person state
 advanced-filter|advanced filter nested skills retain selected identity when a service is added
 advanced-filter|advanced filter session persistence restores a changed selection after reload
 advanced-filter|advanced filter replays session settings after reload and clears the displayed stream

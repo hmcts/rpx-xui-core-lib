@@ -261,7 +261,7 @@
       "Reset restores checkbox, location and service arrays from the configured defaults before reapplying",
       "Reset still empties the work-type form array even when a work-type default is configured",
       "copyFields may return a replacement FormGroup used for Apply and edits",
-      "conditional fields toggle required validators, location reset and radio activation",
+      "conditional fields toggle disabled state, required validators, location reset and radio activation",
       "All locations can be applied without a selection and search restores location validation",
       "nested skill checkbox selection maps back to keys and keeps the selected groups",
       "skill groups sort by English alphabetic order regardless of letter case",
@@ -2248,6 +2248,24 @@
       {
         "projectName": "chromium",
         "title": "advanced filter grouped skills are restricted to the selected service",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter grouped skills include every selected service",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter person mode and role changes clear the selected person",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter service changes restore defaults and clear dependent person state",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
       },
@@ -6143,6 +6161,7 @@
       "Case flag summary migration contract displays the selected new flag in legal-representative Request Support context",
       "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
       "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
+      "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups",
       "Case flag summary migration contract keeps external party groups separate and marks the external read context",
       "Case flag summary migration contract leaves summary display values unset when no flag has been selected",
       "Case flag summary migration contract navigates to the case flag form and stores the requested field state",

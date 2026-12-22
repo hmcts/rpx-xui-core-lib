@@ -370,7 +370,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
-          "disposition": "mapped"
+          "disposition": "partial",
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          },
+          "rationale": "Pinned CommonLib has 25 active and 1 skipped case. Explicit person-condition/reset and multi-service skill mappings are recorded in common-generic-filter-person-reset-conditions and common-generic-filter-multi-service-skills. Remaining source-specific cases are partial or supporting: callback/lifecycle internals, find-person hidden/inputChanged variants, the find-location skipped case, service indicator helper state, and exact multi-service helper output. Do not treat file-level rendered coverage as proof of every case."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/hmcts-session-dialog/hmcts-session-dialog.component.spec.ts",
@@ -21826,13 +21832,14 @@
             {
               "sourceScenario": "should extract all flags-related data from the CaseView object in the snapshot data, grouping flags by groupId",
               "coreIds": [
-                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
+                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
+                "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups"
               ],
               "coreDrivers": [
                 "Toolkit case flag read workflow renders grouped internal party flags and case-level flags"
               ],
               "status": "partial",
-              "note": "The Core contract proves a matching grouped internal party, case-level separation and exclusion of an unrelated tab, but not the source fixture’s complete multi-group/internal-external merge matrix."
+              "note": "Core now exercises the pinned nine-field/five-group matrix, including party names, roles, representative fields, nested internal/external merging, case-level separation, and date/Yes-No conversion. Source date-ordering and the full multi-launcher field-selection matrix remain partial."
             },
             {
               "sourceScenario": "should extract all flags-related data from the CaseView object in the snapshot data, not grouping flags by groupId",
@@ -21872,7 +21879,7 @@
                 "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs"
               ],
               "status": "partial",
-              "note": "The rendered driver mounts each valid launcher against the same two tabs and verifies that flag content stays with its own tab. The source raw 9-to-1 count, field identifiers and role assertions remain uncovered.",
+              "note": "The new grouped matrix contract covers nine field IDs and party roles for one source-shaped CaseView, while the rendered driver verifies content stays with the correct launcher tab. It does not exercise the source's 9-to-1 field selection independently for each launcher.",
               "sourceLine": 909
             },
             {
@@ -22168,6 +22175,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag summary migration contract keeps external party groups separate and marks the external read context"
         },
         {
@@ -22258,7 +22269,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles for multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
+        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles across multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, the nine-record/five-group internal merge matrix, external no-groupId separation and falsy-value omission now have direct Core assertions.",
         "Whole-table absence, blank-column omission, empty-comment omission, the language-interpreter subtype row, complete default-English values and Welsh Other-description selection have direct Core assertions.",
         "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
@@ -58547,7 +58558,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "edd3184680230be6daa67e93ba724d340e34182163671a14be5ebb3a7ec65dd6",
           "caseInventory": {
             "active": 9,
@@ -58609,26 +58620,34 @@
             },
             {
               "sourceScenario": "should stop handing off when the new tab acknowledges the message",
-              "coreIds": [],
-              "status": "partial",
-              "note": "Core exercises a related Media Viewer flow, not this WindowService method, so source-specific parity remains unproved."
+              "coreIds": [
+                "Media viewer handoff sends to the current origin and stops after the matching acknowledgement"
+              ],
+              "status": "mapped",
+              "note": "The Core WindowService contract sends the handoff, accepts the matching origin/window/token acknowledgement, clears opener, removes the listener, and stops later retries."
             },
             {
               "sourceScenario": "should keep handing off while a slow new tab is loading",
-              "coreIds": [],
-              "status": "partial",
-              "note": "Core exercises a related Media Viewer flow, not this WindowService method, so source-specific parity remains unproved."
+              "coreIds": [
+                "Media viewer handoff sends to the current origin and stops after the matching acknowledgement"
+              ],
+              "status": "mapped",
+              "note": "The same direct Core WindowService contract verifies 22 handoffs over 2,100 ms before acknowledgement, then verifies the matching acknowledgement stops later retries."
             },
             {
               "sourceScenario": "should trigger alert",
               "coreIds": [],
               "status": "partial",
-              "note": "Source spies on WindowService.alert itself; no behavior contract is inferred."
+              "note": "Source spies on WindowService.alert itself and does not verify delegation to the browser alert API; no Core behavior contract is inferred."
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Media viewer handoff sends to the current origin and stops after the matching acknowledgement"
+        },
         {
           "lane": "editorUnit",
           "id": "Toolkit WindowService parity persists and reads a local storage key and value"
@@ -58658,9 +58677,10 @@
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts",
         "tests/editor/window-service-parity.spec.ts",
+        "tests/editor/window-handoff.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core maintainers",
@@ -58669,8 +58689,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Acknowledgement and retry contracts are tested through Media Viewer ownership and do not prove WindowService.openOnNewTabWithMessage parity.",
-        "The source alert case spies on the WindowService method itself and is not a behavior contract.",
+        "The source alert case only spies on WindowService.alert itself and does not prove browser alert delegation.",
         "The skipped confirm case remains excluded."
       ]
     },
@@ -65118,6 +65137,165 @@
       "gaps": [
         "Only this one active source case is mapped; remaining source inventory and consumer acceptance are unchanged."
       ]
+    },
+    {
+      "id": "common-generic-filter-person-reset-conditions",
+      "family": "common",
+      "contract": "Person filtering is conditionally enabled, and changing task-person mode or role clears every dependent person value and the visible search input.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "scenarios": [
+            "should correctly set field to disabled when condition met",
+            "should correctly set field to hidden when condition met",
+            "should correctly update domain when dropdown re-selected",
+            "should correctly remove person when radio button changed",
+            "should correctly update value when radio button changed",
+            "should correctly remove person field when method called"
+          ],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should correctly set field to disabled when condition met",
+              "sourceLine": 314,
+              "status": "mapped",
+              "coreIds": [
+                "conditional fields toggle disabled state, required validators, location reset and radio activation"
+              ],
+              "note": "The pinned selectField fixture sets disable:true and verifies the public disabled(field, form) result before and after the matching radio value; Core asserts those same two outputs directly."
+            },
+            {
+              "sourceScenario": "should correctly set field to hidden when condition met",
+              "sourceLine": 330,
+              "status": "partial",
+              "coreIds": [
+                "advanced filter conditional detail follows its controlling radio visibility"
+              ],
+              "note": "Core proves general conditional field visibility; the Webapp consumer-shaped person field uses enableCondition and is not hidden, so person-specific showCondition remains unproven."
+            },
+            {
+              "sourceScenario": "should correctly update domain when dropdown re-selected",
+              "sourceLine": 343,
+              "status": "mapped",
+              "coreIds": [
+                "advanced filter person mode and role changes clear the selected person"
+              ],
+              "note": "Changing the enabled role through the rendered select clears all five selected-person fields and its display input."
+            },
+            {
+              "sourceScenario": "should correctly remove person when radio button changed",
+              "sourceLine": 354,
+              "status": "mapped",
+              "coreIds": [
+                "advanced filter person mode and role changes clear the selected person"
+              ],
+              "note": "Changing the rendered task-person mode clears all five selected-person fields and the display input."
+            },
+            {
+              "sourceScenario": "should correctly update value when radio button changed",
+              "sourceLine": 369,
+              "status": "partial",
+              "coreIds": [],
+              "note": "The source directly invokes inputChanged; the rendered consumer contract does not exercise the programmatic radio activation from typing in the person field."
+            },
+            {
+              "sourceScenario": "should correctly remove person field when method called",
+              "sourceLine": 377,
+              "status": "mapped",
+              "coreIds": [
+                "advanced filter person mode and role changes clear the selected person"
+              ],
+              "note": "The public rendered mode-change path verifies the same dependent-field clearing result without directly calling the component method."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "conditional fields toggle disabled state, required validators, location reset and radio activation"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "advanced filter person mode and role changes clear the selected person"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "advanced filter service changes restore defaults and clear dependent person state"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "reuse",
+      "rationale": "The direct Core unit contract mirrors the pinned CommonLib selectField disabled-condition behavior. The rendered tests use the live Webapp task-manager role config, which omits disable:true, and exercise role/mode changes and dependent person-state clearing. The source hidden-condition and direct inputChanged cases remain partial.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-webapp/blob/e6c35acc9aa9cabbcdba7942511a1103080138c1/src/work-allocation/components/task-manager-filter/task-manager-filter.component.ts",
+        "tests/browser/generic-filter/advanced-filter.spec.mjs",
+        "apps/test-host/generic-filter.ts"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and Core maintainer",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "CommonLib hidden-condition and direct inputChanged source scenarios are not covered by these rendered contracts."
+      ]
+    },
+    {
+      "id": "common-generic-filter-multi-service-skills",
+      "family": "common",
+      "contract": "Selecting multiple services exposes the grouped skills belonging to each selected service and allows a skill from those groups to be applied.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "scenarios": [
+            "line 677: should return filtered skills sorted alphabetically, if service is passed (multiple selected services)"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "advanced filter grouped skills include every selected service"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "reuse",
+      "rationale": "The registered rendered Chromium contract selects both service checkboxes, asserts both sorted skill groups and all three options, then applies a skill from the second group. The source contains duplicate test titles for single-service and multi-service variants; line 677 identifies the latter.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-webapp/blob/e6c35acc9aa9cabbcdba7942511a1103080138c1/src/staff-administrator/components/staff-users/staff-adv-filter/staff-adv-filter.component.ts",
+        "tests/browser/generic-filter/advanced-filter.spec.mjs",
+        "apps/test-host/generic-filter.ts"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and Core maintainer",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
     }
   ]
 }
