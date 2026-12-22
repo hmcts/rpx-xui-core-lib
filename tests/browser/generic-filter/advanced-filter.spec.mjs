@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const result = page => page.getByTestId('persisted');
 const errors = page => page.getByTestId('errors');
+const formValue = page => page.evaluate(() => window.genericFilterFixture().form);
 
 test('advanced filter select-all persists concrete keys and supports deselection', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=default');
@@ -247,6 +248,82 @@ test('advanced filter grouped skills are restricted to the selected service', as
   await page.getByRole('combobox', { name: 'Skills', exact: true }).selectOption('101');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(result(page)).toContainText('101');
+});
+
+test('advanced filter grouped skills include every selected service', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=groups');
+  const civil = page.getByRole('checkbox', { name: 'Civil service', exact: true });
+  const family = page.getByRole('checkbox', { name: 'Family service', exact: true });
+  const skillOptions = page.locator('optgroup option');
+
+  await civil.check();
+  await family.check();
+  await expect(page.locator('optgroup')).toHaveCount(2);
+  await expect(page.locator('optgroup').nth(0)).toHaveAttribute('label', 'Civil');
+  await expect(page.locator('optgroup').nth(1)).toHaveAttribute('label', 'Family');
+  await expect(skillOptions).toHaveText(['Appeals', 'Case preparation', 'Hearings']);
+  await page.getByRole('combobox', { name: 'Skills', exact: true }).selectOption('201');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toContainEqual({
+    name: 'user-skills', value: ['201'],
+  });
+});
+
+test('advanced filter person mode and role changes clear the selected person', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=person');
+  const role = page.getByRole('combobox', { name: 'Role', exact: true });
+  const person = page.getByRole('combobox', { name: 'select a person' });
+  const selectedPerson = { domain: 'Legal Ops', email: 'alex@example.com', id: 'person-1', name: 'Alex Example', knownAs: 'Alex' };
+  const emptyPerson = { domain: null, email: null, id: null, name: null, knownAs: null };
+
+  await expect(role).toBeVisible();
+  await expect.poll(async () => (await formValue(page)).selectPerson).toBe('All');
+  await expect(person).toBeEnabled();
+  await page.getByRole('radio', { name: 'Assigned to a person', exact: true }).check();
+  await expect(person).toBeEnabled();
+
+  await person.fill('Alex');
+  await expect(page.getByRole('option', { name: 'Alex Example (alex@example.com)', exact: true })).toBeVisible();
+  await person.press('ArrowDown');
+  await person.press('Enter');
+  await expect.poll(async () => (await formValue(page)).person).toEqual(selectedPerson);
+
+  await role.selectOption('Admin');
+  await expect.poll(async () => (await formValue(page)).person).toEqual(emptyPerson);
+  await expect.poll(async () => (await formValue(page)).findPersonControl).toBeNull();
+  await expect(person).toHaveValue('');
+
+  await person.fill('Alex');
+  await expect(page.getByRole('option', { name: 'Alex Example (alex@example.com)', exact: true })).toBeVisible();
+  await person.press('ArrowDown');
+  await person.press('Enter');
+  await expect.poll(async () => (await formValue(page)).person).toMatchObject({ email: 'alex@example.com' });
+  await page.getByRole('radio', { name: 'All', exact: true }).check();
+  await expect.poll(async () => (await formValue(page)).person).toEqual(emptyPerson);
+  await expect.poll(async () => (await formValue(page)).findPersonControl).toBeNull();
+  await expect(person).toHaveValue('');
+});
+
+test('advanced filter service changes restore defaults and clear dependent person state', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=person');
+  const service = page.getByRole('combobox', { name: 'Service', exact: true });
+  const person = page.getByRole('combobox', { name: 'select a person' });
+  const form = () => formValue(page);
+
+  await page.getByRole('radio', { name: 'Assigned to a person', exact: true }).check();
+  await person.fill('Alex');
+  await expect(page.getByRole('option', { name: 'Alex Example (alex@example.com)', exact: true })).toBeVisible();
+  await person.press('ArrowDown');
+  await person.press('Enter');
+  await expect.poll(async () => (await form()).person.email).toBe('alex@example.com');
+
+  await service.selectOption('B');
+  await expect.poll(async () => (await form()).selectPerson).toBe('All');
+  await expect.poll(async () => (await form()).role).toBe('Legal Ops');
+  await expect.poll(async () => (await form()).person).toEqual({ domain: null, email: null, id: null, name: null, knownAs: null });
+  await expect.poll(async () => (await form()).findPersonControl).toBeNull();
+  await expect(person).toHaveValue('');
+  await expect(page.getByRole('radio', { name: 'All', exact: true })).toBeChecked();
 });
 
 test('advanced filter nested skills retain selected identity when a service is added', async ({ page }) => {

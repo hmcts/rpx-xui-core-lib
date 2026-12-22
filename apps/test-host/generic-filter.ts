@@ -106,6 +106,42 @@ function advancedFields(feature: string): FilterFieldConfig[] {
     { group: 'family', options: [{ key: '201', label: 'Hearings' }] },
     { group: 'civil', options: [{ key: '102', label: 'Case preparation' }, { key: '101', label: 'Appeals' }] },
   ];
+  if (feature === 'person') return [
+    field('select', 'service', 'Service', {
+      options: [serviceA, serviceB],
+      minSelected: 1,
+      maxSelected: 1,
+      changeResetFields: ['selectPerson', 'role', 'person', 'findPersonControl'],
+    }),
+    field('radio', 'selectPerson', 'Tasks', {
+      options: [
+        { key: 'All', label: 'All' },
+        { key: 'None / Available tasks', label: 'Unassigned' },
+        { key: 'Specific person', label: 'Assigned to a person' },
+      ],
+      minSelected: 1,
+      maxSelected: 1,
+      changeResetFields: ['person', 'findPersonControl'],
+      findPersonField: 'person',
+    }),
+    field('select', 'role', 'Role', {
+      options: [
+        { key: PersonRole.LEGAL_OPERATIONS, label: 'Legal Ops' },
+        { key: PersonRole.ADMIN, label: 'Admin' },
+      ],
+      minSelected: 1,
+      maxSelected: 1,
+      enableCondition: 'selectPerson=Specific person',
+      changeResetFields: ['person', 'findPersonControl'],
+      findPersonField: 'person',
+    }),
+    field('find-person', 'person', 'Person', {
+      domainField: 'role',
+      servicesField: 'service',
+      enableCondition: 'selectPerson=Specific person',
+      radioSelectionChange: 'selectPerson=Specific person',
+    }),
+  ];
   if (feature === 'coverage') return [
     field('checkbox', 'services', 'Services', {
       minSelected: 1,
@@ -203,6 +239,10 @@ class GenericFilterGallery {
     const defaults: Record<string, unknown[]> = {};
     if (advanced && feature === 'choices') {
       defaults.categories = ['civil'];
+    } else if (advanced && feature === 'person') {
+      defaults.service = ['A'];
+      defaults.selectPerson = ['All'];
+      defaults.role = [PersonRole.LEGAL_OPERATIONS];
     } else if (advanced && feature === 'text-defaults') {
       defaults.name = ['Default reviewer'];
       defaults.email = ['default@example.test'];

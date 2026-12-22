@@ -320,15 +320,18 @@ test('copyFields may return a replacement FormGroup used for Apply and edits', (
   assert.deepEqual(calls, [['persist', { ...setting({ name: ['copied'] }), reset: false }, 'memory']]);
 });
 
-test('conditional fields toggle required validators, location reset and radio activation', () => {
+test('conditional fields toggle disabled state, required validators, location reset and radio activation', () => {
   const location = makeField('find-location', 'venue', { enableCondition: 'scope=search', radioSelectionChange: 'scope=search' });
   const person = makeField('find-person', 'person', { showCondition: 'scope=search' });
-  const { component } = fixture([makeField('radio', 'scope'), location, person], {}, setting({ scope: ['All'] }));
+  const role = makeField('select', 'role', { enableCondition: 'scope=search', disable: true });
+  const { component } = fixture([makeField('radio', 'scope'), location, person, role], {}, setting({ scope: ['All'] }));
+  assert.equal(component.disabled(role, component.form), true);
   assert.equal(component.disabled(location, component.form), true);
   assert.equal(component.hidden(person, component.form), true);
   assert.equal(component.form.get('person.email').errors, null);
   component.inputChanged(location);
   assert.equal(component.form.get('scope').value, 'search');
+  assert.equal(component.disabled(role, component.form), null);
   assert.equal(component.disabled(location, component.form), null);
   assert.equal(component.hidden(person, component.form), false);
   assert.deepEqual(component.form.get('person.email').errors, { required: true });

@@ -261,7 +261,7 @@
       "Reset restores checkbox, location and service arrays from the configured defaults before reapplying",
       "Reset still empties the work-type form array even when a work-type default is configured",
       "copyFields may return a replacement FormGroup used for Apply and edits",
-      "conditional fields toggle required validators, location reset and radio activation",
+      "conditional fields toggle disabled state, required validators, location reset and radio activation",
       "All locations can be applied without a selection and search restores location validation",
       "nested skill checkbox selection maps back to keys and keeps the selected groups",
       "skill groups sort by English alphabetic order regardless of letter case",
@@ -2248,6 +2248,24 @@
       {
         "projectName": "chromium",
         "title": "advanced filter grouped skills are restricted to the selected service",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter grouped skills include every selected service",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter person mode and role changes clear the selected person",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter service changes restore defaults and clear dependent person state",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
       },
