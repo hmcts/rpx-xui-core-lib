@@ -6499,6 +6499,27 @@ test('Toolkit FullAccessView keeps its historical inventory separate from two cu
     ['should retain CCD special-tab positions and only prepend missing special tabs', 'mapped'],
     ['should render all CCD-supplied special tabs in their CCD order without fallback duplicates', 'mapped'],
   ]);
+  const draftDelete = ledger.groups.find(item => item.id === 'toolkit-full-access-draft-delete-confirmation');
+  const source = draftDelete?.legacy.find(item => item.path === path);
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  assert.equal(source?.sourceSpecSha256, current?.sourceSpecSha256);
+  assert.deepEqual(source?.caseInventory, current?.caseInventory);
+  assert.deepEqual(source?.caseMappings.map(({ sourceScenario, sourceLine, status }) => [sourceScenario, sourceLine, status]), [
+    ['should trigger the delete case event when delete case button is clicked', 1049, 'mapped'],
+    ['should not trigger the delete case event when cancel button is clicked', 1062, 'mapped']
+  ]);
+  assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
+  for (const mapping of source?.caseMappings ?? []) {
+    for (const id of mapping.coreIds) {
+      assert.ok(typeof id === 'string'
+        ? contracts.editorUnit.required.includes(id)
+        : contracts.editorDrivers.required.some(required => required.projectName === id.projectName
+          && required.title === id.title && required.file === id.file));
+    }
+  }
+  assert.deepEqual(draftDelete?.core.map(({ lane, id }) => JSON.stringify([lane, id])).sort(),
+    source?.caseMappings.flatMap(mapping => mapping.coreIds.map(id =>
+      JSON.stringify([typeof id === 'string' ? 'editorUnit' : 'editorDrivers', id]))).sort());
 });
 
 test('Toolkit current-master DateTimePicker cases retain exact rendered mappings and source gaps', () => {

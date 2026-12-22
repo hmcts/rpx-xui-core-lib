@@ -65302,6 +65302,101 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-full-access-draft-delete-confirmation",
+      "family": "toolkit",
+      "contract": "The full-access viewer deletes a draft only after the Delete dialog action and leaves it intact after Cancel.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "scenarios": [
+            "should trigger the delete case event when delete case button is clicked",
+            "should not trigger the delete case event when cancel button is clicked"
+          ],
+          "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+          "caseInventory": {
+            "active": 83,
+            "skipped": 9
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should trigger the delete case event when delete case button is clicked",
+              "sourceLine": 1049,
+              "coreIds": [
+                "Case view tabs migration contract deletes a draft after confirmation and clears the event-click guard",
+                {
+                  "projectName": "chromium",
+                  "title": "delete-or-cancel dialog returns Delete after the Delete draft action",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The rendered Core dialog returns Delete from its real button, and the viewer calls deleteDraft only for that result."
+            },
+            {
+              "sourceScenario": "should not trigger the delete case event when cancel button is clicked",
+              "sourceLine": 1062,
+              "coreIds": [
+                "Case view tabs migration contract does not delete a draft when the confirmation dialog is cancelled",
+                {
+                  "projectName": "chromium",
+                  "title": "delete-or-cancel dialog returns Cancel after the Cancel action",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The rendered Core dialog returns Cancel from its real button, and the viewer does not call deleteDraft for that result."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case view tabs migration contract deletes a draft after confirmation and clears the event-click guard"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case view tabs migration contract does not delete a draft when the confirmation dialog is cancelled"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "delete-or-cancel dialog returns Delete after the Delete draft action",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "delete-or-cancel dialog returns Cancel after the Cancel action",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Toolkit source checks the dialog button results. Core has separately registered rendered button-result contracts and viewer delete/cancel branch contracts, which together prove the same decision and a stronger deleteDraft side effect.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+        "tests/editor/case-view-tabs.spec.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit case viewer and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The authenticated consuming-app draft deletion route is not established by these synthetic Core fixtures."
+      ]
     }
   ]
 }
