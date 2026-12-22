@@ -3694,6 +3694,7 @@
           "Case flag translation form reports all four overlength entries and does not advance the child journey",
           "Case flag translation form restores the selected flag translations and balances the parent journey page",
           "Case flag translation form renders and validates both status reason translation inputs",
+          "Case flag translation form covers all six translation fields and the 200 character boundary",
           "Case flag writer migration contract chooses the matching external collection for an externally visible internal-user flag",
           "Case flag writer migration contract classifies case flag create, update, external and version 2.1 display contexts",
           "Case flag writer migration contract clears flag errors and continues only after valid state emissions",

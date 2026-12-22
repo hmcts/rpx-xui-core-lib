@@ -2910,29 +2910,38 @@ test('Toolkit current case-flag writer maps the collection update and internal W
 });
 
 
-test('Toolkit current flag translation maps Other selection and keeps update reasons partial', () => {
+test('Toolkit current flag translation maps all six form fields and their length boundary', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-current-translation-form');
   const source = group?.legacy[0];
   const overlay = ledger.sources.toolkit.sourceOverlays.find(
-    item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089');
+    item => item.revision === 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
   const record = overlay?.testFiles.find(item => item.path === source?.path);
   const hash = '51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9';
   const hides = 'Case flag translation form hides both Other description fields for a different flag or no selection';
   const advances = 'Case flag translation form lets comment translation advance with unused overlength Other descriptions';
+  const restoreId = 'Case flag translation form restores the selected flag translations and balances the parent journey page';
+  const allSix = 'Case flag translation form covers all six translation fields and the 200 character boundary';
 
   assert.deepEqual([record?.disposition, record?.sourceSpecSha256, record?.caseInventory],
-    ['partial', hash, { active: 10, skipped: 0 }]);
+    ['mapped', hash, { active: 10, skipped: 0 }]);
   assert.equal(source?.sourceSpecSha256, hash);
   assert.deepEqual(source?.caseInventory, record?.caseInventory);
   assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.status]), [
-    [94, 'mapped'], [98, 'mapped'], [104, 'mapped'], [111, 'mapped'], [118, 'partial'],
-    [126, 'partial'], [137, 'partial'], [146, 'partial'], [210, 'partial'], [230, 'mapped']
+    [94, 'mapped'], [98, 'mapped'], [104, 'mapped'], [111, 'mapped'], [118, 'mapped'],
+    [126, 'mapped'], [137, 'mapped'], [146, 'mapped'], [210, 'mapped'], [230, 'mapped']
   ]);
   assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 104)?.coreIds, [hides, advances]);
   assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 111)?.coreIds, [hides]);
-  assert.ok([hides, advances].every(id => inventory.editorUnit.required.includes(id)));
+  assert.deepEqual(source?.caseMappings.filter(item => [118, 126].includes(item.sourceLine)).map(item => item.coreIds), [[restoreId], [restoreId]]);
+  assert.deepEqual(source?.caseMappings.filter(item => [137, 146, 210].includes(item.sourceLine)).map(item => item.coreIds), [[allSix], [allSix], [allSix]]);
+  assert.ok([restoreId, allSix].every(id => group?.core.some(contract => contract.lane === 'editorUnit' && contract.id === id)));
+  assert.ok([hides, advances, restoreId, allSix].every(id => inventory.editorUnit.required.includes(id)));
+  assert.ok([hides, advances, restoreId, allSix].every(id => required.includes(id)));
+  const feature = mapping.features.find(item => item.feature === 'Case editor: flags and language');
+  assert.ok([hides, advances, restoreId, allSix].every(id => feature?.contracts.editorUnit.includes(id)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

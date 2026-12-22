@@ -7664,6 +7664,7 @@
       "Case flag comments entry contracts advances the child journey only when comment validation succeeds",
       "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200",
       "Case flag translation form renders and validates both status reason translation inputs",
+      "Case flag translation form covers all six translation fields and the 200 character boundary",
       "Case flag status confirmation contracts preselects the Requested or Active workflow status",
       "Case flag status confirmation contracts requires a reason for Not approved",
       "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
