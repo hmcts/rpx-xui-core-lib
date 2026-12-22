@@ -546,7 +546,10 @@ const addedBrowserJourneys = [
   "FindPerson waits for both all-role lookups before showing judicial-first results",
   "SearchJudicials selects the visible result with a pointer action and records the exact model",
   "disabled text input can be re-enabled and edited without losing the supplied-error edit",
-  "CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model"
+  "CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model",
+  "advanced filter grouped skills include every selected service",
+  "advanced filter person mode and role changes clear the selected person",
+  "advanced filter service changes restore defaults and clear dependent person state"
 ];
 const locationTransportJourneys = [
   'LocationService sends the location search GET and exposes the returned location',
@@ -1094,7 +1097,8 @@ const filterFeatureContracts = [
       "Reset restores checkbox, location and service arrays from the configured defaults before reapplying",
       "Reset still empties the work-type form array even when a work-type default is configured",
       "copyFields may return a replacement FormGroup used for Apply and edits",
-      "conditional fields toggle required validators, location reset and radio activation",
+      "conditional fields toggle disabled state, required validators, location reset and radio activation",
+      "person input activates the specific-person radio choice",
       "All locations can be applied without a selection and search restores location validation",
       "nested skill checkbox selection maps back to keys and keeps the selected groups",
       "skill groups sort by English alphabetic order regardless of letter case",

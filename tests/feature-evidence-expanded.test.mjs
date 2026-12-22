@@ -1203,7 +1203,7 @@ test('Toolkit CurrentUserService maps its seven source cases and keeps storage h
   assert.equal(source?.scenarios.length, 7);
   assert.equal(source?.caseMappings.length, 7);
   assert.ok(source?.caseMappings.every(item => item.status === 'mapped'));
-  assert.equal(group?.core.length, 13);
+  assert.equal(group?.core.length, 14);
   const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -1365,7 +1365,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
     'Filter state': { unit: 16, package: 2 },
     'Filter renderers': { unit: 12, browser: 21, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 17, browser: 7, package: 3 },
+    'Generic Filter': { unit: 18, browser: 7, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {
@@ -5865,8 +5865,8 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   const launcher = legacy?.caseMappings.find(item => item.sourceScenario === 'should extract the correct flags-related data for a given FlagLauncher field instance');
   const launcherId = 'Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs';
   assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'partial', [launcherId]]);
-  assert.match(launcher?.note ?? '', /raw 9-to-1 count, field identifiers and role assertions remain uncovered/);
-  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles for multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  assert.match(launcher?.note ?? '', /new grouped matrix contract covers nine field IDs.*rendered driver verifies content stays with the correct launcher tab.*does not exercise the source's 9-to-1 field selection independently for each launcher/);
+  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles across multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter subtype row.*direct Core assertions/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
@@ -6499,6 +6499,27 @@ test('Toolkit FullAccessView keeps its historical inventory separate from two cu
     ['should retain CCD special-tab positions and only prepend missing special tabs', 'mapped'],
     ['should render all CCD-supplied special tabs in their CCD order without fallback duplicates', 'mapped'],
   ]);
+  const draftDelete = ledger.groups.find(item => item.id === 'toolkit-full-access-draft-delete-confirmation');
+  const source = draftDelete?.legacy.find(item => item.path === path);
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  assert.equal(source?.sourceSpecSha256, current?.sourceSpecSha256);
+  assert.deepEqual(source?.caseInventory, current?.caseInventory);
+  assert.deepEqual(source?.caseMappings.map(({ sourceScenario, sourceLine, status }) => [sourceScenario, sourceLine, status]), [
+    ['should trigger the delete case event when delete case button is clicked', 1049, 'mapped'],
+    ['should not trigger the delete case event when cancel button is clicked', 1062, 'mapped']
+  ]);
+  assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
+  for (const mapping of source?.caseMappings ?? []) {
+    for (const id of mapping.coreIds) {
+      assert.ok(typeof id === 'string'
+        ? contracts.editorUnit.required.includes(id)
+        : contracts.editorDrivers.required.some(required => required.projectName === id.projectName
+          && required.title === id.title && required.file === id.file));
+    }
+  }
+  assert.deepEqual(draftDelete?.core.map(({ lane, id }) => JSON.stringify([lane, id])).sort(),
+    source?.caseMappings.flatMap(mapping => mapping.coreIds.map(id =>
+      JSON.stringify([typeof id === 'string' ? 'editorUnit' : 'editorDrivers', id]))).sort());
 });
 
 test('Toolkit current-master DateTimePicker cases retain exact rendered mappings and source gaps', () => {
