@@ -833,6 +833,7 @@
   "Dynamic writer real control contracts uses formatted multiselect options and values only when the raw options and selection are absent",
   "Dynamic writer real control contracts keeps a populated raw multiselect ahead of formatted alternatives and can deselect every choice",
   "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes",
+  "Dynamic writer real control contracts keeps parent-present radio option IDs distinct and activates each option through its label",
   "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload",
   "Staff-user writer ownership and reference journeys clears persisted StaffUser values on blur when the control has no value",
   "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity",

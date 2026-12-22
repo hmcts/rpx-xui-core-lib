@@ -4613,6 +4613,11 @@
             "projectName": "chromium",
             "title": "HMCTS contract pagination reports the corrected page after its list shrinks",
             "feature": "pagination"
+          },
+          {
+            "projectName": "chromium",
+            "title": "HMCTS pagination keeps its page when displays toggle and corrects it after the list shrinks",
+            "feature": "pagination"
           }
         ],
         "package": [
@@ -6734,6 +6739,7 @@
           "Dynamic writer real control contracts uses formatted multiselect options and values only when the raw options and selection are absent",
           "Dynamic writer real control contracts keeps a populated raw multiselect ahead of formatted alternatives and can deselect every choice",
           "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes",
+          "Dynamic writer real control contracts keeps parent-present radio option IDs distinct and activates each option through its label",
           "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options",
           "Editor dynamic list submission contracts keeps empty collections and already serialised selections while converting new row choices",
           "Dynamic writer real control contracts normalizes a null multiselect value to no selection and supports choosing an option",

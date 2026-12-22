@@ -1399,6 +1399,7 @@ addedBrowserJourneys.push(
   'HMCTS contract pagination exposes first, middle and final ranges',
   'HMCTS contract display flags preserve multi-page navigation independently',
   'HMCTS contract pagination reports the corrected page after its list shrinks',
+  'HMCTS pagination keeps its page when displays toggle and corrects it after the list shrinks',
   'advanced filter select-all persists concrete keys and supports deselection',
   'advanced filter maximum selection reports a field error and does not persist invalid values',
   'CommonLib coverage filter requires a service before persisting to session storage',

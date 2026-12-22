@@ -3688,10 +3688,11 @@
             {
               "sourceScenario": "test parent value sets element ID",
               "coreIds": [
-                "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes"
+                "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes",
+                "Dynamic writer real control contracts keeps parent-present radio option IDs distinct and activates each option through its label"
               ],
               "status": "partial",
-              "note": "Pinned source expects every option to receive the same parent-derived ID; retain as partial because the behavior is unexplained and produces duplicate option IDs."
+              "note": "The direct Core contract proves parent-present options have distinct IDs and each label activates its own option. The pinned source expects duplicate parent-derived IDs, so exact ID parity remains partial pending owner acceptance."
             },
             {
               "sourceScenario": "test parent value not present",
@@ -53272,10 +53273,11 @@
               "coreIds": [
                 "HMCTS contract pagination exposes first, middle and final ranges",
                 "HMCTS contract display flags preserve multi-page navigation independently",
-                "HMCTS contract pagination reports the corrected page after its list shrinks"
+                "HMCTS contract pagination reports the corrected page after its list shrinks",
+                "HMCTS pagination keeps its page when displays toggle and corrects it after the list shrinks"
               ],
               "status": "partial",
-              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+              "note": "The new Core browser contract follows display toggles, last-page navigation, restoration and list-shrink correction in one sequence. The CommonLib fixture and component differ, so exact source parity remains partial."
             },
             {
               "sourceScenario": "renders the records belonging to the selected page",
@@ -53404,6 +53406,15 @@
         }
       ],
       "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "HMCTS pagination keeps its page when displays toggle and corrects it after the list shrinks",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
         {
           "lane": "browser",
           "id": {
@@ -56908,10 +56919,11 @@
             {
               "sourceScenario": "test parent value sets element ID",
               "coreIds": [
-                "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes"
+                "Dynamic writer real control contracts keeps same-key controls in separate host groups independent during dropdown and radio changes",
+                "Dynamic writer real control contracts keeps parent-present radio option IDs distinct and activates each option through its label"
               ],
               "status": "partial",
-              "note": "Pinned source expects every option to receive the same parent-derived ID; retain as partial because the behavior is unexplained and produces duplicate option IDs."
+              "note": "The direct Core contract proves parent-present options have distinct IDs and each label activates its own option. The pinned source expects duplicate parent-derived IDs, so exact ID parity remains partial pending owner acceptance."
             },
             {
               "sourceScenario": "test parent value not present",
@@ -57028,6 +57040,10 @@
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Dynamic writer real control contracts keeps parent-present radio option IDs distinct and activates each option through its label"
+        },
         {
           "lane": "editorUnit",
           "id": "Dynamic writer real control contracts retains the distinct empty dropdown and radio contracts without selecting an option or clearing siblings"
