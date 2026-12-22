@@ -58542,7 +58542,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "edd3184680230be6daa67e93ba724d340e34182163671a14be5ebb3a7ec65dd6",
           "caseInventory": {
             "active": 9,
@@ -58604,26 +58604,34 @@
             },
             {
               "sourceScenario": "should stop handing off when the new tab acknowledges the message",
-              "coreIds": [],
-              "status": "partial",
-              "note": "Core exercises a related Media Viewer flow, not this WindowService method, so source-specific parity remains unproved."
+              "coreIds": [
+                "Media viewer handoff sends to the current origin and stops after the matching acknowledgement"
+              ],
+              "status": "mapped",
+              "note": "The Core WindowService contract sends the handoff, accepts the matching origin/window/token acknowledgement, clears opener, removes the listener, and stops later retries."
             },
             {
               "sourceScenario": "should keep handing off while a slow new tab is loading",
-              "coreIds": [],
-              "status": "partial",
-              "note": "Core exercises a related Media Viewer flow, not this WindowService method, so source-specific parity remains unproved."
+              "coreIds": [
+                "Media viewer handoff sends to the current origin and stops after the matching acknowledgement"
+              ],
+              "status": "mapped",
+              "note": "The same direct Core WindowService contract verifies 22 handoffs over 2,100 ms before acknowledgement, then verifies the matching acknowledgement stops later retries."
             },
             {
               "sourceScenario": "should trigger alert",
               "coreIds": [],
               "status": "partial",
-              "note": "Source spies on WindowService.alert itself; no behavior contract is inferred."
+              "note": "Source spies on WindowService.alert itself and does not verify delegation to the browser alert API; no Core behavior contract is inferred."
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Media viewer handoff sends to the current origin and stops after the matching acknowledgement"
+        },
         {
           "lane": "editorUnit",
           "id": "Toolkit WindowService parity persists and reads a local storage key and value"
@@ -58653,9 +58661,10 @@
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts",
         "tests/editor/window-service-parity.spec.ts",
+        "tests/editor/window-handoff.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core maintainers",
@@ -58664,8 +58673,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Acknowledgement and retry contracts are tested through Media Viewer ownership and do not prove WindowService.openOnNewTabWithMessage parity.",
-        "The source alert case spies on the WindowService method itself and is not a behavior contract.",
+        "The source alert case only spies on WindowService.alert itself and does not prove browser alert delegation.",
         "The skipped confirm case remains excluded."
       ]
     },
