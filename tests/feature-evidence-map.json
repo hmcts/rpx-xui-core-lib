@@ -2468,6 +2468,7 @@
           "Activity polling migration contract keeps a same-case subscriber alive when another component is destroyed",
           "ActivityService migration contract requests activities for the supplied case through the configured URL with session options",
           "ActivityService migration contract continues the activity request without an authorization header when session JSON is malformed",
+          "ActivityService migration contract does not use a token left in a legacy stored profile for authorization",
           "ActivityService migration contract posts the view activity using the case URL and session options",
           "ActivityService migration contract posts the edit activity using the case URL and session options",
           "ActivityService migration contract checks authorization once and enables activity after a successful response",
@@ -4048,6 +4049,7 @@
           "Payment bindings migration contract returns the configured history notification URL",
           "Payment bindings migration contract returns empty history roles when user details are not initialized",
           "Payment bindings migration contract returns an empty history email when user details are not initialized",
+          "Payment bindings migration contract uses stored email rather than a legacy subject for payment identity",
           "Payment bindings migration contract passes the existing ways-to-pay input values through to payment",
           "Payment bindings migration contract returns the configured ways-to-pay payment base URL",
           "Payment bindings migration contract returns the configured ways-to-pay bulk-scan URL",
@@ -5418,6 +5420,8 @@
       "contracts": {
         "editorUnit": [
           "SessionStorageGuard allows navigation when user details are absent or valid JSON",
+          "SessionStorageGuard removes legacy credentials before allowing navigation without losing roles or assignments",
+          "SessionStorageGuard does not allow navigation when legacy credentials cannot be removed",
           "SessionStorageGuard redirects malformed user details without logging the stored value",
           "SessionStorageGuard uses the configured error route and logger for JSON null",
           "SessionStorageGuard uses the configured error route and logger for malformed JSON",
