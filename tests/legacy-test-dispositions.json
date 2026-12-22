@@ -6749,6 +6749,30 @@
         {
           "lane": "editorUnit",
           "id": "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract reverifies after a denied user is replaced with an allowed user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract reverifies after an allowed user is replaced with a denied user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract reverifies when the token changes for the same user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract ignores a stale in-flight authorization denial after the next user succeeds"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract ignores a stale in-flight authorization success after the next user is denied"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract allows a retry when the authorization request completes without a result"
         }
       ],
       "entryPoints": [
@@ -64912,13 +64936,17 @@
         {
           "lane": "editorUnit",
           "id": "CurrentUserService Toolkit session contract accepts selectors over primitive store state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "The seven active Toolkit service scenarios map to direct Core service contracts. Additional Core cases scope token and details state to the supplied Storage object, reject token retention after failed writes, and remove legacy sensitive fields. A supplementary public-adapter contract proves selectors over primitive state remain accepted.",
+      "rationale": "The seven active Toolkit service scenarios map to direct Core service contracts. Additional Core cases scope token and details state to the supplied Storage object, reject token retention after failed writes, and remove legacy sensitive fields. Supplementary public-adapter and non-secret generation contracts cover primitive selectors and authorization cache invalidation after token replacement.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts",
         "projects/core-lib/case/notifier/lib/shared/services/session/current-user.service.ts",
