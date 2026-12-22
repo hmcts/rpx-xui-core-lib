@@ -2165,7 +2165,12 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-confirm/case-edit-confirm.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "The configured confirmation header and Markdown-body rendering scenarios are mapped to one Core editor-unit contract; the other seven active source cases remain unassessed."
+          "rationale": "All nine active source cases are mapped to four required Core editor-unit contracts in toolkit-case-edit-confirm-content-rendering; real-consumer integration remains pending.",
+          "sourceSpecSha256": "ab260d0fa4184a6a4259ab86f59425ef439cab69db60352c3baaa3144013472b",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-generic-errors/case-edit-generic-errors.component.spec.ts",
