@@ -118,6 +118,12 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   }
 });
 
+test('the package age gate stays enabled with only the approved exact temporary exceptions', () => {
+  const config = require('js-yaml').load(fs.readFileSync(new URL('../.yarnrc.yml', import.meta.url), 'utf8'));
+  assert.equal(config.npmMinimalAgeGate, '1d');
+  assert.deepEqual(config.npmPreapprovedPackages, ['minimatch@11.0.21', 'prosemirror-commands@1.7.3']);
+});
+
 test('glob absolute ignores remain effective when paths contain braces', async t => {
   const root = await fixture(t);
   const project = join(root, 'project-{7,8}');
