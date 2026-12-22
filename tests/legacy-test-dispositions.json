@@ -5062,7 +5062,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe.spec.ts",
-          "disposition": "partial",
+          "disposition": "mapped",
           "sourceSpecSha256": "712e32e3678b2ffedac6441076b9727083aac3ebcf94bce837c0c41e29002ee3",
           "caseInventory": {
             "active": 4,
@@ -5074,11 +5074,11 @@
             "should transform as undefined when invalid reason code is being passsed",
             "should transform as undefined when no reason code is being passsed"
           ],
-          "rationale": "The current-source crosswalk maps valid CLR002 labels and unknown/empty-code undefined behavior for both public directions; OtherDescription interpolation remains partial because the Core test description literal differs from Toolkit."
+          "rationale": "The current-source crosswalk maps valid CLR002 labels, source-shaped CLR003 OtherDescription interpolation and unknown/empty-code undefined behavior for the public incoming pipe."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-reason-code/ccd-link-cases-reason-code.pipe.spec.ts",
-          "disposition": "partial",
+          "disposition": "mapped",
           "sourceSpecSha256": "9e097addd0f4ee570d061d749c54ab82233fbde0e94254f9740824143c5d9490",
           "caseInventory": {
             "active": 4,
@@ -5090,7 +5090,7 @@
             "should transform as undefined when invalid reason code is being passsed",
             "should transform as undefined when no reason code is being passsed"
           ],
-          "rationale": "The current-source crosswalk maps valid CLR002 labels and unknown/empty-code undefined behavior for both public directions; OtherDescription interpolation remains partial because the Core test description literal differs from Toolkit."
+          "rationale": "The current-source crosswalk maps valid CLR002 labels, source-shaped CLR003 OtherDescription interpolation and unknown/empty-code undefined behavior for the public outgoing pipe."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
@@ -59967,8 +59967,8 @@
               "coreIds": [
                 "Advanced search readers shows the host linked-case reason in both existing table directions"
               ],
-              "status": "partial",
-              "note": "Core asserts Other-description interpolation but uses a different description literal than the pinned source case."
+              "status": "mapped",
+              "note": "Core uses the pinned CLR003 Other refdata and description literal through the public outgoing pipe, asserting the exact formatted result."
             },
             {
               "sourceScenario": "should transform as undefined when invalid reason code is being passsed",
@@ -60020,8 +60020,8 @@
               "coreIds": [
                 "Advanced search readers shows the host linked-case reason in both existing table directions"
               ],
-              "status": "partial",
-              "note": "Core asserts Other-description interpolation but uses a different description literal than the pinned source case."
+              "status": "mapped",
+              "note": "Core uses the pinned CLR003 Other refdata and description literal through the public incoming pipe, asserting the exact formatted result."
             },
             {
               "sourceScenario": "should transform as undefined when invalid reason code is being passsed",
@@ -60078,11 +60078,12 @@
         "@hmcts/rpx-xui-core-lib/case/linked-cases-read"
       ],
       "disposition": "reuse",
-      "rationale": "Rendered Core checks cover CLR002, unknown CLR005, and empty reason values for incoming and outgoing public pipes. OtherDescription interpolation remains partial because the Core description literal differs from the pinned Toolkit source literal.",
+      "rationale": "Rendered Core checks cover CLR002, unknown CLR005 and empty reason values for both pipe directions; a direct public-pipe check covers the pinned CLR003 OtherDescription result in both directions.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-reason-code/ccd-link-cases-reason-code.pipe.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe.spec.ts",
         "tests/editor/linked-case-reason-labels.spec.ts",
+        "tests/editor/search-advanced-read.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -60092,9 +60093,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "OtherDescription interpolation remains partial because the Core test uses a different description literal than the pinned source case."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-flag-type-model-nested-search",

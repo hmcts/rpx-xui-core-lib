@@ -303,11 +303,17 @@ describe('Advanced search readers', () => {
 
   it('shows the host linked-case reason in both existing table directions', () => {
     const linkedCases = {
-      linkCaseReasons: [{ key: 'OTHER', value_en: 'Other' }]
+      linkCaseReasons: [
+        { key: 'CLR001', value_en: 'Progressed as part of this lead case' },
+        { key: 'CLR002', value_en: 'Bail' },
+        { key: 'CLR003', value_en: 'Other' }
+      ]
     } as LinkedCasesService;
     const to = new LinkCasesReasonValuePipe(linkedCases);
     const from = new LinkCasesFromReasonValuePipe(linkedCases);
-    expect(to.transform({ Reason: 'OTHER', OtherDescription: 'Related decision' })).toBe('Other - Related decision');
-    expect(from.transform({ reasonCode: 'OTHER', otherDescription: 'Related decision' })).toBe('Other - Related decision');
+    expect(to.transform({ Reason: 'CLR003', OtherDescription: 'To test the other option' }))
+      .toBe('Other - To test the other option');
+    expect(from.transform({ reasonCode: 'CLR003', otherDescription: 'To test the other option' }))
+      .toBe('Other - To test the other option');
   });
 });
