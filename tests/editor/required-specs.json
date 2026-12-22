@@ -223,6 +223,7 @@
   "LinkedCasesService migration contract groups case references and resets journey state",
   "FormatTranslatorService migration contract translates date tokens and preserves literal handling",
   "FormatTranslatorService migration contract marks unsupported nanosecond tokens",
+  "FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term",
   "First error pipe validation message contracts returns an empty message when errors are absent or empty",
   "First error pipe validation message contracts translates the required error using the supplied field label",
   "First error pipe validation message contracts translates the pattern error using the supplied field label",
