@@ -35058,7 +35058,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Core uses the shared read-only file-view entry and native direct component/domain contracts. The selected Toolkit selector/sort/tree behaviors have mapped references; upload-timestamp behavior is only claimed to the exact new native assertions, while the separate direct CaseFileViewService HTTP source remains unassessed.",
+      "rationale": "Core uses the shared read-only file-view entry and native direct component/domain contracts. The selected Toolkit selector/sort/tree behaviors have mapped references; upload-timestamp behavior is only claimed to the exact new native assertions. The direct CaseFileViewService HTTP source is mapped separately in toolkit-case-file-view-service-http.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder-selector/case-file-view-folder-selector.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-sort/case-file-view-folder-sort.component.spec.ts",
@@ -35079,7 +35079,7 @@
       "gaps": [
         "Folder sort callback cases are native action evidence; no new rendered overlay DOM or Core case-file-browser journey was run in this tranche.",
         "The source's complete-date-only timestamp examples use a separate all-dates-present data fixture; Core's one focused test covers both directions with real dates plus missing-date-at-bottom behavior.",
-        "The nine active direct CaseFileViewService GET/PUT and HttpError source cases remain unassessed because no current required Core contract tests that service's HTTP boundary.",
+        "The nine active direct CaseFileViewService GET/PUT and HttpError source cases are mapped separately in toolkit-case-file-view-service-http; this group covers the rendered file-view component and tree behavior.",
         "Consumer route, translation, document endpoint integration and codeowner acceptance remain pending."
       ]
     },
