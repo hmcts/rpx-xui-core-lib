@@ -21826,13 +21826,14 @@
             {
               "sourceScenario": "should extract all flags-related data from the CaseView object in the snapshot data, grouping flags by groupId",
               "coreIds": [
-                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
+                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
+                "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups"
               ],
               "coreDrivers": [
                 "Toolkit case flag read workflow renders grouped internal party flags and case-level flags"
               ],
               "status": "partial",
-              "note": "The Core contract proves a matching grouped internal party, case-level separation and exclusion of an unrelated tab, but not the source fixture’s complete multi-group/internal-external merge matrix."
+              "note": "Core now exercises the pinned nine-field/five-group matrix, including party names, roles, representative fields, nested internal/external merging, case-level separation, and date/Yes-No conversion. Source date-ordering and the full multi-launcher field-selection matrix remain partial."
             },
             {
               "sourceScenario": "should extract all flags-related data from the CaseView object in the snapshot data, not grouping flags by groupId",
@@ -21872,7 +21873,7 @@
                 "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs"
               ],
               "status": "partial",
-              "note": "The rendered driver mounts each valid launcher against the same two tabs and verifies that flag content stays with its own tab. The source raw 9-to-1 count, field identifiers and role assertions remain uncovered.",
+              "note": "The new grouped matrix contract covers nine field IDs and party roles for one source-shaped CaseView, while the rendered driver verifies content stays with the correct launcher tab. It does not exercise the source's 9-to-1 field selection independently for each launcher.",
               "sourceLine": 909
             },
             {
@@ -22168,6 +22169,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag summary migration contract keeps external party groups separate and marks the external read context"
         },
         {
@@ -22258,7 +22263,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles for multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
+        "Read-field partials remain for per-party flag-date ordering, identifiers and roles across multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, the nine-record/five-group internal merge matrix, external no-groupId separation and falsy-value omission now have direct Core assertions.",
         "Whole-table absence, blank-column omission, empty-comment omission, the language-interpreter subtype row, complete default-English values and Welsh Other-description selection have direct Core assertions.",
         "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
