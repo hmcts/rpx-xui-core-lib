@@ -5866,7 +5866,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   const launcherId = 'Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs';
   assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'partial', [launcherId]]);
   assert.match(launcher?.note ?? '', /new grouped matrix contract covers nine field IDs.*rendered driver verifies content stays with the correct launcher tab.*does not exercise the source's 9-to-1 field selection independently for each launcher/);
-  assert.ok(group?.gaps.some(gap => /per-party flag-date ordering.*identifiers and roles across multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles across multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter subtype row.*direct Core assertions/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
@@ -7047,7 +7047,7 @@ test('Toolkit LabelField pins current form-helper semantics without awarding par
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
-test('Toolkit session guard keeps current source coverage partial while profile cleanup is deferred', () => {
+test('Toolkit session guard maps stored-profile cleanup to the required Core guard contract', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts';
@@ -7061,12 +7061,14 @@ test('Toolkit session guard keeps current source coverage partial while profile 
 
   assert.deepEqual([historical?.caseInventory, historical?.scenarios.length], [{ active: 4, skipped: 0 }, 4]);
   assert.deepEqual([current?.path, current?.sourceSpecSha256, current?.caseInventory], [sourcePath, sourceHash, { active: 5, skipped: 0 }]);
-  assert.deepEqual([overlay?.sourceSpecSha256, overlay?.caseInventory, overlay?.disposition], [sourceHash, { active: 5, skipped: 0 }, 'partial']);
+  assert.deepEqual([overlay?.sourceSpecSha256, overlay?.caseInventory, overlay?.disposition], [sourceHash, { active: 5, skipped: 0 }, 'mapped']);
   assert.deepEqual(current?.caseMappings.map(item => item.sourceScenario), current?.scenarios);
   assert.equal(current?.caseMappings.length, 5);
-  assert.deepEqual([privacy?.sourceLine, privacy?.status, privacy?.coreIds], [30, 'unmapped', []]);
+  assert.deepEqual([privacy?.sourceLine, privacy?.status, privacy?.coreIds], [30, 'mapped', [
+    'SessionStorageGuard removes legacy credentials before allowing navigation without losing roles or assignments'
+  ]]);
   const mappedCases = current?.caseMappings.filter(item => item.status === 'mapped') ?? [];
-  assert.equal(mappedCases.length, 4);
+  assert.equal(mappedCases.length, 5);
   for (const { coreIds } of mappedCases) {
     assert.ok(coreIds.length > 0);
     for (const id of coreIds) {
@@ -7075,7 +7077,7 @@ test('Toolkit session guard keeps current source coverage partial while profile 
       assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
     }
   }
-  assert.ok(group?.gaps.some(gap => /activity and payment callers.*storage-write failure behavior/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /consumer.*acceptance/.test(gap)));
   assert.ok(group?.gaps.some(gap => /rejects arrays and primitive JSON.*session capability-owner decision/.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
