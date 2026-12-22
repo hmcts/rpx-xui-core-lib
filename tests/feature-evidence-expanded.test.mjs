@@ -220,6 +220,76 @@ test('Toolkit query detail and completion construction map to existing rendered 
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('CommonLib ManageSession countdown scenarios map to exact current-source Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts';
+  const sourceHash = '38d4c931b7b9d599bad3f535bb9ffa5382281cbacf9f9814b21c796f19dd081d';
+  const group = ledger.groups.find(item => item.id === 'common-manage-session-event-controls');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const inventoryRecord = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
+  const expectedCaseMappings = [
+    {
+      sourceScenario: 'should configure idle, interrupts, keepalive and watching from the public config',
+      coreIds: ['Manage Session retains the calculated idle schedule and interrupt contract'],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should emit a signout event when idle times out',
+      coreIds: ['Manage Session emits existing modal, signout and keepalive state values'],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should emit a visible seconds countdown at and below one minute',
+      coreIds: [
+        'Manage Session emits existing modal, signout and keepalive state values',
+        'Manage Session preserves countdown boundaries and interleaved event order'
+      ],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should round countdowns above one minute up to whole minutes',
+      coreIds: ['Manage Session preserves countdown boundaries and interleaved event order'],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should deduplicate consecutive countdowns with the same displayed value',
+      coreIds: [
+        'Manage Session emits existing modal, signout and keepalive state values',
+        'Manage Session preserves countdown boundaries and interleaved event order'
+      ],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should emit a hidden modal reset 250 milliseconds after idle ends',
+      coreIds: ['Manage Session emits existing modal, signout and keepalive state values'],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should configure and emit keepalive events through the public stream',
+      coreIds: ['Manage Session emits existing modal, signout and keepalive state values'],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should preserve event order across warning, keepalive and timeout notifications',
+      coreIds: ['Manage Session preserves countdown boundaries and interleaved event order'],
+      status: 'mapped'
+    }
+  ];
+  const coreIds = [...new Set(expectedCaseMappings.flatMap(item => item.coreIds))];
+  const feature = mapping.features.find(item => item.feature === 'Idle session runtime services');
+
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.caseMappings.length],
+    [sourceHash, { active: 8, skipped: 0 }, 8]);
+  assert.deepEqual([inventoryRecord?.sourceSpecSha256, inventoryRecord?.caseInventory, inventoryRecord?.disposition],
+    [sourceHash, { active: 8, skipped: 0 }, 'mapped']);
+  assert.deepEqual(source.caseMappings, expectedCaseMappings);
+  assert.ok(coreIds.every(id => inventory.unit.required.includes(id)
+    && feature?.contracts.unit.includes(id)
+    && group.core.some(item => item.lane === 'unit' && item.id === id)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit case-edit generic errors maps only the pinned construction assertion', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));

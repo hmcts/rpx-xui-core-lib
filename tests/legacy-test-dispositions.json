@@ -958,7 +958,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "38d4c931b7b9d599bad3f535bb9ffa5382281cbacf9f9814b21c796f19dd081d",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "rationale": "The pinned ManageSession spec is unchanged at the current CommonLib master and its eight active scenarios map to the public Core ManageSession contracts."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/ref-data/ref-data-data-access/ref-data-data-access.service.spec.ts",
@@ -9582,6 +9588,71 @@
             "should emit a hidden modal reset 250 milliseconds after idle ends",
             "should configure and emit keepalive events through the public stream",
             "should preserve event order across warning, keepalive and timeout notifications"
+          ],
+          "sourceSpecSha256": "38d4c931b7b9d599bad3f535bb9ffa5382281cbacf9f9814b21c796f19dd081d",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should configure idle, interrupts, keepalive and watching from the public config",
+              "coreIds": [
+                "Manage Session retains the calculated idle schedule and interrupt contract"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should emit a signout event when idle times out",
+              "coreIds": [
+                "Manage Session emits existing modal, signout and keepalive state values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should emit a visible seconds countdown at and below one minute",
+              "coreIds": [
+                "Manage Session emits existing modal, signout and keepalive state values",
+                "Manage Session preserves countdown boundaries and interleaved event order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should round countdowns above one minute up to whole minutes",
+              "coreIds": [
+                "Manage Session preserves countdown boundaries and interleaved event order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should deduplicate consecutive countdowns with the same displayed value",
+              "coreIds": [
+                "Manage Session emits existing modal, signout and keepalive state values",
+                "Manage Session preserves countdown boundaries and interleaved event order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should emit a hidden modal reset 250 milliseconds after idle ends",
+              "coreIds": [
+                "Manage Session emits existing modal, signout and keepalive state values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should configure and emit keepalive events through the public stream",
+              "coreIds": [
+                "Manage Session emits existing modal, signout and keepalive state values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should preserve event order across warning, keepalive and timeout notifications",
+              "coreIds": [
+                "Manage Session preserves countdown boundaries and interleaved event order"
+              ],
+              "status": "mapped"
+            }
           ]
         },
         {
@@ -9624,6 +9695,10 @@
         },
         {
           "lane": "unit",
+          "id": "Manage Session preserves countdown boundaries and interleaved event order"
+        },
+        {
+          "lane": "unit",
           "id": "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts"
         },
         {
@@ -9644,9 +9719,9 @@
         "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"
       ],
       "disposition": "redesign",
-      "rationale": "All seven pinned TimeoutNotificationsService scenarios map to required Core service tests. The reset scenario has its own direct contract: a subscriber observes no event while reset starts one additional watch. Existing configuration coverage proves a positive custom interval, and the event contract covers default keepalive, exact final-second output, sign-out, keep-alive, deduplication and closure. The return-value assertion proves a countdown is emitted again after its formatted value changes. Manage Session uses a redesigned public state stream; its timed reset remains covered at 249/250 ms.",
+      "rationale": "All eight pinned ManageSession scenarios map to Core public session-service tests. The countdown contract covers one second, 121-second rounding, and duplicate suppression; its interleaved input sequence matches source warning, keepalive, then signout order. Existing contracts cover setup, signout, the 60-second value, delayed reset, and keepalive. All seven pinned TimeoutNotificationsService scenarios remain separately mapped to their Core contracts. Manage Session uses a redesigned public state stream; its timed reset remains covered at 249/250 ms.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
         "tests/session/session.test.mjs",
         "tests/feature-evidence-map.json"

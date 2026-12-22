@@ -362,7 +362,8 @@
       "find-person Enforcement role filters categories and preserves source role precedence",
       "ENFORCEMENT domain forwards its role to caseworker lookup",
       "default service selection clears and repopulates the FormArray through public transitions",
-      "FindService stages an option without changing or emitting the populated form before Add"
+      "FindService stages an option without changing or emitting the populated form before Add",
+      "Manage Session preserves countdown boundaries and interleaved event order"
     ]
   },
   "browser": {

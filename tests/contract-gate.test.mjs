@@ -1246,6 +1246,7 @@ unitNames.push(...[
   "idle runtime packages are optional package peers",
   "Manage Session retains the calculated idle schedule and interrupt contract",
   "Manage Session emits existing modal, signout and keepalive state values",
+  "Manage Session preserves countdown boundaries and interleaved event order",
   "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts",
   "Timeout Notifications reset watches again without emitting an event",
   "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources",
