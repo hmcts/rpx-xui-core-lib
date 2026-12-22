@@ -34884,18 +34884,18 @@
             {
               "sourceScenario": "should emit sortAscending on clicking \"A to Z descending\" button",
               "coreIds": [
-                "Case-file folder menu migration contracts emits the exact sort column and direction for A to Z ascending"
+                "Case-file folder sort rendered menu clicking the rendered A to Z ascending button emits only ascending for the document name column"
               ],
               "status": "partial",
-              "note": "Core proves exact callback column/direction by invoking the real menu item action; this native test does not render the overlay and click its DOM button."
+              "note": "The new Core rendered overlay contract selects the document-name menu button and checks exact column/direction; browser proof is pending."
             },
             {
               "sourceScenario": "should emit sortDescending on clicking \"Z to A descending\" button",
               "coreIds": [
-                "Case-file folder menu migration contracts emits the exact sort column and direction for Z to A descending"
+                "Case-file folder sort rendered menu clicking the rendered Z to A descending button emits only descending for the document name column"
               ],
               "status": "partial",
-              "note": "Core proves exact callback column/direction by invoking the real menu item action; this native test does not render the overlay and click its DOM button."
+              "note": "The new Core rendered overlay contract selects the document-name menu button and checks exact column/direction; browser proof is pending."
             },
             {
               "sourceScenario": "should have sort by upload date options if feature toggle is on",
@@ -35017,6 +35017,14 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case-file folder sort rendered menu clicking the rendered A to Z ascending button emits only ascending for the document name column"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file folder sort rendered menu clicking the rendered Z to A descending button emits only descending for the document name column"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case-file folder menu migration contracts emits the exact sort column and direction for Recent first"
         },
         {
@@ -35058,7 +35066,8 @@
         "tests/editor/folder-menu-parity.spec.ts",
         "tests/editor/document-tree.spec.ts",
         "tests/editor/case-file-view-folder.spec.ts",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "tests/editor/folder-sort-rendered-parity.spec.ts"
       ],
       "owner": {
         "role": "CCD Toolkit case-file viewer maintainer and SDET",

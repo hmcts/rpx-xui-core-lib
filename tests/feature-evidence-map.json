@@ -7231,6 +7231,8 @@
           "Case file document actions renders a document-specific menu name and menuitem roles from the real template",
           "Case-file folder menu migration contracts emits the exact sort column and direction for A to Z ascending",
           "Case-file folder menu migration contracts emits the exact sort column and direction for Z to A descending",
+          "Case-file folder sort rendered menu clicking the rendered A to Z ascending button emits only ascending for the document name column",
+          "Case-file folder sort rendered menu clicking the rendered Z to A descending button emits only descending for the document name column",
           "Case-file folder menu migration contracts emits the exact sort column and direction for Recent first",
           "Case-file folder menu migration contracts emits the exact sort column and direction for Oldest first",
           "Case-file folder menu migration contracts emits only the selected Expand All action",
