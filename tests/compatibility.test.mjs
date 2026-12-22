@@ -626,7 +626,7 @@ test('compatibility snapshots pin current source masters and the exact Core cand
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
   const expectedHeads = {
-    core: '77b933abec261188b32c95bc1fac9258e7b8c91c',
+    core: '93f1fe8cd3f4b295a80e9c73345f82c7c692b042',
     'rpx-xui-webapp': 'b0ece3cc769d06849543dc7051466ca9be0353f5',
     'rpx-xui-manage-organisations': 'e6c35acc9aa9cabbcdba7942511a1103080138c1',
     'rpx-xui-approve-org': '75a385b585d900cfb39f8b5c3d653d5a799ef6fd',
