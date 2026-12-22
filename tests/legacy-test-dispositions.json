@@ -51134,7 +51134,7 @@
               "coreIds": [
                 "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure"
               ],
-              "note": "Core asserts loading clears and expected structured error is logged. The generic source error does not prove arbitrary error-detail postcode redaction."
+              "note": "The Core test checks the same generic Service error condition, loading reset, structured error and postcode exclusion. A new no-console.log assertion is awaiting focused browser proof before this source case is marked mapped. Neither fixture proves redaction of arbitrary postcode-bearing service errors."
             },
             {
               "sourceScenario": "should not set loadingAddresses to true when postcode is missing",

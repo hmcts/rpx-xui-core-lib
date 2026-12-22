@@ -334,6 +334,7 @@ describe('Address writer real form contracts', () => {
   it('clears lookup loading after a service error and records the address lookup failure', async () => {
     const { fixture, requests, writer } = await mount({ empty: true });
     const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const normalLog = vi.spyOn(console, 'log').mockImplementation(() => {});
     try {
       lookup(fixture, 'SW1A 1AA');
       expect(writer.loadingAddresses).toBe(true);
@@ -341,6 +342,7 @@ describe('Address writer real form contracts', () => {
       render(fixture);
       expect(writer.loadingAddresses).toBe(false);
       expect(errorLog).toHaveBeenCalledOnce();
+      expect(normalLog).not.toHaveBeenCalled();
       const entry = errorLog.mock.calls[0][0] as { level?: string; message?: string };
       expect(entry).toMatchObject({
         level: 'error',
@@ -352,6 +354,7 @@ describe('Address writer real form contracts', () => {
       expect(JSON.stringify(errorLog.mock.calls[0][0])).not.toContain('SW1A1AA');
     } finally {
       errorLog.mockRestore();
+      normalLog.mockRestore();
     }
   });
 
