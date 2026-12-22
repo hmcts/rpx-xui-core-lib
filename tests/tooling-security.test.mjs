@@ -33,11 +33,12 @@ async function fixture(/** @type {import('node:test').TestContext} */ t) {
 test('only the reviewed dependency parents receive pinned resolutions', () => {
   const manifest = require('../package.json');
   assert.equal(manifest.devDependencies.eslint, '10.17.0');
-  assert.equal(manifest.devDependencies['typescript-eslint'], '8.76.0');
-  assert.equal(require('typescript-eslint/package.json').version, '8.76.0');
-  assert.equal(typescriptEslint('@typescript-eslint/typescript-estree/package.json').version, '8.76.0');
+  assert.equal(manifest.devDependencies['typescript-eslint'], '8.77.0');
+  assert.equal(require('typescript-eslint/package.json').version, '8.77.0');
+  assert.equal(typescriptEslint('@typescript-eslint/typescript-estree/package.json').version, '8.77.0');
   assert.deepEqual(manifest.resolutions, {
     'prosemirror-history': '1.5.3',
+    'prosemirror-model': '1.26.0',
     tar: 'npm:tar@8.1.12',
     'cross-spawn': '7.1.2',
     'semver@npm:7.7.2': 'npm:7.8.6',
@@ -121,7 +122,22 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
 test('the package age gate stays enabled with only the approved exact temporary exceptions', () => {
   const config = require('js-yaml').load(fs.readFileSync(new URL('../.yarnrc.yml', import.meta.url), 'utf8'));
   assert.equal(config.npmMinimalAgeGate, '1d');
-  assert.deepEqual(config.npmPreapprovedPackages, ['minimatch@11.0.21', 'prosemirror-commands@1.7.3']);
+  assert.deepEqual(config.npmPreapprovedPackages, [
+    'minimatch@11.0.21',
+    'prosemirror-commands@1.7.3',
+    'prosemirror-model@1.26.0',
+    'typescript-eslint@8.77.0',
+    '@typescript-eslint/eslint-plugin@8.77.0',
+    '@typescript-eslint/parser@8.77.0',
+    '@typescript-eslint/project-service@8.77.0',
+    '@typescript-eslint/scope-manager@8.77.0',
+    '@typescript-eslint/tsconfig-utils@8.77.0',
+    '@typescript-eslint/type-utils@8.77.0',
+    '@typescript-eslint/types@8.77.0',
+    '@typescript-eslint/typescript-estree@8.77.0',
+    '@typescript-eslint/utils@8.77.0',
+    '@typescript-eslint/visitor-keys@8.77.0',
+  ]);
 });
 
 test('glob absolute ignores remain effective when paths contain braces', async t => {

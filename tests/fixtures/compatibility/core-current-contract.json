@@ -61,7 +61,7 @@
     "ng-packagr": "20.3.2",
     "prosemirror-commands": "1.7.3",
     "prosemirror-history": "1.5.3",
-    "prosemirror-model": "1.25.13",
+    "prosemirror-model": "1.26.0",
     "prosemirror-schema-list": "1.6.1",
     "prosemirror-state": "1.4.4",
     "rxjs": "7.8.2",
@@ -70,6 +70,7 @@
   },
   "resolutions": {
     "prosemirror-history": "1.5.3",
+    "prosemirror-model": "1.26.0",
     "tar": "npm:tar@8.1.12",
     "cross-spawn": "7.1.2",
     "semver@npm:7.7.2": "npm:7.8.6",
@@ -862,7 +863,19 @@
     "npmMinimalAgeGate": "1d",
     "npmPreapprovedPackages": [
       "minimatch@11.0.21",
-      "prosemirror-commands@1.7.3"
+      "prosemirror-commands@1.7.3",
+      "prosemirror-model@1.26.0",
+      "typescript-eslint@8.77.0",
+      "@typescript-eslint/eslint-plugin@8.77.0",
+      "@typescript-eslint/parser@8.77.0",
+      "@typescript-eslint/project-service@8.77.0",
+      "@typescript-eslint/scope-manager@8.77.0",
+      "@typescript-eslint/tsconfig-utils@8.77.0",
+      "@typescript-eslint/type-utils@8.77.0",
+      "@typescript-eslint/types@8.77.0",
+      "@typescript-eslint/typescript-estree@8.77.0",
+      "@typescript-eslint/utils@8.77.0",
+      "@typescript-eslint/visitor-keys@8.77.0"
     ]
   },
   "lockedVersions": {
@@ -883,7 +896,7 @@
     "ng-packagr": "20.3.2",
     "prosemirror-commands": "1.7.3",
     "prosemirror-history": "1.5.3",
-    "prosemirror-model": "1.25.13",
+    "prosemirror-model": "1.26.0",
     "prosemirror-schema-list": "1.6.1",
     "prosemirror-state": "1.4.4",
     "rxjs": "7.8.2",
@@ -921,5 +934,5 @@
     "@types/express": "5.0.6",
     "@types/express-serve-static-core": "5.1.5"
   },
-  "scope": "Current Core manifests and lock include prosemirror-commands 1.7.3 and minimatch 11.0.21. Exact temporary Yarn age-gate exceptions retain these fresh versions while the default one-day gate stays enabled; this does not establish consumer compatibility or adoption acceptance."
+  "scope": "Current Core manifests and lock include prosemirror-commands 1.7.3, prosemirror-model 1.26.0, typescript-eslint 8.77.0, and minimatch 11.0.21. Exact temporary Yarn age-gate exceptions retain these approved fresh versions while the default one-day gate stays enabled; this does not establish consumer compatibility or adoption acceptance."
 }
