@@ -20,8 +20,9 @@ export function validateFirstAlphaBootstrap({ record, matrix, suite, packageRepo
   assert.equal(matrix.candidateWorktreeClean, true, 'Matrix must bind to a clean checkout');
   assert.equal(matrix.candidateSourceSha, sourceSha);
   assert.equal(matrix.artifactSha256, artifactSha256);
-  assert.deepEqual(matrix.profiles.map(entry => entry.id).sort(),
-    ['core', 'core-angular22', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone'].sort());
+  assert.deepEqual(matrix.profiles.map(entry => entry.id).sort((left, right) => left.localeCompare(right)),
+    ['core', 'core-angular22', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone']
+      .sort((left, right) => left.localeCompare(right)));
   for (const profile of matrix.profiles) {
     for (const key of ['baselineNativeStatus', 'baselineImmutableNativeStatus', 'nativeStatus', 'immutableNativeStatus']) {
       assert.equal(profile[key], 0, `${profile.id} ${key} must complete successfully`);
