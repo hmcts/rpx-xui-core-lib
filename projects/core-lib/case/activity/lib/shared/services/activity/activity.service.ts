@@ -5,12 +5,12 @@ import { map } from 'rxjs/operators';
 
 import {
   AbstractAppConfig,
+  CurrentUserService,
   HttpError,
   HttpErrorService,
   HttpService,
   OptionsType,
-  USER_DETAILS,
-  safeJsonParse
+  USER_DETAILS
 } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { Activity } from '../../domain/activity/activity.model';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
@@ -46,10 +46,10 @@ export class ActivityService {
   }
 
   public getOptions(): OptionsType {
-    const userDetails = safeJsonParse<{ token?: string }>(this.sessionStorageService.getItem(USER_DETAILS));
+    const token = CurrentUserService.getTransientToken(this.sessionStorageService);
     let headers = new HttpHeaders().set('Content-Type', 'application/json');
-    if (userDetails?.token) {
-      headers = headers.set('Authorization', userDetails.token);
+    if (token) {
+      headers = headers.set('Authorization', token);
     }
     return {
       headers,
