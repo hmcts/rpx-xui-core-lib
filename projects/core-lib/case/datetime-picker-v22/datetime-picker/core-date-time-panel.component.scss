@@ -1,4 +1,5 @@
 .core-date-time-panel {
+  --picker-accent: #1d70b8;
   position: relative;
   inset: auto;
   display: grid;
@@ -12,6 +13,25 @@
   color: inherit;
   font: inherit;
   margin: 0;
+
+  &--touch {
+    position: fixed;
+    left: 50vw;
+    top: 50vh;
+    transform: translate(-50%, -50%);
+    width: min(90vw, 42rem);
+    min-height: min(75vh, 42rem);
+    grid-template-columns: 1fr;
+    font-size: 1.125rem;
+  }
+
+  &--accent { --picker-accent: #4c2c92; }
+  &--warn { --picker-accent: #d4351c; }
+
+  .mat-calendar-body-selected { background-color: var(--picker-accent); }
+  .mat-calendar-body-cell:focus .mat-calendar-body-cell-content { border-color: var(--picker-accent); }
+
+  .govuk-button { background: var(--picker-accent); }
 
   &__time {
     display: grid;
@@ -47,6 +67,20 @@
     button {
       min-height: 2.5rem;
       padding: .5rem .75rem;
+      font: inherit;
+    }
+  }
+
+  &__spinner {
+    display: flex;
+    gap: .25rem;
+
+    button {
+      min-width: 2.5rem;
+      min-height: 2.5rem;
+      border: 2px solid var(--picker-accent);
+      color: var(--picker-accent);
+      background: #fff;
       font: inherit;
     }
   }

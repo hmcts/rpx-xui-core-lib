@@ -1,4 +1,7 @@
 <dialog open class="core-date-time-panel" aria-modal="true"
+        [class.core-date-time-panel--touch]="touchUi"
+        [class.core-date-time-panel--accent]="color === 'accent'"
+        [class.core-date-time-panel--warn]="color === 'warn'"
         [attr.aria-label]="(showTimeControls ? 'Choose date and time' : 'Choose date') | rpxTranslate"
         cdkTrapFocus cdkTrapFocusAutoCapture>
   <mat-calendar
@@ -19,16 +22,28 @@
       <input [attr.aria-label]="'Hour' | rpxTranslate" inputmode="numeric" type="number"
              [min]="useMeridian ? 1 : 0" [max]="useMeridian ? 12 : 23"
              [value]="hourValue" (input)="hourChanged($any($event.target).value)">
+      <span *ngIf="showSpinners" class="core-date-time-panel__spinner">
+        <button type="button" [attr.aria-label]="'Decrease hour' | rpxTranslate" (click)="stepTime('hour', -1)">−</button>
+        <button type="button" [attr.aria-label]="'Increase hour' | rpxTranslate" (click)="stepTime('hour', 1)">+</button>
+      </span>
     </label>
     <label *ngIf="showMinutes">
       {{'Minute' | rpxTranslate}}
       <input [attr.aria-label]="'Minute' | rpxTranslate" inputmode="numeric" type="number" min="0" max="59"
              [value]="selectedDate?.minute() ?? 0" (input)="minuteChanged($any($event.target).value)">
+      <span *ngIf="showSpinners" class="core-date-time-panel__spinner">
+        <button type="button" [attr.aria-label]="'Decrease minute' | rpxTranslate" (click)="stepTime('minute', -1)">−</button>
+        <button type="button" [attr.aria-label]="'Increase minute' | rpxTranslate" (click)="stepTime('minute', 1)">+</button>
+      </span>
     </label>
     <label *ngIf="showSeconds">
       {{'Second' | rpxTranslate}}
       <input [attr.aria-label]="'Second' | rpxTranslate" inputmode="numeric" type="number" min="0" max="59"
              [value]="selectedDate?.second() ?? 0" (input)="secondChanged($any($event.target).value)">
+      <span *ngIf="showSpinners" class="core-date-time-panel__spinner">
+        <button type="button" [attr.aria-label]="'Decrease second' | rpxTranslate" (click)="stepTime('second', -1)">−</button>
+        <button type="button" [attr.aria-label]="'Increase second' | rpxTranslate" (click)="stepTime('second', 1)">+</button>
+      </span>
     </label>
     <label *ngIf="useMeridian">
       {{'AM or PM' | rpxTranslate}}
