@@ -117,7 +117,11 @@ async function mount(options: Options = {}) {
       { provide: CaseFlagRefdataService, useValue: reference },
       { provide: CaseNotifier, useValue: { caseView } },
       { provide: SessionStorageService, useValue: {} },
-      { provide: RpxTranslationService, useValue: { getTranslation$: (value: string) => of(value) } }]
+      { provide: RpxTranslationService, useValue: {
+        getTranslation$: (value: string) => of(value),
+        getTranslationWithReplacements$: (phrase: string, replacements: Record<string, string>) =>
+          of(phrase.replace('%FIELDLABEL%', replacements.FIELDLABEL))
+      } }]
   }).compileComponents();
   const fixture = TestBed.createComponent(JudicialHost);
   if (options.nested) {
@@ -226,6 +230,13 @@ describe('Judicial writer real control lifecycle', () => {
     expect(control.hasError('required')).toBe(!optional);
     expect(h.writer().complexGroup.get('idamId')!.validator).toBeNull();
     expect(h.writer().complexGroup.get('personalCode')!.validator).toBeNull();
+    if (!optional) {
+      host.field.label = 'Judicial User';
+      h.writer().errors = { required: true };
+      render(h.fixture);
+      expect((h.fixture.nativeElement as HTMLElement).querySelector('.error-message')?.textContent)
+        .toContain('Judicial User is required');
+    }
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
   });
 

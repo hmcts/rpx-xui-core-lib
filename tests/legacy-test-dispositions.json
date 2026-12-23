@@ -15778,11 +15778,10 @@
               "sourceScenario": "should display an error message if there is a validation error",
               "sourceLine": 533,
               "coreIds": [
-                "Judicial writer real control lifecycle registers mandatory auxiliary validation without changing case keys or a safe sibling",
-                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+                "Judicial writer real control lifecycle registers mandatory auxiliary validation without changing case keys or a safe sibling"
               ],
-              "status": "partial",
-              "note": "Core proves the actual required state after clearing, without checking the exact field-level validation message in this fixture."
+              "status": "mapped",
+              "note": "Core verifies the rendered required message and English label interpolation; Welsh or live translation-service behavior is not proven by this fixture."
             }
           ]
         }
