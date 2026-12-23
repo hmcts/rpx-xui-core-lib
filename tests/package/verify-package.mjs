@@ -1149,27 +1149,28 @@ try {
     '--moduleResolution', 'bundler', 'filter-field-types.ts', 'search-service-graph.mjs',
   ], consumer));
 
+  // Measure the full Angular 22 bundle and keep a separate cap for emitted Core code.
   const filterGraphEntries = [
-    { name: 'filter-state', direct: [], closure: ['ui-filter-state'], limits: [450_000, 155_000] },
-    { name: 'capitalize', direct: [], closure: ['ui-capitalize'], limits: [450_000, 155_000] },
-    { name: 'search-service', direct: [], closure: ['ui-search-service'], limits: [1_100_000, 300_000] },
+    { name: 'filter-state', direct: [], closure: ['ui-filter-state'], limits: [460_000, 155_000], coreLimit: 2_500 },
+    { name: 'capitalize', direct: [], closure: ['ui-capitalize'], limits: [460_000, 155_000], coreLimit: 1_200 },
+    { name: 'search-service', direct: [], closure: ['ui-search-service'], limits: [1_100_000, 300_000], coreLimit: 8_500 },
     { name: 'find-service', direct: ['i18n', 'ui/search-service'],
-      closure: ['ui-find-service', 'ui-search-service', 'i18n'], limits: [1_300_000, 350_000] },
+      closure: ['ui-find-service', 'ui-search-service', 'i18n'], limits: [1_300_000, 360_000], coreLimit: 29_000 },
     { name: 'find-location', direct: ['ui/search-location'], closure: [
       'ui-find-location', 'ui-search-location', 'reference-locations', 'reference-ref-data', 'browser-session-storage', 'i18n',
-    ], limits: [1_300_000, 350_000] },
+    ], limits: [1_300_000, 360_000], coreLimit: 36_000 },
     { name: 'generic-filter', direct: [
       'i18n', 'ui/capitalize', 'ui/filter-state', 'ui/find-location', 'ui/find-person', 'ui/find-service', 'ui/find-task-name', 'ui/find-work-type',
     ], closure: [
       'ui-generic-filter', 'ui-capitalize', 'ui-filter-state', 'ui-find-location', 'ui-search-location',
       'ui-find-person', 'ui-find-service', 'ui-search-service', 'ui-find-task-name', 'ui-find-work-type',
       'ui-search-work-type', 'ui-task-data', 'reference-locations', 'reference-ref-data', 'browser-session-storage', 'i18n',
-    ], limits: [1_300_000, 350_000] },
+    ], limits: [1_400_000, 375_000], coreLimit: 148_000 },
   ];
   const filterGraphs = [];
   const installedExports = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8')).exports;
   const filterForbidden = /(?:^|\/)(?:node|server)(?:\/|$)|^node:|rpx-xui-common-lib|case-editor|ngx-editor|prosemirror|@hmcts\/(?:media-viewer|ccpay-web-component)/;
-  for (const { name, direct, closure, limits } of filterGraphEntries) {
+  for (const { name, direct, closure, limits, coreLimit } of filterGraphEntries) {
     await check('package.' + name + '-graph', async () => {
       const packedEntry = './fesm2022/hmcts-rpx-xui-core-lib-ui-' + name + '.mjs';
       assert.equal(installedExports['./ui/' + name].default, packedEntry);
@@ -1190,23 +1191,27 @@ try {
         .map(path => path.match(/\/fesm2022\/hmcts-rpx-xui-core-lib-(.+)\.mjs$/)?.[1] ?? path).sort((a, b) => a.localeCompare(b, 'en'));
       const verify = result => {
         const inputs = Object.keys(result.metafile.inputs);
-        const emitted = Object.values(result.metafile.outputs).flatMap(output => Object.entries(output.inputs)
-          .filter(([, info]) => info.bytesInOutput > 0).map(([path]) => path));
+        const emittedInputs = Object.values(result.metafile.outputs).flatMap(output => Object.entries(output.inputs)
+          .filter(([, info]) => info.bytesInOutput > 0));
+        const emitted = emittedInputs.map(([path]) => path);
         for (const path of inputs.map(normalize)) assert.doesNotMatch(path, filterForbidden, 'Forbidden browser input');
         const expected = [...closure].sort((a, b) => a.localeCompare(b, 'en'));
         assert.deepEqual(coreIds(inputs), expected, 'Unexpected Core source inputs in filter graph');
         assert.deepEqual(coreIds(emitted), expected, 'Unexpected emitted Core entries in filter graph');
+        return emittedInputs.filter(([path]) => normalize(path).includes('/@hmcts/rpx-xui-core-lib/'))
+          .reduce((total, [, input]) => total + input.bytesInOutput, 0);
       };
       const source = await readFile(join(consumer, name + '-graph.mjs'), 'utf8');
       const result = bundle(source);
-      verify(result);
+      const coreBundleBytes = verify(result);
       const fault = "\nimport { windowToken } from '@hmcts/rpx-xui-core-lib/browser/window'; console.log(windowToken);";
       assert.throws(() => verify(bundle(source + fault)), /Unexpected Core source inputs/);
       const bytes = result.outputFiles[0].contents;
       const bundleBytes = bytes.length;
       const gzipBytes = gzipSync(bytes).length;
       assert.ok(bundleBytes <= limits[0] && gzipBytes <= limits[1], `Unexpected ${name} bundle size: ${bundleBytes} bytes, ${gzipBytes} gzip`);
-      filterGraphs.push({ name, coreImports, closure, bundleBytes, gzipBytes, fesmBytes: Buffer.byteLength(fesm), fesmGzipBytes: gzipSync(fesm).length });
+      assert.ok(coreBundleBytes <= coreLimit, `Unexpected ${name} Core output size: ${coreBundleBytes} bytes`);
+      filterGraphs.push({ name, coreImports, closure, bundleBytes, gzipBytes, coreBundleBytes, fesmBytes: Buffer.byteLength(fesm), fesmGzipBytes: gzipSync(fesm).length });
     });
   }
   await writeFile(join(evidence, 'filter-graphs.json'), JSON.stringify(filterGraphs, null, 2) + '\n');
