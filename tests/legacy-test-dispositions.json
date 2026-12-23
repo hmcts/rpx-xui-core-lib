@@ -55886,6 +55886,14 @@
         {
           "lane": "editorUnit",
           "id": "Angular 22 Core DateTimePicker rendered contracts emits the applied picker value without reformatting the input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
         }
       ],
       "entryPoints": [

@@ -347,6 +347,7 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
 
   it('renders touch presentation and the chosen control color', async () => {
     const { fixture: current, host } = await mount();
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
     current.nativeElement.style.position = 'fixed';
     current.nativeElement.style.right = '0';
     current.nativeElement.style.bottom = '0';
@@ -361,11 +362,61 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     const selected = dialog.querySelector('.mat-calendar-body-selected') as HTMLElement;
     expect(selected).not.toBeNull();
     expect(getComputedStyle(selected).backgroundColor).toBe('rgb(212, 53, 28)');
+    const backdrop = document.querySelector('.cdk-overlay-backdrop') as HTMLElement;
+    expect(backdrop).not.toBeNull();
+    await userEvent.fill(dialog.querySelector('input[aria-label="Second"]') as HTMLInputElement, '14');
+    const backdropLocator = page.elementLocator(backdrop) as unknown as {
+      click(options: { position: { x: number; y: number } }): Promise<void>;
+    };
+    await backdropLocator.click({ position: { x: 2, y: 2 } });
+    current.detectChanges();
+    await current.whenStable();
+    expect(document.querySelector('.cdk-overlay-pane')).toBeNull();
+    expect(input.value).toBe('15/01/2024 09:10:11');
+    expect(host.dateControl.value).toBe('2024-01-15T09:10:11.000');
+    expect(current.nativeElement.querySelector('#pickerOpener')).toBe(document.activeElement);
+  });
+
+  it('uses the Material selected-date token for primary picker controls', async () => {
+    const originalToken = document.documentElement.style.getPropertyValue('--mat-datepicker-calendar-date-selected-state-background-color');
+    document.documentElement.style.setProperty('--mat-datepicker-calendar-date-selected-state-background-color', 'rgb(12, 34, 56)');
+    try {
+      const { fixture: current } = await mount();
+      await openPicker(current);
+      const panel = overlay();
+      const selected = panel.querySelector('.mat-calendar-body-selected') as HTMLElement;
+      const confirm = Array.from(panel.querySelectorAll<HTMLButtonElement>('.govuk-button'))
+        .find(button => button.textContent?.trim() === 'Confirm');
+      expect(selected).not.toBeNull();
+      expect(confirm).toBeDefined();
+      expect(getComputedStyle(selected).backgroundColor).toBe('rgb(12, 34, 56)');
+      expect(getComputedStyle(confirm!).backgroundColor).toBe('rgb(12, 34, 56)');
+    } finally {
+      if (originalToken) {
+        document.documentElement.style.setProperty('--mat-datepicker-calendar-date-selected-state-background-color', originalToken);
+      } else {
+        document.documentElement.style.removeProperty('--mat-datepicker-calendar-date-selected-state-background-color');
+      }
+    }
+  });
+
+  it('renders touch panel within viewport bounds', async () => {
+    const { fixture: current, host } = await mount();
+    current.nativeElement.style.position = 'fixed';
+    current.nativeElement.style.right = '0';
+    current.nativeElement.style.bottom = '0';
+    host.touchUi = true;
+    host.color = 'warn';
+    current.detectChanges();
+    await openPicker(current);
+    const dialog = overlay().querySelector('dialog') as HTMLElement;
     const rect = dialog.getBoundingClientRect();
     expect(rect.left).toBeGreaterThanOrEqual(0);
     expect(rect.top).toBeGreaterThanOrEqual(0);
     expect(rect.right).toBeLessThanOrEqual(window.innerWidth);
     expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight);
+    expect(Math.abs(rect.left + rect.width / 2 - window.innerWidth / 2)).toBeLessThanOrEqual(1);
+    expect(Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2)).toBeLessThanOrEqual(1);
   });
 
   it('normalizes a valid focusOut value to the saved ISO date-time form value', async () => {

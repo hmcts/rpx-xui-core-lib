@@ -8948,7 +8948,9 @@
           "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output",
           "Angular 22 Core DateTimePicker rendered contracts defers invalid typed text until focus-out",
           "Angular 22 Core DateTimePicker rendered contracts defers an empty typed value until focus-out",
-          "Angular 22 Core DateTimePicker rendered contracts keeps an impossible typed date unnormalized through focus-out"
+          "Angular 22 Core DateTimePicker rendered contracts keeps an impossible typed date unnormalized through focus-out",
+          "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls",
+          "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
         ]
       }
     }
