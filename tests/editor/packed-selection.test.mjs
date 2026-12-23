@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import { test } from 'node:test';
 import ts from 'typescript';
 import { packedEditorSelection, packedEditorSpecs, verifyPackedEditorSelection } from './packed-selection.mjs';
@@ -37,11 +37,11 @@ test('packed Editor imports only the selected public Core entries and keeps the 
 });
 
 const workspace = resolve('fixture-packed-workspace');
-const output = join('dist', 'test-out', 'fixture-build');
-const bundlePath = spec => join(output, `spec-${spec.file.replace(/\.ts$/, '.js')}`);
+const sourceDirectory = 'tests/editor';
+const specPath = spec => posix.join(sourceDirectory, spec.file);
 const testReports = () => {
-  const modules = packedEditorSpecs.map(spec => ({ file: join(workspace, bundlePath(spec)), state: 'pass', errors: [] }));
-  const cases = packedEditorSpecs.flatMap(spec => spec.cases.map(fullName => ({ path: bundlePath(spec), fullName, status: 'pass', issue: '' })));
+  const modules = packedEditorSpecs.map(spec => ({ file: join(workspace, specPath(spec)), state: 'pass', errors: [] }));
+  const cases = packedEditorSpecs.flatMap(spec => spec.cases.map(fullName => ({ path: specPath(spec), fullName, status: 'pass', issue: '' })));
   return { modules, cases };
 };
 const attribute = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -69,9 +69,14 @@ const invalidReports = [
   ['Vitest skip', data => { data.cases[0].status = 'skip'; }, /unsuccessful native Vitest result/],
   ['JUnit skip', data => { data.cases[0].issue = '<skipped />'; }, /failed or skipped cases/],
   ['missing spec', data => data.modules.pop(), /modules differ/],
-  ['unexpected spec', data => data.modules.push({ ...data.modules[0], file: join(workspace, output, 'unexpected.spec.js') }), /modules differ/],
-  ['outside spec', data => { data.modules[0].file = resolve('wrong-workspace', bundlePath(packedEditorSpecs[0])); }, /Unexpected packed Editor module path/],
-  ['unexpected JUnit module', data => { data.cases[0].path = join(output, 'unexpected.spec.js'); }, /Unexpected packed Editor JUnit module/],
+  ['unexpected spec', data => data.modules.push({ ...data.modules[0], file: join(workspace, sourceDirectory, 'unexpected.spec.ts') }), /Unexpected packed Editor module path/],
+  ['repeated spec', data => { data.modules[0].file = data.modules[1].file; }, /modules differ/],
+  ['same filename in another directory', data => { data.modules[0].file = join(workspace, 'other', packedEditorSpecs[0].file); }, /Unexpected packed Editor module path/],
+  ['legacy emitted spec', data => { data.modules[0].file = join(workspace, 'dist', 'test-out', 'build', 'spec-collection-composition.spec.js'); }, /Unexpected packed Editor module path/],
+  ['relative native spec', data => { data.modules[0].file = specPath(packedEditorSpecs[0]); }, /Expected an absolute packed Editor module path/],
+  ['absolute JUnit module', data => { data.cases[0].path = join(workspace, data.cases[0].path); }, /Unexpected packed Editor JUnit module/],
+  ['outside spec', data => { data.modules[0].file = resolve('wrong-workspace', specPath(packedEditorSpecs[0])); }, /Unexpected packed Editor module path/],
+  ['unexpected JUnit module', data => { data.cases[0].path = posix.join(sourceDirectory, 'unexpected.spec.ts'); }, /Unexpected packed Editor JUnit module/],
   ['reassigned JUnit case', data => {
     const last = data.cases.length - 1;
     [data.cases[0].path, data.cases[last].path] = [data.cases[last].path, data.cases[0].path];

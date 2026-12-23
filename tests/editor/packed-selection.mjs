@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { isAbsolute, relative, sep } from 'node:path';
 import { junitCases, verifyVitestJUnitPair } from '../../scripts/native-junit.mjs';
 
 const core = '@hmcts/rpx-xui-core-lib';
@@ -68,27 +68,25 @@ export function packedEditorSelection(required, packageExports) {
 export function verifyPackedEditorSelection(nativeText, xml, workspaceRoot) {
   const pair = verifyVitestJUnitPair(nativeText, xml);
   const report = JSON.parse(nativeText);
-  const specsByBundle = new Map(packedEditorSpecs.map(spec => [`spec-${spec.file.replace(/\.ts$/, '.js')}`, spec]));
-  const expectedBundles = [...specsByBundle.keys()].sort(compareAlphabetically);
+  const specsByPath = new Map(packedEditorSpecs.map(spec => [`tests/editor/${spec.file}`, spec]));
+  const expectedPaths = [...specsByPath.keys()].sort(compareAlphabetically);
   const modules = report.modules.map(({ file }) => {
     assert.ok(isAbsolute(file), `Expected an absolute packed Editor module path: ${file}`);
-    const path = relative(workspaceRoot, file);
-    assert.equal(dirname(dirname(path)), join('dist', 'test-out'), `Unexpected packed Editor module path: ${file}`);
+    const path = relative(workspaceRoot, file).split(sep).join('/');
+    assert.ok(specsByPath.has(path), `Unexpected packed Editor module path: ${file}`);
     return path;
   });
-  assert.equal(new Set(modules.map(dirname)).size, 1, 'Packed Editor modules must belong to one Angular output directory');
-  assert.deepEqual(modules.map(path => basename(path)).sort(compareAlphabetically), expectedBundles, 'Packed Editor modules differ from selected specs');
+  assert.deepEqual([...modules].sort(compareAlphabetically), expectedPaths, 'Packed Editor modules differ from selected specs');
 
   const idsByJUnitName = new Map(report.tests.map(test => [[...test.ancestorTitles, test.title].join(' > '), test.fullName]));
   const casesByModule = new Map(modules.map(path => [path, []]));
   for (const item of junitCases(xml)) {
-    const path = relative(workspaceRoot, resolve(workspaceRoot, item.classname));
-    const caseIds = casesByModule.get(path);
+    const caseIds = casesByModule.get(item.classname);
     assert.ok(caseIds, `Unexpected packed Editor JUnit module: ${item.classname}`);
     caseIds.push(idsByJUnitName.get(item.name));
   }
   for (const [path, actual] of casesByModule) {
-    const spec = specsByBundle.get(basename(path));
+    const spec = specsByPath.get(path);
     assert.deepEqual(actual.sort(compareAlphabetically), [...spec.cases].sort(compareAlphabetically), `Packed Editor contracts differ for ${spec.file}`);
   }
   return pair;
