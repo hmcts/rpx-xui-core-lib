@@ -45,6 +45,13 @@ function createService({
   return { service, http, config, storage };
 }
 
+function writeSession(storage: ReturnType<typeof createService>['storage'], id: string, token: string): void {
+  CurrentUserService.writeUserInfo(storage as never, {
+    id, token, forename: 'Synthetic', surname: 'User',
+    email: 'synthetic@example.invalid', active: true, roles: []
+  });
+}
+
 describe('ActivityService migration contract', () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -141,6 +148,156 @@ describe('ActivityService migration contract', () => {
 
     service.verifyUserIsAuthorized();
 
+    expect(service.isEnabled).toBe(true);
+  });
+
+  it('invalidates an allowed first user and denies a different identity', () => {
+    const { service, http, storage } = createService();
+    http.get.mockReturnValueOnce(of([])).mockReturnValueOnce(throwError(() => ({ status: 403 })));
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBe(true);
+
+    writeSession(storage, 'user-2', 'second-token');
+    expect(service.isEnabled).toBe(false);
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(http.get.mock.calls[1][1].headers.get('Authorization')).toBe('second-token');
+    expect(service.isEnabled).toBe(false);
+  });
+
+  it('rechecks a denied first user and allows a different identity', () => {
+    const { service, http, storage } = createService();
+    http.get.mockReturnValueOnce(throwError(() => ({ status: 403 }))).mockReturnValueOnce(of([]));
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBe(false);
+
+    writeSession(storage, 'user-2', 'second-token');
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(http.get.mock.calls[1][1].headers.get('Authorization')).toBe('second-token');
+    expect(service.isEnabled).toBe(true);
+  });
+
+  it('rechecks the same user when the transient token rotates', () => {
+    const { service, http, storage } = createService();
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBe(true);
+
+    writeSession(storage, 'user-1', 'rotated-token');
+    expect(service.isEnabled).toBe(false);
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(http.get.mock.calls[1][1].headers.get('Authorization')).toBe('rotated-token');
+    expect(service.isEnabled).toBe(true);
+  });
+
+  it('rechecks a refreshed session even when the user and token text are unchanged', () => {
+    const { service, http, storage } = createService();
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBe(true);
+
+    writeSession(storage, 'user-1', 'session-token');
+    expect(service.isEnabled).toBe(false);
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(service.isEnabled).toBe(true);
+  });
+
+  it('ignores a late authorization response from a previous identity', () => {
+    const { service, http, storage } = createService();
+    const first = new Subject<unknown>();
+    const second = new Subject<unknown>();
+    http.get.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    service.verifyUserIsAuthorized();
+    service.verifyUserIsAuthorized();
+    expect(http.get).toHaveBeenCalledOnce();
+
+    writeSession(storage, 'user-2', 'second-token');
+    service.verifyUserIsAuthorized();
+    expect(http.get).toHaveBeenCalledTimes(2);
+    second.next([]);
+    second.complete();
+    first.error({ status: 403 });
+
+    expect(service.isEnabled).toBe(true);
+  });
+
+  it('ignores a late successful response after logout', () => {
+    const { service, http, storage } = createService();
+    const oldResponse = new Subject<unknown>();
+    http.get.mockReturnValue(oldResponse);
+    service.verifyUserIsAuthorized();
+
+    storage.setItem(USER_DETAILS, '');
+    CurrentUserService.resetUserDetails(storage);
+    expect(service.isEnabled).toBe(false);
+    oldResponse.next([]);
+    oldResponse.complete();
+
+    expect(service.isEnabled).toBe(false);
+    service.verifyUserIsAuthorized();
+    expect(http.get).toHaveBeenCalledOnce();
+  });
+
+  it('invalidates tokenless cookie authorization when its session state is reset', () => {
+    const { service, http, storage } = createService({ transientToken: null });
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBe(true);
+
+    CurrentUserService.resetUserDetails(storage);
+    expect(service.isEnabled).toBe(false);
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(http.get.mock.calls[1][1].headers.get('Authorization')).toBeNull();
+    expect(service.isEnabled).toBe(true);
+  });
+
+  it('invalidates tokenless cookie authorization when all session states are reset', () => {
+    const { service, http } = createService({ transientToken: null });
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBe(true);
+
+    CurrentUserService.resetUserDetails();
+    expect(service.isEnabled).toBe(false);
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(service.isEnabled).toBe(true);
+  });
+
+  it('drops authorization on logout and rechecks when the user returns', () => {
+    const { service, http, storage } = createService();
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBe(true);
+
+    storage.setItem(USER_DETAILS, '');
+    CurrentUserService.resetUserDetails(storage);
+    expect(service.isEnabled).toBe(false);
+    service.verifyUserIsAuthorized();
+    expect(http.get).toHaveBeenCalledOnce();
+
+    writeSession(storage, 'user-1', 'new-login-token');
+    service.verifyUserIsAuthorized();
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(service.isEnabled).toBe(true);
+  });
+
+  it('invalidates authorization when the activity endpoint changes', () => {
+    const { service, http, config } = createService();
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBe(true);
+
+    config.getActivityUrl.mockReturnValue('/new-activity-api');
+    expect(service.isEnabled).toBe(false);
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(http.get.mock.calls[1][0]).toBe('/new-activity-api/cases/0/activity');
     expect(service.isEnabled).toBe(true);
   });
 
