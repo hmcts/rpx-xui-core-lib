@@ -38,7 +38,7 @@ test('starts the editor on the IPv4 address used by Playwright', () => {
       assert.equal(result.status, 0, result.stderr);
       assert.equal(existsSync(previousDriver), false);
       const args = JSON.parse(readFileSync(join(cwd, 'arguments.json'), 'utf8'));
-      assert.deepEqual(args, ['serve', 'editor-tests', '--host', '127.0.0.1', '--port', '4315', '--prebundle=false']);
+      assert.deepEqual(args, ['serve', 'editor-tests', '--host', '127.0.0.1', '--port', '4315', '--live-reload=false', '--hmr=false']);
     }
   } finally {
     rmSync(cwd, { recursive: true, force: true });
