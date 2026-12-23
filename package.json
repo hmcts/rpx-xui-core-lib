@@ -97,7 +97,7 @@
     "dexie-baseline": "npm:dexie@4.4.4",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
-    "govuk-frontend": "5.13.0",
+    "govuk-frontend": "5.14.0",
     "istanbul-lib-coverage": "3.2.2",
     "istanbul-lib-report": "3.0.1",
     "istanbul-reports": "3.2.0",
