@@ -261,7 +261,8 @@
       "Reset restores checkbox, location and service arrays from the configured defaults before reapplying",
       "Reset still empties the work-type form array even when a work-type default is configured",
       "copyFields may return a replacement FormGroup used for Apply and edits",
-      "conditional fields toggle required validators, location reset and radio activation",
+      "conditional fields toggle disabled state, required validators, location reset and radio activation",
+      "person input activates the specific-person radio choice",
       "All locations can be applied without a selection and search restores location validation",
       "nested skill checkbox selection maps back to keys and keeps the selected groups",
       "skill groups sort by English alphabetic order regardless of letter case",
@@ -2248,6 +2249,24 @@
       {
         "projectName": "chromium",
         "title": "advanced filter grouped skills are restricted to the selected service",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter grouped skills include every selected service",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter person mode and role changes clear the selected person",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter service changes restore defaults and clear dependent person state",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
       },
@@ -5549,6 +5568,12 @@
       "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401",
       "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403",
       "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400",
+      "ActivityService migration contract reverifies after a denied user is replaced with an allowed user",
+      "ActivityService migration contract reverifies after an allowed user is replaced with a denied user",
+      "ActivityService migration contract reverifies when the token changes for the same user",
+      "ActivityService migration contract ignores a stale in-flight authorization denial after the next user succeeds",
+      "ActivityService migration contract ignores a stale in-flight authorization success after the next user is denied",
+      "ActivityService migration contract allows a retry when the authorization request completes without a result",
       "Activity polling migration contract clears the batch collection timer when the last pending component is destroyed",
       "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed",
       "Activity polling migration contract removes a terminally failed batch and allows a later subscription to recover",
@@ -6135,6 +6160,7 @@
       "Case flag reference data migration contract looks up service names and case types using their established query keys",
       "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters",
       "Case flag reference data migration contract requests party flags without Welsh requirement or external-only filtering when omitted",
+      "Case flag reference data migration contract requests Welsh party flags without external-only filtering and returns FlagDetails",
       "Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails",
       "Case flag reference data migration contract requests flags without Welsh translations when explicitly disabled",
       "Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled",
@@ -6143,6 +6169,7 @@
       "Case flag summary migration contract displays the selected new flag in legal-representative Request Support context",
       "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
       "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
+      "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups",
       "Case flag summary migration contract keeps external party groups separate and marks the external read context",
       "Case flag summary migration contract leaves summary display values unset when no flag has been selected",
       "Case flag summary migration contract navigates to the case flag form and stores the requested field state",
@@ -7637,6 +7664,7 @@
       "Case flag comments entry contracts advances the child journey only when comment validation succeeds",
       "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200",
       "Case flag translation form renders and validates both status reason translation inputs",
+      "Case flag translation form covers all six translation fields and the 200 character boundary",
       "Case flag status confirmation contracts preselects the Requested or Active workflow status",
       "Case flag status confirmation contracts requires a reason for Not approved",
       "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
@@ -8103,6 +8131,7 @@
       "CurrentUserService Toolkit session contract scrubs legacy stored credentials without losing role assignments",
       "CurrentUserService Toolkit session contract writes safe identity data under the legacy key and validates stored JSON",
       "CurrentUserService Toolkit session contract accepts selectors over primitive store state",
+      "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset",
       "Case flag writer collection contracts updates the selected Other flag and restores untouched details across both collections",
       "CommonLib composed public modules rendered parity mounts direct terms displays and share confirmation in one host",
       "Judicial writer real control lifecycle returns undefined when direct display formatting receives a null judicial user",
@@ -8119,6 +8148,10 @@
       "Angular 22 Core DateTimePicker rendered contracts keeps keyboard focus inside the picker dialog and restores it after dismissal",
       "Angular 22 Core DateTimePicker rendered contracts discards the draft and restores input focus when the overlay backdrop is clicked",
       "Angular 22 Core DateTimePicker rendered contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
+      "Angular 22 Core DateTimePicker rendered contracts applies public spinner steps to the visible draft date and time",
+      "Angular 22 Core DateTimePicker rendered contracts hides spinner controls when disabled before opening",
+      "Angular 22 Core DateTimePicker rendered contracts rejects spinner and confirmation values beyond field bounds",
+      "Angular 22 Core DateTimePicker rendered contracts renders touch presentation and the chosen control color",
       "Angular 22 Core DateTimePicker rendered contracts normalizes a valid focusOut value to the saved ISO date-time form value",
       "Angular 22 Core DateTimePicker rendered contracts preserves single-digit date and time parts that fail the strict entry format",
       "Angular 22 Core DateTimePicker rendered contracts updates its registered form value as the user types",
@@ -8134,7 +8167,9 @@
       "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value",
       "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload",
       "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers",
-      "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached"
+      "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached",
+      "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls",
+      "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
     ]
   },
   "cookieBannerUnit": {

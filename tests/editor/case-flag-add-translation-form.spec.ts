@@ -21,7 +21,8 @@ function savedFlag(flagCode: string) {
   return { flagDetailDisplay: { flagDetail: {
     flagCode,
     otherDescription: 'Original description', otherDescription_cy: 'Disgrifiad',
-    flagComment: 'Original comment', flagComment_cy: 'Sylw'
+    flagComment: 'Original comment', flagComment_cy: 'Sylw',
+    flagUpdateComment: 'Original status reason', flagUpdateComment_cy: 'Rheswm gwreiddiol'
   } } };
 }
 
@@ -73,6 +74,8 @@ describe('Case flag translation form', () => {
     expect(formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH)?.value).toBe('Disgrifiad');
     expect(formGroup.get(CaseFlagFormFields.COMMENTS)?.value).toBe('Original comment');
     expect(formGroup.get(CaseFlagFormFields.COMMENTS_WELSH)?.value).toBe('Sylw');
+    expect(formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value).toBe('Original status reason');
+    expect(formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)?.value).toBe('Rheswm gwreiddiol');
     expect(journey.journeyEndPageNumber).toBe(5);
 
     component.ngOnDestroy();
@@ -201,6 +204,45 @@ describe('Case flag translation form', () => {
       expect(fixture.componentInstance.errorMessages.map(error => error.fieldId)).toEqual(fields.map(field => field.name));
       expect(root.querySelector('#add-translation-status-reason-error')).not.toBeNull();
       expect(root.querySelector('#add-translation-status-reason-welsh-error')).not.toBeNull();
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('covers all six translation fields and the 200 character boundary', async () => {
+    await configureTranslationForm();
+    const { fixture, formGroup } = renderTranslationForm(savedFlag('OT0001'));
+    try {
+      const fields = [
+        CaseFlagFormFields.OTHER_FLAG_DESCRIPTION,
+        CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH,
+        CaseFlagFormFields.COMMENTS,
+        CaseFlagFormFields.COMMENTS_WELSH,
+        CaseFlagFormFields.STATUS_CHANGE_REASON,
+        CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH
+      ];
+      const root = fixture.nativeElement as HTMLElement;
+      const textareas = Array.from(root.querySelectorAll('textarea')) as HTMLTextAreaElement[];
+      expect(textareas.map(({ id, name }) => [id, name])).toEqual(fields.map(field => [field, field]));
+
+      for (const field of fields) {
+        const textarea = root.querySelector<HTMLTextAreaElement>(`#${field}`)!;
+        textarea.value = 'x'.repeat(201);
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(formGroup.get(field)?.value).toBe(textarea.value);
+      }
+      fixture.componentInstance.onNext();
+      fixture.changeDetectorRef.detectChanges();
+      expect(fixture.componentInstance.errorMessages.map(error => error.fieldId)).toEqual(fields);
+
+      for (const field of fields) {
+        const textarea = root.querySelector<HTMLTextAreaElement>(`#${field}`)!;
+        textarea.value = 'x'.repeat(200);
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      fixture.componentInstance.onNext();
+      fixture.changeDetectorRef.detectChanges();
+      expect(fixture.componentInstance.errorMessages).toEqual([]);
     } finally {
       fixture.destroy();
     }
