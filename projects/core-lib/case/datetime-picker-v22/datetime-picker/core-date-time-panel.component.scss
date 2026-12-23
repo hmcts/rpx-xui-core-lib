@@ -1,5 +1,5 @@
 .core-date-time-panel {
-  --picker-accent: #1d70b8;
+  --picker-accent: var(--mat-datepicker-calendar-date-selected-state-background-color, #1d70b8);
   position: relative;
   inset: auto;
   display: grid;

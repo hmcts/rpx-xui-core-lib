@@ -15,6 +15,12 @@ describe('FormatTranslatorService migration contract', () => {
     expect(service.translate('nN')).toBe('***n******N***');
   });
 
+  it('matches Toolkit date-time formatting and unsupported token cases', () => {
+    expect(service.translate('dd MMM yyyy HH:mm:ss')).toBe('DD MMM YYYY HH:mm:ss');
+    expect(service.translate('dYecFKkVOxX')).toBe('DYEEWHhzzZZ');
+    expect(service.translate('AnN')).toBe('A***n******N***');
+  });
+
   it('maps remaining tokens and skips quoted date tokens', () => {
     expect(service.translate('ecFKkaVOxX')).toBe('EEWHhAzzZZ');
     expect(service.translate("'quoted d' d")).toBe(' D');

@@ -3168,6 +3168,7 @@
           "field control references attaches the original field and component to the same control",
           "field control references maps a nested complex field without changing its values",
           "FormatTranslatorService migration contract translates date tokens and preserves literal handling",
+          "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases",
           "First error pipe validation message contracts returns an empty message when errors are absent or empty",
           "First error pipe validation message contracts translates the required error using the supplied field label",
           "First error pipe validation message contracts translates the pattern error using the supplied field label",
@@ -8954,7 +8955,9 @@
           "Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output",
           "Angular 22 Core DateTimePicker rendered contracts defers invalid typed text until focus-out",
           "Angular 22 Core DateTimePicker rendered contracts defers an empty typed value until focus-out",
-          "Angular 22 Core DateTimePicker rendered contracts keeps an impossible typed date unnormalized through focus-out"
+          "Angular 22 Core DateTimePicker rendered contracts keeps an impossible typed date unnormalized through focus-out",
+          "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls",
+          "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
         ]
       }
     }

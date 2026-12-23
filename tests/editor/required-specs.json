@@ -222,6 +222,7 @@
   "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback",
   "LinkedCasesService migration contract groups case references and resets journey state",
   "FormatTranslatorService migration contract translates date tokens and preserves literal handling",
+  "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases",
   "FormatTranslatorService migration contract marks unsupported nanosecond tokens",
   "First error pipe validation message contracts returns an empty message when errors are absent or empty",
   "First error pipe validation message contracts translates the required error using the supplied field label",
@@ -3144,5 +3145,7 @@
   "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value",
   "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload",
   "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers",
-  "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached"
+  "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached",
+  "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls",
+  "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
 ]
