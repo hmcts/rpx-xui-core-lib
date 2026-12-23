@@ -57260,8 +57260,8 @@
               "coreIds": [
                 "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click"
               ],
-              "status": "partial",
-              "note": "The Core button is actionable, but the test does not assert the source URL value or href."
+              "status": "mapped",
+              "note": "The pinned source assertion checks the filename text and presence of a button; the required Core rendered contract checks both. Neither source assertion proves a URL or href, so consumer URL integration remains outside this mapping."
             },
             {
               "sourceScenario": "should call Media Viewer when the document link is clicked",
