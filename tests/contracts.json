@@ -8173,7 +8173,8 @@
       "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers",
       "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached",
       "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls",
-      "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
+      "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds",
+      "Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView"
     ]
   },
   "cookieBannerUnit": {
