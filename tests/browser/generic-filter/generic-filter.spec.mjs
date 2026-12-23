@@ -14,7 +14,7 @@ function widgetState(page) {
 
 async function persistedFields(page) {
   const setting = await value(page, 'persisted');
-  return Object.fromEntries(setting.fields.map(({ name, value }) => [name, value]));
+  return setting ? Object.fromEntries(setting.fields.map(({ name, value }) => [name, value])) : null;
 }
 
 async function selectSuggestion(page, input, term, name) {
@@ -57,7 +57,7 @@ test('Work Allocation composes scalar service, booking location, person, task an
 
   await widget.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByTestId('apply-count')).toHaveText('1');
-  expect(await persistedFields(page)).toMatchObject({
+  await expect.poll(() => persistedFields(page)).toMatchObject({
     service: ['A'], 'location-scope': ['search'],
     location: [{ epimms_id: 'work-1', site_name: 'Court Alpha' }],
     person: [{ domain: 'Legal Ops', email: 'alex@example.com', id: 'person-1', name: 'Alex Example', knownAs: 'Alex' }],
@@ -144,7 +144,7 @@ test('Work Allocation checkbox service lookup omits services_all and disabling c
   });
   await expect(widget.locator('.location-selection a')).toHaveText(['Court Alpha', 'Court Beta', 'Court Gamma']);
   await widget.getByRole('button', { name: 'Apply' }).click();
-  expect((await persistedFields(page)).services).toEqual(['services_all', 'A', 'B']);
+  await expect.poll(async () => (await persistedFields(page))?.services).toEqual(['services_all', 'A', 'B']);
   await widget.getByRole('radio', { name: 'All locations' }).check();
   await expect(widget.locator('.location-selection')).toHaveCount(0);
   await expect.poll(async () => (await widgetState(page)).form.location).toEqual([]);
@@ -184,7 +184,7 @@ test('Staff Admin titles its combobox, filters skills, and persists venue record
   await expect(widget.locator('#user-location .hmcts-filter__tag')).toHaveText('Civic hall');
 
   await widget.getByRole('button', { name: 'Search' }).click();
-  expect(await persistedFields(page)).toMatchObject({
+  await expect.poll(() => persistedFields(page)).toMatchObject({
     'user-services': [{ key: 'A', label: 'Alpha service' }, { key: 'B', label: 'Beta service' }],
     'user-location': [{ epimms_id: 'venue-1', venue_name: 'Civic hall' }],
   });
@@ -195,7 +195,7 @@ test('Staff Admin titles its combobox, filters skills, and persists venue record
   await expect(widget.getByText('Please select a service')).toBeVisible();
   await expect(skills.getByRole('option', { name: 'Unmatched skill' })).toHaveCount(1);
   await widget.getByRole('button', { name: 'Search' }).click();
-  expect((await persistedFields(page))['user-services']).toEqual([]);
+  await expect.poll(async () => (await persistedFields(page))?.['user-services']).toEqual([]);
 });
 
 test('two composed service fields each have a unique input and a label that focuses only that input', async ({ page }) => {
@@ -257,7 +257,7 @@ test('invalid Apply exposes template errors and Reset rebinds edits to the activ
 
   await widget.getByRole('button', { name: 'Apply' }).click();
   await expect.poll(async () => (await widgetState(page)).submitted).toBe(true);
-  expect((await value(page, 'persisted')).reset).toBe(false);
+  await expect.poll(async () => (await value(page, 'persisted'))?.reset).toBe(false);
   await name.fill('next name');
   await expect.poll(async () => (await widgetState(page)).submitted).toBe(false);
 });

@@ -69,7 +69,9 @@ async function specifyHost(root, workspace) {
 
 async function inspectChunks(workspace, evidence) {
   const output = join(workspace, 'search-results-dist');
-  const statsFile = join(output, 'stats.json');
+  const angular = await readJson(join(workspace, 'node_modules/@angular/core/package.json'));
+  const angularMajor = Number.parseInt(angular.version, 10);
+  const statsFile = join(output, angularMajor >= 22 ? 'browser-stats.json' : 'stats.json');
   const stats = await readJson(statsFile);
   const directory = join(output, 'browser');
   const outputs = {};
@@ -217,6 +219,10 @@ export async function verifyInstalledSearchResults({ root, consumer, candidate, 
     await writeFile(join(output, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
     return receipt;
   } finally {
-    await rm(workspace, { recursive: true, force: true });
+    if (env.CORE_KEEP_SEARCH_WORKSPACE === '1') {
+      await writeFile(join(output, 'diagnostic-workspace.txt'), `${workspace}\n`);
+    } else {
+      await rm(workspace, { recursive: true, force: true });
+    }
   }
 }

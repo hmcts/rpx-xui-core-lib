@@ -1,4 +1,4 @@
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, VERSION } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { BrowserService } from '@hmcts/rpx-xui-core-lib/browser/user-agent';
@@ -38,7 +38,7 @@ function results(columns: SearchResultViewColumn[], items: SearchResultViewItem[
 }
 
 describe('Search result component contracts', () => {
-  it('emits an empty selection and clears the event URL when no preselection was provided', () => {
+  it('emits an empty selection and clears the event URL when no preselection was provided', async () => {
     const { component, removeItem } = setup();
     const selected = vi.fn();
     component.preSelectedCases = null;
@@ -47,7 +47,25 @@ describe('Search result component contracts', () => {
     component.ngOnInit();
 
     expect(removeItem).toHaveBeenCalledExactlyOnceWith('eventUrl');
+    if (Number.parseInt(VERSION.major, 10) >= 22) expect(selected).not.toHaveBeenCalled();
+    await Promise.resolve();
     expect(selected).toHaveBeenCalledExactlyOnceWith([]);
+    if (Number.parseInt(VERSION.major, 10) >= 22) {
+      const changing = setup().component;
+      const currentSelection = vi.fn();
+      changing.selection.subscribe(currentSelection);
+      changing.ngOnInit();
+      changing.selectedCases.push({ case_id: 'newly-selected', case_fields: {} });
+      await Promise.resolve();
+      expect(currentSelection).toHaveBeenCalledExactlyOnceWith([{ case_id: 'newly-selected', case_fields: {} }]);
+      const pending = setup().component;
+      const staleSelection = vi.fn();
+      pending.selection.subscribe(staleSelection);
+      pending.ngOnInit();
+      pending.ngOnDestroy();
+      await Promise.resolve();
+      expect(staleSelection).not.toHaveBeenCalled();
+    }
   });
 
   it('changes a single shareable row by case ID and clears the remaining selection on reset', () => {

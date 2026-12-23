@@ -7,7 +7,7 @@ describe('Datetime toggle integration', () => {
   it('focuses the toggle and opens the picker on click', async () => {
     const fixture = await createDatetimeToggleHost();
     fixture.detectChanges();
-    const button = fixture.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
+    const button = fixture.nativeElement.querySelector('#date-picker-opener') as HTMLButtonElement;
     expect(button).not.toBeNull();
     expect(button.disabled).toBe(false);
     button.focus();
@@ -15,6 +15,6 @@ describe('Datetime toggle integration', () => {
     button.click();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(document.querySelector('ngx-mat-calendar')).not.toBeNull();
+    expect(document.querySelector('mat-calendar')).not.toBeNull();
   });
 });

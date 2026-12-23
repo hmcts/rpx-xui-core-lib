@@ -33,6 +33,12 @@ interface ToolkitCaseRow {
       [selectionEnabled]="true" [selectedCases]="selected" [currentPageNo]="page"
       [totalResultsCount]="cases.length" [pageSize]="2"
       (selection)="selected = $event" (pageChange)="page = $event"></ccd-case-list>
+    @if (dualPaginationMode) {
+      <ccd-case-list [caption]="'Secondary paginated cases'" [cases]="secondaryCases" [tableConfig]="tableConfig"
+        [currentPageNo]="secondaryPage" [totalResultsCount]="secondaryCases.length" [pageSize]="2"
+        (pageChange)="secondaryPage = $event"></ccd-case-list>
+      <output data-testid="secondary-page">{{secondaryPage}}</output>
+    }
     <output data-testid="page">{{page}}</output>
     <output data-testid="selected-count">{{selected.length}}</output>
     <output data-testid="secondary-selected-count">{{secondarySelected.length}}</output>
@@ -70,6 +76,8 @@ interface ToolkitCaseRow {
   </main>`,
 })
 class CaseListGallery {
+  readonly dualPaginationMode = new URLSearchParams(window.location.search).has('dual-pagination');
+  secondaryPage = 1;
   constructor(readonly translations: RpxTranslationService) {}
   serializeSelection(selection: CaseRow[]): string { return JSON.stringify(selection); }
   readonly cases: CaseRow[] = [

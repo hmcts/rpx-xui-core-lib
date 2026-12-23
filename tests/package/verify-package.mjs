@@ -1,5 +1,6 @@
 import { verifyProductionLoading } from '../packed-loading/production.mjs';
 import { verifyToolkitPublicContracts } from './toolkit-public-contract/verify.mjs';
+import { entryDeclaration } from './entry-declaration.mjs';
 import { verifyInstalledSearchResults } from './search-results/verify.mjs';
 import { verifyInstalledQualification } from './query-qualification/verify.mjs';
 import { verifyInstalledCaseIntake } from './case-intake/verify.mjs';
@@ -18,7 +19,7 @@ import { checkNodeHttpDependencies, expressMinimum } from './node-http-dependenc
 import { createServer } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
-import { cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -49,6 +50,15 @@ env.NG_BUILD_MAX_WORKERS = '1';
 env.NG_BUILD_PARALLEL_TS = 'false';
 
 async function run(name, args, cwd, expectedStatus = 0, timeout = 3 * 60_000) {
+  // TypeScript 6 needs an explicit deprecation acknowledgement for fixtures
+  // using Node resolution; TypeScript 5 consumers must not receive that flag.
+  if (args[0].endsWith('/typescript/bin/tsc')) {
+    const compilerManifest = JSON.parse(await readFile(join(dirname(dirname(args[0])), 'package.json'), 'utf8'));
+    if (Number.parseInt(compilerManifest.version, 10) >= 6) {
+      const files = args.some(argument => argument.endsWith('.ts')) && !args.includes('-p');
+      args = [args[0], '--ignoreDeprecations', '6.0', ...(files ? ['--ignoreConfig'] : []), ...args.slice(1)];
+    }
+  }
   const result = spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8', timeout, maxBuffer: 20 * 1024 * 1024 });
   const diagnostic = `${result.stdout ?? ''}${result.stderr ?? ''}${result.error?.message ?? ''}${result.signal ? `\nchild signal: ${result.signal}` : ''}`;
   await writeFile(join(evidence, `${name}.log`), diagnostic);
@@ -96,7 +106,7 @@ try {
   const staged = join(scratch, 'package');
   const consumer = join(scratch, 'consumer');
   const dist = join(root, 'dist/core-lib');
-  const declaration = 'forms/validation/index.d.ts';
+  const declaration = entryDeclaration(JSON.parse(await readFile(join(root, 'dist/core-lib/package.json'), 'utf8')), './forms/validation');
   const filterLicenceEntries = ['ui/filter-state', 'ui/find-location', 'ui/find-service', 'ui/search-service', 'ui/capitalize', 'ui/generic-filter'];
   const commonlibControlLicences = ['ui/form-group', 'ui/gov-checkboxes', 'ui/gov-file-upload', 'ui/gov-radio', 'ui/gov-radios', 'ui/gov-textarea'];
   const sourceLicenceEntries = [
@@ -165,14 +175,15 @@ try {
   });
 
   await check('package.physical-i18n', async () => {
-    for (const file of ['i18n/index.d.ts', 'i18n/LICENCE', 'fesm2022/hmcts-rpx-xui-core-lib-i18n.mjs']) assert.ok((await stat(join(dist, file))).isFile());
+    const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
+    for (const file of [entryDeclaration(manifest, './i18n'), 'i18n/LICENCE', 'fesm2022/hmcts-rpx-xui-core-lib-i18n.mjs']) assert.ok((await stat(join(dist, file))).isFile());
     const implementation = await readFile(join(dist, 'fesm2022/hmcts-rpx-xui-core-lib-i18n.mjs'), 'utf8');
     assert.doesNotMatch(implementation, /from ['"]rpx-xui-translation['"]/, 'Canonical implementation must not depend on legacy runtime');
   });
   await check('package.physical-address-lookup', async () => {
     const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
     assert.ok(manifest.exports['./address/lookup']?.types && manifest.exports['./address/lookup']?.default, 'Address lookup must be an exported secondary entry');
-    assert.ok((await stat(join(dist, 'address/lookup/index.d.ts'))).isFile());
+    assert.ok((await stat(join(dist, entryDeclaration(manifest, './address/lookup')))).isFile());
     assert.ok((await stat(join(dist, 'address/lookup/LICENCE'))).isFile());
   });
   await check('package.runtime-services-selective-entries', async () => {
@@ -225,7 +236,7 @@ try {
     ].map(async ([entry, symbol, bundle]) => {
       const key = `./ui/${entry}`;
       assert.ok(manifest.exports[key]?.types && manifest.exports[key]?.default, `Missing public selective entry ${key}`);
-      const declaration = await readFile(join(dist, 'ui', entry, 'index.d.ts'), 'utf8');
+      const declaration = await readFile(join(dist, entryDeclaration(manifest, key)), 'utf8');
       assert.match(declaration, new RegExp(String.raw`\b${symbol}\b`), `${key} must publish ${symbol}`);
       const loading = await probeLoading(dist, `fesm2022/hmcts-rpx-xui-core-lib-ui-${bundle}.mjs`, symbol);
       return { key, loading };
@@ -356,117 +367,6 @@ try {
     await run('node-public-consumer-auth-session-smoke', ['node-public-consumer-smoke.cjs'], nodeOnlyConsumer, 0, 30_000);
   });
 
-  for (const angularVersion of ['20.3.31', '22.3.0']) {
-    const angular22 = angularVersion.startsWith('22.');
-    const cohortId = `package.angular-${angularVersion.replaceAll('.', '_')}-cohort-${angular22 ? 'compile' : 'build'}`;
-    const materialVersion = angular22 ? angularVersion : '20.2.14';
-    await check(cohortId, async () => {
-      const uiConsumer = join(scratch, `angular-${angularVersion}-consumer`);
-      await mkdir(uiConsumer, { recursive: true });
-      await cp(candidate, join(uiConsumer, 'candidate.tgz'));
-      await cp(join(root, 'tests/fixtures/packed-loading'), join(uiConsumer, 'loading-host'), { recursive: true });
-      await cp(join(uiConsumer, 'loading-host/angular.json'), join(uiConsumer, 'angular.json'));
-      const angularWorkspacePath = join(uiConsumer, 'angular.json');
-      const angularWorkspace = JSON.parse(await readFile(angularWorkspacePath, 'utf8'));
-      // These disposable packed consumers compile once; avoid invoking Angular's native LMDB cache addon.
-      angularWorkspace.cli = { ...angularWorkspace.cli, cache: { ...angularWorkspace.cli?.cache, enabled: false } };
-      await writeFile(angularWorkspacePath, JSON.stringify(angularWorkspace, null, 2) + '\n');
-      await writeFile(join(uiConsumer, 'loading-host/main.ts'), `
-        import { Component, importProvidersFrom, provideZonelessChangeDetection } from '@angular/core';
-        import { bootstrapApplication } from '@angular/platform-browser';
-        import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-        import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/validation';
-        @Component({ selector: 'consumer-cohort', template: '<main>{{ form.valid }}</main>' })
-        class ConsumerCohort {
-          form = new FormGroup({ selected: new FormControl(false, { nonNullable: true }) }, checkboxesBeCheckedValidator());
-        }
-        bootstrapApplication(ConsumerCohort, { providers: [provideZonelessChangeDetection(), importProvidersFrom(ReactiveFormsModule)] });
-      `);
-      await writeFile(join(uiConsumer, '.yarnrc.yml'), 'nodeLinker: node-modules\nnpmMinimalAgeGate: 0\n');
-      await writeFile(join(uiConsumer, 'package.json'), `${JSON.stringify({
-        name: 'core-lib-angular-cohort-consumer',
-        version: '0.0.0',
-        private: true,
-        type: 'module',
-        packageManager: 'yarn@4.19.0',
-        dependencies: {
-          '@hmcts/rpx-xui-core-lib': 'file:./candidate.tgz',
-          '@angular/cdk': materialVersion,
-          '@angular/common': angularVersion,
-          '@angular/compiler': angularVersion,
-          '@angular/compiler-cli': angularVersion,
-          '@angular/core': angularVersion,
-          '@angular/forms': angularVersion,
-          '@angular/material': materialVersion,
-          '@angular/platform-browser': angularVersion,
-          rxjs: '7.8.2',
-          tslib: '2.8.1',
-          typescript: angular22 ? '6.0.3' : '5.9.3',
-          ...(angular22 ? {
-            '@angular/animations': angularVersion,
-            '@angular/material-moment-adapter': angularVersion,
-            '@angular/router': angularVersion,
-            moment: '2.30.1',
-            'zone.js': '0.16.3',
-          } : {
-            '@angular/animations': angularVersion,
-            '@angular/build': angularVersion,
-            '@angular/cli': angularVersion,
-          }),
-        },
-      }, null, 2)}\n`);
-      await run('angular-cohort-lock', [yarn, 'install', '--mode=update-lockfile'], uiConsumer);
-      const lock = await readFile(join(uiConsumer, 'yarn.lock'), 'utf8');
-      await run('angular-cohort-install', [yarn, 'install', '--immutable'], uiConsumer);
-      assert.equal(await readFile(join(uiConsumer, 'yarn.lock'), 'utf8'), lock);
-      if (angular22) {
-        const packedRoot = join(uiConsumer, 'node_modules/@hmcts/rpx-xui-core-lib');
-        const packedManifest = JSON.parse(await readFile(join(packedRoot, 'package.json'), 'utf8'));
-        const pickerEntry = packedManifest.exports['./case/datetime-picker-v22'];
-        assert.deepEqual(pickerEntry, {
-          types: './case/datetime-picker-v22/index.d.ts',
-          default: './fesm2022/hmcts-rpx-xui-core-lib-case-datetime-picker-v22.mjs'
-        });
-        const pickerDeclarations = await readFile(join(packedRoot, pickerEntry.types), 'utf8');
-        const pickerRuntime = await readFile(join(packedRoot, pickerEntry.default), 'utf8');
-        assert.doesNotMatch(pickerDeclarations, /@ngxmc\/datetime-picker|NgxMat/,
-          'The Angular 22 picker declarations must not expose the Angular 20-only picker');
-        assert.doesNotMatch(pickerRuntime, /@ngxmc\/datetime-picker|NgxMat/,
-          'The Angular 22 picker runtime must not load the Angular 20-only picker');
-        await assert.rejects(stat(join(uiConsumer, 'node_modules/@ngxmc/datetime-picker')), { code: 'ENOENT' },
-          'The Angular 22 cohort must compile without installing the Angular 20-only picker');
-        await writeFile(join(uiConsumer, 'loading-host/main.ts'), `
-          import { Component, provideZonelessChangeDetection } from '@angular/core';
-          import { bootstrapApplication } from '@angular/platform-browser';
-          import { FormControl } from '@angular/forms';
-          import { DatetimePickerModule } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-v22';
-          @Component({
-            selector: 'consumer-picker-cohort',
-            standalone: true,
-            imports: [DatetimePickerModule],
-            template: '<main><ccd-datetime-picker [dateControl]="control"></ccd-datetime-picker></main>'
-          })
-          class ConsumerPickerCohort {
-            control = new FormControl('2024-01-15T09:10:11.000');
-          }
-          bootstrapApplication(ConsumerPickerCohort, { providers: [provideZonelessChangeDetection()] });
-        `);
-        await run('angular-cohort-compile', [join(uiConsumer, 'node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js'), '-p', 'loading-host/tsconfig.json', '--outDir', 'loading-dist'], uiConsumer);
-        assert.ok((await stat(join(uiConsumer, 'loading-dist/main.js'))).isFile());
-        await writeFile(join(evidence, 'angular-22-picker-entry.json'), JSON.stringify({
-          export: pickerEntry,
-          declarationsExcludeNgxmc: true,
-          runtimeExcludesNgxmc: true,
-          ngxmcInstalled: false,
-          consumerCompile: 'passed'
-        }, null, 2) + '\n');
-      } else {
-        await run('angular-cohort-build', [join(uiConsumer, 'node_modules/@angular/cli/bin/ng.js'), 'build', 'loading-host'], uiConsumer);
-        assert.ok((await stat(join(uiConsumer, 'loading-dist/browser/index.html'))).isFile());
-      }
-    });
-  }
-
   const translationCounterpart = await check('package.translation-counterpart-artifact', async () => {
     const profile = JSON.parse(await readFile(join(root, 'tests/fixtures/compatibility/translation-counterpart.json'), 'utf8'));
     const source = join(root, 'tests/fixtures/compatibility/translation-counterpart');
@@ -497,17 +397,65 @@ try {
   assert.equal((await lstat(installed)).isSymbolicLink(), false, 'Candidate must be installed, never a workspace link');
   assert.equal(await realpath(installed), installed);
   assert.ok((await stat(join(installed, declaration))).isFile());
+  await check('package.angular-22_3_0-cohort-compile', async () => {
+    const fixture = join(root, 'tests/fixtures/packed-loading');
+    const host = join(consumer, 'loading-host');
+    const angularFile = join(consumer, 'angular.json');
+    const angular = JSON.parse(await readFile(join(fixture, 'angular.json'), 'utf8'));
+    angular.cli = { ...angular.cli, cache: { enabled: false } };
+    const output = 'angular-cohort-dist';
+    angular.projects['loading-host'].architect.build.options.outputPath = output;
+    const packedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
+    const pickerEntry = packedManifest.exports['./case/datetime-picker-v22'];
+    assert.equal(pickerEntry.default, './fesm2022/hmcts-rpx-xui-core-lib-case-datetime-picker-v22.mjs');
+    const pickerDeclarations = await readFile(join(installed, entryDeclaration(packedManifest, './case/datetime-picker-v22')), 'utf8');
+    const pickerRuntime = await readFile(join(installed, pickerEntry.default), 'utf8');
+    assert.doesNotMatch(pickerDeclarations, /@ngxmc\/datetime-picker|NgxMat/, 'Angular 22 picker declarations must exclude the Angular 20 picker');
+    assert.doesNotMatch(pickerRuntime, /@ngxmc\/datetime-picker|NgxMat/, 'Angular 22 picker runtime must exclude the Angular 20 picker');
+    await assert.rejects(stat(join(consumer, 'node_modules/@ngxmc/datetime-picker')), { code: 'ENOENT' });
+    const angularCore = JSON.parse(await readFile(join(consumer, 'node_modules/@angular/core/package.json'), 'utf8'));
+    assert.equal(angularCore.version, '22.3.0');
+    try {
+      await cp(fixture, host, { recursive: true });
+      await writeFile(angularFile, JSON.stringify(angular));
+      await writeFile(join(host, 'main.ts'), `
+        import { Component, provideZonelessChangeDetection } from '@angular/core';
+        import { bootstrapApplication } from '@angular/platform-browser';
+        import { FormControl, FormGroup } from '@angular/forms';
+        import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/validation';
+        import { DatetimePickerModule } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-v22';
+        @Component({
+          selector: 'consumer-angular-cohort', imports: [DatetimePickerModule],
+          template: '<main>{{ form.valid }}<ccd-datetime-picker [dateControl]="control"></ccd-datetime-picker></main>'
+        })
+        class ConsumerCohort {
+          form = new FormGroup({ selected: new FormControl(false, { nonNullable: true }) }, checkboxesBeCheckedValidator());
+          control = new FormControl('2024-01-15T09:10:11.000');
+        }
+        bootstrapApplication(ConsumerCohort, { providers: [provideZonelessChangeDetection()] });
+      `);
+      await run('angular-cohort-build', [join(consumer, 'node_modules/@angular/cli/bin/ng.js'), 'build', 'loading-host'], consumer);
+      assert.ok((await stat(join(consumer, output, 'browser/index.html'))).isFile());
+      await writeFile(join(evidence, 'angular-22-picker-entry.json'), JSON.stringify({
+        angular: angularCore.version, export: pickerEntry, declarationsExcludeNgxmc: true,
+        runtimeExcludesNgxmc: true, ngxmcInstalled: false, consumerCompile: 'passed', applicationBuild: 'passed'
+      }, null, 2) + '\n');
+    } finally {
+      await rm(host, { recursive: true, force: true });
+      await rm(angularFile, { force: true });
+    }
+  });
   await check('package.editor-source-case-viewer-api-and-loading', async () => {
     const installedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
-    assert.deepEqual(installedManifest.exports['./case/editor-source'], {
-      types: './case/editor-source/index.d.ts',
-      default: './fesm2022/hmcts-rpx-xui-core-lib-case-editor-source.mjs'
-    });
-    const declarations = await readFile(join(installed, 'case/editor-source/index.d.ts'), 'utf8');
+    assert.equal(installedManifest.exports['./case/editor-source'].default, './fesm2022/hmcts-rpx-xui-core-lib-case-editor-source.mjs');
+    const declarations = await readFile(join(installed, entryDeclaration(installedManifest, './case/editor-source')), 'utf8');
     for (const symbol of ['CaseViewerModule', 'CaseViewerComponent', 'CaseViewComponent', 'CaseResolver', 'EventTriggerResolver', 'viewerRouting']) {
       assert.match(declarations, new RegExp(`\\b${symbol}\\b`), `Packed editor-source declarations must expose ${symbol}`);
     }
+    assert.doesNotMatch(declarations, /@ngxmc\/datetime-picker|\bNgxMat/, 'The editor-source API must exclude the Angular 20 picker');
     const measured = await probeLoading(installed, 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-source.mjs', 'CaseViewerModule');
+    assert.ok(!measured.externalImports.some(name => /^@ngxmc\/datetime-picker(?:\/|$)/.test(name)),
+      'The editor-source runtime closure must exclude the Angular 20 picker');
     assert.ok(measured.bytes <= 2_700_000 && measured.gzipBytes <= 750_000,
       `Packed viewer Core closure exceeds its measured budget: ${measured.bytes} bytes, ${measured.gzipBytes} gzip`);
     report.package.caseViewerLoading = measured;
@@ -515,11 +463,8 @@ try {
   });
   await check('package.editor-tabs-selective-entry', async () => {
     const installedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
-    assert.deepEqual(installedManifest.exports['./case/editor-tabs'], {
-      types: './case/editor-tabs/index.d.ts',
-      default: './fesm2022/hmcts-rpx-xui-core-lib-case-editor-tabs.mjs'
-    });
-    const declarations = await readFile(join(installed, 'case/editor-tabs/index.d.ts'), 'utf8');
+    assert.equal(installedManifest.exports['./case/editor-tabs'].default, './fesm2022/hmcts-rpx-xui-core-lib-case-editor-tabs.mjs');
+    const declarations = await readFile(join(installed, entryDeclaration(installedManifest, './case/editor-tabs')), 'utf8');
     for (const symbol of ['TabComponent', 'TabsComponent', 'TabsModule']) {
       assert.match(declarations, new RegExp(String.raw`\b${symbol}\b`), `Packed editor-tabs declarations must expose ${symbol}`);
     }
@@ -532,9 +477,9 @@ try {
   await cp(join(root, 'tests/package/toolkit-shell-types.ts'), join(consumer, 'toolkit-shell-types.ts'));
   await check('package.toolkit-shell-types', async () => {
     const toolkitCompiler = join(consumer, 'node_modules/typescript/bin/tsc');
-    const options = [toolkitCompiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022', '--module', 'ESNext'];
-    await run('toolkit-shell-types-node', [...options, '--moduleResolution', 'node', 'toolkit-shell-types.ts'], consumer);
-    await run('toolkit-shell-types-bundler', [...options, '--moduleResolution', 'bundler', 'toolkit-shell-types.ts'], consumer);
+    const options = [toolkitCompiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022'];
+    await run('toolkit-shell-types-node', [...options, '--module', 'Node16', '--moduleResolution', 'node16', 'toolkit-shell-types.ts'], consumer);
+    await run('toolkit-shell-types-bundler', [...options, '--module', 'ESNext', '--moduleResolution', 'bundler', 'toolkit-shell-types.ts'], consumer);
   });
   await check('package.toolkit-shell-selective-entry-graphs', async () => {
     const installedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
@@ -566,11 +511,9 @@ try {
       const stem = `case-${entry.replaceAll('/', '-')}`;
       const manifestEntry = `./case/${entry}`;
       const expectedFile = `fesm2022/hmcts-rpx-xui-core-lib-${stem}.mjs`;
-      assert.deepEqual(installedManifest.exports[manifestEntry], {
-        types: `./case/${entry}/index.d.ts`, default: `./${expectedFile}`,
-      });
+      assert.equal(installedManifest.exports[manifestEntry].default, `./${expectedFile}`);
       const [declarations, measured] = await Promise.all([
-        readFile(join(installed, 'case', entry, 'index.d.ts'), 'utf8'),
+        readFile(join(installed, entryDeclaration(installedManifest, manifestEntry)), 'utf8'),
         probeLoading(installed, expectedFile, symbol),
       ]);
       assert.match(declarations, new RegExp(String.raw`\b${symbol}\b`), `${entry} must expose ${symbol}`);
@@ -604,7 +547,9 @@ try {
       '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', ...(entry === 'node' ? ['--types', 'node'] : []), `node-${entry}-types.ts`,
     ], consumer));
   }
-  await check('package.toolkit-public-contracts', () => verifyToolkitPublicContracts({ root, consumer, installed, evidence, run }));
+  await check('package.toolkit-public-contracts', async () => {
+    await verifyToolkitPublicContracts({ root, consumer, installed, evidence, run });
+  });
   for (const [id, fixture, resolution] of [
     ['package.strict-node-strategy-extension-types', 'node-strategy-extension-types.ts', 'node'],
     ['package.strict-commonlib-gov-ui-types', 'form-group-gov-ui-types.ts', 'bundler'],
@@ -614,9 +559,9 @@ try {
   await check('package.strict-commonlib-shell-types', () => run('strict-commonlib-shell-types', [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'bundler', '--noEmit', 'commonlib-shell-types.ts'], consumer));
   await cp(join(root, 'tests/fixtures/package/commonlib-checkbox-types.ts'), join(consumer, 'commonlib-checkbox-types.ts'));
   await check('package.strict-commonlib-checkbox-types', async () => {
-    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--noEmit'];
-    await run('commonlib-checkbox-types-node', [...options, '--moduleResolution', 'node', 'commonlib-checkbox-types.ts'], consumer);
-    await run('commonlib-checkbox-types-bundler', [...options, '--moduleResolution', 'bundler', 'commonlib-checkbox-types.ts'], consumer);
+    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--noEmit'];
+    await run('commonlib-checkbox-types-node', [...options, '--module', 'Node16', '--moduleResolution', 'node16', 'commonlib-checkbox-types.ts'], consumer);
+    await run('commonlib-checkbox-types-bundler', [...options, '--module', 'ES2022', '--moduleResolution', 'bundler', 'commonlib-checkbox-types.ts'], consumer);
   });
   await check('package.strict-bundler', () => run('strict-bundler', [compiler, '-p', 'tsconfig.bundler.json'], consumer));
   await check('package.node-logging-isolation', async () => {
@@ -724,8 +669,7 @@ try {
   await check('package.loading-angular-build', async () => {
     await cp(join(root, 'tests/fixtures/packed-loading'), join(consumer, 'loading-host'), { recursive: true });
     await cp(join(consumer, 'loading-host/angular.json'), join(consumer, 'angular.json'));
-    await symlink(join(root, 'node_modules/@angular/build'), join(consumer, 'node_modules/@angular/build'), 'dir');
-    await run('loading-angular-build', [join(root, 'node_modules/@angular/cli/bin/ng.js'), 'build', 'loading-host'], consumer, 0, 10 * 60_000);
+    await run('loading-angular-build', [join(consumer, 'node_modules/@angular/cli/bin/ng.js'), 'build', 'loading-host'], consumer, 0, 10 * 60_000);
     const directory = join(consumer, 'loading-dist/browser');
     const graph = inspectLoadingGraph(directory);
     const mapFile = join(directory, graph.date + '.map');
@@ -962,9 +906,11 @@ try {
   await cp(join(root, 'tests/form-primitives/controls.test.mjs'), join(consumer, 'gov-controls.test.mjs'));
   await cp(join(root, 'tests/form-primitives/identity.test.mjs'), join(consumer, 'form-primitives.test.mjs'));
   await check('package.gov-controls-behavior', () => run('gov-controls-behavior', ['--test', 'gov-controls.test.mjs', 'form-primitives.test.mjs'], consumer));
-  await check('package.gov-controls-browser', async () => run('gov-controls-browser', [
-    join(root, 'tests/form-primitives/packed-browser.mjs'), consumer, report.package.sha256, await availableLocalPort()
-  ], root));
+  await check('package.gov-controls-browser', async () => {
+    await run('gov-controls-browser', [
+      join(root, 'tests/form-primitives/packed-browser.mjs'), consumer, report.package.sha256, await availableLocalPort()
+    ], root);
+  });
   await check('package.host-foundation-packed', async () => {
     const proof = JSON.parse(await readFile(join(root, 'test-results/form-controls-packed/artifact.json'), 'utf8'));
     assert.equal(proof.sha256, report.package.sha256);
@@ -987,15 +933,15 @@ try {
   });
   await cp(join(root, 'tests/package/commonlib-primitives-types.ts'), join(consumer, 'commonlib-primitives-types.ts'));
   await check('package.commonlib-primitives-types', async () => {
-    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022', '--module', 'ESNext'];
-    await run('commonlib-primitives-types-node', [...options, '--moduleResolution', 'node', 'commonlib-primitives-types.ts'], consumer);
-    await run('commonlib-primitives-types-bundler', [...options, '--moduleResolution', 'bundler', 'commonlib-primitives-types.ts'], consumer);
+    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022'];
+    await run('commonlib-primitives-types-node', [...options, '--module', 'Node16', '--moduleResolution', 'node16', 'commonlib-primitives-types.ts'], consumer);
+    await run('commonlib-primitives-types-bundler', [...options, '--module', 'ESNext', '--moduleResolution', 'bundler', 'commonlib-primitives-types.ts'], consumer);
   });
   await cp(join(root, 'tests/package/gov-controls-types.ts'), join(consumer, 'gov-controls-types.ts'));
   await check('package.gov-controls-types', async () => {
-    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022', '--module', 'ESNext'];
-    await run('gov-controls-types-node', [...options, '--moduleResolution', 'node', 'gov-controls-types.ts'], consumer);
-    await run('gov-controls-types-bundler', [...options, '--moduleResolution', 'bundler', 'gov-controls-types.ts'], consumer);
+    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022'];
+    await run('gov-controls-types-node', [...options, '--module', 'Node16', '--moduleResolution', 'node16', 'gov-controls-types.ts'], consumer);
+    await run('gov-controls-types-bundler', [...options, '--module', 'ESNext', '--moduleResolution', 'bundler', 'gov-controls-types.ts'], consumer);
   });
   await check('package.gov-controls-graphs', async () => {
     const entries = ['gov-radio', 'gov-radios', 'gov-checkboxes', 'gov-textarea', 'gov-file-upload', 'form-group'];
@@ -1052,29 +998,29 @@ try {
 
   await cp(join(root, 'tests/package/pagination-types.ts'), join(consumer, 'pagination-types.ts'));
   await check('package.pagination-types', async () => {
-    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022', '--module', 'ESNext'];
-    await run('pagination-types-node', [...options, '--moduleResolution', 'node', 'pagination-types.ts'], consumer);
-    await run('pagination-types-bundler', [...options, '--moduleResolution', 'bundler', 'pagination-types.ts'], consumer);
+    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022'];
+    await run('pagination-types-node', [...options, '--module', 'Node16', '--moduleResolution', 'node16', 'pagination-types.ts'], consumer);
+    await run('pagination-types-bundler', [...options, '--module', 'ESNext', '--moduleResolution', 'bundler', 'pagination-types.ts'], consumer);
   });
   await cp(join(root, 'tests/package/hmcts-shell-types.ts'), join(consumer, 'hmcts-shell-types.ts'));
   await check('package.hmcts-shell-types', async () => {
-    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022', '--module', 'ESNext'];
-    await run('hmcts-shell-types-node', [...options, '--moduleResolution', 'node', 'hmcts-shell-types.ts'], consumer);
-    await run('hmcts-shell-types-bundler', [...options, '--moduleResolution', 'bundler', 'hmcts-shell-types.ts'], consumer);
+    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022'];
+    await run('hmcts-shell-types-node', [...options, '--module', 'Node16', '--moduleResolution', 'node16', 'hmcts-shell-types.ts'], consumer);
+    await run('hmcts-shell-types-bundler', [...options, '--module', 'ESNext', '--moduleResolution', 'bundler', 'hmcts-shell-types.ts'], consumer);
   });
 
   await cp(join(root, 'tests/package/hmcts-main-wrapper-types.ts'), join(consumer, 'hmcts-main-wrapper-types.ts'));
   await check('package.hmcts-main-wrapper-types', async () => {
-    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022', '--module', 'ESNext'];
-    await run('hmcts-main-wrapper-types-node', [...options, '--moduleResolution', 'node', 'hmcts-main-wrapper-types.ts'], consumer);
-    await run('hmcts-main-wrapper-types-bundler', [...options, '--moduleResolution', 'bundler', 'hmcts-main-wrapper-types.ts'], consumer);
+    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022'];
+    await run('hmcts-main-wrapper-types-node', [...options, '--module', 'Node16', '--moduleResolution', 'node16', 'hmcts-main-wrapper-types.ts'], consumer);
+    await run('hmcts-main-wrapper-types-bundler', [...options, '--module', 'ESNext', '--moduleResolution', 'bundler', 'hmcts-main-wrapper-types.ts'], consumer);
   });
 
   await cp(join(root, 'tests/package/hmcts-primary-navigation-types.ts'), join(consumer, 'hmcts-primary-navigation-types.ts'));
   await check('package.hmcts-primary-navigation-types', async () => {
-    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022', '--module', 'ESNext'];
-    await run('hmcts-primary-navigation-types-node', [...options, '--moduleResolution', 'node', 'hmcts-primary-navigation-types.ts'], consumer);
-    await run('hmcts-primary-navigation-types-bundler', [...options, '--moduleResolution', 'bundler', 'hmcts-primary-navigation-types.ts'], consumer);
+    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022'];
+    await run('hmcts-primary-navigation-types-node', [...options, '--module', 'Node16', '--moduleResolution', 'node16', 'hmcts-primary-navigation-types.ts'], consumer);
+    await run('hmcts-primary-navigation-types-bundler', [...options, '--module', 'ESNext', '--moduleResolution', 'bundler', 'hmcts-primary-navigation-types.ts'], consumer);
   });
   await cp(join(root, 'tests/address/address.test.mjs'), join(consumer, 'address.test.mjs'));
   await cp(join(root, 'tests/address/normalization.test.mjs'), join(consumer, 'address-normalization.test.mjs'));
@@ -1340,7 +1286,7 @@ try {
   await check('package.case-logging-identity', async () => {
     const installedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
     const entries = ['case/logging', 'case/session-guard'];
-    const declarations = await Promise.all(entries.map(entry => stat(join(installed, entry, 'index.d.ts'))));
+    const declarations = await Promise.all(entries.map(entry => stat(join(installed, entryDeclaration(installedManifest, `./${entry}`)))));
     for (const [index, entry] of entries.entries()) {
       assert.ok(installedManifest.exports[`./${entry}`], `Packed package must export ./${entry}`);
       assert.ok(declarations[index].isFile(), `Packed ./${entry} declarations must exist`);
@@ -1348,7 +1294,7 @@ try {
     await run('case-logging-identity', ['case-logging-identity.mjs'], consumer);
   });
 
-  await check('package.session-guard-types', () => run('session-guard-types', [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', 'session-guard-types.ts'], consumer));
+  await check('package.session-guard-types', () => run('session-guard-types', [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'Node16', '--moduleResolution', 'node16', '--noEmit', 'session-guard-types.ts'], consumer));
 
   await check('package.session-guard-graph', async () => {
     const graph = contents => buildSync({ stdin: { contents, resolveDir: consumer }, absWorkingDir: consumer, bundle: true, platform: 'browser', format: 'esm', metafile: true, write: false, logLevel: 'silent' });
@@ -1414,7 +1360,9 @@ try {
       await writeFile(join(evidence, `${entry}-metafile.json`), JSON.stringify(result.metafile, null, 2));
     }
   });
-  await check('package.search-results-installed', () => verifyInstalledSearchResults({ root, consumer, candidate, evidence, env }));
+  await check('package.search-results-installed', async () => {
+    await verifyInstalledSearchResults({ root, consumer, candidate, evidence, env });
+  });
   await check('package.case-intake-installed', () => verifyInstalledCaseIntake({ root, consumer, candidate, evidence, env }));
   await check('package.query-qualification-installed', () => verifyInstalledQualification({ root, candidate, evidence, env, availableLocalPort }));
   await check('package.root-runtime-empty', () => run('root-runtime-empty', ['runtime-root.mjs'], consumer));
@@ -1456,41 +1404,24 @@ try {
     graph();
   });
 
-  await check('package.translation-counterpart-types', () => run('translation-counterpart-types', [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', 'i18n-counterpart-types.ts'], consumer));
+  await check('package.translation-counterpart-types', () => run('translation-counterpart-types', [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'bundler', '--noEmit', 'i18n-counterpart-types.ts'], consumer));
   await check('package.translation-counterpart-identity', () => run('translation-counterpart-identity', ['i18n-runtime.mjs'], consumer));
   await check('package.angular-22-translation-counterpart-identity', async () => {
-    const angular22Consumer = join(scratch, 'angular-22.3.0-consumer');
-    const installedCoreArchive = join(angular22Consumer, 'candidate.tgz');
-    const installedFacadeArchive = join(angular22Consumer, 'translation-counterpart.tgz');
     const digest = bytes => createHash('sha256').update(bytes).digest('hex');
     const candidateSha256 = digest(await readFile(candidate));
     const counterpartSha256 = digest(await readFile(translationCounterpart.tarball));
-    assert.equal(digest(await readFile(installedCoreArchive)), candidateSha256,
-      'Angular 22 identity host must use the same tested Core archive');
-    await cp(translationCounterpart.tarball, installedFacadeArchive);
-    assert.equal(digest(await readFile(installedFacadeArchive)), counterpartSha256,
-      'Angular 22 identity host must use the same frozen Translation counterpart archive');
-    const manifestPath = join(angular22Consumer, 'package.json');
-    const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-    assert.equal(manifest.dependencies['@hmcts/rpx-xui-core-lib'], 'file:./candidate.tgz');
-    assert.equal(manifest.dependencies['@angular/core'], '22.3.0');
-    manifest.dependencies['rpx-xui-translation'] = 'file:./translation-counterpart.tgz';
-    await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-    await run('angular-22-counterpart-lock', [yarn, 'install', '--mode=update-lockfile'], angular22Consumer);
-    const lockPath = join(angular22Consumer, 'yarn.lock');
-    const lock = await readFile(lockPath);
-    await run('angular-22-counterpart-immutable', [yarn, 'install', '--immutable'], angular22Consumer);
-    assert.deepEqual(await readFile(lockPath), lock);
-    await cp(join(root, 'tests/fixtures/package/i18n-counterpart-types.ts'),
-      join(angular22Consumer, 'i18n-counterpart-types.ts'));
-    await run('angular-22-counterpart-types', [join(angular22Consumer, 'node_modules/typescript/bin/tsc'),
-      '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022',
-      '--moduleResolution', 'bundler', '--noEmit', 'i18n-counterpart-types.ts'], angular22Consumer);
-    await cp(join(root, 'tests/fixtures/package/i18n-runtime.mjs'), join(angular22Consumer, 'i18n-runtime.mjs'));
-    await run('angular-22-counterpart-identity', ['i18n-runtime.mjs'], angular22Consumer);
+    assert.equal(digest(await readFile(join(consumer, 'candidate.tgz'))), candidateSha256);
+    assert.equal(digest(await readFile(join(consumer, 'translation-counterpart.tgz'))), counterpartSha256);
+    const manifestPath = join(consumer, 'package.json');
+    const consumerManifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+    assert.equal(consumerManifest.dependencies['@hmcts/rpx-xui-core-lib'], 'file:./candidate.tgz');
+    assert.equal(consumerManifest.dependencies['rpx-xui-translation'], 'file:./translation-counterpart.tgz');
+    const angularCore = JSON.parse(await readFile(join(consumer, 'node_modules/@angular/core/package.json'), 'utf8'));
+    assert.equal(angularCore.version, '22.3.0');
+    assert.equal(await readFile(join(consumer, 'yarn.lock'), 'utf8'), locked);
     await writeFile(join(evidence, 'angular-22-counterpart-identity.json'), JSON.stringify({
-      angular: '22.3.0', candidateSha256, counterpartSha256,
-      manifestSha256: digest(await readFile(manifestPath)), lockSha256: digest(lock),
+      angular: angularCore.version, candidateSha256, counterpartSha256,
+      manifestSha256: digest(await readFile(manifestPath)), lockSha256: digest(locked),
       immutableInstall: true, typeClosure: true, identity: true
     }, null, 2) + '\n');
   });

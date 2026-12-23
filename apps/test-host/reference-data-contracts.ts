@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { Component, Injector } from '@angular/core';
+import { ChangeDetectorRef, Component, Injector } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { forkJoin } from 'rxjs';
 import { RefDataService } from '@hmcts/rpx-xui-core-lib/reference/ref-data';
@@ -36,7 +36,7 @@ class ReferenceDataContractsGallery {
   concurrentSecond = '';
   multipleLocations = '';
 
-  constructor(private readonly injector: Injector) {}
+  constructor(private readonly injector: Injector, private readonly changeDetectorRef: ChangeDetectorRef) {}
 
   loadReferenceData(): void {
     this.referenceDataState = 'loading';
@@ -48,10 +48,12 @@ class ReferenceDataContractsGallery {
         this.services = value.services.map(item => item.service_description).join(', ');
         this.locations = value.locations.map(item => item.site_name).join(', ');
         this.referenceDataState = 'ready';
+        this.changeDetectorRef.markForCheck();
       },
       error: () => {
         this.referenceDataError = 'Reference data request failed';
         this.referenceDataState = 'error';
+        this.changeDetectorRef.markForCheck();
       },
     });
   }
@@ -62,8 +64,12 @@ class ReferenceDataContractsGallery {
       next: value => {
         this.locations = value.map(item => item.site_name).join(', ');
         this.locationsState = 'ready';
+        this.changeDetectorRef.markForCheck();
       },
-      error: () => { this.locationsState = 'error'; },
+      error: () => {
+        this.locationsState = 'error';
+        this.changeDetectorRef.markForCheck();
+      },
     });
   }
 
@@ -75,8 +81,12 @@ class ReferenceDataContractsGallery {
         this.concurrentFirst = first.map(item => item.site_name).join(', ');
         this.concurrentSecond = second.map(item => item.site_name).join(', ');
         this.concurrentState = 'ready';
+        this.changeDetectorRef.markForCheck();
       },
-      error: () => { this.concurrentState = 'error'; },
+      error: () => {
+        this.concurrentState = 'error';
+        this.changeDetectorRef.markForCheck();
+      },
     });
   }
 
@@ -86,8 +96,12 @@ class ReferenceDataContractsGallery {
       next: value => {
         this.multipleLocations = value.map(item => item.site_name).join(', ');
         this.locationsState = 'ready';
+        this.changeDetectorRef.markForCheck();
       },
-      error: () => { this.locationsState = 'error'; },
+      error: () => {
+        this.locationsState = 'error';
+        this.changeDetectorRef.markForCheck();
+      },
     });
   }
 }

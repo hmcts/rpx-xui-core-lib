@@ -39,7 +39,7 @@ test('advanced filter maximum selection reports a field error and does not persi
   await page.getByRole('checkbox', { name: 'Family category', exact: true }).uncheck();
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(errors(page)).toHaveText('null');
-  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields)
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields)
     .toEqual([{ name: 'categories', value: ['civil'] }]);
 });
 
@@ -72,7 +72,7 @@ test('CommonLib coverage filter persists its selected service, urgency and regio
   await region.selectOption('london');
   await page.getByRole('button', { name: 'Apply filters' }).click();
 
-  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual([
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields).toEqual([
     { name: 'services', value: ['civil'] },
     { name: 'urgency', value: ['urgent'] },
     { name: 'region', value: ['london'] },
@@ -84,7 +84,7 @@ test('CommonLib coverage filter persists its selected service, urgency and regio
   await expect(civil).toBeChecked();
   await expect(urgent).toBeChecked();
   await expect(region).toHaveValue('london');
-  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual([
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields).toEqual([
     { name: 'services', value: ['civil'] },
     { name: 'urgency', value: ['urgent'] },
     { name: 'region', value: ['london'] },
@@ -161,7 +161,7 @@ test('advanced filter required text and email reject invalid input before saving
   expect(await page.evaluate(key => sessionStorage.getItem(key), storageKey)).toBeNull();
   await page.getByLabel('Email', { exact: true }).fill('alex@example.test');
   await page.getByRole('button', { name: 'Apply' }).click();
-  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual([
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields).toEqual([
     { name: 'name', value: ['Alex'] },
     { name: 'email', value: ['alex@example.test'] },
   ]);
@@ -181,23 +181,23 @@ test('advanced filter conditional detail becomes required only when enabled', as
     { name: 'include', value: ['no'] },
     { name: 'detail', value: [''] },
   ];
-  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual(disabledFields);
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields).toEqual(disabledFields);
 
   await page.getByRole('radio', { name: 'Include detail', exact: true }).check();
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.locator('#detail-error')).toContainText('Enter a detail');
-  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual(disabledFields);
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields).toEqual(disabledFields);
 
   await page.getByRole('radio', { name: 'No detail', exact: true }).check();
   await expect(page.getByLabel('Detail', { exact: true })).toBeHidden();
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(errors(page)).toHaveText('null');
-  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual(disabledFields);
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields).toEqual(disabledFields);
 
   await page.getByRole('radio', { name: 'Include detail', exact: true }).check();
   await page.getByLabel('Detail', { exact: true }).fill('Demo hearing');
   await page.getByRole('button', { name: 'Apply' }).click();
-  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual([
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields).toEqual([
     { name: 'include', value: ['yes'] },
     { name: 'detail', value: ['Demo hearing'] },
   ]);
@@ -208,7 +208,7 @@ test('advanced filter conditional detail becomes required only when enabled', as
   await expect(errors(page)).toHaveText('null');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(errors(page)).toHaveText('null');
-  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual(disabledFields);
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields).toEqual(disabledFields);
 });
 
 test('advanced filter conditional detail follows its controlling radio visibility', async ({ page }) => {
@@ -230,7 +230,7 @@ test('advanced filter conditional submission persists its controlling value with
   await page.getByLabel('Detail', { exact: true }).fill('Additional case detail');
   await page.getByRole('button', { name: 'Apply' }).click();
 
-  await expect.poll(async () => JSON.parse(await page.getByTestId('persisted').innerText()).fields)
+  await expect.poll(async () => JSON.parse(await page.getByTestId('persisted').innerText())?.fields)
     .toEqual([
       { name: 'include', value: ['yes'] },
       { name: 'detail', value: ['Additional case detail'] },
@@ -264,7 +264,7 @@ test('advanced filter grouped skills include every selected service', async ({ p
   await expect(skillOptions).toHaveText(['Appeals', 'Case preparation', 'Hearings']);
   await page.getByRole('combobox', { name: 'Skills', exact: true }).selectOption('201');
   await page.getByRole('button', { name: 'Apply' }).click();
-  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toContainEqual({
+  await expect.poll(async () => JSON.parse(await result(page).innerText())?.fields).toContainEqual({
     name: 'user-skills', value: ['201'],
   });
 });

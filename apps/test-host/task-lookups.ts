@@ -38,6 +38,7 @@ window.lookupHarness = {
   template: `<main><h1>Task and work lookups</h1>
     @if (showTask) { <xuilib-find-task-name [idValue]="retained ? 'retained' : ''" [disabled]="false" [services]="taskServices" [subTitle]="taskSubtitle" [findTaskNameGroup]="taskForm" (taskNameSelected)="selectTask($event)"></xuilib-find-task-name> }
     <button type="button" (click)="taskServices = 'B'">Change task service</button>
+    <output data-testid="task-service">{{taskServices}}</output>
     @if (taskA11y) {
       <button type="button" (click)="taskForm.setErrors({error: 'Select a valid task name'})">Show task error</button>
       <button type="button" (click)="taskForm.setErrors(null)">Clear task error</button>

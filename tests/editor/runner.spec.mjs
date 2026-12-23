@@ -63,6 +63,8 @@ test.describe('Public WaysToPay response rendering', () => {
     await expect(requestRow).toContainText('£125.50');
     await expect(requestRow.getByRole('link', { name: 'Pay now', exact: true })).toHaveCount(0);
     await requestRow.getByRole('link', { name: 'Review', exact: true }).click();
+    // The shared zoneless TestBed needs one refresh for CCPay's internal Review state.
+    await page.evaluate(() => globalThis.refreshPaymentReadHost());
 
     await expect(payment.getByRole('heading', { name: 'Service request', exact: true })).toBeVisible();
     await expect(payment.getByRole('row', { name: /^Cancellation Reason / }))
@@ -505,29 +507,32 @@ test('rejects self links and duplicate links without changing the proposed case 
 test('opens the datetime calendar with the keyboard', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createDatetimeToggleHost());
-  const button = page.locator('ngx-mat-datepicker-toggle button');
+  const button = page.getByRole('button', { name: 'Choose date', exact: true });
   await button.focus();
   await expect(button).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.locator('ngx-mat-calendar')).toBeVisible();
+  await expect(page.locator('mat-calendar')).toBeVisible();
   await page.evaluate(() => globalThis.refreshDatetimeToggleHost());
-  await expect(page.locator('ngx-mat-calendar .mat-calendar-body-cell').first()).toBeVisible();
-  await page.locator('ngx-mat-calendar .mat-calendar-body-active').focus();
+  await expect(page.locator('mat-calendar .mat-calendar-body-cell').first()).toBeVisible();
+  await page.locator('mat-calendar .mat-calendar-body-active').focus();
   await page.keyboard.press('Escape');
-  await expect(page.locator('ngx-mat-calendar')).toHaveCount(0);
+  await expect(page.locator('mat-calendar')).toHaveCount(0);
+  await expect(button).toBeFocused();
 });
 
 test('selects a date from the datetime calendar', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createDatetimeToggleHost());
-  const input = page.locator('input.mat-datepicker-input');
+  const input = page.getByRole('textbox', { name: 'Date', exact: true });
   await expect(input).toHaveValue('');
-  await page.locator('ngx-mat-datepicker-toggle button').click();
+  await page.getByRole('button', { name: 'Choose date', exact: true }).click();
   await page.evaluate(() => globalThis.refreshDatetimeToggleHost());
-  const day = page.locator('ngx-mat-calendar .mat-calendar-body-active');
+  const day = page.locator('mat-calendar .mat-calendar-body-active');
   await expect(day).toBeVisible();
   await day.click();
   await page.evaluate(() => globalThis.refreshDatetimeToggleHost());
+  await expect(input).toHaveValue('');
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(input).not.toHaveValue('');
 });
 

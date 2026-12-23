@@ -22,6 +22,7 @@
              [attr.aria-label]="caseField.label | rpxTranslate"
              [attr.aria-describedby]="id() + '-format' + (errorDescriptionId ? ' ' + errorDescriptionId : '')"
              [attr.aria-invalid]="errorDescriptionId || (dateControl && !dateControl.valid && dateControl.dirty) ? 'true' : null"
+             [disabled]="dateControl.disabled"
              [value]="inputValue"
              (input)="inputChanged($any($event.target).value)"
              (focusin)="focusIn()"
@@ -31,8 +32,8 @@
       <span class="govuk-visually-hidden" [id]="id() + '-format'">
         {{'Please enter a date and time in the format' | rpxTranslate}} {{dateTimeEntryFormat}}
       </span>
-      <button [id]="useFieldIdForInput ? id() + '-picker-opener' : 'pickerOpener'" class="datepicker-open-button" type="button"
-              [attr.aria-label]="(hideTime ? 'Choose date' : 'Choose date and time') | rpxTranslate"
+      <button [id]="id() + '-picker-opener'" class="datepicker-open-button" type="button"
+              [attr.aria-label]="(useFieldIdForInput ? 'Open calendar' : calendarButtonLabel) | rpxTranslate"
               aria-haspopup="dialog" [attr.aria-expanded]="pickerOpen"
               [disabled]="dateControl.disabled" (click)="openPicker()">
         <span aria-hidden="true">▦</span>

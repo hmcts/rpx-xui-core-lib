@@ -334,6 +334,7 @@ for (const outcome of ['success', 'error']) {
     await input.fill('old');
     await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[0])).toBe(1);
     await page.getByRole('button', { name: 'Change task service' }).click();
+    await expect(page.getByTestId('task-service')).toHaveText('B');
     if (outcome === 'success') await page.evaluate(() => window.lookupHarness.answerTask(0, 'old'));
     else await page.evaluate(() => window.lookupHarness.failTask(0));
     expect(await page.evaluate(() => window.lookupHarness.taskOptions())).toEqual([]);

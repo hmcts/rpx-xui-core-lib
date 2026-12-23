@@ -54,6 +54,21 @@ test('stale extra manifest entries and malformed conditions fail closed', t => {
 test('unsupported platform packages do not enter the supported cohort', () => {
   assert.deepEqual(supportedConditionalPackages({ p: { resolution: 'p@npm:1', conditions: 'os=freebsd & cpu=x64' } }), {});
 });
+test('Yarn alternatives and negation select the same supported native cohort', () => {
+  const shared = { resolution: 'shared@npm:1', conditions: '(os=linux | os=darwin) & cpu=arm64' };
+  const fallback = { resolution: 'fallback@npm:1', conditions: '(!cpu=arm | !cpu=arm64 | !cpu=riscv64 | !cpu=x64)' };
+  const excluded = { resolution: 'excluded@npm:1', conditions: 'os=darwin & libc=glibc' };
+  const darwin = { resolution: 'darwin@npm:1', conditions: 'os=darwin & !libc=glibc' };
+  assert.deepEqual(supportedConditionalPackages({ shared, fallback, excluded, darwin }), {
+    [shared.resolution]: shared,
+    [fallback.resolution]: fallback,
+    [darwin.resolution]: darwin
+  });
+  for (const conditions of ['', '(os=linux)', '(os=linux | anything)', '(os=linux | cpu=arm64)',
+    'cpu=arm64 & os=linux', 'os=linux & os=darwin', 'os=linux\n']) {
+    assert.throws(() => supportedConditionalPackages({ malformed: { ...shared, conditions } }), /condition/i);
+  }
+});
 test('escaping install paths and parent symlinks fail closed', t => {
   const f = fixture(t); f.state[f.locator].locations = ['../outside']; assert.throws(() => verify(f), /location|path/i);
   const external = mkdtempSync(join(tmpdir(), 'native-external-')); t.after(() => rmSync(external, { recursive: true, force: true }));

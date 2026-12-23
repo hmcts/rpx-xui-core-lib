@@ -10,9 +10,6 @@
       "@hmcts/rpx-xui-core-lib/ui/gov-checkbox": [
         "../../projects/core-lib/ui/gov-checkbox/public-api.ts"
       ],
-      "@hmcts/rpx-xui-core-lib/i18n": [
-        "../../projects/core-lib/i18n/public-api.ts"
-      ],
       "@hmcts/rpx-xui-core-lib/case/notifier": [
         "../../projects/core-lib/case/notifier/public-api.ts"
       ],
@@ -78,9 +75,6 @@
       ],
       "@hmcts/rpx-xui-core-lib/browser/user-agent": [
         "../../projects/core-lib/browser/user-agent/public-api.ts"
-      ],
-      "@hmcts/rpx-xui-core-lib/ui/feature-toggle": [
-        "../../projects/core-lib/ui/feature-toggle/public-api.ts"
       ],
       "@hmcts/rpx-xui-core-lib/case/read-fields": [
         "../../projects/core-lib/case/read-fields/public-api.ts"

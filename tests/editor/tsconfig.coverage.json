@@ -2,6 +2,7 @@
   "extends": "./tsconfig.vitest.json",
   "include": [
     "**/*.spec.ts",
+    "**/*.d.ts",
     "../../projects/core-lib/case/**/*.ts",
     "../vitest-setup.ts",
     "../vitest-zoneless.providers.ts"

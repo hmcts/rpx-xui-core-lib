@@ -1,6 +1,6 @@
 import { mountFlagWriterHost } from './flag-writer-host';
 import { mountFlagWriterStepsHost } from './flag-writer-steps-host';
-import { mountPaymentReadHost } from './payment-read-host';
+import { mountPaymentReadHost, paymentReadResponseApplied, refreshPaymentReadHost } from './payment-read-host';
 import { createCaseFlagsReadHost } from './case-flags-read-host';
 import { createCaseEditFormValidationHost, detectCaseEditFormChanges, readConditionalFieldHidden, readEditorFormValue } from './case-edit-form-validation-host';
 import '@angular/compiler';
@@ -53,6 +53,8 @@ Object.assign(globalThis, {
   mountFlagWriterHost,
   mountFlagWriterStepsHost,
   mountPaymentReadHost,
+  refreshPaymentReadHost,
+  paymentReadResponseApplied,
   createCaseFlagsReadHost,
   createCaseEditFormValidationHost,
   detectCaseEditFormChanges,

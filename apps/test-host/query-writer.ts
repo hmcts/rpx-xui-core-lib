@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { JsonPipe } from '@angular/common';
-import { Component, NgModule } from '@angular/core';
+import { ChangeDetectorRef, Component, NgModule } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BrowserModule, platformBrowser } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -77,6 +77,8 @@ const caseView = new BehaviorSubject(caseDetails);
   `
 })
 class QueryWriterGallery {
+  constructor(private readonly changeDetectorRef: ChangeDetectorRef) {}
+
   readonly context = context;
   readonly contexts = QueryCreateContext;
   readonly eventData = eventData;
@@ -110,6 +112,7 @@ class QueryWriterGallery {
     setTimeout(() => {
       this.payload = payload;
       this.triggerSubmission = false;
+      this.changeDetectorRef.markForCheck();
     });
   }
 }

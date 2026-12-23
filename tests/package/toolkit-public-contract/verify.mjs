@@ -4,19 +4,22 @@ import { join } from 'node:path';
 import ts from 'typescript';
 import { preparePackedWorkspace } from '../../editor/packed-workspace.mjs';
 import { probeLoading } from '../../editor/selective-loading-lib.mjs';
+import { entryDeclaration } from '../entry-declaration.mjs';
 
 export async function verifyToolkitPublicContracts({ root, consumer: installedConsumer, installed, evidence, run }) {
   // The full Toolkit API needs its optional writer/integration peers, unlike the selective consumer.
   const consumer = await preparePackedWorkspace(root, installedConsumer);
   try {
+    const manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
     const fixture = 'toolkit-public-contract-types.ts';
     await cp(join(root, 'tests/package', fixture), join(consumer, fixture));
     const compiler = join(consumer, 'node_modules/typescript/bin/tsc');
-    for (const resolution of ['node', 'bundler']) {
+    for (const [resolution, module] of [['node16', 'Node16'], ['bundler', 'ESNext']]) {
       await run(`toolkit-public-contract-types-${resolution}`, [compiler, '--strict', '--skipLibCheck', 'false',
-        '--noEmit', '--target', 'ES2022', '--module', 'ESNext', '--moduleResolution', resolution, fixture], consumer);
+        '--noEmit', '--target', 'ES2022', '--module', module, '--moduleResolution', resolution,
+        '--preserveSymlinks', '--types', 'node', '--lib', 'ES2022,DOM,ESNext.Disposable,ESNext.Float16', fixture], consumer);
     }
-    const editorDeclarationPath = join(installed, 'case/editor-source/index.d.ts');
+    const editorDeclarationPath = join(installed, entryDeclaration(manifest, './case/editor-source'));
     const editorDeclaration = ts.createSourceFile(editorDeclarationPath,
       await readFile(editorDeclarationPath, 'utf8'), ts.ScriptTarget.Latest, true);
     const observableImport = editorDeclaration.statements.find(statement =>
@@ -32,7 +35,7 @@ export async function verifyToolkitPublicContracts({ root, consumer: installedCo
     await run('toolkit-public-contract-runtime', [runtime], consumer);
 
     for (const [entry, selector] of [['editor-source', 'ccd-workbasket-filters'], ['workbasket-filters', 'rpx-workbasket-filters']]) {
-      const path = join(installed, 'case', entry, 'index.d.ts');
+      const path = join(installed, entryDeclaration(manifest, `./case/${entry}`));
       const source = ts.createSourceFile(path, await readFile(path, 'utf8'), ts.ScriptTarget.Latest, true);
       const component = source.statements.find(node => ts.isClassDeclaration(node) && node.name?.text === 'WorkbasketFiltersComponent');
       assert.ok(component && ts.isClassDeclaration(component), `${entry} must declare its public workbasket component`);

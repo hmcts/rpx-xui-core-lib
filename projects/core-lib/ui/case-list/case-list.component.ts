@@ -21,6 +21,8 @@ export class DateTimeFormatUtils {
   standalone: false
 })
 export class CaseListComponent {
+  private static nextPaginationId = 0;
+  public readonly paginationId = `case-list-pagination-${++CaseListComponent.nextPaginationId}`;
 
   // Retain the Toolkit constructor contract for callers that still instantiate
   // this component directly; the value is no longer needed by the component.

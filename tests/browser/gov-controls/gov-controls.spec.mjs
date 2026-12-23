@@ -177,6 +177,7 @@ test('migrated controls expose errors and remove missing error descriptions when
   }
   await page.getByRole('button', { name: 'Empty errors', exact: true }).click();
   for (const control of controls) {
+    await expect(control).not.toHaveAttribute('aria-describedby', /-error(?:\s|$)/);
     const references = (await control.getAttribute('aria-describedby')).split(/\s+/);
     for (const id of references) await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
   }

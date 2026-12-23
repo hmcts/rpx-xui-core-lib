@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from "@angular/core";
 import { Subscription } from "rxjs";
 import { FeatureToggleService } from "@hmcts/rpx-xui-core-lib/ui/feature-toggle";
 import { ServiceMessages } from "./service-message.model";
@@ -20,7 +20,10 @@ export class ServiceMessagesComponent implements OnInit, OnDestroy {
   @Input() public featureToggleKey: string;
   @Input() public serviceMessageCookie: string;
 
-  constructor(private readonly featureToggleService: FeatureToggleService) {}
+  constructor(featureToggleService: FeatureToggleService);
+  constructor(featureToggleService: FeatureToggleService, changeDetectorRef: ChangeDetectorRef);
+  constructor(private readonly featureToggleService: FeatureToggleService,
+    private readonly changeDetectorRef?: ChangeDetectorRef) {}
 
   public ngOnInit() {
     this.getServiceMessages();
@@ -36,6 +39,7 @@ export class ServiceMessagesComponent implements OnInit, OnDestroy {
         this.bannerErrorMsgs = [];
         if (messages) this.createFilteredMessages(messages);
         else this.filteredMessages = [];
+        this.changeDetectorRef?.markForCheck();
       });
   }
 

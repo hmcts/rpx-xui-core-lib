@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, Optional } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { defer, EMPTY, Subscription } from 'rxjs';
 import { catchError, take, throwIfEmpty } from 'rxjs/operators';
@@ -14,6 +14,10 @@ import { AbstractFieldReadComponent } from '../base-field/abstract-field-read.co
 })
 export class ReadDocumentFieldComponent extends AbstractFieldReadComponent implements OnDestroy {
 
+  public refreshView(): void {
+    this.changeDetectorRef?.detectChanges();
+  }
+
   public caseViewSubscription: Subscription;
   private pendingHandoff: ReturnType<WindowService['openOnNewTabWithDeferredMessage']>;
 
@@ -22,7 +26,8 @@ export class ReadDocumentFieldComponent extends AbstractFieldReadComponent imple
     private readonly documentManagement: DocumentManagementService,
     private readonly router: Router,
     private readonly route: ActivatedRoute,
-    private readonly casesService: CasesService
+    private readonly casesService: CasesService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef
   ) {
     super();
   }

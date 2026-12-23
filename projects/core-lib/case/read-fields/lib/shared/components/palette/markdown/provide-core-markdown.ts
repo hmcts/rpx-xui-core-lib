@@ -1,5 +1,5 @@
-import { inject, InjectionToken } from '@angular/core';
-import type { Provider, SecurityContext } from '@angular/core';
+import { inject, InjectionToken, SecurityContext } from '@angular/core';
+import type { Provider } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import type { MarkedExtension } from 'marked';
 import { MARKED_EXTENSIONS, MarkdownService, SANITIZE, provideMarkdown } from 'ngx-markdown';
@@ -18,6 +18,7 @@ const policies = new WeakMap<MarkdownService, MarkdownPolicy>();
 export function provideCoreMarkdown(config?: MarkdownModuleConfig): Provider[] {
   return [
     ...provideMarkdown(config),
+    ...(!config?.sanitize ? [{ provide: SANITIZE, useValue: SecurityContext.HTML }] : []),
     { provide: stockInstance, useClass: MarkdownService },
     {
       provide: MarkdownService,

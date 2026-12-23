@@ -83,7 +83,7 @@ describe('Editor low-coverage behavior contracts', () => {
       dateControl: new FormControl(''),
       dateChange: new EventEmitter<string>(),
       inputElement: { nativeElement: { value: '' } },
-      ngxMatDateFormats: { parse: { dateInput: '' }, display: { dateInput: '' } }
+      matDateFormats: { parse: { dateInput: '' }, display: { dateInput: '' } }
     }) as DatetimePickerComponent;
     const min = new Date('1900-01-01T00:00:00.000Z');
     const max = new Date('2100-01-01T00:00:00.000Z');
@@ -109,34 +109,28 @@ describe('Editor low-coverage behavior contracts', () => {
 
     picker.dateTimeEntryFormat = 'DD/MM/YYYY';
     picker.focusIn();
-    const dateFormats = Reflect.get(picker, 'ngxMatDateFormats') as { parse: { dateInput: string }; display: { dateInput: string } };
+    const dateFormats = Reflect.get(picker, 'matDateFormats') as { parse: { dateInput: string }; display: { dateInput: string } };
     expect(dateFormats.parse.dateInput).toBe('DD/MM/YYYY');
     picker.toggleClick();
     expect(dateFormats.display.dateInput).toBe('DD/MM/YYYY');
   });
 
   it('commits selected years and months only for the matching picker view', () => {
-    const patchValue = vi.fn();
-    const close = vi.fn();
-    const valueChanged = vi.fn();
+    const applyPickerSelection = vi.fn();
     const picker = Object.assign(Object.create(DatetimePickerComponent.prototype), {
-      startView: 'month', yearSelection: true,
-      dateControl: { patchValue }, datetimePicker: { close }, valueChanged
+      startView: 'month', yearSelection: true, applyPickerSelection
     }) as DatetimePickerComponent;
     const selection = moment('2024-02-01T00:00:00.000Z');
 
     picker.yearSelected(selection);
     picker.monthSelected(selection);
-    expect(patchValue).not.toHaveBeenCalled();
+    expect(applyPickerSelection).not.toHaveBeenCalled();
 
     picker.startView = 'multi-year';
     picker.yearSelected(selection);
-    expect(patchValue).toHaveBeenCalledOnce();
-    expect(close).toHaveBeenCalledOnce();
+    expect(applyPickerSelection).toHaveBeenCalledExactlyOnceWith(selection);
     picker.monthSelected(selection);
-    expect(patchValue).toHaveBeenCalledTimes(3);
-    expect(close).toHaveBeenCalledTimes(2);
-    expect(valueChanged).toHaveBeenCalledTimes(2);
+    expect(applyPickerSelection.mock.calls).toEqual([[selection], [selection]]);
   });
 
   it('applies create access recursively through complex and collection fields', () => {

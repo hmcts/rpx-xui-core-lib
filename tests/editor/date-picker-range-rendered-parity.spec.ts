@@ -70,6 +70,8 @@ describe('DatePickerRange rendered parity', () => {
     const validateRange = vi.spyOn(rangeInstance, 'validateDateRange');
     pickerInstances[1].dateChange.emit('2024-01-01T00:00:00.000');
     expect(validateRange).toHaveBeenCalledTimes(1);
+    expect(Array.from(range.querySelectorAll('.datepicker-open-button')).map(button => button.id))
+      .toEqual(['dateFrom-picker-opener', 'dateTo-picker-opener']);
     fixture.destroy();
   });
 
@@ -104,6 +106,26 @@ describe('DatePickerRange rendered parity', () => {
     pickerInstances[1].dateChange.emit('2024-01-01T00:00:00.000');
     expect(validateRange).toHaveBeenCalledTimes(1);
     expect(fixture.componentInstance.validationErrors).toEqual([]);
+    const form = fixture.componentInstance.formGroup;
+    const [from, to] = Array.from(range.querySelectorAll<HTMLInputElement>('ccd-datetime-picker input.govuk-input'));
+    from.value = '02/02/24';
+    from.dispatchEvent(new Event('input'));
+    to.value = '01/02/24';
+    to.dispatchEvent(new Event('input'));
+    expect(form.getRawValue()).toEqual({
+      dateFrom: '2024-02-02T00:00:00.000', dateTo: '2024-02-01T00:00:00.000'
+    });
+    to.dispatchEvent(new FocusEvent('focusout'));
+    fixture.detectChanges();
+    expect(form.hasError('dateRange')).toBe(true);
+    expect(to.getAttribute('aria-describedby')?.split(' ')).toContain('dateTo-error');
+    to.value = '03/02/24';
+    to.dispatchEvent(new Event('input'));
+    expect(form.get('dateTo')?.value).toBe('2024-02-03T00:00:00.000');
+    expect(form.valid).toBe(true);
+    to.value = '';
+    to.dispatchEvent(new Event('input'));
+    expect(form.get('dateTo')?.value).toBeNull();
     fixture.destroy();
   });
 });

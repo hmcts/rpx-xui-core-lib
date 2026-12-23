@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+async function submittedData(page) {
+  const output = page.getByTestId('submitted');
+  await expect(output).not.toBeEmpty();
+  return JSON.parse(await output.innerText());
+}
+
 test('invitation emits submit and displays parent validation', async ({ page }) => {
   await page.goto('/invitation');
   const submit = page.getByRole('button', { name: 'Send invitation' });
@@ -19,7 +25,7 @@ test('invitation emits entered details and selected permissions', async ({ page 
   await page.getByLabel('Email address').fill('user@example.invalid');
   await page.getByLabel('Manage Users').check();
   await page.getByRole('button', {name:'Send invitation'}).click();
-  const data = JSON.parse(await page.getByTestId('submitted').innerText());
+  const data = await submittedData(page);
   expect(data.email).toBe('user@example.invalid');
   expect(data.roles['pui-user-manager']).toBe(true);
   expect(data.roles['pui-case-manager']).toBe(false);
@@ -52,7 +58,7 @@ test('invitation retains and updates a preselected permission', async ({ page })
   await expect(checkbox).toBeChecked();
   await checkbox.uncheck();
   await page.getByRole('button', {name:'Send invitation'}).click();
-  const data = JSON.parse(await page.getByTestId('submitted').innerText());
+  const data = await submittedData(page);
   expect(data.roles['pui-user-manager']).toBe(false);
 });
 
@@ -63,7 +69,7 @@ test('invitation maps case manager to the pui-case-manager role alone', async ({
   await page.getByLabel('Email address').fill('user@example.invalid');
   await page.getByLabel('Manage Cases').check();
   await page.getByRole('button', { name: 'Send invitation' }).click();
-  const data = JSON.parse(await page.getByTestId('submitted').innerText());
+  const data = await submittedData(page);
   await expect(page.getByTestId('invitation-submissions')).toHaveText('1');
   await expect(page.getByTestId('invitation-valid')).toHaveText('true');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -81,7 +87,7 @@ test('invitation maps organisation manager to the pui-organisation-manager role 
   await page.getByLabel('Email address').fill('user@example.invalid');
   await page.getByLabel('Manage Organisation').check();
   await page.getByRole('button', { name: 'Send invitation' }).click();
-  const data = JSON.parse(await page.getByTestId('submitted').innerText());
+  const data = await submittedData(page);
   expect(data.roles).toEqual({
     'pui-case-manager': false,
     'pui-user-manager': false,

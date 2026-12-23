@@ -1,5 +1,6 @@
 import type { GovUiConfigModel } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
-import {Component, DoCheck, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, DoCheck, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild} from '@angular/core';
+import type {Subscription} from 'rxjs';
 import {FormControl, FormGroup} from '@angular/forms';
 
 // Options share a native/Angular group only when they bind the same control.
@@ -17,8 +18,10 @@ let nextControlName = 0;
     templateUrl: './gov-uk-radio.component.html',
     standalone: false
 })
-export class GovUkRadioComponent implements OnInit, DoCheck {
-  constructor() { }
+export class GovUkRadioComponent implements OnInit, OnChanges, OnDestroy, DoCheck {
+  constructor(private readonly changeDetector?: ChangeDetectorRef) { }
+  private observedGroup?: FormGroup;
+  private groupChanges?: Subscription;
   @Input() public group: FormGroup;
   @Input() public config: GovUiConfigModel;
 
@@ -29,9 +32,9 @@ export class GovUkRadioComponent implements OnInit, DoCheck {
   public ngDoCheck(): void {
     const control = this.control;
     if (this.renderedControl && this.renderedControl !== control) {
-      // Clear the old selection before handing off the native group name.
-      // The existing value accessor applies the replacement control's value.
-      this.radioInput.nativeElement.checked = false;
+      // The old value accessor can leave its selection on this native input.
+      // Match the replacement control before the native group name changes.
+      this.radioInput.nativeElement.checked = control.value === this.config.value;
     }
     this.renderedControl = control;
   }
@@ -54,10 +57,26 @@ export class GovUkRadioComponent implements OnInit, DoCheck {
    * si it can focus on element when user clicks on error message in the header.
    **/
   public ngOnInit(): void {
+    this.watchGroup();
     const id =  this.config.focusOn ? this.config.focusOn : this.config.value;
     this.config.id = id;
     this.config.classes = this.config.classes ?
       this.config.classes.concat(' govuk-radios__label') : 'govuk-radios__label';
+  }
+
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (changes['group']) this.watchGroup();
+  }
+
+  public ngOnDestroy(): void {
+    this.groupChanges?.unsubscribe();
+  }
+
+  private watchGroup(): void {
+    if (!this.group || this.observedGroup === this.group) return;
+    this.groupChanges?.unsubscribe();
+    this.observedGroup = this.group;
+    this.groupChanges = this.group.valueChanges.subscribe(() => this.changeDetector?.markForCheck());
   }
 
 }

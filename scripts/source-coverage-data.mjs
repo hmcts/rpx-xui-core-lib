@@ -39,7 +39,19 @@ function nonmetricReason(source, file) {
   assert.ok(!output.diagnostics?.some(item => item.category === ts.DiagnosticCategory.Error), 'Cannot classify invalid TypeScript coverage source');
   const emitted = ts.createSourceFile(`${file}.js`, output.outputText, ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS);
   const passive = emitted.statements.every(statement => ts.isEmptyStatement(statement) || ts.isExportDeclaration(statement));
-  return passive ? 'Erased declarations or pure re-export source; no own native executable counters' : null;
+  if (passive) return 'Erased declarations or pure re-export source; no own native executable counters';
+  // V8 emits no native locations for classes made entirely of uninitialised
+  // data fields. Keep them in the owned inventory without inventing coverage.
+  const original = ts.createSourceFile(file, source, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
+  const simpleModel = emitted.statements.every(statement => ts.isClassDeclaration(statement) || ts.isExportDeclaration(statement) || ts.isEmptyStatement(statement)) &&
+    original.statements.some(ts.isClassDeclaration) && original.statements.every(statement => {
+    if (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement) || ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)) return true;
+    return ts.isClassDeclaration(statement) && statement.members.length > 0 && !ts.getDecorators(statement)?.length &&
+      !statement.heritageClauses?.some(clause => clause.token !== ts.SyntaxKind.ImplementsKeyword) && statement.members.every(member =>
+      ts.isPropertyDeclaration(member) && ts.isIdentifier(member.name) && !member.initializer && !ts.getDecorators(member)?.length &&
+      !member.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.StaticKeyword));
+  });
+  return simpleModel ? 'Data-only class with uninitialised fields; no own native V8 counters' : null;
 }
 
 function canonical(root, path) {
@@ -159,7 +171,7 @@ export function summarizeSourceCoverage({ root, rawCoverage, ownedFiles, expecte
     const mapped = ownedCoverage[path];
     const reason = nonmetricReason(readFileSync(path, 'utf8'), path);
     const hasCounters = mapped && [mapped.s, mapped.f, mapped.b].some(counters => Object.keys(counters).length > 0);
-    if (reason && hasCounters) {
+    if (reason && hasCounters && !reason.startsWith('Data-only class')) {
       delete ownedCoverage[path];
       nonmetricOwnedFiles.push({ path: relative(root, path).split(sep).join('/'), reason });
       continue;

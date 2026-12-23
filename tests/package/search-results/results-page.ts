@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Directive, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, Directive, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import type { SortOrder } from '@hmcts/rpx-xui-core-lib/case/models';
 import {
@@ -68,6 +68,7 @@ export abstract class ResultsPage {
     <h1 id="top" tabindex="-1">Case list fixture</h1>
     <button type="button" (click)="resetSort()">Reset list sort</button>
     <output data-testid="selected-cases">{{ selection | json }}</output>
+    <output data-testid="consumer-sort">{{ ccdSearchResult?.consumerSortParameters | json }}</output>
     <output data-testid="page-change">{{ pageChange }}</output>
     <output data-testid="sort-events">{{ sortEvents | json }}</output>
     <ccd-search-result
@@ -93,6 +94,7 @@ export abstract class ResultsPage {
   `
 })
 export class CaseListPage extends ResultsPage {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   @ViewChild('ccdSearchResult') ccdSearchResult!: SearchResultComponent;
 
   readonly isCaseShareVisible$ = of(true);
@@ -102,6 +104,7 @@ export class CaseListPage extends ResultsPage {
 
   retrieveSelections(cases: SearchResultViewItem[]): void {
     this.selection = cases.map(item => item.case_id);
+    this.changeDetector.markForCheck();
   }
 
   resetSort(): void {

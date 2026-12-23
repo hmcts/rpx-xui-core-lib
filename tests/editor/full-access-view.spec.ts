@@ -313,8 +313,11 @@ describe('Full-access case viewer rendered contracts', () => {
     await render();
     expect(root.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toContain('Later');
     expect(root.querySelector('ccd-read-text-field')!.textContent).toContain('Second tab value');
+    const ownedRouteSubs = (view as unknown as { subs: Array<{ closed: boolean }> }).subs;
+    expect(ownedRouteSubs.some(sub => !sub.closed)).toBe(true);
     fixture!.destroy(); fixture = undefined;
-    expect(routes.observed).toBe(false);
+    // The module's CaseResolver also observes Router events for its own lifetime.
+    expect(ownedRouteSubs.every(sub => sub.closed)).toBe(true);
     expect(errors.observed).toBe(false);
     routes.next(new NavigationEnd(8, '/cases#Overview', '/cases#Overview'));
     expect(view.selectedTabIndex).toBe(1);

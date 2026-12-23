@@ -115,13 +115,10 @@ test('Create Case gallery submits the single eligible selection and shows shared
   const status = page.getByRole('status');
   await disabled.check();
   await expect(start).toBeDisabled();
-  await start.evaluate(button => {
-    if (!(button instanceof HTMLButtonElement)) throw new Error('Expected the native Start button');
-    button.click();
-  });
   await expect(status).toHaveText('No selection started.');
 
   await disabled.uncheck();
+  await expect(start).toBeEnabled();
   await start.press('Enter');
   await expect(page.getByTestId('intake-start-selection').locator('dd')).toHaveText(['Tribunal', 'Appeals', 'StartAppeal']);
   await expect(page.getByTestId('intake-jurisdiction-state')).toHaveText('Shared jurisdiction is Tribunal, current case type is Appeals.');

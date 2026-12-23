@@ -22,43 +22,43 @@
   },
   {
     "id": "zone",
-    "selection": "0.15.1 supported initial core cohort",
-    "conflict": "Current Toolkit 7.4.34 and CommonLib 3.2.31 declare zone.js peers ^0.15.1 and ~0.15.1 respectively, while current Webapp, Manage Organisations and Approve Org locks resolve 0.16.2, 0.16.4 and 0.16.3. Core itself does not currently declare a zone.js peer; the 0.15.1 target is a prospective cohort decision.",
+    "selection": "The pinned Angular 22 application baselines select Zone 0.16.3; the Core editor tests also exercise zoneless operation",
+    "conflict": "Previously released Toolkit and CommonLib require older Zone versions. The agreed package cohort still needs a clean immutable install and an application check for Zone-dependent paths.",
     "required_proof": "Confirm whether the prospective cohort should align host Zone versions or adopt a supported peer range; test the chosen cohort without ignored peers",
     "status": "blocked"
   },
   {
     "id": "editor",
-    "selection": "Core proposes >=19.0.0-beta.1 <20.0.0 so the current Core beta and AO ngx-editor 19.1.1 are range-compatible",
-    "conflict": "Approve Org ngx-editor 19.1.1 declares Angular peers >=22.0.0 while its current master is Angular 20; the disposable AO Angular 22.3 preview passes only the Reinvite build and two tests. Webapp and Manage Org remain on 19.0.0-beta.1. This does not prove full rich-text compatibility or resolve the AO branch status.",
-    "required_proof": "Run packed rich-text builds and browser journeys on both selected Angular cohorts, then reconcile each consumer’s exact editor and framework graph with its owner",
+    "selection": "ngx-editor 19.1.1 with the Angular 22 Core cohort",
+    "conflict": "The pinned Angular 22 AO, MO and MC branches declare 19.1.1. Earlier local receipts cover limited editor journeys and different Core artifacts.",
+    "required_proof": "Verify packed rich text and real application editor journeys against the same Angular 22 release artifacts.",
     "status": "blocked"
   },
   {
     "id": "host-angular",
-    "selection": "Core proposes dual Angular 20.3 and 22.3 peer support; AO 22.3 disposable Reinvite build and two browser tests pass against the exact #453 tarball, but this is not a full dual-cohort proof",
-    "conflict": "The candidate package now declares Angular 20.3 and 22.3 ranges. Only a narrow AO Angular 22.3 preview has been built; complete Core 22.3 packed/browser validation and current Webapp/MO/AO peer graphs remain unproven. Current host Zone/NgRx/tooling and other peer conflicts still block the strict matrix.",
-    "required_proof": "Pass full packed Core builds and selected journeys under exact Angular 20.3 and 22.3 cohorts, resolve all strict native peer and identity diagnostics, verify actual current consumers and obtain their owners’ acceptance",
+    "selection": "Angular 22.3 with TypeScript 6 for the Core Angular surface",
+    "conflict": "The existing consumer rehearsals cover selected journeys. The revised Core archive, strict peer graph and application checks still require exact proof.",
+    "required_proof": "Run the full Core contract gate and prove the same Angular 22-built registry cohort through AO, MO and MC.",
     "status": "blocked"
   },
   {
     "id": "ngrx-router-store",
-    "selection": "20.x store/effects cohort",
-    "conflict": "actual hosts declare router-store21 with store20",
+    "selection": "Angular 22 router and NgRx 22 store, effects and router-store on the pinned application branches",
+    "conflict": "The migration baselines declare aligned majors. Verify the resolved graph and actual router/store behavior with the Core package installed.",
     "required_proof": "Native resolved peer evidence and explicit application dependency correction",
     "status": "blocked"
   },
   {
     "id": "payment-metadata",
-    "selection": "CCPay 6.6.1 for the Core Angular 20 cohort",
-    "conflict": "The frozen Webapp and Manage Organisations profiles still provide CCPay 6.5.28. Published CCPay metadata omits Angular modules, RxJS and legacy Translation used by its emitted code.",
+    "selection": "CCPay Angular 22 prereleases 6.6.2-cme-1202-angular-22.1 and 6.6.3-cme-1202-angular-22.3",
+    "conflict": "The pinned MO and MC baselines still declare CCPay 6.5.28. Published payment metadata and the provider identity need validation.",
     "required_proof": "Verify the declared dependencies and chosen Translation integration. Run packed Payment History, Ways to Pay, refunds and service request cancellation on the target consumer cohort and obtain application owner acceptance.",
     "status": "blocked"
   },
   {
     "id": "viewer-metadata",
-    "selection": "This candidate declares optional peer 4.2.50, matching current Toolkit, Webapp and Manage Organisations masters. CommonLib has no direct Media Viewer requirement. Registry facts for 4.2.50 remain separate from historical 4.2.48 and 4.2.49 artifact evidence",
-    "conflict": "The current Media Viewer library manifest and registry metadata for 4.2.50 require rpx-xui-translation 1.2.18 while current consumer roots require 1.2.19; this candidate has not proven a compatible immutable package graph or current consumer rendering",
+    "selection": "Angular 22 Viewer 4.2.50-upgrade-angular-22.0 or the staged 4.2.50-exui-5327-a22.1 candidate",
+    "conflict": "The published Angular 22 Viewer still references mutable-div with Angular 16 peers and its PDF and DatePipe declarations need the source correction. The staged Viewer version and canonical Translation facade require publication and same-artifact validation.",
     "required_proof": "Resolve the Translation peer cohort, then verify the real 4.2.50 package, installed graph, PDF asset/runtime and document journeys in packed and application consumers",
     "status": "blocked"
   },
@@ -85,16 +85,16 @@
   },
   {
     "id": "mutable-div",
-    "selection": "external owner must provide compatible release",
-    "conflict": "Historical Media Viewer 4.2.48 and 4.2.49 artifacts depend on mutable-div ^2.0.0, whose installed 2.0.0 Angular peers ^16.2.12 exclude Angular 20. Current 4.2.50 metadata does not list mutable-div; verify the selected package graph before treating this historical conflict as resolved",
-    "required_proof": "Use a real viewer release whose full graph satisfies the selected Angular and translation cohorts, then verify the package and document behavior; do not carry the old mutable-div finding forward as if it applied to 4.2.50",
+    "selection": "Viewer Angular 22 candidate removes mutable-div from the package graph",
+    "conflict": "Published 4.2.50-upgrade-angular-22.0 still requires mutable-div ^2.0.0. The installed version declares Angular ^16.2.12 peers, which exclude Angular 22.",
+    "required_proof": "Use a reviewed Viewer release that resolves cleanly with Angular 22 and validate the replaced highlight and annotation behavior.",
     "status": "blocked"
   },
   {
     "id": "marked",
-    "selection": "Core current and prospective own 16.4.2; synthetic ngx-markdown 20.1.0 host provider also selects 16.4.2",
-    "conflict": "ngx-markdown 20.1.0 peer ^15 || ^16 excludes current Webapp root 18.4.1. Toolkit root declares ^18.0.5. Core ownership alone does not determine which parser ngx-markdown resolves",
-    "required_proof": "Actual host parser API/metadata adaptation; no forced resolutions or compatibility claim from installation alone",
+    "selection": "Core owns Marked 18.4.4 and its Angular 22 test cohort uses ngx-markdown 22.1.1",
+    "conflict": "Earlier ngx-markdown 20.1.0 requires Marked 15 or 16. Parser and renderer behavior still need exact packaged application evidence.",
+    "required_proof": "Verify package and consumer rendering for the chosen Marked and ngx-markdown versions with normal peer checks.",
     "status": "blocked"
   }
 ]

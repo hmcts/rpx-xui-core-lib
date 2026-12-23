@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, Optional } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription, throwError } from 'rxjs';
 import { catchError, map, take } from 'rxjs/operators';
@@ -39,7 +39,8 @@ export class CaseHistoryComponent implements OnInit, OnDestroy {
     private readonly alertService: AlertService,
     private readonly orderService: OrderService,
     private readonly caseNotifier: CaseNotifier,
-    private readonly caseHistoryService: CaseHistoryService) { }
+    private readonly caseHistoryService: CaseHistoryService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef) { }
 
   public ngOnInit() {
     this.caseSubscription = this.caseNotifier.caseView
@@ -60,6 +61,7 @@ export class CaseHistoryComponent implements OnInit, OnDestroy {
             this.caseHistory = caseHistory;
             this.tabs = this.orderService.sort(this.caseHistory.tabs);
             this.tabs = this.sortTabFieldsAndFilterTabs(this.tabs);
+            this.changeDetectorRef?.markForCheck();
           }),
           catchError(error => {
             this.logger.error('Error while getting case history.', { error });

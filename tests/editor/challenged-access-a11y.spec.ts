@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CommonModule } from '@angular/common';
-import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -63,6 +63,7 @@ describe('Challenged access accessibility', () => {
     fixture.componentInstance.errorMessage = { title: 'Error', description: 'Enter a reason', fieldId: 'other-reason' };
     fixture.componentInstance.formGroup.get('otherReason').setErrors({ required: true });
     fixture.changeDetectorRef.markForCheck();
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
     fixture.detectChanges();
     expect(input.getAttribute('aria-describedby')).toContain('other-reason-error-message');
     fixture.destroy();

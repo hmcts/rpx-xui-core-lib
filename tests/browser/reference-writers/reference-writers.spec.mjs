@@ -35,7 +35,7 @@ test('CaseField address lookup routes a postcode 503 through the Core service an
         count: 1,
         matches: (event, url) => event.messageType === 'error'
           && event.text.startsWith('{level: error, message: An error occurred retrieving addresses for postcode., timestamp:')
-          && /^\/chunk-[A-Z0-9_-]+\.js$/.test(url.pathname)
+          && (url.pathname === '/@vite/client' || /^\/chunk-[A-Z0-9_-]+\.js$/.test(url.pathname))
       }
     ]
   });

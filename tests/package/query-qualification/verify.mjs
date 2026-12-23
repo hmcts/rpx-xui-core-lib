@@ -57,6 +57,10 @@ export async function verifyInstalledQualification({ root, candidate, evidence, 
     await cp(candidate, join(workspace, 'candidate.tgz'));
     for (const file of ['package.json', 'yarn.lock']) await cp(join(fixture, file), join(workspace, file));
     await cp(join(root, 'tests/fixtures/package/.yarnrc.yml'), join(workspace, '.yarnrc.yml'));
+    const manifestPath = join(workspace, 'package.json');
+    const manifest = await readJson(manifestPath);
+    manifest.dependencies[core] = 'file:./candidate.tgz';
+    await writeFile(manifestPath, JSON.stringify(manifest) + '\n');
     await run('resolve-candidate', [yarn, 'install', '--mode=update-lockfile']);
     const lock = join(workspace, 'yarn.lock');
     const lockSha256 = await sha256(lock);
@@ -81,10 +85,10 @@ export async function verifyInstalledQualification({ root, candidate, evidence, 
 
     await cp(join(fixture, 'public-types.ts'), join(workspace, 'public-types.ts'));
     const compiler = join(modules, 'typescript/bin/tsc');
-    for (const resolution of ['node', 'bundler']) {
+    for (const [resolution, module] of [['node16', 'Node16'], ['bundler', 'ESNext']]) {
       await run('qualification-types-' + resolution, [
         compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022',
-        '--module', 'ESNext', '--moduleResolution', resolution, 'public-types.ts'
+        '--module', module, '--moduleResolution', resolution, 'public-types.ts'
       ]);
     }
 
@@ -114,7 +118,7 @@ export async function verifyInstalledQualification({ root, candidate, evidence, 
     await run('angular-build', [join(modules, '@angular/cli/bin/ng.js'), 'build', 'loading-host']);
     const declarations = await run('type-inputs', [compiler, '--listFilesOnly', '-p', 'loading-host/tsconfig.json']);
     for (const name of declarations.trim().split(/\r?\n/)) assert.ok((await realpath(name)).startsWith(workspace + sep), name);
-    const statsFile = join(workspace, 'loading-dist/stats.json');
+    const statsFile = join(workspace, 'loading-dist/browser-stats.json');
     const stats = await readJson(statsFile);
     for (const name of Object.keys(stats.inputs)) {
       if (!name.startsWith('angular:')) assert.ok((await realpath(resolve(workspace, name))).startsWith(workspace + sep), name);

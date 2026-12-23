@@ -6,13 +6,6 @@ import { FlagsReadModule } from '@hmcts/rpx-xui-core-lib/case/flags-read';
 import { FileViewReadModule } from '@hmcts/rpx-xui-core-lib/case/file-view-read';
 import { PaymentReadModule } from '@hmcts/rpx-xui-core-lib/case/payment-read';
 import { FieldReadModule, ReadFieldServicesModule } from '@hmcts/rpx-xui-core-lib/case/read-fields';
-import {
-  NgxMatDatepickerActions,
-  NgxMatDatepickerApply,
-  NgxMatDatepickerInput,
-  NgxMatDatepickerToggle,
-  NgxMatDatetimepicker
-} from '@ngxmc/datetime-picker';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CdkTreeModule } from '@angular/cdk/tree';
 import { CommonModule } from '@angular/common';
@@ -67,7 +60,7 @@ import { WriteCollectionFieldComponent } from './collection';
 import { CollectionCreateCheckerService } from './collection/collection-create-checker.service';
 import { WriteComplexFieldComponent } from './complex';
 import { WriteDateContainerFieldComponent, WriteDateFieldComponent } from './date';
-import { DatetimePickerModule } from './datetime-picker';
+import { DatetimePickerModule } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-v22';
 import { DocumentUrlPipe } from './document';
 import { FileUploadProgressGuard } from './document/file-upload-progress.guard';
 import { FileUploadStateService } from './document/file-upload-state.service';
@@ -224,11 +217,6 @@ const PALETTE_COMPONENTS = [
     FocusElementModule,
     DatetimePickerModule,
     MarkdownModule.forChild(),
-    NgxMatDatepickerActions,
-    NgxMatDatepickerApply,
-    NgxMatDatepickerInput,
-    NgxMatDatepickerToggle,
-    NgxMatDatetimepicker,
     MatFormFieldModule,
     MatInputModule,
     MatDatepickerModule,
@@ -273,10 +261,6 @@ const PALETTE_COMPONENTS = [
     FileViewReadModule,
     PaymentReadModule,
     FieldReadModule,
-    NgxMatDatepickerActions,
-    NgxMatDatepickerApply,
-    NgxMatDatepickerInput,
-    NgxMatDatetimepicker,
     TabsModule,
     DatetimePickerModule,
     PaletteUtilsModule,

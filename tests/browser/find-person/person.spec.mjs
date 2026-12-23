@@ -109,6 +109,7 @@ test('a default lookup and explicitly identified instances keep input and descri
   for (let index = 0; index < await lookups.count(); index++) {
     const lookup = lookups.nth(index);
     const input = lookup.locator('input');
+    await expect(lookup.locator('.govuk-error-message')).toBeVisible();
     const describedBy = (await input.getAttribute('aria-describedby')).split(' ');
     for (const id of describedBy) {
       await expect(lookup.locator(`[id="${id}"]`)).toHaveCount(1);

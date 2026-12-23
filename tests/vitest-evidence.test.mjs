@@ -130,7 +130,7 @@ test('native Vitest permits the malformed-session diagnostic for the case-file p
 });
 
 // Failure screenshots must remain useful after the packed workspace is removed.
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSync, truncateSync, chmodSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSync, truncateSync, chmodSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
@@ -138,7 +138,7 @@ import { prepareNativeFailureScreenshots, retainNativeFailureScreenshots } from 
 
 const failurePng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jH5kAAAAASUVORK5CYII=', 'base64');
 function screenshotFixture(t) {
-  const root = mkdtempSync(join(tmpdir(), 'native-failure-shots-'));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'native-failure-shots-')));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const outputRoot = join(root, 'dist/test-out/current');
   mkdirSync(outputRoot, { recursive: true });
@@ -204,7 +204,7 @@ for (const screenshotFails of [false, true]) {
     assert.doesNotMatch(receipt, /private fixture detail/);
     assert.throws(() => vitestOutcomes(receipt), /unsuccessful native Vitest report/);
     if (screenshotFails) {
-      assert.match(report.failureScreenshotError, /outside its owned output root/);
+      assert.match(report.failureScreenshotError, /outside its owned root|outside approved spec directories/);
     } else {
       assert.equal(report.failureScreenshotError, undefined);
       assert.equal(report.failureScreenshots.files.length, 1);
@@ -250,6 +250,61 @@ test('native failure PNGs retain paths and hashes after compiled output is delet
   rmSync(join(f.root, 'dist'), { recursive: true });
   assert.deepEqual(readFileSync(join(dirname(f.receipt), retained.path)), failurePng);
   assert.equal(existsSync(join(dirname(f.receipt), 'vitest.json.failure-screenshots/dist/test-out/stale')), false);
+});
+
+for (const directory of ['tests/editor', 'projects/core-lib/case/editor-source/lib/shared']) {
+  test(`native failure PNGs retain an approved source spec in ${directory}`, t => {
+    const f = screenshotFixture(t);
+    const filepath = join(f.root, directory, 'failed.spec.ts');
+    mkdirSync(dirname(filepath), { recursive: true }); writeFileSync(filepath, '// source spec');
+    const screenshot = join(dirname(filepath), '__screenshots__', 'failed.spec.ts', 'failure.png');
+    mkdirSync(dirname(screenshot), { recursive: true }); writeFileSync(screenshot, failurePng);
+    const result = retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt),
+      [{ state: 'fail', filepath, outputRoot: f.root }]);
+    assert.deepEqual(result.unavailableModules, []);
+    assert.equal(result.files.length, 1);
+    assert.equal(result.files[0].source, `${directory}/__screenshots__/failed.spec.ts/failure.png`);
+    assert.deepEqual(readFileSync(join(dirname(f.receipt), result.files[0].path)), failurePng);
+  });
+}
+
+test('native Vitest keeps the original source-spec failure when retaining its screenshot', async t => {
+  const f = screenshotFixture(t);
+  const { reporter } = await initializeEvidenceReporter(t, f);
+  const filepath = join(f.root, 'tests/editor/failed.spec.ts');
+  mkdirSync(dirname(filepath), { recursive: true }); writeFileSync(filepath, '// source spec');
+  const screenshot = join(dirname(filepath), '__screenshots__/failed.spec.ts/failure.png');
+  mkdirSync(dirname(screenshot), { recursive: true }); writeFileSync(screenshot, failurePng);
+  const module = { task: { filepath, name: 'failed.spec.ts', result: { state: 'fail', errors: [new Error('original spec failure')] }, tasks: [] }, project: { config: { root: f.root } } };
+  await assert.rejects(reporter.onTestRunEnd([module], [new Error('runner failed')], 'failed'), /reading 'name'/);
+  const report = JSON.parse(readFileSync(f.receipt, 'utf8'));
+  assert.equal(report.complete, false);
+  assert.equal(report.reason, 'failed');
+  assert.deepEqual(report.errors, ['Error: runner failed']);
+  assert.deepEqual(report.modules, [{ file: filepath, state: 'fail', errors: ['Error: original spec failure'] }]);
+  assert.equal(report.failureScreenshotError, undefined);
+  assert.equal(report.failureScreenshots.files.length, 1);
+});
+
+test('native source screenshot ownership rejects other paths, traversal and symlinks', t => {
+  const f = screenshotFixture(t);
+  const approved = join(f.root, 'tests/editor/approved.spec.ts');
+  mkdirSync(dirname(approved), { recursive: true }); writeFileSync(approved, '// approved');
+  const rejected = [
+    join(f.root, 'tests/browser/other.spec.ts'),
+    join(f.root, 'tests/editor/not-a-spec.ts'),
+    join(f.root, 'projects/core-lib/case/editor-source-other/other.spec.ts'),
+  ];
+  for (const filepath of rejected) {
+    mkdirSync(dirname(filepath), { recursive: true }); writeFileSync(filepath, '// rejected');
+    assert.throws(() => retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt),
+      [{ state: 'fail', filepath, outputRoot: f.root }]), /approved spec directories/);
+  }
+  assert.throws(() => retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt),
+    [{ state: 'fail', filepath: `${f.root}/tests/editor/../editor/approved.spec.ts`, outputRoot: f.root }]), /canonical/);
+  const alias = join(f.root, 'tests/editor/alias.spec.ts'); symlinkSync(approved, alias);
+  assert.throws(() => retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt),
+    [{ state: 'fail', filepath: alias, outputRoot: f.root }]), /symlink/);
 });
 
 test('native screenshot preparation clears only its own previous evidence', t => {

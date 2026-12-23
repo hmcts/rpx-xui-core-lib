@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { of, Subject, Subscription, throwError } from 'rxjs';
-import { Component, EventEmitter, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { page, userEvent } from 'vitest/browser';
 import { CaseReferenceModule } from '@hmcts/rpx-xui-core-lib/case/reference';
 import { CasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/cases.service';
@@ -338,6 +339,8 @@ describe('Unlink case migration contract', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     await userEvent.click(page.elementLocator(root.querySelector('button')!));
+    fixture.debugElement.query(By.directive(UnLinkCasesComponent)).injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('#unlink-cases-error')?.textContent).toContain(
       'Select a case to unlink before continuing'

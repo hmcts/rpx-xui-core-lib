@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Optional, Output } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { CaseEventData } from '../../../domain/case-event-data.model';
 import { CaseEventTrigger } from '../../../domain/case-view/case-event-trigger.model';
@@ -38,7 +38,8 @@ export class CaseProgressComponent implements OnInit {
   constructor(
     private readonly casesService: CasesService,
     private readonly alertService: AlertService,
-    private readonly eventTriggerService: EventTriggerService
+    private readonly eventTriggerService: EventTriggerService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef
   ) {}
 
   public ngOnInit(): void {
@@ -51,6 +52,7 @@ export class CaseProgressComponent implements OnInit {
       .then(eventTrigger => {
         this.eventTriggerService.announceEventTrigger(eventTrigger);
         this.eventTrigger = eventTrigger;
+        this.changeDetectorRef?.markForCheck();
       })
       .catch((error: HttpError) => {
         this.alertService.error({ phrase: error.message });

@@ -1,32 +1,14 @@
-import { CommonModule } from '@angular/common';
-import { Pipe, PipeTransform } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DATE_LOCALE } from '@angular/material/core';
-import { MatButtonModule } from '@angular/material/button';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import {
-  NgxMatDatepickerActions,
-  NgxMatDatepickerApply,
-  NgxMatDatepickerInput,
-  NgxMatDatepickerToggle,
-  NgxMatDatetimepicker
-} from '@ngxmc/datetime-picker';
 import { userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DatetimePickerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/datetime-picker/datetime-picker.component';
-import { CaseField, FieldType, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { DatetimePickerComponent, DatetimePickerModule } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { CaseField, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { of } from 'rxjs';
 
 export const registered = true;
-
-@Pipe({ name: 'rpxTranslate', standalone: false })
-class TranslatePipe implements PipeTransform { transform(value: unknown) { return value; } }
-
-@Pipe({ name: 'ccdFieldLabel', standalone: false })
-class FieldLabelPipe implements PipeTransform { transform(value: { label: string }) { return value.label; } }
-
-@Pipe({ name: 'ccdFirstError', standalone: false })
-class ErrorPipe implements PipeTransform { transform(value: unknown) { return value; } }
 
 type PickerFixture = ReturnType<typeof TestBed.createComponent<DatetimePickerComponent>>;
 let fixture: PickerFixture | undefined;
@@ -35,7 +17,7 @@ afterEach(async () => {
   try {
     if (fixture) {
       try {
-        fixture.componentInstance.datetimePicker?.close();
+        fixture.componentInstance.cancelPicker();
         await fixture.whenStable();
         fixture.destroy();
       } finally {
@@ -50,10 +32,8 @@ afterEach(async () => {
 
 async function mountPicker(options: { type: 'Date' | 'DateTime'; format: string; value: string | Date }) {
   await TestBed.configureTestingModule({
-    imports: [CommonModule, ReactiveFormsModule, MatButtonModule, NgxMatDatepickerActions, NgxMatDatepickerApply,
-      NgxMatDatepickerInput, NgxMatDatepickerToggle, NgxMatDatetimepicker],
-    declarations: [DatetimePickerComponent, TranslatePipe, FieldLabelPipe, ErrorPipe],
-    providers: [provideNoopAnimations(), { provide: MAT_DATE_LOCALE, useValue: 'en-GB' }, FormatTranslatorService]
+    imports: [DatetimePickerModule],
+    providers: [provideNoopAnimations(), { provide: RpxTranslationService, useValue: { getTranslation$: (value: string) => of(value), getTranslationWithReplacements$: (value: string) => of(value), getTranslationWithYesOrNo$: (value: string) => of(value) } }]
   }).compileComponents();
 
   fixture = TestBed.createComponent(DatetimePickerComponent);
@@ -75,7 +55,7 @@ async function mountPicker(options: { type: 'Date' | 'DateTime'; format: string;
 }
 
 function visibleCalendarCells(selector: string): HTMLElement[] {
-  const overlay = document.querySelector('.cdk-overlay-pane.mat-datepicker-popup');
+  const overlay = document.querySelector('.cdk-overlay-pane');
   expect(overlay).not.toBeNull();
   return Array.from(overlay!.querySelectorAll(selector)) as HTMLElement[];
 }
@@ -93,7 +73,7 @@ describe('DateTimePicker overlay selection parity', () => {
     initialiseFormat.mockRestore();
     expect(host.dateControl.value).toBe('2024-01-15T09:10:11.000');
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;
-    const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
+    const toggle = current.nativeElement.querySelector('#eventDate-picker-opener') as HTMLButtonElement;
 
     await userEvent.click(toggle);
     await current.whenStable();
@@ -104,14 +84,14 @@ describe('DateTimePicker overlay selection parity', () => {
     await current.whenStable();
     current.detectChanges();
 
-    const year = visibleCalendarCells('ngx-mat-multi-year-view .mat-calendar-body-cell')
+    const year = visibleCalendarCells('mat-multi-year-view .mat-calendar-body-cell')
       .find(cell => cell.textContent?.trim() === '2025');
     expect(year).toBeDefined();
     await userEvent.click(year!);
     await current.whenStable();
     current.detectChanges();
 
-    const february = visibleCalendarCells('ngx-mat-year-view .mat-calendar-body-cell')
+    const february = visibleCalendarCells('mat-year-view .mat-calendar-body-cell')
       .find(cell => /february/i.test(cell.getAttribute('aria-label') ?? cell.textContent ?? ''));
     expect(february).toBeDefined();
     await userEvent.click(february!);
@@ -119,13 +99,13 @@ describe('DateTimePicker overlay selection parity', () => {
     current.detectChanges();
     expect(visibleCalendarCells('.mat-calendar-period-button')[0].textContent).toMatch(/FEBRUARY\s+2025/i);
 
-    const firstOfFebruary = visibleCalendarCells('ngx-mat-month-view .mat-calendar-body-cell')
+    const firstOfFebruary = visibleCalendarCells('mat-month-view .mat-calendar-body-cell')
       .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === '1');
     expect(firstOfFebruary).toBeDefined();
     await userEvent.click(firstOfFebruary!);
     await current.whenStable();
     current.detectChanges();
-    const overlay = document.querySelector('.cdk-overlay-pane.mat-datepicker-popup');
+    const overlay = document.querySelector('.cdk-overlay-pane');
     const confirm = Array.from(overlay!.querySelectorAll('button'))
       .find(button => button.textContent?.trim() === 'Confirm') as HTMLButtonElement;
     expect(confirm).toBeDefined();
@@ -146,19 +126,18 @@ describe('DateTimePicker overlay selection parity', () => {
     });
     expect(host.hideTime).toBe(true);
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;
-    const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
+    const toggle = current.nativeElement.querySelector('#eventDate-picker-opener') as HTMLButtonElement;
 
     await userEvent.click(toggle);
     await current.whenStable();
     current.detectChanges();
 
-    const overlay = document.querySelector('.cdk-overlay-pane.mat-datepicker-popup');
+    const overlay = document.querySelector('.cdk-overlay-pane');
     expect(overlay).not.toBeNull();
-    expect(overlay!.querySelector('ngx-mat-timepicker')).toBeNull();
-    expect(overlay!.querySelector('[formControlName="hour"], [formControlName="minute"], [formControlName="second"]')).toBeNull();
+    expect(overlay!.querySelector('.core-date-time-panel__time')).toBeNull();
     expect(visibleCalendarCells('.mat-calendar-period-button')[0].textContent).toMatch(/JANUARY\s+2024/i);
 
-    const targetDay = visibleCalendarCells('ngx-mat-month-view .mat-calendar-body-cell')
+    const targetDay = visibleCalendarCells('mat-month-view .mat-calendar-body-cell')
       .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === '20');
     expect(targetDay).toBeDefined();
     await userEvent.click(targetDay!);

@@ -75,7 +75,11 @@ export class FieldWriteComponent extends AbstractFieldWriteComponent implements 
     this.componentRef.instance['caseFields'] = this.caseFields;
     this.componentRef.instance['formGroup'] = this.formGroup;
     this.componentRef.instance['parent'] = this.parent;
-    this.componentRef.instance['idPrefix'] = this.idPrefix;
+    if ('idPrefix' in this.componentRef.instance) {
+      this.componentRef.setInput('idPrefix', this.idPrefix);
+    } else {
+      this.componentRef.instance['idPrefix'] = this.idPrefix;
+    }
     this.componentRef.instance['isExpanded'] = this.isExpanded;
     this.componentRef.instance['isInSearchBlock'] = this.isInSearchBlock;
   }

@@ -183,7 +183,7 @@ describe('FieldReadComponent', () => {
   });
 
   it('should display label if required', () => {
-    component.withLabel = true;
+    fixture.componentRef.setInput('withLabel', true);
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 

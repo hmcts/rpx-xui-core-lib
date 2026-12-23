@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { provideRouter } from '@angular/router';
@@ -97,8 +97,10 @@ async function mount(options: {
 }
 
 function render(fixture: ComponentFixture<AddressWriterHost>): void {
-  fixture.changeDetectorRef.markForCheck();
-  fixture.detectChanges();
+  for (const writer of fixture.debugElement.queryAll(By.directive(WriteAddressFieldComponent))) {
+    writer.injector.get(ChangeDetectorRef).markForCheck();
+  }
+  fixture.componentRef.changeDetectorRef.detectChanges();
 }
 
 function lookup(fixture: ComponentFixture<AddressWriterHost>, postcode: string, index = 0): void {

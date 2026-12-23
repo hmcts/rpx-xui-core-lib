@@ -61,6 +61,10 @@ async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min
       provideNoopAnimations(),
       { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },
       FormatTranslatorService,
+      { provide: RpxTranslationService, useValue: {
+        getTranslation$: (value: string) => of(value),
+        getTranslationWithReplacements$: (value: string) => of(value)
+      } },
       { provide: RpxTranslatePipe, useValue: { transform: (value: string) => translatedLabels.get(value) ?? value } }
     ]
   }).compileComponents();
@@ -100,7 +104,7 @@ function overlay(): HTMLElement {
 }
 
 async function openPicker(fixtureRef: NonNullable<typeof fixture>): Promise<void> {
-  const button = fixtureRef.nativeElement.querySelector('#pickerOpener') as HTMLButtonElement;
+  const button = fixtureRef.nativeElement.querySelector('#eventDate-picker-opener') as HTMLButtonElement;
   await userEvent.click(button);
   fixtureRef.detectChanges();
   await fixtureRef.whenStable();
@@ -143,7 +147,7 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
 
   it('opens the Core-owned overlay through its accessible trigger', async () => {
     const { fixture: current } = await mount();
-    expect(current.nativeElement.querySelector('#pickerOpener')?.getAttribute('aria-label')).toBe('Choose date and time');
+    expect(current.nativeElement.querySelector('#eventDate-picker-opener')?.getAttribute('aria-label')).toBe('Choose date and time');
     expect(document.querySelector('.cdk-overlay-pane')).toBeNull();
     await openPicker(current);
     const panel = overlay();
@@ -151,13 +155,13 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(panel.querySelector('input[aria-label="Hour"]')).not.toBeNull();
     expect(panel.querySelector('dialog[aria-modal="true"]')).not.toBeNull();
     expect(panel.contains(document.activeElement)).toBe(true);
-    expect(current.nativeElement.querySelector('#pickerOpener')?.getAttribute('aria-expanded')).toBe('true');
+    expect(current.nativeElement.querySelector('#eventDate-picker-opener')?.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('uses the translated accessible name for the date-time trigger', async () => {
     translatedLabels.set('Choose date and time', 'Dewis dyddiad ac amser');
     const { fixture: current } = await mount();
-    expect(current.nativeElement.querySelector('#pickerOpener')?.getAttribute('aria-label'))
+    expect(current.nativeElement.querySelector('#eventDate-picker-opener')?.getAttribute('aria-label'))
       .toBe('Dewis dyddiad ac amser');
     await expect(page.getByRole('button', { name: 'Dewis dyddiad ac amser' })).toBeVisible();
   });
@@ -239,6 +243,10 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     input.dispatchEvent(new Event('input'));
     input.dispatchEvent(new Event('focusout'));
     expect(host.dateControl.hasError('matDatetimePickerMax')).toBe(true);
+    input.value = '20/01/2024 12:00:00';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('focusout'));
+    expect(host.dateControl.valid).toBe(true);
   });
 
   it('keeps keyboard focus inside the picker dialog and restores it after dismissal', async () => {
@@ -253,7 +261,7 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     }
     await userEvent.click(panel.querySelector('.core-date-time-panel__actions button') as HTMLButtonElement);
     await current.whenStable();
-    expect(current.nativeElement.querySelector('#pickerOpener')).toBe(document.activeElement);
+    expect(current.nativeElement.querySelector('#eventDate-picker-opener')).toBe(document.activeElement);
   });
 
   it('discards the draft and restores input focus when the overlay backdrop is clicked', async () => {
@@ -272,7 +280,7 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(document.querySelector('.cdk-overlay-pane')).toBeNull();
     expect(input.value).toBe('15/01/2024 09:10:11');
     expect(host.dateControl.value).toBe('2024-01-15T09:10:11.000');
-    expect(current.nativeElement.querySelector('#pickerOpener')).toBe(document.activeElement);
+    expect(current.nativeElement.querySelector('#eventDate-picker-opener')).toBe(document.activeElement);
   });
 
   it('opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control', async () => {
@@ -374,7 +382,7 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(document.querySelector('.cdk-overlay-pane')).toBeNull();
     expect(input.value).toBe('15/01/2024 09:10:11');
     expect(host.dateControl.value).toBe('2024-01-15T09:10:11.000');
-    expect(current.nativeElement.querySelector('#pickerOpener')).toBe(document.activeElement);
+    expect(current.nativeElement.querySelector('#eventDate-picker-opener')).toBe(document.activeElement);
   });
 
   it('uses the Material selected-date token for primary picker controls', async () => {
@@ -486,6 +494,27 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     current.detectChanges();
     expect(changes).toEqual(['not a date']);
     expect(host.dateControl.value).toBe('not a date');
+
+    const wrongFormat = '2024-11-23T12:34:56.000';
+    input.value = wrongFormat;
+    input.dispatchEvent(new Event('input'));
+    current.detectChanges();
+    expect(input.value).toBe(wrongFormat);
+    expect(host.dateControl.getError('matDatetimePickerParse')).toEqual({ text: wrongFormat });
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(changes).toEqual(['not a date']);
+    input.dispatchEvent(new Event('focusout'));
+    current.detectChanges();
+    expect(host.dateControl.value).toBe(wrongFormat);
+    expect(changes).toEqual(['not a date', wrongFormat]);
+
+    input.value = '23/11/2024 12:34:56';
+    input.dispatchEvent(new Event('input'));
+    current.detectChanges();
+    expect(host.dateControl.value).toBe(wrongFormat);
+    expect(host.dateControl.valid).toBe(true);
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+    expect(changes).toEqual(['not a date', wrongFormat, wrongFormat]);
   });
 
   it('keeps an impossible typed date unnormalized through focus-out', async () => {
@@ -526,6 +555,8 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     const { host } = await mount();
     const changes: string[] = [];
     host.dateChange.subscribe(value => changes.push(value));
+    host.applyPickerSelection(moment('1799-12-31T09:10:14.000'));
+    expect(changes).toEqual([]);
     host.applyPickerSelection(moment('2024-01-20T09:10:14.000'));
     expect(host.dateControl.value).toBe('2024-01-20T09:10:14.000');
     expect(changes).toEqual(['2024-01-20T09:10:14.000']);
@@ -603,7 +634,7 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(document.querySelector('.cdk-overlay-pane')).toBeNull();
     expect(input.value).toBe('15/01/2024 09:10:11');
     expect(host.dateControl.value).toBe('2024-01-15T09:10:11.000');
-    expect(current.nativeElement.querySelector('#pickerOpener')).toBe(document.activeElement);
+    expect(current.nativeElement.querySelector('#eventDate-picker-opener')).toBe(document.activeElement);
 
     await openPicker(current);
     panel = overlay();
@@ -614,6 +645,6 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(document.querySelector('.cdk-overlay-pane')).toBeNull();
     expect(input.value).toBe('15/01/2024 09:10:11');
     expect(host.dateControl.value).toBe('2024-01-15T09:10:11.000');
-    expect(current.nativeElement.querySelector('#pickerOpener')).toBe(document.activeElement);
+    expect(current.nativeElement.querySelector('#eventDate-picker-opener')).toBe(document.activeElement);
   });
 });

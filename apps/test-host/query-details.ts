@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { Component, importProvidersFrom, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, importProvidersFrom, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, Router, RouterOutlet, withDisabledInitialNavigation } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
@@ -73,13 +73,16 @@ const query = Object.assign(new QueryListItem(), {
   `
 })
 class QueryDetailsGallery {
-  readonly query = query;
+  query = query;
   readonly responseStatus = QueryItemResponseStatus.RESPONDED;
   responseDecision = false;
   private readonly sessionStorage = inject(SessionStorageService);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   useRoles(roles: string[]): void {
     this.sessionStorage.setItem(USER_DETAILS, JSON.stringify({ roles }));
+    this.query = Object.assign(new QueryListItem(), this.query);
+    this.changeDetectorRef.markForCheck();
   }
 }
 

@@ -26,10 +26,15 @@ export const registered = true;
   `
 })
 class MarkdownProbeHost {
+  @Input()
   first = '[First label](https://example.com/first)';
+  @Input()
   firstEnabled = true;
+  @Input()
   second = 'https://example.com/second';
+  @Input()
   secondEnabled = true;
+  @Input()
   showSecond = false;
 }
 
@@ -122,13 +127,15 @@ describe('Actual shared-service Markdown probe', () => {
     const first = () => element.querySelector('#first') as HTMLElement;
     expect(first().querySelector('a')?.getAttribute('href')).toBe('https://example.com/first');
     const snapshots: unknown[] = [{ phase: 'single enabled instance', first: state(first()) }];
-    fixture.componentInstance.showSecond = true;
+    fixture.componentRef.setInput('showSecond', true);
     fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     await fixture.whenStable();
     const second = element.querySelector('#second') as HTMLElement;
     snapshots.push({ phase: 'second enabled bare URL', first: state(first()), second: state(second) });
-    fixture.componentInstance.first = '[Updated label](https://example.com/updated)';
+    fixture.componentRef.setInput('first', '[Updated label](https://example.com/updated)');
     fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     await fixture.whenStable();
     snapshots.push({ phase: 'first rerender', first: state(first()), second: state(second), globalParse: marked.parse(fixture.componentInstance.first) });
     const markdown = fixture.debugElement.queryAll(By.css('ccd-markdown markdown'));
@@ -149,11 +156,13 @@ describe('Actual shared-service Markdown probe', () => {
     const first = () => element.querySelector('#first') as HTMLElement;
     expect(first().querySelector('a')?.getAttribute('href')).toBe('https://example.com/opted-out');
     const snapshots: unknown[] = [{ phase: 'single opted-out instance', first: state(first()) }];
-    optedOut.componentInstance.showSecond = true;
+    optedOut.componentRef.setInput('showSecond', true);
     optedOut.changeDetectorRef.markForCheck();
+    optedOut.detectChanges();
     await optedOut.whenStable();
-    optedOut.componentInstance.first = 'https://example.com/opted-out-updated';
+    optedOut.componentRef.setInput('first', 'https://example.com/opted-out-updated');
     optedOut.changeDetectorRef.markForCheck();
+    optedOut.detectChanges();
     await optedOut.whenStable();
     snapshots.push({ phase: 'opted-out rerender with enabled sibling', first: state(first()), second: state(element.querySelector('#second') as HTMLElement) });
     console.info(JSON.stringify({ snapshots }));
@@ -209,7 +218,7 @@ describe('Rendered Markdown caller and lifecycle contracts', () => {
 
   it('calls the configured sanitizer once before placing its result in the actual Markdown element', async () => {
     const sanitize = vi.fn(() => '<p class="sanitized">Host sanitizer result</p>');
-    const fixture = await create({ first: '**Input**' }, { sanitize });
+    const fixture = await create({ first: '**Input**' }, { sanitize: { provide: SANITIZE, useValue: sanitize } });
     const element = fixture.nativeElement as HTMLElement;
     expect(sanitize).toHaveBeenCalledExactlyOnceWith('<p><strong>Input</strong></p>\n');
     expect(element.querySelector('markdown .sanitized')?.textContent).toBe('Host sanitizer result');
@@ -219,14 +228,15 @@ describe('Rendered Markdown caller and lifecycle contracts', () => {
     const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const fixture = await create({ first: 'Initial' });
     const sanitizer = vi.spyOn(TestBed.inject(DomSanitizer), 'sanitize');
-    fixture.componentInstance.first = '<span onclick="alert(1)">Safe text</span>';
+    fixture.componentRef.setInput('first', '<span onclick="alert(1)">Safe text</span>');
     fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     await fixture.whenStable();
     expect(sanitizer).toHaveBeenCalledExactlyOnceWith(SecurityContext.HTML, expect.stringContaining('onclick'));
     expect((fixture.nativeElement as HTMLElement).querySelector('markdown span')?.hasAttribute('onclick')).toBe(false);
     fixture.destroy();
     TestBed.resetTestingModule();
-    const trusted = await create({ first: '<span data-core-test="trusted">Trusted markup</span>' }, { sanitize: SecurityContext.NONE });
+    const trusted = await create({ first: '<span data-core-test="trusted">Trusted markup</span>' }, { sanitize: { provide: SANITIZE, useValue: SecurityContext.NONE } });
     expect((trusted.nativeElement as HTMLElement).querySelector('span')?.getAttribute('data-core-test')).toBe('trusted');
     expect(warnings).toHaveBeenCalledExactlyOnceWith('WARNING: sanitizing HTML stripped some content, see https://angular.dev/best-practices/security#preventing-cross-site-scripting-xss');
   });
@@ -254,9 +264,10 @@ describe('Rendered Markdown caller and lifecycle contracts', () => {
   it('keeps an explicit host parse override authoritative with the existing parse flags', async () => {
     const fixture = await create();
     const service = TestBed.inject(MarkdownService);
-    const parse = vi.spyOn(service, 'parse').mockReturnValue('<p class="host-parser">Host notice</p>');
-    fixture.componentInstance.first = '**Ignored by host**';
+    const parse = vi.spyOn(service, 'parse').mockResolvedValue('<p class="host-parser">Host notice</p>');
+    fixture.componentRef.setInput('first', '**Ignored by host**');
     fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('.host-parser')?.textContent).toBe('Host notice');
     expect(parse).toHaveBeenCalledExactlyOnceWith('**Ignored by host**', {
@@ -271,8 +282,9 @@ describe('Rendered Markdown caller and lifecycle contracts', () => {
     const pending = new Map<string, { resolve: (html: string) => void; reject: (error: Error) => void }>();
     const parse = vi.spyOn(service, 'parse').mockImplementation(content => new Promise<string>((resolve, reject) => pending.set(content, { resolve, reject })));
     const update = async (value: string) => {
-      fixture.componentInstance.first = value;
+      fixture.componentRef.setInput('first', value);
       fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
       await vi.waitFor(() => expect(pending.has(value)).toBe(true));
     };
     const element = (fixture.nativeElement as HTMLElement).querySelector('markdown') as HTMLElement;
@@ -305,8 +317,9 @@ describe('Rendered Markdown caller and lifecycle contracts', () => {
     const before = marked.parse('https://example.com/global');
     const fixture = await create({ first: 'https://example.com/core' });
     expect((fixture.nativeElement as HTMLElement).querySelector('a')).toBeNull();
-    fixture.componentInstance.first = '[Named](https://example.com/named)';
+    fixture.componentRef.setInput('first', '[Named](https://example.com/named)');
     fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('a')?.textContent).toBe('Named');
     expect(marked.defaults.renderer).toBe(beforeRenderer);
@@ -326,6 +339,7 @@ describe('Markdown public custom parser and error boundary', () => {
       providers: [provideRouter([]), { provide: MarkdownService, useValue: custom }]
     });
     const fixture = TestBed.createComponent(MarkdownProbeHost);
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     await fixture.whenStable();
     const element = (fixture.nativeElement as HTMLElement).querySelector('markdown') as HTMLElement;
@@ -335,7 +349,7 @@ describe('Markdown public custom parser and error boundary', () => {
     expect(TestBed.inject(MARKED_OPTIONS, null)).toBeNull();
     expect(parse).toHaveBeenCalledTimes(1);
     expect(render).toHaveBeenCalledExactlyOnceWith(element, {
-      clipboard: false, clipboardOptions: undefined, katex: false, katexOptions: undefined, mermaid: false, mermaidOptions: undefined
+      clipboard: false, clipboardOptions: undefined, mermaid: false, mermaidOptions: undefined
     }, fixture.debugElement.query(By.css('markdown')).injector.get(ViewContainerRef));
   });
 
@@ -345,8 +359,9 @@ describe('Markdown public custom parser and error boundary', () => {
     const fixture = await create({}, {}, [{ provide: ErrorHandler, useValue: { handleError } }]);
     const failure = new Error('Synthetic highlighter failure');
     vi.spyOn(TestBed.inject(MarkdownService), 'render').mockImplementation(() => { throw failure; });
-    fixture.componentInstance.first = '<span onclick="alert(1)">Changed content</span>';
+    fixture.componentRef.setInput('first', '<span onclick="alert(1)">Changed content</span>');
     fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     await fixture.whenStable();
     expect(handleError).toHaveBeenCalledExactlyOnceWith(failure);
     const element = (fixture.nativeElement as HTMLElement).querySelector('markdown') as HTMLElement;
@@ -373,11 +388,13 @@ describe('Isolated stock Markdown parser updates', () => {
     });
     const element = (fixture.nativeElement as HTMLElement).querySelector('markdown') as HTMLElement;
     await vi.waitFor(() => expect(element.textContent?.trim()).toBe('Initial'));
-    fixture.componentInstance.first = 'Old';
+    fixture.componentRef.setInput('first', 'Old');
     fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     await vi.waitFor(() => expect(enteredOld).toBe(true));
-    fixture.componentInstance.first = 'New';
+    fixture.componentRef.setInput('first', 'New');
     fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     await vi.waitFor(() => expect(element.textContent?.trim()).toBe('New'));
     releaseOld();
     await vi.waitFor(() => expect(finishedOld).toBe(true));
@@ -389,12 +406,14 @@ describe('Isolated stock Markdown parser updates', () => {
     const fixture = await create({ first: 'https://example.com/toggle' });
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('a')).toBeNull();
-    fixture.componentInstance.firstEnabled = false;
+    fixture.componentRef.setInput('firstEnabled', false);
     fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     await fixture.whenStable();
     expect(element.querySelector('a')?.getAttribute('href')).toBe('https://example.com/toggle');
-    fixture.componentInstance.firstEnabled = true;
+    fixture.componentRef.setInput('firstEnabled', true);
     fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     await fixture.whenStable();
     expect(element.querySelector('a')).toBeNull();
   });
@@ -460,7 +479,7 @@ class PolicyChild {}
 @Component({
   selector: 'owned-policy-child', standalone: false,
   template: '<ccd-markdown content="Content"></ccd-markdown>',
-  providers: [provideCoreMarkdown({ sanitize: () => '<p>owned child policy</p>' })]
+  providers: [provideCoreMarkdown({ sanitize: { provide: SANITIZE, useValue: () => '<p>owned child policy</p>' } })]
 })
 class OwnedPolicyChild {}
 
@@ -476,6 +495,7 @@ describe('Markdown service-owned provider policy', () => {
       }), { provide: DomSanitizer, useValue: { sanitize: (_context: SecurityContext, html: string) => `${html}<i>root DOM sanitizer</i>` } }]
     });
     const fixture = TestBed.createComponent(PolicyHost);
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     await fixture.whenStable();
     const rootService = TestBed.inject(MarkdownService);
@@ -547,6 +567,7 @@ describe('Markdown links in substituted case labels', () => {
     });
     host.caseFields = [];
     host.formGroup = createGroup();
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();

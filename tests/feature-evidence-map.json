@@ -1873,7 +1873,6 @@
       "feature": "Packed Angular consumer cohort",
       "contracts": {
         "package": [
-          "package.angular-20_3_31-cohort-build",
           "package.angular-22_3_0-cohort-compile"
         ]
       }
@@ -5586,6 +5585,7 @@
       "contracts": {
         "unit": [
           "radio preserves caller configuration identity and focus/class initialization",
+      "checkbox and radio subscriptions follow a replacement form group",
           "checkbox columns and selection preserve legacy order without mutating the prior value",
           "textarea and file upload preserve configured hint and error descriptions",
           "file upload retains legacy label sizing and reload default",

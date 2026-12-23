@@ -41,6 +41,7 @@ export class FindPersonComponent implements OnInit, OnDestroy {
   public filteredOptions: Person[] = [];
   public readonly minSearchCharacters = 2;
   private sub: Subscription;
+  private groupStatusSub: Subscription;
   private readonly selectionChanged = new Subject<void>();
 
   public get hintId(): string { return `sub-title-hint${this.effectiveId}`; }
@@ -56,12 +57,14 @@ export class FindPersonComponent implements OnInit, OnDestroy {
     if (this.sub) {
       this.sub.unsubscribe();
     }
+    this.groupStatusSub?.unsubscribe();
   }
 
   public ngOnInit(): void {
     const existing = this.findPersonGroup.get('findPersonControl');
     this.findPersonControl = existing instanceof FormControl ? existing : new FormControl(this.selectedPerson);
     this.findPersonGroup.addControl('findPersonControl', this.findPersonControl);
+    this.groupStatusSub = this.findPersonGroup.statusChanges.subscribe(() => this.cd.markForCheck());
     this.sub = this.findPersonControl.valueChanges.pipe(
       tap(() => this.showAutocomplete = false),
       tap(() => this.filteredOptions = []),

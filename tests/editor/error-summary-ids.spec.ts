@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type {} from '@vitest/browser/matchers';
 import { CommonModule, Location } from '@angular/common';
 import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -48,11 +49,10 @@ describe('Editor error summary accessibility', () => {
     expect(summaries[0].querySelector('.error-summary-list')).toBeNull();
     await expect.element(summaries[0]).toBeVisible();
 
-    fixture.componentInstance.error = {
+    fixture.componentRef.setInput('error', {
       message: 'There are field validation errors',
       details: { field_errors: [{ message: 'First field error' }, { message: 'Second field error' }] }
-    } as typeof fixture.componentInstance.error;
-    fixture.changeDetectorRef.markForCheck();
+    } as typeof fixture.componentInstance.error);
     fixture.detectChanges();
     expect(headingId(fixture.nativeElement)).toBe('edit-case-event_error-details-heading');
     expect(fixture.nativeElement.textContent).toContain('There are field validation errors');
@@ -63,8 +63,7 @@ describe('Editor error summary accessibility', () => {
       { callbackErrors: ['First error', 'Second error'] },
       { callbackWarnings: ['First warning', 'Second warning'] }
     ]) {
-      fixture.componentInstance.error = error as typeof fixture.componentInstance.error;
-      fixture.changeDetectorRef.markForCheck();
+      fixture.componentRef.setInput('error', error as typeof fixture.componentInstance.error);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.error-summary')).toBeNull();
     }
@@ -87,10 +86,16 @@ describe('Editor error summary accessibility', () => {
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(headingId(fixture.nativeElement)).toBe('edit-case-event_error-summary-heading');
-    fixture.componentInstance.error = { details: {} };
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    expect(headingId(fixture.nativeElement)).toBe('edit-case-event_error-details-heading');
     fixture.destroy();
+
+    const detailed = TestBed.createComponent(CaseFullAccessViewComponent);
+    detailed.componentInstance.hasPrint = false;
+    detailed.componentInstance.hasEventSelector = false;
+    detailed.componentInstance.caseDetails = { case_id: '123', case_type: {} } as typeof detailed.componentInstance.caseDetails;
+    vi.spyOn(detailed.componentInstance, 'hasTabsPresent').mockReturnValue(false);
+    detailed.componentInstance.error = { details: {} };
+    detailed.detectChanges();
+    expect(headingId(detailed.nativeElement)).toBe('edit-case-event_error-details-heading');
+    detailed.destroy();
   });
 });

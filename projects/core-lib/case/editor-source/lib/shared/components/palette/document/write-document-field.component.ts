@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, Optional, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
@@ -14,6 +14,7 @@ import { initDialog } from '../../helpers/init-dialog-helper';
 import { AbstractFieldWriteComponent } from '../base-field/abstract-field-write.component';
 import { FileUploadStateService } from './file-upload-state.service';
 import { SessionStorageService } from '../../../services/session';
+import { ReadDocumentFieldComponent } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 
 @Component({
   selector: 'ccd-write-document-field',
@@ -34,6 +35,7 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
   public static readonly ERROR_UPLOADING_FILE = 'Error Uploading File';
 
   @ViewChild('fileInput', { static: false }) public fileInput: ElementRef;
+  @ViewChild('documentField') private documentField: ReadDocumentFieldComponent;
 
   public selectedFile: File;
   public valid = true;
@@ -64,7 +66,8 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
     public dialog: MatDialog,
     private readonly fileUploadStateService: FileUploadStateService,
     _jurisdictionService: JurisdictionService,
-    private readonly sessionStorageService: SessionStorageService
+    private readonly sessionStorageService: SessionStorageService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef
   ) {
     super();
   }
@@ -416,11 +419,14 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
         this.caseField.value.document_hash = document.hashToken;
       }
     }
+    this.changeDetectorRef?.detectChanges();
+    this.documentField?.refreshView();
   }
 
   private handleDocumentUploadError(error: HttpError): void {
     this.fileUploadMessages = this.getErrorMessage(error);
     this.valid = false;
     this.fileUploadStateService.endUpload(this.uploadOwner);
+    this.changeDetectorRef?.markForCheck();
   }
 }

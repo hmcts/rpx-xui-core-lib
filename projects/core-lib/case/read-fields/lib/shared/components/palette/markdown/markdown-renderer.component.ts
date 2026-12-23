@@ -45,7 +45,7 @@ export class MarkdownRendererComponent implements OnChanges, AfterViewInit, OnDe
       this.renderer.setProperty(this.element.nativeElement, 'innerHTML', html);
       committed = true;
       this.markdownService.render(this.element.nativeElement, {
-        clipboard: false, clipboardOptions: undefined, katex: false, katexOptions: undefined, mermaid: false, mermaidOptions: undefined
+        clipboard: false, clipboardOptions: undefined, mermaid: false, mermaidOptions: undefined
       }, this.viewContainerRef);
     } catch (error) {
       if (this.destroyed || revision !== this.revision) return;

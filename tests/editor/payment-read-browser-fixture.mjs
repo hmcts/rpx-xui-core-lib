@@ -10,7 +10,7 @@ export const unpaidServiceRequest = {
     date_created: '2025-01-02T10:00:00.000Z',
     payments: [],
     remissions: [],
-    fees: [{ code: 'FEE0001', calculated_amount: 125.5, amount_due: 125.5, over_payment: 0 }]
+    fees: [{ code: 'FEE0001', calculated_amount: 125.5, amount_due: 125.5, over_payment: 0, date_created: '2025-01-02T10:00:00.000Z' }]
   }]
 };
 
@@ -80,6 +80,7 @@ async function openPaymentRead(page, baseURL, paymentGroups, mode) {
   });
 
   await page.goto('/');
+  await page.waitForFunction(() => typeof globalThis.mountPaymentReadHost === 'function');
   const [response, orders] = await Promise.all([
     page.waitForResponse(candidate => candidate.url() === `${origin}${paymentGroupsPath}` && candidate.ok()),
     page.waitForResponse(candidate => candidate.url() === `${origin}${paymentOrdersPath}` && candidate.ok()),
@@ -89,6 +90,12 @@ async function openPaymentRead(page, baseURL, paymentGroups, mode) {
     })
   ]);
   await orders.finished();
+  if (mode === 'ways-to-pay') {
+    await page.waitForFunction(expected => globalThis.paymentReadResponseApplied(expected), paymentGroups.payment_groups.length);
+  }
+  // The shared Editor TestBed is zoneless. Refresh this third-party child after its mocked HTTP state settles.
+  // This covers rendered markup; a consumer bootstrap must prove automatic application change detection.
+  await page.evaluate(() => globalThis.refreshPaymentReadHost());
 
   const host = page.getByTestId(`${mode}-contract`);
   return {

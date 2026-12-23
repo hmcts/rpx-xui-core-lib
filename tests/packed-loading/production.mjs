@@ -11,7 +11,7 @@ const titles = [
   'optimized installed package activates and reuses date and session chunks without losing host-owned form values',
   'optimized installed package contains a missing session chunk without losing the active form and restores availability in a fresh context'
 ];
-const versions = { '@angular/cli': '20.3.43', '@angular/build': '20.3.43', '@angular/compiler-cli': '20.3.35', '@angular/compiler': '20.3.35', '@angular/core': '20.3.35', '@angular/forms': '20.3.35', typescript: '5.9.3' };
+const versions = { '@angular/cli': '22.3.0', '@angular/build': '22.3.0', '@angular/compiler-cli': '22.3.0', '@angular/compiler': '22.3.0', '@angular/core': '22.3.0', '@angular/forms': '22.3.0', typescript: '6.0.3' };
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 export function productionAuditArgs(yarn) {
@@ -48,6 +48,10 @@ export async function verifyProductionLoading({ root, scratch, candidate, eviden
     await cp(join(fixture, 'production-yarn.lock'), join(consumer, 'yarn.lock'));
     await cp(join(fixture, 'angular.json'), join(consumer, 'angular.json'));
     await cp(candidate, join(consumer, 'candidate.tgz'));
+    const manifestPath = join(consumer, 'package.json');
+    const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+    manifest.dependencies['@hmcts/rpx-xui-core-lib'] = 'file:./candidate.tgz';
+    await writeFile(manifestPath, JSON.stringify(manifest) + '\n');
     // Keep repository install policy; the existing runner invokes the pinned Yarn explicitly.
     await cp(join(root, '.yarnrc.yml'), join(consumer, '.yarnrc.yml'));
     // A fresh file: tarball must be fetched; update-lockfile mode can reuse a missing local cache entry.
@@ -81,7 +85,7 @@ export async function verifyProductionLoading({ root, scratch, candidate, eviden
   const output = join(consumer, name);
   const directory = join(output, 'browser');
   /** @type {{builder: 'application', statsPath: string}} */
-  const options = { builder, statsPath: join(output, 'stats.json') };
+  const options = { builder, statsPath: join(output, 'browser-stats.json') };
   const verifyBrowser = async (graph, suffix = '') => {
     env.CORE_LOADING_HOST = directory;
     env.CORE_LOADING_ID = randomUUID();
@@ -127,7 +131,7 @@ export async function verifyProductionLoading({ root, scratch, candidate, eviden
     const directory = join(output, 'browser');
     const graph = inspectTinyValidatorApplicationGraph;
     await run(target + '-build', [cli, 'run', 'loading-host:' + target], consumer, 0, 10 * 60_000);
-    const result = graph(directory, join(output, 'stats.json'));
+    const result = graph(directory, join(output, 'browser-stats.json'));
     await writeFile(join(evidence, target + '-graph.json'), JSON.stringify({ ...identity, packageSha256, fixtureProfile: 'tiny-validator', ...result }) + '\n');
 
     env.CORE_LOADING_HOST = directory;

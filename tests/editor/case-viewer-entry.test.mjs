@@ -6,12 +6,11 @@ const packageRoot = new URL('../../dist/core-lib/', import.meta.url);
 
 test('the built editor-source package exposes the migrated case viewer API', async () => {
   const manifest = JSON.parse(await readFile(new URL('package.json', packageRoot), 'utf8'));
-  assert.deepEqual(manifest.exports['./case/editor-source'], {
-    types: './case/editor-source/index.d.ts',
-    default: './fesm2022/hmcts-rpx-xui-core-lib-case-editor-source.mjs'
-  });
+  const entry = manifest.exports['./case/editor-source'];
+  assert.equal(entry.default, './fesm2022/hmcts-rpx-xui-core-lib-case-editor-source.mjs');
+  assert.match(entry.types, /^\.\/(?:case\/editor-source\/index|types\/hmcts-rpx-xui-core-lib-case-editor-source)\.d\.ts$/);
 
-  const declaration = await readFile(new URL('case/editor-source/index.d.ts', packageRoot), 'utf8');
+  const declaration = await readFile(new URL(entry.types, packageRoot), 'utf8');
   for (const symbol of ['CaseViewerModule', 'CaseViewerComponent', 'CaseViewComponent', 'CaseResolver', 'EventTriggerResolver', 'viewerRouting']) {
     assert.match(declaration, new RegExp(`\\b${symbol}\\b`), `The public viewer entry must expose ${symbol}`);
   }

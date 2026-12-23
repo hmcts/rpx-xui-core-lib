@@ -6,7 +6,7 @@ import { Observable, Subject, throwError } from 'rxjs';
 import { SearchVenueComponent } from '@hmcts/rpx-xui-core-lib/ui/search-venue';
 
 const location = (epimms_id, court_name = epimms_id) => ({ epimms_id, court_name });
-const make = (service = { searchLocations: () => new Observable() }) => new SearchVenueComponent(/** @type {ConstructorParameters<typeof SearchVenueComponent>[0]} */ (/** @type {unknown} */ (service)), new FormBuilder());
+const make = (service = { searchLocations: () => new Observable() }, changeDetector = { markForCheck() {} }) => new SearchVenueComponent(/** @type {ConstructorParameters<typeof SearchVenueComponent>[0]} */ (/** @type {unknown} */ (service)), new FormBuilder(), /** @type {ConstructorParameters<typeof SearchVenueComponent>[2]} */ (changeDetector));
 const inputEvent = value => /** @type {Event} */ (/** @type {unknown} */ ({ target: { value } }));
 
 test('venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues', () => {
@@ -20,7 +20,8 @@ test('venue search skips short terms, forwards source parameters, cancels stale 
       return () => { request.cancelled = true; subscription.unsubscribe(); };
     });
   } };
-  const component = make(service);
+  let notifications = 0;
+  const component = make(service, { markForCheck() { notifications++; } });
   const selected = location('already-selected');
   component.selectedLocations = [selected];
   component.serviceIds = 'BBA3,BFA1';
@@ -33,10 +34,12 @@ test('venue search skips short terms, forwards source parameters, cancels stale 
   assert.equal(requests[0].cancelled, true);
   assert.deepEqual([requests[1].serviceIds, requests[1].locationType, requests[1].term], ['BBA3,BFA1', 'hearing', 'court house']);
   const fresh = location('fresh', 'Fresh Court');
+  notifications = 0;
   requests[0].response.next([location('stale')]);
   requests[1].response.next([selected, fresh]);
   assert.deepEqual(component.displayedLocations, [fresh]);
   assert.equal(component.searchInProgress, false);
+  assert.equal(notifications, 1, 'only the active asynchronous result schedules the venue view for checking');
   component.ngOnDestroy();
   assert.equal(requests[1].cancelled, true);
 });

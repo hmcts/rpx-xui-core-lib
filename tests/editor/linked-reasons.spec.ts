@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { CommonModule } from '@angular/common';
-import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { of, Subject, throwError } from 'rxjs';
@@ -61,6 +61,7 @@ describe('Linked case reasons migration contract', () => {
     fixture.detectChanges();
     fixture.componentInstance.showComments = true;
     fixture.changeDetectorRef.markForCheck();
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const reference = root.querySelector<HTMLInputElement>('[formControlName="caseNumber"]');

@@ -14,17 +14,33 @@ function compareCodeUnits(left, right) {
   if (left > right) return 1;
   return 0;
 }
-const matrix = ['darwin', 'linux'].flatMap(os => ['arm64', 'x64'].map(cpu => ({ os, cpu, libc: 'glibc' })));
+const matrix = ['darwin', 'linux'].flatMap(os => ['arm64', 'x64'].map(cpu => ({
+  os, cpu, libc: os === 'linux' ? 'glibc' : ''
+})));
 function conditionsMatch(conditions, host) {
   assert.equal(typeof conditions, 'string', 'Missing native package conditions');
-  return conditions.split(' & ').map(term => {
-    const match = /^(os|cpu|libc)=([a-z0-9]+)$/.exec(term);
-    assert.ok(match, `Unsupported native package condition: ${conditions}`);
-    return host[match[1]] === match[2];
+  const fields = ['os', 'cpu', 'libc'];
+  const invalid = `Unsupported native package condition: ${conditions}`;
+  let previousField = -1;
+  // Yarn emits a conjunction of platform fields, wrapping multi-value fields in an OR group.
+  return conditions.split(' & ').map(clause => {
+    const grouped = clause.startsWith('(') && clause.endsWith(')');
+    const alternatives = grouped ? clause.slice(1, -1).split(' | ') : [clause];
+    assert.ok(!grouped || alternatives.length > 1, invalid);
+    const terms = alternatives.map(term => {
+      const match = /^(!?)(os|cpu|libc)=([a-z0-9_-]+)$/.exec(term);
+      assert.ok(match && match[0] === term, invalid);
+      return match;
+    });
+    const field = terms[0][2];
+    const fieldIndex = fields.indexOf(field);
+    assert.ok(fieldIndex > previousField && terms.every(term => term[2] === field), invalid);
+    previousField = fieldIndex;
+    return terms.some(([, negation, , value]) => negation ? host[field] !== value : host[field] === value);
   }).every(Boolean);
 }
 export function supportedConditionalPackages(lock) {
-  return Object.fromEntries(Object.values(lock).filter(entry => entry && typeof entry === 'object' && entry.conditions)
+  return Object.fromEntries(Object.values(lock).filter(entry => entry && typeof entry === 'object' && Object.hasOwn(entry, 'conditions'))
     .filter(entry => matrix.some(host => conditionsMatch(entry.conditions, host)))
     .map(entry => [entry.resolution, entry]));
 }

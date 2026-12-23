@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable, of, Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep.js';
@@ -37,7 +37,8 @@ export class SearchJudicialsComponent implements OnInit, OnDestroy {
   private latestSearchTerm = '';
   private searchGeneration = 0;
 
-  constructor(private readonly judicialService: FindAPersonService, formBuilder: FormBuilder) {
+  constructor(private readonly judicialService: FindAPersonService, formBuilder: FormBuilder,
+    private readonly cdRef: ChangeDetectorRef) {
     this.formGroup = formBuilder.group({
       formControl: [''],
       selectedFormControl: [null],
@@ -62,6 +63,7 @@ export class SearchJudicialsComponent implements OnInit, OnDestroy {
         this.searchRequests$.next(null);
         this.searchInProgress = false;
         this.showAutocomplete = false;
+        this.cdRef.markForCheck();
       });
     }
 
@@ -70,7 +72,10 @@ export class SearchJudicialsComponent implements OnInit, OnDestroy {
       debounceTime(500),
       takeUntil(this.destroy$),
     ).subscribe(({ value, generation }) => {
-      if (generation === this.searchGeneration) this.search(value);
+      if (generation === this.searchGeneration) {
+        this.search(value);
+        this.cdRef.markForCheck();
+      }
     });
     this.searchRequests$.pipe(
       switchMap(term => term
@@ -90,6 +95,7 @@ export class SearchJudicialsComponent implements OnInit, OnDestroy {
         this.judicialChanged.emit(exactMatch);
       }
       this.searchInProgress = false;
+      this.cdRef.markForCheck();
     });
   }
 

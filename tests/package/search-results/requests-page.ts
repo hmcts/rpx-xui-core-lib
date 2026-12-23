@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { AbstractAppConfig, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { RequestOptionsBuilder, SearchService, SearchView } from '@hmcts/rpx-xui-core-lib/case/search-results';
 import { SortOrder } from '@hmcts/rpx-xui-core-lib/case/models';
@@ -19,6 +19,7 @@ import { firstValueFrom } from 'rxjs';
   `
 })
 export class RequestsPage {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly config = inject(AbstractAppConfig);
   private readonly http = inject(HttpService);
   private readonly requestOptionsBuilder = inject(RequestOptionsBuilder);
@@ -42,6 +43,7 @@ export class RequestsPage {
     } catch {
       this.response = 'Search failed';
     }
+    this.changeDetector.markForCheck();
   }
 
   // As in the MC SearchFilterService pagination caller, the host injects the public builder and omits page.

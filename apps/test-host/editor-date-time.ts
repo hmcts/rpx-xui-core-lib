@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { JsonPipe } from '@angular/common';
-import { Component, NgModule } from '@angular/core';
+import { ChangeDetectorRef, Component, NgModule, OnDestroy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule, platformBrowser } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -11,6 +11,7 @@ import { CaseField, FormatTranslatorService, SessionStorageService } from '@hmct
 import { CaseFieldService, PaletteModule } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'core-test-host',
@@ -22,7 +23,14 @@ import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
     <p data-testid="date-time-errors">{{dateTimeErrors}}</p>
   </main>`
 })
-class DateTimeGallery {
+class DateTimeGallery implements OnDestroy {
+  private readonly statusChanges: Subscription;
+
+  constructor(private readonly changeDetectorRef: ChangeDetectorRef) {
+    this.statusChanges = this.form.statusChanges.subscribe(() => this.changeDetectorRef.markForCheck());
+  }
+
+  ngOnDestroy(): void { this.statusChanges.unsubscribe(); }
   readonly field = Object.assign(new CaseField(), {
     id: 'test-date-time', label: 'Example date and time', display_context: 'MANDATORY',
     display_context_parameter: '#DATETIMEENTRY(dd-MM-yyyy HH:mm)',

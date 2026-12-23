@@ -1,6 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
-import { Component, NgModule } from '@angular/core';
+import { ChangeDetectorRef, Component, NgModule } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -97,6 +97,9 @@ class FiltersHostModule {}
 async function refresh(fixture: ComponentFixture<FiltersHost>): Promise<void> {
   // The test backend and conditional timer finish outside the zoneless test's DOM notifications.
   fixture.changeDetectorRef.markForCheck();
+  for (const selector of ['ccd-search-filters-wrapper', 'ccd-search-filters']) {
+    fixture.debugElement.query(By.css(selector))?.injector.get(ChangeDetectorRef).markForCheck();
+  }
   fixture.detectChanges();
   await fixture.whenStable();
 }

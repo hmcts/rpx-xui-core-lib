@@ -96,7 +96,7 @@ test('tiny validator is a separate strict application-builder target without new
   const packageJson = JSON.parse(readFileSync(new URL('./fixtures/packed-loading/production-package.json', import.meta.url), 'utf8'));
   assert.deepEqual(types.files, ['validator-main.ts']);
   assert.equal(packageJson.devDependencies['@angular-devkit/build-angular'], undefined);
-  assert.equal(packageJson.devDependencies['@angular/build'], '20.3.43');
+  assert.equal(packageJson.devDependencies['@angular/build'], '22.3.0');
 });
 
 test('production application graph binds real minified tokens and follows static shared imports', t => {

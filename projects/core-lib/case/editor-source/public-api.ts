@@ -69,8 +69,7 @@ export { WriteCollectionFieldComponent } from './lib/shared/components/palette/c
 export { WriteComplexFieldComponent } from './lib/shared/components/palette/complex/write-complex-field.component';
 export { WriteDateContainerFieldComponent } from './lib/shared/components/palette/date/write-date-container-field.component';
 export { WriteDateFieldComponent } from './lib/shared/components/palette/date/write-date-field.component';
-export { DatetimePickerComponent } from './lib/shared/components/palette/datetime-picker/datetime-picker.component';
-export { DatetimePickerModule } from './lib/shared/components/palette/datetime-picker/datetime-picker.module';
+export { DatetimePickerComponent, DatetimePickerModule } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-v22';
 export { DatetimePickerRangeComponentV20 } from './lib/shared/components/palette/datetime-picker-range/datetime-picker-range.component';
 export { DatetimePickerRangeModuleV20 } from './lib/shared/components/palette/datetime-picker-range/datetime-picker-range.module';
 export { DocumentUrlPipe } from './lib/shared/components/palette/document/document-url.pipe';

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { Component, importProvidersFrom } from '@angular/core';
+import { ChangeDetectorRef, Component, importProvidersFrom } from '@angular/core';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
@@ -28,7 +28,8 @@ class CommonTaskContractsGallery {
   readonly workForm = new FormGroup({ workTypes: new FormArray([]) });
   readonly workField = { name: 'workTypes', options: [], minSelected: 0, maxSelected: 2, type: 'find-work-type' as const };
 
-  constructor(private readonly taskService: TaskService, private readonly sessionStorage: SessionStorageService) {}
+  constructor(private readonly taskService: TaskService, private readonly sessionStorage: SessionStorageService,
+    private readonly changeDetectorRef: ChangeDetectorRef) {}
 
   loadTaskNames(): void {
     this.taskNamesState = 'loading';
@@ -37,10 +38,12 @@ class CommonTaskContractsGallery {
       next: (records: TaskNameModel[]) => {
         this.taskNames = records.map(record => record.taskName).join(', ');
         this.taskNamesState = 'ready';
+        this.changeDetectorRef.markForCheck();
       },
       error: (error: { status?: number }) => {
         this.taskNamesErrorStatus = String(error.status ?? 'unknown');
         this.taskNamesState = 'error';
+        this.changeDetectorRef.markForCheck();
       },
     });
   }

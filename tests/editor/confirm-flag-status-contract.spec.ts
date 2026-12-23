@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { describe, expect, it, vi } from 'vitest';
@@ -40,8 +40,8 @@ function render(defaultStatus = 'Active'): ComponentFixture<ConfirmFlagStatusCom
 }
 
 function updateAfterValidation(fixture: ComponentFixture<ConfirmFlagStatusComponent>): void {
-  fixture.changeDetectorRef.markForCheck();
-  fixture.detectChanges(false);
+  fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+  fixture.detectChanges();
 }
 
 describe('Case flag status confirmation contracts', () => {

@@ -33,8 +33,8 @@ test('keeps standalone Translation discovery and required evidence separate from
   const editor = workspace.projects['editor-tests'].architect.vitest;
   assert.ok(translation.options.include.includes('**/*.spec.ts'));
   assert.ok(translation.configurations.coverage.include.includes('**/*.spec.ts'));
-  assert.ok(translation.configurations.coverage.include.includes('../../projects/core-lib/i18n/**/*.ts'));
-  assert.equal(translation.configurations.coverage.codeCoverage, true);
+  assert.ok(translation.configurations.coverage.coverageInclude.includes('projects/core-lib/i18n/**/*.ts'));
+  assert.equal(translation.configurations.coverage.coverage, true);
   for (const config of [editor.options, editor.configurations.coverage, editorTsConfig, editorCoverageTsConfig]) {
     assert.ok(config.include.includes('**/*.spec.ts'), 'Editor discovery must keep its own integration specs');
     assert.ok(!config.include.some(pattern => pattern.startsWith('../i18n/')),

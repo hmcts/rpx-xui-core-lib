@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormArray, FormControl } from '@angular/forms';
+import { Subscription } from 'rxjs';
 
 import { AbstractFieldWriteComponent } from '../base-field/abstract-field-write.component';
 
@@ -8,12 +9,16 @@ import { AbstractFieldWriteComponent } from '../base-field/abstract-field-write.
   templateUrl: './write-multi-select-list-field.html',
   standalone: false
 })
-export class WriteMultiSelectListFieldComponent extends AbstractFieldWriteComponent implements OnInit {
+export class WriteMultiSelectListFieldComponent extends AbstractFieldWriteComponent implements OnInit, OnDestroy {
 
   public checkboxes: FormArray;
+  private checkboxEvents: Subscription;
+
+  constructor(private readonly changeDetectorRef: ChangeDetectorRef) { super(); }
 
   public ngOnInit(): void {
     this.checkboxes = new FormArray([]);
+    this.checkboxEvents = this.checkboxes.events.subscribe(() => this.changeDetectorRef.markForCheck());
 
     // Initialise array with existing values
     if (this.caseField.value && Array.isArray(this.caseField.value)) {
@@ -32,6 +37,8 @@ export class WriteMultiSelectListFieldComponent extends AbstractFieldWriteCompon
               }
     }
   }
+
+  public ngOnDestroy(): void { this.checkboxEvents?.unsubscribe(); }
 
   public onCheckChange(event: Event) {
     const value = (event.target as HTMLInputElement).value;

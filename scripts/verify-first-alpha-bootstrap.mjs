@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile, realpath, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkProfileHostLocks, checkProfileInventory } from './check-compatibility.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const hex = /^[a-f0-9]{64}$/;
@@ -20,9 +21,8 @@ export function validateFirstAlphaBootstrap({ record, matrix, suite, packageRepo
   assert.equal(matrix.candidateWorktreeClean, true, 'Matrix must bind to a clean checkout');
   assert.equal(matrix.candidateSourceSha, sourceSha);
   assert.equal(matrix.artifactSha256, artifactSha256);
-  assert.deepEqual(matrix.profiles.map(entry => entry.id).sort((left, right) => left.localeCompare(right)),
-    ['core', 'core-angular22', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone']
-      .sort((left, right) => left.localeCompare(right)));
+  checkProfileInventory(matrix.profiles);
+  checkProfileHostLocks(matrix.profiles);
   for (const profile of matrix.profiles) {
     for (const key of ['baselineNativeStatus', 'baselineImmutableNativeStatus', 'nativeStatus', 'immutableNativeStatus']) {
       assert.equal(profile[key], 0, `${profile.id} ${key} must complete successfully`);

@@ -10,7 +10,7 @@ const wait = () => new Promise(resolve => setTimeout(resolve, 350));
 function setup(t) {
   const requests = [];
   const service = { findByPersonRole: () => { const request = new Subject(); requests.push(request); return request; } };
-  const injector = Injector.create({ providers: [FindPersonComponent, { provide: FindAPersonService, useValue: service }, { provide: ChangeDetectorRef, useValue: { detectChanges() {} } }] });
+  const injector = Injector.create({ providers: [FindPersonComponent, { provide: FindAPersonService, useValue: service }, { provide: ChangeDetectorRef, useValue: { detectChanges() {}, markForCheck() {} } }] });
   const component = injector.get(FindPersonComponent);
   component.domain = PersonRole.ADMIN;
   component.findPersonGroup = new FormGroup({});
