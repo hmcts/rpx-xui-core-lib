@@ -5978,9 +5978,16 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   assert.deepEqual(legacy?.skippedScenarios, [disabled]);
   const launcher = legacy?.caseMappings.find(item => item.sourceScenario === 'should extract the correct flags-related data for a given FlagLauncher field instance');
   const launcherId = 'Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs';
-  assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'partial', [launcherId]]);
-  assert.match(launcher?.note ?? '', /new grouped matrix contract covers nine field IDs.*rendered driver verifies content stays with the correct launcher tab.*does not exercise the source's 9-to-1 field selection independently for each launcher/);
-  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles across multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  const launcherContractId = 'Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView';
+  assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'mapped', [launcherId]]);
+  assert.deepEqual(launcher?.coreIds, [
+    'Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields',
+    launcherContractId
+  ]);
+  assert.match(launcher?.note ?? '', /keeps one CaseView unchanged while switching the selected launcher.*first tab yields nine flags and the second yields only CaseFlag3/);
+  assert.ok(inventory.editorUnit.required.includes(launcherContractId));
+  assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === launcherContractId));
+  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter subtype row.*direct Core assertions/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
