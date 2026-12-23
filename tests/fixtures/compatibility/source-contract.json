@@ -210,17 +210,17 @@
       "requirement_scope": "Direct production or development requirements shared with the prospective graph and legacy XUI libraries where declared; includes root peer providers and public types from the Angular 22 source lock",
       "resolution_scope": "Exact committed host-owned resolutions; native peer errors remain blockers",
       "id": "rpx-xui-manage-organisations",
-      "gitHead": "a98b218196cff12937186b3f7022cfd38ee7d667",
+      "gitHead": "db879c37ce52166925ea9ca7ea5f299a4ebce9f9",
       "manager": "4.9.2",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-manage-organisations/a98b218196cff12937186b3f7022cfd38ee7d667/.yarn/releases/yarn-4.9.2.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-manage-organisations/db879c37ce52166925ea9ca7ea5f299a4ebce9f9/.yarn/releases/yarn-4.9.2.cjs",
       "manager_sha256": "ca4310f8ba997b4643a000ce512d9772e01c1485df35511114b325315960acb7",
       "manifest_packageManager": "yarn@4.9.2",
       "engine": {
         "node": ">=24.22.2 <25"
       },
       "builder_family": "application",
-      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-manage-organisations/a98b218196cff12937186b3f7022cfd38ee7d667/yarn.lock",
-      "lock_sha256": "2bb2e8e82100e4f7617cfea4825a4274aaa29daa0483e5ba4a1244f1dc62b10c",
+      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-manage-organisations/db879c37ce52166925ea9ca7ea5f299a4ebce9f9/yarn.lock",
+      "lock_sha256": "64c2c494e0b9d9c6feba692ca01426b9e1831365c57383e45ee0c3e8641d9ac4",
       "actual_requirements": {
         "@angular/animations": "22.3.0",
         "@angular/cdk": "22.3.0",
@@ -319,7 +319,7 @@
         "axios": "1.22.0",
         "class-transformer": "0.5.1",
         "connect-redis": "9.0.0",
-        "dompurify": "3.5.1",
+        "dompurify": "3.5.2",
         "express": "5.3.0",
         "express-session": "1.19.0",
         "file-saver": "2.0.5",
@@ -714,13 +714,13 @@
     },
     "rpx-xui-manage-organisations": {
       "repository": "hmcts/rpx-xui-manage-organisations",
-      "gitHead": "a98b218196cff12937186b3f7022cfd38ee7d667",
+      "gitHead": "db879c37ce52166925ea9ca7ea5f299a4ebce9f9",
       "files": {
         ".yarn/releases/yarn-4.9.2.cjs": "ca4310f8ba997b4643a000ce512d9772e01c1485df35511114b325315960acb7",
         ".yarnrc.yml": "3f9df93eb6f8df72e222cac10cc144942f7c96f75d54fd4fd055052bbd52300b",
         "angular.json": "cee47f973fd20cdaaf5f09979cf5e9210a01c25580f7fec5c371e05acfb30fda",
         "package.json": "0f9b340f5133d22029cdd1b0c11fcb389a0e2c67562d852751988f140427c013",
-        "yarn.lock": "2bb2e8e82100e4f7617cfea4825a4274aaa29daa0483e5ba4a1244f1dc62b10c"
+        "yarn.lock": "64c2c494e0b9d9c6feba692ca01426b9e1831365c57383e45ee0c3e8641d9ac4"
       }
     },
     "rpx-xui-approve-org": {
