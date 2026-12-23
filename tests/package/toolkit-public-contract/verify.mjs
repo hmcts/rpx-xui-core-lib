@@ -14,11 +14,10 @@ export async function verifyToolkitPublicContracts({ root, consumer: installedCo
     const fixture = 'toolkit-public-contract-types.ts';
     await cp(join(root, 'tests/package', fixture), join(consumer, fixture));
     const compiler = join(consumer, 'node_modules/typescript/bin/tsc');
-    for (const [resolution, module] of [['node16', 'Node16'], ['bundler', 'ESNext']]) {
-      await run(`toolkit-public-contract-types-${resolution}`, [compiler, '--strict', '--skipLibCheck', 'false',
-        '--noEmit', '--target', 'ES2022', '--module', module, '--moduleResolution', resolution,
-        '--preserveSymlinks', '--types', 'node', '--lib', 'ES2022,DOM,ESNext.Disposable,ESNext.Float16', fixture], consumer);
-    }
+    // The Toolkit UI contracts use Angular's bundler resolution. Node entry points have independent strict checks.
+    await run('toolkit-public-contract-types-bundler', [compiler, '--strict', '--skipLibCheck', 'false',
+      '--noEmit', '--target', 'ES2022', '--module', 'ESNext', '--moduleResolution', 'bundler',
+      '--preserveSymlinks', '--types', 'node', '--lib', 'ES2022,DOM,ESNext.Disposable,ESNext.Float16', fixture], consumer);
     const editorDeclarationPath = join(installed, entryDeclaration(manifest, './case/editor-source'));
     const editorDeclaration = ts.createSourceFile(editorDeclarationPath,
       await readFile(editorDeclarationPath, 'utf8'), ts.ScriptTarget.Latest, true);

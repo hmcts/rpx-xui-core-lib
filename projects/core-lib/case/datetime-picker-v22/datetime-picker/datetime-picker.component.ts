@@ -2,10 +2,9 @@ import { MAT_DATE_FORMATS, MatDateFormats, ThemePalette } from '@angular/materia
 import { ConnectedPosition } from '@angular/cdk/overlay';
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Inject, inject, Input, OnDestroy, OnInit, Output, ViewChild, ViewEncapsulation } from '@angular/core';
 import { AbstractControl, FormControl, ValidationErrors, Validators } from '@angular/forms';
-import { Moment } from 'moment/moment';
 import { Subscription } from 'rxjs';
 
-import moment from 'moment';
+import moment, { type Moment } from 'moment';
 import { CaseField, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { DatetimePickerField } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-shared';
 import { DATE_TIME_PICKER_PROVIDERS, dateBound, updateDateTimeFormatState } from './datetime-picker-utils';
