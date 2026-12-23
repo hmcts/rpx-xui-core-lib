@@ -188,6 +188,60 @@ describe('Case flag summary migration contract', () => {
       .sort()).toEqual([['CaseFlag1', 'John Smith', 'Claimant'], ['CaseFlag2', 'Ann Peterson', 'Defendant']]);
   });
 
+  it('selects the exact Flags fields for the active launcher on one shared CaseView', () => {
+    const { component, launcher, route } = makeComponent(PaletteContext.DEFAULT, CaseFlagDisplayContextParameter.UPDATE);
+    const launcherOne = makeField('FlagLauncher1', { type: 'FlagLauncher' });
+    const launcherTwo = makeField('FlagLauncher2', { type: 'FlagLauncher' });
+    for (const field of [launcherOne, launcherTwo]) {
+      Object.assign(field, { display_context_parameter: CaseFlagDisplayContextParameter.UPDATE });
+    }
+    const flagsField = (id: string, partyName: string, roleOnCase: string, detailName: string) =>
+      makeField(id, { type: 'Complex', id: 'Flags' }, {
+        partyName,
+        roleOnCase,
+        details: [{ id: `${id}-detail`, value: { name: detailName, flagCode: 'WCA', status: CaseFlagStatus.ACTIVE } }]
+      });
+    const firstLauncherFlags = [
+      flagsField('CaseFlag1', 'John Smith', 'Claimant', 'Wheelchair access'),
+      flagsField('CaseFlag2', 'Ann Peterson', 'Defendant', 'Foreign national offender'),
+      flagsField('caseFlags', '', '', 'Case level'),
+      flagsField('PartyFlagsInternal', 'Sawit All', 'Witness', 'Internal support'),
+      flagsField('PartyFlagsExternal', 'Sawit All', 'Witness', 'External support'),
+      flagsField('GroupedCaseFlag1a', 'Maggie Strait', 'Appellant', 'Group one A'),
+      flagsField('GroupedCaseFlag1b', 'Maggie Strait', 'Appellant', 'Group one B'),
+      flagsField('GroupedCaseFlag2a', 'Barry Ster', 'Plaintiff', 'Group two A'),
+      flagsField('GroupedCaseFlag2b', 'Barry Ster', 'Plaintiff', 'Group two B')
+    ];
+    const selectedFlag = flagsField('CaseFlag3', 'Jack Daniels', 'Applicant', 'Wheelchair access');
+    route.snapshot.data.case.tabs = [
+      { fields: [launcherOne, ...firstLauncherFlags] },
+      { fields: [launcherTwo, selectedFlag] }
+    ] as never;
+    const caseView = route.snapshot.data.case;
+
+    component.caseField = launcherOne;
+    launcher.caseField = launcherOne;
+    launcher.component = { caseField: launcherOne };
+    component.ngOnInit();
+
+    expect(component.flagsData.map(({ flags }) => flags.flagsCaseFieldId)).toEqual([
+      'CaseFlag1', 'CaseFlag2', 'caseFlags', 'PartyFlagsInternal', 'PartyFlagsExternal',
+      'GroupedCaseFlag1a', 'GroupedCaseFlag1b', 'GroupedCaseFlag2a', 'GroupedCaseFlag2b'
+    ]);
+
+    component.caseField = launcherTwo;
+    launcher.caseField = launcherTwo;
+    launcher.component = { caseField: launcherTwo };
+    component.ngOnInit();
+
+    expect(route.snapshot.data.case).toBe(caseView);
+    expect(component.flagsData).toHaveLength(1);
+    expect(component.flagsData[0].flags.flagsCaseFieldId).toBe('CaseFlag3');
+    expect(component.flagsData[0].flags.partyName).toBe('Jack Daniels');
+    expect(component.flagsData[0].flags.roleOnCase).toBe('Applicant');
+    expect(component.flagsData[0].flags.details.map(({ name }) => name)).toEqual(['Wheelchair access']);
+  });
+
   it('prioritises an active PVP party over an inactive PVP-only party', () => {
     const { component, route } = makeComponent(PaletteContext.DEFAULT, CaseFlagDisplayContextParameter.UPDATE);
     const applicant = makeField('applicantFlags', { type: 'Complex', id: 'Flags' }, {
@@ -464,6 +518,21 @@ describe('Case flag summary migration contract', () => {
     component.ngOnInit();
     expect(component.flagDescription).toBeUndefined();
     expect(component.summaryListDisplayMode).toBeUndefined();
+  });
+
+  it('leaves a null selected CaseField blank in create context', () => {
+    const { component, launcher } = makeComponent(
+      PaletteContext.CHECK_YOUR_ANSWER, CaseFlagDisplayContextParameter.CREATE
+    );
+    (launcher.component as { selectedFlagsLocation?: unknown }).selectedFlagsLocation = {
+      pathToFlagsFormGroup: 'partyFlags',
+      caseField: makeField('partyFlags', { type: 'Complex', id: 'Flags' }, null)
+    };
+
+    component.ngOnInit();
+
+    expect(component.flagForSummaryDisplay).toBeNull();
+    expect(component.displayContextParameter).toBe(CaseFlagDisplayContextParameter.CREATE);
   });
 
   it('formats English and Welsh flag descriptions with language-specific fallbacks', () => {

@@ -5925,6 +5925,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
     [sourceSpecs[0][0], 'should extract all flags-related data from the CaseView object, grouping flags by groupId, where flags.details is null', 'Case flag summary migration contract merges grouped flags when one member has null details'],
     [sourceSpecs[0][0], 'should not map a Flags case field to a Flags object when the case field value is falsy', 'Case flag summary migration contract omits Flags fields with null or undefined values'],
     [sourceSpecs[0][0], 'should select the correct (i.e. new) flag to display on the summary page, as part of the Request Support journey for legal reps', 'Case flag summary migration contract displays the selected new flag in legal-representative Request Support context'],
+    [sourceSpecs[0][0], "should show nothing on the summary page if the flag's CaseField object has no value", 'Case flag summary migration contract leaves a null selected CaseField blank in create context'],
     [sourceSpecs[1][0], 'should not display case flag table if there is no case flag data', 'Case flag table rendered contracts does not render a table when flag data is absent'],
     [sourceSpecs[1][0], 'should display the sub-type value (i.e. language name) when displaying a "language interpreter" case flag type', 'Case flag table rendered contracts renders the language interpreter subtype in the second flag row'],
     [sourceSpecs[1][0], 'should not display the blank column when displaying case flags', 'Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates'],
@@ -5978,9 +5979,16 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   assert.deepEqual(legacy?.skippedScenarios, [disabled]);
   const launcher = legacy?.caseMappings.find(item => item.sourceScenario === 'should extract the correct flags-related data for a given FlagLauncher field instance');
   const launcherId = 'Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs';
-  assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'partial', [launcherId]]);
-  assert.match(launcher?.note ?? '', /new grouped matrix contract covers nine field IDs.*rendered driver verifies content stays with the correct launcher tab.*does not exercise the source's 9-to-1 field selection independently for each launcher/);
-  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles across multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  const launcherContractId = 'Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView';
+  assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'mapped', [launcherId]]);
+  assert.deepEqual(launcher?.coreIds, [
+    'Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields',
+    launcherContractId
+  ]);
+  assert.match(launcher?.note ?? '', /keeps one CaseView unchanged while switching the selected launcher.*first tab yields nine flags and the second yields only CaseFlag3/);
+  assert.ok(inventory.editorUnit.required.includes(launcherContractId));
+  assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === launcherContractId));
+  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter subtype row.*direct Core assertions/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');

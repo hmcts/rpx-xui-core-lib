@@ -3683,6 +3683,7 @@
           "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
           "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups",
           "Case flag summary migration contract keeps external party groups separate and marks the external read context",
+          "Case flag summary migration contract leaves a null selected CaseField blank in create context",
           "Case flag summary migration contract leaves summary display values unset when no flag has been selected",
           "Case flag summary migration contract navigates to the case flag form and stores the requested field state",
           "Case flag summary migration contract prioritises an active PVP party over an inactive PVP-only party",
@@ -3831,7 +3832,8 @@
           "Case flag table rendered contracts does not render a table when flag data is absent",
           "Case flag table rendered contracts renders the complete English flag name, Other description, subtype, and comment",
           "Case flag table rendered contracts omits empty update reasons for Inactive and Not approved flags",
-          "Case flag writer collection contracts updates the selected Other flag and restores untouched details across both collections"
+          "Case flag writer collection contracts updates the selected Other flag and restores untouched details across both collections",
+          "Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView"
         ]
       }
     },
@@ -4662,6 +4664,7 @@
           "postcode formatter preserves the existing first-line priority and capitalization",
           "postcode parser ignores null and missing source fields without leaking sentinel text",
           "address service preserves the external postcode endpoint and formats returned models",
+          "address UI and lookup entries share the same public service and model constructors",
           "address service returns an empty list without a request for an empty postcode",
           "address service propagates postcode lookup failures",
           "address service drops results without a DPA record and handles a missing result list",
@@ -4723,7 +4726,9 @@
         ],
         "package": [
           "package.address-behavior",
-          "package.address-graph"
+          "package.address-graph",
+          "package.address-lookup-graph",
+          "package.physical-address-lookup"
         ],
         "editorUnit": [
           "Address lookup migration contract preserves every postcode result in service order while normalizing each record",

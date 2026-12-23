@@ -5,11 +5,12 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { test } from 'node:test';
 import {
   AddressMessageEnum,
-  AddressModel,
+  AddressModel as UiAddressModel,
   AddressOption,
-  AddressService,
+  AddressService as UiAddressService,
   WriteAddressFieldComponent,
 } from '@hmcts/rpx-xui-core-lib/ui/address';
+import { AddressModel, AddressService } from '@hmcts/rpx-xui-core-lib/address/lookup';
 
 /** @param {unknown} http */
 const createService = http => new AddressService(/** @type {import('@angular/common/http').HttpClient} */ (http));
@@ -41,6 +42,17 @@ test('address service preserves the external postcode endpoint and formats retur
     postCode: 'SW1A 2AA',
     country: 'United Kingdom',
   }));
+});
+
+test('address UI and lookup entries share the same public service and model constructors', async () => {
+  assert.equal(UiAddressService, AddressService);
+  assert.equal(UiAddressModel, AddressModel);
+  const http = { get: () => of({ results: [{ DPA: {
+    BUILDING_NUMBER: '10', THOROUGHFARE_NAME: 'Downing Street', POST_TOWN: 'London', POSTCODE: 'SW1A 2AA',
+  } }] }) };
+  const [address] = await firstValueFrom(createService(http).getAddressesForPostcode('SW1A2AA'));
+  assert.ok(address instanceof AddressModel);
+  assert.ok(address instanceof UiAddressModel);
 });
 
 test('address service encodes postcode delimiters as a query parameter value', () => {
