@@ -376,7 +376,7 @@
             "active": 25,
             "skipped": 1
           },
-          "rationale": "Pinned CommonLib has 25 active and 1 skipped case. Explicit person-condition/reset, inputChanged radio activation and multi-service skill mappings are recorded in common-generic-filter-person-reset-conditions and common-generic-filter-multi-service-skills. Remaining source-specific cases are partial or supporting: callback/lifecycle internals, find-person hidden variants, the find-location skipped case, service indicator helper state, and exact multi-service helper output. Do not treat file-level rendered coverage as proof of every case."
+          "rationale": "Pinned CommonLib has 25 active and 1 skipped case. Explicit person-condition/reset, rendered find-person showCondition, inputChanged radio activation and multi-service skill mappings are recorded in the crosswalk. The service indicator helper state remains explicitly unmapped; other active cases are not exhaustively mapped. The skipped find-location case is excluded. Do not treat file-level rendered coverage as proof of every case."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/hmcts-session-dialog/hmcts-session-dialog.component.spec.ts",
@@ -958,7 +958,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "38d4c931b7b9d599bad3f535bb9ffa5382281cbacf9f9814b21c796f19dd081d",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "rationale": "The pinned ManageSession spec is unchanged at the current CommonLib master and its eight active scenarios map to the public Core ManageSession contracts."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/ref-data/ref-data-data-access/ref-data-data-access.service.spec.ts",
@@ -5639,13 +5645,41 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/utils.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement.",
+          "disposition": "mapped",
+          "rationale": "The three historical safeJsonParse assertions are covered by existing registered Core JSON contracts. The current 29-case Toolkit file is assessed separately in toolkit-current-shared-utils; this mapping adds no new behavior or consumer acceptance evidence.",
           "sourceSpecSha256": "023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f",
           "caseInventory": {
             "active": 3,
             "skipped": 0
-          }
+          },
+          "scenarios": [
+            "returns fallback when value is null",
+            "parses valid JSON",
+            "returns fallback when value is invalid JSON"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "returns fallback when value is null",
+              "coreIds": [
+                "safeJsonParse returns the supplied fallback for missing and invalid input"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "parses valid JSON",
+              "coreIds": [
+                "safeJsonParse preserves valid JSON values including primitives"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "returns fallback when value is invalid JSON",
+              "coreIds": [
+                "safeJsonParse returns the supplied fallback for missing and invalid input"
+              ],
+              "status": "mapped"
+            }
+          ]
         }
       ],
       "sourceOverlays": [
@@ -9600,6 +9634,71 @@
             "should emit a hidden modal reset 250 milliseconds after idle ends",
             "should configure and emit keepalive events through the public stream",
             "should preserve event order across warning, keepalive and timeout notifications"
+          ],
+          "sourceSpecSha256": "38d4c931b7b9d599bad3f535bb9ffa5382281cbacf9f9814b21c796f19dd081d",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should configure idle, interrupts, keepalive and watching from the public config",
+              "coreIds": [
+                "Manage Session retains the calculated idle schedule and interrupt contract"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should emit a signout event when idle times out",
+              "coreIds": [
+                "Manage Session emits existing modal, signout and keepalive state values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should emit a visible seconds countdown at and below one minute",
+              "coreIds": [
+                "Manage Session emits existing modal, signout and keepalive state values",
+                "Manage Session preserves countdown boundaries and interleaved event order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should round countdowns above one minute up to whole minutes",
+              "coreIds": [
+                "Manage Session preserves countdown boundaries and interleaved event order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should deduplicate consecutive countdowns with the same displayed value",
+              "coreIds": [
+                "Manage Session emits existing modal, signout and keepalive state values",
+                "Manage Session preserves countdown boundaries and interleaved event order"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should emit a hidden modal reset 250 milliseconds after idle ends",
+              "coreIds": [
+                "Manage Session emits existing modal, signout and keepalive state values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should configure and emit keepalive events through the public stream",
+              "coreIds": [
+                "Manage Session emits existing modal, signout and keepalive state values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should preserve event order across warning, keepalive and timeout notifications",
+              "coreIds": [
+                "Manage Session preserves countdown boundaries and interleaved event order"
+              ],
+              "status": "mapped"
+            }
           ]
         },
         {
@@ -9642,6 +9741,10 @@
         },
         {
           "lane": "unit",
+          "id": "Manage Session preserves countdown boundaries and interleaved event order"
+        },
+        {
+          "lane": "unit",
           "id": "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts"
         },
         {
@@ -9662,9 +9765,9 @@
         "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"
       ],
       "disposition": "redesign",
-      "rationale": "All seven pinned TimeoutNotificationsService scenarios map to required Core service tests. The reset scenario has its own direct contract: a subscriber observes no event while reset starts one additional watch. Existing configuration coverage proves a positive custom interval, and the event contract covers default keepalive, exact final-second output, sign-out, keep-alive, deduplication and closure. The return-value assertion proves a countdown is emitted again after its formatted value changes. Manage Session uses a redesigned public state stream; its timed reset remains covered at 249/250 ms.",
+      "rationale": "All eight pinned ManageSession scenarios map to Core public session-service tests. The countdown contract covers one second, 121-second rounding, and duplicate suppression; its interleaved input sequence matches source warning, keepalive, then signout order. Existing contracts cover setup, signout, the 60-second value, delayed reset, and keepalive. All seven pinned TimeoutNotificationsService scenarios remain separately mapped to their Core contracts. Manage Session uses a redesigned public state stream; its timed reset remains covered at 249/250 ms.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
         "tests/session/session.test.mjs",
         "tests/feature-evidence-map.json"
@@ -15666,11 +15769,10 @@
               "sourceScenario": "should clear the CaseField value, and idamId and personalCode values if the user clears the judicial user field",
               "sourceLine": 511,
               "coreIds": [
-                "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete",
-                "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
+                "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted"
               ],
-              "status": "partial",
-              "note": "Core proves both persisted identities become null after unmatched replacement. The exact raw CaseField null outcome after manually emptying a previously selected field is outside these contracts."
+              "status": "mapped",
+              "note": "The rendered Core control starts with hydrated identity data, is manually emptied, and proves the raw CaseField and both identity controls become null while safe sibling data remains."
             },
             {
               "sourceScenario": "should display an error message if there is a validation error",
@@ -15745,6 +15847,10 @@
         {
           "lane": "editorUnit",
           "id": "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted"
         },
         {
           "lane": "editorUnit",
@@ -24452,7 +24558,10 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
-          "caseInventory": { "active": 63, "skipped": 0 },
+          "caseInventory": {
+            "active": 63,
+            "skipped": 0
+          },
           "scenarios": [
             "should return true for hasPrevious",
             "should navigate to first page when first is called",
@@ -24462,11 +24571,22 @@
         }
       ],
       "core": [
-        { "lane": "editorUnit", "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs" },
-        { "lane": "editorUnit", "id": "Case edit navigation and completion contract uses the wizard first page or submit fallback for direct entry" },
-        { "lane": "editorUnit", "id": "Case edit navigation and completion contract gets pages using the current visibility predicate and falls back to submit for unknown routes" }
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract uses the wizard first page or submit fallback for direct entry"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract gets pages using the current visibility predicate and falls back to submit for unknown routes"
+        }
       ],
-      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
       "disposition": "reuse",
       "rationale": "Four source method-level assertions map to existing required Core tests of the real CaseEditComponent methods. Core also checks the first-page submit fallback and selected-page visibility. This does not prove the rendered Manage Cases journey or consumer adoption.",
       "evidence": [
@@ -24474,14 +24594,56 @@
         "tests/editor/case-edit-navigation.spec.ts",
         "tests/contracts.json"
       ],
-      "owner": { "role": "CCD Toolkit capability maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
       "consumerAcceptance": "pending",
-      "gaps": ["The remaining CaseEdit source scenarios and rendered application journey still need assessment and owner acceptance."],
+      "gaps": [
+        "The remaining CaseEdit source scenarios and rendered application journey still need assessment and owner acceptance."
+      ],
       "scenarioMappings": [
-        { "legacy": "should return true for hasPrevious", "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts", "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc", "core": { "lane": "editorUnit", "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs" }, "status": "mapped" },
-        { "legacy": "should navigate to first page when first is called", "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts", "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc", "core": { "lane": "editorUnit", "id": "Case edit navigation and completion contract uses the wizard first page or submit fallback for direct entry" }, "status": "mapped" },
-        { "legacy": "should navigate to the page when navigateToPage is called", "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts", "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc", "core": { "lane": "editorUnit", "id": "Case edit navigation and completion contract gets pages using the current visibility predicate and falls back to submit for unknown routes" }, "status": "mapped" },
-        { "legacy": "should emit cancel event when cancel is called", "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts", "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc", "core": { "lane": "editorUnit", "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs" }, "status": "mapped" }
+        {
+          "legacy": "should return true for hasPrevious",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should navigate to first page when first is called",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case edit navigation and completion contract uses the wizard first page or submit fallback for direct entry"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should navigate to the page when navigateToPage is called",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case edit navigation and completion contract gets pages using the current visibility predicate and falls back to submit for unknown routes"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should emit cancel event when cancel is called",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+          },
+          "status": "mapped"
+        }
       ]
     },
     {
@@ -58272,13 +58434,17 @@
             },
             {
               "sourceScenario": "should render a table with a row containing 2 columns for each simple type",
-              "coreIds": ["Toolkit write-complex component parity renders distinct Address child values and labels while retaining missing siblings"],
+              "coreIds": [
+                "Toolkit write-complex component parity renders distinct Address child values and labels while retaining missing siblings"
+              ],
               "status": "mapped",
               "note": "Despite its historical two-column title, the source asserts three child bindings, not table markup. Core checks the same generic Complex and nested Postcode field shape, ordered IDs, labels, optional context, types and nested value. The source builds expected fields through class-transformer, which excludes parent, so that assertion does not prove parent identity. Neither current template renders a table."
             },
             {
               "sourceScenario": "should render fields with empty value",
-              "coreIds": ["Toolkit write-complex component parity renders distinct Address child values and labels while retaining missing siblings"],
+              "coreIds": [
+                "Toolkit write-complex component parity renders distinct Address child values and labels while retaining missing siblings"
+              ],
               "status": "mapped",
               "note": "Core renders all three Address child fields when only AddressLine1 is present and preserves labels for missing siblings."
             },
@@ -65286,11 +65452,11 @@
             {
               "sourceScenario": "should correctly set field to hidden when condition met",
               "sourceLine": 330,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "advanced filter conditional detail follows its controlling radio visibility"
+                "CommonLib showCondition hides a find-person field until its controlling radio is selected"
               ],
-              "note": "Core proves general conditional field visibility; the Webapp consumer-shaped person field uses enableCondition and is not hidden, so person-specific showCondition remains unproven."
+              "note": "The rendered Core contract starts with All and proves the find-person combobox is hidden, then selects Specific person and proves it becomes visible through the public GenericFilter."
             },
             {
               "sourceScenario": "should correctly update domain when dropdown re-selected",
@@ -65351,6 +65517,13 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "CommonLib showCondition hides a find-person field until its controlling radio is selected"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "advanced filter service changes restore defaults and clear dependent person state"
           }
         }
@@ -65359,7 +65532,7 @@
         "@hmcts/rpx-xui-core-lib/ui/generic-filter"
       ],
       "disposition": "reuse",
-      "rationale": "The direct Core unit contracts mirror the pinned CommonLib selectField disabled-condition and inputChanged radio-activation behavior. The rendered tests use the live Webapp task-manager role config, which omits disable:true, and exercise role/mode changes and dependent person-state clearing. The source person-specific hidden-condition case remains partial.",
+      "rationale": "The direct Core unit contracts mirror the pinned CommonLib selectField disabled-condition and inputChanged radio-activation behavior. Rendered tests cover person-specific showCondition visibility and exercise role/mode changes and dependent person-state clearing. The inputChanged radio activation itself remains a direct component contract.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-webapp/blob/e6c35acc9aa9cabbcdba7942511a1103080138c1/src/work-allocation/components/task-manager-filter/task-manager-filter.component.ts",
@@ -65373,7 +65546,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "CommonLib person-specific hidden-condition behavior is not covered by these rendered contracts. The inputChanged radio activation is covered only as a direct component contract."
+        "The inputChanged radio activation is covered only as a direct component contract, not as a user typing journey."
       ]
     },
     {
@@ -65510,6 +65683,53 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The authenticated consuming-app draft deletion route is not established by these synthetic Core fixtures."
+      ]
+    },
+    {
+      "id": "common-generic-filter-service-indicator",
+      "family": "common",
+      "contract": "The CommonLib GenericFilter sets its internal service-selected indicator after a location input change.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "scenarios": [
+            "should call the inputchanged function and set isSelectedService"
+          ],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should call the inputchanged function and set isSelectedService",
+              "sourceLine": 564,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "Core has a similarly named internal indicator, but no test currently proves this state transition. Keep it unmapped until owners decide whether this implementation detail is part of the supported cross-library contract."
+            }
+          ]
+        }
+      ],
+      "core": [],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "reference",
+      "rationale": "This record documents an active source assertion with no Core contract reference. The internal-state assertion remains explicitly unmapped rather than being credited from unrelated group-selection behavior.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts#L564-L580",
+        "projects/core-lib/ui/generic-filter/generic-filter.component.ts"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and Core maintainer",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "No Core test currently asserts this internal selected-service state transition."
       ]
     }
   ]
