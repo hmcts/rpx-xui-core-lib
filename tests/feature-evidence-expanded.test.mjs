@@ -1527,6 +1527,7 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   assert.equal(allDomain?.status, 'split-evidence');
   assert.ok(allDomain?.coreIds.some(id => JSON.stringify(id) === JSON.stringify(combinedBrowser)));
   const directAll = 'find-person role lookup forwards options to both All branches and preserves result order and duplicates';
+  const directComponent = 'FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term';
   const directSingle = 'find-person role lookup sends only the selected branch and empty fallback requests nothing';
   const directFailure = 'find-person All role lookup propagates the original branch error without emitting results';
   const currentOverlay = ledger.sources.common.sourceOverlays.find(
@@ -1546,8 +1547,8 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
     assert.equal(exactSource.sourceSpecSha256, currentInventory.sourceSpecSha256);
     assert.deepEqual(exactSource.caseInventory, currentInventory.caseInventory);
     const sourceCase = exactSource.caseMappings.find(item => item.sourceScenario === scenario);
-    assert.equal(sourceCase?.status, directService ? 'mapped' : 'partial');
-    assert.deepEqual(sourceCase?.coreIds, directService ? [directAll, combinedBrowser] : [combinedBrowser]);
+    assert.equal(sourceCase?.status, 'mapped');
+    assert.deepEqual(sourceCase?.coreIds, directService ? [directAll, combinedBrowser] : [combinedBrowser, directComponent]);
     if (directService) assert.equal(sourceCase?.sourceLine, 294);
   }
   const repeatSelection = {
@@ -2621,7 +2622,7 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
   const identity = ledger.groups.find(group => group.id === 'toolkit-public-caselink-writer-formats');
   for (const [file, active, mapped] of [
     ['identity-writer.positive.spec.ts', 6, 6],
-    ['identity-writer.negative.spec.ts', 8, 7],
+    ['identity-writer.negative.spec.ts', 8, 8],
   ]) {
     const path = `playwright_tests/tests/${file}`;
     const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
