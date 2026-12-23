@@ -58,7 +58,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   public datePickerRange?: DatePickerRangeComponent;
 
   @ContentChild('workbasketDateRange')
-  private projectedDatePickerRange?: DatePickerRangeComponent;
+  private readonly projectedDatePickerRange?: DatePickerRangeComponent;
 
   private get activeDatePickerRange(): DatePickerRangeComponent | undefined {
     return this.projectedDatePickerRange ?? this.datePickerRange;

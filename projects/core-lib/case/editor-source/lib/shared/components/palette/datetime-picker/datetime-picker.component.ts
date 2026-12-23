@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 
 import { CaseField } from '../../../domain/definition/case-field.model';
 import { FormatTranslatorService } from '../../../services/case-fields/format-translator.service';
-import { AbstractFormFieldComponent } from '../base-field/abstract-form-field.component';
+import { DatetimePickerField } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-shared';
 import { DATE_TIME_PICKER_PROVIDERS, dateBound, setDateControlFromInput, updateDateTimeFormatState } from './datetime-picker-utils';
 
 @Component({
@@ -19,7 +19,7 @@ import { DATE_TIME_PICKER_PROVIDERS, dateBound, setDateControlFromInput, updateD
   standalone: false
 })
 
-export class DatetimePickerComponent extends AbstractFormFieldComponent implements OnInit, OnDestroy {
+export class DatetimePickerComponent extends DatetimePickerField implements OnInit, OnDestroy {
 
   public showSpinners = true;
   public showSeconds = false;
@@ -40,9 +40,6 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   public maxError = false;
   public dateTimeEntryFormat: string;
   @Input() public caseFieldLabel = true;
-  @Input() public errorDescriptionId: string | null = null;
-  @Input() public emptyValue: '' | null = '';
-  @Input() public useFieldIdForInput = false;
   @Output() public readonly dateChange = new EventEmitter<string>();
 
   // Preserve the Toolkit public type until consumers migrate.
