@@ -12,8 +12,7 @@ import { DATE_TIME_PICKER_PROVIDERS, dateBound, setDateControlFromInput, updateD
 /**
  * Picker-only Angular 22 entry. Supports calendar selection, field date bounds,
  * format-driven hour/minute/second controls, meridian input and the documented
- * keyboard/overlay behavior. It intentionally does not expose the legacy
- * third-party spinner, touch UI, color or step-size settings.
+ * keyboard/overlay behavior and the palette's public time controls.
  */
 @Component({
   selector: 'ccd-datetime-picker',
@@ -28,6 +27,12 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
 
   /** The v22 entry exposes the picker behavior implemented by its Core-owned panel. */
   public showSeconds = false;
+  @Input() public showSpinners = true;
+  @Input() public touchUi = false;
+  @Input() public stepHour = 1;
+  @Input() public stepMinute = 1;
+  @Input() public stepSecond = 1;
+  @Input() public color: 'primary' | 'accent' | 'warn' = 'primary';
   public enableMeridian = false;
   public hideTime = true;
   public hideMinutes = true;
@@ -143,7 +148,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   }
 
   public applyPickerSelection(value: Moment): void {
-    if (!value?.isValid()) {
+    if (!value?.isValid() || this.validateDateBounds(value.format(this.momentFormat))) {
       return;
     }
     this.dateControl.setValue(value.format(this.momentFormat));

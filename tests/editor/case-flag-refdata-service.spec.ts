@@ -36,6 +36,21 @@ describe('Case flag reference data migration contract', () => {
     );
   });
 
+  it('requests Welsh party flags without external-only filtering and returns FlagDetails', async () => {
+    const flagDetails = [{ flagCode: 'F-welsh-party' }];
+    const get = vi.fn(() => of({ flags: [{ FlagDetails: flagDetails }] }));
+    const service = new CaseFlagRefdataService(
+      { get } as never,
+      { getCaseFlagsRefdataApiUrl: () => 'https://refdata.test/flags/:sid' } as never
+    );
+
+    await expect(firstValueFrom(service.getCaseFlagsRefdata('BBA3', RefdataCaseFlagType.PARTY, true))).resolves.toBe(flagDetails);
+    expect(get).toHaveBeenCalledExactlyOnceWith(
+      'https://refdata.test/flags/BBA3?flag-type=PARTY&welsh-required=Y&available-external-flag=N',
+      { observe: 'body' }
+    );
+  });
+
   it('requests the service-ID-only URL and returns FlagDetails', async () => {
     const flagDetails = [{ flagCode: 'F-default' }];
     const get = vi.fn(() => of({ flags: [{ FlagDetails: flagDetails }] }));

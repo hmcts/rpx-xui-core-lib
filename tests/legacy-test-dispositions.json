@@ -5246,7 +5246,7 @@
             "active": 12,
             "skipped": 0
           },
-          "rationale": "Ten exact source cases map to required Core service contracts, including the explicit welsh-required=N plus external-only=Y combination. Two remain partial: the construction smoke case and the required-Welsh filter combined with source defaults."
+          "rationale": "Eleven exact source cases map to required Core service contracts, including PARTY with welsh-required=Y and external-only=N. The construction smoke case remains partial."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
@@ -6343,6 +6343,16 @@
               },
               "disposition": "mapped",
               "rationale": "At the current Toolkit pin, the route-transition case is exercised through the public Core wrapper and a real router harness."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "All ten active source cases map to direct Core contracts for flag selection, control creation and restoration, all-six-field rendering/limits, and validation navigation.",
+              "sourceSpecSha256": "51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              }
             }
           ]
         }
@@ -30259,7 +30269,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
-          "runner": "Toolkit Angular/Jasmine at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Toolkit Angular/Jasmine at current source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9",
           "caseInventory": {
             "active": 10,
@@ -30319,48 +30329,49 @@
             {
               "sourceScenario": "should add translation form controls if formGroup exists",
               "sourceLine": 118,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Case flag translation form restores the selected flag translations and balances the parent journey page"
               ],
-              "note": "Core covers the four description and comment controls. The Toolkit assertion for a Welsh update reason is outside this Core translation child."
+              "note": "The Core initialization contract verifies both saved status-reason controls are added to the form group alongside the four description and comment controls."
             },
             {
               "sourceScenario": "should pre-populate initial values for translation form controls if such values exist in the selected flag",
               "sourceLine": 126,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Case flag translation form restores the selected flag translations and balances the parent journey page"
               ],
-              "note": "Core restores the two descriptions and bilingual comments. Welsh update-reason restoration is unproven here."
+              "note": "The Core initialization contract verifies both saved English and Welsh status reasons are restored to their corresponding controls."
             },
             {
               "sourceScenario": "should have all six textareas based on names",
               "sourceLine": 137,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+                "Case flag translation form covers all six translation fields and the 200 character boundary"
               ],
-              "note": "Core renders the four description and comment textareas for Other. The two update-reason textareas are outside this child."
+              "note": "The Core rendered contract asserts IDs and names for all six bilingual translation textareas in the same Other-flag form."
             },
             {
               "sourceScenario": "should show an error message on clicking \"Next\" for each textarea input exceeding a 200-character limit",
               "sourceLine": 146,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
+                "Case flag translation form covers all six translation fields and the 200 character boundary",
                 "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200",
-                "Case flag translation form reports all four overlength entries and does not advance the child journey"
+                "Case flag translation form renders and validates both status reason translation inputs"
               ],
-              "note": "Core renders the four field-specific errors at 201 characters. Neither update-reason validation nor the combined six-field validation is covered."
+              "note": "Core coverage combines validation state for all six fields with rendered character-limit errors for the four description/comment fields and rendered errors for both status-reason fields."
             },
             {
               "sourceScenario": "should not show an error message for any textarea input equalling a 200-character limit",
               "sourceLine": 210,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+                "Case flag translation form covers all six translation fields and the 200 character boundary"
               ],
-              "note": "Core confirms the four in-scope fields pass at 200 characters. The exact limit on both update reasons remains unproven."
+              "note": "The same Core contract sets all six fields to exactly 200 characters and verifies no validation errors remain."
             },
             {
               "sourceScenario": "should not call super next method when errorMessages length is not 0",
@@ -30394,15 +30405,19 @@
         {
           "lane": "editorUnit",
           "id": "Case flag translation form lets comment translation advance with unused overlength Other descriptions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag translation form covers all six translation fields and the 200 character boundary"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The current-source evidence covers selection-specific description rendering and validation. The historical four-field Toolkit workflow remains pinned separately.",
+      "rationale": "All ten active current Toolkit translation-form cases map to direct Core contracts. The expanded Core tests cover saved bilingual status-reason restoration and the six-field rendered form with the shared 200-character boundary. Parent-flow persistence and consumer acceptance remain separate evidence.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
         "tests/editor/case-flag-add-translation-form.spec.ts",
         "tests/editor/required-specs.json"
       ],
@@ -30413,8 +30428,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Welsh update-reason form and bilingual update-reason persistence remain subject to case-flag owner acceptance.",
-        "External flag disclosure policy, real consumer integration and review remain open."
+        "Bilingual update-reason persistence across the full parent journey and owner acceptance remain separate gates.",
+        "External flag disclosure policy and real consumer integration remain open."
       ]
     },
     {
@@ -55871,6 +55886,14 @@
         {
           "lane": "editorUnit",
           "id": "Angular 22 Core DateTimePicker rendered contracts emits the applied picker value without reformatting the input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
         }
       ],
       "entryPoints": [
@@ -59935,10 +59958,10 @@
               "sourceScenario": "should retrieve the Case Flags reference data for the given service ID, flag type, and Welsh language versions required",
               "sourceLine": 114,
               "coreIds": [
-                "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+                "Case flag reference data migration contract requests Welsh party flags without external-only filtering and returns FlagDetails"
               ],
-              "status": "partial",
-              "note": "Core proves welsh-required=Y with extra CASE and external-only filters; source defaults to PARTY and external-only=N."
+              "status": "mapped",
+              "note": "Core asserts the source combination of PARTY, welsh-required=Y and external-only=N with the exact GET URL and returned FlagDetails."
             },
             {
               "sourceScenario": "should retrieve the Case Flags reference data for the given service ID and Welsh language versions not required",
@@ -60028,6 +60051,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag reference data migration contract requests Welsh party flags without external-only filtering and returns FlagDetails"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails"
         },
         {
@@ -60043,7 +60070,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Ten source cases map to required Core service contracts, including the exact service-ID-only and Welsh-disabled/external-only requests. Two cases remain partial: constructor smoke and required-Welsh with source-default filters.",
+      "rationale": "Eleven source cases map to required Core service contracts, including the exact PARTY, Welsh-required and external-only=N request. Constructor smoke remains partial.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
         "tests/editor/case-flag-refdata-service.spec.ts",
@@ -60057,7 +60084,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Welsh-required source case uses PARTY and external-only=N; Core currently asserts the Y value with different additional filters.",
         "The constructor smoke case is not a distinct behavior contract."
       ]
     },
