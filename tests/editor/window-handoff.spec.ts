@@ -54,11 +54,13 @@ describe('Media viewer handoff', () => {
     const remove = vi.spyOn(window, 'removeEventListener');
     new WindowService().openOnNewTabWithMessage('/viewer', 'synthetic', token);
     expect(child.postMessage).toHaveBeenCalledExactlyOnceWith({ type: 'MEDIA_VIEWER_HANDOFF', token, payload: 'synthetic' }, window.location.origin);
+    vi.advanceTimersByTime(2_100);
+    expect(child.postMessage).toHaveBeenCalledTimes(22);
     acknowledge(window.location.origin, child, token);
     expect(child.opener).toBeNull();
     expect(remove).toHaveBeenCalledWith('message', expect.any(Function));
     vi.advanceTimersByTime(500);
-    expect(child.postMessage).toHaveBeenCalledTimes(1);
+    expect(child.postMessage).toHaveBeenCalledTimes(22);
   });
 
   it('ignores acknowledgements from the wrong origin, window or token', () => {

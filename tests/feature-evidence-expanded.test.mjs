@@ -1203,7 +1203,7 @@ test('Toolkit CurrentUserService maps its seven source cases and keeps storage h
   assert.equal(source?.scenarios.length, 7);
   assert.equal(source?.caseMappings.length, 7);
   assert.ok(source?.caseMappings.every(item => item.status === 'mapped'));
-  assert.equal(group?.core.length, 13);
+  assert.equal(group?.core.length, 14);
   const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -1365,7 +1365,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
     'Filter state': { unit: 16, package: 2 },
     'Filter renderers': { unit: 12, browser: 21, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 17, browser: 7, package: 3 },
+    'Generic Filter': { unit: 18, browser: 7, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {
@@ -2910,29 +2910,42 @@ test('Toolkit current case-flag writer maps the collection update and internal W
 });
 
 
-test('Toolkit current flag translation maps Other selection and keeps update reasons partial', () => {
+test('Toolkit current flag translation maps all six form fields and their length boundary', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-current-translation-form');
   const source = group?.legacy[0];
   const overlay = ledger.sources.toolkit.sourceOverlays.find(
-    item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089');
+    item => item.revision === 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
   const record = overlay?.testFiles.find(item => item.path === source?.path);
   const hash = '51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9';
   const hides = 'Case flag translation form hides both Other description fields for a different flag or no selection';
   const advances = 'Case flag translation form lets comment translation advance with unused overlength Other descriptions';
+  const restoreId = 'Case flag translation form restores the selected flag translations and balances the parent journey page';
+  const allSix = 'Case flag translation form covers all six translation fields and the 200 character boundary';
+  const renderedFour = 'Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200';
+  const renderedStatus = 'Case flag translation form renders and validates both status reason translation inputs';
 
   assert.deepEqual([record?.disposition, record?.sourceSpecSha256, record?.caseInventory],
-    ['partial', hash, { active: 10, skipped: 0 }]);
+    ['mapped', hash, { active: 10, skipped: 0 }]);
   assert.equal(source?.sourceSpecSha256, hash);
   assert.deepEqual(source?.caseInventory, record?.caseInventory);
   assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.status]), [
-    [94, 'mapped'], [98, 'mapped'], [104, 'mapped'], [111, 'mapped'], [118, 'partial'],
-    [126, 'partial'], [137, 'partial'], [146, 'partial'], [210, 'partial'], [230, 'mapped']
+    [94, 'mapped'], [98, 'mapped'], [104, 'mapped'], [111, 'mapped'], [118, 'mapped'],
+    [126, 'mapped'], [137, 'mapped'], [146, 'mapped'], [210, 'mapped'], [230, 'mapped']
   ]);
   assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 104)?.coreIds, [hides, advances]);
   assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 111)?.coreIds, [hides]);
-  assert.ok([hides, advances].every(id => inventory.editorUnit.required.includes(id)));
+  assert.deepEqual(source?.caseMappings.filter(item => [118, 126].includes(item.sourceLine)).map(item => item.coreIds), [[restoreId], [restoreId]]);
+  assert.deepEqual(source?.caseMappings.filter(item => [137, 146, 210].includes(item.sourceLine)).map(item => item.coreIds), [
+    [allSix], [allSix, renderedFour, renderedStatus], [allSix]
+  ]);
+  assert.ok([restoreId, allSix].every(id => group?.core.some(contract => contract.lane === 'editorUnit' && contract.id === id)));
+  assert.ok([hides, advances, restoreId, allSix].every(id => inventory.editorUnit.required.includes(id)));
+  assert.ok([hides, advances, restoreId, allSix].every(id => required.includes(id)));
+  const feature = mapping.features.find(item => item.feature === 'Case editor: flags and language');
+  assert.ok([hides, advances, restoreId, allSix].every(id => feature?.contracts.editorUnit.includes(id)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -5865,8 +5878,8 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   const launcher = legacy?.caseMappings.find(item => item.sourceScenario === 'should extract the correct flags-related data for a given FlagLauncher field instance');
   const launcherId = 'Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs';
   assert.deepEqual([launcher?.sourceLine, launcher?.status, launcher?.coreDrivers], [909, 'partial', [launcherId]]);
-  assert.match(launcher?.note ?? '', /raw 9-to-1 count, field identifiers and role assertions remain uncovered/);
-  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles for multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  assert.match(launcher?.note ?? '', /new grouped matrix contract covers nine field IDs.*rendered driver verifies content stays with the correct launcher tab.*does not exercise the source's 9-to-1 field selection independently for each launcher/);
+  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*raw field counts, identifiers and roles across multiple FlagLauncher instances.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter subtype row.*direct Core assertions/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
@@ -5880,19 +5893,27 @@ test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only
   const contractId = 'Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails';
   const externalScenario = 'should retrieve the external Case Flags reference data for the given service ID if externalFlagsOnly is true';
   const externalContractId = 'Case flag reference data migration contract requests external flags when Welsh translations are explicitly disabled';
+  const welshPartyScenario = 'should retrieve the Case Flags reference data for the given service ID, flag type, and Welsh language versions required';
+  const welshPartyContractId = 'Case flag reference data migration contract requests Welsh party flags without external-only filtering and returns FlagDetails';
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-refdata-service-parity');
   const mapped = group?.legacy[0].caseMappings.find(item => item.sourceScenario === scenario);
   const external = group?.legacy[0].caseMappings.find(item => item.sourceScenario === externalScenario);
+  const welshParty = group?.legacy[0].caseMappings.find(item => item.sourceScenario === welshPartyScenario);
 
   assert.equal(source?.sourceSpecSha256, sourceHash);
   assert.deepEqual(source?.caseInventory, { active: 12, skipped: 0 });
-  assert.match(source?.rationale ?? '', /Ten exact source cases map.*Two remain partial/);
+  assert.match(source?.rationale ?? '', /Eleven exact source cases map.*construction smoke case remains partial/);
   assert.equal(group?.legacy[0].sourceSpecSha256, sourceHash);
   assert.equal(group?.legacy[0].runner, 'Karma/Jasmine at current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
   assert.ok(group?.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts'));
-  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 10);
-  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 2);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 11);
+  assert.deepEqual(group?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 1);
+  assert.equal(welshParty?.sourceLine, 114);
+  assert.equal(welshParty?.status, 'mapped');
+  assert.deepEqual(welshParty?.coreIds, [welshPartyContractId]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === welshPartyContractId));
+  assert.ok(inventory.editorUnit.required.includes(welshPartyContractId));
   assert.equal(mapped?.status, 'mapped');
   assert.deepEqual(mapped?.coreIds, [contractId]);
   assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === contractId));
@@ -6499,6 +6520,27 @@ test('Toolkit FullAccessView keeps its historical inventory separate from two cu
     ['should retain CCD special-tab positions and only prepend missing special tabs', 'mapped'],
     ['should render all CCD-supplied special tabs in their CCD order without fallback duplicates', 'mapped'],
   ]);
+  const draftDelete = ledger.groups.find(item => item.id === 'toolkit-full-access-draft-delete-confirmation');
+  const source = draftDelete?.legacy.find(item => item.path === path);
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  assert.equal(source?.sourceSpecSha256, current?.sourceSpecSha256);
+  assert.deepEqual(source?.caseInventory, current?.caseInventory);
+  assert.deepEqual(source?.caseMappings.map(({ sourceScenario, sourceLine, status }) => [sourceScenario, sourceLine, status]), [
+    ['should trigger the delete case event when delete case button is clicked', 1049, 'mapped'],
+    ['should not trigger the delete case event when cancel button is clicked', 1062, 'mapped']
+  ]);
+  assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
+  for (const mapping of source?.caseMappings ?? []) {
+    for (const id of mapping.coreIds) {
+      assert.ok(typeof id === 'string'
+        ? contracts.editorUnit.required.includes(id)
+        : contracts.editorDrivers.required.some(required => required.projectName === id.projectName
+          && required.title === id.title && required.file === id.file));
+    }
+  }
+  assert.deepEqual(draftDelete?.core.map(({ lane, id }) => JSON.stringify([lane, id])).sort(),
+    source?.caseMappings.flatMap(mapping => mapping.coreIds.map(id =>
+      JSON.stringify([typeof id === 'string' ? 'editorUnit' : 'editorDrivers', id]))).sort());
 });
 
 test('Toolkit current-master DateTimePicker cases retain exact rendered mappings and source gaps', () => {
@@ -7171,7 +7213,7 @@ test('Toolkit Markdown mappings distinguish supported and inconsistent source ou
 test('Angular 22 date-time picker required contracts are mapped to their isolated package entry', () => {
   const feature = mapping.features.find(item => item.feature === 'Angular 22 Core date-time picker entry');
   const required = inventory.editorUnit.required.filter(id => id.startsWith('Angular 22 Core DateTimePicker rendered contracts '));
-  assert.equal(required.length, 24);
+  assert.equal(required.length, 30);
   assert.deepEqual(feature?.contracts.editorUnit, required);
 });
 

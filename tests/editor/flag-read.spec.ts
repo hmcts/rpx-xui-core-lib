@@ -58,6 +58,136 @@ describe('Case flag summary migration contract', () => {
     expect(component.caseField).toBe(launcherField);
   });
 
+  it('maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups', () => {
+    const { component, launcherField, route } = makeComponent(PaletteContext.DEFAULT, CaseFlagDisplayContextParameter.UPDATE);
+    const details = (...items: Array<{ id: string; value: Record<string, unknown> }>) => items;
+    const modified = '2022-02-13T00:00:00.000';
+    const created = '2022-02-11T00:00:00.000';
+    const partyDetail = (id: string, value: Record<string, unknown>) => ({ id, value });
+    const wheelchair = partyDetail('6e8784ca-d679-4f36-a986-edc6ad255dfa', {
+      name: 'Wheelchair access', dateTimeModified: modified, dateTimeCreated: created,
+      path: [{ id: null, value: 'Party' }, { id: null, value: 'Reasonable adjustment' }, { id: null, value: 'Mobility support' }],
+      hearingRelevant: 'No', flagCode: 'WCA', status: CaseFlagStatus.ACTIVE
+    });
+    const signLanguage = partyDetail('9a179b7c-50a8-479f-a99b-b191ec8ec192', {
+      name: 'Sign language', dateTimeModified: modified, dateTimeCreated: created,
+      path: [{ id: null, value: 'Party' }, { id: null, value: 'Reasonable adjustment' }, { id: null, value: 'Language support' }],
+      hearingRelevant: 'No', flagCode: 'BSL', status: CaseFlagStatus.INACTIVE
+    });
+    const directParty = (id: string, groupId: string | undefined, partyName: string, roleOnCase: string,
+      ...flagDetails: Array<{ id: string; value: Record<string, unknown> }>): CaseField =>
+      makeField(id, { type: 'Complex', id: 'Flags' }, {
+        ...(groupId ? { groupId } : {}), partyName, roleOnCase, details: details(...flagDetails)
+      });
+    const nestedFlag = (id: string) => ({ id, field_type: { type: 'Complex', id: 'Flags' } });
+    const groupedWitness = makeField('witness1', {
+      type: 'Complex', id: 'Witness', complex_fields: [nestedFlag('PartyFlagsInternal'), nestedFlag('PartyFlagsExternal')]
+    }, {
+      FirstName: 'Sawit', LastName: 'All',
+      PartyFlagsInternal: { groupId: '10f8dc79-363e-4c43-8391-80157b4c6bcb', partyName: 'Sawit All',
+        roleOnCase: 'Witness', details: details(partyDetail('1e10472c-1a68-4665-b90a-3bcc6217403f', wheelchair.value)) },
+      PartyFlagsExternal: { groupId: '10f8dc79-363e-4c43-8391-80157b4c6bcb', partyName: 'Sawit All',
+        roleOnCase: 'Witness', details: details(partyDetail('1c747e0f-9ea3-4c0a-bacf-24b542cefb02', signLanguage.value)) }
+    });
+    const caseFlag2Details = [
+      partyDetail('61160453-647b-4065-a786-9443556055f1', { name: 'Foreign national offender', dateTimeModified: modified, dateTimeCreated: created,
+        path: [{ id: null, value: 'Party' }, { id: null, value: 'Security adjustment' }],
+        hearingRelevant: 'Yes', flagCode: 'FNO', status: CaseFlagStatus.ACTIVE }),
+      partyDetail('0629f5cd-52bc-41ac-a2e0-5da9bbee2068', { name: 'Language interpreter', dateTimeModified: modified, dateTimeCreated: created,
+        path: [{ id: null, value: 'Party' }, { id: null, value: 'Reasonable adjustment' }, { id: null, value: 'Language support' }],
+        hearingRelevant: 'Yes', flagCode: 'WCA', status: CaseFlagStatus.INACTIVE })
+    ];
+    const caseLevel = makeField('caseFlags', { type: 'Complex', id: 'Flags' }, {
+      details: details(partyDetail('ab4cab59-dec2-4869-8a9c-afa27a6e9be8', { name: 'Other', dateTimeModified: '2022-06-14T01:00:00.000',
+        dateTimeCreated: '2022-06-14T00:00:00.000', path: [{ id: null, value: 'Party' }],
+        hearingRelevant: 'Yes', flagCode: 'OT0001', status: CaseFlagStatus.ACTIVE }))
+    });
+    const groupedDetails = (id: string, name: string) => partyDetail(id, {
+      name, dateTimeModified: '2023-09-19T01:00:00.000', dateTimeCreated: '2023-09-19T00:00:00.000',
+      path: [{ id: null, value: 'Party' }],
+      hearingRelevant: 'No', flagCode: 'OT0001', status: CaseFlagStatus.ACTIVE
+    });
+    const fields = [
+      launcherField,
+      directParty('CaseFlag1', undefined, 'John Smith', 'Claimant', wheelchair,
+        partyDetail('9a179b7c-50a8-479f-a99b-b191ec8ec192', signLanguage.value)),
+      directParty('CaseFlag2', undefined, 'Ann Peterson', 'Defendant', ...caseFlag2Details),
+      caseLevel,
+      groupedWitness,
+      directParty('GroupedCaseFlag1a', '00001111', 'Maggie Strait', 'Appellant',
+        groupedDetails('5caf3ee8-7895-4e33-a3f2-b97e67fb35eb', 'Other - Group 1 Flag 1')),
+      directParty('GroupedCaseFlag1b', '00001111', 'Maggie Strait', 'Appellant',
+        groupedDetails('6516b3e2-12f7-40d6-af7b-1c1b1f1e730a', 'Other - Group 1 Flag 2')),
+      directParty('GroupedCaseFlag2a', '00002222', 'Barry Ster', 'Plaintiff',
+        groupedDetails('407f09e4-84e5-47b2-8269-3fd26a54ca19', 'Other - Group 2 Flag 1')),
+      directParty('GroupedCaseFlag2b', '00002222', 'Barry Ster', 'Plaintiff',
+        groupedDetails('7a5e67bf-25c3-4b60-a293-541237fb2a39', 'Other - Group 2 Flag 2'))
+    ];
+    route.snapshot.data.case.tabs = [{ fields }] as never;
+
+    component.ngOnInit();
+
+    expect(component.flagsData.map(({ flags }) => flags.flagsCaseFieldId)).toEqual([
+      'CaseFlag1', 'CaseFlag2', 'caseFlags', 'PartyFlagsInternal', 'PartyFlagsExternal',
+      'GroupedCaseFlag1a', 'GroupedCaseFlag1b', 'GroupedCaseFlag2a', 'GroupedCaseFlag2b'
+    ]);
+    expect(Object.fromEntries(component.flagsData.map(({ flags }) => [flags.flagsCaseFieldId, flags.roleOnCase])))
+      .toEqual({
+        CaseFlag1: 'Claimant',
+        CaseFlag2: 'Defendant',
+        caseFlags: undefined,
+        PartyFlagsInternal: 'Witness',
+        PartyFlagsExternal: 'Witness',
+        GroupedCaseFlag1a: 'Appellant',
+        GroupedCaseFlag1b: 'Appellant',
+        GroupedCaseFlag2a: 'Plaintiff',
+        GroupedCaseFlag2b: 'Plaintiff'
+      });
+    expect(component.partyLevelCaseFlagData).toHaveLength(5);
+    expect(component.partyLevelCaseFlagData.some(({ flags }) => flags.flagsCaseFieldId === 'caseFlags')).toBe(false);
+    expect(component.caseLevelCaseFlagData.flags.flagsCaseFieldId).toBe('caseFlags');
+    const claimantDetails = component.flagsData.find(({ flags }) => flags.flagsCaseFieldId === 'CaseFlag1')?.flags.details;
+    expect(claimantDetails?.map(({ name, flagCode, status, hearingRelevant }) => [name, flagCode, status, hearingRelevant]))
+      .toEqual([
+        ['Wheelchair access', 'WCA', CaseFlagStatus.ACTIVE, false],
+        ['Sign language', 'BSL', CaseFlagStatus.INACTIVE, false]
+      ]);
+    expect(claimantDetails?.every(({ dateTimeCreated, dateTimeModified }) =>
+      dateTimeCreated instanceof Date && dateTimeModified instanceof Date)).toBe(true);
+    const defendantDetails = component.flagsData.find(({ flags }) => flags.flagsCaseFieldId === 'CaseFlag2')?.flags.details;
+    expect(defendantDetails?.map(({ name, flagCode, hearingRelevant }) => [name, flagCode, hearingRelevant]))
+      .toEqual([
+        ['Foreign national offender', 'FNO', true],
+        ['Language interpreter', 'WCA', true]
+      ]);
+    expect(component.caseLevelCaseFlagData.flags.details.map(({ name, flagCode, hearingRelevant }) =>
+      [name, flagCode, hearingRelevant])).toEqual([['Other', 'OT0001', true]]);
+
+    const groupedById = new Map(component.partyLevelCaseFlagData
+      .filter(({ flags }) => flags.groupId)
+      .map(({ flags }) => [flags.groupId, flags]));
+    expect([...groupedById.keys()].sort()).toEqual(['00001111', '00002222', '10f8dc79-363e-4c43-8391-80157b4c6bcb']);
+    expect(groupedById.get('10f8dc79-363e-4c43-8391-80157b4c6bcb')?.flagsCaseFieldId).toBe('PartyFlagsInternal');
+    expect(groupedById.get('10f8dc79-363e-4c43-8391-80157b4c6bcb')?.partyName).toBe('Sawit All');
+    expect(groupedById.get('10f8dc79-363e-4c43-8391-80157b4c6bcb')?.details.map(({ name }) => name))
+      .toEqual(['Wheelchair access', 'Sign language']);
+    expect(groupedById.get('10f8dc79-363e-4c43-8391-80157b4c6bcb')?.roleOnCase).toBe('Witness');
+    expect(groupedById.get('00001111')?.details.map(({ name }) => name))
+      .toEqual(['Other - Group 1 Flag 1', 'Other - Group 1 Flag 2']);
+    expect(groupedById.get('00001111')?.flagsCaseFieldId).toBe('GroupedCaseFlag1a');
+    expect(groupedById.get('00001111')?.partyName).toBe('Maggie Strait');
+    expect(groupedById.get('00001111')?.roleOnCase).toBe('Appellant');
+    expect(groupedById.get('00002222')?.details.map(({ name }) => name))
+      .toEqual(['Other - Group 2 Flag 1', 'Other - Group 2 Flag 2']);
+    expect(groupedById.get('00002222')?.flagsCaseFieldId).toBe('GroupedCaseFlag2a');
+    expect(groupedById.get('00002222')?.partyName).toBe('Barry Ster');
+    expect(groupedById.get('00002222')?.roleOnCase).toBe('Plaintiff');
+    expect(component.partyLevelCaseFlagData
+      .filter(({ flags }) => !flags.groupId)
+      .map(({ flags }) => [flags.flagsCaseFieldId, flags.partyName, flags.roleOnCase])
+      .sort()).toEqual([['CaseFlag1', 'John Smith', 'Claimant'], ['CaseFlag2', 'Ann Peterson', 'Defendant']]);
+  });
+
   it('prioritises an active PVP party over an inactive PVP-only party', () => {
     const { component, route } = makeComponent(PaletteContext.DEFAULT, CaseFlagDisplayContextParameter.UPDATE);
     const applicant = makeField('applicantFlags', { type: 'Complex', id: 'Flags' }, {

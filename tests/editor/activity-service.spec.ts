@@ -1,5 +1,5 @@
 import { HttpHeaders } from '@angular/common/http';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { EMPTY, firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
 import { CurrentUserService } from '@hmcts/rpx-xui-core-lib/case/notifier';
@@ -9,6 +9,10 @@ import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
 export const registered = true;
 
 const activityUrl = '/activity-api';
+
+function sessionUser(id: string, token: string) {
+  return { id, token, forename: 'Synthetic', surname: 'User', email: 'synthetic@example.invalid', active: true, roles: [] as string[] };
+}
 
 function createService({
   url = activityUrl,
@@ -137,6 +141,89 @@ describe('ActivityService migration contract', () => {
 
     service.verifyUserIsAuthorized();
 
+    expect(service.isEnabled).toBe(true);
+  });
+
+  it('reverifies after a denied user is replaced with an allowed user', () => {
+    const { service, http, storage } = createService();
+    http.get.mockReturnValueOnce(throwError(() => ({ status: 403 }))).mockReturnValueOnce(of([]));
+
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBe(false);
+    CurrentUserService.writeUserInfo(storage, sessionUser('user-2', 'Bearer user-2'));
+    expect(service.isEnabled).toBeFalsy();
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(http.get.mock.calls[1][1].headers.get('Authorization')).toBe('Bearer user-2');
+    expect(service.isEnabled).toBe(true);
+    expect(storage.getItem(USER_DETAILS)).not.toContain('Bearer user-2');
+  });
+
+  it('reverifies after an allowed user is replaced with a denied user', () => {
+    const { service, http, storage } = createService();
+    http.get.mockReturnValueOnce(of([])).mockReturnValueOnce(throwError(() => ({ status: 403 })));
+
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBe(true);
+    CurrentUserService.writeUserInfo(storage, sessionUser('user-2', 'Bearer user-2'));
+    expect(service.isEnabled).toBeFalsy();
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(service.isEnabled).toBe(false);
+  });
+
+  it('reverifies when the token changes for the same user', () => {
+    const { service, http, storage } = createService();
+    service.verifyUserIsAuthorized();
+    CurrentUserService.writeUserInfo(storage, sessionUser('user-1', 'Bearer replacement'));
+
+    expect(service.isEnabled).toBeFalsy();
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(http.get.mock.calls[1][1].headers.get('Authorization')).toBe('Bearer replacement');
+  });
+
+  it('ignores a stale in-flight authorization denial after the next user succeeds', () => {
+    const { service, http, storage } = createService();
+    const firstResponse = new Subject<unknown[]>();
+    http.get.mockReturnValueOnce(firstResponse).mockReturnValueOnce(of([]));
+
+    service.verifyUserIsAuthorized();
+    CurrentUserService.writeUserInfo(storage, sessionUser('user-2', 'Bearer user-2'));
+    service.verifyUserIsAuthorized();
+    firstResponse.error({ status: 403 });
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(service.isEnabled).toBe(true);
+  });
+
+  it('ignores a stale in-flight authorization success after the next user is denied', () => {
+    const { service, http, storage } = createService();
+    const firstResponse = new Subject<unknown[]>();
+    http.get.mockReturnValueOnce(firstResponse).mockReturnValueOnce(throwError(() => ({ status: 403 })));
+
+    service.verifyUserIsAuthorized();
+    CurrentUserService.writeUserInfo(storage, sessionUser('user-2', 'Bearer user-2'));
+    service.verifyUserIsAuthorized();
+    firstResponse.next([]);
+    firstResponse.complete();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(service.isEnabled).toBe(false);
+  });
+
+  it('allows a retry when the authorization request completes without a result', () => {
+    const { service, http } = createService();
+    http.get.mockReturnValueOnce(EMPTY).mockReturnValueOnce(of([]));
+
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBeFalsy();
+    service.verifyUserIsAuthorized();
+
+    expect(http.get).toHaveBeenCalledTimes(2);
     expect(service.isEnabled).toBe(true);
   });
 });

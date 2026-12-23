@@ -14,6 +14,7 @@ export const CURRENT_USER_DETAILS = new InjectionToken<Observable<UserDetails>>(
 interface SessionState {
   transientToken: string | null;
   transientUserId: string | null;
+  generation: number;
   detailsLoaded: boolean;
 }
 
@@ -26,6 +27,7 @@ interface StoredCurrentUser extends UserInfo {
 @Injectable({ providedIn: 'root' })
 export class CurrentUserService {
   private static sessionStates = new WeakMap<object, SessionState>();
+  private static nextGeneration = 0;
 
   constructor(
     private readonly sessionStorage: SessionStorageService,
@@ -71,9 +73,11 @@ export class CurrentUserService {
     const state = CurrentUserService.stateFor(storage);
     state.transientToken = null;
     state.transientUserId = null;
+    state.generation = 0;
     storage.setItem(USER_INFO_SESSION_KEY, JSON.stringify(CurrentUserService.toSessionUserInfo(userInfo)));
     state.transientToken = userInfo.token ?? null;
     state.transientUserId = userInfo.id || userInfo.uid || null;
+    state.generation = ++CurrentUserService.nextGeneration;
   }
 
   /** Remove sensitive fields left by an older app version without changing the user record. */
@@ -90,6 +94,7 @@ export class CurrentUserService {
     const state = CurrentUserService.stateFor(storage);
     state.transientToken = null;
     state.transientUserId = null;
+    state.generation = 0;
     const stored: StoredCurrentUser = {
       ...CurrentUserService.toSessionUserInfo(details.userInfo),
       canShareCases: details.canShareCases,
@@ -99,6 +104,7 @@ export class CurrentUserService {
     storage.setItem(USER_INFO_SESSION_KEY, JSON.stringify(stored));
     state.transientToken = details.userInfo.token ?? null;
     state.transientUserId = details.userInfo.id || details.userInfo.uid || null;
+    state.generation = ++CurrentUserService.nextGeneration;
     state.detailsLoaded = true;
   }
 
@@ -134,6 +140,13 @@ export class CurrentUserService {
     return userId && userId === state?.transientUserId ? state.transientToken : null;
   }
 
+  /** Non-secret revision of the in-memory token and identity for request caches. */
+  public static getTransientGeneration(storage: Pick<Storage, 'getItem'>): number | null {
+    const userId = CurrentUserService.readUserId(storage);
+    const state = CurrentUserService.sessionStates.get(storage);
+    return userId && userId === state?.transientUserId && state.transientToken ? state.generation : null;
+  }
+
   /** An absent session is valid; a present but malformed value is not. */
   public static isStoredUserInfoValid(storage: Pick<Storage, 'getItem'>): boolean {
     const value = storage.getItem(USER_INFO_SESSION_KEY);
@@ -151,7 +164,7 @@ export class CurrentUserService {
   private static stateFor(storage: object): SessionState {
     let state = CurrentUserService.sessionStates.get(storage);
     if (!state) {
-      state = { transientToken: null, transientUserId: null, detailsLoaded: false };
+      state = { transientToken: null, transientUserId: null, generation: 0, detailsLoaded: false };
       CurrentUserService.sessionStates.set(storage, state);
     }
     return state;

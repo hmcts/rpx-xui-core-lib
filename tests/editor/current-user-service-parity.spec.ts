@@ -21,6 +21,22 @@ function user(id = 'user-1'): UserInfo {
 beforeEach(() => CurrentUserService.resetUserDetails());
 
 describe('CurrentUserService Toolkit session contract', () => {
+  it('changes the non-secret transient generation on token replacement and reset', () => {
+    const session = storage();
+    CurrentUserService.writeUserInfo(session, { ...user(), token: 'Bearer first' });
+    const first = CurrentUserService.getTransientGeneration(session);
+    expect(first).toBeGreaterThan(0);
+    CurrentUserService.writeUserInfo(session, { ...user(), token: 'Bearer second' });
+    const second = CurrentUserService.getTransientGeneration(session);
+    expect(second).toBeGreaterThan(first as number);
+    expect(session.values.get(USER_INFO_SESSION_KEY)).not.toContain('Bearer first');
+    expect(session.values.get(USER_INFO_SESSION_KEY)).not.toContain('Bearer second');
+    CurrentUserService.resetUserDetails(session);
+    expect(CurrentUserService.getTransientGeneration(session)).toBeNull();
+    CurrentUserService.writeUserInfo(session, { ...user('user-2'), token: 'Bearer third' });
+    expect(CurrentUserService.getTransientGeneration(session)).toBeGreaterThan(second as number);
+  });
+
   it('reads the legacy userDetails key and rejects absent, malformed and non-object values', () => {
     const session = storage();
     const service = new CurrentUserService(session as never);
