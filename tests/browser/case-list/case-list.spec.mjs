@@ -216,17 +216,27 @@ test('case identifiers stay local when translating accessible selection labels',
 
 test('case list labels select only their row for ambiguous and fallback case IDs', async ({ page }) => {
   await page.goto('/case-list');
+  const created = '2024-04-15T12:00:00Z';
+  const expectedRows = new Map([
+    ['REF-2002', { case_id: 0, reference: 'REF-2002', name: 'Synthetic Zero Case', created: '2024-04-14T12:00:00Z' }],
+    ['REF-2008', { case_id: '0', reference: 'REF-2008', name: 'Synthetic Secondary String Zero Case', created }],
+    ['REF-2003', { reference: 'REF-2003', name: 'Synthetic Unidentified Case', created }],
+    ['REF-2005', { case_id: 'all', reference: 'REF-2005', name: 'Synthetic Reserved Case', created }],
+    ['REF-2006', { case_id: null, reference: 'REF-2006', name: 'Synthetic Null Case', created }],
+    ['REF-2007', { case_id: '', reference: 'REF-2007', name: 'Synthetic Empty ID Case', created }],
+    ['REF-3004', { case_id: 'all', reference: 'REF-3004', name: 'Synthetic Collision Reserved Case', created }],
+  ]);
   const cases = [
-    { tableName: 'Secondary cases', rowName: /Synthetic Zero Case/, accessibleName: 'Select case 0', index: 1, countId: 'secondary-selected-count' },
-    { tableName: 'Secondary cases', rowName: /Synthetic Secondary String Zero Case/, accessibleName: 'Select case 0', index: 7, countId: 'secondary-selected-count' },
-    { tableName: 'Secondary cases', rowName: /Synthetic Unidentified Case/, accessibleName: 'Select case 3', index: 2, countId: 'secondary-selected-count' },
-    { tableName: 'Secondary cases', rowName: /Synthetic Reserved Case/, accessibleName: 'Select case all', index: 4, countId: 'secondary-selected-count' },
-    { tableName: 'Secondary cases', rowName: /Synthetic Null Case/, accessibleName: 'Select case 6', index: 5, countId: 'secondary-selected-count' },
-    { tableName: 'Secondary cases', rowName: /Synthetic Empty ID Case/, accessibleName: 'Select case 7', index: 6, countId: 'secondary-selected-count' },
-    { tableName: 'Collision cases', rowName: /Synthetic Collision Reserved Case/, accessibleName: 'Select case all', index: 3, countId: 'collision-selected-count' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Zero Case/, accessibleName: 'Select case 0', index: 1, countId: 'secondary-selected-count', rowsId: 'secondary-selected-rows', reference: 'REF-2002' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Secondary String Zero Case/, accessibleName: 'Select case 0', index: 7, countId: 'secondary-selected-count', rowsId: 'secondary-selected-rows', reference: 'REF-2008' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Unidentified Case/, accessibleName: 'Select case 3', index: 2, countId: 'secondary-selected-count', rowsId: 'secondary-selected-rows', reference: 'REF-2003' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Reserved Case/, accessibleName: 'Select case all', index: 4, countId: 'secondary-selected-count', rowsId: 'secondary-selected-rows', reference: 'REF-2005' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Null Case/, accessibleName: 'Select case 6', index: 5, countId: 'secondary-selected-count', rowsId: 'secondary-selected-rows', reference: 'REF-2006' },
+    { tableName: 'Secondary cases', rowName: /Synthetic Empty ID Case/, accessibleName: 'Select case 7', index: 6, countId: 'secondary-selected-count', rowsId: 'secondary-selected-rows', reference: 'REF-2007' },
+    { tableName: 'Collision cases', rowName: /Synthetic Collision Reserved Case/, accessibleName: 'Select case all', index: 3, countId: 'collision-selected-count', rowsId: 'collision-selected-rows', reference: 'REF-3004' },
   ];
 
-  for (const { tableName, rowName, accessibleName, index, countId } of cases) {
+  for (const { tableName, rowName, accessibleName, index, countId, rowsId, reference } of cases) {
     const table = page.getByRole('table', { name: tableName, exact: true });
     const rowCheckboxes = table.locator('tbody input[type="checkbox"]');
     const selectAll = table.getByRole('checkbox', { name: 'Select all cases in this list' });
@@ -250,6 +260,7 @@ test('case list labels select only their row for ambiguous and fallback case IDs
     )).toEqual(Array.from({ length: tableName === 'Secondary cases' ? 8 : 4 }, (_, checkboxIndex) => checkboxIndex === index));
     await expect(selectAll).not.toBeChecked();
     await expect(count).toHaveText('1');
+    await expect(page.getByTestId(rowsId)).toHaveText(JSON.stringify([expectedRows.get(reference)]));
 
     await label.click();
     await expect(checkbox).not.toBeChecked();
@@ -257,6 +268,7 @@ test('case list labels select only their row for ambiguous and fallback case IDs
       inputs.map(input => input instanceof HTMLInputElement && input.checked)
     )).toEqual(Array(tableName === 'Secondary cases' ? 8 : 4).fill(false));
     await expect(count).toHaveText('0');
+    await expect(page.getByTestId(rowsId)).toHaveText('[]');
   }
 });
 

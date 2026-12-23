@@ -1,4 +1,4 @@
-import { AddressModel } from './address.model';
+import { AddressModel } from '@hmcts/rpx-xui-core-lib/address/lookup';
 
 export class AddressOption {
   public description: string;

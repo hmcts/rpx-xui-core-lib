@@ -3,9 +3,8 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { EMPTY, Subject, of } from 'rxjs';
 import { catchError, switchMap, takeUntil } from 'rxjs/operators';
 import { AddressMessageEnum } from './address-message.enum';
-import { AddressModel } from './address.model';
+import { AddressModel, AddressService } from '@hmcts/rpx-xui-core-lib/address/lookup';
 import { AddressOption } from './address-option.model';
-import { AddressService } from './address.service';
 
 @Component({
   selector: 'xuilib-write-address-field',

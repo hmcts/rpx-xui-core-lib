@@ -304,6 +304,17 @@ test('advanced filter person mode and role changes clear the selected person', a
   await expect(person).toHaveValue('');
 });
 
+test('CommonLib showCondition hides a find-person field until its controlling radio is selected', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=person-hidden&persistence=memory');
+  const person = page.getByRole('combobox', { name: 'select a person' });
+
+  await expect(page.getByRole('radio', { name: 'All', exact: true })).toBeChecked();
+  await expect(person).toBeHidden();
+
+  await page.getByRole('radio', { name: 'Specific person', exact: true }).check();
+  await expect(person).toBeVisible();
+});
+
 test('advanced filter service changes restore defaults and clear dependent person state', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=person');
   const service = page.getByRole('combobox', { name: 'Service', exact: true });

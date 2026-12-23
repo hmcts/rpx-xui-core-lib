@@ -301,6 +301,10 @@ test('HMCTS contract pagination renders the records for the selected page', asyn
   await expect(records).toHaveText(Array.from({ length: 10 }, (_, index) => `HMCTS contract item ${index + 11}`));
   await navigation.getByRole('button', { name: /page 3/i }).click();
   await expect(records).toHaveText(Array.from({ length: 5 }, (_, index) => `HMCTS contract item ${index + 21}`));
+  await navigation.getByRole('button', { name: /previous/i }).click();
+  await expect(records).toHaveText(Array.from({ length: 10 }, (_, index) => `HMCTS contract item ${index + 11}`));
+  await navigation.getByRole('button', { name: /previous/i }).click();
+  await expect(records).toHaveText(Array.from({ length: 10 }, (_, index) => `HMCTS contract item ${index + 1}`));
 });
 
 test('HMCTS contract display flags preserve multi-page navigation independently', async ({ page }) => {

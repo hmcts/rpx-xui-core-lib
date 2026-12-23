@@ -1159,6 +1159,7 @@
   "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
   "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups",
   "Case flag summary migration contract keeps external party groups separate and marks the external read context",
+  "Case flag summary migration contract leaves a null selected CaseField blank in create context",
   "Case flag summary migration contract leaves summary display values unset when no flag has been selected",
   "Case flag summary migration contract navigates to the case flag form and stores the requested field state",
   "Case flag summary migration contract prioritises an active PVP party over an inactive PVP-only party",
@@ -2123,6 +2124,7 @@
   "Case flag data preservation preserves the English Other description through unchecked translation and re-entry",
   "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked",
   "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus",
+  "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted",
   "LaunchDarklyService retains ready flag values without identify or default flicker for an equivalent full context",
   "LaunchDarklyService does not identify an equivalent context again while the initial client is becoming ready",
   "LaunchDarklyService shares an equivalent in-flight identity request without invalidating its completion",
@@ -3157,5 +3159,6 @@
   "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers",
   "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached",
   "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls",
-  "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
+  "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds",
+  "Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView"
 ]

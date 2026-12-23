@@ -326,6 +326,11 @@
       "output": "address/normalization"
     },
     {
+      "input": "address/lookup",
+      "glob": "LICENCE",
+      "output": "address/lookup"
+    },
+    {
       "input": "ui/address",
       "glob": "LICENCE",
       "output": "ui/address"
