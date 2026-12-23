@@ -3124,6 +3124,10 @@
   "Angular 22 Core DateTimePicker rendered contracts keeps keyboard focus inside the picker dialog and restores it after dismissal",
   "Angular 22 Core DateTimePicker rendered contracts discards the draft and restores input focus when the overlay backdrop is clicked",
   "Angular 22 Core DateTimePicker rendered contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
+  "Angular 22 Core DateTimePicker rendered contracts applies public spinner steps to the visible draft date and time",
+  "Angular 22 Core DateTimePicker rendered contracts hides spinner controls when disabled before opening",
+  "Angular 22 Core DateTimePicker rendered contracts rejects spinner and confirmation values beyond field bounds",
+  "Angular 22 Core DateTimePicker rendered contracts renders touch presentation and the chosen control color",
   "Angular 22 Core DateTimePicker rendered contracts normalizes a valid focusOut value to the saved ISO date-time form value",
   "Angular 22 Core DateTimePicker rendered contracts preserves single-digit date and time parts that fail the strict entry format",
   "Angular 22 Core DateTimePicker rendered contracts updates its registered form value as the user types",
@@ -3139,5 +3143,7 @@
   "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value",
   "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload",
   "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers",
-  "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached"
+  "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached",
+  "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls",
+  "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
 ]
