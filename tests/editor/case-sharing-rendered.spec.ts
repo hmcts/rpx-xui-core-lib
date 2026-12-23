@@ -286,8 +286,19 @@ describe('case sharing rendered components', () => {
   });
 
   it('renders an empty case list and keeps Add disabled with no cases after user selection', async () => {
-    await mount([] as SharedCase[], [user('sam', 'Sam')]);
+    const host = await mount([], [user('sam', 'Sam')]);
     expect(fixture.nativeElement.querySelector('#share-noCaseDisplay')).not.toBeNull();
+
+    host.cases$.next([sharedCase('case-late')]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('#share-case-title-case-late')?.textContent).toContain('Case case-late');
+    expect(fixture.nativeElement.querySelector('#share-noCaseDisplay')).toBeNull();
+
+    host.cases$.next([]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('#share-case-title-case-late')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#share-noCaseDisplay')).not.toBeNull();
+
     const add = fixture.nativeElement.querySelector('#share-btn-add-user') as HTMLButtonElement;
     expect(add.disabled).toBe(true);
 
@@ -337,18 +348,22 @@ describe('case sharing rendered components', () => {
 
   it('renders confirmation rows for pending shares and removals and hides the block without changes', async () => {
     const fixture = TestBed.createComponent(ShareCaseConfirmComponent);
-    const case$ = new BehaviorSubject<SharedCase[]>([{
-      ...sharedCase('case-confirm', [user('existing', 'Alex')]),
-      pendingShares: [user('added', 'Bobby')],
-      pendingUnshares: [user('removed', 'Casey')]
-    }]);
+    const case$ = new BehaviorSubject<SharedCase[]>([]);
     fixture.componentRef.setInput('shareCases$', case$);
     fixture.componentRef.setInput('changeLink', '/change');
     fixture.componentRef.setInput('completeLink', '/complete');
     fixture.detectChanges();
     await fixture.whenStable();
-    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#noCaseDisplay')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#share-case-nav button')).toBeNull();
 
+    case$.next([{
+      ...sharedCase('case-confirm', [user('existing', 'Alex')]),
+      pendingShares: [user('added', 'Bobby')],
+      pendingUnshares: [user('removed', 'Casey')]
+    }]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('#noCaseDisplay')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Case case-confirm');
     expect(fixture.nativeElement.textContent).toContain('Bobby User');
     expect(fixture.nativeElement.textContent).toContain('Casey User');
@@ -359,16 +374,12 @@ describe('case sharing rendered components', () => {
     expect(fixture.nativeElement.querySelector('#share-case-nav button')?.textContent).toContain('Confirm');
 
     case$.next([sharedCase('case-confirm')]);
-    fixture.detectChanges();
     await fixture.whenStable();
-    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#user-access-block-case-confirm')).toBeNull();
     expect(fixture.nativeElement.querySelector('#noCaseDisplay')).toBeNull();
 
     case$.next([]);
-    fixture.detectChanges();
     await fixture.whenStable();
-    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#noCaseDisplay')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#share-case-nav button')).toBeNull();
     fixture.destroy();

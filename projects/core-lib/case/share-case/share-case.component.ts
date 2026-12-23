@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Optional, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { take, tap } from 'rxjs/operators';
@@ -52,7 +52,8 @@ export class ShareCaseComponent implements OnInit, OnDestroy {
   public shareCaseErrorMessage: ErrorMessagesModel;
 
   constructor(private readonly stateService: CaseSharingStateService,
-              private readonly router: Router) { }
+              private readonly router: Router,
+              @Optional() private readonly changeDetector?: ChangeDetectorRef) { }
 
   public ngOnInit() {
     this.stateSubscription = this.shareCases$
@@ -70,6 +71,7 @@ export class ShareCaseComponent implements OnInit, OnDestroy {
             id: this.elementId(shareCases.length > 0 ? 'cases' : 'noCaseDisplay')
           };
         }
+        this.changeDetector?.markForCheck();
       });
     this.shareCases$ = this.stateService.state;
     this.shareCaseErrorMessage = { isInvalid: false, messages: [] };
