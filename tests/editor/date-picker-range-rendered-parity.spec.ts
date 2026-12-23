@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { DatetimePickerRangeModuleV22 } from '@hmcts/rpx-xui-core-lib/case/date-picker-range-v22';
 import { DatetimePickerRangeModuleV20 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import type { WorkbasketFilterValidationError } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { of } from 'rxjs';
 
 @Component({
@@ -21,10 +22,13 @@ class DatePickerRangeV20Host {
 
 @Component({
   selector: 'test-date-picker-range-v22-host',
-  template: '<rpx-date-picker-range-v22 [formGroup]="formGroup"></rpx-date-picker-range-v22>',
+  template: `<rpx-date-picker-range-v22
+    [formGroup]="formGroup" [emptyDateValue]="null" [useFieldIdsForInputs]="true"
+    (validationErrors)="validationErrors = $event"></rpx-date-picker-range-v22>`,
   standalone: false
 })
 class DatePickerRangeV22Host {
+  public validationErrors?: WorkbasketFilterValidationError[];
   public readonly formGroup = new FormGroup({
     dateFrom: new FormControl(null),
     dateTo: new FormControl(null)
@@ -90,6 +94,8 @@ describe('DatePickerRange rendered parity', () => {
 
     expect(pickers).toHaveLength(2);
     expect(labels).toEqual(['Date From', 'Date To']);
+    expect(Array.from(range.querySelectorAll('ccd-datetime-picker input.govuk-input')).map(input => input.id))
+      .toEqual(['dateFrom', 'dateTo']);
     expect(fixture.componentInstance.formGroup.get('dateFrom')).not.toBeNull();
     expect(fixture.componentInstance.formGroup.get('dateTo')).not.toBeNull();
     expect(pickerInstances[0].dateControl).toBe(fixture.componentInstance.formGroup.get('dateFrom'));
@@ -97,6 +103,7 @@ describe('DatePickerRange rendered parity', () => {
     const validateRange = vi.spyOn(rangeInstance, 'validateDateRange');
     pickerInstances[1].dateChange.emit('2024-01-01T00:00:00.000');
     expect(validateRange).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.validationErrors).toEqual([]);
     fixture.destroy();
   });
 });

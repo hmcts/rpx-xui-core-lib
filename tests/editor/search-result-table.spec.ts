@@ -180,7 +180,7 @@ describe('Search result table accessibility', () => {
     ]);
     const evaluatedFormValues: unknown[] = [];
     const originalEvaluation = conditional.evalAllShowHideConditions.bind(conditional);
-    const evaluateConditions = vi.spyOn(conditional, 'evalAllShowHideConditions').mockImplementation(() => {
+    vi.spyOn(conditional, 'evalAllShowHideConditions').mockImplementation(() => {
       evaluatedFormValues.push(conditional.formGroup.getRawValue());
       originalEvaluation();
     });
@@ -193,11 +193,12 @@ describe('Search result table accessibility', () => {
     expect(districtWriter?.caseField).toBe(conditionalControl.caseField);
     expect(conditionalControl.caseField?.hidden).toBe(true);
     expect(conditionalField.hidden).toBe(true);
-    const evaluationsBeforeInput = evaluateConditions.mock.calls.length;
+    const evaluationsBeforeInput = evaluatedFormValues.length;
     await userEvent.fill(fields[0], 'expanded');
     expect(coreFilters.formGroup.getRawValue()).toMatchObject({ Mode: 'expanded' });
-    await vi.waitFor(() => expect(evaluateConditions.mock.calls.length).toBeGreaterThan(evaluationsBeforeInput), { timeout: 1000 });
-    expect(evaluatedFormValues.at(-1)).toMatchObject({ Mode: 'expanded' });
+    await vi.waitFor(() => {
+      expect(evaluatedFormValues.slice(evaluationsBeforeInput)).toContainEqual(expect.objectContaining({ Mode: 'expanded' }));
+    }, { timeout: 1000 });
     await vi.waitFor(() => expect(conditionalControl.caseField?.hidden).toBe(false), { timeout: 1000 });
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();

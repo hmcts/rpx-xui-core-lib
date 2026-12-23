@@ -1,4 +1,4 @@
-<div class="govuk-form-group  bottom-30" [id]="caseField.id"
+<div class="govuk-form-group  bottom-30" [id]="useFieldIdForInput ? id() + '-field' : caseField.id"
      [ngClass]="{'form-group-error': caseFieldLabel && dateControl && !dateControl.valid && dateControl.dirty}">
   <fieldset>
     <legend>
@@ -15,10 +15,11 @@
     <div class="datepicker-container">
       <input class="govuk-input"
              #input
-             [id]="id() + '-input'"
+             [id]="useFieldIdForInput ? id() : id() + '-input'"
              [attr.aria-labelledby]="caseField.label && caseFieldLabel ? id() + '-label' : null"
              [attr.aria-label]="caseField.label | rpxTranslate"
-             [attr.aria-describedby]="id() + '-format'"
+             [attr.aria-describedby]="id() + '-format' + (errorDescriptionId ? ' ' + errorDescriptionId : '')"
+             [attr.aria-invalid]="errorDescriptionId ? 'true' : null"
              [min]="minDate(caseField)"
              [max]="maxDate(caseField)"
              [formControl]="dateControl"
@@ -31,7 +32,8 @@
       <span class="govuk-visually-hidden" [id]="id() + '-format'">
         {{'Please enter a date and time in the format' | rpxTranslate}} {{dateTimeEntryFormat}}
       </span>
-      <ngx-mat-datepicker-toggle matSuffix [for]="picker" id="pickerOpener"></ngx-mat-datepicker-toggle>
+      <ngx-mat-datepicker-toggle matSuffix [for]="picker"
+                                 [id]="useFieldIdForInput ? id() + '-picker-opener' : 'pickerOpener'"></ngx-mat-datepicker-toggle>
       <ngx-mat-datetime-picker #picker
                                [color]="color"
                                [touchUi]="touchUi"

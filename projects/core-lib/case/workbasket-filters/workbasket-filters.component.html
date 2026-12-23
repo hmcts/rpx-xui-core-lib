@@ -45,8 +45,10 @@
     <ng-container *ngTemplateOutlet="fieldRenderer; context: {$implicit: workbasketInputs, workbasketInputs: workbasketInputs, formGroup: formGroup, selected: selected, apply: applyFromRenderer}"></ng-container>
   </ng-container>
 
-  <rpx-date-picker-range [formGroup]="formGroup"
-                         (validationErrors)="onDateRangeValidationErrors($event)"></rpx-date-picker-range>
+  <ng-content select="[workbasketDateRange]">
+    <rpx-date-picker-range [formGroup]="formGroup"
+                           (validationErrors)="onDateRangeValidationErrors($event)"></rpx-date-picker-range>
+  </ng-content>
 
   <button type="button" class="button" (click)="scrollToTop()"
           [title]="'Back to top' | rpxTranslate" [attr.aria-label]="'Back to top' | rpxTranslate">{{'Back to top' | rpxTranslate}}

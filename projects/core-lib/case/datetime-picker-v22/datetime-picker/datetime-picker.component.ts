@@ -6,7 +6,8 @@ import { Moment } from 'moment/moment';
 import { Subscription } from 'rxjs';
 
 import moment from 'moment';
-import { AbstractFormFieldComponent, CaseField, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseField, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { DatetimePickerField } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-shared';
 import { DATE_TIME_PICKER_PROVIDERS, dateBound, setDateControlFromInput, updateDateTimeFormatState } from './datetime-picker-utils';
 
 /**
@@ -23,7 +24,7 @@ import { DATE_TIME_PICKER_PROVIDERS, dateBound, setDateControlFromInput, updateD
   standalone: false
 })
 
-export class DatetimePickerComponentV22 extends AbstractFormFieldComponent implements OnInit, OnDestroy {
+export class DatetimePickerComponentV22 extends DatetimePickerField implements OnInit, OnDestroy {
 
   /** The v22 entry exposes the picker behavior implemented by its Core-owned panel. */
   public showSeconds = false;
@@ -114,7 +115,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   public valueChanged(): void {
     this.formatValueAndSetErrors();
     if (this.pendingTypedDateChange !== this.dateControl.value) {
-      this.dateChange.emit(this.dateControl.value);
+      this.dateChange.emit(this.dateControl.value ?? '');
     }
     this.pendingTypedDateChange = undefined;
   }
@@ -263,7 +264,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   private formatValueAndSetErrors(): void {
     setDateControlFromInput(
       this.inputElement.nativeElement,
-      value => this.dateControl.setValue(value),
+      value => this.dateControl.setValue(value === '' && this.emptyValue === null ? null : value),
       this.dateTimeEntryFormat,
       this.momentFormat
     );

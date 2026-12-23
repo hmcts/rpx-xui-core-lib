@@ -1,4 +1,5 @@
 <rpx-workbasket-filters
+  #workbasket
   [jurisdictions]="jurisdictions"
   [defaults]="defaults"
   [resultsHeadingId]="resultsHeadingId"
@@ -15,4 +16,12 @@
       </div>
     </ng-container>
   </ng-template>
+  <rpx-date-picker-range-v20
+    ngProjectAs="[workbasketDateRange]"
+    #workbasketDateRange
+    [formGroup]="workbasket.formGroup"
+    [emptyDateValue]="null"
+    [useFieldIdsForInputs]="true"
+    (validationErrors)="workbasket.onDateRangeValidationErrors($event)">
+  </rpx-date-picker-range-v20>
 </rpx-workbasket-filters>
