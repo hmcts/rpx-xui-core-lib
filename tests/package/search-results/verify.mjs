@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { basename, dirname, join } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+import ts from 'typescript';
 import { browserOutcomes } from '../../../scripts/check-contracts.mjs';
 import { preparePackedWorkspace } from '../../editor/packed-workspace.mjs';
 
@@ -74,6 +75,8 @@ async function inspectChunks(workspace, evidence) {
   const statsFile = join(output, angularMajor >= 22 ? 'browser-stats.json' : 'stats.json');
   const stats = await readJson(statsFile);
   const directory = join(output, 'browser');
+  await cp(statsFile, join(evidence, 'angular-stats.json'));
+  await writeFile(join(evidence, 'browser-output-files.json'), JSON.stringify(await readdir(directory), null, 2) + '\n');
   const outputs = {};
   for (const [path, record] of Object.entries(stats.outputs)) {
     if (!path.endsWith('.js')) continue;
@@ -81,8 +84,17 @@ async function inspectChunks(workspace, evidence) {
     const inputs = Object.entries(record.inputs)
       .filter(([, input]) => input.bytesInOutput > 0)
       .map(([name]) => name);
-    const map = await readJson(join(directory, `${name}.map`));
     const bytes = await readFile(join(directory, name));
+    const map = await readJson(join(directory, `${name}.map`)).catch(error => {
+      // Angular 22 emits forwarding-only chunks for these two lazy routes.
+      const forwardedRoute = ['loading-host/results-page.ts', 'loading-host/history.ts'].includes(record.entryPoint);
+      if (error.code !== 'ENOENT' || !forwardedRoute || Object.keys(record.inputs).length !== 0) throw error;
+      const facade = ts.createSourceFile(name, bytes.toString('utf8'), ts.ScriptTarget.ESNext, false, ts.ScriptKind.JS);
+      assert.ok(facade.statements.length > 0 && facade.statements.every(statement =>
+        ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)),
+      `Source map is required for a chunk with executable source: ${name}`);
+      return { sources: [] };
+    });
     outputs[name] = {
       sizes: {
         raw: bytes.length,
@@ -111,7 +123,6 @@ async function inspectChunks(workspace, evidence) {
   const graph = { outputs, editors, readLeaves, hostVendors, results, forbiddenCold,
     compression: 'gzip default level and Brotli quality 5'
   };
-  await cp(statsFile, join(evidence, 'angular-stats.json'));
   await writeFile(join(evidence, 'chunks.json'), JSON.stringify(graph, null, 2) + '\n');
   const unexpectedSources = editors.flatMap(name => outputs[name].sources.filter(source => editorSource.test(source)));
   assert.deepEqual(unexpectedSources, [], 'Search fixture compiled writer, full editor or Node code');
