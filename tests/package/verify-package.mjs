@@ -1495,7 +1495,7 @@ try {
       await run('fault-install-immutable', [yarn, 'install', '--immutable'], consumer);
       await assert.rejects(stat(join(installed, declaration)), { code: 'ENOENT' });
       const diagnostic = await run('missing-declaration-fault', [compiler, '-p', 'tsconfig.node.json'], consumer, 2);
-      assert.match(diagnostic, /TS2307.*@hmcts\/rpx-xui-core-lib\/forms\/validation/);
+      assert.match(diagnostic, /TS7016: Could not find a declaration file for module '@hmcts\/rpx-xui-core-lib\/forms\/validation'/);
     } finally {
       await writeFile(join(consumer, 'package.json'), canonicalManifest);
       await writeFile(join(consumer, 'yarn.lock'), locked);
