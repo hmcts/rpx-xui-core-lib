@@ -7,7 +7,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { RpxTranslatePipe, RpxTranslationPipeModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { AbstractAppConfig } from '../../projects/core-lib/case/editor-source/lib/app.config';
 import { CaseView } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-view/case-view.model';
 import { CaseViewerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-viewer.component';
@@ -15,6 +15,7 @@ import { CaseFullAccessViewComponent } from '../../projects/core-lib/case/editor
 import { CaseBasicAccessViewComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-basic-access-view/case-basic-access-view.component';
 import { CaseReviewSpecificAccessRejectComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-review-specific-access-reject/case-review-specific-access-reject.component';
 import { CaseSpecificAccessSuccessComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-specific-access-success/case-specific-access-success.component';
+import { CallbackErrorsComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/error/callback-errors.component';
 import { EventTriggerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/event-trigger/event-trigger.component';
 import { CaseNotifier } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/case.notifier';
 import { CasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/cases.service';
@@ -145,14 +146,11 @@ export function readCaseViewerTabScrollDistance(): number {
 }
 
 export function notifyCaseViewerCallbackErrors() {
-  const view = fixture.debugElement.query(By.directive(CaseFullAccessViewComponent))
-    .componentInstance as CaseFullAccessViewComponent;
-  view.callbackErrorsNotify({
-    ignoreWarning: true,
-    triggerText: CaseFullAccessViewComponent.TRIGGER_TEXT_CONTINUE,
-    eventId: 'edit'
+  TestBed.inject(ErrorNotifierService).announceError({
+    status: 400,
+    callbackWarnings: ['Synthetic event warning'],
+    details: { eventId: 'edit' }
   });
-  fixture.changeDetectorRef.detectChanges();
 }
 
 export async function createCaseViewerNotifierHost() {
@@ -213,7 +211,7 @@ async function createHost(routeData: Record<string, unknown>) {
 
   await TestBed.configureTestingModule({
     imports: [CommonModule, FieldReadModule, CaseReferenceModule, NotificationBannerModule, MatTabsModule, ReactiveFormsModule, RouterModule.forRoot([{ path: '**', component: RouteTargetStub }]), RpxTranslationPipeModule],
-    declarations: [CaseViewerComponent, CaseBasicAccessViewComponent, CaseFullAccessViewComponent, EventTriggerComponent, AlertStub, LoadingSpinnerStub, RouteTargetStub, CcdTabFieldsPipe],
+    declarations: [CaseViewerComponent, CaseBasicAccessViewComponent, CaseFullAccessViewComponent, CallbackErrorsComponent, EventTriggerComponent, AlertStub, LoadingSpinnerStub, RouteTargetStub, CcdTabFieldsPipe],
     schemas: [NO_ERRORS_SCHEMA],
     providers: [
       { provide: ActivatedRoute, useValue: { snapshot: { data: routeData } } },
@@ -226,7 +224,7 @@ async function createHost(routeData: Record<string, unknown>) {
       { provide: MatDialog, useValue: {} },
       { provide: AlertService, useValue: { clear: (): void => undefined } },
       { provide: DraftService, useValue: {} },
-      { provide: ErrorNotifierService, useValue: { errorSource: new BehaviorSubject(null), announceError: (): void => undefined } },
+      ErrorNotifierService,
       { provide: ConvertHrefToRouterService, useValue: { getHrefMarkdownLinkContent: () => of('Default'), callAngularRouter: (): void => undefined } },
       { provide: SessionStorageService, useValue: { removeItem: (): void => undefined } },
       { provide: RpxTranslatePipe, useValue: { transform: (value: string) => value } },

@@ -1207,6 +1207,7 @@ test('full-access viewer updates its event button label when callback errors are
 
   await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeVisible();
   await page.evaluate(() => globalThis.notifyCaseViewerCallbackErrors());
+  await expect(page.getByText('Synthetic event warning', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ignore Warning and Go', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
