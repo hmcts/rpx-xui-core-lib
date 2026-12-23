@@ -1958,6 +1958,9 @@
           "find-person Enforcement role filters categories and preserves source role precedence",
           "ENFORCEMENT domain forwards its role to caseworker lookup"
         ],
+        "editorUnit": [
+          "FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term"
+        ],
         "browser": [
           {
             "projectName": "chromium",

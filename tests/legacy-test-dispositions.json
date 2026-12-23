@@ -27167,10 +27167,11 @@
                   "title": "FindPerson waits for both all-role lookups before showing judicial-first results",
                   "feature": "find-person",
                   "file": "tests/browser/find-person/person.spec.mjs"
-                }
+                },
+                "FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term"
               ],
-              "status": "partial",
-              "note": "Core renders results of both role requests and preserves ordering; the older component delegates to a single legacy service method with undefined assignedUser, while the Core fixture uses an assigned ID."
+              "status": "mapped",
+              "note": "The direct Core component contract forwards the exact source options including undefined assignedUser and returns judicial, Legal Ops and Admin people in order; the separate browser journey renders both domain requests with an assigned user. The remaining source-file cases retain their own inventory status."
             },
             {
               "sourceScenario": "does nothing when no search term is specified",
@@ -27323,6 +27324,10 @@
           }
         },
         {
+          "lane": "editorUnit",
+          "id": "FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term"
+        },
+        {
           "lane": "unit",
           "id": "find-person role lookup forwards options to both All branches and preserves result order and duplicates"
         },
@@ -27343,12 +27348,12 @@
         "@hmcts/rpx-xui-core-lib/ui/find-person"
       ],
       "disposition": "reuse",
-      "rationale": "Direct native evidence covers public service forwarding and result order. Rendered browser evidence covers both All-domain requests and selection history, while the pinned component delegation scenario retains partial coverage.",
+      "rationale": "Direct native and Editor evidence covers public service forwarding, component delegation with no assigned user and result order. Rendered browser evidence covers both All-domain requests and selection history. Other source-file cases retain their own inventory status.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.spec.ts",
         "tests/find-person-component/contracts.test.mjs",
-        "tests/find-person/find-person.test.mjs",
         "tests/contracts.json",
+        "tests/editor/find-person-delegation.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
         "tests/browser/find-person/person.spec.mjs"
