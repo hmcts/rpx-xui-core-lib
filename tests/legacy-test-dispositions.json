@@ -33364,8 +33364,8 @@
                 "case list preserves legacy checkbox selectors and namespaces IDs across instances",
                 "case selection and select-all remain independent between list instances"
               ],
-              "status": "partial",
-              "note": "The new rendered contract verifies native row-label association and that numeric zero, undefined and the reserved all ID select only the corresponding row and deselect cleanly. The host exposes a selection count, not selected-case identity, and the gallery uses an eight-row fixture rather than the Toolkit two-row fixture; exact row-array emission through label activation remains partial."
+              "status": "mapped",
+              "note": "The rendered contract verifies native row-label association and that numeric zero, undefined and the reserved all ID select only the corresponding row, emit the complete selected-case array, and deselect to an empty array. The Core gallery uses an eight-row fixture rather than the Toolkit two-row fixture; this is behavior-level mapping, not literal fixture reproduction."
             },
             {
               "sourceScenario": "should toggle only the case whose associated label is clicked and emit its selection",
