@@ -5246,6 +5246,7 @@
       "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback",
       "LinkedCasesService migration contract groups case references and resets journey state",
       "FormatTranslatorService migration contract translates date tokens and preserves literal handling",
+      "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases",
       "FormatTranslatorService migration contract marks unsupported nanosecond tokens",
       "First error pipe validation message contracts returns an empty message when errors are absent or empty",
       "First error pipe validation message contracts translates the required error using the supplied field label",

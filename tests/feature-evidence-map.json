@@ -3168,6 +3168,7 @@
           "field control references attaches the original field and component to the same control",
           "field control references maps a nested complex field without changing its values",
           "FormatTranslatorService migration contract translates date tokens and preserves literal handling",
+          "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases",
           "First error pipe validation message contracts returns an empty message when errors are absent or empty",
           "First error pipe validation message contracts translates the required error using the supplied field label",
           "First error pipe validation message contracts translates the pattern error using the supplied field label",
