@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
-import { Component, Input, provideZoneChangeDetection } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { PaletteModule } from '@hmcts/rpx-xui-core-lib/case/editor-source';
@@ -44,6 +45,19 @@ class ViewerPaymentReadHost {
     field_type: { id: 'CasePaymentHistoryViewer', type: 'CasePaymentHistoryViewer' },
     value: null
   });
+}
+
+let paymentFixture: ReturnType<typeof TestBed.createComponent>;
+
+export function refreshPaymentReadHost(): void {
+  paymentFixture.changeDetectorRef.detectChanges();
+  paymentFixture.debugElement.query(By.css('ccpay-case-transactions'))?.injector.get(ChangeDetectorRef).detectChanges();
+}
+
+export function paymentReadResponseApplied(expectedGroups: number): boolean {
+  const transaction = paymentFixture.debugElement.query(By.css('ccpay-case-transactions'))?.componentInstance;
+  return transaction?.paymentGroups?.length === expectedGroups &&
+    (expectedGroups > 0 || transaction.isAnyFeeGroupAvilable === false);
 }
 
 export async function mountPaymentReadHost(
@@ -93,6 +107,7 @@ export async function mountPaymentReadHost(
     : isPaymentHistory
       ? TestBed.createComponent(CasePaymentHistoryViewerFieldComponent)
       : TestBed.createComponent(WaysToPayFieldComponent);
+  paymentFixture = fixture;
   fixture.componentRef.setInput('caseReference', caseReference);
   if (!isViewerPayment) {
     const fieldType = isPaymentHistory ? 'CasePaymentHistoryViewer' : 'WaysToPay';

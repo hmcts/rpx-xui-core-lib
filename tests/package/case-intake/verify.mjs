@@ -51,7 +51,7 @@ async function setUpHost(root, workspace) {
 
 async function inspectOutput(workspace, evidence) {
   const output = join(workspace, 'loading-dist');
-  const statsFile = join(output, 'stats.json');
+  const statsFile = join(output, 'browser-stats.json');
   const directory = join(output, 'browser');
   const stats = await readJson(statsFile);
   assert.ok(stats.outputs, 'Intake must emit production Angular build stats');

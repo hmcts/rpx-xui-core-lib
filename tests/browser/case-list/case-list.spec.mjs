@@ -97,11 +97,21 @@ test('case list renders the pinned eight-column Toolkit fixture with first-colum
 });
 
 test('case list emits the page selection and displays the requested page', async ({ page }) => {
-  await page.goto('/case-list');
+  await page.goto('/case-list?dual-pagination');
   const table = page.getByRole('table', { name: 'Primary cases' });
-  const pagination = page.getByRole('navigation', { name: 'Pagination' });
+  const secondary = page.getByRole('table', { name: 'Secondary paginated cases' });
+  const secondaryPagination = page.locator('ccd-case-list').nth(1).getByRole('navigation', { name: 'Pagination' });
+  await secondaryPagination.locator('[aria-label="Next page"]').click();
+  await expect(page.getByTestId('secondary-page')).toHaveText('2');
+  await expect(page.getByTestId('page')).toHaveText('1');
+  await expect(table.getByText('Synthetic Case One', { exact: true })).toBeVisible();
+  await expect(table.getByText('Synthetic Case Three', { exact: true })).toHaveCount(0);
+  await expect(secondary.getByText('Synthetic Unidentified Case', { exact: true })).toBeVisible();
+  const pagination = page.locator('ccd-case-list').first().getByRole('navigation', { name: 'Pagination' });
   await pagination.locator('[aria-label="Next page"]').click();
   await expect(page.getByTestId('page')).toHaveText('2');
+  await expect(page.getByTestId('secondary-page')).toHaveText('2');
+  await expect(secondary.getByText('Synthetic Unidentified Case', { exact: true })).toBeVisible();
   await expect(table.getByText('Synthetic Case Three', { exact: true })).toBeVisible();
   await expect(table.getByText('Synthetic Case One', { exact: true })).toHaveCount(0);
 });

@@ -6,7 +6,7 @@ const sourceSha = 'a'.repeat(40);
 const artifactSha256 = 'b'.repeat(64);
 const counterpartSha256 = 'c'.repeat(64);
 const tag = 'v0.1.0-alpha.1';
-const profiles = ['core', 'core-angular22', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone'];
+const profiles = ['core-angular22', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone'];
 
 function fixture() {
   const suite = { completed: true, dirty: false, sourceSha, sourceSnapshot: 'd'.repeat(64), runId: '123', attempt: '1', invocationId: 'invocation' };
@@ -16,6 +16,9 @@ function fixture() {
       auditReference: 'EXUI-5327' },
     matrix: { status: 'blocked', candidateWorktreeClean: true, candidateSourceSha: sourceSha, artifactSha256,
       unresolvedDecisions: ['translation-identity'], profiles: profiles.map(id => ({ id,
+        hostLockSource: id === 'mc-api-standalone' ? null : 'frozen lock',
+        hostLockSha256: id === 'mc-api-standalone' ? null : 'b'.repeat(64),
+        hostLockVerified: id !== 'mc-api-standalone', lockedTelemetryVerified: id === 'rpx-xui-webapp' ? true : null,
         baselineNativeStatus: 0, baselineImmutableNativeStatus: 0, nativeStatus: 0, immutableNativeStatus: 0 })) },
     suite,
     packageReport: { package: { ...suite, sha256: artifactSha256, translationCounterpart: { sha256: counterpartSha256 } },
@@ -40,6 +43,8 @@ const invalidCases = [
   ['dirty matrix checkout', value => { value.matrix.candidateWorktreeClean = false; }],
   ['missing unresolved decision evidence', value => { value.matrix.unresolvedDecisions = []; }],
   ['missing profile', value => { value.matrix.profiles.pop(); }],
+  ['unverified source lock', value => { value.matrix.profiles[0].hostLockVerified = false; }],
+  ['unverified MC telemetry', value => { value.matrix.profiles.find(({ id }) => id === 'rpx-xui-webapp').lockedTelemetryVerified = false; }],
   ['failed baseline resolution', value => { value.matrix.profiles[0].baselineNativeStatus = 1; }],
   ['failed baseline immutable install', value => { value.matrix.profiles[0].baselineImmutableNativeStatus = 1; }],
   ['failed candidate resolution', value => { value.matrix.profiles[0].nativeStatus = 1; }],

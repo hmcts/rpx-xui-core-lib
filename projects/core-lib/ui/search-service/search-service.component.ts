@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Optional, Output } from '@angular/core';
 import type { FilterConfigOption } from '@hmcts/rpx-xui-core-lib/ui/search-location';
 import type { MatOptionSelectionChange } from '@angular/material/core';
 
@@ -9,6 +9,8 @@ import type { MatOptionSelectionChange } from '@angular/material/core';
   standalone: false
 })
 export class SearchServiceComponent {
+  public constructor(@Optional() private readonly cdRef: ChangeDetectorRef | null = null) {}
+
   @Input() public inputId = 'inputServiceSearch';
   @Input() public options: FilterConfigOption[];
   @Input() public selectedOptions: FilterConfigOption[];
@@ -31,6 +33,7 @@ export class SearchServiceComponent {
   public resetSearchTerm(): void {
     this.searchTerm = '';
     this.searchTermChange.emit(this.searchTerm);
+    this.cdRef?.markForCheck();
   }
 
   public onSearchTermChanged(value: string): void {

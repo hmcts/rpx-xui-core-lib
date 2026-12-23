@@ -8,7 +8,7 @@ import {
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslatePipe } from '@hmcts/rpx-xui-core-lib/i18n';
 import { SearchResultReadResolver } from '../../../../search-result-read-resolver';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Optional, Output, SimpleChanges, VERSION } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { AbstractAppConfig, CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { DisplayMode, ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
@@ -33,7 +33,8 @@ import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-s
   styleUrls: ['./search-result.component.scss'],
   standalone: false
 })
-export class SearchResultComponent implements OnChanges, OnInit {
+export class SearchResultComponent implements OnChanges, OnInit, OnDestroy {
+  private destroyed = false;
 
   private static nextTableId = 0;
   public readonly tableId = `ccd-search-result-${++SearchResultComponent.nextTableId}`;
@@ -127,7 +128,15 @@ export class SearchResultComponent implements OnChanges, OnInit {
   public searchResultViewItemComparatorFactory: SearchResultViewItemComparatorFactory;
   public draftsCount: number;
 
-  public consumerSortParameters: { column: string, order: SortOrder, type: string } = { column: null, order: null, type: null };
+  private currentConsumerSort: { column: string, order: SortOrder, type: string } = { column: null, order: null, type: null };
+  @Input()
+  public set consumerSortParameters(value: { column: string, order: SortOrder, type: string }) {
+    this.currentConsumerSort = value;
+    this.changeDetector?.markForCheck();
+  }
+  public get consumerSortParameters(): { column: string, order: SortOrder, type: string } {
+    return this.currentConsumerSort;
+  }
   private localSortColumnId: string | null = null;
 
   public selectedCases: SearchResultViewItem[] = [];
@@ -139,7 +148,8 @@ export class SearchResultComponent implements OnChanges, OnInit {
     private readonly caseReferencePipe: CaseReferencePipe,
     private readonly placeholderService: PlaceholderService,
     private readonly browserService: BrowserService,
-    private readonly sessionStorageService: SessionStorageService
+    private readonly sessionStorageService: SessionStorageService,
+    @Optional() private readonly changeDetector?: ChangeDetectorRef
   ) {
     this.searchResultViewItemComparatorFactory = searchResultViewItemComparatorFactory;
     this.paginationPageSize = appConfig.getPaginationPageSize();
@@ -155,7 +165,19 @@ export class SearchResultComponent implements OnChanges, OnInit {
       }
     }
     this.sessionStorageService.removeItem('eventUrl');
-    this.selection.emit(this.selectedCases);
+    const initialSelection = [...this.selectedCases];
+    if (Number.parseInt(VERSION.major, 10) < 22) {
+      this.selection.emit(initialSelection);
+    } else {
+      // Angular 22 binds this output after the first child initialization pass.
+      queueMicrotask(() => {
+        if (!this.destroyed) this.selection.emit([...this.selectedCases]);
+      });
+    }
+  }
+
+  public ngOnDestroy(): void {
+    this.destroyed = true;
   }
 
   public ngOnChanges(changes: SimpleChanges): void {

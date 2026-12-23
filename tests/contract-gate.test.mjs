@@ -832,7 +832,7 @@ packageIds.push(...["package.task-lookups-behavior", "package.find-task-name-gra
 unitNames.push("task-name retries incompatible cached results without modifying shared cache");
 
 unitNames.push("task-name cancels an active request when its service changes");
-unitNames.push(...["radio preserves caller configuration identity and focus/class initialization", "checkbox columns and selection preserve legacy order without mutating the prior value", "textarea and file upload preserve configured hint and error descriptions", "file upload retains legacy label sizing and reload default", "invitation and standalone form-group entries share their wrapper and fieldset classes", "date, form-group, form-label and input entries share their canonical fieldset and label classes", "the standalone host-removal directive preserves the existing selector", "host-removal moves children out in order and removes an empty host"]);
+unitNames.push(...["radio preserves caller configuration identity and focus/class initialization", "checkbox and radio subscriptions follow a replacement form group", "checkbox columns and selection preserve legacy order without mutating the prior value", "textarea and file upload preserve configured hint and error descriptions", "file upload retains legacy label sizing and reload default", "invitation and standalone form-group entries share their wrapper and fieldset classes", "date, form-group, form-label and input entries share their canonical fieldset and label classes", "the standalone host-removal directive preserves the existing selector", "host-removal moves children out in order and removes an empty host"]);
 addedBrowserJourneys.push(...["remaining GOV.UK controls update their reactive form values through real browser input", "textarea instances have unique existing hint and error targets", "configured supplied errors render against their target ids with their configured messages", "migrated controls expose errors and remove missing error descriptions when messages clear", "migrated controls support form reset and have no automated accessibility violations"]);
 packageIds.push(...["package.gov-controls-browser", "package.gov-controls-types", "package.gov-controls-behavior", "package.gov-controls-graphs"]);
 addedBrowserJourneys.push(...[
@@ -864,7 +864,7 @@ unitNames.push(...["task-name preserves null event and selected task object cont
 
 unitNames.push(...["task-name uses the cached result for an unaffected service after incompatible data", "task-name setting the same service preserves an active lookup", "uncached task-name request uses the same endpoint and leaves storage untouched"]);
 
-packageIds.push('package.node-only-peer-install', 'package.node-public-type-closure', 'package.angular-20_3_31-cohort-build', 'package.angular-22_3_0-cohort-compile', 'package.strict-node-node-types', 'package.strict-node-server-types', 'package.strict-node-auth-types', 'package.strict-node-session-types');
+packageIds.push('package.node-only-peer-install', 'package.node-public-type-closure', 'package.angular-22_3_0-cohort-compile', 'package.strict-node-node-types', 'package.strict-node-server-types', 'package.strict-node-auth-types', 'package.strict-node-session-types');
 packageIds.push('package.express-5_3_0-peer');
 packageIds.push('package.node-public-consumer-auth-session-smoke');
 addedBrowserJourneys.push(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CaseReferenceModule, CaseReferencePipe as CoreReferencePipe } from '@hmcts/rpx-xui-core-lib/case/reference';
 import { CaseReferencePipe as EditorReferencePipe } from '../../projects/core-lib/case/editor-source/lib/shared/pipes/case-reference/case-reference.pipe';
@@ -8,7 +8,7 @@ import { PipesModule } from '../../projects/core-lib/case/editor-source/lib/shar
 export const registered = true;
 
 @Component({ template: '{{ reference | ccdCaseReference }}', standalone: true, imports: [PipesModule, CaseReferenceModule] })
-class ReferenceHost { reference = '1234567890123456'; }
+class ReferenceHost { @Input() reference = '1234567890123456'; }
 
 describe('Case reference shared identity', () => {
   it('uses the same pipe class across editor and Core entry points', () => {
@@ -30,8 +30,7 @@ describe('Case reference shared identity', () => {
     fixture.detectChanges();
     const renderedReference = () => (fixture.nativeElement as HTMLElement).textContent?.trim();
     expect(renderedReference()).toBe('1234-5678-9012-3456');
-    fixture.componentInstance.reference = 'DRAFT123456789';
-    fixture.changeDetectorRef.markForCheck();
+    fixture.componentRef.setInput('reference', 'DRAFT123456789');
     fixture.detectChanges();
     expect(renderedReference()).toBe('DRAFT');
   });

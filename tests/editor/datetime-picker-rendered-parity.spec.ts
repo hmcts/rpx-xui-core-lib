@@ -1,46 +1,31 @@
-import { CommonModule } from '@angular/common';
-import { DebugElement, getDebugNode, Pipe, PipeTransform } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
-import { MatButtonModule } from '@angular/material/button';
+import { MAT_DATE_FORMATS } from '@angular/material/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import {
-  NgxMatDatepickerActions,
-  NgxMatDatepickerApply,
-  NgxMatDatepickerContent,
-  NgxMatDatepickerInput,
-  NgxMatDatepickerToggle,
-  NgxMatDatetimepicker,
-  NgxMatTimepickerComponent
-} from '@ngxmc/datetime-picker';
-import { DatetimePickerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/datetime-picker/datetime-picker.component';
-import { CaseField, FieldType, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { DatetimePickerComponent, DatetimePickerModule } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { CaseField, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { of } from 'rxjs';
 import 'moment/locale/en-gb';
-import moment, { Moment } from 'moment';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 export const registered = true;
-
-@Pipe({ name: 'rpxTranslate', standalone: false })
-class TranslatePipe implements PipeTransform { transform(value: unknown) { return value; } }
-
-@Pipe({ name: 'ccdFieldLabel', standalone: false })
-class FieldLabelPipe implements PipeTransform { transform(value: { label: string }) { return value.label; } }
-
-@Pipe({ name: 'ccdFirstError', standalone: false })
-class ErrorPipe implements PipeTransform { transform(value: unknown) { return value; } }
 
 let fixture: ReturnType<typeof TestBed.createComponent<DatetimePickerComponent>> | undefined;
 afterEach(() => { fixture?.destroy(); fixture = undefined; });
 
 async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min: Date; max: Date }, caseFieldLabel = true, invalid = false) {
   await TestBed.configureTestingModule({
-    imports: [CommonModule, ReactiveFormsModule, MatButtonModule, NgxMatDatepickerActions, NgxMatDatepickerApply,
-      NgxMatDatepickerInput, NgxMatDatepickerToggle, NgxMatDatetimepicker],
-    declarations: [DatetimePickerComponent, TranslatePipe, FieldLabelPipe, ErrorPipe],
-    providers: [provideNoopAnimations(), { provide: MAT_DATE_LOCALE, useValue: 'en-GB' }, FormatTranslatorService]
+    imports: [DatetimePickerModule],
+    providers: [
+      provideNoopAnimations(),
+      { provide: RpxTranslationService, useValue: {
+        getTranslation$: (value: string) => of(value),
+        getTranslationWithReplacements$: (value: string) => of(value),
+        getTranslationWithYesOrNo$: (value: string) => of(value)
+      } }
+    ]
   }).compileComponents();
   fixture = TestBed.createComponent(DatetimePickerComponent);
   const host = fixture.componentInstance;
@@ -73,13 +58,13 @@ async function mount(dateTimeEntryFormat = 'DD/MM/YYYY HH:mm:ss', bounds?: { min
 describe('DateTimePicker rendered migration contracts', () => {
   it('opens the overlay through the picker API without using the toggle', async () => {
     const { fixture: current, host } = await mount();
-    expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).toBeNull();
+    expect(document.querySelector('.cdk-overlay-pane')).toBeNull();
 
-    host.datetimePicker.open();
+    host.openPicker();
     current.detectChanges();
     await current.whenStable();
 
-    expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).not.toBeNull();
+    expect(document.querySelector('.cdk-overlay-pane')).not.toBeNull();
   });
 
   it('applies the current date format when the input receives focus', async () => {
@@ -100,13 +85,13 @@ describe('DateTimePicker rendered migration contracts', () => {
     const { fixture: current, host } = await mount();
     const openedFormat = 'YYYY-MM-DD HH:mm:ss';
     host.dateTimeEntryFormat = openedFormat;
-    const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
+    const toggle = current.nativeElement.querySelector('#eventDate-picker-opener') as HTMLButtonElement;
 
     await userEvent.click(toggle);
     current.detectChanges();
     await current.whenStable();
 
-    expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).not.toBeNull();
+    expect(document.querySelector('.cdk-overlay-pane')).not.toBeNull();
     const formats = current.debugElement.injector.get(MAT_DATE_FORMATS);
     expect(formats.parse.dateInput).toBe(openedFormat);
     expect(formats.display.dateInput).toBe(openedFormat);
@@ -118,12 +103,12 @@ describe('DateTimePicker rendered migration contracts', () => {
       max: new Date('2024-01-20T00:00:00.000')
     });
 
-    const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
+    const toggle = current.nativeElement.querySelector('#eventDate-picker-opener') as HTMLButtonElement;
     await userEvent.click(toggle);
     current.detectChanges();
     await current.whenStable();
 
-    const overlay = document.querySelector('.cdk-overlay-pane.mat-datepicker-popup');
+    const overlay = document.querySelector('.cdk-overlay-pane');
     expect(overlay).not.toBeNull();
     const dayCell = (day: number) => Array.from(overlay!.querySelectorAll<HTMLButtonElement>('.mat-calendar-body-cell'))
       .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === String(day));
@@ -144,49 +129,31 @@ describe('DateTimePicker rendered migration contracts', () => {
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;
     expect(input.value).toBe('15/01/2024 09:10:11');
 
-    const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
+    const toggle = current.nativeElement.querySelector('#eventDate-picker-opener') as HTMLButtonElement;
     expect(toggle).not.toBeNull();
     toggle.click();
     current.detectChanges();
     await current.whenStable();
     current.detectChanges();
 
-    expect(host.datetimePicker.hideTime).toBe(false);
-    expect(host.datetimePicker.showSeconds).toBe(true);
-    const overlay = document.querySelector('.cdk-overlay-pane.mat-datepicker-popup');
+    const overlay = document.querySelector('.cdk-overlay-pane');
     expect(overlay).not.toBeNull();
     const weekdayLabels = Array.from(overlay!.querySelectorAll('.mat-calendar-table-header th .cdk-visually-hidden'))
       .map(element => element.textContent?.trim().toUpperCase()).filter(Boolean);
     expect(weekdayLabels)
       .toEqual(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']);
-    const timepicker = overlay!.querySelector('ngx-mat-timepicker');
+    const timepicker = overlay!.querySelector('.core-date-time-panel__time');
     expect(timepicker).not.toBeNull();
-    const secondInput = timepicker!.querySelector('input[formControlName="second"]') as HTMLInputElement;
-    expect(secondInput).not.toBeNull();
+    const secondInput = timepicker!.querySelector<HTMLInputElement>('input[aria-label="Second"]')!;
     expect(secondInput.value).toBe('11');
-    const incrementButtons = Array.from(timepicker!.querySelectorAll<HTMLButtonElement>(
-      'button[aria-label="expand_less icon"]'
-    ));
-    expect(incrementButtons).toHaveLength(3);
-    const incrementSecond = incrementButtons[2];
-    await userEvent.click(incrementSecond);
-    await userEvent.click(incrementSecond);
-    await userEvent.click(incrementSecond);
+    const incrementSecond = timepicker!.querySelector<HTMLButtonElement>('button[aria-label="Increase second"]')!;
+    for (let step = 0; step < 3; step++) {
+      await userEvent.click(incrementSecond);
+    }
     current.detectChanges();
-    await vi.waitFor(() => expect(secondInput.value).toBe('14'));
-    const timepickerDebug = getDebugNode(timepicker) as DebugElement;
-    const timepickerComponent = timepickerDebug.componentInstance as NgxMatTimepickerComponent<Moment>;
-    // The timepicker debounces form value changes by 300 ms before updating the picker model.
-    await vi.waitFor(() => expect(moment(timepickerComponent.value()).seconds()).toBe(14));
-    const pickerContent = overlay!.querySelector('ngx-mat-datepicker-content');
-    expect(pickerContent).not.toBeNull();
-    const pickerContentDebug = getDebugNode(pickerContent!) as DebugElement;
-    const pickerContentComponent = pickerContentDebug.componentInstance as NgxMatDatepickerContent<Moment | null, Moment>;
-    await vi.waitFor(() => {
-      const pendingDateTime = pickerContentComponent._getSelected() as Moment | null;
-      expect(pendingDateTime).not.toBeNull();
-      expect(moment(pendingDateTime).seconds()).toBe(14);
-    });
+    expect(secondInput.value).toBe('14');
+    expect(host.pickerSelection.seconds()).toBe(14);
+    expect(host.dateControl.value).toBe('2024-01-15T09:10:11.000');
     const targetDay = Array.from(overlay!.querySelectorAll<HTMLButtonElement>('.mat-calendar-body-cell'))
       .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === '20');
     expect(targetDay).not.toBeNull();
@@ -194,8 +161,7 @@ describe('DateTimePicker rendered migration contracts', () => {
     current.detectChanges();
     await current.whenStable();
     current.detectChanges();
-    await vi.waitFor(() => expect(moment(pickerContentComponent._getSelected() as Moment).format('YYYY-MM-DDTHH:mm:ss'))
-      .toBe('2024-01-20T09:10:14'));
+    expect(host.pickerSelection.format('YYYY-MM-DDTHH:mm:ss')).toBe('2024-01-20T09:10:14');
 
     const confirm = Array.from(overlay!.querySelectorAll('button')).find(button => button.textContent?.trim() === 'Confirm') as HTMLButtonElement;
     expect(confirm).toBeDefined();
@@ -203,7 +169,7 @@ describe('DateTimePicker rendered migration contracts', () => {
     current.detectChanges();
     await current.whenStable();
     current.detectChanges();
-    await vi.waitFor(() => expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).toBeNull());
+    await vi.waitFor(() => expect(document.querySelector('.cdk-overlay-pane')).toBeNull());
 
     await vi.waitFor(() => {
       expect(input.value).toBe('20/01/2024 09:10:14');
@@ -236,6 +202,7 @@ describe('DateTimePicker rendered migration contracts', () => {
     current.detectChanges();
     expect(input.value).toBe(enteredValue);
     expect(host.dateControl.value).toBe(enteredValue);
+    expect(host.dateControl.getError('matDatetimePickerParse')).toEqual({ text: enteredValue });
     expect(changes).toEqual([enteredValue]);
   });
 
@@ -253,12 +220,12 @@ describe('DateTimePicker rendered migration contracts', () => {
     const input = current.nativeElement.querySelector('input') as HTMLInputElement;
     expect(host.dateTimeEntryFormat).toBe('DD-MM-YYYY HH+mm+ss');
 
-    const toggle = current.nativeElement.querySelector('ngx-mat-datepicker-toggle button') as HTMLButtonElement;
+    const toggle = current.nativeElement.querySelector('#eventDate-picker-opener') as HTMLButtonElement;
     await userEvent.click(toggle);
     current.detectChanges();
     await current.whenStable();
 
-    const overlay = document.querySelector('.cdk-overlay-pane.mat-datepicker-popup') as HTMLElement;
+    const overlay = document.querySelector('.cdk-overlay-pane') as HTMLElement;
     expect(overlay).not.toBeNull();
     const targetDay = Array.from(overlay.querySelectorAll<HTMLButtonElement>('.mat-calendar-body-cell'))
       .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === '20');

@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output, ViewEncapsulation } from '@angular/core';
+import type { ThemePalette } from '@angular/material/core';
 import { Moment } from 'moment';
 
 /**
@@ -25,7 +26,7 @@ export class CoreDateTimePanelComponent {
   @Input() public stepHour = 1;
   @Input() public stepMinute = 1;
   @Input() public stepSecond = 1;
-  @Input() public color: 'primary' | 'accent' | 'warn' = 'primary';
+  @Input() public color: ThemePalette = 'primary';
 
   @Output() public readonly selectedDateChange = new EventEmitter<Moment>();
   @Output() public readonly confirm = new EventEmitter<Moment>();

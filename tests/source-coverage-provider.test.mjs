@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import coverage from 'istanbul-lib-coverage';
 import { V8CoverageProvider } from '@vitest/coverage-v8/dist/provider.js';
@@ -33,4 +34,36 @@ test('native coverage report rejects directory entries instead of publishing the
   const { provider, root } = providerFixture(t);
   const map = await provider.generateCoverage({ allTestsRun: true });
   assert.ok(!map.files().includes(root), 'Directory is not executable source coverage');
+});
+
+test('uncovered TypeScript decorators and type imports retain zero-hit source counters', async t => {
+  const { provider, root } = providerFixture(t);
+  const file = join(root, 'unloaded.ts');
+  writeFileSync(file, [
+    "import type { UnknownValue } from './missing';",
+    'function decorate<T extends new (...args: never[]) => object>(value: T) { return value; }',
+    '@decorate',
+    'export class UnloadedModule {',
+    '  value: UnknownValue | undefined;',
+    '  read() { return this.value; }',
+    '}'
+  ].join('\n'));
+  provider.options.include = [`${root}/**/*.ts`];
+  const map = await provider.generateCoverage({ allTestsRun: true });
+  assert.ok(map.files().includes(file), 'Uncovered TypeScript is missing from the source map');
+  const native = map.fileCoverageFor(file);
+  assert.ok(Object.keys(native.s).length > 0, 'Uncovered executable TypeScript has no statement counters');
+  assert.ok(Object.values(native.s).every(hit => hit === 0));
+  assert.ok(Object.values(native.f).every(hit => hit === 0));
+  assert.ok(Object.values(native.statementMap).some(range => range.start.line === 4), 'Zero-hit counters lost their original TypeScript line');
+});
+
+test('executed TypeScript fallback retains the original source without transpilation', async t => {
+  const { provider, root } = providerFixture(t);
+  const file = join(root, 'executed.ts');
+  const source = 'export type Model = { value: string };\nexport const answer: Model = { value: "yes" };\n';
+  writeFileSync(file, source);
+  const result = await Reflect.get(provider, 'getSources').call(provider, pathToFileURL(file).href, async () => null, []);
+  assert.equal(result.code, source);
+  assert.equal(result.map, undefined);
 });

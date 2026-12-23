@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
-import { DatetimePickerModule } from '../datetime-picker/datetime-picker.module';
+import { DatetimePickerModule } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-v22';
 import { DatetimePickerRangeComponentV20 } from './datetime-picker-range.component';
 
 @NgModule({

@@ -13,9 +13,9 @@ import { isOwnedSourceCandidate, isSourceInCoverageLayer, summarizeSourceCoverag
 import { prepareNativeJUnit, recordNativeJUnit, writeJestJUnit } from './native-junit.mjs';
 
 const layers = {
-  editor: { directory: 'test-results/source-coverage/editor', raw: 'coverage/coverage-final.json',
+  editor: { directory: 'test-results/source-coverage/editor', raw: 'coverage/editor-tests/coverage-final.json',
     preparation: 'test-results/source-coverage/editor/preparation.json', receipt: 'test-results/source-coverage/editor/receipt.json', inventory: 'editorUnit', native: 'test-results/editor/vitest.json', expected: 'projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.ts' },
-  i18n: { directory: 'test-results/source-coverage/i18n', raw: 'coverage/coverage-final.json',
+  i18n: { directory: 'test-results/source-coverage/i18n', raw: 'coverage/translation-tests/coverage-final.json',
     preparation: 'test-results/source-coverage/i18n/preparation.json', receipt: 'test-results/source-coverage/i18n/receipt.json', inventory: 'i18nUnit', native: 'test-results/i18n/vitest.json', expected: 'projects/core-lib/i18n/lib/rpx-translation.service.ts' },
   node: { directory: 'test-results/source-coverage/node', raw: 'test-results/source-coverage/node/raw/coverage-final.json',
     preparation: 'test-results/source-coverage/node/preparation.json', receipt: 'test-results/source-coverage/node/receipt.json', inventory: 'nodeServerUnit', native: 'test-results/node-server.json', expected: 'projects/core-lib/node/server/auth/models/strategy.class.ts' },

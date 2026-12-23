@@ -15,7 +15,7 @@ test('CCD pagination mirrors Toolkit page windows, locale formatting and ellipsi
   const edges = page.getByRole('navigation', { name: 'Toolkit end ellipsis controls' });
   await expect(await pageLinkLabels(edges)).toEqual(['1', '2', '3', '4', '5', '6', '7', '...', '10']);
   await page.getByRole('button', { name: 'Set final edge page' }).click();
-  await expect(await pageLinkLabels(edges)).toEqual(['1', '...', '4', '5', '6', '7', '8', '9', '10']);
+  await expect.poll(() => pageLinkLabels(edges)).toEqual(['1', '...', '4', '5', '6', '7', '8', '9', '10']);
   await page.getByRole('button', { name: 'Set first edge page' }).click();
 
   const middle = page.getByRole('navigation', { name: 'Toolkit double ellipsis controls' });
@@ -29,7 +29,7 @@ test('CCD pagination tracks growing results and externally changed current pages
   const growing = page.getByRole('navigation', { name: 'Toolkit growing collection controls' });
   await expect(await pageLinkLabels(growing)).toEqual(['1', '2', '3', '4', '5', '6', '7', '...', '10']);
   await page.getByRole('button', { name: 'Add one Toolkit item' }).click();
-  await expect(await pageLinkLabels(growing)).toEqual(['1', '2', '3', '4', '5', '6', '7', '...', '11']);
+  await expect.poll(() => pageLinkLabels(growing)).toEqual(['1', '2', '3', '4', '5', '6', '7', '...', '11']);
 
   const current = page.getByRole('navigation', { name: 'Toolkit current page controls' });
   await expect(current.locator('[aria-current="page"]')).toContainText('1');

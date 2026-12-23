@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, Optional } from '@angular/core';
 import { Subject } from 'rxjs';
 import { Activity, ActivityInfo, DisplayMode } from '../../domain/activity/activity.model';
 import { ActivityPollingService } from '../../services/activity/activity.polling.service';
@@ -26,7 +26,8 @@ export class ActivityComponent implements OnInit, OnDestroy {
   public editorsLiterals: Record<string, string> = {};
   public viewersLiterals: Record<string, string> = {};
 
-  constructor(private readonly activityPollingService: ActivityPollingService) {}
+  constructor(private readonly activityPollingService: ActivityPollingService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef) {}
 
   public ngOnInit() {
     this.activity = new Activity();
@@ -48,6 +49,7 @@ export class ActivityComponent implements OnInit, OnDestroy {
     const editors = this.buildActivityDescription(this.activity.editors, this.activity.unknownEditors, true);
     this.editorsText = editors.text;
     this.editorsLiterals = editors.literals;
+    this.changeDetectorRef?.markForCheck();
   }
 
   public isActivityEnabled() {

@@ -7,6 +7,7 @@ import { test } from 'node:test';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = new URL('../../dist/core-lib/fesm2022/hmcts-rpx-xui-core-lib-case-notifier.mjs', import.meta.url);
+const metadataImport = /^import (['"])reflect-metadata\1;$/m;
 const probe = entry => `
   import assert from 'node:assert/strict';
   assert.equal(typeof Reflect.getMetadata, 'undefined');
@@ -41,7 +42,7 @@ test('removing metadata initialization breaks the isolated notifier', async () =
   const directory = await mkdtemp(join(root, 'test-results/notifier-fault-'));
   try {
     const text = await readFile(source, 'utf8');
-    const changed = text.replace("import 'reflect-metadata';", '');
+    const changed = text.replace(metadataImport, '');
     assert.notEqual(changed, text, 'Expected metadata import in the built entry');
     const file = join(directory, 'broken.mjs');
     await writeFile(file, changed);
@@ -74,7 +75,7 @@ test('tree-shaken notifier probe fails if metadata initialization is removed', a
   const directory = await mkdtemp(join(root, 'test-results/notifier-bundle-fault-'));
   try {
     const original = await readFile(source, 'utf8');
-    const changed = original.replace("import 'reflect-metadata';", '');
+    const changed = original.replace(metadataImport, '');
     assert.notEqual(changed, original, 'Expected metadata import in the built entry');
     const broken = join(directory, 'broken.mjs');
     const bundle = join(directory, 'bundle.mjs');

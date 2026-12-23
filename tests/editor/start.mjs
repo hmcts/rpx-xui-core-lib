@@ -10,7 +10,10 @@ if (!/^\d{1,5}$/.test(suppliedPort ?? '') || !Number.isInteger(port) || port < 1
 for (const file of ['test-results/editor/driver-junit.xml', 'test-results/editor/driver.json']) {
   await rm(file, { force: true });
 }
-const child = spawn(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'serve', 'editor-tests', '--host', '127.0.0.1', '--port', String(port)], { stdio: 'inherit' });
+// Keep late-loaded dependencies from triggering a Vite reload during a browser journey.
+const child = spawn(process.execPath, [
+  'node_modules/@angular/cli/bin/ng.js', 'serve', 'editor-tests', '--host', '127.0.0.1', '--port', String(port), '--live-reload=false', '--hmr=false'
+], { stdio: 'inherit' });
 /** @type {NodeJS.Signals[]} */
 const signals = ['SIGINT', 'SIGTERM'];
 for (const signal of signals) process.on(signal, () => child.kill(signal));

@@ -1,6 +1,6 @@
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -60,8 +60,14 @@ class IntakeHost {
 
 function renderIntake(): ComponentFixture<IntakeHost> {
   const fixture = TestBed.createComponent(IntakeHost);
-  fixture.detectChanges();
+  refresh(fixture);
   return fixture;
+}
+
+function refresh(fixture: ComponentFixture<IntakeHost>): void {
+  fixture.changeDetectorRef.markForCheck();
+  fixture.debugElement.query(By.directive(CreateCaseFiltersComponent))?.injector.get(ChangeDetectorRef).markForCheck();
+  fixture.detectChanges();
 }
 
 function controls(fixture: ComponentFixture<IntakeHost>) {
@@ -77,7 +83,7 @@ function controls(fixture: ComponentFixture<IntakeHost>) {
 function select(fixture: ComponentFixture<IntakeHost>, control: HTMLSelectElement, value: string): void {
   control.value = value;
   control.dispatchEvent(new Event('change', { bubbles: true }));
-  fixture.detectChanges();
+  refresh(fixture);
 }
 
 describe('Case filter intake', () => {
@@ -227,8 +233,7 @@ describe('Case filter intake', () => {
     expect(request.request.headers.get('X-Definition-Host')).toBe('fixture');
     request.flush([family, tribunal]);
     // Multiple jurisdictions set the options without a FormControl change to notify the zoneless fixture.
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
+    refresh(fixture);
 
     select(fixture, fields.jurisdiction, 'Family');
     expect(fields.jurisdiction.selectedIndex).toBe(1);
@@ -281,7 +286,7 @@ describe('Case filter intake', () => {
     const fields = controls(fixture);
     const createType = type('Application', [event('Create')]);
     http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([jurisdiction('Family', [createType])]);
-    fixture.detectChanges();
+    refresh(fixture);
 
     expect([fields.jurisdiction.value, fields.type.value]).toEqual(['Family', 'Application']);
     expect(Array.from(fields.event.options, option => option.value)).toEqual(['']);
@@ -315,7 +320,7 @@ describe('Case filter intake', () => {
 
     try {
       http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([jurisdiction('Family', [createType])]);
-      fixture.detectChanges();
+      refresh(fixture);
       await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(runtimeErrors).toEqual([]);
@@ -343,7 +348,7 @@ describe('Case filter intake', () => {
     });
     http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`)
       .flush([jurisdiction('Family', [type('Application', [blankRole])])]);
-    fixture.detectChanges();
+    refresh(fixture);
 
     expect(fields.event.options).toHaveLength(1);
     expect(fields.start.disabled).toBe(true);
@@ -356,7 +361,7 @@ describe('Case filter intake', () => {
     const fields = controls(fixture);
     const createType = type('Application', [event('Create')]);
     http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([jurisdiction('Family', [createType])]);
-    fixture.detectChanges();
+    refresh(fixture);
     expect([fields.jurisdiction.value, fields.type.value, fields.event.value]).toEqual(['Family', 'Application', 'Create']);
     expect(fields.start.disabled).toBe(false);
 
@@ -364,16 +369,14 @@ describe('Case filter intake', () => {
     const announce = vi.fn(() => expect(fixture.componentInstance.submissions).toEqual([]));
     const subscription = state.selectedJurisdiction.subscribe(announce);
     fixture.componentInstance.disabled = true;
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
+    refresh(fixture);
     expect(fields.start.disabled).toBe(true);
     fields.start.click();
     expect(fixture.componentInstance.submissions).toEqual([]);
     expect(announce).not.toHaveBeenCalled();
 
     fixture.componentInstance.disabled = false;
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
+    refresh(fixture);
     fields.start.click();
     expect(fixture.componentInstance.submissions).toEqual([
       { jurisdictionId: 'Family', caseTypeId: 'Application', eventId: 'Create' }
@@ -393,7 +396,7 @@ describe('Case filter intake', () => {
     ]);
 
     http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([family]);
-    fixture.detectChanges();
+    refresh(fixture);
 
     expect(fields.jurisdiction.value).toBe('Family');
     expect(fields.type.value).toBe('');
@@ -412,8 +415,7 @@ describe('Case filter intake', () => {
     const tribunal = jurisdiction('Tribunal', [type('Appeal', [event('Create appeal'), event('Create review')])]);
 
     http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([family, tribunal]);
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
+    refresh(fixture);
     expect(fields.jurisdiction.value).toBe('');
     expect(fields.type.value).toBe('');
     expect(fields.type.disabled).toBe(true);
@@ -443,7 +445,7 @@ describe('Case filter intake', () => {
     const family = jurisdiction('Family', [type('Application', [forbidden, denied])]);
 
     http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([family]);
-    fixture.detectChanges();
+    refresh(fixture);
 
     expect(fields.jurisdiction.value).toBe('Family');
     expect(fields.type.value).toBe('Application');
@@ -467,7 +469,7 @@ describe('Case filter intake', () => {
     const family = jurisdiction('Family', [type('Application', [denied, anotherRole, permittedFirst, permittedSecond])]);
 
     http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([family]);
-    fixture.detectChanges();
+    refresh(fixture);
 
     expect(fields.jurisdiction.value).toBe('Family');
     expect(fields.type.value).toBe('Application');

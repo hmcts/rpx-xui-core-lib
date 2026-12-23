@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -38,7 +38,7 @@ function field(type: ChoiceType, id: string, label: string, value: unknown, mand
   </form>
 ` })
 class FixedChoiceHost {
-  showScalars = true;
+  @Input() showScalars = true;
   answer = field('YesOrNo', 'answer', 'Answer', false);
   decision = field('FixedRadioList', 'decision', 'Decision', 'a');
   choices = field('MultiSelectList', 'choices', 'Choices', ['a']);
@@ -53,6 +53,11 @@ class FixedChoiceHost {
 
 async function render(fixture: ComponentFixture<FixedChoiceHost>): Promise<void> {
   fixture.changeDetectorRef.markForCheck();
+  for (const component of [FieldWriteComponent, WriteMultiSelectListFieldComponent]) {
+    for (const child of fixture.debugElement.queryAll(By.directive(component))) {
+      child.injector.get(ChangeDetectorRef).markForCheck();
+    }
+  }
   fixture.detectChanges();
   await fixture.whenStable();
 }
@@ -293,11 +298,11 @@ describe('Fixed-choice writer editing contracts', () => {
     const answer = host.form.controls.answer;
     const decision = host.form.controls.decision;
     const old = input(fixture, 'primary_decision-b');
-    host.showScalars = false;
+    fixture.componentRef.setInput('showScalars', false);
     await render(fixture);
     expect(old.isConnected).toBe(false);
     await click(fixture, 'other_decision-a');
-    host.showScalars = true;
+    fixture.componentRef.setInput('showScalars', true);
     await render(fixture);
     expect(host.form.controls.answer).toBe(answer);
     expect(host.form.controls.decision).toBe(decision);

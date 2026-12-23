@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, forwardRef, Input, Optional } from '@angular/core';
 import { ControlValueAccessor, FormControl, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 
 @Component({
@@ -27,6 +27,8 @@ import { ControlValueAccessor, FormControl, NG_VALIDATORS, NG_VALUE_ACCESSOR, Va
   standalone: false
 })
 export class MoneyGbpInputComponent implements ControlValueAccessor, Validator {
+
+  public constructor(@Optional() private readonly changeDetectorRef: ChangeDetectorRef = null) { }
 
   private static readonly PATTERN_REGEXP = new RegExp('^-?\\d*(\\.\\d{0,2})?$');
 
@@ -80,6 +82,7 @@ export class MoneyGbpInputComponent implements ControlValueAccessor, Validator {
     if (obj === null || obj === undefined || obj === '') {
       this.rawValue = obj;
       this.displayValue = null;
+      this.changeDetectorRef?.markForCheck();
       return;
     }
     if (!obj) return;
@@ -87,6 +90,7 @@ export class MoneyGbpInputComponent implements ControlValueAccessor, Validator {
     // Decimal models retain their existing display contract.
     if (obj.includes('.')) {
       this.displayValue = obj;
+      this.changeDetectorRef?.markForCheck();
       return;
     }
     const negative = obj.startsWith('-');
@@ -94,6 +98,7 @@ export class MoneyGbpInputComponent implements ControlValueAccessor, Validator {
     const integerPart = digits.slice(0, -2) || '0';
     const decimalPart = digits.slice(-2).padStart(2, '0');
     this.displayValue = [negative ? '-' + integerPart : integerPart, decimalPart].join('.');
+    this.changeDetectorRef?.markForCheck();
   }
 
   // Preserve the Toolkit ControlValueAccessor signature.
@@ -112,6 +117,7 @@ export class MoneyGbpInputComponent implements ControlValueAccessor, Validator {
 
   public setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
+    this.changeDetectorRef?.markForCheck();
   }
 
   public validate(control: FormControl): ValidationErrors {

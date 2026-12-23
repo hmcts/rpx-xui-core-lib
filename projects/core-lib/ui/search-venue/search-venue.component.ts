@@ -1,4 +1,4 @@
-import { AfterContentInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterContentInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable, of, Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep.js';
@@ -36,7 +36,8 @@ export class SearchVenueComponent implements OnInit, OnDestroy, AfterContentInit
   private latestSearchTerm = '';
   private searchGeneration = 0;
 
-  constructor(private readonly locationService: LocationService, formBuilder: FormBuilder) {
+  constructor(private readonly locationService: LocationService, formBuilder: FormBuilder,
+    private readonly cdRef: ChangeDetectorRef) {
     this.findLocationFormGroup = formBuilder.group({
       findLocationFormControl: [''],
       locationSelectedFormControl: [null],
@@ -65,6 +66,7 @@ export class SearchVenueComponent implements OnInit, OnDestroy, AfterContentInit
         this.searchRequests$.next(null);
         this.searchInProgress = false;
         this.showAutocomplete = false;
+        this.cdRef.markForCheck();
       });
     }
     this.keyUpSubject$.pipe(
@@ -72,7 +74,10 @@ export class SearchVenueComponent implements OnInit, OnDestroy, AfterContentInit
       debounceTime(500),
       takeUntil(this.destroy$),
     ).subscribe(({ value, generation }) => {
-      if (generation === this.searchGeneration) this.search(value);
+      if (generation === this.searchGeneration) {
+        this.search(value);
+        this.cdRef.markForCheck();
+      }
     });
     this.searchRequests$.pipe(
       switchMap(term => term
@@ -92,6 +97,7 @@ export class SearchVenueComponent implements OnInit, OnDestroy, AfterContentInit
         this.showAutocomplete = false;
       }
       this.searchInProgress = false;
+      this.cdRef.markForCheck();
     });
   }
 

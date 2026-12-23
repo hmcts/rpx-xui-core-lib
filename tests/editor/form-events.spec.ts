@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FormArray } from '@angular/forms';
+import type { ChangeDetectorRef } from '@angular/core';
 import { WriteTextFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/text/write-text-field.component';
 import { WriteTextAreaFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/text-area/write-text-area-field.component';
 import { WriteMultiSelectListFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component';
@@ -33,7 +34,8 @@ describe('Editor form events', () => {
     expect(scrollTop).toHaveBeenCalledWith(45);
   });
   it('adds and removes a selected checkbox value', () => {
-    const component = new WriteMultiSelectListFieldComponent();
+    const changeDetector = { markForCheck: vi.fn() } as unknown as ChangeDetectorRef;
+    const component = new WriteMultiSelectListFieldComponent(changeDetector);
     component.checkboxes = new FormArray([]);
     const event = { target: { value: 'option' } } as unknown as Event;
     component.onCheckChange(event);

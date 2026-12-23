@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CommonModule } from '@angular/common';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
@@ -36,6 +36,7 @@ describe('Linked cases display migration contract', () => {
     fixture.componentInstance.isServerJurisdictionError = false;
     fixture.componentInstance.isServerReasonCodeError = true;
     fixture.changeDetectorRef.markForCheck();
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('a.govuk-link'));

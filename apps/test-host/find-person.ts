@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
 import { provideHttpClient, withInterceptors, type HttpInterceptorFn } from '@angular/common/http';
-import { Component, importProvidersFrom, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, importProvidersFrom, signal } from '@angular/core';
 import { FormGroup, type FormControl } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { of, Subject, tap } from 'rxjs';
@@ -70,7 +70,8 @@ window.personHarness = { count: () => pending.length, answer: (index, people) =>
   </main> }`
 })
 class FindPersonGallery {
-  constructor(public translation: RpxTranslationService, private readonly findPersonService: FindAPersonService) {}
+  constructor(public translation: RpxTranslationService, private readonly findPersonService: FindAPersonService,
+    private readonly changeDetectorRef: ChangeDetectorRef) {}
   readonly caseworkerServiceMode = caseworkerServiceMode;
   caseworkerState = 'idle';
   caseworkerResults: Person[] = [];
@@ -92,9 +93,15 @@ class FindPersonGallery {
     const groups: FormGroup[] = [this.first, this.second, this.third, this.fourth];
     for (const group of groups) group.get("findPersonControl")?.setErrors({ required: true });
   }
-  markErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors({ error: "Example error" }); }
+  markErrors() {
+    for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors({ error: "Example error" });
+    this.changeDetectorRef.detectChanges();
+  }
   submitPersonForm() { if (!this.selectedPerson) this.first.setErrors({ error: 'Choose a demo person' }); }
-  clearErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors(null); }
+  clearErrors() {
+    for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors(null);
+    this.changeDetectorRef.detectChanges();
+  }
   focusLegacyPersonField() { document.getElementById('inputSelectPerson')?.focus(); }
   readonly allRolesMode = allRolesMode;
   readonly caseworkerLookupCompleted = caseworkerLookupCompleted;
@@ -121,10 +128,12 @@ class FindPersonGallery {
       next: (people) => {
         this.caseworkerResults = people;
         this.caseworkerState = 'ready';
+        this.changeDetectorRef.markForCheck();
       },
       error: () => {
         this.caseworkerResults = [];
         this.caseworkerState = 'error';
+        this.changeDetectorRef.markForCheck();
       }
     });
   }

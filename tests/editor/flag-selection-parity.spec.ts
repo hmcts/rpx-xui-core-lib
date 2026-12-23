@@ -1,10 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { ChangeDetectorRef } from '@angular/core';
+import { ComponentFixture } from '@angular/core/testing';
 import {
   CaseFlagFormFields, SearchLanguageInterpreterErrorMessage, SelectFlagTypeErrorMessage
 } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
 import { RefdataCaseFlagType } from '../../projects/core-lib/case/editor-source/lib/shared/services/case-flag/refdata-case-flag-type.enum';
 import { createFlagSelectionEventHost, createFlagSelectionHost, createInterpreterHost, typeInterpreterSearch } from './flag-selection-parity-host';
+
+function refresh(fixture: ComponentFixture<unknown>): void {
+  fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+  fixture.detectChanges();
+}
 
 describe('Case flag selection parity', () => {
   it('emits parent state and optional-comment decisions for eligible selected flags', async () => {
@@ -88,6 +95,9 @@ describe('Case flag selection parity', () => {
       const error = host.fixture.nativeElement.querySelector('#flag-type-not-selected-error-message') as HTMLElement;
       expect(error).not.toBeNull();
       expect(error.textContent).toContain(SelectFlagTypeErrorMessage.FLAG_TYPE_NOT_SELECTED);
+      expect(host.fixture.componentInstance.lastFlagState?.errorMessages).toContainEqual(expect.objectContaining({
+        description: SelectFlagTypeErrorMessage.FLAG_TYPE_NOT_SELECTED
+      }));
     } finally {
       host.fixture.destroy();
     }
@@ -106,6 +116,9 @@ describe('Case flag selection parity', () => {
       const error = host.fixture.nativeElement.querySelector('#flag-type-error-message') as HTMLElement;
       expect(error).not.toBeNull();
       expect(error.textContent).toContain(SelectFlagTypeErrorMessage.FLAG_TYPE_NOT_ENTERED);
+      expect(host.fixture.componentInstance.lastFlagState?.errorMessages).toContainEqual(expect.objectContaining({
+        fieldId: 'other-flag-type-description', description: SelectFlagTypeErrorMessage.FLAG_TYPE_NOT_ENTERED
+      }));
     } finally {
       host.fixture.destroy();
     }
@@ -250,27 +263,27 @@ describe('Case flag interpreter parity', () => {
     expect(title.textContent).toContain('Language Interpreter');
 
     host.language.next('cy');
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     expect(title.textContent).toContain('Cyfieithydd');
 
     host.component.flagType.name_cy = null;
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     expect(title.textContent).toContain('Language Interpreter');
 
     host.language.next('en');
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     host.component.flagType.name = null;
     host.component.flagType.name_cy = 'Cyfieithydd';
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     expect(title.textContent).toContain('Cyfieithydd');
 
     host.component.flagType.name = 'Language Interpreter';
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     host.language.next('en');
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     expect(title.textContent).toContain('Language Interpreter');
     host.language.next('cy');
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     expect(title.textContent).toContain('Cyfieithydd');
     host.fixture.destroy();
   });
@@ -278,7 +291,7 @@ describe('Case flag interpreter parity', () => {
   it('renders an error when no interpreter language is selected', async () => {
     const host = await createInterpreterHost({ languages });
     host.component.onNext();
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     expect(host.fixture.nativeElement.querySelector('#language-not-selected-error-message')?.textContent)
       .toContain(SearchLanguageInterpreterErrorMessage.LANGUAGE_NOT_ENTERED);
     expect(host.component.errorMessages).toEqual([expect.objectContaining({ fieldId: 'languageSearchTerm' })]);
@@ -293,7 +306,7 @@ describe('Case flag interpreter parity', () => {
     expect(host.fixture.nativeElement.querySelector('#manual-language-entry')).not.toBeNull();
 
     host.component.onNext();
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     expect(host.fixture.nativeElement.querySelector('#language-not-entered-error-message')?.textContent)
       .toContain(SearchLanguageInterpreterErrorMessage.LANGUAGE_NOT_ENTERED);
     expect(host.fixture.nativeElement.querySelector('#language-not-selected-error-message')).toBeNull();
@@ -302,7 +315,7 @@ describe('Case flag interpreter parity', () => {
     manual.value = 'x'.repeat(81);
     manual.dispatchEvent(new Event('input'));
     host.component.onNext();
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     expect(host.fixture.nativeElement.querySelector('#language-char-limit-error-message')?.textContent)
       .toContain(SearchLanguageInterpreterErrorMessage.LANGUAGE_CHAR_LIMIT_EXCEEDED);
     expect(host.fixture.nativeElement.querySelector('#language-not-selected-error-message')).toBeNull();
@@ -310,7 +323,7 @@ describe('Case flag interpreter parity', () => {
     manual.value = 'x'.repeat(80);
     manual.dispatchEvent(new Event('input'));
     host.component.onNext();
-    host.fixture.changeDetectorRef.detectChanges();
+    refresh(host.fixture);
     expect(host.component.errorMessages).toHaveLength(0);
     expect(host.fixture.nativeElement.querySelector('#language-not-selected-error-message')).toBeNull();
     expect(host.fixture.nativeElement.querySelector('#language-not-entered-error-message')).toBeNull();

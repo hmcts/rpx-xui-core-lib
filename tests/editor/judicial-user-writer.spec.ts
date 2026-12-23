@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -51,7 +51,7 @@ function judicialField(): CaseField {
   `
 })
 class JudicialHost {
-  visible = true;
+  @Input() visible = true;
   field = judicialField();
   form = new FormGroup<Record<string, AbstractControl>>({ safe: new FormControl('Cadw’r testun') });
   parent?: FormGroup;
@@ -74,6 +74,9 @@ interface Options {
 }
 function render(fixture: ComponentFixture<JudicialHost>): void {
   fixture.changeDetectorRef.markForCheck();
+  for (const child of fixture.debugElement.queryAll(By.directive(WriteJudicialUserFieldComponent))) {
+    child.injector.get(ChangeDetectorRef).markForCheck();
+  }
   fixture.detectChanges();
 }
 async function mount(options: Options = {}) {
@@ -519,7 +522,7 @@ describe('Judicial writer real control lifecycle', () => {
     expect(h.reference.getHmctsServiceDetailsByCaseType).toHaveBeenCalledWith('ViewedCase');
     expect(request.service).toBe('CASE-SERVICE');
     const old = h.writer();
-    h.fixture.componentInstance.visible = false;
+    h.fixture.componentRef.setInput('visible', false);
     render(h.fixture);
     expect(h.selected.observed).toBe(false);
     expect(h.caseView.observed).toBe(false);
@@ -546,9 +549,9 @@ describe('Judicial writer real control lifecycle', () => {
   it('replaces the auxiliary control on remount and ignores changes to the removed control', async () => {
     const h = await mount();
     const old = h.writer().judicialUserControl;
-    h.fixture.componentInstance.visible = false;
+    h.fixture.componentRef.setInput('visible', false);
     render(h.fixture);
-    h.fixture.componentInstance.visible = true;
+    h.fixture.componentRef.setInput('visible', true);
     render(h.fixture);
     expect(h.writer().judicialUserControl).not.toBe(old);
     expect(h.fixture.componentInstance.form.controls.Judge_judicialUserControl).toBe(h.writer().judicialUserControl);

@@ -15,7 +15,7 @@
     </tr>
   </thead>
   <tbody class="govuk-table__body">
-    <ng-container *ngFor="let c of cases | paginate: { itemsPerPage: pageSize, currentPage: currentPageNo, totalItems: totalResultsCount };  index as i">
+    <ng-container *ngFor="let c of cases | paginate: { id: paginationId, itemsPerPage: pageSize, currentPage: currentPageNo, totalItems: totalResultsCount };  index as i">
       <tr data-selector="table-row" class="govuk-table__row">
         <td data-selector="table-header" class="govuk-table__header" *ngIf="selectionEnabled">
           <label class="govuk-checkboxes__item">
@@ -47,6 +47,6 @@
     </ng-container>
   </tbody>
 </table>
-<ccd-pagination *ngIf="totalResultsCount > pageSize"
+<ccd-pagination *ngIf="totalResultsCount > pageSize" [id]="paginationId"
   (pageChange)="goToPage($event)"
 ></ccd-pagination>

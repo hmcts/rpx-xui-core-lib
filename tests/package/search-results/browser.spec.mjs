@@ -10,7 +10,10 @@ const metadataPath = '/fixture/data/caseworkers/:uid/jurisdictions/TEST/case-typ
 const params = [['case.party', "O'Neill"], ['page', '2'], ['state', 'Open'], ['view', 'WORKBASKET']];
 
 /** @param {import('@playwright/test').Locator} locator */
-const outputJson = locator => expect.poll(async () => JSON.parse((await locator.textContent()) ?? 'null'));
+const outputJson = locator => expect.poll(async () => {
+  const value = (await locator.textContent())?.trim();
+  return value ? JSON.parse(value) : null;
+});
 
 test.beforeEach(async ({ page, baseURL }) => {
   await page.context().route('**/*', route => new URL(route.request().url()).origin === baseURL
@@ -49,6 +52,7 @@ test('installed Case list retains keyboard selection, consumer sorting and pagin
   const ascending = { ...descending, order: 0 };
   await outputJson(events).toEqual([descending, ascending]);
   await page.getByRole('button', { name: 'Reset list sort' }).click();
+  await outputJson(page.getByTestId('consumer-sort')).toEqual({ column: null, order: null, type: null });
   await expect.poll(() => result.getByRole('columnheader', { name: /Party/ }).getAttribute('aria-sort')).toBeNull();
   await sort.press('Enter');
   await outputJson(events).toEqual([descending, ascending, descending]);

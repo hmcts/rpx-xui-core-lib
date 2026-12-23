@@ -6,15 +6,15 @@ import { test } from 'node:test';
 import { chromium } from '@playwright/test';
 
 const require = createRequire(import.meta.url);
-const mermaid = createRequire(require.resolve('mermaid'));
+const dompurifyPath = require.resolve('dompurify');
 
-test('Mermaid sanitizer does not reconstruct a template expression when sanitized HTML is reparsed', async () => {
+test('Core DOMPurify does not reconstruct a template expression when sanitized HTML is reparsed', async () => {
   const browser = await chromium.launch();
   const context = await browser.newContext();
   await context.tracing.start({ snapshots: true, sources: true });
   try {
     const page = await context.newPage();
-    await page.addScriptTag({ path: join(dirname(mermaid.resolve('dompurify')), 'purify.js') });
+    await page.addScriptTag({ path: join(dirname(dompurifyPath), 'purify.js') });
     const result = await page.evaluate(() => {
       const purifier = Reflect.get(window, 'DOMPurify');
       const clean = purifier.sanitize('<form><div>{</form><form>{syntheticMarker}</form>}', { SAFE_FOR_TEMPLATES: true });

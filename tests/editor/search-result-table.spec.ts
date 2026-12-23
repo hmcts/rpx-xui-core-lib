@@ -168,6 +168,10 @@ describe('Search result table accessibility', () => {
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     await fixture.whenStable();
+    fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).injector.get(ChangeDetectorRef).markForCheck();
+    for (const writer of fixture.debugElement.queryAll(By.directive(FieldWriteComponent))) {
+      writer.injector.get(ChangeDetectorRef).markForCheck();
+    }
     fixture.detectChanges();
 
     const coreFilters = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
@@ -201,6 +205,10 @@ describe('Search result table accessibility', () => {
     }, { timeout: 1000 });
     await vi.waitFor(() => expect(conditionalControl.caseField?.hidden).toBe(false), { timeout: 1000 });
     fixture.changeDetectorRef.markForCheck();
+    fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).injector.get(ChangeDetectorRef).markForCheck();
+    for (const writer of fixture.debugElement.queryAll(By.directive(FieldWriteComponent))) {
+      writer.injector.get(ChangeDetectorRef).markForCheck();
+    }
     fixture.detectChanges();
     await fixture.whenStable();
     expect(conditionalField.hidden).toBe(false);
@@ -607,6 +615,9 @@ describe('Search result field rendering', () => {
       const request = http.expectOne('/activity/cases/' + shareable + ',' + locked + '/activity');
       expect(request.request.method).toBe('GET');
       request.flush([{ caseId: locked, viewers: [{ forename: 'Example', surname: 'Reader' }], editors: [], unknownViewers: 0, unknownEditors: 0 }]);
+      for (const activityView of table.queryAll(By.css('ccd-activity'))) {
+        activityView.injector.get(ChangeDetectorRef).markForCheck();
+      }
       table.injector.get(ChangeDetectorRef).detectChanges();
       const rows = root.querySelectorAll('tbody > tr');
       expect(rows[0].querySelector('ccd-activity-icon')).toBeNull();

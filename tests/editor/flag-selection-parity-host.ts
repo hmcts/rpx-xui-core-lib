@@ -11,6 +11,7 @@ import { FlagFieldDisplayPipe } from '../../projects/core-lib/case/flags-read/li
 import { LanguageInterpreterDisplayPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/pipes/language-interpreter-display.pipe';
 import { SearchLanguageInterpreterComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component';
 import { SelectFlagTypeComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component';
+import type { CaseFlagState } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/domain';
 import { CaseFlagRefdataService, MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services';
 
 @Pipe({ name: 'rpxTranslate', standalone: false })
@@ -23,11 +24,13 @@ export type FlagParityLocale = 'en' | 'cy';
 @Component({
   standalone: false,
   template: `<ccd-select-flag-type #selection [formGroup]="formGroup" [jurisdiction]="'TEST'"
-      [caseTypeId]="'case-type'" [hmctsServiceId]="'service-1'" [selectedFlagsLocation]="selectedFlagsLocation">
+      [caseTypeId]="'case-type'" [hmctsServiceId]="'service-1'" (caseFlagStateEmitter)="lastFlagState = $event"
+      [selectedFlagsLocation]="selectedFlagsLocation">
     </ccd-select-flag-type>
     <button id="continue-flag-selection" type="button" (click)="selection.next()">Continue</button>`
 })
 class FlagSelectionEventHost {
+  public lastFlagState?: CaseFlagState;
   public formGroup = new FormGroup({});
   public selectedFlagsLocation = { flags: { flagsCaseFieldId: 'partyFlags' } } as never;
 }

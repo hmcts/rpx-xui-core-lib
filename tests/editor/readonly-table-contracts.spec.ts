@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { By } from '@angular/platform-browser';
@@ -53,6 +54,9 @@ async function mount(definition = tableField(), searchResolver = false) {
 
 async function render(fixture: ComponentFixture<ReadComplexFieldCollectionTableComponent>) {
   fixture.changeDetectorRef.markForCheck();
+  for (const reader of fixture.debugElement.queryAll(By.directive(FieldReadComponent))) {
+    reader.injector.get(ChangeDetectorRef).markForCheck();
+  }
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();

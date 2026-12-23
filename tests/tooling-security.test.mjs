@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { mkdtemp, mkdir, readFile, readdir, writeFile, rm } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { createRequire, findPackageJSON } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { pathToFileURL } from 'node:url';
 import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 
@@ -16,12 +15,8 @@ const configArray = createRequire(eslint.resolve('@eslint/config-array'));
 const typescriptEslint = createRequire(require.resolve('typescript-eslint'));
 const estree = createRequire(typescriptEslint.resolve('@typescript-eslint/typescript-estree'));
 const cli = createRequire(require.resolve('@angular/cli/package.json'));
-const pacote = createRequire(cli.resolve('pacote'));
-const packageJson = createRequire(pacote.resolve('@npmcli/package-json'));
-const packlist = createRequire(pacote.resolve('npm-packlist'));
-const ignoreWalk = createRequire(packlist.resolve('ignore-walk'));
-const tuf = createRequire(require.resolve('@tufjs/models'));
-const { glob } = packageJson('glob');
+const nodeWorkspace = createRequire(new URL('../projects/core-lib/node/package.json', import.meta.url));
+const { glob } = createRequire(nodeWorkspace.resolve('jest-config'))('glob');
 const { Minimatch, minimatch } = eslint('minimatch');
 
 async function fixture(/** @type {import('node:test').TestContext} */ t) {
@@ -45,18 +40,11 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'vite@npm:7.3.7': 'npm:vite@7.3.8',
     'engine.io-client@npm:6.6.8/ws': '8.23.4',
     '@vitest/browser@npm:4.1.12/ws': '8.23.4',
-    '@hmcts/media-viewer@npm:4.2.50': 'patch:@hmcts/media-viewer@npm%3A4.2.50#~/.yarn/patches/hmcts-media-viewer-4.2.50-date-pipe-types.patch',
-    '@ngxmc/datetime-picker@npm:20.1.0': 'patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-core-lifecycle.patch',
-    'ng-packagr@npm:20.3.2': 'patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch',
     'eslint@npm:10.17.0/minimatch': '11.0.22',
     '@eslint/config-array@npm:0.23.7/minimatch': '11.0.22',
     '@typescript-eslint/typescript-estree@npm:8.77.0/minimatch': '11.0.22',
     'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.2',
-    'ngx-editor@npm:19.0.0-beta.1/prosemirror-history': '1.5.3',
-    '@npmcli/package-json@npm:7.0.5/glob': '14.0.9',
-    'cacache@npm:20.0.4/glob': '14.0.9',
-    'ignore-walk@npm:8.0.0/minimatch': '11.0.22',
-    '@tufjs/models@npm:4.1.0/minimatch': '11.0.22',
+    '@hmcts/media-viewer@npm:4.2.50-upgrade-angular-22.0': 'patch:@hmcts/media-viewer@npm%3A4.2.50-upgrade-angular-22.0#~/.yarn/patches/hmcts-media-viewer-4.2.50-angular22-pdf-worker.patch',
     'glob@npm:^7.1.3': '14.0.9',
     'glob@npm:^7.1.4': '14.0.9',
     'glob@npm:^7.2.3': '14.0.9',
@@ -67,12 +55,11 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'test-exclude@npm:7.0.2/glob': '14.0.9',
     'test-exclude@npm:7.0.2/minimatch': '11.0.22',
     'jest-config@npm:30.5.2/deepmerge': 'npm:@shivammathur/deepmerge@4.3.2',
-    'ngx-markdown@npm:20.1.0/katex': '0.19.1',
-    'mermaid@npm:11.17.2/katex': '0.19.1',
     'exceljs@npm:4.4.0/uuid': '11.1.1',
     'exceljs@npm:4.4.0/unzipper': '0.12.5',
-    'beasties@npm:0.3.5': 'npm:beasties@0.5.7',
-    '@modelcontextprotocol/sdk@npm:1.32.1/hono': '4.13.28',
+    'beasties@npm:0.5.5': 'npm:beasties@0.5.7',
+    '@oxc-parser/binding-wasm32-wasi@npm:0.158.0/@emnapi/core': '2.0.0-beta.2',
+    '@oxc-parser/binding-wasm32-wasi@npm:0.158.0/@emnapi/runtime': '2.0.0-beta.2',
     // Keep the patched body-parser floor scoped to the tested Express 5.3 server cohort.
     'express@npm:5.3.0/body-parser': '^2.4.0',
     // Angular's persistent compiler cache crashes with LMDB 3.4.2 on macOS arm64 under Node 24.
@@ -85,26 +72,45 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     '@lmdb/lmdb-win32-arm64': '3.5.12',
     '@lmdb/lmdb-win32-x64': '3.5.12',
   });
-  const angularBuild = createRequire(require.resolve('@angular/build/package.json'));
+  const angularBuildPackage = require.resolve('@angular/build/package.json');
+  const angularBuild = createRequire(angularBuildPackage);
+  assert.equal(require('@angular/build/package.json').version, '22.3.2');
+  assert.equal(require('@angular/cli/package.json').version, '22.3.2');
+  assert.equal(require('ng-packagr/package.json').version, '22.3.0');
+  assert.equal(require('ngx-markdown/package.json').version, '22.1.1');
+  assert.equal(require('marked/package.json').version, '18.4.4');
   for (const parent of [angularBuild, cli]) assert.equal(parent('semver/package.json').version, '7.8.6');
-  for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.22');
+  for (const parent of [eslint, configArray, estree]) assert.equal(parent('minimatch/package.json').version, '11.0.22');
   const htmlParser = createRequire(require.resolve('node-html-parser'));
-  const beasties = createRequire(require.resolve('beasties'));
   assert.equal(require('../node_modules/node-html-parser/package.json').version, '9.0.22');
-  assert.equal(require('../node_modules/beasties/package.json').version, '0.5.7');
   assert.equal(require('../node_modules/domutils/package.json').version, '4.1.2');
-  assert.equal(require('../node_modules/hono/package.json').version, '4.13.28');
   assert.equal(htmlParser('css-what/package.json').version, '8.1.0');
+  const beasties = createRequire(angularBuild.resolve('beasties'));
+  const beastiesPackage = findPackageJSON('beasties', angularBuildPackage);
+  assert.ok(beastiesPackage);
+  assert.equal(JSON.parse(fs.readFileSync(beastiesPackage, 'utf8')).version, '0.5.7');
   assert.equal(beasties('css-what/package.json').version, '8.1.0');
   assert.equal(createRequire(beasties.resolve('css-select'))('css-what/package.json').version, '8.1.0');
-  assert.equal(require(pacote.resolve('tar/package.json')).version, '8.1.12');
-  assert.equal(packageJson('glob/package.json').version, '14.0.9');
-  const cache = createRequire(pacote.resolve('cacache'));
-  assert.equal(cache('glob/package.json').version, '14.0.9');
-  const runScript = createRequire(pacote.resolve('@npmcli/run-script'));
-  const scriptPackageJson = createRequire(runScript.resolve('@npmcli/package-json'));
-  assert.equal(scriptPackageJson('glob/package.json').version, '14.0.9');
-  const nodeWorkspace = createRequire(new URL('../projects/core-lib/node/package.json', import.meta.url));
+  const lock = require('js-yaml').load(fs.readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8'));
+  for (const absent of ['pacote', 'npm-packlist', 'cacache', 'ignore-walk', '@npmcli/package-json', '@tufjs/models', 'mermaid', 'hono']) {
+    assert.equal(Object.keys(lock).some(descriptor => descriptor.startsWith(`${absent}@`)), false, `${absent} has no reviewed Angular 22 parent`);
+  }
+  assert.equal(lock['css-what@npm:^8.0.0'].version, '8.1.0');
+  assert.equal(lock['@angular/build@npm:22.3.2'].dependencies.beasties, 'npm:0.5.5');
+  const oxcWasi = lock['@oxc-parser/binding-wasm32-wasi@npm:0.158.0'];
+  const wasmRuntime = lock['@napi-rs/wasm-runtime@npm:~1.2.7'];
+  const semver = require('semver');
+  for (const name of ['@emnapi/core', '@emnapi/runtime']) {
+    const selection = manifest.resolutions[`@oxc-parser/binding-wasm32-wasi@npm:0.158.0/${name}`];
+    assert.equal(oxcWasi.dependencies[name], 'npm:2.0.0-alpha.6');
+    assert.equal(lock[`${name}@npm:${selection}`].version, '2.0.0-beta.2');
+    assert.equal(lock[`${name}@npm:2.0.0-alpha.6`], undefined);
+    assert.ok(semver.satisfies(selection, wasmRuntime.peerDependencies[name]), `${name} must satisfy the installed WASI runtime`);
+  }
+  assert.equal(require('katex/package.json').version, '0.18.11');
+  assert.equal(manifest.devDependencies['marked-katex-extension'], '5.1.13');
+  assert.equal(require('tar/package.json').version, '8.1.12');
+  assert.equal(createRequire(nodeWorkspace.resolve('jest-config'))('glob/package.json').version, '14.0.9');
   for (const parent of ['@jest/reporters', 'jest-config', 'jest-runtime', 'test-exclude']) {
     assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '14.0.9');
   }
@@ -202,89 +208,6 @@ test('the TypeScript project service retains its allowed-file glob boundary', as
   assert.throws(() => parser.parseForESLint(code, { ...options, filePath: join(root, 'outside.ts') }), /not found by the project service|allowDefaultProject/);
 });
 
-test('npm package preparation still discovers native builds, README, binaries and manuals', async t => {
-  const root = await fixture(t);
-  for (const path of ['bin', 'man']) await mkdir(join(root, path));
-  for (const [path, content] of Object.entries({
-    'package.json': JSON.stringify({ name: 'public-fixture', version: '1.0.0', directories: { bin: 'bin', man: 'man' } }),
-    'binding.gyp': '{}', 'README.md': '# Public fixture\n', 'bin/cli.js': '', 'man/fixture.1': '',
-  })) await writeFile(join(root, path), content);
-  const prepared = await pacote('@npmcli/package-json').prepare(root);
-  assert.equal(prepared.content.scripts.install, 'node-gyp rebuild');
-  assert.equal(prepared.content.readme, '# Public fixture\n');
-  assert.equal(prepared.content.readmeFilename, 'README.md');
-  assert.deepEqual(prepared.content.bin, { 'cli.js': 'bin/cli.js' });
-  assert.deepEqual(prepared.content.man, ['man/fixture.1']);
-});
-
-test('cacache verifies and removes only its own indexed and content cache trees', async t => {
-  const root = await fixture(t);
-  const cache = join(root, 'cache store');
-  const sibling = join(root, 'cache store-sibling');
-  await mkdir(sibling);
-  await writeFile(join(sibling, 'sentinel'), 'outside cache');
-  const cacheRequire = createRequire(pacote.resolve('cacache'));
-  assert.equal(cacheRequire('glob/package.json').version, '14.0.9');
-  const cacache = pacote('cacache');
-  const kept = await cacache.put(cache, 'retained', 'retained content');
-  const orphan = await cacache.put(cache, 'removed', 'orphan content');
-  assert.equal((await cacache.get(cache, 'retained')).data.toString(), 'retained content');
-  await cacache.rm.entry(cache, 'removed');
-  await writeFile(join(cache, 'keep.txt'), 'inside cache');
-  const stats = await cacache.verify(cache);
-  assert.equal(stats.verifiedContent, 1);
-  assert.equal(stats.reclaimedCount, 1);
-  assert.equal(stats.totalEntries, 1);
-  assert.deepEqual(Object.keys(await cacache.ls(cache)), ['retained']);
-  assert.equal((await cacache.get.byDigest(cache, kept)).toString(), 'retained content');
-  assert.equal(await cacache.get.hasContent(cache, orphan), false);
-  const content = await readdir(join(cache, 'content-v2'), { recursive: true, withFileTypes: true });
-  assert.equal(content.filter(entry => entry.isFile()).length, 1);
-  await cacache.rm.all(cache);
-  assert.deepEqual((await readdir(cache)).sort(), ['_lastverified', 'keep.txt']);
-  assert.deepEqual(await cacache.ls(cache), {});
-  await assert.rejects(cacache.get(cache, 'retained'), { code: 'ENOENT' });
-  assert.equal(await readFile(join(cache, 'keep.txt'), 'utf8'), 'inside cache');
-  assert.equal(await readFile(join(sibling, 'sentinel'), 'utf8'), 'outside cache');
-});
-
-test('ignore-walk and npm-packlist preserve nested ignores, negation, dotfiles and directory boundaries', async t => {
-  const root = await fixture(t);
-  for (const path of ['src', 'secret', 'secretary']) await mkdir(join(root, path));
-  const manifest = { name: 'public-package-fixture', version: '1.0.0' };
-  for (const [path, content] of Object.entries({
-    'package.json': JSON.stringify(manifest),
-    '.npmignore': '.npmignore\n*.log\nsecret/**\n!secret/kept.txt\n',
-    'src/.npmignore': '*.tmp\n!keep.tmp\n',
-    '.hidden.txt': '', 'src/.hidden.txt': '', 'src/keep.tmp': '', 'src/drop.tmp': '',
-    'src/kept.js': '', 'src/drop.log': '', 'secret/kept.txt': '', 'secret/drop.txt': '', 'secretary/kept.txt': '',
-  })) await writeFile(join(root, path), content);
-  const expected = ['.hidden.txt', 'package.json', 'secret/kept.txt', 'secretary/kept.txt', 'src/.hidden.txt', 'src/keep.tmp', 'src/kept.js'];
-  assert.deepEqual((await packlist('ignore-walk')({ path: root, ignoreFiles: ['.npmignore'] })).sort(), expected);
-  assert.deepEqual((await pacote('npm-packlist')({ path: root, package: manifest, isProjectRoot: true })).sort(), expected);
-});
-
-test('TUF delegated paths retain segment boundaries and reject excessive metadata patterns', () => {
-  const { DelegatedRole } = tuf('./role.js');
-  const role = new DelegatedRole({
-    name: 'fixture-role', keyIDs: ['fixture-key'], threshold: 1, terminating: true,
-    paths: ['packages/*.{tgz,zip}', 'metadata/*.json'],
-  });
-  for (const path of ['packages/release.tgz', 'packages/release.zip', 'metadata/release.json']) assert.equal(role.isDelegatedPath(path), true, path);
-  for (const path of [
-    'packages/nested/release.tgz', 'packages-other/release.tgz', 'metadata/release.tgz',
-    'packages/.hidden.tgz', 'packages/release.tgz/', 'packages//release.tgz', 'packages/../release.tgz',
-  ]) assert.equal(role.isDelegatedPath(path), false, path);
-  const globstar = new DelegatedRole({ name: 'fixture-globstar', keyIDs: ['fixture-key'], threshold: 1, terminating: true, paths: ['packages/**'] });
-  assert.equal(globstar.isDelegatedPath('packages/release.tgz'), true);
-  assert.equal(globstar.isDelegatedPath('packages/nested/release.tgz'), false);
-  const excessive = new DelegatedRole({
-    name: 'fixture-excessive', keyIDs: ['fixture-key'], threshold: 1, terminating: true,
-    paths: ['packages/' + '*('.repeat(1200) + 'a' + ')'.repeat(1200)],
-  });
-  assert.throws(() => excessive.isDelegatedPath('packages/a'), { name: 'TypeError', message: 'pattern has too many extglobs' });
-});
-
 test('reviewed minimatch APIs preserve matching and reject excessive optimization work', () => {
   for (const [path, pattern, options, expected] of /** @type {[string, string, object, boolean][]} */ ([
     ['src/nested/.hidden.ts', '**/*.ts', { dot: true }, true],
@@ -368,23 +291,6 @@ test('Jest config merging keeps normal merge contracts and rejects prototype key
   }
 });
 
-
-test('reviewed markdown parents retain KaTeX rendering and auto-render APIs', async () => {
-  const markdown = createRequire(require.resolve('ngx-markdown/package.json'));
-  const mermaid = createRequire(markdown.resolve('mermaid/package.json'));
-  for (const parent of [markdown, mermaid]) {
-    const katex = parent('katex');
-    assert.equal(parent('katex/package.json').version, '0.19.1');
-    assert.match(katex.renderToString('x^2 + 1', { displayMode: false, throwOnError: true, trust: false }), /class="katex"/);
-    assert.match(katex.renderToString('\\frac{1}{2}', { displayMode: true, throwOnError: true, trust: false }), /katex-display/);
-    assert.throws(() => katex.renderToString('\\frac{', { throwOnError: true, trust: false }), /parse error/i);
-    const untrusted = katex.renderToString('\\href{https://example.com}{sample}', { throwOnError: false, trust: false });
-    assert.doesNotMatch(untrusted, /<a[^>]+href=/);
-    assert.equal(typeof parent('katex/contrib/auto-render'), 'function');
-    const esm = await import(new URL('./contrib/auto-render.mjs', pathToFileURL(parent.resolve('katex'))).href);
-    assert.equal(typeof esm.default, 'function');
-  }
-});
 
 test('ExcelJS keeps extended conditional-formatting IDs and workbook round trips with UUID11', async () => {
   const viewer = createRequire(require.resolve('@hmcts/media-viewer/package.json'));

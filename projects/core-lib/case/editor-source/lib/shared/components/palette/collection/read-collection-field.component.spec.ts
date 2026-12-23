@@ -76,6 +76,7 @@ describe('ReadCollectionFieldComponent', () => {
 
   it('render values as a table with one row and one cell per value', () => {
     component.caseField.value = VALUES;
+    fixture.componentRef.setInput('caseField', component.caseField);
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
@@ -100,6 +101,7 @@ describe('ReadCollectionFieldComponent', () => {
 
   it('should NOT render anything when value is undefined', () => {
     component.caseField.value = undefined;
+    fixture.componentRef.setInput('caseField', component.caseField);
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
@@ -108,6 +110,7 @@ describe('ReadCollectionFieldComponent', () => {
 
   it('should NOT render anything when value is null', () => {
     component.caseField.value = null;
+    fixture.componentRef.setInput('caseField', component.caseField);
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
@@ -116,6 +119,7 @@ describe('ReadCollectionFieldComponent', () => {
 
   it('should NOT render anything when value is empty array', () => {
     component.caseField.value = [];
+    fixture.componentRef.setInput('caseField', component.caseField);
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
@@ -124,6 +128,7 @@ describe('ReadCollectionFieldComponent', () => {
 
   it('renders values with indexed child identifiers', () => {
     component.caseField.value = VALUES;
+    fixture.componentRef.setInput('caseField', component.caseField);
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 

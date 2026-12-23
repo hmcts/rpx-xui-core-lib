@@ -22,7 +22,7 @@ const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/compatibil
 const manifest = fixture('prospective-package.json');
 const ledger = fixture('dependency-ledger.json');
 
-test('the release candidate declares its proposed prerelease and dual Angular peer ranges without claiming install compatibility', () => {
+test('the release candidate declares its proposed prerelease and Angular 22 peer ranges without claiming install compatibility', () => {
   const core = require('../projects/core-lib/package.json');
   assert.equal(core.name, '@hmcts/rpx-xui-core-lib');
   assert.equal(core.version, '0.1.0-alpha.1');
@@ -33,27 +33,26 @@ test('the release candidate declares its proposed prerelease and dual Angular pe
     tag: 'next'
   });
 
-  const dualRanges = {
-    '@angular/common': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
-    '@angular/core': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
-    '@angular/forms': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
-    '@angular/platform-browser': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
-    '@angular/router': ['^20.3.27 || ^22.3.0', '20.3.35', '22.3.0'],
-    '@angular/material': ['~20.2.14 || ~22.3.0', '20.2.14', '22.3.0'],
-    '@angular/cdk': ['~20.2.14 || ~22.3.0', '20.2.14', '22.3.0'],
-    '@angular/material-moment-adapter': ['~20.2.14 || ~22.3.0', '20.2.14', '22.3.0']
+  const angularPeerRanges = {
+    '@angular/common': ['^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/core': ['^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/forms': ['^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/platform-browser': ['^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/router': ['^22.3.0', '20.3.35', '22.3.0'],
+    '@angular/material': ['~22.3.0', '20.2.14', '22.3.0'],
+    '@angular/cdk': ['~22.3.0', '20.2.14', '22.3.0'],
+    '@angular/material-moment-adapter': ['~22.3.0', '20.2.14', '22.3.0']
   };
-  for (const [name, [range, angular20, angular22]] of Object.entries(dualRanges)) {
+  for (const [name, [range, angular20, angular22]] of Object.entries(angularPeerRanges)) {
     assert.equal(core.peerDependencies[name], range, `${name} must declare the proposed peer range`);
-    assert.ok(semver.satisfies(angular20, range), `${name} declared ranges must accept ${angular20}`);
+    assert.equal(semver.satisfies(angular20, range), false, `${name} must reject the prior cohort`);
     assert.ok(semver.satisfies(angular22, range), `${name} declared ranges must accept ${angular22}`);
     assert.ok(!semver.satisfies('21.0.0', range), `${name} must not imply unselected Angular 21 support`);
   }
-  assert.equal(core.peerDependencies['ngx-editor'], '>=19.0.0-beta.1 <20.0.0');
-  assert.ok(semver.satisfies('19.0.0-beta.1', core.peerDependencies['ngx-editor']));
+  assert.equal(core.peerDependencies['ngx-editor'], '19.1.1');
   assert.ok(semver.satisfies('19.1.1', core.peerDependencies['ngx-editor']));
-  assert.equal(core.peerDependencies['ngx-markdown'], '^20.1.0 || ^22.1.1');
-  assert.ok(semver.satisfies('20.1.0', core.peerDependencies['ngx-markdown']));
+  assert.equal(core.peerDependencies['ngx-markdown'], '^22.1.1');
+  assert.equal(semver.satisfies('20.1.0', core.peerDependencies['ngx-markdown']), false);
   assert.ok(semver.satisfies('22.1.1', core.peerDependencies['ngx-markdown']));
 });
 
@@ -394,6 +393,16 @@ test('current core projection resolves a Yarn patched package without changing i
   assert.equal(projection.lockedVersions['@angular/build'], '20.3.43');
 });
 
+test('current core projection resolves a dual major library dependency from one locked provider', () => {
+  const projection = compatibility.currentCoreProjection(
+    { devDependencies: { marked: '18.4.4' } },
+    { dependencies: { marked: '^16.4.2 || ^18.4.4' }, peerDependencies: {} },
+    {}, {}, { 'marked@npm:18.4.4': { version: '18.4.4' } }, {}
+  );
+  assert.equal(projection.lockedVersions.marked, '18.4.4');
+  assert.equal(projection.libraryDependencies.marked, '^16.4.2 || ^18.4.4');
+});
+
 test('the current Core projection keeps local ProseMirror selections when the library declares peers', () => {
   const dependencies = {
     'prosemirror-commands': '1.7.2',
@@ -430,13 +439,14 @@ test('source projections retain canonical UTF-16 dependency ordering', () => {
   const names = ['é-package', 'package-2', '.dot-package', 'Z-package', 'package-10', 'a-package'];
   const requested = Object.fromEntries(names.map(name => [name, '1.0.0']));
   const dependencies = { ...requested, '@angular-devkit/build-angular': '20.3.35', '@angular/cli': '20.3.35', '@angular/compiler': '20.3.35', '@angular/compiler-cli': '20.3.35', typescript: '5.9.3' };
-  const projection = sourceVerification.deriveConsumerProjection(
-    'rpx-xui-manage-organisations', 'source', { dependencies },
-    Object.fromEntries(Object.entries(dependencies).map(([name, version]) => [`${name}@npm:${version}`, { version }])),
-    { yarnPath: '.yarn/releases/yarn-4.19.0.cjs' },
-    { projects: { host: { architect: { build: { builder: '@angular-devkit/build-angular:application' } } } } },
-    { dependencies: requested, peerDependencies: {} }, {}, Buffer.from('manager')
-  );
+  const projection = sourceVerification.deriveConsumerProjection({
+    id: 'rpx-xui-manage-organisations', sha: 'source', manifest: { dependencies },
+    lock: Object.fromEntries(Object.entries(dependencies).map(([name, version]) => [`${name}@npm:${version}`, { version }])),
+    config: { yarnPath: '.yarn/releases/yarn-4.19.0.cjs' },
+    angular: { projects: { host: { architect: { build: { builder: '@angular-devkit/build-angular:application' } } } } },
+    prospective: { dependencies: requested, peerDependencies: {} }, providers: {},
+    managerBytes: Buffer.from('manager'), lockBytes: Buffer.from('lock')
+  });
   assert.deepEqual(Object.keys(projection.actual_requirements), ['.dot-package', 'Z-package', 'a-package', 'package-10', 'package-2', 'é-package']);
 });
 
@@ -508,26 +518,6 @@ test('actual host requirements retain their real conflicting versions', () => {
   assert.equal('rxjs-compat' in dependencies, false);
 });
 
-test('the Core20 synthetic host uses locked current Webapp Angular20 providers', () => {
-  const profile = fixture('profiles.json').core;
-  const dependencies = hostDependencies(manifest, profile, fixture('peer-providers.json'));
-  assert.equal(profile.cohort_source, 'rpx-xui-webapp');
-  assert.equal(profile.cohort_gitHead, '0e51f8c7938e7e799f902b23070b395eef461ff5');
-  assert.equal(dependencies['@angular/core'], '20.3.35');
-  assert.equal(dependencies['@angular/compiler'], '20.3.36');
-  assert.equal(dependencies['@angular/compiler-cli'], '20.3.36');
-  assert.equal(dependencies['@angular/cli'], '20.3.43');
-  assert.equal(profile.locked_toolchain['@angular/cli'], '20.3.43');
-  assert.equal(profile.locked_toolchain.typescript, '5.9.3');
-  assert.equal(dependencies['@angular/material'], '20.2.14');
-  assert.equal(dependencies['@ngrx/store'], '20.1.0');
-  assert.equal(dependencies['zone.js'], '0.16.2');
-  assert.equal(dependencies['ngx-editor'], '19.0.0-beta.1');
-  assert.equal(dependencies['rpx-xui-translation'], '1.2.19');
-  assert.equal('@angular/upgrade' in dependencies, false, 'The Webapp host must not receive an unprovided Core peer');
-  assert.equal(profile.lock_source_url, `https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/${profile.cohort_gitHead}/yarn.lock`);
-});
-
 test('the Core22 synthetic host uses pinned AO Angular22 providers and leaves absent Core peers absent', () => {
   const profile = fixture('profiles.json').core_angular22;
   const dependencies = hostDependencies(manifest, profile, fixture('peer-providers.json'));
@@ -544,26 +534,21 @@ test('the Core22 synthetic host uses pinned AO Angular22 providers and leaves ab
   assert.equal('@ngxmc/datetime-picker' in dependencies, false);
   assert.equal('@hmcts/media-viewer' in dependencies, false);
   assert.equal('@angular/upgrade' in dependencies, false);
-  assert.equal(fixture('profiles.json').core.locked_toolchain['@angular/compiler'], '20.3.36');
   assert.equal(profile.locked_toolchain['@angular/compiler'], '22.3.0');
 });
 
-test('the Core20 synthetic profile is projected from the independently pinned Webapp master host', () => {
+test('active release inputs exclude Angular 20 while preserving the standalone API profile', () => {
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
-  const webapp = profiles.profiles.find((entry) => entry.id === 'rpx-xui-webapp');
-  const derived = sourceVerification.deriveAngular20CoreProfile(source.sources.core, webapp);
-  assert.deepEqual(profiles.core, derived);
-  assert.deepEqual(source.profiles.core, derived);
-  assert.equal(derived.gitHead, source.sources.core.gitHead);
-  assert.equal(derived.cohort_gitHead, source.sources['rpx-xui-webapp'].gitHead);
-  assert.equal(derived.actual_requirements['@angular/core'], '20.3.35');
-  assert.equal(derived.locked_peer_versions['@angular/core'], '20.3.35');
-  assert.equal(derived.locked_toolchain['@angular/compiler'], '20.3.36');
-  assert.equal(derived.locked_toolchain['@angular/cli'], '20.3.43');
-  assert.throws(() => sourceVerification.compareSourceProjection(
-    { ...profiles.core, cohort_gitHead: 'f'.repeat(40) }, source.profiles.core, derived
-  ), /cohort_gitHead/i);
+  const active = compatibility.constructProfiles(profiles, source);
+  assert.deepEqual(active.map(({ id }) => id).sort(), ['core-angular22', 'mc-api-standalone', 'rpx-xui-approve-org', 'rpx-xui-manage-organisations', 'rpx-xui-webapp']);
+  assert.equal(profiles.core, undefined);
+  assert.equal(source.profiles.core, undefined);
+  const older = structuredClone(profiles);
+  const profile = older.profiles.find(({ id }) => id === 'rpx-xui-webapp');
+  profile.locked_peer_versions['@angular/core'] = '20.3.35';
+  source.profiles[profile.id].locked_peer_versions['@angular/core'] = '20.3.35';
+  assert.throws(() => compatibility.constructProfiles(older, source), /must use Angular 22/i);
 });
 
 test('the standalone API profile receives no undeclared UI test dependencies', () => {
@@ -572,11 +557,11 @@ test('the standalone API profile receives no undeclared UI test dependencies', (
   assert.equal('rpx-xui-translation' in dependencies, false);
   assert.equal('typescript' in dependencies, false);
   assert.equal('marked' in dependencies, false);
+  assert.equal(Object.keys(dependencies).some(name => name.startsWith('@angular/')), false);
 });
 
 test('a consumer without a locked marked dependency does not receive the synthetic markdown provider', () => {
-  const profile = fixture('profiles.json').profiles.find(entry => entry.id === 'rpx-xui-manage-organisations');
-  assert.ok(profile.actual_requirements['ngx-markdown']);
+  const profile = fixture('profiles.json').profiles.find(entry => entry.id === 'rpx-xui-approve-org');
   assert.equal('marked' in profile.locked_peer_versions, false);
   const dependencies = hostDependencies(manifest, profile, fixture('peer-providers.json'));
   assert.equal('marked' in dependencies, false);
@@ -587,7 +572,14 @@ test('an unowned prospective dependency cannot evade the closure ledger', () => 
 });
 
 function completeReport() {
-  return { candidateSourceSha: 'c'.repeat(40), candidateWorktreeClean: true, artifactSha256: 'a'.repeat(64), approvalsSha256: 'b'.repeat(64), unresolvedDecisions: [], profiles: ['core', 'core-angular22', 'rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org', 'mc-api-standalone'].map((id) => ({ id, nativeStatus: 0, immutableNativeStatus: 0, baselineNativeStatus: 0, baselineImmutableNativeStatus: 0, newPeerDiagnostics: [], cleanInstall: true, immutableInstall: true, translationIdentityRequired: true, identity: true, hostLockSource: null, lockedTelemetryVerified: null })) };
+  const profiles = compatibility.constructProfiles(fixture('profiles.json'), fixture('source-contract.json'));
+  return { candidateSourceSha: 'c'.repeat(40), candidateWorktreeClean: true, artifactSha256: 'a'.repeat(64), approvalsSha256: 'b'.repeat(64), unresolvedDecisions: [], profiles: profiles.map(profile => ({
+    id: profile.id, nativeStatus: 0, immutableNativeStatus: 0, baselineNativeStatus: 0, baselineImmutableNativeStatus: 0,
+    newPeerDiagnostics: [], cleanInstall: true, immutableInstall: true,
+    translationIdentityRequired: profile.id !== 'mc-api-standalone', identity: profile.id === 'mc-api-standalone' ? null : true,
+    hostLockSource: profile.lock_source_url ?? null, hostLockSha256: profile.lock_sha256 ?? null, hostLockVerified: Boolean(profile.lock_source_url),
+    lockedTelemetryVerified: profile.id === 'rpx-xui-webapp' ? true : null,
+  })) };
 }
 test('a completed compatibility report identifies the exact Core source commit', () => {
   const report = completeReport();
@@ -598,7 +590,7 @@ test('a completed compatibility report identifies the exact Core source commit',
   assert.throws(() => checkMatrixReport({ ...report, candidateWorktreeClean: false }), /worktree/i);
   assert.throws(() => checkMatrixReport({ ...report, candidateWorktreeClean: undefined }), /worktree/i);
 });
-test('both Core cohorts, all consumer profiles and accepted decisions are required', () => {
+test('the Core Angular 22 host, all consumer profiles and accepted decisions are required', () => {
   checkMatrixReport(completeReport());
   const reordered = completeReport();
   reordered.profiles.reverse();
@@ -607,8 +599,11 @@ test('both Core cohorts, all consumer profiles and accepted decisions are requir
   duplicated.profiles[1] = duplicated.profiles[0];
   assert.throws(() => checkMatrixReport(duplicated), /profile/);
   const missing = completeReport();
-  missing.profiles.splice(1, 1);
+  missing.profiles = missing.profiles.filter(({ id }) => id !== 'mc-api-standalone');
   assert.throws(() => checkMatrixReport(missing), /profile/);
+  const added = completeReport();
+  added.profiles.push({ ...added.profiles[0], id: 'core' });
+  assert.throws(() => checkMatrixReport(added), /profile/);
 });
 test('native failures or unresolved decisions cannot produce accepted support', () => {
   const unresolved = completeReport();
@@ -655,31 +650,44 @@ test('translation identity may be not applicable only when the profile has no tr
   checkMatrixReport(report);
   api.translationIdentityRequired = true;
   assert.throws(() => checkMatrixReport(report), /identity/);
+  api.translationIdentityRequired = false;
+  const ui = report.profiles.find(profile => profile.id === 'core-angular22');
+  ui.translationIdentityRequired = false;
+  ui.identity = null;
+  assert.throws(() => checkMatrixReport(report), /identity/);
 });
 
 test('the current MC profile preserves its declared and locked marked requirement over the provider default', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
-  assert.equal(profile.actual_requirements.marked, '^18.0.5');
-  assert.equal(profile.locked_peer_versions.marked, '18.4.4');
-  assert.equal(hostDependencies(manifest, profile, { marked: '16.4.2' }).marked, '18.4.4');
+  assert.equal(profile.actual_requirements.marked, '^18.1.0');
+  assert.equal(profile.locked_peer_versions.marked, '18.2.1');
+  assert.equal(hostDependencies(manifest, profile, { marked: '16.4.2' }).marked, '18.2.1');
 });
 
 
-test('the current MC master profile preserves telemetry, proxy, webpack and host resolution selections', () => {
+test('the Angular 22 MO profile preserves its locked Markdown provider', () => {
+  const profile = fixture('profiles.json').profiles.find(entry => entry.id === 'rpx-xui-manage-organisations');
+  assert.equal(profile.locked_peer_versions['ngx-markdown'], '22.1.1');
+  assert.equal(profile.actual_requirements.marked, '^18.1.0');
+  assert.equal(hostDependencies(manifest, profile, fixture('peer-providers.json')).marked, '18.3.0');
+});
+
+
+test('the Angular 22 MC profile preserves telemetry, proxy, webpack and host resolution selections', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
-  assert.equal(profile.gitHead, '0e51f8c7938e7e799f902b23070b395eef461ff5');
+  assert.equal(profile.gitHead, '0ce5bdef382bee2ad32362491e5a563e1955e6ac');
   assert.equal(profile.actual_requirements.applicationinsights, '^3.17.1');
   assert.equal(profile.locked_peer_versions.applicationinsights, '3.17.1');
   assert.equal(profile.actual_requirements['global-agent'], '^4.1.3');
-  assert.equal(profile.locked_peer_versions['global-agent'], '4.1.11');
+  assert.equal(profile.locked_peer_versions['global-agent'], '4.1.7');
   assert.equal(profile.locked_toolchain.webpack, '5.112.0');
   assert.equal(profile.host_resolutions['@opentelemetry/core'], undefined);
   assert.equal(profile.host_resolutions.webpack, '5.112.0');
   const dependencies = hostDependencies(manifest, profile);
   assert.equal(dependencies.applicationinsights, '3.17.1');
-  assert.equal(dependencies['global-agent'], '4.1.11');
+  assert.equal(dependencies['global-agent'], '4.1.7');
   assert.equal(dependencies.webpack, '5.112.0');
-  assert.equal(dependencies.marked, '18.4.4');
+  assert.equal(dependencies.marked, '18.2.1');
   assert.equal(profile.manager, '4.17.1');
   assert.equal(profile.install_settings.npmMinimalAgeGate, 0);
   assert.equal(profile.install_settings.enableScripts, true);
@@ -687,35 +695,41 @@ test('the current MC master profile preserves telemetry, proxy, webpack and host
   assert.equal(hostInstallSettings(profile, '/cache', '/global').enableScripts, true);
 });
 
-test('compatibility snapshots pin current source masters and the exact Core candidate', () => {
+test('compatibility snapshots pin their frozen source revisions', () => {
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
   const expectedHeads = {
     core: '85976f03837af520dcf2b6e25091802189373d7f',
-    'rpx-xui-webapp': '0e51f8c7938e7e799f902b23070b395eef461ff5',
-    'rpx-xui-manage-organisations': '865321a43f5f1043748501c8fb3c4762019ff848',
-    'rpx-xui-approve-org': 'f01ee431c0ad1d317538d1192c96ec174cff31e4',
+    'rpx-xui-webapp': '0ce5bdef382bee2ad32362491e5a563e1955e6ac',
+    'rpx-xui-manage-organisations': 'a98b218196cff12937186b3f7022cfd38ee7d667',
+    'rpx-xui-approve-org': '1de257ed5d4b77bf7489884b18107a645b5e9b19',
   };
   for (const [id, sha] of Object.entries(expectedHeads)) {
-    const profile = id === 'core' ? profiles.core : profiles.profiles.find((entry) => entry.id === id);
+    const profile = id === 'core' ? profiles.core_angular22 : profiles.profiles.find((entry) => entry.id === id);
     assert.equal(profile.gitHead, sha, `${id} profile must use its pinned source head`);
     assert.equal(source.sources[id].gitHead, sha, `${id} source hashes must bind to the same source`);
   }
   const webapp = profiles.profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   const manage = profiles.profiles.find((entry) => entry.id === 'rpx-xui-manage-organisations');
   const approve = profiles.profiles.find((entry) => entry.id === 'rpx-xui-approve-org');
-  assert.equal(webapp.actual_requirements['@angular/core'], '20.3.35');
-  assert.equal(webapp.actual_requirements['@hmcts/media-viewer'], '4.2.50');
-  assert.equal(webapp.actual_requirements['rpx-xui-translation'], '1.2.19');
-  assert.equal(manage.actual_requirements['@hmcts/media-viewer'], '4.2.50');
-  assert.equal(manage.actual_requirements['rpx-xui-translation'], '1.2.19');
-  assert.equal(approve.actual_requirements['@angular/core'], '20.3.35');
+  for (const profile of [webapp, manage, approve]) {
+    assert.equal(profile.actual_requirements['@angular/core'], '22.3.0');
+    assert.equal(profile.locked_toolchain.typescript, '6.0.3');
+    assert.equal(profile.actual_requirements['rpx-xui-translation'], '1.2.20-angular-22-upgrade');
+    assert.ok(profile.locked_peer_versions['@hmcts/rpx-xui-common-lib']);
+    assert.equal(profile.locked_peer_versions['@hmcts/rpx-xui-node-lib'], '2.30.36');
+  }
+  for (const profile of [webapp, manage]) {
+    assert.equal(profile.actual_requirements['@hmcts/media-viewer'], '4.2.50-upgrade-angular-22.0');
+    assert.equal(profile.locked_peer_versions['@hmcts/ccd-case-ui-toolkit'], '7.4.28-angular-22.4');
+  }
+  assert.equal(approve.actual_requirements['@hmcts/ccd-case-ui-toolkit'], undefined);
   assert.equal(approve.actual_requirements['ngx-editor'], '19.1.1');
 });
 
 test('standalone MC API retains declared runtime dependencies and explicit inherited-lock provenance', () => {
   const profile = fixture('profiles.json').standalone_mc_api;
-  assert.equal(profile.gitHead, '0e51f8c7938e7e799f902b23070b395eef461ff5');
+  assert.equal(profile.gitHead, '0ce5bdef382bee2ad32362491e5a563e1955e6ac');
   assert.deepEqual(profile.actual_requirements, { applicationinsights: '^3.17.1', express: '^5.3.0' });
   assert.deepEqual(profile.locked_peer_versions, { applicationinsights: '3.17.1', express: '5.3.0' });
   assert.equal(profile.lock_source, 'yarn.lock (root); no api/yarn.lock exists');
@@ -739,7 +753,7 @@ test('only frozen source-owned MC resolutions enter the generated root and peer 
   assert.deepEqual(generated.resolutions, source.profiles[mc.id].host_resolutions);
   assert.equal(generated.dependencies.webpack, '5.112.0');
   assert.equal(generated.dependencies.applicationinsights, '3.17.1');
-  assert.equal(generated.dependencies.marked, '18.4.4');
+  assert.equal(generated.dependencies.marked, '18.2.1');
   for (const change of [
     { host_resolutions: { ...mc.host_resolutions, '@angular/core': '20.3.35' } },
     { host_resolutions: { ...mc.host_resolutions, '@opentelemetry/core': '^2.8.0' } },
@@ -759,7 +773,7 @@ test('only frozen source-owned MC resolutions enter the generated root and peer 
 test('MC root seeds the exact committed host lock before resolving prospective additions', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   const source = fixture('source-contract.json');
-  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/0e51f8c7938e7e799f902b23070b395eef461ff5/yarn.lock');
+  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/0ce5bdef382bee2ad32362491e5a563e1955e6ac/yarn.lock');
   assert.equal(profile.lock_sha256, source.sources['rpx-xui-webapp'].files['yarn.lock']);
   assert.equal(profile.host_resolutions['@opentelemetry/core'], undefined);
 });
@@ -788,9 +802,28 @@ test('every installed telemetry descriptor stays within frozen source versions',
   assert.throws(() => checkLockedTelemetry(exact + '"@opentelemetry/core@npm:^1":\n  version: 1.30.0\n', expected), /drift/i);
   assert.throws(() => checkLockedTelemetry(exact + '"@opentelemetry/unapproved@npm:^1":\n  version: 1.0.0\n', expected), /drift/i);
   const skipped = completeReport();
-  skipped.profiles[1].hostLockSource = 'frozen lock';
-  skipped.profiles[1].lockedTelemetryVerified = false;
+  skipped.profiles.find(({ id }) => id === 'rpx-xui-webapp').lockedTelemetryVerified = false;
   assert.throws(() => checkMatrixReport(skipped), /telemetry lock/i);
+});
+
+test('every Angular 22 profile requires verified source lock bytes independently of MC telemetry', () => {
+  const report = completeReport();
+  checkMatrixReport(report);
+  for (const profile of report.profiles.filter(({ id }) => id !== 'mc-api-standalone')) {
+    const lock = profile.hostLockSource;
+    profile.hostLockSource = null;
+    assert.throws(() => checkMatrixReport(report), /host lock URL/i);
+    profile.hostLockSource = lock;
+    const hash = profile.hostLockSha256;
+    profile.hostLockSha256 = null;
+    assert.throws(() => checkMatrixReport(report), /host lock hash/i);
+    profile.hostLockSha256 = hash;
+    profile.hostLockVerified = false;
+    assert.throws(() => checkMatrixReport(report), /host lock verification/i);
+    profile.hostLockVerified = true;
+  }
+  report.profiles.find(({ id }) => id === 'mc-api-standalone').hostLockVerified = true;
+  assert.throws(() => checkMatrixReport(report), /no independent source lock/i);
 });
 
 
@@ -844,8 +877,11 @@ test('current matrix stages the tested archive and validates external approvals 
   mkdirSync(join(results, 'lane-provenance'), { recursive: true });
   for (const file of ['.nvmrc', 'package.json', 'yarn.lock', '.yarnrc.yml', '.yarn/releases/yarn-4.19.0.cjs',
     'projects/core-lib/package.json', 'projects/core-lib/ng-package.json', 'projects/core-lib/node/package.json',
-    'scripts/check-compatibility.mjs', 'scripts/check-release-set.mjs', 'scripts/evidence-source-snapshot.mjs', 'tests/fixtures/compatibility']) {
-    cpSync(new URL(`../${file}`, import.meta.url), join(repo, file), { recursive: true });
+    'scripts/check-compatibility.mjs', 'scripts/check-release-set.mjs', 'scripts/evidence-source-snapshot.mjs', 'tests/fixtures/compatibility',
+    'tests/fixtures/package/i18n-runtime.mjs']) {
+    const target = join(repo, file);
+    mkdirSync(join(target, '..'), { recursive: true });
+    cpSync(new URL(`../${file}`, import.meta.url), target, { recursive: true });
   }
   symlinkSync(fileURLToPath(new URL('../node_modules', import.meta.url)), join(repo, 'node_modules'));
   writeFileSync(join(repo, '.gitignore'), 'node_modules\ntest-results/\n');
@@ -886,6 +922,7 @@ test('current matrix stages the tested archive and validates external approvals 
   assert.equal(report().unresolvedDecisions.length, 0);
   assert.equal(report().approvalsSha256, createHash('sha256').update(readFileSync(approvals)).digest('hex'));
   assert.deepEqual(readFileSync(join(output, 'prospective.tgz')), readFileSync(candidate));
+  assert.deepEqual(readFileSync(join(output, 'translation-identity.mjs')), readFileSync(join(repo, 'tests/fixtures/package/i18n-runtime.mjs')));
   writeFileSync(join(repo, 'untracked'), 'dirty');
   assert.match(approved().stderr, /clean/i);
   rmSync(join(repo, 'untracked'));
@@ -943,10 +980,10 @@ test('matrix CLI rejects invalid decisions and profiles before any host install'
       assert.equal(report.unresolvedDecisions.length, decisions.length);
     }
     writeFileSync(join(dir, 'tests/fixtures/compatibility/decisions.json'), JSON.stringify(decisions));
-    const managerProfiles = [baseProfiles.core, baseProfiles.core_angular22, ...baseProfiles.profiles, baseProfiles.standalone_mc_api];
+    const managerProfiles = [baseProfiles.core_angular22, ...baseProfiles.profiles, baseProfiles.standalone_mc_api];
     for (let index = 0; index < managerProfiles.length; index++) {
       const changed = structuredClone(baseProfiles);
-      const matrix = [changed.core, changed.core_angular22, ...changed.profiles, changed.standalone_mc_api];
+      const matrix = [changed.core_angular22, ...changed.profiles, changed.standalone_mc_api];
       matrix[index].manager = '0.0.0';
       writeFileSync(join(dir, 'tests/fixtures/compatibility/profiles.json'), JSON.stringify(changed));
       const run = spawnSync(process.execPath, [join(dir, 'scripts/check-compatibility.mjs')], { encoding: 'utf8' });
@@ -988,7 +1025,7 @@ test('matrix CLI rejects invalid decisions and profiles before any host install'
 test('every constructed profile rejects drift from its complete source contract', () => {
   const source = fixture('source-contract.json');
   const profiles = compatibility.constructProfiles(fixture('profiles.json'), source);
-  assert.equal(profiles.length, 6);
+  assert.equal(profiles.length, 5);
   for (const profile of profiles) {
     validateHostProfile(profile, source);
     const missing = structuredClone(source);
@@ -1019,7 +1056,7 @@ test('every constructed profile rejects drift from its complete source contract'
   }
   assert.throws(() => compatibility.constructProfiles({ ...fixture('profiles.json'), profiles: [profiles[1], profiles[1]] }, source), /profile/i);
   const changedCore = fixture('profiles.json');
-  changedCore.core.id = 'unknown';
+  changedCore.core_angular22.id = 'unknown';
   assert.throws(() => compatibility.constructProfiles(changedCore, source), /profile/i);
 });
 
@@ -1077,7 +1114,12 @@ test('source-derived projections reject the same invented lock and resolution in
   const manifest = { dependencies: { '@angular/core': deps['@angular/core'] }, devDependencies: deps, packageManager: 'yarn@4.9.2', engines: { node: '>=24' }, resolutions: { webpack: '5.112.0' } };
   const lock = Object.fromEntries(Object.entries(deps).map(([name, version]) => [`${name}@npm:${version}`, { version }]));
   const angular = { projects: { app: { architect: { build: { builder: '@angular-devkit/build-angular:application' } } } } };
-  const rawProjection = sourceVerification.deriveConsumerProjection('rpx-xui-manage-organisations', 'a'.repeat(40), manifest, lock, { yarnPath: '.yarn/releases/yarn-4.9.2.cjs' }, angular, { dependencies: {}, peerDependencies: { '@angular/core': '20.3.31' } }, {}, Buffer.from('manager'));
+  const rawProjection = sourceVerification.deriveConsumerProjection({
+    id: 'rpx-xui-manage-organisations', sha: 'a'.repeat(40), manifest, lock, angular,
+    config: { yarnPath: '.yarn/releases/yarn-4.9.2.cjs' },
+    prospective: { dependencies: {}, peerDependencies: { '@angular/core': '20.3.31' } }, providers: {},
+    managerBytes: Buffer.from('manager'), lockBytes: Buffer.from('lock')
+  });
   const profile = structuredClone(rawProjection);
   const source = structuredClone(rawProjection);
   sourceVerification.compareSourceProjection(profile, source, rawProjection);
@@ -1101,17 +1143,17 @@ test('source verification requires every fixed repository and mandatory file', (
   assert.throws(() => sourceVerification.validateSourceInventory(missingFile), /source/i);
 });
 
-test('Core source compiler and the Angular20 and Angular22 host compiler pins are independently bound', () => {
+test('Core source compiler and Angular 22 host compiler pins are independently bound', () => {
   const source = fixture('source-contract.json');
-  const coreManifest = { devDependencies: { '@angular/compiler': '20.3.36' } };
-  const coreLock = { '@angular/compiler@npm:20.3.36': { version: '20.3.36' } };
+  const profile = fixture('profiles.json').core_angular22;
+  const coreManifest = { devDependencies: { '@angular/compiler': '22.3.0' } };
+  const coreLock = { '@angular/compiler@npm:22.3.0': { version: '22.3.0' } };
   const toolchain = sourceVerification.deriveCoreToolchain(coreManifest, coreLock);
-  assert.deepEqual(toolchain, { '@angular/compiler': '20.3.36' });
-  assert.equal(fixture('profiles.json').core.locked_toolchain['@angular/compiler'], toolchain['@angular/compiler']);
-  assert.equal(fixture('profiles.json').core_angular22.locked_toolchain['@angular/compiler'], '22.3.0');
+  assert.deepEqual(toolchain, { '@angular/compiler': '22.3.0' });
+  assert.equal(profile.locked_toolchain['@angular/compiler'], '22.3.0');
   assert.throws(() => sourceVerification.compareSourceProjection(
-    { ...fixture('profiles.json').core, locked_toolchain: {} },
-    { ...source.profiles.core, locked_toolchain: {} },
+    { ...profile, locked_toolchain: {} },
+    { ...source.profiles['core-angular22'], locked_toolchain: {} },
     { locked_toolchain: toolchain }
   ), /locked_toolchain/i);
 });
@@ -1193,9 +1235,9 @@ test('Core host profiles preserve the source consumer resolutions without import
 
   const library = JSON.parse(readFileSync(new URL('../projects/core-lib/package.json', import.meta.url), 'utf8'));
   assert.equal(library.resolutions, undefined, 'The published library manifest must not force consumer dependency selections');
-  const coreHost = hostManifest(manifest, fixture('profiles.json').core);
-  const webappHost = fixture('profiles.json').profiles.find((profile) => profile.id === 'rpx-xui-webapp');
-  assert.deepEqual(coreHost.resolutions, webappHost.host_resolutions, 'The synthetic Core20 host must preserve current Webapp-owned resolutions');
+  const coreHost = hostManifest(manifest, fixture('profiles.json').core_angular22);
+  const aoHost = fixture('profiles.json').profiles.find((profile) => profile.id === 'rpx-xui-approve-org');
+  assert.deepEqual(coreHost.resolutions, aoHost.host_resolutions, 'The synthetic Core Angular 22 host must preserve AO-owned resolutions');
   assert.equal(coreHost.resolutions.lmdb, undefined, 'Core development-only LMDB fixes must not enter the consumer host');
 });
 
@@ -1229,9 +1271,9 @@ test('current artifact host uses delivered peers without injecting prospective-o
   const built = { peerDependencies: { express: '^5.3.0' } };
   const planned = { peerDependencies: { express: '5.3.0', '@angular/upgrade': '20.3.35' } };
   const actual = compatibility.matrixArtifactManifest(built, planned, 'current');
-  const core = { id: 'core', actual_requirements: {}, locked_peer_versions: {}, locked_toolchain: {} };
+  const core = { id: 'core-angular22', actual_requirements: { express: '^5.3.0' }, locked_peer_versions: { express: '5.3.0' }, locked_toolchain: {} };
   const host = hostManifest(actual, core);
-  assert.equal(host.dependencies.express, '^5.3.0');
+  assert.equal(host.dependencies.express, '5.3.0');
   assert.equal(host.dependencies['@angular/upgrade'], undefined);
   assert.equal(hostManifest(actual, core, {}, false).dependencies['@hmcts/rpx-xui-core-lib'], undefined);
   assert.equal(host.dependencies['@hmcts/rpx-xui-core-lib'], 'file:./prospective.tgz');
@@ -1251,11 +1293,12 @@ test('matrix CLI rejects unknown or duplicate artifact options before executing 
   }
 });
 
-test('Core viewer peer accepts current stable and published Angular 22 Media Viewer', () => {
+test('Core viewer peer admits the Angular 22 Media Viewer cohorts', () => {
   const library = JSON.parse(readFileSync(new URL('../projects/core-lib/package.json', import.meta.url), 'utf8'));
   const range = library.peerDependencies['@hmcts/media-viewer'];
-  assert.equal(range, '4.2.50 || 4.2.50-upgrade-angular-22.0');
-  assert.equal(semver.satisfies('4.2.50', range), true);
+  assert.equal(range, '4.2.50-upgrade-angular-22.0 || 4.2.50-exui-5327-a22.1');
+  assert.equal(semver.satisfies('4.2.50', range), false);
+  assert.equal(semver.satisfies('4.2.50-exui-5327-a22.1', range), true);
   assert.equal(semver.satisfies('4.2.50-upgrade-angular-22.0', range), true);
   assert.equal(library.peerDependenciesMeta['@hmcts/media-viewer'].optional, true);
 });
@@ -1298,15 +1341,15 @@ test('the current Core contract matches its actual source manifests, lock and bu
   compatibility.validateCurrentCore(actual, fixture('core-current-contract.json'));
 
   const ccpay = '@hmcts/ccpay-web-component';
-  assert.equal(root.devDependencies[ccpay], '6.6.1');
+  assert.equal(root.devDependencies[ccpay], '6.6.2-cme-1202-angular-22.1');
   const ccpayPeerRange = library.peerDependencies[ccpay];
-  assert.equal(ccpayPeerRange, '6.5.28 || 6.6.1 || 6.6.2-cme-1202-angular-22.1 || 6.6.3-cme-1202-angular-22.3');
-  assert.equal(semver.satisfies('6.5.28', ccpayPeerRange), true);
-  assert.equal(semver.satisfies('6.6.1', ccpayPeerRange), true);
+  assert.equal(ccpayPeerRange, '6.6.2-cme-1202-angular-22.1 || 6.6.3-cme-1202-angular-22.3');
+  assert.equal(semver.satisfies('6.5.28', ccpayPeerRange), false);
+  assert.equal(semver.satisfies('6.6.1', ccpayPeerRange), false);
   assert.equal(semver.satisfies('6.6.2-cme-1202-angular-22.1', ccpayPeerRange), true);
   assert.equal(semver.satisfies('6.6.3-cme-1202-angular-22.3', ccpayPeerRange), true);
   assert.equal(semver.satisfies('6.6.2', ccpayPeerRange), false);
-  const payment = Object.entries(lock).find(([key]) => key.split(', ').includes(`${ccpay}@npm:6.6.1`))?.[1];
-  assert.equal(payment?.resolution, `${ccpay}@npm:6.6.1`, 'Missing locked CCPay selection');
-  assert.equal(require(`${ccpay}/package.json`).version, '6.6.1');
+  const payment = Object.entries(lock).find(([key]) => key.split(', ').includes(`${ccpay}@npm:6.6.2-cme-1202-angular-22.1`))?.[1];
+  assert.equal(payment?.resolution, `${ccpay}@npm:6.6.2-cme-1202-angular-22.1`, 'Missing locked CCPay selection');
+  assert.equal(require(`${ccpay}/package.json`).version, '6.6.2-cme-1202-angular-22.1');
 });

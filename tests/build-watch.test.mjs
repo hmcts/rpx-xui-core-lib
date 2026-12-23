@@ -32,6 +32,7 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
   let stage = 'stage the real library inputs';
   let passed = false;
   let reported = false;
+  let latestOutputPresence;
   function reportFailure() {
     if (passed || reported) return;
     reported = true;
@@ -91,14 +92,19 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
     const output = join(fixture, 'dist/core-lib/node/http.js');
     const nodeTypes = join(fixture, 'dist/core-lib/node/http.d.ts');
     const windowJs = join(fixture, 'dist/core-lib/fesm2022/hmcts-rpx-xui-core-lib-browser-window.mjs');
-    const windowTypes = join(fixture, 'dist/core-lib/browser/window/index.d.ts');
+    const secondaryTypes = async (name) => {
+      const directory = join(fixture, 'dist/core-lib/browser', name);
+      const manifest = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'));
+      return resolve(directory, manifest.typings);
+    };
     const agentJs = join(fixture, 'dist/core-lib/fesm2022/hmcts-rpx-xui-core-lib-browser-user-agent.mjs');
-    const agentTypes = join(fixture, 'dist/core-lib/browser/user-agent/index.d.ts');
     const original = await readFile(nodeFile, 'utf8');
     const windowOriginal = await readFile(windowSource, 'utf8');
     const agentOriginal = await readFile(agentSource, 'utf8');
     const builds = () => (log.match(/Compilation complete\. Watching for file changes/g) ?? []).length;
     await untilAlive(() => countReady() >= 1, 'initial build', 120_000);
+    const windowTypes = await secondaryTypes('window');
+    const agentTypes = await secondaryTypes('user-agent');
     await assert.rejects(readFile(buildReceipt), { code: 'ENOENT' });
     const beforeNodeEdit = countReady();
     await writeFile(nodeFile, `${original}\nexport const WATCH_TEST = true;\n`);
@@ -124,10 +130,18 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
       await writeFile(windowSource, `${windowOriginal}\nexport const WATCH_WINDOW = 'window-${i}';\n`);
       await writeFile(agentSource, `${agentOriginal}\nexport const WATCH_AGENT = 'agent-${i}';\n`);
     }
-    await untilAlive(async () => builds() > beforeEdits &&
-      await includes(output, 'WATCH_FINAL_2') && await includes(nodeTypes, 'WATCH_FINAL_2') &&
-      await includes(windowJs, 'window-2') && await includes(windowTypes, 'window-2') &&
-      await includes(agentJs, 'agent-2') && await includes(agentTypes, 'agent-2'), 'latest Node and Angular JavaScript and declarations');
+    await untilAlive(async () => {
+      latestOutputPresence = {
+        build: builds() > beforeEdits,
+        nodeJs: await includes(output, 'WATCH_FINAL_2'),
+        nodeTypes: await includes(nodeTypes, 'WATCH_FINAL_2'),
+        windowJs: await includes(windowJs, 'window-2'),
+        windowTypes: await includes(windowTypes, 'window-2'),
+        agentJs: await includes(agentJs, 'agent-2'),
+        agentTypes: await includes(agentTypes, 'agent-2'),
+      };
+      return Object.values(latestOutputPresence).every(Boolean);
+    }, 'latest Node and Angular JavaScript and declarations');
 
     await writeFile(windowSource, windowOriginal + '\nexport const WATCH_WINDOW: number = "invalid";\n');
     await untilAlive(() => log.includes('TS2322') && log.includes('Compilation failed. Watching for file changes'), 'Angular compiler error');
@@ -159,6 +173,7 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
     child = undefined;
     passed = true;
   } catch (error) {
+    if (latestOutputPresence) process.stderr.write(`Latest watch outputs: ${JSON.stringify(latestOutputPresence)}\n`);
     reportFailure();
     throw error;
   } finally {
@@ -214,6 +229,10 @@ test('watch batches every changed path once while the previous Angular compilati
   assert.deepEqual(batches, [['window.ts', 'user-agent.ts']]);
   compilations[1]();
   await until(() => completions === 2, 'both controlled compilations to finish', t.signal);
-  assert.equal(compilations.length, 2);
-  assert.deepEqual(batches, [['window.ts', 'user-agent.ts']]);
+  // ng-packagr 22 can schedule one additional empty compilation after the
+  // actual changed-path batch. No path may be invalidated twice.
+  assert.ok(compilations.length >= 2 && compilations.length <= 3);
+  assert.deepEqual(batches.filter(paths => paths.length), [['window.ts', 'user-agent.ts']]);
+  assert.ok(batches.slice(1).every(paths => paths.length === 0));
+  for (const complete of compilations.slice(2)) complete();
 });

@@ -135,7 +135,7 @@ export const invalidCategoryTitle: string = getRoleCategoryTitle('UNKNOWN');
 export const invalidWorkAllocationCategory: RoleCategory = getRoleCategoryForWorkAllocation(PersonRole.ALL);
 // @ts-expect-error An Allocate Role person role is nullable.
 export const invalidAllocatePersonRole: PersonRole = getPersonRoleForAllocateRole(RoleCategory.JUDICIAL);
-export * from './node-security-types';
+export * from './node-security-types.js';
 
 // Existing Webapp subclasses construct the shared service without an SDK factory.
 import { LaunchDarklyService } from '@hmcts/rpx-xui-core-lib/ui/launch-darkly';

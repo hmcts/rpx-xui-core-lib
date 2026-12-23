@@ -37,11 +37,7 @@
             "host": "127.0.0.1",
             "port": 4307,
             "proxyConfig": "apps/test-host/local-translations.mjs",
-            "prebundle": {
-              "exclude": [
-                "@hmcts/rpx-xui-core-lib"
-              ]
-            }
+            "prebundle": false
           }
         }
       }
@@ -95,11 +91,12 @@
           "configurations": {
             "coverage": {
               "tsConfig": "tests/i18n/tsconfig.coverage.json",
-              "include": ["**/*.spec.ts", "../../projects/core-lib/i18n/**/*.ts"],
+              "include": ["**/*.spec.ts"],
+              "coverageInclude": ["projects/core-lib/i18n/**/*.ts"],
               "exclude": ["**/*.d.ts", "**/*.mock.ts", "**/*.fixture.ts", "**/test/**", "**/testing/**", "**/test-data/**", "**/__tests__/**", "**/__mocks__/**", "**/fixtures/**"],
-              "codeCoverage": true,
-              "codeCoverageReporters": ["json"],
-              "codeCoverageExclude": ["**/*.map", "**/fixtures/**"]
+              "coverage": true,
+              "coverageReporters": ["json"],
+              "coverageExclude": ["**/fixtures/**"]
             }
           }
         }
@@ -152,6 +149,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "buildTarget": "editor-tests:build:zoneless",
+            "runnerConfig": "tests/editor/vitest.config.mts",
             "tsConfig": "tests/editor/tsconfig.vitest.json",
             "runner": "vitest",
             "browsers": ["ChromiumHeadless"],
@@ -163,11 +161,12 @@
           "configurations": {
             "coverage": {
               "tsConfig": "tests/editor/tsconfig.coverage.json",
-              "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts", "../../projects/core-lib/case/**/*.ts"],
+              "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts"],
+              "coverageInclude": ["projects/core-lib/case/**/*.ts"],
               "exclude": ["**/*.d.ts", "**/*.mock.ts", "**/*.fixture.ts", "**/test/**", "**/testing/**", "**/test-data/**", "**/__tests__/**", "**/__mocks__/**", "**/fixtures/**"],
-              "codeCoverage": true,
-              "codeCoverageReporters": ["json"],
-              "codeCoverageExclude": ["**/*.map", "**/fixtures/**"]
+              "coverage": true,
+              "coverageReporters": ["json"],
+              "coverageExclude": ["**/fixtures/**"]
             }
           }
         }
@@ -175,6 +174,7 @@
     }
   },
   "cli": {
-    "analytics": false
+    "analytics": false,
+    "cache": { "environment": "all" }
   }
 }

@@ -65,7 +65,7 @@ function coverage(root, layer) {
     fnMap: { 0: { name: 'sample', decl: { start: { line: 1, column: 7 }, end: { line: 1, column: 22 } }, loc: { start: { line: 1, column: 0 }, end: { line: 3, column: 1 } } } }, f: { 0: 1 },
     branchMap: { 0: { type: 'cond-expr', loc, locations: [loc, loc] } }, b: { 0: [1, 0] } } };
 }
-const rawPath = layer => layer === 'node' ? 'test-results/source-coverage/node/raw/coverage-final.json' : 'coverage/coverage-final.json';
+const rawPath = layer => layer === 'node' ? 'test-results/source-coverage/node/raw/coverage-final.json' : layer === 'editor' ? 'coverage/editor-tests/coverage-final.json' : 'coverage/translation-tests/coverage-final.json';
 function produced(root, layer) { json(root, nativePaths[layer], native(layer)); json(root, rawPath(layer), coverage(root, layer)); }
 
 test('preparation removes stale native/raw and completion evidence while preserving unrelated coverage files', t => {

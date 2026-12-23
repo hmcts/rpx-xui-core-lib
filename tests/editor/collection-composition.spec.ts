@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -58,7 +58,7 @@ function collection(): CaseField {
     [caseFields]="[field]" [isExpanded]="expanded" [idPrefix]="prefix" />
 ` })
 class CollectionHost {
-  visible = true;
+  @Input() visible = true;
   expanded = false;
   prefix = 'edit_';
   field = collection();
@@ -108,9 +108,18 @@ function type(element: HTMLInputElement, value: string): void {
   element.dispatchEvent(new Event('input', { bubbles: true }));
 }
 async function render(fixture: ComponentFixture<CollectionHost>): Promise<void> {
-  fixture.changeDetectorRef.markForCheck();
+  const markViews = () => {
+    fixture.changeDetectorRef.markForCheck();
+    for (const component of [FieldWriteComponent, WriteCollectionFieldComponent, WriteTextFieldComponent]) {
+      for (const child of fixture.debugElement.queryAll(By.directive(component))) {
+        child.injector.get(ChangeDetectorRef).markForCheck();
+      }
+    }
+  };
+  markViews();
   fixture.detectChanges();
   await fixture.whenStable();
+  markViews();
   fixture.detectChanges();
 }
 async function assertTextLabels(fixture: ComponentFixture<CollectionHost>): Promise<void> {
@@ -268,14 +277,14 @@ describe('Collection real child form contracts', () => {
     try {
       const before = serialise(fixture.componentInstance);
       const original = writer.profileSubscription;
-      fixture.componentInstance.visible = false;
+      fixture.componentRef.setInput('visible', false);
       await render(fixture);
       expect(original.closed).toBe(true);
       const next = Object.assign(new Profile(), { user: { idam: { roles: ['other'] } } });
       notifier.announceProfile(next);
       expect(observed.at(-1)).toBe(next);
       expect(external.closed).toBe(false);
-      fixture.componentInstance.visible = true;
+      fixture.componentRef.setInput('visible', true);
       await render(fixture);
       const remounted = fixture.debugElement.query(By.directive(WriteCollectionFieldComponent))
         .componentInstance as WriteCollectionFieldComponent;

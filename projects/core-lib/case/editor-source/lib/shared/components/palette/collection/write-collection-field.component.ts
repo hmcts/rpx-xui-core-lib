@@ -274,7 +274,7 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
     this.resetIds(index);
     this.caseField.value.splice(index, 1);
     this.formArray.removeAt(index);
-    this.cdRef.markForCheck();
+    this.cdRef.detectChanges();
   }
 
   public trackByCollectionItem(_: number, item: CollectionItem): string {

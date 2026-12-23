@@ -36,7 +36,8 @@ async function openFilters(page) {
 }
 
 async function appliedSelection(page) {
-  return JSON.parse(await page.getByTestId('search-filters-selection').innerText());
+  const text = await page.getByTestId('search-filters-selection').innerText();
+  return text === 'No filters applied.' ? null : JSON.parse(text);
 }
 
 test('Case Search gallery applies list choices and clears stored filters on Reset', async ({ page }) => {

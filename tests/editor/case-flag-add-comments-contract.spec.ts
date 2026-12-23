@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Pipe, PipeTransform } from '@angular/core';
+import { ChangeDetectorRef, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { describe, expect, it, vi } from 'vitest';
@@ -129,7 +129,8 @@ describe('Case flag comments entry contracts', () => {
       fixture.componentInstance.onNext();
       expect(fixture.componentInstance.flagCommentsCharLimitErrorMessage)
         .toBe(AddCommentsErrorMessage.FLAG_COMMENTS_CHAR_LIMIT_EXCEEDED);
-      fixture.changeDetectorRef.detectChanges();
+      fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+      fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('#add-comments-char-limit-error')?.textContent)
         .toContain(AddCommentsErrorMessage.FLAG_COMMENTS_CHAR_LIMIT_EXCEEDED);

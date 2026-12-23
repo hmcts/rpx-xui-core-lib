@@ -13,7 +13,9 @@ for (const [layer, project, directory] of [['editor', 'editor-tests', 'case'], [
   test(`${layer} coverage-only compilation includes every production ownership candidate`, () => {
     const target = workspace.projects[project].architect.vitest, config = target.configurations.coverage;
     assert.notEqual(config.tsConfig, target.options.tsConfig);
-    assert.ok(config.include.includes(`../../projects/core-lib/${directory}/**/*.ts`));
+    assert.ok(config.coverageInclude.includes(`projects/core-lib/${directory}/**/*.ts`));
+    assert.ok(!config.coverageExclude.includes('**/*.map'), 'Partial .map exclude also hides executable .mapper.ts sources');
+    assert.ok(!config.include.includes(`../../projects/core-lib/${directory}/**/*.ts`), 'Coverage source must not be discovered as a test');
     assert.ok(!target.options.include.includes(`../../projects/core-lib/${directory}/**/*.ts`), 'Ordinary test target must not acquire coverage-only entries');
     const path = resolve(root, config.tsConfig), parsed = ts.readConfigFile(path, ts.sys.readFile);
     assert.equal(parsed.error, undefined);

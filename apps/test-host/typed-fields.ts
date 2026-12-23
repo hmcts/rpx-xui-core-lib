@@ -1,6 +1,6 @@
 import { JsonPipe, NgFor } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
-import { Component, NgModule } from '@angular/core';
+import { ChangeDetectorRef, Component, NgModule } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule, platformBrowser } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -47,7 +47,7 @@ function dynamicMultiField(): CaseField {
       <button type="button" (click)="form.get('amount')?.reset()">Reset amount</button>
       <button type="button" (click)="form.get('amount')?.disable()">Disable amount</button>
       <button type="button" (click)="form.get('amount')?.enable()">Enable amount</button>
-      <button type="button" (click)="form.markAllAsTouched()">Check values</button>
+      <button type="button" (click)="checkValues()">Check values</button>
       <button type="submit">Show submission</button>
     </form>
     <h2>Form validity</h2><p data-testid="typed-validity">{{ form.status }}</p>
@@ -56,6 +56,12 @@ function dynamicMultiField(): CaseField {
   </main>`
 })
 class TypedFieldsGallery {
+  constructor(private readonly changeDetectorRef: ChangeDetectorRef) {}
+
+  checkValues(): void {
+    this.form.markAllAsTouched();
+    this.changeDetectorRef.detectChanges();
+  }
   readonly dynamicMode = new URLSearchParams(globalThis.location.search).get('mode') === 'dynamic';
   readonly postcodeMode = new URLSearchParams(globalThis.location.search).get('mode') === 'postcode';
   readonly dynamicFields = this.dynamicMode ? [

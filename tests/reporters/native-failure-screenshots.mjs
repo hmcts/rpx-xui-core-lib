@@ -61,13 +61,23 @@ export function retainNativeFailureScreenshots(preparation, modules) {
     assert.ok(typeof module.filepath === 'string' && typeof module.outputRoot === 'string', 'Missing native module output root');
     assert.ok(!lstatSync(module.outputRoot).isSymbolicLink(), 'Native module output root must not be a symlink');
     const outputRoot = realpathSync(module.outputRoot);
-    assert.equal(dirname(outputRoot), join(root, 'dist/test-out'), 'Native module is outside its owned output root');
-    inspect(root, outputRoot);
-    assert.ok([resolve(module.outputRoot), outputRoot].includes(dirname(resolve(module.filepath))), 'Native module differs from its generated output root');
-    const filepath = inspect(root, join(outputRoot, basename(module.filepath)));
+    const sourceModule = outputRoot === root;
+    let filepath;
+    if (sourceModule) {
+      assert.ok(isAbsolute(module.filepath) && resolve(module.filepath) === module.filepath, 'Native source module path must be canonical');
+      const source = portable(ownedRelative(root, module.filepath));
+      assert.ok((source.startsWith('tests/editor/') || source.startsWith('projects/core-lib/case/editor-source/'))
+        && source.endsWith('.spec.ts'), 'Native source module is outside approved spec directories');
+      filepath = inspect(root, module.filepath);
+    } else {
+      assert.equal(dirname(outputRoot), join(root, 'dist/test-out'), 'Native module is outside its owned output root');
+      inspect(root, outputRoot);
+      assert.ok([resolve(module.outputRoot), outputRoot].includes(dirname(resolve(module.filepath))), 'Native module differs from its generated output root');
+      filepath = inspect(root, join(outputRoot, basename(module.filepath)));
+    }
     assert.ok(lstatSync(filepath).isFile(), 'Native module must be a regular file');
     assert.equal(realpathSync(module.filepath), filepath, 'Native module path differs from its owned path');
-    return { ...module, filepath, outputRoot };
+    return { ...module, filepath, outputRoot, screenshotRoot: sourceModule ? dirname(filepath) : outputRoot };
   });
   assert.ok(new Set(currentModules.map(module => module.outputRoot)).size <= 1, 'Native modules belong to different generated runs');
   const files = [], unavailableModules = [], omittedFiles = [];
@@ -80,7 +90,7 @@ export function retainNativeFailureScreenshots(preparation, modules) {
   for (const module of currentModules) {
     if (scanTruncation) break;
     let observed = 0;
-    const screenshots = join(module.outputRoot, '__screenshots__', basename(module.filepath));
+    const screenshots = join(module.screenshotRoot, '__screenshots__', basename(module.filepath));
     const visit = (path, depth = 0) => {
       if (scanTruncation) return;
       if (scannedEntries >= maxScannedEntries) { truncateScan(path, 'scanned-entry-limit'); return; }

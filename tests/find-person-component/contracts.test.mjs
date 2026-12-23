@@ -11,7 +11,7 @@ function setup(t) {
   const calls = [];
   let result = [];
   const service = { findByPersonRole: (...args) => { calls.push(args); return of(result); } };
-  const injector = Injector.create({ providers: [FindPersonComponent, { provide: FindAPersonService, useValue: service }, { provide: ChangeDetectorRef, useValue: { detectChanges() {} } }] });
+  const injector = Injector.create({ providers: [FindPersonComponent, { provide: FindAPersonService, useValue: service }, { provide: ChangeDetectorRef, useValue: { detectChanges() {}, markForCheck() {} } }] });
   t.after(() => injector.destroy());
   return { component: injector.get(FindPersonComponent), calls, judicial, caseworkers, setResult: value => { result = value; } };
 }

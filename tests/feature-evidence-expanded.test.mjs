@@ -6736,9 +6736,9 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   const dateFeature = mapping.features.find(item => item.feature === 'Toolkit date-time field');
   for (const id of [...dateIds, renderedId, focusOutId, yearSelectionId, dateOnlyId]) assert.ok(dateFeature?.contracts.editorUnit.includes(id));
   assert.ok(dateFeature?.contracts.browser.some(item => item.title === accessibleId));
-  assert.match(spec, /input\[formControlName="second"\]/);
-  assert.match(spec, /button\[aria-label="expand_less icon"\]/);
-  assert.match(spec, /debounces form value changes by 300 ms/);
+  assert.match(spec, /input\[aria-label="Second"\]/);
+  assert.match(spec, /button\[aria-label="Increase second"\]/);
+  assert.match(spec, /expect\(host\.pickerSelection\.seconds\(\)\)\.toBe\(14\)/);
   assert.match(spec, /await userEvent\.click\(targetDay!\)/);
   assert.match(spec, /await userEvent\.click\(confirm\)/);
   assert.match(overlaySpec, /selects a year, month and day from the visible multi-year picker/);

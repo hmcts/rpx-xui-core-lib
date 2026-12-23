@@ -1,14 +1,17 @@
 diff --git a/dist/provider.js b/dist/provider.js
-index 2faed405297efdf9d5030304ba1cb5190b58dcb0..58e14c46814d0f4ce838202290c28ff651f51c88 100644
+index 2faed40..2e367a4 100644
 --- a/dist/provider.js
 +++ b/dist/provider.js
-@@ -1,4 +1,4 @@
+@@ -1,5 +1,7 @@
 -import { existsSync, promises } from 'node:fs';
 +import { statSync, promises } from 'node:fs';
  import { fileURLToPath } from 'node:url';
++import { createRequire } from 'node:module';
++import { resolve } from 'node:path';
  import { mergeProcessCovs } from '@bcoe/v8-coverage';
  import astV8ToIstanbul from 'ast-v8-to-istanbul';
-@@ -16,6 +16,13 @@ var version = "4.1.12";
+ import libCoverage from 'istanbul-lib-coverage';
+@@ -16,6 +18,13 @@ var version = "4.1.12";
  
  const FILE_PROTOCOL = "file://";
  const debug = createDebug("vitest:coverage");
@@ -22,7 +25,7 @@ index 2faed405297efdf9d5030304ba1cb5190b58dcb0..58e14c46814d0f4ce838202290c28ff6
  class V8CoverageProvider extends BaseCoverageProvider {
  	name = "v8";
  	version = version;
-@@ -52,12 +59,12 @@ class V8CoverageProvider extends BaseCoverageProvider {
+@@ -52,12 +61,12 @@ class V8CoverageProvider extends BaseCoverageProvider {
  		// Include untested files when all tests were run (not a single file re-run)
  		// or if previous results are preserved by "cleanOnRerun: false"
  		if (this.options.include != null && (allTestsRun || !this.options.cleanOnRerun)) {
@@ -37,3 +40,48 @@ index 2faed405297efdf9d5030304ba1cb5190b58dcb0..58e14c46814d0f4ce838202290c28ff6
  			if (this.options.excludeAfterRemap) {
  				return exists && this.isIncluded(filename);
  			}
+@@ -115,7 +124,7 @@ class V8CoverageProvider extends BaseCoverageProvider {
+ 				}
+ 				// Do not use pathToFileURL to avoid encoding filename parts
+ 				const url = `file://${filename[0] === "/" ? "" : "/"}${filename}`;
+-				const sources = await this.getSources(url, transform);
++				const sources = await this.getSources(url, transform, [], true);
+ 				coverageMap.merge(await this.remapCoverage(url, 0, sources, []));
+ 				if (debug.enabled) {
+ 					clearTimeout(timeout);
+@@ -189,7 +198,7 @@ class V8CoverageProvider extends BaseCoverageProvider {
+ 			}
+ 		});
+ 	}
+-	async getSources(url, onTransform, functions = []) {
++	async getSources(url, onTransform, functions = [], uncovered = false) {
+ 		// TODO: need to standardize file urls before this call somehow, this is messy
+ 		const filepath = url.match(/^file:\/\/\/\w:\//) ? url.slice(8) : removeStartsWith(url, FILE_PROTOCOL);
+ 		// TODO: do we still need to "catch" here? why would it fail?
+@@ -204,6 +213,26 @@ class V8CoverageProvider extends BaseCoverageProvider {
+ 				const length = findLongestFunctionLength(functions);
+ 				return "/".repeat(length);
+ 			});
++			// An uncovered TypeScript file may have no Vite transform. Rolldown only
++			// parses JavaScript, so retain its original source location via a map.
++			if (uncovered && filePath.endsWith(".ts") && isSourceFile(filePath)) {
++				// Core's coverage command runs from its root, which declares TypeScript.
++				const ts = createRequire(resolve(process.cwd(), "package.json"))("typescript");
++				const result = ts.transpileModule(original, {
++					fileName: filePath,
++					compilerOptions: {
++						target: ts.ScriptTarget.ES2022,
++						module: ts.ModuleKind.ESNext,
++						experimentalDecorators: true,
++						sourceMap: true,
++						inlineSources: true
++					}
++				});
++				if (!result.sourceMapText) throw new Error(`Missing uncovered TypeScript source map: ${filePath}`);
++				const sourceMap = JSON.parse(result.sourceMapText);
++				sourceMap.sources = sourceMap.sources.map((source) => new URL(source, url).href);
++				return { code: result.outputText, map: sourceMap };
++			}
+ 			return { code: original };
+ 		}
+ 		// Vue needs special handling for "map.sources"

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component, EnvironmentInjector, NgModule, ViewChild, createNgModule } from '@angular/core';
+import { ChangeDetectorRef, Component, EnvironmentInjector, NgModule, ViewChild, createNgModule } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -116,6 +116,7 @@ const translationProviders = (language$: BehaviorSubject<'en' | 'cy'>) => [{
 
 async function renderChanges<T>(fixture: ComponentFixture<T>): Promise<void> {
   fixture.changeDetectorRef.markForCheck();
+  fixture.debugElement.query(By.directive(QueryCheckYourAnswersComponent))?.injector.get(ChangeDetectorRef).markForCheck();
   fixture.detectChanges();
   await fixture.whenStable();
 }

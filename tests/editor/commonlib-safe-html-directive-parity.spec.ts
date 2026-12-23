@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SafeHtmlModule } from '@hmcts/rpx-xui-core-lib/ui/safe-html';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
   template: '<div [xuilibSafeHtml]="content"></div>'
 })
 class SafeHtmlHostComponent {
+  @Input()
   public content: string | null | undefined = '';
 }
 
@@ -79,24 +80,20 @@ describe('CommonLib SafeHtmlDirective public parity', () => {
     const first = container.querySelector('p');
     expect(first?.textContent).toBe('First');
 
-    fixture!.componentInstance.content = '<strong>Second</strong>';
-    fixture!.changeDetectorRef.markForCheck();
+    fixture!.componentRef.setInput('content', '<strong>Second</strong>');
     fixture!.detectChanges();
     expect(container.querySelector('p')).toBeNull();
     expect(container.querySelector('strong')?.textContent).toBe('Second');
     expect(first?.isConnected).toBe(false);
 
-    fixture!.componentInstance.content = null;
-    fixture!.changeDetectorRef.markForCheck();
+    fixture!.componentRef.setInput('content', null);
     fixture!.detectChanges();
     expect(container.childNodes).toHaveLength(0);
 
-    fixture!.componentInstance.content = '<em>Restored</em>';
-    fixture!.changeDetectorRef.markForCheck();
+    fixture!.componentRef.setInput('content', '<em>Restored</em>');
     fixture!.detectChanges();
     expect(container.querySelector('em')?.textContent).toBe('Restored');
-    fixture!.componentInstance.content = '';
-    fixture!.changeDetectorRef.markForCheck();
+    fixture!.componentRef.setInput('content', '');
     fixture!.detectChanges();
     expect(container.childNodes).toHaveLength(0);
   });

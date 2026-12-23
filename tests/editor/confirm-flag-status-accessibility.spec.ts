@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { describe, expect, it, vi } from 'vitest';
@@ -40,8 +40,8 @@ describe('Confirm flag status accessibility', () => {
     expect(label.textContent).toContain('Reason for status change');
 
     fixture.componentInstance.statusReasonNotEnteredErrorMessage = ConfirmStatusErrorMessage.STATUS_REASON_NOT_ENTERED;
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges(false);
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
     const textarea = fixture.nativeElement.querySelector('#statusReason') as HTMLTextAreaElement;
     const describedBy = textarea.getAttribute('aria-describedby')?.split(/\s+/) ?? [];
     expect(describedBy).toEqual(expect.arrayContaining([

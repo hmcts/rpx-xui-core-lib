@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Pipe, PipeTransform } from '@angular/core';
+import { ChangeDetectorRef, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { describe, expect, it, vi } from 'vitest';
@@ -161,7 +161,8 @@ describe('Case flag translation form', () => {
     }
     fixture.detectChanges();
     fixture.componentInstance.onNext();
-    fixture.changeDetectorRef.detectChanges();
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
 
     for (const [index, id] of errorIds.entries()) {
       expect(fixture.nativeElement.querySelector(id)?.textContent)
@@ -176,7 +177,8 @@ describe('Case flag translation form', () => {
     }
     fixture.detectChanges();
     fixture.componentInstance.onNext();
-    fixture.changeDetectorRef.detectChanges();
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.govuk-error-message')).toHaveLength(0);
     fixture.destroy();
   });

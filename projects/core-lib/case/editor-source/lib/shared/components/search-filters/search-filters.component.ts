@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Optional, Output } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { tap } from 'rxjs/operators';
 import { compressToUTF16, decompressFromUTF16} from 'lz-string';
@@ -76,7 +76,8 @@ export class SearchFiltersComponent implements OnInit {
   constructor(private readonly searchService: SearchService,
     private readonly orderService: OrderService,
     private readonly jurisdictionService: JurisdictionService,
-    private readonly windowService: WindowService) {
+    private readonly windowService: WindowService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef) {
     this.selected = {};
   }
 
@@ -221,6 +222,7 @@ export class SearchFiltersComponent implements OnInit {
         item.field.label = item.label;
       });
       this.getCaseFields();
+      this.changeDetectorRef?.markForCheck();
     }, error => this.logger.error('Search input fields request will be discarded.', { error }));
   }
 

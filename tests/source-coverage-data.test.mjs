@@ -61,6 +61,32 @@ test('empty metric denominators are unknown and do not turn type-only files into
   assert.deepEqual(result.unmappedOwnedFiles, [files[2]]);
 });
 
+test('retains field-only model classes as owned sources without inventing V8 counters', t => {
+  const { root, options, run } = fixture(t);
+  const file = 'projects/core-lib/data-model.ts';
+  const path = join(root, file);
+  writeFileSync(path, 'class Base {}\nexport class DataModel extends Base { id: string; amount?: number; }\n');
+  // The local Base class has an executable declaration, so it is not a passive model.
+  options.ownedFiles.push(file);
+  options.rawCoverage[path] = { path, statementMap: {}, fnMap: {}, branchMap: {}, s: {}, f: {}, b: {} };
+  assert.throws(run, /Unmapped executable owned source/);
+  writeFileSync(path, 'import type { Shape } from "./types";\nexport class DataModel { id: string; value?: Shape; }\n');
+  const result = run();
+  assert.ok(result.mappedOwnedFiles.includes(file));
+  assert.ok(result.nonmetricOwnedFiles.some(item => item.path === file && item.reason.includes('Data-only class')));
+  assert.deepEqual(result.files[file].statements, { total: 0, covered: 0, skipped: 0, pct: null });
+  writeFileSync(path, 'export class DataModel { id = "active"; }\n');
+  assert.throws(run, /Unmapped executable owned source/);
+  writeFileSync(path, 'export class DataModel { read() { return 1; } }\n');
+  assert.throws(run, /Unmapped executable owned source/);
+  writeFileSync(path, 'export class DataModel extends runtimeFactory() { id: string; }\n');
+  assert.throws(run, /Unmapped executable owned source/);
+  writeFileSync(path, 'export class DataModel { [runtimeFactory()]!: string; }\n');
+  assert.throws(run, /Unmapped executable owned source/);
+  writeFileSync(path, 'import "./feature"; export class DataModel { id: string; }\n');
+  assert.throws(run, /Unmapped executable owned source/);
+});
+
 test('preserves V8 Infinity end columns serialized as null without inventing source positions', t => {
   const { path, options, run } = fixture(t);
   options.rawCoverage[path].statementMap[0].end.column = null;

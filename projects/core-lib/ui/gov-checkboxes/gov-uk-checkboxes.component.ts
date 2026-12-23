@@ -1,8 +1,9 @@
 import type { CheckboxesModel } from './checkboxes.model';
 import { HtmlTemplatesHelper } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
 import type { ErrorMessagesModel, GovUiConfigModel } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import type { Subscription } from 'rxjs';
 
 
 /*
@@ -19,7 +20,10 @@ import { FormGroup } from '@angular/forms';
     standalone: false
 })
 
-export class GovUkCheckboxesComponent implements OnInit {
+export class GovUkCheckboxesComponent implements OnInit, OnChanges, OnDestroy {
+  constructor(private readonly changeDetector?: ChangeDetectorRef) { }
+  private observedGroup?: FormGroup;
+  private groupChanges?: Subscription;
   @Input() public group: FormGroup;
   @Input() public config: GovUiConfigModel;
   @Input() public items: CheckboxesModel[];
@@ -29,6 +33,22 @@ export class GovUkCheckboxesComponent implements OnInit {
 
   public ngOnInit() {
     this.columns = this.setColumns();
+    this.watchGroup();
+  }
+
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (changes['group']) this.watchGroup();
+  }
+
+  public ngOnDestroy(): void {
+    this.groupChanges?.unsubscribe();
+  }
+
+  private watchGroup(): void {
+    if (!this.group || this.observedGroup === this.group) return;
+    this.groupChanges?.unsubscribe();
+    this.observedGroup = this.group;
+    this.groupChanges = this.group.valueChanges.subscribe(() => this.changeDetector?.markForCheck());
   }
 
   public setDescribedBy(): string {

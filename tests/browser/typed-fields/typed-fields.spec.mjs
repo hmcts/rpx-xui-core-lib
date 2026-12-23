@@ -8,7 +8,7 @@ test('typed Postcode control binds its entered value to the owning form', async 
   const postcode = page.getByRole('textbox', { name: 'Postcode', exact: true });
   await postcode.fill('SW1A 1AA');
   await page.getByRole('button', { name: 'Show submission', exact: true }).click();
-  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-submission').innerText())['advanced-postcode']).toBe('SW1A 1AA');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-submission').innerText())?.['advanced-postcode']).toBe('SW1A 1AA');
 });
 
 async function openFields(page, query = '') {

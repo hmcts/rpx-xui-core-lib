@@ -115,32 +115,12 @@ export function deriveAngular22CoreProfile(coreSource, cohort, prospective, prov
   };
 }
 
-export function deriveAngular20CoreProfile(coreSource, webappProjection) {
-  return {
-    id: 'core',
-    gitHead: coreSource.gitHead,
-    manager: webappProjection.manager,
-    manager_source_url: webappProjection.manager_source_url,
-    manager_sha256: webappProjection.manager_sha256,
-    manifest_packageManager: webappProjection.manifest_packageManager,
-    engine: webappProjection.engine,
-    builder_family: webappProjection.builder_family,
-    actual_requirements: webappProjection.actual_requirements,
-    locked_peer_versions: webappProjection.locked_peer_versions,
-    locked_toolchain: webappProjection.locked_toolchain,
-    install_settings: webappProjection.install_settings,
-    host_resolutions: webappProjection.host_resolutions,
-    lock_source_url: webappProjection.lock_source_url,
-    lock_sha256: webappProjection.lock_sha256,
-    cohort_source: 'rpx-xui-webapp',
-    cohort_gitHead: webappProjection.gitHead,
-    scope: `Synthetic Core host from the pinned Angular 20 Webapp master cohort at ${webappProjection.gitHead}; exact current consumer versions are used and candidate peer conflicts remain visible.`
-  };
-}
-
-export function deriveConsumerProjection(id, sha, manifest, lock, config, angular, prospective, providers, managerBytes) {
+export function deriveConsumerProjection({ id, sha, manifest, lock, config, angular, prospective, providers, managerBytes, lockBytes }) {
   const dependencies = { ...manifest.dependencies, ...manifest.devDependencies };
-  const graph = new Set([...Object.keys(prospective.dependencies), ...Object.keys(prospective.peerDependencies), ...Object.keys(providers), 'rpx-xui-translation', '@ngrx/router-store']);
+  const graph = new Set([
+    ...Object.keys(prospective.dependencies), ...Object.keys(prospective.peerDependencies), ...Object.keys(providers),
+    'rpx-xui-translation', '@ngrx/router-store', '@hmcts/rpx-xui-common-lib', '@hmcts/ccd-case-ui-toolkit', '@hmcts/rpx-xui-node-lib',
+  ]);
   if (id === 'rpx-xui-webapp') { graph.add('applicationinsights'); graph.add('global-agent'); }
   const names = [...graph].filter((name) => name in dependencies).sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; });
   const toolchain = ['@angular-devkit/build-angular', '@angular/cli', '@angular/compiler', '@angular/compiler-cli', 'typescript'];
@@ -152,21 +132,38 @@ export function deriveConsumerProjection(id, sha, manifest, lock, config, angula
   const builders = Object.values(angular.projects).map((project) => project.architect?.build?.builder);
   const builder = builders.includes('@angular-devkit/build-angular:application') ? 'application' : builders.includes('@angular-devkit/build-angular:browser') ? 'webpack' : null;
   assert.ok(builder, `Unknown source builder: ${id}`);
-  const baseScope = 'All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults';
+  const baseScope = 'Direct production or development requirements shared with the prospective graph and legacy XUI libraries where declared; includes root peer providers and public types from the Angular 22 source lock';
   const projection = {
     requirement_scope: id === 'rpx-xui-webapp' ? `${baseScope}; retained host telemetry/proxy runtime and production API webpack toolchain` : baseScope,
     resolution_scope: id === 'rpx-xui-webapp' ? 'Exact pre-existing host-owned resolutions; applied graph is not unmodified and native peer errors remain blockers' : 'Exact committed host-owned resolutions; native peer errors remain blockers',
     id, gitHead: sha, manager, manager_source_url: `https://raw.githubusercontent.com/hmcts/${id}/${sha}/${managerPath}`,
     manager_sha256: hash(managerBytes), manifest_packageManager: manifest.packageManager, engine: manifest.engines, builder_family: builder,
+    lock_source_url: `https://raw.githubusercontent.com/hmcts/${id}/${sha}/yarn.lock`, lock_sha256: hash(lockBytes),
     actual_requirements: Object.fromEntries(names.map((name) => [name, dependencies[name]])),
     locked_peer_versions: Object.fromEntries(names.map((name) => [name, lockedVersion(lock, name, dependencies[name])])),
     locked_toolchain: Object.fromEntries(toolchain.map((name) => [name, lockedVersion(lock, name, dependencies[name])])),
     install_settings: settings, host_resolutions: manifest.resolutions ?? {}, source_contract: 'source-contract.json',
   };
-  if (id === 'rpx-xui-webapp') {
-    projection.lock_source_url = `https://raw.githubusercontent.com/hmcts/${id}/${sha}/yarn.lock`;
-  }
   return projection;
+}
+
+export function deriveTelemetryVersions(lock) {
+  const telemetry = {};
+  for (const [descriptors, row] of Object.entries(lock)) {
+    const name = descriptors.split(', ')[0].split('@npm:')[0];
+    if (!name.startsWith('@opentelemetry/') && !name.startsWith('@azure/monitor') && !name.startsWith('@azure/opentelemetry')) continue;
+    telemetry[name] ??= [];
+    if (!telemetry[name].includes(String(row.version))) telemetry[name].push(String(row.version));
+  }
+  for (const versions of Object.values(telemetry)) versions.sort((left, right) => left.localeCompare(right));
+  return telemetry;
+}
+
+export function deriveStandaloneApiProjection(sha, api, lock, managerHash) {
+  assert.match(api.scripts.build, /webpack --config/);
+  const apiManager = /^yarn@(.+)$/.exec(api.packageManager)?.[1];
+  assert.ok(apiManager, 'Missing API manager declaration');
+  return { id: 'mc-api-standalone', gitHead: sha, manager: apiManager, manager_source_url: `https://repo.yarnpkg.com/${apiManager}/packages/yarnpkg-cli/bin/yarn.js`, manager_sha256: managerHash, manifest_packageManager: api.packageManager, engine: api.engines, builder_family: 'webpack', actual_requirements: api.dependencies, locked_peer_versions: Object.fromEntries(Object.entries(api.dependencies).map(([name, declaration]) => [name, lockedVersion(lock, name, declaration)])), locked_toolchain: {}, install_settings: {}, host_resolutions: {}, scope: 'Standalone api/package.json declared runtime dependencies and manager4.7.0, constrained to inherited root-lock selections for reproducibility; there is no standalone api lock/config. In-tree commands inherit root yarnPath4.17.1. This Node-only Core installation profile does not build or start the real API deployment artifact.', lock_source: 'yarn.lock (root); no api/yarn.lock exists', source_contract: 'source-contract.json' };
 }
 
 export function verifySourceProjections(contract, profiles, prospective, providers, readSource, managerBytes) {
@@ -174,21 +171,21 @@ export function verifySourceProjections(contract, profiles, prospective, provide
   const json = (id, path) => JSON.parse(readSource(id, sourceSha(id), path));
   const yml = (id, path) => yaml.load(readSource(id, sourceSha(id), path).toString('utf8'));
   const byId = Object.fromEntries(constructProfiles(profiles, contract).map((profile) => [profile.id, profile]));
-  let webappProjection;
   for (const id of ['rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org']) {
     const config = yml(id, '.yarnrc.yml');
     const sha = sourceSha(id);
-    const projection = deriveConsumerProjection(id, sha, json(id, 'package.json'), yml(id, 'yarn.lock'), config, json(id, 'angular.json'), prospective, providers, readSource(id, sha, config.yarnPath));
-    if (id === 'rpx-xui-webapp') projection.lock_sha256 = hash(readSource(id, sha, 'yarn.lock'));
-    if (id === 'rpx-xui-webapp') webappProjection = projection;
+    const lockBytes = readSource(id, sha, 'yarn.lock');
+    const projection = deriveConsumerProjection({
+      id, sha, manifest: json(id, 'package.json'), lock: yaml.load(lockBytes.toString('utf8')), config,
+      angular: json(id, 'angular.json'), prospective, providers, managerBytes: readSource(id, sha, config.yarnPath), lockBytes
+    });
     compareSourceProjection(byId[id], contract.profiles[id], projection);
   }
   const ngPackage = json('core', 'projects/core-lib/ng-package.json');
   assert.match(ngPackage.$schema, /ng-packagr/);
-  assert.ok(webappProjection, 'Missing exact Webapp current Angular20 host projection');
-  compareSourceProjection(byId.core, contract.profiles.core, deriveAngular20CoreProfile(contract.sources.core, webappProjection));
   const cohort = contract.cohorts?.['angular22-approve-org-pr1312'];
   assert.ok(cohort, 'Missing pinned Angular 22 synthetic-host cohort source');
+  assert.equal(cohort.gitHead, sourceSha('rpx-xui-approve-org'), 'Synthetic Angular 22 host must pin the active AO source');
   for (const path of ['package.json', 'yarn.lock', '.yarnrc.yml']) {
     const sourceBytes = readSource('rpx-xui-approve-org', cohort.gitHead, path);
     const snapshotBytes = readFileSync(join(cohortSnapshotRoot, path));
@@ -207,19 +204,8 @@ export function verifySourceProjections(contract, profiles, prospective, provide
     try { readSource('rpx-xui-webapp', sourceSha('rpx-xui-webapp'), path); } catch { present = false; }
     assert.equal(present, false, `Unexpected standalone API source: ${path}`);
   }
-  const telemetry = {};
-  for (const [descriptors, row] of Object.entries(lock)) {
-    const name = descriptors.split(', ')[0].split('@npm:')[0];
-    if (!name.startsWith('@opentelemetry/') && !name.startsWith('@azure/monitor') && !name.startsWith('@azure/opentelemetry')) continue;
-    telemetry[name] ??= [];
-    if (!telemetry[name].includes(String(row.version))) telemetry[name].push(String(row.version));
-  }
-  for (const versions of Object.values(telemetry)) versions.sort((left, right) => left.localeCompare(right));
-  assert.deepEqual(contract.locked_telemetry_versions, { 'rpx-xui-webapp': telemetry }, 'Telemetry contract differs from source lock');
-  assert.match(api.scripts.build, /webpack --config/);
-  const apiManager = /^yarn@(.+)$/.exec(api.packageManager)?.[1];
-  assert.ok(apiManager, 'Missing API manager declaration');
-  const apiProjection = { id: 'mc-api-standalone', gitHead: sourceSha('rpx-xui-webapp'), manager: apiManager, manager_source_url: `https://repo.yarnpkg.com/${apiManager}/packages/yarnpkg-cli/bin/yarn.js`, manager_sha256: hash(managerBytes), manifest_packageManager: api.packageManager, engine: api.engines, builder_family: 'webpack', actual_requirements: api.dependencies, locked_peer_versions: Object.fromEntries(Object.entries(api.dependencies).map(([name, declaration]) => [name, lockedVersion(lock, name, declaration)])), locked_toolchain: {}, install_settings: {}, host_resolutions: {}, scope: 'Standalone api/package.json declared runtime dependencies and manager4.7.0, constrained to inherited root-lock selections for reproducibility; there is no standalone api lock/config. In-tree commands inherit root yarnPath4.17.1. This prospective-core installation rehearsal does not build/start the real API deployment artifact.', lock_source: 'yarn.lock (root); no api/yarn.lock exists', source_contract: 'source-contract.json' };
+  assert.deepEqual(contract.locked_telemetry_versions, { 'rpx-xui-webapp': deriveTelemetryVersions(lock) }, 'Telemetry contract differs from source lock');
+  const apiProjection = deriveStandaloneApiProjection(sourceSha('rpx-xui-webapp'), api, lock, hash(managerBytes));
   compareSourceProjection(byId['mc-api-standalone'], contract.profiles['mc-api-standalone'], apiProjection);
 }
 

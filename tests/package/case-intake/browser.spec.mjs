@@ -111,6 +111,7 @@ test('installed Create Case intake chooses the single eligible path and announce
   await output(page.getByTestId('actions')).toEqual([]);
 
   await disable.uncheck();
+  await expect(start).toBeEnabled();
   await start.press('Enter');
   await output(page.getByTestId('actions')).toEqual([
     { action: 'announced', jurisdictionId: 'Family', caseTypeId: 'Application' },

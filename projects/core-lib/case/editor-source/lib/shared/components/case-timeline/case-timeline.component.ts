@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit, Optional } from '@angular/core';
 import { throwError } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { CaseViewEvent } from '../../domain/case-view/case-view-event.model';
@@ -29,6 +29,7 @@ export class CaseTimelineComponent implements OnInit {
     private readonly caseNotifier: CaseNotifier,
     private readonly casesService: CasesService,
     private readonly alertService: AlertService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef
   ) {}
 
   public ngOnInit() {
@@ -38,6 +39,7 @@ export class CaseTimelineComponent implements OnInit {
         map(caseView => {
           this.events = caseView.events;
           this.caseNotifier.announceCase(caseView);
+          this.changeDetectorRef?.markForCheck();
         })
       )
       .toPromise()

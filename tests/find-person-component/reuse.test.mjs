@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { FindAPersonService, FindPersonComponent } from '@hmcts/rpx-xui-core-lib/ui/find-person';
 
 function component(t, group, selectedPerson) {
-  const injector = Injector.create({ providers: [FindPersonComponent, { provide: FindAPersonService, useValue: { findByPersonRole: () => of([]) } }, { provide: ChangeDetectorRef, useValue: { detectChanges() {} } }] });
+  const injector = Injector.create({ providers: [FindPersonComponent, { provide: FindAPersonService, useValue: { findByPersonRole: () => of([]) } }, { provide: ChangeDetectorRef, useValue: { detectChanges() {}, markForCheck() {} } }] });
   const instance = injector.get(FindPersonComponent);
   instance.findPersonGroup = group;
   instance.selectedPerson = selectedPerson;

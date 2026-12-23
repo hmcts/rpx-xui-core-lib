@@ -1,0 +1,35 @@
+diff --git a/types/hmcts-media-viewer.d.ts b/types/hmcts-media-viewer.d.ts
+--- a/types/hmcts-media-viewer.d.ts
++++ b/types/hmcts-media-viewer.d.ts
+@@ -4,7 +4,6 @@
+ import * as i25 from "@ngrx/store";
+ import { Action } from "@ngrx/store";
+ import "pdfjs-dist/web/pdf_viewer.mjs";
+-import "pdfjs-dist/build/pdf.worker";
+ import "pdfjs-dist/build/pdf.mjs";
+ import { ArrayDataSource, SelectionModel } from "@angular/cdk/collections";
+ import * as i28 from "@angular/cdk/tree";
+diff --git a/fesm2022/hmcts-media-viewer.mjs b/fesm2022/hmcts-media-viewer.mjs
+--- a/fesm2022/hmcts-media-viewer.mjs
++++ b/fesm2022/hmcts-media-viewer.mjs
+@@ -15,7 +15,7 @@
+ import * as pdfjsViewer from "pdfjs-dist/web/pdf_viewer.mjs";
+ import { PDFLinkService } from "pdfjs-dist/web/pdf_viewer.mjs";
+ import * as pdfjs from "pdfjs-dist";
+-import "pdfjs-dist/build/pdf.worker";
++import "pdfjs-dist/build/pdf.worker.mjs";
+ import { v4 } from "uuid";
+ import moment from "moment-timezone";
+ import { some } from "lodash";
+diff --git a/types/hmcts-media-viewer.d.ts b/types/hmcts-media-viewer.d.ts
+--- a/types/hmcts-media-viewer.d.ts
++++ b/types/hmcts-media-viewer.d.ts
+@@ -2466,5 +2466,7 @@
+  */
+ export declare class MomentDatePipe extends DatePipe implements PipeTransform {
+-  transform(value: string | Date, format?: string, timezone?: string): any;
++  transform(value: null | undefined, format?: string, timezone?: string, locale?: string): null;
++  transform(value: string | Date | number, format?: string, timezone?: string, locale?: string): string | null;
++  transform(value: string | Date | number | null | undefined, format?: string, timezone?: string, locale?: string): string | null;
+   static ɵfac: i0.ɵɵFactoryDeclaration<MomentDatePipe, never>;
+   static ɵpipe: i0.ɵɵPipeDeclaration<MomentDatePipe, "momentDate", false>;

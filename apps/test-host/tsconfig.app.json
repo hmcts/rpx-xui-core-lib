@@ -2,7 +2,9 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc/host",
-    "types": []
+    "rootDir": "../..",
+    "types": ["node"],
+    "lib": ["ES2022", "DOM", "ESNext.Disposable", "ESNext.Float16"]
   },
   "files": [
     "main.ts"

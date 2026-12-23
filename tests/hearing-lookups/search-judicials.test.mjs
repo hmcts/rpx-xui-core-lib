@@ -6,7 +6,7 @@ import { Observable, Subject, throwError } from 'rxjs';
 import { SearchJudicialsComponent } from '@hmcts/rpx-xui-core-lib/ui/search-judicials';
 
 const judge = (idamId, fullName = idamId) => ({ idamId, fullName, emailId: `${idamId}@example.test`, isJudge: 'Y', isMagistrate: 'N', isPanelMember: 'N', knownAs: '', personalCode: idamId, surname: fullName, title: 'Judge' });
-const make = (service = { searchJudicial: () => new Observable() }) => new SearchJudicialsComponent(/** @type {ConstructorParameters<typeof SearchJudicialsComponent>[0]} */ (/** @type {unknown} */ (service)), new FormBuilder());
+const make = (service = { searchJudicial: () => new Observable() }, changeDetector = { markForCheck() {} }) => new SearchJudicialsComponent(/** @type {ConstructorParameters<typeof SearchJudicialsComponent>[0]} */ (/** @type {unknown} */ (service)), new FormBuilder(), /** @type {ConstructorParameters<typeof SearchJudicialsComponent>[2]} */ (changeDetector));
 const inputEvent = value => /** @type {Event} */ (/** @type {unknown} */ ({ target: { value } }));
 
 test('judicial search skips short terms, forwards service ID, cancels stale searches and excludes selected people', () => {
@@ -20,7 +20,8 @@ test('judicial search skips short terms, forwards service ID, cancels stale sear
       return () => { request.cancelled = true; subscription.unsubscribe(); };
     });
   } };
-  const component = make(service);
+  let notifications = 0;
+  const component = make(service, { markForCheck() { notifications++; } });
   const selected = judge('already-selected');
   component.selectedJudicials = [selected];
   component.serviceId = 'SYNTHETIC';
@@ -33,10 +34,12 @@ test('judicial search skips short terms, forwards service ID, cancels stale sear
   assert.equal(requests[1].term, 'alex j');
   assert.equal(requests[1].serviceId, 'SYNTHETIC');
   const fresh = judge('fresh', 'Alex Judge');
+  notifications = 0;
   requests[0].response.next([judge('stale')]);
   requests[1].response.next([selected, fresh]);
   assert.deepEqual(component.displayedJudicials, [fresh]);
   assert.equal(component.searchInProgress, false);
+  assert.equal(notifications, 1, 'only the active asynchronous result schedules the judicial view for checking');
   component.ngOnDestroy();
   assert.equal(requests[1].cancelled, true);
 });

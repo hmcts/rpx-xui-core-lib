@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
-import { Component, importProvidersFrom } from '@angular/core';
+import { ChangeDetectorRef, Component, importProvidersFrom } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { of } from 'rxjs';
@@ -67,7 +67,8 @@ class SearchGallery {
   readonly cacheField: FilterFieldConfig = { name: 'locations', type: 'find-location', minSelected: 0, maxSelected: 5, options: [], servicesField: 'services' };
   cachedSelection: LocationByEPIMMSModel[] = [];
   pendingCachedLocation?: LocationByEPIMMSModel;
-  constructor(public translation: RpxTranslationService, private readonly locationService: LocationService) {}
+  constructor(public translation: RpxTranslationService, private readonly locationService: LocationService,
+    private readonly changeDetectorRef: ChangeDetectorRef) {}
 
   searchLocations(): void {
     this.locationServiceState = 'loading';
@@ -75,10 +76,12 @@ class SearchGallery {
       next: (locations) => {
         this.locationServiceResults = locations;
         this.locationServiceState = 'ready';
+        this.changeDetectorRef.markForCheck();
       },
       error: () => {
         this.locationServiceResults = [];
         this.locationServiceState = 'error';
+        this.changeDetectorRef.markForCheck();
       }
     });
   }

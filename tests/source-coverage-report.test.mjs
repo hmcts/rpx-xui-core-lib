@@ -65,7 +65,7 @@ function fixture(t, editorCoverage = fullCoverage(witnesses.editor)) {
     const preparation = prepareSourceCoverage({ root, layer });
     json(root, nativePaths[layer], native(layer));
     const path = join(root, witnesses[layer]), shared = join(root, 'projects/core-lib/shared.ts'), vendor = join(root, 'node_modules/vendor.js');
-    json(root, layer === 'node' ? 'test-results/source-coverage/node/raw/coverage-final.json' : 'coverage/coverage-final.json',
+    json(root, layer === 'node' ? 'test-results/source-coverage/node/raw/coverage-final.json' : layer === 'editor' ? 'coverage/editor-tests/coverage-final.json' : 'coverage/translation-tests/coverage-final.json',
       { [path]: layer === 'editor' ? editorCoverage : coverage(path), [shared]: coverage(shared), [vendor]: { ...coverage(vendor), meta: { marker: 'VENDOR_MUST_NOT_BE_PUBLISHED' } } });
     recordSourceCoverage({ root, layer, preparation });
   }

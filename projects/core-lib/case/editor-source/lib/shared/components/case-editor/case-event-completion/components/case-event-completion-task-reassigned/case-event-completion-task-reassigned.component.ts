@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Optional, Output } from '@angular/core';
 import { catchError, of, Subscription } from 'rxjs';
 import {
   FieldsUtils,
@@ -31,7 +31,8 @@ export class CaseEventCompletionTaskReassignedComponent implements OnInit, OnDes
 
   constructor(private readonly sessionStorageService: SessionStorageService,
     private readonly judicialworkerService: JudicialworkerService,
-    private readonly caseworkerService: CaseworkerService) {
+    private readonly caseworkerService: CaseworkerService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef) {
   }
 
   public ngOnInit(): void {
@@ -46,6 +47,7 @@ export class CaseEventCompletionTaskReassignedComponent implements OnInit, OnDes
       .pipe(catchError(() => of(null))).subscribe(caseworker => {
       if (caseworker) {
         this.assignedUserName = `${caseworker.firstName} ${caseworker.lastName}`;
+        this.changeDetectorRef?.markForCheck();
       }
 
       if (!this.assignedUserName) {
@@ -57,11 +59,13 @@ export class CaseEventCompletionTaskReassignedComponent implements OnInit, OnDes
             const judicialworker = judicialworkers.find(x => x.sidam_id === task.assignee);
             if (judicialworker) {
               this.assignedUserName = judicialworker.full_name;
+              this.changeDetectorRef?.markForCheck();
             }
           }
 
           if (!this.assignedUserName) {
             this.assignedUserName = 'another user';
+            this.changeDetectorRef?.markForCheck();
           }
         });
       }

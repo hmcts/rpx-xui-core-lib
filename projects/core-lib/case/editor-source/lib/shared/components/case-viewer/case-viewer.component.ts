@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, Optional } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AbstractAppConfig } from '../../../app.config';
@@ -33,7 +33,8 @@ export class CaseViewerComponent implements OnInit, OnDestroy {
     private readonly caseNotifier: CaseNotifier,
     // Keep the existing constructor injection position.
     _appConfig: AbstractAppConfig,
-    private readonly orderService: OrderService
+    private readonly orderService: OrderService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef
   ) {}
 
   public ngOnInit(): void {
@@ -57,6 +58,7 @@ export class CaseViewerComponent implements OnInit, OnDestroy {
       this.caseSubscription = this.caseNotifier.caseView.subscribe((caseDetails) => {
         this.caseDetails = caseDetails;
         this.setUserAccessType(this.caseDetails);
+        this.changeDetectorRef?.markForCheck();
       });
     }
   }

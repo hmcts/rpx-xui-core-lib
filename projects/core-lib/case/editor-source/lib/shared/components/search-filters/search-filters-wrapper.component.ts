@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Optional, Output } from '@angular/core';
 import { READ_ACCESS } from '../../domain/case-view/access-types.model';
 import { Jurisdiction } from '../../domain/definition/jurisdiction.model';
 import { DefinitionsService } from '../../services/definitions/definitions.service';
@@ -37,6 +37,7 @@ export class SearchFiltersWrapperComponent implements OnInit {
 
     constructor(
         private readonly definitionsService: DefinitionsService,
+        @Optional() private readonly changeDetectorRef?: ChangeDetectorRef
     ) {
     }
 
@@ -47,6 +48,7 @@ export class SearchFiltersWrapperComponent implements OnInit {
             .subscribe(jurisdictions => {
                 this.isVisible = true;
                 this.jurisdictions = jurisdictions;
+                this.changeDetectorRef?.markForCheck();
             });
     }
 

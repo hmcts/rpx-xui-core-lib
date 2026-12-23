@@ -26,7 +26,13 @@ const candidate = join(output, 'candidate');
 mkdirSync(candidate);
 run('tar', ['-xzf', tarball, '-C', candidate], root);
 const corePackage = join(candidate, 'package');
-const legacyPackage = resolve('node_modules/rpx-xui-translation');
+const legacyFixture = join(root, 'tests/translation-side-by-side');
+const legacyProvenance = JSON.parse(readFileSync(join(legacyFixture, 'legacy-package.json'), 'utf8')).package;
+const legacyArchive = join(legacyFixture, legacyProvenance.archive);
+assert.equal(sha256(legacyArchive), legacyProvenance.sha256, 'Cache baseline legacy archive differs from its provenance');
+const legacyPackage = join(output, 'legacy/node_modules/rpx-xui-translation');
+mkdirSync(legacyPackage, { recursive: true });
+run('tar', ['-xzf', legacyArchive, '--strip-components=1', '-C', legacyPackage], root);
 assert.equal(JSON.parse(readFileSync(join(legacyPackage, 'package.json'), 'utf8')).version, '1.2.19');
 assert.equal(sha256(join(legacyPackage, 'fesm2022/rpx-xui-translation.mjs')), 'f854d1473690dab7d45c5ad9dcc82297101ae00d9777b37b0e8640b209b2a5a5');
 const coreDexie = JSON.parse(readFileSync(resolve('node_modules/dexie/package.json'), 'utf8')).version;
@@ -112,7 +118,7 @@ for (const name of ['legacy', 'core', 'core-baseline']) {
       writeFileSync(installedCoreFesm, original);
     }
     verify();
-  } else mkdirSync(modules);
+  } else mkdirSync(modules, { recursive: true });
   for (const entry of readdirSync(join(root, 'node_modules'))) {
     if (entry === '@hmcts' || (name === 'core-baseline' && entry === 'dexie')) continue;
     const destination = join(modules, entry);
@@ -150,6 +156,7 @@ writeFileSync(join(output, 'receipt.json'), JSON.stringify({
   baselineCoreFesmSha256: sha256(join(baselineCorePackage, 'fesm2022/hmcts-rpx-xui-core-lib-i18n.mjs')),
   baselineCoreManifestSha256: sha256(join(baselineCorePackage, 'package.json')),
   legacyVersion: '1.2.19', coreDexie, legacyDexie, baselineDexie,
+  legacyArchiveSha256: legacyProvenance.sha256,
   legacyFesmSha256: sha256(join(legacyPackage, 'fesm2022/rpx-xui-translation.mjs')),
   legacyBundleSha256: sha256(join(output, 'legacy/dist/browser/main.js')),
   coreBundleSha256: sha256(join(output, 'core/dist/browser/main.js')),

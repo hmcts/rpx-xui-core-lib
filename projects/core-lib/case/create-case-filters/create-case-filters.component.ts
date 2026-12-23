@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Optional, Output } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { DefinitionsService } from '@hmcts/rpx-xui-core-lib/case/definitions';
 import {
@@ -47,7 +47,8 @@ export class CreateCaseFiltersComponent implements OnInit {
     private readonly orderService: OrderService,
     private readonly definitionsService: DefinitionsService,
     private readonly sessionStorageService: SessionStorageService,
-    private readonly jurisdictionService: JurisdictionService
+    private readonly jurisdictionService: JurisdictionService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef
   ) { }
 
   public ngOnInit() {
@@ -57,6 +58,7 @@ export class CreateCaseFiltersComponent implements OnInit {
       .subscribe(jurisdictions => {
         this.jurisdictions = jurisdictions;
         this.selectJurisdiction(this.jurisdictions, this.filterJurisdictionControl);
+        this.changeDetectorRef?.markForCheck();
       });
   }
 

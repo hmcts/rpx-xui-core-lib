@@ -1,4 +1,4 @@
-import { AfterViewInit, Directive, Input, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Directive, Input, OnDestroy, OnInit, Optional } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -30,7 +30,7 @@ export class ConditionalShowFormDirective implements OnInit, AfterViewInit, OnDe
   private allFieldValues: object;
   private formChangesSubscription: Subscription;
 
-  constructor(private readonly fieldsUtils: FieldsUtils) {
+  constructor(private readonly fieldsUtils: FieldsUtils, @Optional() private readonly changeDetectorRef?: ChangeDetectorRef) {
   }
 
   public ngOnInit() {
@@ -149,6 +149,7 @@ export class ConditionalShowFormDirective implements OnInit, AfterViewInit, OnDe
   public evalAllShowHideConditions(): void {
     this.getCurrentPagesReadOnlyAndFormFieldValues();
     this.fieldsUtils.controlIterator(this.formGroup, this.handleFormArray, this.handleFormGroup, this.handleFormControl);
+    this.changeDetectorRef?.markForCheck();
   }
 
   private buildPath(c: AbstractFormFieldComponent, field: CaseField): string {

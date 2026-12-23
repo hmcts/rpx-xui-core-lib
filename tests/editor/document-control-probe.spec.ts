@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Pipe, PipeTransform } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -20,7 +20,7 @@ import { SessionStorageService } from '../../projects/core-lib/case/editor-sourc
 export const registered = true;
 
 // The writer and its original template are real. Translation and the read-only
-// viewer are separate contracts; neither child participates in upload registration.
+// viewer are separate contracts; the reader stub supports the writer's view refresh.
 @Pipe({ name: 'ccdFieldLabel', standalone: false })
 class DocumentLabel implements PipeTransform {
   transform(field: CaseField): string { return field.label; }
@@ -32,6 +32,7 @@ class DocumentTranslation implements PipeTransform {
 @Component({ selector: 'ccd-read-document-field', template: '', standalone: false })
 class DocumentReader {
   @Input() caseField: CaseField;
+  refreshView(): void {}
 }
 @Component({ selector: 'markdown', template: '', standalone: false })
 class DocumentHint {
@@ -65,6 +66,12 @@ const existing: FormDocument = {
 
 function render(fixture: ComponentFixture<unknown>): void {
   fixture.changeDetectorRef.markForCheck();
+  if (fixture.componentInstance instanceof WriteDocumentFieldComponent) {
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+  }
+  for (const writer of fixture.debugElement.queryAll(By.directive(WriteDocumentFieldComponent))) {
+    writer.injector.get(ChangeDetectorRef).markForCheck();
+  }
   fixture.detectChanges();
 }
 function upload(fixture: ComponentFixture<unknown>, name = 'notice.pdf', index = 0): void {
