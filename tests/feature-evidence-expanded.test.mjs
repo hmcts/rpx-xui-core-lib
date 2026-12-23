@@ -1341,7 +1341,7 @@ test('Toolkit current Case List and flag table keep accessibility limits and ext
 
   const caseList = assertCurrentSpec(listPath, listHash, 25, listGroup);
   assert.deepEqual(caseList.map(item => [item.sourceLine, item.status]), [
-    [105, 'partial'], [112, 'partial'], [124, 'mapped'], [135, 'mapped'],
+    [105, 'partial'], [112, 'mapped'], [124, 'mapped'], [135, 'mapped'],
     [150, 'mapped'], [164, 'mapped'], [189, 'mapped'], [252, 'partial']
   ]);
   assert.match(caseList[0].note, /“Select all cases in this list”.*“Select all cases”/);

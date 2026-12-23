@@ -33550,8 +33550,8 @@
               "coreIds": [
                 "case list preserves legacy checkbox selectors and namespaces IDs across instances"
               ],
-              "status": "partial",
-              "note": "Core verifies one native label per rendered control and the accessible names of configured case IDs in the gallery. It does not assert the literal label text for every row of the original fixture."
+              "status": "mapped",
+              "note": "The required rendered contract checks one native associated label per checkbox and asserts the literal Select case plus configured caseRef text for every row of the source-shaped two-case fixture."
             },
             {
               "sourceScenario": "should preserve a configured ${typeof configuredId} zero in the checkbox label",
@@ -57475,8 +57475,8 @@
               "coreIds": [
                 "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click"
               ],
-              "status": "partial",
-              "note": "The Core button is actionable, but the test does not assert the source URL value or href."
+              "status": "mapped",
+              "note": "The pinned source assertion checks the filename text and presence of a button; the required Core rendered contract checks both. Neither source assertion proves a URL or href, so consumer URL integration remains outside this mapping."
             },
             {
               "sourceScenario": "should call Media Viewer when the document link is clicked",
