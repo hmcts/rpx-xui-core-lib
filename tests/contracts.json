@@ -80,7 +80,7 @@
       "checkbox list emits user selection and select-all transitions",
       "checkbox list keeps an active user selection when preselection later changes",
       "judicial search excludes already selected people and forwards search options",
-      "all-domain search joins both people lists in legacy order",
+      "all-role component forwards undefined assigned user and preserves service result order",
       "Admin domain returns caseworkers",
       "CTSC domain returns caseworkers",
       "Legal Ops domain returns caseworkers",

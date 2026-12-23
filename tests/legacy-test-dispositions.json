@@ -1209,6 +1209,16 @@
               "rationale": "Current CommonLib adds three findByPersonRole cases; the existing Core contracts cover All-role combined results, Judicial selected-person filtering, and CTSC, Legal Operations, Admin and Enforcement dispatch with forwarded options."
             },
             {
+              "path": "projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
+              "sourceSpecSha256": "6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The current component spec is byte-identical to its historical inventory. Its All-role delegation case maps to the existing direct Core component contract, and its empty-term case maps to the existing no-lookup contract. File-level partial remains because this slice maps only those two source cases."
+            },
+            {
               "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
               "disposition": "mapped",
               "rationale": "All four source cases map to the real Core permission wrapper and checkboxes. Core verifies wrapper error identity, exact ordered roles, independent preselection and simultaneous case-manager and user-manager preselection in the shared roles group.",
@@ -27106,7 +27116,7 @@
             {
               "sourceScenario": "person — All maps both exact requests and combines the consumer domains",
               "coreIds": [
-                "all-domain search joins both people lists in legacy order",
+                "all-role component forwards undefined assigned user and preserves service result order",
                 "find-person forwards options and excludes only exact assigned judicial IDs",
                 {
                   "projectName": "chromium",
@@ -27207,6 +27217,7 @@
             {
               "sourceScenario": "can filter through both judicial and caseworkers",
               "coreIds": [
+                "all-role component forwards undefined assigned user and preserves service result order",
                 {
                   "projectName": "chromium",
                   "title": "FindPerson waits for both all-role lookups before showing judicial-first results",
@@ -27214,8 +27225,9 @@
                   "file": "tests/browser/find-person/person.spec.mjs"
                 }
               ],
-              "status": "partial",
-              "note": "Core renders results of both role requests and preserves ordering; the older component delegates to a single legacy service method with undefined assignedUser, while the Core fixture uses an assigned ID."
+              "sourceLine": 126,
+              "status": "mapped",
+              "note": "The direct Core component contract asserts the source options including undefined assignedUser and returns judicial, Legal Ops and Admin people in order; the browser contract separately proves rendered All-role results."
             },
             {
               "sourceScenario": "does nothing when no search term is specified",
@@ -27224,7 +27236,7 @@
               "coreIds": [
                 "unknown domain and short term return empty results"
               ],
-              "note": "Direct public component calls return an empty result for empty and short terms without invoking either lookup. Existing provider behavior for eligible terms retains its separate evidence."
+              "note": "Direct component contracts return an empty result for empty and short terms without invoking either lookup. Existing provider behavior for eligible terms retains its separate evidence."
             }
           ]
         },
@@ -27294,7 +27306,7 @@
         },
         {
           "lane": "unit",
-          "id": "all-domain search joins both people lists in legacy order"
+          "id": "all-role component forwards undefined assigned user and preserves service result order"
         },
         {
           "lane": "unit",
@@ -27388,9 +27400,10 @@
         "@hmcts/rpx-xui-core-lib/ui/find-person"
       ],
       "disposition": "reuse",
-      "rationale": "Direct native evidence covers public service forwarding and result order. Rendered browser evidence covers both All-domain requests and selection history, while the pinned component delegation scenario retains partial coverage.",
+      "rationale": "Direct native evidence covers service forwarding, All-role delegation with undefined assignedUser, empty-term behavior and result order. Rendered browser evidence covers both All-domain requests and selection history. Other source-file cases retain their existing dispositions.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
         "tests/find-person-component/contracts.test.mjs",
         "tests/find-person/find-person.test.mjs",
         "tests/contracts.json",

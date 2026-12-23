@@ -23,15 +23,25 @@ test('judicial search excludes already selected people and forwards search optio
   assert.deepEqual(await firstValueFrom(component.filter('Jud')), [judicial[1]]);
   assert.deepEqual(calls, [['Jud', PersonRole.JUDICIAL, [judicial[0]], 'TEST', true, ['already']]]);
 });
-test('all-domain search joins both people lists in legacy order', async t => {
-  const { component, calls, judicial, caseworkers, setResult } = setup(t);
-  setResult([...judicial, ...caseworkers]);
+test('all-role component forwards undefined assigned user and preserves service result order', async t => {
+  const { component, calls, setResult } = setup(t);
+  const judicial = { id: 'p1', name: 'First Last', email: 'first.last@email.com', domain: PersonRole.JUDICIAL };
+  const legalOperations = { id: 'p2', name: 'Second Last', email: 'person@email.com', domain: PersonRole.LEGAL_OPERATIONS };
+  const admin = { id: 'p3', name: 'Third Last', email: 'person@email.com', domain: PersonRole.ADMIN };
+  const people = [judicial, legalOperations, admin];
+  setResult(people);
   component.domain = PersonRole.ALL;
   component.services = 'IA';
   component.userIncluded = false;
+  component.assignedUser = undefined;
+  assert.deepEqual(await firstValueFrom(component.filter('ast')), people);
+  assert.deepEqual(calls, [['ast', PersonRole.ALL, [], 'IA', false, undefined]]);
   component.assignedUser = 'demo-assigned';
-  assert.deepEqual(await firstValueFrom(component.filter('Alex')), [...judicial, ...caseworkers]);
-  assert.deepEqual(calls, [['Alex', PersonRole.ALL, [], 'IA', false, 'demo-assigned']]);
+  assert.deepEqual(await firstValueFrom(component.filter('ast')), people);
+  assert.deepEqual(calls, [
+    ['ast', PersonRole.ALL, [], 'IA', false, undefined],
+    ['ast', PersonRole.ALL, [], 'IA', false, 'demo-assigned']
+  ]);
 });
 for (const role of [PersonRole.ADMIN, PersonRole.CTSC, PersonRole.LEGAL_OPERATIONS]) {
   test(`${role} domain returns caseworkers`, async t => {

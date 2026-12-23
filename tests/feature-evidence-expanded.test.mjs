@@ -1433,11 +1433,9 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   assert.equal(allDomain?.status, 'split-evidence');
   assert.ok(allDomain?.coreIds.some(id => JSON.stringify(id) === JSON.stringify(combinedBrowser)));
   const directAll = 'find-person role lookup forwards options to both All branches and preserves result order and duplicates';
+  const componentAll = 'all-role component forwards undefined assigned user and preserves service result order';
   const directSingle = 'find-person role lookup sends only the selected branch and empty fallback requests nothing';
   const directFailure = 'find-person All role lookup propagates the original branch error without emitting results';
-  const currentOverlay = ledger.sources.common.sourceOverlays.find(
-    overlay => overlay.revision === '1594ec65f6262368fb7e013c773961dd59aecf81'
-  );
   const latestCurrentOverlay = ledger.sources.common.sourceOverlays.find(
     overlay => overlay.revision === '6451c0abbc0bfc692dc95cd07c1e4b95877c3033'
   );
@@ -1447,15 +1445,28 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   ]) {
     const directService = sourcePath.endsWith('/services/find-person/find-person.service.spec.ts');
     const exactSource = group?.legacy.find(item => item.path === sourcePath);
-    const currentInventory = (directService ? latestCurrentOverlay : currentOverlay)?.testFiles.find(item => item.path === sourcePath);
+    const currentInventory = latestCurrentOverlay?.testFiles.find(item => item.path === sourcePath);
     assert.ok(exactSource && currentInventory, sourcePath);
     assert.equal(exactSource.sourceSpecSha256, currentInventory.sourceSpecSha256);
     assert.deepEqual(exactSource.caseInventory, currentInventory.caseInventory);
     const sourceCase = exactSource.caseMappings.find(item => item.sourceScenario === scenario);
-    assert.equal(sourceCase?.status, directService ? 'mapped' : 'partial');
-    assert.deepEqual(sourceCase?.coreIds, directService ? [directAll, combinedBrowser] : [combinedBrowser]);
-    if (directService) assert.equal(sourceCase?.sourceLine, 294);
+    assert.equal(sourceCase?.status, 'mapped');
+    assert.deepEqual(sourceCase?.coreIds, directService ? [directAll, combinedBrowser] : [componentAll, combinedBrowser]);
+    assert.equal(sourceCase?.sourceLine, directService ? 294 : 126);
   }
+  const currentComponent = latestCurrentOverlay?.testFiles.find(item => item.path === 'projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts');
+  assert.deepEqual([currentComponent?.disposition, currentComponent?.sourceSpecSha256, currentComponent?.caseInventory], [
+    'partial', '6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }
+  ]);
+  const noTermSourceCase = group?.legacy.find(item => item.path === 'projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts')
+    ?.caseMappings.find(item => item.sourceScenario === 'does nothing when no search term is specified');
+  assert.deepEqual([noTermSourceCase?.sourceLine, noTermSourceCase?.status, noTermSourceCase?.coreIds], [
+    150, 'mapped', ['unknown domain and short term return empty results']
+  ]);
+  const personFeature = mapping.features.find(item => item.feature === 'Find person');
+  assert.ok(inventory.unit.required.includes(componentAll));
+  assert.ok(personFeature?.contracts.unit.includes(componentAll));
+  assert.ok(group?.core.some(item => item.lane === 'unit' && item.id === componentAll));
   const repeatSelection = {
     projectName: 'chromium',
     title: 'resumed typing clears the selected person while retaining selection history',
@@ -1479,7 +1490,6 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === judicialUnit));
   assert.ok(group.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(repeatSelection)));
   assert.deepEqual(inventory.browser.required.filter(item => item.title === repeatSelection.title), [repeatSelection]);
-  const personFeature = mapping.features.find(item => item.feature === 'Find person');
   for (const id of [directAll, directSingle, directFailure]) {
     assert.ok(inventory.unit.required.includes(id));
     assert.ok(personFeature?.contracts.unit.includes(id));
