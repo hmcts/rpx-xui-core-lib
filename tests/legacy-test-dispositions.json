@@ -33335,8 +33335,8 @@
               "coreIds": [
                 "case list preserves legacy checkbox selectors and namespaces IDs across instances"
               ],
-              "status": "partial",
-              "note": "Core verifies one native label per rendered control and the accessible names of configured case IDs in the gallery. It does not assert the literal label text for every row of the original fixture."
+              "status": "mapped",
+              "note": "The required rendered contract checks one native associated label per checkbox and asserts the literal Select case plus configured caseRef text for every row of the source-shaped two-case fixture."
             },
             {
               "sourceScenario": "should preserve a configured ${typeof configuredId} zero in the checkbox label",
