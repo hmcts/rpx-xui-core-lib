@@ -266,7 +266,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   private formatValueAndSetErrors(): void {
     setDateControlFromInput(
       this.inputElement.nativeElement,
-      value => this.dateControl.setValue(value === '' ? this.emptyValue : value),
+      value => this.dateControl.setValue(value === '' && this.emptyValue === null ? null : value),
       this.dateTimeEntryFormat,
       this.momentFormat
     );
