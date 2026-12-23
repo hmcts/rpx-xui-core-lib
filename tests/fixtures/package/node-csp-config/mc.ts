@@ -1,6 +1,6 @@
 import { csp } from '@hmcts/rpx-xui-core-lib/node/server/security';
-import { getConfigValue, showFeature } from './synthetic-configuration';
-import { DYNATRACE_CDN, FEATURE_DYNATRACE_ENABLED } from './synthetic-configuration';
+import { getConfigValue, showFeature } from './synthetic-configuration.js';
+import { DYNATRACE_CDN, FEATURE_DYNATRACE_ENABLED } from './synthetic-configuration.js';
 
 function getDynatraceCdn(): string | null {
   if (!showFeature(FEATURE_DYNATRACE_ENABLED)) {
