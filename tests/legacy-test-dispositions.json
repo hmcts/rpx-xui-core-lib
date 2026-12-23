@@ -4986,8 +4986,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "supporting",
+          "sourceSpecSha256": "884e27a2c06b5134442b60a287562e443071250239a1cbd1f66e7c20a7afe7a4",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "rationale": "The current Toolkit case constructs type-checked StaffUser and role-category literals and asserts those fixture values; it exercises no parser or writer behavior. Core's packed package.toolkit-public-contracts compilation exports the matching public types. This is supporting API-shape evidence, not executed behavior parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-reference/case-reference.pipe.spec.ts",
