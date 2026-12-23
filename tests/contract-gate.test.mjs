@@ -1109,6 +1109,7 @@ const filterFeatureContracts = [
       "template condition checks do not emit form changes that clear the submitted state",
     ],
     browser: [
+      "CommonLib showCondition hides a find-person field until its controlling radio is selected",
       "Work Allocation composes scalar service, booking location, person, task and work-type fields",
       "Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations",
       "Generic Filter select-all checks and clears every checkbox through the rendered control",

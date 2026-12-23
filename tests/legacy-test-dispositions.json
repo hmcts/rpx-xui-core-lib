@@ -376,7 +376,7 @@
             "active": 25,
             "skipped": 1
           },
-          "rationale": "Pinned CommonLib has 25 active and 1 skipped case. Explicit person-condition/reset, inputChanged radio activation and multi-service skill mappings are recorded in common-generic-filter-person-reset-conditions and common-generic-filter-multi-service-skills. Remaining source-specific cases are partial or supporting: callback/lifecycle internals, find-person hidden variants, the find-location skipped case, service indicator helper state, and exact multi-service helper output. Do not treat file-level rendered coverage as proof of every case."
+          "rationale": "Pinned CommonLib has 25 active and 1 skipped case. Explicit person-condition/reset, rendered find-person showCondition, inputChanged radio activation and multi-service skill mappings are recorded in the crosswalk. The service indicator helper state remains explicitly unmapped; other active cases are not exhaustively mapped. The skipped find-location case is excluded. Do not treat file-level rendered coverage as proof of every case."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/hmcts-session-dialog/hmcts-session-dialog.component.spec.ts",
@@ -65293,11 +65293,11 @@
             {
               "sourceScenario": "should correctly set field to hidden when condition met",
               "sourceLine": 330,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "advanced filter conditional detail follows its controlling radio visibility"
+                "CommonLib showCondition hides a find-person field until its controlling radio is selected"
               ],
-              "note": "Core proves general conditional field visibility; the Webapp consumer-shaped person field uses enableCondition and is not hidden, so person-specific showCondition remains unproven."
+              "note": "The rendered Core contract starts with All and proves the find-person combobox is hidden, then selects Specific person and proves it becomes visible through the public GenericFilter."
             },
             {
               "sourceScenario": "should correctly update domain when dropdown re-selected",
@@ -65358,6 +65358,13 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "CommonLib showCondition hides a find-person field until its controlling radio is selected"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "advanced filter service changes restore defaults and clear dependent person state"
           }
         }
@@ -65366,7 +65373,7 @@
         "@hmcts/rpx-xui-core-lib/ui/generic-filter"
       ],
       "disposition": "reuse",
-      "rationale": "The direct Core unit contracts mirror the pinned CommonLib selectField disabled-condition and inputChanged radio-activation behavior. The rendered tests use the live Webapp task-manager role config, which omits disable:true, and exercise role/mode changes and dependent person-state clearing. The source person-specific hidden-condition case remains partial.",
+      "rationale": "The direct Core unit contracts mirror the pinned CommonLib selectField disabled-condition and inputChanged radio-activation behavior. Rendered tests cover person-specific showCondition visibility and exercise role/mode changes and dependent person-state clearing. The inputChanged radio activation itself remains a direct component contract.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-webapp/blob/e6c35acc9aa9cabbcdba7942511a1103080138c1/src/work-allocation/components/task-manager-filter/task-manager-filter.component.ts",
@@ -65380,8 +65387,46 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "CommonLib person-specific hidden-condition behavior is not covered by these rendered contracts. The inputChanged radio activation is covered only as a direct component contract."
+        "The inputChanged radio activation is covered only as a direct component contract, not as a user typing journey."
       ]
+    },
+    {
+      "id": "common-generic-filter-service-indicator",
+      "family": "common",
+      "contract": "The CommonLib GenericFilter sets its internal service-selected indicator after a location input change.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "scenarios": ["should call the inputchanged function and set isSelectedService"],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": { "active": 25, "skipped": 1 },
+          "caseMappings": [
+            {
+              "sourceScenario": "should call the inputchanged function and set isSelectedService",
+              "sourceLine": 564,
+              "status": "unmapped",
+              "coreIds": [],
+              "note": "Core has a similarly named internal indicator, but no test currently proves this state transition. Keep it unmapped until owners decide whether this implementation detail is part of the supported cross-library contract."
+            }
+          ]
+        }
+      ],
+      "core": [],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/generic-filter"],
+      "disposition": "reference",
+      "rationale": "This record documents an active source assertion with no Core contract reference. The internal-state assertion remains explicitly unmapped rather than being credited from unrelated group-selection behavior.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts#L564-L580",
+        "projects/core-lib/ui/generic-filter/generic-filter.component.ts"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and Core maintainer",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["No Core test currently asserts this internal selected-service state transition."]
     },
     {
       "id": "common-generic-filter-multi-service-skills",

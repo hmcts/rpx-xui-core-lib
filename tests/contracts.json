@@ -2267,6 +2267,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "CommonLib showCondition hides a find-person field until its controlling radio is selected",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "advanced filter service changes restore defaults and clear dependent person state",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"

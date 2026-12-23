@@ -838,6 +838,30 @@ test('CommonLib Advanced Filter source cases map to exact required browser IDs w
   }
 });
 
+test('CommonLib GenericFilter person showCondition maps to its exact required rendered Core contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts';
+  const scenario = 'should correctly set field to hidden when condition met';
+  const contract = 'CommonLib showCondition hides a find-person field until its controlling radio is selected';
+  const group = ledger.groups.find(item => item.id === 'common-generic-filter-person-reset-conditions');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const row = source?.caseMappings.find(item => item.sourceScenario === scenario);
+  const serviceIndicator = ledger.groups.find(item => item.id === 'common-generic-filter-service-indicator')
+    ?.legacy.find(item => item.path === sourcePath)?.caseMappings[0];
+  const feature = mapping.features.find(item => item.feature === 'Generic Filter');
+
+  assert.equal(source?.sourceSpecSha256, '77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd');
+  assert.deepEqual(source?.caseInventory, { active: 25, skipped: 1 });
+  assert.deepEqual([row?.sourceLine, row?.status, row?.coreIds], [330, 'mapped', [contract]]);
+  assert.ok(group?.core.some(item => item.lane === 'browser' && item.id.projectName === 'chromium' && item.id.title === contract));
+  assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === contract));
+  assert.ok(feature?.contracts.browser.some(item => item.projectName === 'chromium' && item.title === contract));
+  assert.deepEqual([serviceIndicator?.sourceScenario, serviceIndicator?.sourceLine, serviceIndicator?.status, serviceIndicator?.coreIds],
+    ['should call the inputchanged function and set isSelectedService', 564, 'unmapped', []]);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit CaseEditDataService source cases map to direct required Core Editor contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.service.spec.ts';
@@ -1435,7 +1459,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
     'Filter state': { unit: 16, package: 2 },
     'Filter renderers': { unit: 12, browser: 21, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 18, browser: 7, package: 3 },
+    'Generic Filter': { unit: 18, browser: 8, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {
