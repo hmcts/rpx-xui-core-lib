@@ -3327,7 +3327,13 @@ test('Toolkit current shared utilities retain exact case mappings and source tit
 
   assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
-  [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  [['mapped', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  const historical = toolkit.testFiles.find(item => item.path === path);
+  assert.deepEqual(historical.caseMappings.map(item => [item.sourceScenario, item.status, item.coreIds]), [
+    ['returns fallback when value is null', 'mapped', ['safeJsonParse returns the supplied fallback for missing and invalid input']],
+    ['parses valid JSON', 'mapped', ['safeJsonParse preserves valid JSON values including primitives']],
+    ['returns fallback when value is invalid JSON', 'mapped', ['safeJsonParse returns the supplied fallback for missing and invalid input']]
+  ]);
   assert.deepEqual(current?.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
   assert.equal(group?.legacy.length, 1);
@@ -3399,7 +3405,7 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
 
   assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
-  [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  [['mapped', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
   assert.deepEqual(current?.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
   assert.equal(group?.legacy.length, 1);
@@ -7230,8 +7236,8 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts',
       digest: '4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa',
       active: 23, overlayDisposition: 'partial',
-      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 377, 408, 413, 418, 427],
-      partial: [218, 276, 357, 362, 393, 457, 474, 487, 511, 533],
+      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 377, 408, 413, 418, 427, 511],
+      partial: [218, 276, 357, 362, 393, 457, 474, 487, 533],
       unmapped: [],
       confirmedLines: [263, 292, 308], contractId: recoveryId
     },

@@ -7142,6 +7142,7 @@
       "Case flag data preservation preserves the English Other description through unchecked translation and re-entry",
       "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked",
       "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus",
+      "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted",
       "LaunchDarklyService retains ready flag values without identify or default flicker for an equivalent full context",
       "LaunchDarklyService does not identify an equivalent context again while the initial client is becoming ready",
       "LaunchDarklyService shares an equivalent in-flight identity request without invalidating its completion",

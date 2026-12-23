@@ -6838,6 +6838,7 @@
           "Judicial writer real control lifecycle cancels an older valid search and keeps only the newer actual options selectable",
           "Judicial writer real control lifecycle replaces the auxiliary control on remount and ignores changes to the removed control",
           "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus",
+          "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted",
           "Judicial writer real control lifecycle uses the service-name fallback when the primary lookup returns empty service details",
           "Judicial writer real control lifecycle uses the service-name fallback when the primary lookup returns null service details",
           "Judicial writer real control lifecycle keeps autocomplete alive when both service lookups fail and a later lookup recovers",
