@@ -17,6 +17,8 @@ export class DatePickerRangeComponent {
   public static readonly DATE_RANGE_ERROR_MESSAGE = 'Date To must be the same as or later than Date From';
 
   @Input() public formGroup: FormGroup = new FormGroup({});
+  @Input() public emptyDateValue: '' | null = '';
+  @Input() public useFieldIdsForInputs = false;
   @Output() public validationErrors = new EventEmitter<WorkbasketFilterValidationError[]>();
 
   public dateRangeErrors: WorkbasketFilterValidationError[] = [];

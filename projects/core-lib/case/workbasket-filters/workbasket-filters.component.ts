@@ -57,6 +57,13 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   @ViewChild(DatePickerRangeComponent)
   public datePickerRange?: DatePickerRangeComponent;
 
+  @ContentChild('workbasketDateRange')
+  private projectedDatePickerRange?: DatePickerRangeComponent;
+
+  private get activeDatePickerRange(): DatePickerRangeComponent | undefined {
+    return this.projectedDatePickerRange ?? this.datePickerRange;
+  }
+
   @Input()
   public jurisdictions: WorkbasketJurisdiction[];
 
@@ -148,8 +155,9 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   }
 
   public apply(init: boolean | null): void {
-    this.datePickerRange?.normaliseDateRange();
-    const dateRangeErrors = this.datePickerRange?.validateDateRange() ?? [];
+    const datePickerRange = this.activeDatePickerRange;
+    datePickerRange?.normaliseDateRange();
+    const dateRangeErrors = datePickerRange?.validateDateRange() ?? [];
     // Save filters as query parameters for current route
     const queryParams: Record<string, string> = {};
     if (this.selected.jurisdiction) {
@@ -216,7 +224,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   public reset(): void {
     this.windowService.removeLocalStorage(FORM_GROUP_VAL_LOC_STORAGE);
     this.windowService.removeLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE);
-    this.datePickerRange?.reset();
+    this.activeDatePickerRange?.reset();
     setTimeout(() => {
       this.resetFieldsWhenNoDefaults();
       this.onReset.emit(true);

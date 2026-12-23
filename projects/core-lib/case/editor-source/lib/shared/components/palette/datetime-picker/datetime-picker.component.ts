@@ -40,6 +40,9 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   public maxError = false;
   public dateTimeEntryFormat: string;
   @Input() public caseFieldLabel = true;
+  @Input() public errorDescriptionId: string | null = null;
+  @Input() public emptyValue: '' | null = '';
+  @Input() public useFieldIdForInput = false;
   @Output() public readonly dateChange = new EventEmitter<string>();
 
   // Preserve the Toolkit public type until consumers migrate.
@@ -96,7 +99,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   */
   public valueChanged(): void {
     this.formatValueAndSetErrors();
-    this.dateChange.emit(this.dateControl.value);
+    this.dateChange.emit(this.dateControl.value ?? '');
   }
 
   public focusIn(): void {
@@ -151,7 +154,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   private formatValueAndSetErrors(): void {
     setDateControlFromInput(
       this.inputElement.nativeElement,
-      value => this.dateControl.setValue(value),
+      value => this.dateControl.setValue(value === '' ? this.emptyValue : value),
       this.dateTimeEntryFormat,
       this.momentFormat
     );

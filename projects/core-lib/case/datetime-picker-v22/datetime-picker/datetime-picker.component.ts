@@ -44,6 +44,9 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   public maxError = false;
   public dateTimeEntryFormat: string;
   @Input() public caseFieldLabel = true;
+  @Input() public errorDescriptionId: string | null = null;
+  @Input() public emptyValue: '' | null = '';
+  @Input() public useFieldIdForInput = false;
   @Output() public readonly dateChange = new EventEmitter<string>();
   public inputValue = '';
   public pickerOpen = false;
@@ -114,7 +117,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   public valueChanged(): void {
     this.formatValueAndSetErrors();
     if (this.pendingTypedDateChange !== this.dateControl.value) {
-      this.dateChange.emit(this.dateControl.value);
+      this.dateChange.emit(this.dateControl.value ?? '');
     }
     this.pendingTypedDateChange = undefined;
   }
@@ -263,7 +266,7 @@ export class DatetimePickerComponentV22 extends AbstractFormFieldComponent imple
   private formatValueAndSetErrors(): void {
     setDateControlFromInput(
       this.inputElement.nativeElement,
-      value => this.dateControl.setValue(value),
+      value => this.dateControl.setValue(value === '' ? this.emptyValue : value),
       this.dateTimeEntryFormat,
       this.momentFormat
     );

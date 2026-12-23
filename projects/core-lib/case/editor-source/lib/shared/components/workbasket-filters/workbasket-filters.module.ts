@@ -13,6 +13,7 @@ import { JurisdictionService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { WindowService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { WorkbasketInputFilterService } from '../../services/workbasket/workbasket-input-filter.service';
 import { ConditionalShowModule } from '../../directives/conditional-show/conditional-show.module';
+import { DatetimePickerRangeModuleV20 } from '../palette/datetime-picker-range/datetime-picker-range.module';
 import { PaletteModule } from '../palette/palette.module';
 import { WorkbasketFiltersComponent } from './workbasket-filters.component';
 
@@ -23,6 +24,7 @@ import { WorkbasketFiltersComponent } from './workbasket-filters.component';
     ReactiveFormsModule,
     CoreWorkbasketFiltersModule,
     ConditionalShowModule,
+    DatetimePickerRangeModuleV20,
     PaletteModule
   ],
   declarations: [WorkbasketFiltersComponent],

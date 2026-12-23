@@ -1,11 +1,19 @@
 <div class="form-group" [ngClass]="{'form-group-error': dateRangeErrors.length}">
-  <span class="error-message" *ngFor="let error of dateRangeErrors">{{error.message | rpxTranslate}}</span>
+  <span class="error-message" *ngFor="let error of dateRangeErrors" [id]="error.id + '-error'">
+    {{error.message | rpxTranslate}}
+  </span>
   <fieldset class="date-range">
     <legend class="form-label">Last Modified Date:</legend>
     <div class="date-range__fields">
       <ccd-datetime-picker [caseField]="dateFromField" [formGroup]="formGroup" [caseFieldLabel]="false"
+                           [errorDescriptionId]="errorMessage('dateFrom') ? 'dateFrom-error' : null"
+                           [emptyValue]="emptyDateValue"
+                           [useFieldIdForInput]="useFieldIdsForInputs"
                            (dateChange)="validateDateRange()"></ccd-datetime-picker>
       <ccd-datetime-picker [caseField]="dateToField" [formGroup]="formGroup" [caseFieldLabel]="false"
+                           [errorDescriptionId]="errorMessage('dateTo') ? 'dateTo-error' : null"
+                           [emptyValue]="emptyDateValue"
+                           [useFieldIdForInput]="useFieldIdsForInputs"
                            (dateChange)="validateDateRange()"></ccd-datetime-picker>
     </div>
   </fieldset>
