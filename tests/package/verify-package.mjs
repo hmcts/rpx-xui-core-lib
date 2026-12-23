@@ -119,7 +119,7 @@ try {
     'ui/gov-uk-table', 'ui/hmcts-identity-bar',
     'ui/loading-spinner', 'ui/loading-state', 'ui/due-date', 'ui/accessibility', 'ui/session-dialog',
     'ui/banner', 'ui/form-label', 'case/models', 'case/reference', 'case/sharing', 'browser/user-agent',
-    'ui/ccd-pagination', 'ui/case-list', 'address/normalization', 'ui/address',
+    'ui/ccd-pagination', 'ui/case-list', 'address/normalization', 'address/lookup', 'ui/address',
     'ui/google-analytics', 'ui/google-tag-manager', 'ui/manage-session', 'ui/timeout-notifications', 'ui/launch-darkly',
     'case/editor-footer', 'case/editor-header'
   ];
@@ -168,6 +168,12 @@ try {
     for (const file of ['i18n/index.d.ts', 'i18n/LICENCE', 'fesm2022/hmcts-rpx-xui-core-lib-i18n.mjs']) assert.ok((await stat(join(dist, file))).isFile());
     const implementation = await readFile(join(dist, 'fesm2022/hmcts-rpx-xui-core-lib-i18n.mjs'), 'utf8');
     assert.doesNotMatch(implementation, /from ['"]rpx-xui-translation['"]/, 'Canonical implementation must not depend on legacy runtime');
+  });
+  await check('package.physical-address-lookup', async () => {
+    const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
+    assert.ok(manifest.exports['./address/lookup']?.types && manifest.exports['./address/lookup']?.default, 'Address lookup must be an exported secondary entry');
+    assert.ok((await stat(join(dist, 'address/lookup/index.d.ts'))).isFile());
+    assert.ok((await stat(join(dist, 'address/lookup/LICENCE'))).isFile());
   });
   await check('package.runtime-services-selective-entries', async () => {
     const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
@@ -1116,7 +1122,8 @@ try {
     ['user-list', 'user-list-graph.mjs', ['ui-user-list', 'ui-hmcts-pagination', 'i18n']],
     ['pagination', 'pagination-graph.mjs', ['ui-pagination', 'i18n']],
     ['hmcts-pagination', 'hmcts-pagination-graph.mjs', ['ui-hmcts-pagination', 'i18n']],
-    ['address', 'address-graph.mjs', ['ui-address', 'address-normalization']],
+    ['address', 'address-graph.mjs', ['ui-address', 'address-lookup', 'address-normalization']],
+    ['address-lookup', 'address-lookup-graph.mjs', ['address-lookup', 'address-normalization']],
     ['case-list', 'case-list-graph.mjs', ['ui-case-list', 'ui-ccd-pagination', 'browser-user-agent', 'i18n']],
     ['ccd-pagination', 'ccd-pagination-graph.mjs', ['ui-ccd-pagination', 'i18n']],
     ['user-agent', 'user-agent-graph.mjs', ['browser-user-agent']],
@@ -1176,6 +1183,7 @@ try {
         if (id === 'invitation') assert.ok(!used.some(input => input.includes('@angular/router')));
         if (id === 'gov-input') assert.ok(!used.some(input => input.includes('@angular/router')));
         if (id === 'address') assert.ok(!used.some(input => /(?:hmcts-rpx-xui-core-lib-(?:case-editor-source|ui-search-location|ui-find-person)|@angular\/router|@hmcts\/(?:media-viewer|ccpay-web-component)|(?:^|\/)node(?:\/|$)|^node:)/.test(input)), 'Address UI must not pull the editor, routing, heavy peers or Node code');
+        if (id === 'address-lookup') assert.ok(!used.some(input => /hmcts-rpx-xui-core-lib-(?:ui-address|i18n|ui-gov-input)|rpx-xui-translation|@angular\/(?:forms|router)|(?:^|\/)node(?:\/|$)|^node:/.test(input)), 'Address lookup must not pull Core UI, Translation, forms, routing or Node code');
         if (id === 'feature-toggle') assert.ok(!used.some(input => input.includes('@angular/router')), 'Feature service must not pull Angular Router');
         if (id === 'json') assert.ok(!used.some(input => /hmcts-rpx-xui-core-lib-(?:case-notifier|case-editor-source|node)|@hmcts\/(?:media-viewer|ccpay-web-component)/.test(input)), 'The JSON utility must not pull the case editor, notifier, Node or heavy peers');
         if (id === 'feature-toggle-guard') assert.ok(used.some(input => input.includes('@angular/router')), 'Feature guard must carry its Angular Router dependency');
