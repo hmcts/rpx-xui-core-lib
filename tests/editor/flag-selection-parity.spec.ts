@@ -2,8 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { SelectFlagTypeComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component';
 import {
   CaseFlagFormFields, SearchLanguageInterpreterErrorMessage, SelectFlagTypeErrorMessage
 } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
@@ -92,12 +90,14 @@ describe('Case flag selection parity', () => {
     const host = await createFlagSelectionEventHost();
     try {
       await userEvent.click(host.fixture.nativeElement.querySelector('#continue-flag-selection'));
-      host.fixture.debugElement.query(By.directive(SelectFlagTypeComponent)).injector.get(ChangeDetectorRef).markForCheck();
       host.fixture.detectChanges();
 
       const error = host.fixture.nativeElement.querySelector('#flag-type-not-selected-error-message') as HTMLElement;
       expect(error).not.toBeNull();
       expect(error.textContent).toContain(SelectFlagTypeErrorMessage.FLAG_TYPE_NOT_SELECTED);
+      expect(host.fixture.componentInstance.lastFlagState?.errorMessages).toContainEqual(expect.objectContaining({
+        description: SelectFlagTypeErrorMessage.FLAG_TYPE_NOT_SELECTED
+      }));
     } finally {
       host.fixture.destroy();
     }
@@ -116,6 +116,9 @@ describe('Case flag selection parity', () => {
       const error = host.fixture.nativeElement.querySelector('#flag-type-error-message') as HTMLElement;
       expect(error).not.toBeNull();
       expect(error.textContent).toContain(SelectFlagTypeErrorMessage.FLAG_TYPE_NOT_ENTERED);
+      expect(host.fixture.componentInstance.lastFlagState?.errorMessages).toContainEqual(expect.objectContaining({
+        fieldId: 'other-flag-type-description', description: SelectFlagTypeErrorMessage.FLAG_TYPE_NOT_ENTERED
+      }));
     } finally {
       host.fixture.destroy();
     }
