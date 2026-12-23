@@ -220,6 +220,76 @@ test('Toolkit query detail and completion construction map to existing rendered 
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('CommonLib ManageSession countdown scenarios map to exact current-source Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts';
+  const sourceHash = '38d4c931b7b9d599bad3f535bb9ffa5382281cbacf9f9814b21c796f19dd081d';
+  const group = ledger.groups.find(item => item.id === 'common-manage-session-event-controls');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const inventoryRecord = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
+  const expectedCaseMappings = [
+    {
+      sourceScenario: 'should configure idle, interrupts, keepalive and watching from the public config',
+      coreIds: ['Manage Session retains the calculated idle schedule and interrupt contract'],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should emit a signout event when idle times out',
+      coreIds: ['Manage Session emits existing modal, signout and keepalive state values'],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should emit a visible seconds countdown at and below one minute',
+      coreIds: [
+        'Manage Session emits existing modal, signout and keepalive state values',
+        'Manage Session preserves countdown boundaries and interleaved event order'
+      ],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should round countdowns above one minute up to whole minutes',
+      coreIds: ['Manage Session preserves countdown boundaries and interleaved event order'],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should deduplicate consecutive countdowns with the same displayed value',
+      coreIds: [
+        'Manage Session emits existing modal, signout and keepalive state values',
+        'Manage Session preserves countdown boundaries and interleaved event order'
+      ],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should emit a hidden modal reset 250 milliseconds after idle ends',
+      coreIds: ['Manage Session emits existing modal, signout and keepalive state values'],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should configure and emit keepalive events through the public stream',
+      coreIds: ['Manage Session emits existing modal, signout and keepalive state values'],
+      status: 'mapped'
+    },
+    {
+      sourceScenario: 'should preserve event order across warning, keepalive and timeout notifications',
+      coreIds: ['Manage Session preserves countdown boundaries and interleaved event order'],
+      status: 'mapped'
+    }
+  ];
+  const coreIds = [...new Set(expectedCaseMappings.flatMap(item => item.coreIds))];
+  const feature = mapping.features.find(item => item.feature === 'Idle session runtime services');
+
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.caseMappings.length],
+    [sourceHash, { active: 8, skipped: 0 }, 8]);
+  assert.deepEqual([inventoryRecord?.sourceSpecSha256, inventoryRecord?.caseInventory, inventoryRecord?.disposition],
+    [sourceHash, { active: 8, skipped: 0 }, 'mapped']);
+  assert.deepEqual(source.caseMappings, expectedCaseMappings);
+  assert.ok(coreIds.every(id => inventory.unit.required.includes(id)
+    && feature?.contracts.unit.includes(id)
+    && group.core.some(item => item.lane === 'unit' && item.id === id)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit case-edit generic errors maps only the pinned construction assertion', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
@@ -768,6 +838,30 @@ test('CommonLib Advanced Filter source cases map to exact required browser IDs w
   }
 });
 
+test('CommonLib GenericFilter person showCondition maps to its exact required rendered Core contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts';
+  const scenario = 'should correctly set field to hidden when condition met';
+  const contract = 'CommonLib showCondition hides a find-person field until its controlling radio is selected';
+  const group = ledger.groups.find(item => item.id === 'common-generic-filter-person-reset-conditions');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const row = source?.caseMappings.find(item => item.sourceScenario === scenario);
+  const serviceIndicator = ledger.groups.find(item => item.id === 'common-generic-filter-service-indicator')
+    ?.legacy.find(item => item.path === sourcePath)?.caseMappings[0];
+  const feature = mapping.features.find(item => item.feature === 'Generic Filter');
+
+  assert.equal(source?.sourceSpecSha256, '77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd');
+  assert.deepEqual(source?.caseInventory, { active: 25, skipped: 1 });
+  assert.deepEqual([row?.sourceLine, row?.status, row?.coreIds], [330, 'mapped', [contract]]);
+  assert.ok(group?.core.some(item => item.lane === 'browser' && item.id.projectName === 'chromium' && item.id.title === contract));
+  assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === contract));
+  assert.ok(feature?.contracts.browser.some(item => item.projectName === 'chromium' && item.title === contract));
+  assert.deepEqual([serviceIndicator?.sourceScenario, serviceIndicator?.sourceLine, serviceIndicator?.status, serviceIndicator?.coreIds],
+    ['should call the inputchanged function and set isSelectedService', 564, 'unmapped', []]);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit CaseEditDataService source cases map to direct required Core Editor contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.service.spec.ts';
@@ -1248,7 +1342,7 @@ test('Toolkit current Case List and flag table keep accessibility limits and ext
   const caseList = assertCurrentSpec(listPath, listHash, 25, listGroup);
   assert.deepEqual(caseList.map(item => [item.sourceLine, item.status]), [
     [105, 'partial'], [112, 'partial'], [124, 'mapped'], [135, 'mapped'],
-    [150, 'partial'], [164, 'mapped'], [189, 'mapped'], [252, 'partial']
+    [150, 'mapped'], [164, 'mapped'], [189, 'mapped'], [252, 'partial']
   ]);
   assert.match(caseList[0].note, /“Select all cases in this list”.*“Select all cases”/);
   assert.deepEqual(caseList[5].coreIds, ['case selection emits the exact row arrays once per change']);
@@ -1365,7 +1459,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
     'Filter state': { unit: 16, package: 2 },
     'Filter renderers': { unit: 12, browser: 21, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 18, browser: 7, package: 3 },
+    'Generic Filter': { unit: 18, browser: 8, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {
@@ -1433,6 +1527,7 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   assert.equal(allDomain?.status, 'split-evidence');
   assert.ok(allDomain?.coreIds.some(id => JSON.stringify(id) === JSON.stringify(combinedBrowser)));
   const directAll = 'find-person role lookup forwards options to both All branches and preserves result order and duplicates';
+  const directComponent = 'FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term';
   const directSingle = 'find-person role lookup sends only the selected branch and empty fallback requests nothing';
   const directFailure = 'find-person All role lookup propagates the original branch error without emitting results';
   const currentOverlay = ledger.sources.common.sourceOverlays.find(
@@ -1452,8 +1547,8 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
     assert.equal(exactSource.sourceSpecSha256, currentInventory.sourceSpecSha256);
     assert.deepEqual(exactSource.caseInventory, currentInventory.caseInventory);
     const sourceCase = exactSource.caseMappings.find(item => item.sourceScenario === scenario);
-    assert.equal(sourceCase?.status, directService ? 'mapped' : 'partial');
-    assert.deepEqual(sourceCase?.coreIds, directService ? [directAll, combinedBrowser] : [combinedBrowser]);
+    assert.equal(sourceCase?.status, 'mapped');
+    assert.deepEqual(sourceCase?.coreIds, directService ? [directAll, combinedBrowser] : [combinedBrowser, directComponent]);
     if (directService) assert.equal(sourceCase?.sourceLine, 294);
   }
   const repeatSelection = {
@@ -2527,7 +2622,7 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
   const identity = ledger.groups.find(group => group.id === 'toolkit-public-caselink-writer-formats');
   for (const [file, active, mapped] of [
     ['identity-writer.positive.spec.ts', 6, 6],
-    ['identity-writer.negative.spec.ts', 8, 7],
+    ['identity-writer.negative.spec.ts', 8, 8],
   ]) {
     const path = `playwright_tests/tests/${file}`;
     const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
@@ -3233,7 +3328,13 @@ test('Toolkit current shared utilities retain exact case mappings and source tit
 
   assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
-  [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  [['mapped', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  const historical = toolkit.testFiles.find(item => item.path === path);
+  assert.deepEqual(historical.caseMappings.map(item => [item.sourceScenario, item.status, item.coreIds]), [
+    ['returns fallback when value is null', 'mapped', ['safeJsonParse returns the supplied fallback for missing and invalid input']],
+    ['parses valid JSON', 'mapped', ['safeJsonParse preserves valid JSON values including primitives']],
+    ['returns fallback when value is invalid JSON', 'mapped', ['safeJsonParse returns the supplied fallback for missing and invalid input']]
+  ]);
   assert.deepEqual(current?.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
   assert.equal(group?.legacy.length, 1);
@@ -3305,7 +3406,7 @@ test('Toolkit current shared utilities retain exact case mappings and unresolved
 
   assert.deepEqual(toolkit.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
-  [['unassessed', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
+  [['mapped', '023c9f40521dd2299f05c5a2bafe21dd44f0ac221e20a1535bf0de6faae0138f', { active: 3, skipped: 0 }]]);
   assert.deepEqual(current?.testFiles.filter(item => item.path === path)
     .map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]), [['mapped', hash, counts]]);
   assert.equal(group?.legacy.length, 1);
@@ -7137,8 +7238,8 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts',
       digest: '4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa',
       active: 23, overlayDisposition: 'partial',
-      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 377, 408, 413, 418, 427],
-      partial: [218, 276, 357, 362, 393, 457, 474, 487, 511, 533],
+      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 377, 408, 413, 418, 427, 511],
+      partial: [218, 276, 357, 362, 393, 457, 474, 487, 533],
       unmapped: [],
       confirmedLines: [263, 292, 308], contractId: recoveryId
     },

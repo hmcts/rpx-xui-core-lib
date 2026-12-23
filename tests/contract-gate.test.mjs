@@ -1109,6 +1109,7 @@ const filterFeatureContracts = [
       "template condition checks do not emit form changes that clear the submitted state",
     ],
     browser: [
+      "CommonLib showCondition hides a find-person field until its controlling radio is selected",
       "Work Allocation composes scalar service, booking location, person, task and work-type fields",
       "Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations",
       "Generic Filter select-all checks and clears every checkbox through the rendered control",
@@ -1246,6 +1247,7 @@ unitNames.push(...[
   "idle runtime packages are optional package peers",
   "Manage Session retains the calculated idle schedule and interrupt contract",
   "Manage Session emits existing modal, signout and keepalive state values",
+  "Manage Session preserves countdown boundaries and interleaved event order",
   "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts",
   "Timeout Notifications reset watches again without emitting an event",
   "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources",

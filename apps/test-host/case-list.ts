@@ -36,6 +36,7 @@ interface ToolkitCaseRow {
     <output data-testid="page">{{page}}</output>
     <output data-testid="selected-count">{{selected.length}}</output>
     <output data-testid="secondary-selected-count">{{secondarySelected.length}}</output>
+    <output data-testid="secondary-selected-rows">{{serializeSelection(secondarySelected)}}</output>
     <ccd-case-list [caption]="'Secondary cases'" [cases]="secondaryCases" [tableConfig]="tableConfig"
       idValue="secondary"
       [selectionEnabled]="true" [selectedCases]="secondarySelected"
@@ -44,6 +45,7 @@ interface ToolkitCaseRow {
       idValue="all" [selectionEnabled]="true" [selectedCases]="collisionSelected"
       (selection)="collisionSelected = $event"></ccd-case-list>
     <output data-testid="collision-selected-count">{{collisionSelected.length}}</output>
+    <output data-testid="collision-selected-rows">{{serializeSelection(collisionSelected)}}</output>
     <ccd-case-list [caption]="'First delimiter scope'" [cases]="firstDelimiterCases" [tableConfig]="tableConfig"
       idValue="a-b" [selectionEnabled]="true"></ccd-case-list>
     <ccd-case-list [caption]="'Second delimiter scope'" [cases]="secondDelimiterCases" [tableConfig]="tableConfig"
@@ -69,6 +71,7 @@ interface ToolkitCaseRow {
 })
 class CaseListGallery {
   constructor(readonly translations: RpxTranslationService) {}
+  serializeSelection(selection: CaseRow[]): string { return JSON.stringify(selection); }
   readonly cases: CaseRow[] = [
     { case_id: 'case-1001', reference: 'REF-1001', name: 'Synthetic Case One', created: '2024-01-10T12:00:00Z' },
     { case_id: 'case-1002', reference: 'REF-1002', name: 'Synthetic Case Two', created: '2024-02-11T12:00:00Z' },
