@@ -362,7 +362,8 @@
       "find-person Enforcement role filters categories and preserves source role precedence",
       "ENFORCEMENT domain forwards its role to caseworker lookup",
       "default service selection clears and repopulates the FormArray through public transitions",
-      "FindService stages an option without changing or emitting the populated form before Add"
+      "FindService stages an option without changing or emitting the populated form before Add",
+      "Manage Session preserves countdown boundaries and interleaved event order"
     ]
   },
   "browser": {
@@ -3631,6 +3632,12 @@
         "title": "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
         "feature": "i18n",
         "file": "tests/browser/i18n/translation.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib showCondition hides a find-person field until its controlling radio is selected",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
       }
     ]
   },
@@ -7136,6 +7143,7 @@
       "Case flag data preservation preserves the English Other description through unchecked translation and re-entry",
       "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked",
       "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus",
+      "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted",
       "LaunchDarklyService retains ready flag values without identify or default flicker for an equivalent full context",
       "LaunchDarklyService does not identify an equivalent context again while the initial client is becoming ready",
       "LaunchDarklyService shares an equivalent in-flight identity request without invalidating its completion",

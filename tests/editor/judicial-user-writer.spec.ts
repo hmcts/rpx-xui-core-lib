@@ -480,6 +480,28 @@ describe('Judicial writer real control lifecycle', () => {
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
   });
 
+  it('clears the raw field and both identity controls when a hydrated judicial user is manually deleted', async () => {
+    const ada = user('Ada');
+    const h = await mount({ saved: ada });
+    h.hydration.next([ada]);
+    render(h.fixture);
+    await h.fixture.whenStable();
+    expect(h.fixture.componentInstance.field.value).toEqual({ idamId: ada.idamId, personalCode: ada.personalCode });
+    expect(h.input().value).toBe('Ada (ada@example.test)');
+
+    h.type('');
+    expect(h.input().value).toBe('');
+    expect(h.fixture.componentInstance.field.value).toEqual({ idamId: ada.idamId, personalCode: ada.personalCode });
+    h.input().blur();
+    render(h.fixture);
+    await h.fixture.whenStable();
+
+    expect(h.fixture.componentInstance.field.value).toBeNull();
+    expect(h.writer().complexGroup.get('idamId')?.value).toBeNull();
+    expect(h.writer().complexGroup.get('personalCode')?.value).toBeNull();
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
+  });
+
   it('uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal', async () => {
     const h = await mount({ notifiedCaseType: 'ViewedCase-test' });
     const request = await h.request('Ada');
