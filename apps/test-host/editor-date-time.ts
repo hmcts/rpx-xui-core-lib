@@ -11,7 +11,7 @@ import { CaseField, FormatTranslatorService, SessionStorageService } from '@hmct
 import { CaseFieldService, PaletteModule } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
-import { Subscription } from 'rxjs';
+import { asapScheduler, observeOn, Subscription } from 'rxjs';
 
 @Component({
   selector: 'core-test-host',
@@ -27,7 +27,9 @@ class DateTimeGallery implements OnDestroy {
   private readonly statusChanges: Subscription;
 
   constructor(private readonly changeDetectorRef: ChangeDetectorRef) {
-    this.statusChanges = this.form.statusChanges.subscribe(() => this.changeDetectorRef.markForCheck());
+    // The writer can register its control after this view has already been checked.
+    this.statusChanges = this.form.statusChanges.pipe(observeOn(asapScheduler))
+      .subscribe(() => this.changeDetectorRef.markForCheck());
   }
 
   ngOnDestroy(): void { this.statusChanges.unsubscribe(); }
