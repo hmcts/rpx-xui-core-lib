@@ -9,6 +9,14 @@ const statementPhrases = {
   'Manage Cases': 'Rheoli Achosion',
   'Manage Organisation': 'Rheoli Sefydliad',
   'is used across several services. Please use links to find contact information for each service.': 'Gwybodaeth gyswllt y gwasanaethau',
+  'How accessible this website is': 'Pa mor hygyrch yw’r wefan hon',
+  'We know some parts of the website are not fully accessible:': 'Rydym yn gwybod nad yw rhai rhannau o’r wefan yn gwbl hygyrch:',
+  "some pages can't be zoomed in to 400% without content overlapping": 'Ni ellir chwyddo rhai tudalennau i 400% heb i’r cynnwys orgyffwrdd',
+  'Preparation of this accessibility statement': 'Paratoi’r datganiad hygyrchedd hwn',
+  'This statement was prepared on 16 September 2019. It was last reviewed on 26 March 2025.': 'Paratowyd y datganiad hwn ar 16 Medi 2019. Fe’i hadolygwyd ddiwethaf ar 26 Mawrth 2025.',
+  'This website was tested by': 'Profwyd y wefan hon gan',
+  'Digital Accessibility Centre (DAC)': 'Canolfan Hygyrchedd Digidol (DAC)',
+  ' in 19 February 2024': ' ar 19 Chwefror 2024',
   "If you're a legal professional and need information on this website in a different format like accessible PDF, large print, easy read, audio recording or braille, you can:": 'Fformatau hygyrch i weithwyr cyfreithiol proffesiynol:',
   'email:': 'e-bost:',
   'call the service you require, as listed below.': 'Ffoniwch y gwasanaeth a restrir isod.',
@@ -42,6 +50,21 @@ describe('CommonLib Welsh accessibility rendering', () => {
       expect(root.querySelector('h1')?.textContent?.trim()).toBe(`Accessibility statement for MyHMCTS ${translatedLabel}`);
       expect(root.querySelector('h1 + p')?.textContent?.trim()).toBe(`MyHMCTS ${translatedLabel} Gwybodaeth gyswllt y gwasanaethau`);
       expect(translation.useValue.getTranslation$).toHaveBeenCalledWith(label);
+      const accessibilityHeading = Array.from(root.querySelectorAll('h2'))
+        .find(heading => heading.textContent?.trim() === 'Pa mor hygyrch yw’r wefan hon');
+      expect(accessibilityHeading?.nextElementSibling?.textContent?.trim()).toBe('Rydym yn gwybod nad yw rhai rhannau o’r wefan yn gwbl hygyrch:');
+      const accessibilityIssues: ArrayLike<HTMLLIElement> = accessibilityHeading?.nextElementSibling?.nextElementSibling?.querySelectorAll('li') ?? [];
+      expect(Array.from(accessibilityIssues, (issue) => issue.textContent?.trim())).toContain('Ni ellir chwyddo rhai tudalennau i 400% heb i’r cynnwys orgyffwrdd');
+      const preparationHeading = Array.from(root.querySelectorAll('h2'))
+        .find(heading => heading.textContent?.trim() === 'Paratoi’r datganiad hygyrchedd hwn');
+      expect(preparationHeading?.nextElementSibling?.textContent?.trim()).toBe('Paratowyd y datganiad hwn ar 16 Medi 2019. Fe’i hadolygwyd ddiwethaf ar 26 Mawrth 2025.');
+      const testedBy = root.querySelector<HTMLAnchorElement>('a[href="https://digitalaccessibilitycentre.org/"]');
+      expect(testedBy?.textContent?.trim()).toBe('Canolfan Hygyrchedd Digidol (DAC)');
+      expect(testedBy?.closest('p')?.textContent?.replace(/\s+/g, ' ')).toContain(
+        'Profwyd y wefan hon gan Canolfan Hygyrchedd Digidol (DAC) ar 19 Chwefror 2024'
+      );
+      expect(testedBy?.target).toBe('_blank');
+      expect(Array.from(testedBy?.relList ?? [])).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
       expect(root.textContent).toContain('Fformatau hygyrch i weithwyr cyfreithiol proffesiynol:');
       expect(root.textContent).toContain('Ffoniwch y gwasanaeth a restrir isod.');
       expect(root.textContent).toContain('Ffoniwch y gwasanaeth a restrir uchod.');

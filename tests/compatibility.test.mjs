@@ -512,7 +512,7 @@ test('the Core20 synthetic host uses locked current Webapp Angular20 providers',
   const profile = fixture('profiles.json').core;
   const dependencies = hostDependencies(manifest, profile, fixture('peer-providers.json'));
   assert.equal(profile.cohort_source, 'rpx-xui-webapp');
-  assert.equal(profile.cohort_gitHead, 'b0ece3cc769d06849543dc7051466ca9be0353f5');
+  assert.equal(profile.cohort_gitHead, '0e51f8c7938e7e799f902b23070b395eef461ff5');
   assert.equal(dependencies['@angular/core'], '20.3.35');
   assert.equal(dependencies['@angular/compiler'], '20.3.36');
   assert.equal(dependencies['@angular/compiler-cli'], '20.3.36');
@@ -660,14 +660,14 @@ test('translation identity may be not applicable only when the profile has no tr
 test('the current MC profile preserves its declared and locked marked requirement over the provider default', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   assert.equal(profile.actual_requirements.marked, '^18.0.5');
-  assert.equal(profile.locked_peer_versions.marked, '18.4.1');
-  assert.equal(hostDependencies(manifest, profile, { marked: '16.4.2' }).marked, '18.4.1');
+  assert.equal(profile.locked_peer_versions.marked, '18.4.4');
+  assert.equal(hostDependencies(manifest, profile, { marked: '16.4.2' }).marked, '18.4.4');
 });
 
 
 test('the current MC master profile preserves telemetry, proxy, webpack and host resolution selections', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
-  assert.equal(profile.gitHead, 'b0ece3cc769d06849543dc7051466ca9be0353f5');
+  assert.equal(profile.gitHead, '0e51f8c7938e7e799f902b23070b395eef461ff5');
   assert.equal(profile.actual_requirements.applicationinsights, '^3.17.1');
   assert.equal(profile.locked_peer_versions.applicationinsights, '3.17.1');
   assert.equal(profile.actual_requirements['global-agent'], '^4.1.3');
@@ -679,7 +679,7 @@ test('the current MC master profile preserves telemetry, proxy, webpack and host
   assert.equal(dependencies.applicationinsights, '3.17.1');
   assert.equal(dependencies['global-agent'], '4.1.11');
   assert.equal(dependencies.webpack, '5.112.0');
-  assert.equal(dependencies.marked, '18.4.1');
+  assert.equal(dependencies.marked, '18.4.4');
   assert.equal(profile.manager, '4.17.1');
   assert.equal(profile.install_settings.npmMinimalAgeGate, 0);
   assert.equal(profile.install_settings.enableScripts, true);
@@ -691,10 +691,10 @@ test('compatibility snapshots pin current source masters and the exact Core cand
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
   const expectedHeads = {
-    core: '93f1fe8cd3f4b295a80e9c73345f82c7c692b042',
-    'rpx-xui-webapp': 'b0ece3cc769d06849543dc7051466ca9be0353f5',
-    'rpx-xui-manage-organisations': 'e6c35acc9aa9cabbcdba7942511a1103080138c1',
-    'rpx-xui-approve-org': '75a385b585d900cfb39f8b5c3d653d5a799ef6fd',
+    core: '85976f03837af520dcf2b6e25091802189373d7f',
+    'rpx-xui-webapp': '0e51f8c7938e7e799f902b23070b395eef461ff5',
+    'rpx-xui-manage-organisations': '865321a43f5f1043748501c8fb3c4762019ff848',
+    'rpx-xui-approve-org': 'f01ee431c0ad1d317538d1192c96ec174cff31e4',
   };
   for (const [id, sha] of Object.entries(expectedHeads)) {
     const profile = id === 'core' ? profiles.core : profiles.profiles.find((entry) => entry.id === id);
@@ -715,7 +715,7 @@ test('compatibility snapshots pin current source masters and the exact Core cand
 
 test('standalone MC API retains declared runtime dependencies and explicit inherited-lock provenance', () => {
   const profile = fixture('profiles.json').standalone_mc_api;
-  assert.equal(profile.gitHead, 'b0ece3cc769d06849543dc7051466ca9be0353f5');
+  assert.equal(profile.gitHead, '0e51f8c7938e7e799f902b23070b395eef461ff5');
   assert.deepEqual(profile.actual_requirements, { applicationinsights: '^3.17.1', express: '^5.3.0' });
   assert.deepEqual(profile.locked_peer_versions, { applicationinsights: '3.17.1', express: '5.3.0' });
   assert.equal(profile.lock_source, 'yarn.lock (root); no api/yarn.lock exists');
@@ -739,7 +739,7 @@ test('only frozen source-owned MC resolutions enter the generated root and peer 
   assert.deepEqual(generated.resolutions, source.profiles[mc.id].host_resolutions);
   assert.equal(generated.dependencies.webpack, '5.112.0');
   assert.equal(generated.dependencies.applicationinsights, '3.17.1');
-  assert.equal(generated.dependencies.marked, '18.4.1');
+  assert.equal(generated.dependencies.marked, '18.4.4');
   for (const change of [
     { host_resolutions: { ...mc.host_resolutions, '@angular/core': '20.3.35' } },
     { host_resolutions: { ...mc.host_resolutions, '@opentelemetry/core': '^2.8.0' } },
@@ -759,7 +759,7 @@ test('only frozen source-owned MC resolutions enter the generated root and peer 
 test('MC root seeds the exact committed host lock before resolving prospective additions', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   const source = fixture('source-contract.json');
-  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/b0ece3cc769d06849543dc7051466ca9be0353f5/yarn.lock');
+  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/0e51f8c7938e7e799f902b23070b395eef461ff5/yarn.lock');
   assert.equal(profile.lock_sha256, source.sources['rpx-xui-webapp'].files['yarn.lock']);
   assert.equal(profile.host_resolutions['@opentelemetry/core'], undefined);
 });

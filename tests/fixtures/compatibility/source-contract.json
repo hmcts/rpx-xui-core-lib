@@ -3,9 +3,9 @@
   "profiles": {
     "core": {
       "id": "core",
-      "gitHead": "93f1fe8cd3f4b295a80e9c73345f82c7c692b042",
+      "gitHead": "85976f03837af520dcf2b6e25091802189373d7f",
       "manager": "4.17.1",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/b0ece3cc769d06849543dc7051466ca9be0353f5/.yarn/releases/yarn-4.17.1.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/0e51f8c7938e7e799f902b23070b395eef461ff5/.yarn/releases/yarn-4.17.1.cjs",
       "manager_sha256": "471ffb15e0523663865bbf46a69e7d157ecf532412eb436c48dfab6e3f2abe88",
       "manifest_packageManager": "yarn@4.17.1",
       "engine": {
@@ -102,7 +102,7 @@
         "launchdarkly-js-client-sdk": "3.9.7",
         "lodash": "4.18.1",
         "lz-string": "1.5.0",
-        "marked": "18.4.1",
+        "marked": "18.4.4",
         "moment-timezone": "0.6.6",
         "ngx-chips": "3.0.0",
         "ngx-editor": "19.0.0-beta.1",
@@ -143,7 +143,7 @@
         "archiver-utils@npm:^3.0.4": "npm:5.0.2",
         "unzipper@npm:^0.10.11": "npm:0.12.5",
         "@types/jsdom": "^27",
-        "axios@npm:^0.24.0": "npm:1.20.0",
+        "axios@npm:^0.24.0": "npm:axios@1.21.0",
         "bn.js": "^4.12.3",
         "body-parser": "^2.4.0",
         "braces": "^3.0.3",
@@ -178,19 +178,19 @@
         "ngx-markdown/katex": "^0.18.2",
         "mermaid/katex": "^0.18.2"
       },
-      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/b0ece3cc769d06849543dc7051466ca9be0353f5/yarn.lock",
-      "lock_sha256": "b65eb10ef673ec3eb3b0b60dd39b0434d5bd476dc864f23016f39423912cefc3",
+      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/0e51f8c7938e7e799f902b23070b395eef461ff5/yarn.lock",
+      "lock_sha256": "b7c6f657cac8a5964ea0ab194490d1cabc6c3208dbf661296ffa2d7557fb77ba",
       "cohort_source": "rpx-xui-webapp",
-      "cohort_gitHead": "b0ece3cc769d06849543dc7051466ca9be0353f5",
-      "scope": "Synthetic Core host from the pinned Angular 20 Webapp master cohort at b0ece3cc769d06849543dc7051466ca9be0353f5; exact current consumer versions are used and candidate peer conflicts remain visible."
+      "cohort_gitHead": "0e51f8c7938e7e799f902b23070b395eef461ff5",
+      "scope": "Synthetic Core host from the pinned Angular 20 Webapp master cohort at 0e51f8c7938e7e799f902b23070b395eef461ff5; exact current consumer versions are used and candidate peer conflicts remain visible."
     },
     "rpx-xui-webapp": {
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults; retained host telemetry/proxy runtime and production API webpack toolchain",
       "resolution_scope": "Exact pre-existing host-owned resolutions; applied graph is not unmodified and native peer errors remain blockers",
       "id": "rpx-xui-webapp",
-      "gitHead": "b0ece3cc769d06849543dc7051466ca9be0353f5",
+      "gitHead": "0e51f8c7938e7e799f902b23070b395eef461ff5",
       "manager": "4.17.1",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/b0ece3cc769d06849543dc7051466ca9be0353f5/.yarn/releases/yarn-4.17.1.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/0e51f8c7938e7e799f902b23070b395eef461ff5/.yarn/releases/yarn-4.17.1.cjs",
       "manager_sha256": "471ffb15e0523663865bbf46a69e7d157ecf532412eb436c48dfab6e3f2abe88",
       "manifest_packageManager": "yarn@4.17.1",
       "engine": {
@@ -287,7 +287,7 @@
         "launchdarkly-js-client-sdk": "3.9.7",
         "lodash": "4.18.1",
         "lz-string": "1.5.0",
-        "marked": "18.4.1",
+        "marked": "18.4.4",
         "moment-timezone": "0.6.6",
         "ngx-chips": "3.0.0",
         "ngx-editor": "19.0.0-beta.1",
@@ -328,7 +328,7 @@
         "archiver-utils@npm:^3.0.4": "npm:5.0.2",
         "unzipper@npm:^0.10.11": "npm:0.12.5",
         "@types/jsdom": "^27",
-        "axios@npm:^0.24.0": "npm:1.20.0",
+        "axios@npm:^0.24.0": "npm:axios@1.21.0",
         "bn.js": "^4.12.3",
         "body-parser": "^2.4.0",
         "braces": "^3.0.3",
@@ -364,16 +364,16 @@
         "mermaid/katex": "^0.18.2"
       },
       "source_contract": "source-contract.json",
-      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/b0ece3cc769d06849543dc7051466ca9be0353f5/yarn.lock",
-      "lock_sha256": "b65eb10ef673ec3eb3b0b60dd39b0434d5bd476dc864f23016f39423912cefc3"
+      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/0e51f8c7938e7e799f902b23070b395eef461ff5/yarn.lock",
+      "lock_sha256": "b7c6f657cac8a5964ea0ab194490d1cabc6c3208dbf661296ffa2d7557fb77ba"
     },
     "rpx-xui-manage-organisations": {
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults",
       "resolution_scope": "Exact committed host-owned resolutions; native peer errors remain blockers",
       "id": "rpx-xui-manage-organisations",
-      "gitHead": "e6c35acc9aa9cabbcdba7942511a1103080138c1",
+      "gitHead": "865321a43f5f1043748501c8fb3c4762019ff848",
       "manager": "4.9.2",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-manage-organisations/e6c35acc9aa9cabbcdba7942511a1103080138c1/.yarn/releases/yarn-4.9.2.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-manage-organisations/865321a43f5f1043748501c8fb3c4762019ff848/.yarn/releases/yarn-4.9.2.cjs",
       "manager_sha256": "ca4310f8ba997b4643a000ce512d9772e01c1485df35511114b325315960acb7",
       "manifest_packageManager": "yarn@4.9.2",
       "engine": {
@@ -535,9 +535,9 @@
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults",
       "resolution_scope": "Exact committed host-owned resolutions; native peer errors remain blockers",
       "id": "rpx-xui-approve-org",
-      "gitHead": "75a385b585d900cfb39f8b5c3d653d5a799ef6fd",
+      "gitHead": "f01ee431c0ad1d317538d1192c96ec174cff31e4",
       "manager": "4.19.0",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-approve-org/75a385b585d900cfb39f8b5c3d653d5a799ef6fd/.yarn/releases/yarn-4.19.0.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-approve-org/f01ee431c0ad1d317538d1192c96ec174cff31e4/.yarn/releases/yarn-4.19.0.cjs",
       "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
       "manifest_packageManager": "yarn@4.19.0",
       "engine": {
@@ -661,7 +661,7 @@
     },
     "mc-api-standalone": {
       "id": "mc-api-standalone",
-      "gitHead": "b0ece3cc769d06849543dc7051466ca9be0353f5",
+      "gitHead": "0e51f8c7938e7e799f902b23070b395eef461ff5",
       "manager": "4.7.0",
       "manager_source_url": "https://repo.yarnpkg.com/4.7.0/packages/yarnpkg-cli/bin/yarn.js",
       "manager_sha256": "293632d8a095d8ea4786eb2c5798c83c37544abed17ed31186a3ec4549a07c06",
@@ -687,7 +687,7 @@
     },
     "core-angular22": {
       "id": "core-angular22",
-      "gitHead": "93f1fe8cd3f4b295a80e9c73345f82c7c692b042",
+      "gitHead": "85976f03837af520dcf2b6e25091802189373d7f",
       "cohort_gitHead": "1de257ed5d4b77bf7489884b18107a645b5e9b19",
       "manager": "4.19.0",
       "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
@@ -817,52 +817,52 @@
   "sources": {
     "core": {
       "repository": "hmcts/rpx-xui-core-lib",
-      "gitHead": "93f1fe8cd3f4b295a80e9c73345f82c7c692b042",
+      "gitHead": "85976f03837af520dcf2b6e25091802189373d7f",
       "files": {
         ".yarn/releases/yarn-4.19.0.cjs": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
-        ".yarnrc.yml": "7c683531a08f8495857cead3df3d6ab904b83dbbedeba62a81481b75d27bde6f",
-        "package.json": "8e59a0fb1dda098b7be0d50fecd64b1d865f35ffa208becbd5c8d11b48303827",
-        "projects/core-lib/ng-package.json": "0f084d278c9868f7d76bf3d92495517bcc0167ef56e30acfbb547a134bffd9eb",
-        "yarn.lock": "b31b8bdad5b330353f4af62d189f8a5d9c0a83d8d60a299f66f2272d0c6a2d95"
+        ".yarnrc.yml": "295aae3c75e45d8b9e314db49aff3b4bcd38a6c4bc02befd9702ddf33a3dfb01",
+        "package.json": "f6e8332a9ac37745907ebf16a9368b3731aacdc53ef0684ae5f519c4cb347f69",
+        "projects/core-lib/ng-package.json": "17559b8e0f84257c0b6f6c7bd3008d39e1e5df6fa60d142c81476e653cee262b",
+        "yarn.lock": "b070ed6316d3dd9bd77e453f4fa0fb56a450a7ae9c3460e60b2125f1967c7a0f"
       }
     },
     "rpx-xui-webapp": {
       "repository": "hmcts/rpx-xui-webapp",
-      "gitHead": "b0ece3cc769d06849543dc7051466ca9be0353f5",
+      "gitHead": "0e51f8c7938e7e799f902b23070b395eef461ff5",
       "files": {
         ".yarn/releases/yarn-4.17.1.cjs": "471ffb15e0523663865bbf46a69e7d157ecf532412eb436c48dfab6e3f2abe88",
         ".yarnrc.yml": "9ed710563177e88df1b732e08d846e251c8b93f4e51d6f09cdd55f97386b3e3b",
         "angular.json": "6c80b39032cfd41e0606dd23d44819e1e402fbc79d27fb2a94fd31e6f4094f69",
         "api/package.json": "3c57344eebbd8c0024dd6819a98f20e51e4b89589644899c2d2a46db28c5dc26",
         "api/webpack-node.config.js": "d50197e61df6cece6694a7b9e6a5bcceed1387cc009e468682cc6ba9b8c5853f",
-        "package.json": "3d699cb2a692465b5a875a876b2ae57cfee8db20b62e5de34e7e93054fc22676",
-        "yarn.lock": "b65eb10ef673ec3eb3b0b60dd39b0434d5bd476dc864f23016f39423912cefc3"
+        "package.json": "40b7fafcf3ff4468a957bd97aa749646126017d7cab69ad78a0c93db4585ec49",
+        "yarn.lock": "b7c6f657cac8a5964ea0ab194490d1cabc6c3208dbf661296ffa2d7557fb77ba"
       }
     },
     "rpx-xui-manage-organisations": {
       "repository": "hmcts/rpx-xui-manage-organisations",
-      "gitHead": "e6c35acc9aa9cabbcdba7942511a1103080138c1",
+      "gitHead": "865321a43f5f1043748501c8fb3c4762019ff848",
       "files": {
         ".yarn/releases/yarn-4.9.2.cjs": "ca4310f8ba997b4643a000ce512d9772e01c1485df35511114b325315960acb7",
         ".yarnrc.yml": "3f9df93eb6f8df72e222cac10cc144942f7c96f75d54fd4fd055052bbd52300b",
         "angular.json": "1d1bda2e7c7037a7b77a5502aec4a20f60e8b298ba2eeb204332bd31bc25cd5e",
         "package.json": "0e79d81694079af615d4df60042c75e6df046bff1ed07c0265b46cd6ddab4820",
-        "yarn.lock": "0689c37cdf5babe5d68b3a23bcf45a7851a9890539af5f2bd021cf55ce42b8d5"
+        "yarn.lock": "2936d4055855d093911476660d72e7ce5b9f2c2ac5bb9374e95ed058455d13cb"
       }
     },
     "rpx-xui-approve-org": {
       "repository": "hmcts/rpx-xui-approve-org",
-      "gitHead": "75a385b585d900cfb39f8b5c3d653d5a799ef6fd",
+      "gitHead": "f01ee431c0ad1d317538d1192c96ec174cff31e4",
       "files": {
         ".yarn/releases/yarn-4.19.0.cjs": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
         ".yarnrc.yml": "a57ace72fe87600f7c909b4424a9aa12873c9841ed53dd0093a0ac9ce94c1888",
         "angular.json": "b53003864c094c0bdfe029704c709c7b2e76471263b6439bbbde91fd335cf37f",
         "package.json": "6d1b09e999054f583fe3eb324b7c898257df3e4e7f0c504abf05d7ab95d14f24",
-        "yarn.lock": "b15f77084431a8173d0ed91105ed67b43005b6cdfa36223cef3626510e861a12"
+        "yarn.lock": "97293b7af1f2936e6c997438da2e89ca748515949c1374cbdcc9c48cae0ffa03"
       }
     }
   },
-  "scope": "Source-derived direct shared requirements and selected toolchains; synthetic harness choices are explicitly described in each profile. Verify hashes against git objects before refreshing.",
+  "scope": "Current Core, Webapp, Manage Organisations and Approve Org master source profiles fetched 2026-12-23. The Angular 22 cohort remains a separately pinned AO branch snapshot.",
   "locked_telemetry_versions": {
     "rpx-xui-webapp": {
       "@azure/monitor-opentelemetry-exporter": [
