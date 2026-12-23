@@ -2207,8 +2207,8 @@
         }
       ],
       "classification": "dependency",
-      "selection": "1.13.8",
-      "decision": "candidate uses Toolkit root cohort 1.13.8; consumer runtime compatibility remains unproven"
+      "selection": "1.13.9",
+      "decision": "candidate follows the current Core selection 1.13.9, which satisfies the Toolkit peer range; consumer runtime compatibility remains unproven"
     },
     {
       "name": "url",
