@@ -192,6 +192,7 @@
       "postcode formatter preserves the existing first-line priority and capitalization",
       "postcode parser ignores null and missing source fields without leaking sentinel text",
       "address service preserves the external postcode endpoint and formats returned models",
+      "address UI and lookup entries share the same public service and model constructors",
       "address service returns an empty list without a request for an empty postcode",
       "address service propagates postcode lookup failures",
       "address service drops results without a DPA record and handles a missing result list",
@@ -362,7 +363,8 @@
       "find-person Enforcement role filters categories and preserves source role precedence",
       "ENFORCEMENT domain forwards its role to caseworker lookup",
       "default service selection clears and repopulates the FormArray through public transitions",
-      "FindService stages an option without changing or emitting the populated form before Add"
+      "FindService stages an option without changing or emitting the populated form before Add",
+      "Manage Session preserves countdown boundaries and interleaved event order"
     ]
   },
   "browser": {
@@ -3631,6 +3633,12 @@
         "title": "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
         "feature": "i18n",
         "file": "tests/browser/i18n/translation.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib showCondition hides a find-person field until its controlling radio is selected",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
       }
     ]
   },
@@ -3769,6 +3777,8 @@
       "package.hmcts-pagination-graph",
       "package.address-behavior",
       "package.address-graph",
+      "package.physical-address-lookup",
+      "package.address-lookup-graph",
       "package.invitation-behavior",
       "package.invitation-graph",
       "package.page-wrapper-graph",
@@ -4456,6 +4466,11 @@
       {
         "projectName": "chromium",
         "title": "clears a stale staff identity after unmatched replacement text loses focus",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "staff identity rejects unmatched text and recovers after a failed search in one rendered journey",
         "file": "tests/editor/runner.spec.mjs"
       },
       {
@@ -5248,6 +5263,7 @@
       "FormatTranslatorService migration contract translates date tokens and preserves literal handling",
       "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases",
       "FormatTranslatorService migration contract marks unsupported nanosecond tokens",
+      "FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term",
       "First error pipe validation message contracts returns an empty message when errors are absent or empty",
       "First error pipe validation message contracts translates the required error using the supplied field label",
       "First error pipe validation message contracts translates the pattern error using the supplied field label",
@@ -5569,6 +5585,16 @@
       "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401",
       "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403",
       "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400",
+      "ActivityService migration contract invalidates an allowed first user and denies a different identity",
+      "ActivityService migration contract rechecks a denied first user and allows a different identity",
+      "ActivityService migration contract rechecks the same user when the transient token rotates",
+      "ActivityService migration contract rechecks a refreshed session even when the user and token text are unchanged",
+      "ActivityService migration contract ignores a late authorization response from a previous identity",
+      "ActivityService migration contract ignores a late successful response after logout",
+      "ActivityService migration contract invalidates tokenless cookie authorization when its session state is reset",
+      "ActivityService migration contract invalidates tokenless cookie authorization when all session states are reset",
+      "ActivityService migration contract drops authorization on logout and rechecks when the user returns",
+      "ActivityService migration contract invalidates authorization when the activity endpoint changes",
       "ActivityService migration contract reverifies after a denied user is replaced with an allowed user",
       "ActivityService migration contract reverifies after an allowed user is replaced with a denied user",
       "ActivityService migration contract reverifies when the token changes for the same user",
@@ -6172,6 +6198,7 @@
       "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
       "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups",
       "Case flag summary migration contract keeps external party groups separate and marks the external read context",
+      "Case flag summary migration contract leaves a null selected CaseField blank in create context",
       "Case flag summary migration contract leaves summary display values unset when no flag has been selected",
       "Case flag summary migration contract navigates to the case flag form and stores the requested field state",
       "Case flag summary migration contract prioritises an active PVP party over an inactive PVP-only party",
@@ -7136,6 +7163,7 @@
       "Case flag data preservation preserves the English Other description through unchecked translation and re-entry",
       "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked",
       "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus",
+      "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted",
       "LaunchDarklyService retains ready flag values without identify or default flicker for an equivalent full context",
       "LaunchDarklyService does not identify an equivalent context again while the initial client is becoming ready",
       "LaunchDarklyService shares an equivalent in-flight identity request without invalidating its completion",
@@ -8170,7 +8198,8 @@
       "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers",
       "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached",
       "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls",
-      "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
+      "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds",
+      "Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView"
     ]
   },
   "cookieBannerUnit": {

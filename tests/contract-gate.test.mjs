@@ -192,7 +192,7 @@ unitNames.push('user details checks roles safely for absent and present users', 
 unitNames.push('user list retains the legacy 50-item page and emits the selected user', 'user list updates the current page and emits the requested page');
 unitNames.push('CCD pagination preserves its Toolkit input defaults', 'CCD pagination coerces false string inputs to false');
 unitNames.push('generic pagination retains the null payload on both public outputs', 'user-list and standalone HMCTS pagination share one component identity and preserve exact outputs', 'both pagination entries allow a caller to distinguish navigation landmarks');
-unitNames.push('postcode parser preserves RD06 address line placement and country metadata', 'postcode parser removes absent fields and shifts formatted lines upward', 'postcode formatter preserves the existing first-line priority and capitalization', 'postcode parser ignores null and missing source fields without leaking sentinel text', 'address service preserves the external postcode endpoint and formats returned models', 'address service returns an empty list without a request for an empty postcode', 'address service propagates postcode lookup failures', 'address service drops results without a DPA record and handles a missing result list', 'address models and address option labels keep the CommonLib public field contract', 'address option keeps the supplied default row label without inventing an address value', 'address component rejects a blank postcode and emits the CommonLib lookup outputs', 'address component retains manual and international selection events');
+unitNames.push('postcode parser preserves RD06 address line placement and country metadata', 'postcode parser removes absent fields and shifts formatted lines upward', 'postcode formatter preserves the existing first-line priority and capitalization', 'postcode parser ignores null and missing source fields without leaking sentinel text', 'address service preserves the external postcode endpoint and formats returned models', 'address service returns an empty list without a request for an empty postcode', 'address service propagates postcode lookup failures', 'address service drops results without a DPA record and handles a missing result list', 'address models and address option labels keep the CommonLib public field contract', 'address option keeps the supplied default row label without inventing an address value', 'address component rejects a blank postcode and emits the CommonLib lookup outputs', 'address component retains manual and international selection events', 'address UI and lookup entries share the same public service and model constructors');
 unitNames.push('invitation form defaults missing errors and emits a submit event', 'invitation permissions retain legacy default flags');
 unitNames.push(
   'case list retains its public table configuration and date formatting contract',
@@ -719,7 +719,7 @@ addedBrowserJourneys.push('unlabelled booking-style host exposes the existing ac
 addedBrowserJourneys.push('explicit labels preserve caller context and distinct input identifiers', 'changing, clearing and removing a supplied label updates the input name', 'synthetic Welsh responses update explicit names without replacing an external label');
 addedBrowserJourneys.push('blank opt-in preserves the external name and explicit text takes precedence');
 packageIds.push('package.search-location-graph');
-packageIds.push('package.address-graph', 'package.address-behavior');
+packageIds.push('package.address-graph', 'package.address-lookup-graph', 'package.physical-address-lookup', 'package.address-behavior');
 packageIds.push('package.search-judicials-graph', 'package.search-venue-graph');
 packageIds.push(
   'package.hmcts-error-summary-graph',
@@ -1109,6 +1109,7 @@ const filterFeatureContracts = [
       "template condition checks do not emit form changes that clear the submitted state",
     ],
     browser: [
+      "CommonLib showCondition hides a find-person field until its controlling radio is selected",
       "Work Allocation composes scalar service, booking location, person, task and work-type fields",
       "Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations",
       "Generic Filter select-all checks and clears every checkbox through the rendered control",
@@ -1246,6 +1247,7 @@ unitNames.push(...[
   "idle runtime packages are optional package peers",
   "Manage Session retains the calculated idle schedule and interrupt contract",
   "Manage Session emits existing modal, signout and keepalive state values",
+  "Manage Session preserves countdown boundaries and interleaved event order",
   "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts",
   "Timeout Notifications reset watches again without emitting an event",
   "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources",

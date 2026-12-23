@@ -10,10 +10,19 @@ import {
   HttpErrorService,
   HttpService,
   OptionsType,
+  USER_DETAILS
 } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { Activity } from '../../domain/activity/activity.model';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
+
+interface AuthorizationContext {
+  userId: string | null;
+  hasTransientToken: boolean;
+  sessionRevision: number;
+  activityUrl: string;
+  hasStoredProfile: boolean;
+}
 
 // @dynamic
 @Injectable()
@@ -30,15 +39,15 @@ export class ActivityService {
   ) {}
 
   public get isEnabled(): boolean {
-    const generation = CurrentUserService.getTransientGeneration(this.sessionStorageService);
-    return Boolean(this.activityUrl() && generation !== null && generation === this.authorizedGeneration && this.userAuthorised);
+    const context = this.currentAuthorizationContext();
+    return context.hasStoredProfile && Boolean(context.activityUrl) && this.userAuthorised === true;
   }
   public static readonly DUMMY_CASE_REFERENCE = '0';
 
   private userAuthorised: boolean = undefined;
-  private authorizedGeneration: number | null = null;
-  private verifyingGeneration: number | null = null;
-  private verificationSequence = 0;
+  private authorizationContext?: AuthorizationContext;
+  private authorizationGeneration = 0;
+  private authorizationPending = false;
 
   private static handleHttpError(response: HttpErrorResponse): HttpError {
     const error: HttpError = HttpErrorService.convertToHttpError(response);
@@ -91,43 +100,54 @@ export class ActivityService {
   }
 
   public verifyUserIsAuthorized(): void {
-    const generation = CurrentUserService.getTransientGeneration(this.sessionStorageService);
-    if (generation === null || !this.activityUrl()) {
-      this.verificationSequence++;
-      this.verifyingGeneration = null;
-      this.authorizedGeneration = null;
-      this.userAuthorised = undefined;
-      return;
-    }
-    if (this.authorizedGeneration === generation && this.userAuthorised !== undefined) return;
-    if (this.verifyingGeneration === generation) return;
+    const context = this.currentAuthorizationContext();
+    if (!context.hasStoredProfile || !context.activityUrl || this.userAuthorised !== undefined || this.authorizationPending) return;
 
-    this.userAuthorised = undefined;
-    this.authorizedGeneration = null;
-    this.verifyingGeneration = generation;
-    const sequence = ++this.verificationSequence;
+    const generation = this.authorizationGeneration;
+    this.authorizationPending = true;
     const request = this.getActivities(ActivityService.DUMMY_CASE_REFERENCE);
     if (!request) {
-      this.verifyingGeneration = null;
+      this.authorizationPending = false;
       return;
     }
+    let received = false;
     request.subscribe(
-      () => this.finishVerification(generation, sequence, true),
-      error => this.finishVerification(generation, sequence, ![401, 403].includes(error.status)),
       () => {
-        if (sequence === this.verificationSequence && this.verifyingGeneration === generation) {
-          this.verifyingGeneration = null;
-        }
+        received = true;
+        this.finishAuthorization(generation, true);
+      },
+      error => this.finishAuthorization(generation, [401, 403].indexOf(error.status) <= -1),
+      () => {
+        if (!received && generation === this.authorizationGeneration) this.authorizationPending = false;
       }
     );
   }
 
-  private finishVerification(generation: number, sequence: number, authorized: boolean): void {
-    if (sequence !== this.verificationSequence) return;
-    this.verifyingGeneration = null;
-    if (generation !== CurrentUserService.getTransientGeneration(this.sessionStorageService)) return;
-    this.authorizedGeneration = generation;
-    this.userAuthorised = authorized;
+  private currentAuthorizationContext(): AuthorizationContext {
+    const context: AuthorizationContext = {
+      userId: CurrentUserService.readUserId(this.sessionStorageService),
+      hasTransientToken: Boolean(CurrentUserService.getTransientToken(this.sessionStorageService)),
+      sessionRevision: CurrentUserService.getSessionRevision(this.sessionStorageService),
+      activityUrl: this.activityUrl(),
+      hasStoredProfile: Boolean(this.sessionStorageService.getItem(USER_DETAILS))
+    };
+    const previous = this.authorizationContext;
+    if (!previous || previous.userId !== context.userId || previous.hasTransientToken !== context.hasTransientToken ||
+      previous.sessionRevision !== context.sessionRevision || previous.activityUrl !== context.activityUrl ||
+      previous.hasStoredProfile !== context.hasStoredProfile) {
+      this.authorizationContext = context;
+      this.authorizationGeneration += 1;
+      this.authorizationPending = false;
+      this.userAuthorised = undefined;
+    }
+    return context;
+  }
+
+  private finishAuthorization(generation: number, authorised: boolean): void {
+    this.currentAuthorizationContext();
+    if (generation !== this.authorizationGeneration) return;
+    this.authorizationPending = false;
+    this.userAuthorised = authorised;
   }
 
   private activityUrl(): string {

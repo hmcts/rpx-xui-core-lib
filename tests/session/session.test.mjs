@@ -93,6 +93,31 @@ test('Manage Session emits existing modal, signout and keepalive state values', 
   ]);
 });
 
+test('Manage Session preserves countdown boundaries and interleaved event order', () => {
+  const context = idleContext();
+  const service = createServices(context).manager;
+  const states = [];
+  service.appStateChanges().subscribe(value => states.push(value));
+  service.init({ timeout: 60, idleMilliseconds: 120_000, keepAliveInSeconds: 600 });
+
+  for (const seconds of [61, 62, 121, 60, 60, 1, 1]) {
+    context.idle.onTimeoutWarning.next(seconds);
+  }
+  context.idle.onTimeoutWarning.next(30);
+  context.keepalive.onPing.next();
+  context.idle.onTimeout.next();
+
+  assert.deepEqual(states, [
+    { type: 'modal', countdown: '2 minutes', isVisible: true },
+    { type: 'modal', countdown: '3 minutes', isVisible: true },
+    { type: 'modal', countdown: '60 seconds', isVisible: true },
+    { type: 'modal', countdown: '1 seconds', isVisible: true },
+    { type: 'modal', countdown: '30 seconds', isVisible: true },
+    { type: 'keepalive' },
+    { type: 'signout' }
+  ]);
+});
+
 test('Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts', () => {
   const context = idleContext();
   const service = createServices(context).notifications;

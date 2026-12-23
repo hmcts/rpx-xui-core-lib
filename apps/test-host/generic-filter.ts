@@ -106,7 +106,7 @@ function advancedFields(feature: string): FilterFieldConfig[] {
     { group: 'family', options: [{ key: '201', label: 'Hearings' }] },
     { group: 'civil', options: [{ key: '102', label: 'Case preparation' }, { key: '101', label: 'Appeals' }] },
   ];
-  if (feature === 'person') return [
+  if (feature === 'person' || feature === 'person-hidden') return [
     field('select', 'service', 'Service', {
       options: [serviceA, serviceB],
       minSelected: 1,
@@ -117,7 +117,7 @@ function advancedFields(feature: string): FilterFieldConfig[] {
       options: [
         { key: 'All', label: 'All' },
         { key: 'None / Available tasks', label: 'Unassigned' },
-        { key: 'Specific person', label: 'Assigned to a person' },
+        { key: 'Specific person', label: feature === 'person-hidden' ? 'Specific person' : 'Assigned to a person' },
       ],
       minSelected: 1,
       maxSelected: 1,
@@ -140,6 +140,7 @@ function advancedFields(feature: string): FilterFieldConfig[] {
       servicesField: 'service',
       enableCondition: 'selectPerson=Specific person',
       radioSelectionChange: 'selectPerson=Specific person',
+      ...(feature === 'person-hidden' ? { showCondition: 'selectPerson=Specific person' } : {}),
     }),
   ];
   if (feature === 'coverage') return [
@@ -239,7 +240,7 @@ class GenericFilterGallery {
     const defaults: Record<string, unknown[]> = {};
     if (advanced && feature === 'choices') {
       defaults.categories = ['civil'];
-    } else if (advanced && feature === 'person') {
+    } else if (advanced && (feature === 'person' || feature === 'person-hidden')) {
       defaults.service = ['A'];
       defaults.selectPerson = ['All'];
       defaults.role = [PersonRole.LEGAL_OPERATIONS];
