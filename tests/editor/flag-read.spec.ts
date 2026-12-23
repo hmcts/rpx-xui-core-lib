@@ -466,6 +466,21 @@ describe('Case flag summary migration contract', () => {
     expect(component.summaryListDisplayMode).toBeUndefined();
   });
 
+  it('leaves a null selected CaseField blank in create context', () => {
+    const { component, launcher } = makeComponent(
+      PaletteContext.CHECK_YOUR_ANSWER, CaseFlagDisplayContextParameter.CREATE
+    );
+    (launcher.component as { selectedFlagsLocation?: unknown }).selectedFlagsLocation = {
+      pathToFlagsFormGroup: 'partyFlags',
+      caseField: makeField('partyFlags', { type: 'Complex', id: 'Flags' }, null)
+    };
+
+    component.ngOnInit();
+
+    expect(component.flagForSummaryDisplay).toBeNull();
+    expect(component.displayContextParameter).toBe(CaseFlagDisplayContextParameter.CREATE);
+  });
+
   it('formats English and Welsh flag descriptions with language-specific fallbacks', () => {
     const flagDetail = {
       name: 'Domestic abuse', name_cy: 'Cam-drin domestig', subTypeValue: 'Threats',

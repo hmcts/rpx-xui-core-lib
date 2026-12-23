@@ -21966,11 +21966,11 @@
             {
               "sourceScenario": "should show nothing on the summary page if the flag's CaseField object has no value",
               "coreIds": [
-                "Case flag summary migration contract leaves summary display values unset when no flag has been selected"
+                "Case flag summary migration contract leaves a null selected CaseField blank in create context"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core verifies no selected flag leaves summary values unset; it does not cover a CaseField with no value."
+              "status": "mapped",
+              "note": "The direct Core contract selects a flag location whose CaseField value is null, then verifies the summary flag display value remains null and CREATE context is retained."
             },
             {
               "sourceScenario": "should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Case Flags journey v1",
@@ -22226,6 +22226,10 @@
         {
           "lane": "editorUnit",
           "id": "Case flag summary migration contract selects the newly added flag from a nested location"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract leaves a null selected CaseField blank in create context"
         },
         {
           "lane": "editorUnit",
