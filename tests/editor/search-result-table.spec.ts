@@ -11,7 +11,7 @@ import { provideRouter } from '@angular/router';
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { AbstractAppConfig, AuthService, CaseField, CasesService, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { AbstractAppConfig, AuthService, CaseField, CasesService, CurrentUserService, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { DocumentManagementService, PALETTE_REGISTRY, READ_FIELD_RESOLVER, WindowService, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { CaseReferencePipe } from '@hmcts/rpx-xui-core-lib/case/reference';
 import { ActivityPollingService, ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
@@ -587,12 +587,18 @@ describe('Search result field rendering', () => {
     const activity = table.injector.get(ActivityService);
     const polling = table.injector.get(ActivityPollingService);
     const http = table.injector.get(HttpTestingController);
-    const storage = vi.spyOn(table.injector.get(SessionStorageService), 'getItem').mockReturnValue('{}');
+    const storage = table.injector.get(SessionStorageService);
+    CurrentUserService.writeUserInfo(storage, {
+      id: 'search-user', token: 'Bearer search-token', forename: 'Synthetic', surname: 'Reader',
+      email: 'reader@example.invalid', active: true, roles: []
+    });
     try {
       expect(root.querySelector('ccd-activity')).toBeNull();
       expect(root.querySelectorAll('thead th')).toHaveLength(1);
       activity.verifyUserIsAuthorized();
-      http.expectOne('/activity/cases/0/activity').flush([]);
+      const authorization = http.expectOne('/activity/cases/0/activity');
+      expect(authorization.request.headers.get('Authorization')).toBe('Bearer search-token');
+      authorization.flush([]);
       table.injector.get(ChangeDetectorRef).detectChanges();
       expect(root.querySelectorAll('thead th')).toHaveLength(2);
       expect(root.querySelectorAll('ccd-activity')).toHaveLength(2);
@@ -607,7 +613,8 @@ describe('Search result field rendering', () => {
       http.verify();
     } finally {
       polling.stopPolling();
-      storage.mockRestore();
+      CurrentUserService.resetUserDetails(storage);
+      storage.removeItem('userDetails');
     }
   });
 
