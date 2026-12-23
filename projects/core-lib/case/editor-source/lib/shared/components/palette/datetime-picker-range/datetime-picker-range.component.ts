@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { DatePickerRangeRendererBase } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
+import { DatetimePickerRangeRenderer } from '@hmcts/rpx-xui-core-lib/case/date-picker-range-shared';
 
 @Component({
   selector: 'rpx-date-picker-range-v20',
@@ -7,4 +7,4 @@ import { DatePickerRangeRendererBase } from '@hmcts/rpx-xui-core-lib/case/workba
   styleUrls: ['../../../../../../workbasket-filters/date-picker-range-renderer.component.scss'],
   standalone: false
 })
-export class DatetimePickerRangeComponentV20 extends DatePickerRangeRendererBase {}
+export class DatetimePickerRangeComponentV20 extends DatetimePickerRangeRenderer {}
