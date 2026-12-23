@@ -22053,13 +22053,14 @@
             {
               "sourceScenario": "should extract the correct flags-related data for a given FlagLauncher field instance",
               "coreIds": [
-                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
+                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
+                "Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView"
               ],
               "coreDrivers": [
                 "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs"
               ],
-              "status": "partial",
-              "note": "The new grouped matrix contract covers nine field IDs and party roles for one source-shaped CaseView, while the rendered driver verifies content stays with the correct launcher tab. It does not exercise the source's 9-to-1 field selection independently for each launcher.",
+              "status": "mapped",
+              "note": "The direct Core contract keeps one CaseView unchanged while switching the selected launcher, verifies the first tab yields nine flags and the second yields only CaseFlag3, and checks its party, role and detail values.",
               "sourceLine": 909
             },
             {
@@ -22428,6 +22429,10 @@
         {
           "lane": "editorUnit",
           "id": "Case flag table rendered contracts renders the complete English flag name, Other description, subtype, and comment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView"
         }
       ],
       "entryPoints": [
@@ -22453,7 +22458,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles across multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, the nine-record/five-group internal merge matrix, external no-groupId separation and falsy-value omission now have direct Core assertions.",
+        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, the nine-record/five-group internal merge matrix, external no-groupId separation and falsy-value omission now have direct Core assertions.",
         "Whole-table absence, blank-column omission, empty-comment omission, the language-interpreter subtype row, complete default-English values and Welsh Other-description selection have direct Core assertions.",
         "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
