@@ -128,7 +128,7 @@ describe('Collection field migration contract', () => {
   });
   it('removes only the confirmed item and keeps remaining control identity', () => {
     const dialog = { open: () => ({ afterClosed: () => of('Remove') }) };
-    const component = new WriteCollectionFieldComponent(dialog as unknown as Dependencies[0], {} as Dependencies[1], { markForCheck: vi.fn() } as unknown as Dependencies[2]);
+    const component = new WriteCollectionFieldComponent(dialog as unknown as Dependencies[0], {} as Dependencies[1], { markForCheck: vi.fn(), detectChanges: vi.fn() } as unknown as Dependencies[2]);
     const first = new FormGroup({ id: new FormControl('a') });
     const second = new FormGroup({ id: new FormControl('b') });
     component.formArray = new FormArray([first, second]);
@@ -146,7 +146,7 @@ describe('Collection field migration contract', () => {
 
   it('keeps all items when removal is cancelled', () => {
     const dialog = { open: () => ({ afterClosed: () => of('Cancel') }) };
-    const component = new WriteCollectionFieldComponent(dialog as unknown as Dependencies[0], {} as Dependencies[1], { markForCheck: vi.fn() } as unknown as Dependencies[2]);
+    const component = new WriteCollectionFieldComponent(dialog as unknown as Dependencies[0], {} as Dependencies[1], { markForCheck: vi.fn(), detectChanges: vi.fn() } as unknown as Dependencies[2]);
     const control = new FormGroup({ id: new FormControl('a') });
     component.formArray = new FormArray([control]);
     component.caseField = { value: [{ id: 'a' }] } as unknown as CaseField;

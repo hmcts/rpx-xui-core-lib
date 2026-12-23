@@ -313,6 +313,6 @@ export class DatetimePickerComponentV22 extends DatetimePickerField implements O
   private parseTypedInput(value: string): string | null {
     const parsed = moment(value, this.dateTimeEntryFormat, true);
     this.invalidTypedValue = value && !parsed.isValid() ? value : undefined;
-    return parsed.isValid() ? parsed.format(this.momentFormat) : value || this.emptyValue;
+    return parsed.isValid() ? parsed.format(this.momentFormat) : value || (this.emptyValue === null ? null : '');
   }
 }

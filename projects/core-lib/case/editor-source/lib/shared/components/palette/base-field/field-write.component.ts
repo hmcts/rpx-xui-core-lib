@@ -1,4 +1,4 @@
-import { Inject, Component, ComponentRef, Injector, Input, Type, OnChanges, OnInit, SimpleChanges, ViewChild, ViewContainerRef } from '@angular/core';
+import { Inject, Component, ComponentRef, Injector, Input, Type, OnChanges, OnInit, reflectComponentType, SimpleChanges, ViewChild, ViewContainerRef } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 import { plainToClassFromExist } from 'class-transformer';
 import { CaseField } from '../../../domain/definition';
@@ -75,7 +75,8 @@ export class FieldWriteComponent extends AbstractFieldWriteComponent implements 
     this.componentRef.instance['caseFields'] = this.caseFields;
     this.componentRef.instance['formGroup'] = this.formGroup;
     this.componentRef.instance['parent'] = this.parent;
-    if ('idPrefix' in this.componentRef.instance) {
+    const childType = reflectComponentType(this.componentRef.componentType);
+    if (childType?.inputs.some(input => input.templateName === 'idPrefix')) {
       this.componentRef.setInput('idPrefix', this.idPrefix);
     } else {
       this.componentRef.instance['idPrefix'] = this.idPrefix;
