@@ -16,6 +16,14 @@ import { Activity } from '../../domain/activity/activity.model';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 
+interface AuthorizationContext {
+  userId: string | null;
+  hasTransientToken: boolean;
+  sessionRevision: number;
+  activityUrl: string;
+  hasStoredProfile: boolean;
+}
+
 // @dynamic
 @Injectable()
 export class ActivityService {
@@ -31,11 +39,15 @@ export class ActivityService {
   ) {}
 
   public get isEnabled(): boolean {
-    return this.activityUrl() && this.userAuthorised;
+    const context = this.currentAuthorizationContext();
+    return context.hasStoredProfile && Boolean(context.activityUrl) && this.userAuthorised === true;
   }
   public static readonly DUMMY_CASE_REFERENCE = '0';
 
   private userAuthorised: boolean = undefined;
+  private authorizationContext?: AuthorizationContext;
+  private authorizationGeneration = 0;
+  private authorizationPending = false;
 
   private static handleHttpError(response: HttpErrorResponse): HttpError {
     const error: HttpError = HttpErrorService.convertToHttpError(response);
@@ -88,14 +100,47 @@ export class ActivityService {
   }
 
   public verifyUserIsAuthorized(): void {
-    if (this.sessionStorageService.getItem(USER_DETAILS) && this.activityUrl() && this.userAuthorised === undefined) {
-      this.getActivities(ActivityService.DUMMY_CASE_REFERENCE).subscribe(
-        () => this.userAuthorised = true,
-        error => {
-          this.userAuthorised = [401, 403].indexOf(error.status) <= -1;
-        }
-      );
+    const context = this.currentAuthorizationContext();
+    if (!context.hasStoredProfile || !context.activityUrl || this.userAuthorised !== undefined || this.authorizationPending) return;
+
+    const generation = this.authorizationGeneration;
+    this.authorizationPending = true;
+    const request = this.getActivities(ActivityService.DUMMY_CASE_REFERENCE);
+    if (!request) {
+      this.authorizationPending = false;
+      return;
     }
+    request.subscribe(
+      () => this.finishAuthorization(generation, true),
+      error => this.finishAuthorization(generation, [401, 403].indexOf(error.status) <= -1)
+    );
+  }
+
+  private currentAuthorizationContext(): AuthorizationContext {
+    const context: AuthorizationContext = {
+      userId: CurrentUserService.readUserId(this.sessionStorageService),
+      hasTransientToken: Boolean(CurrentUserService.getTransientToken(this.sessionStorageService)),
+      sessionRevision: CurrentUserService.getSessionRevision(this.sessionStorageService),
+      activityUrl: this.activityUrl(),
+      hasStoredProfile: Boolean(this.sessionStorageService.getItem(USER_DETAILS))
+    };
+    const previous = this.authorizationContext;
+    if (!previous || previous.userId !== context.userId || previous.hasTransientToken !== context.hasTransientToken ||
+      previous.sessionRevision !== context.sessionRevision || previous.activityUrl !== context.activityUrl ||
+      previous.hasStoredProfile !== context.hasStoredProfile) {
+      this.authorizationContext = context;
+      this.authorizationGeneration += 1;
+      this.authorizationPending = false;
+      this.userAuthorised = undefined;
+    }
+    return context;
+  }
+
+  private finishAuthorization(generation: number, authorised: boolean): void {
+    this.currentAuthorizationContext();
+    if (generation !== this.authorizationGeneration) return;
+    this.authorizationPending = false;
+    this.userAuthorised = authorised;
   }
 
   private activityUrl(): string {
