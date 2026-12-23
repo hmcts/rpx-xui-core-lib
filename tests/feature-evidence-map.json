@@ -1958,6 +1958,9 @@
           "find-person Enforcement role filters categories and preserves source role precedence",
           "ENFORCEMENT domain forwards its role to caseworker lookup"
         ],
+        "editorUnit": [
+          "FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term"
+        ],
         "browser": [
           {
             "projectName": "chromium",
@@ -2476,6 +2479,16 @@
           "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401",
           "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403",
           "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400",
+          "ActivityService migration contract invalidates an allowed first user and denies a different identity",
+          "ActivityService migration contract rechecks a denied first user and allows a different identity",
+          "ActivityService migration contract rechecks the same user when the transient token rotates",
+          "ActivityService migration contract rechecks a refreshed session even when the user and token text are unchanged",
+          "ActivityService migration contract ignores a late authorization response from a previous identity",
+          "ActivityService migration contract ignores a late successful response after logout",
+          "ActivityService migration contract invalidates tokenless cookie authorization when its session state is reset",
+          "ActivityService migration contract invalidates tokenless cookie authorization when all session states are reset",
+          "ActivityService migration contract drops authorization on logout and rechecks when the user returns",
+          "ActivityService migration contract invalidates authorization when the activity endpoint changes",
           "ActivityService migration contract reverifies after a denied user is replaced with an allowed user",
           "ActivityService migration contract reverifies after an allowed user is replaced with a denied user",
           "ActivityService migration contract reverifies when the token changes for the same user",
@@ -5332,6 +5345,10 @@
         "browser": [
           {
             "projectName": "chromium",
+            "title": "CommonLib showCondition hides a find-person field until its controlling radio is selected"
+          },
+          {
+            "projectName": "chromium",
             "title": "Work Allocation composes scalar service, booking location, person, task and work-type fields"
           },
           {
@@ -5770,7 +5787,8 @@
           "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts",
           "Timeout Notifications reset watches again without emitting an event",
           "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources",
-          "Timeout Notifications emits a countdown again after its displayed value changes"
+          "Timeout Notifications emits a countdown again after its displayed value changes",
+          "Manage Session preserves countdown boundaries and interleaved event order"
         ]
       }
     },
@@ -6815,6 +6833,10 @@
           {
             "projectName": "chromium",
             "title": "clears a stale staff identity after unmatched replacement text loses focus"
+          },
+          {
+            "projectName": "chromium",
+            "title": "staff identity rejects unmatched text and recovers after a failed search in one rendered journey"
           }
         ]
       }
@@ -6838,6 +6860,7 @@
           "Judicial writer real control lifecycle cancels an older valid search and keeps only the newer actual options selectable",
           "Judicial writer real control lifecycle replaces the auxiliary control on remount and ignores changes to the removed control",
           "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus",
+          "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted",
           "Judicial writer real control lifecycle uses the service-name fallback when the primary lookup returns empty service details",
           "Judicial writer real control lifecycle uses the service-name fallback when the primary lookup returns null service details",
           "Judicial writer real control lifecycle keeps autocomplete alive when both service lookups fail and a later lookup recovers",
