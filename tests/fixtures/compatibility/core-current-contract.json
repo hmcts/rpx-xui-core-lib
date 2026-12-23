@@ -104,7 +104,7 @@
     "exceljs@npm:4.4.0/uuid": "11.1.1",
     "exceljs@npm:4.4.0/unzipper": "0.12.5",
     "beasties@npm:0.3.5": "npm:beasties@0.5.7",
-    "@modelcontextprotocol/sdk@npm:1.32.1/hono": "4.13.27",
+    "@modelcontextprotocol/sdk@npm:1.32.1/hono": "4.13.28",
     "lmdb": "3.5.12",
     "@lmdb/lmdb-darwin-arm64": "3.5.12",
     "@lmdb/lmdb-darwin-x64": "3.5.12",

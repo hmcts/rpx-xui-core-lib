@@ -72,7 +72,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'exceljs@npm:4.4.0/uuid': '11.1.1',
     'exceljs@npm:4.4.0/unzipper': '0.12.5',
     'beasties@npm:0.3.5': 'npm:beasties@0.5.7',
-    '@modelcontextprotocol/sdk@npm:1.32.1/hono': '4.13.27',
+    '@modelcontextprotocol/sdk@npm:1.32.1/hono': '4.13.28',
     // Keep the patched body-parser floor scoped to the tested Express 5.3 server cohort.
     'express@npm:5.3.0/body-parser': '^2.4.0',
     // Angular's persistent compiler cache crashes with LMDB 3.4.2 on macOS arm64 under Node 24.
@@ -93,7 +93,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.equal(require('../node_modules/node-html-parser/package.json').version, '9.0.22');
   assert.equal(require('../node_modules/beasties/package.json').version, '0.5.7');
   assert.equal(require('../node_modules/domutils/package.json').version, '4.1.2');
-  assert.equal(require('../node_modules/hono/package.json').version, '4.13.27');
+  assert.equal(require('../node_modules/hono/package.json').version, '4.13.28');
   assert.equal(htmlParser('css-what/package.json').version, '8.1.0');
   assert.equal(beasties('css-what/package.json').version, '8.1.0');
   assert.equal(createRequire(beasties.resolve('css-select'))('css-what/package.json').version, '8.1.0');
