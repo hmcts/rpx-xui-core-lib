@@ -48,24 +48,24 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     '@hmcts/media-viewer@npm:4.2.50': 'patch:@hmcts/media-viewer@npm%3A4.2.50#~/.yarn/patches/hmcts-media-viewer-4.2.50-date-pipe-types.patch',
     '@ngxmc/datetime-picker@npm:20.1.0': 'patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-core-lifecycle.patch',
     'ng-packagr@npm:20.3.2': 'patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch',
-    'eslint@npm:10.17.0/minimatch': '11.0.21',
-    '@eslint/config-array@npm:0.23.7/minimatch': '11.0.21',
-    '@typescript-eslint/typescript-estree@npm:8.76.0/minimatch': '11.0.21',
+    'eslint@npm:10.17.0/minimatch': '11.0.22',
+    '@eslint/config-array@npm:0.23.7/minimatch': '11.0.22',
+    '@typescript-eslint/typescript-estree@npm:8.77.0/minimatch': '11.0.22',
     'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.2',
     'ngx-editor@npm:19.0.0-beta.1/prosemirror-history': '1.5.3',
     '@npmcli/package-json@npm:7.0.5/glob': '14.0.9',
     'cacache@npm:20.0.4/glob': '14.0.9',
-    'ignore-walk@npm:8.0.0/minimatch': '11.0.21',
-    '@tufjs/models@npm:4.1.0/minimatch': '11.0.21',
+    'ignore-walk@npm:8.0.0/minimatch': '11.0.22',
+    '@tufjs/models@npm:4.1.0/minimatch': '11.0.22',
     'glob@npm:^7.1.3': '14.0.9',
     'glob@npm:^7.1.4': '14.0.9',
     'glob@npm:^7.2.3': '14.0.9',
-    'glob@npm:14.0.9/minimatch': '11.0.21',
+    'glob@npm:14.0.9/minimatch': '11.0.22',
     '@jest/reporters@npm:30.5.2/glob': '14.0.9',
     'jest-config@npm:30.5.2/glob': '14.0.9',
     'jest-runtime@npm:30.5.2/glob': '14.0.9',
     'test-exclude@npm:7.0.2/glob': '14.0.9',
-    'test-exclude@npm:7.0.2/minimatch': '11.0.21',
+    'test-exclude@npm:7.0.2/minimatch': '11.0.22',
     'jest-config@npm:30.5.2/deepmerge': 'npm:@shivammathur/deepmerge@4.3.2',
     'ngx-markdown@npm:20.1.0/katex': '0.19.1',
     'mermaid@npm:11.17.2/katex': '0.19.1',
@@ -87,7 +87,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   });
   const angularBuild = createRequire(require.resolve('@angular/build/package.json'));
   for (const parent of [angularBuild, cli]) assert.equal(parent('semver/package.json').version, '7.8.6');
-  for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.21');
+  for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.22');
   const htmlParser = createRequire(require.resolve('node-html-parser'));
   const beasties = createRequire(require.resolve('beasties'));
   assert.equal(require('../node_modules/node-html-parser/package.json').version, '9.0.22');
@@ -108,7 +108,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   for (const parent of ['@jest/reporters', 'jest-config', 'jest-runtime', 'test-exclude']) {
     assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '14.0.9');
   }
-  assert.equal(createRequire(nodeWorkspace.resolve('test-exclude'))('minimatch/package.json').version, '11.0.21');
+  assert.equal(createRequire(nodeWorkspace.resolve('test-exclude'))('minimatch/package.json').version, '11.0.22');
   const patchedMerge = createRequire(nodeWorkspace.resolve('jest-config'))('deepmerge/package.json');
   assert.equal(patchedMerge.name, '@shivammathur/deepmerge');
   assert.equal(patchedMerge.version, '4.3.2');
@@ -118,7 +118,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   ];
   for (const parent of legacyGlobConsumers) {
     assert.equal(parent('glob/package.json').version, '14.0.9');
-    assert.equal(parent('minimatch/package.json').version, '11.0.21');
+    assert.equal(parent('minimatch/package.json').version, '11.0.22');
   }
 });
 
@@ -126,20 +126,8 @@ test('the package age gate stays enabled with only the approved exact temporary 
   const config = require('js-yaml').load(fs.readFileSync(new URL('../.yarnrc.yml', import.meta.url), 'utf8'));
   assert.equal(config.npmMinimalAgeGate, '1d');
   assert.deepEqual(config.npmPreapprovedPackages, [
-    'minimatch@11.0.21',
-    'prosemirror-commands@1.7.3',
-    'prosemirror-model@1.26.0',
-    'typescript-eslint@8.77.0',
-    '@typescript-eslint/eslint-plugin@8.77.0',
-    '@typescript-eslint/parser@8.77.0',
-    '@typescript-eslint/project-service@8.77.0',
-    '@typescript-eslint/scope-manager@8.77.0',
-    '@typescript-eslint/tsconfig-utils@8.77.0',
-    '@typescript-eslint/type-utils@8.77.0',
-    '@typescript-eslint/types@8.77.0',
-    '@typescript-eslint/typescript-estree@8.77.0',
-    '@typescript-eslint/utils@8.77.0',
-    '@typescript-eslint/visitor-keys@8.77.0',
+    'minimatch@11.0.22',
+    '@isaacs/nonrecursive-glob-match@1.1.10',
   ]);
 });
 
