@@ -115,7 +115,7 @@ export function deriveAngular22CoreProfile(coreSource, cohort, prospective, prov
   };
 }
 
-export function deriveConsumerProjection(id, sha, manifest, lock, config, angular, prospective, providers, managerBytes, lockBytes) {
+export function deriveConsumerProjection({ id, sha, manifest, lock, config, angular, prospective, providers, managerBytes, lockBytes }) {
   const dependencies = { ...manifest.dependencies, ...manifest.devDependencies };
   const graph = new Set([
     ...Object.keys(prospective.dependencies), ...Object.keys(prospective.peerDependencies), ...Object.keys(providers),
@@ -175,7 +175,10 @@ export function verifySourceProjections(contract, profiles, prospective, provide
     const config = yml(id, '.yarnrc.yml');
     const sha = sourceSha(id);
     const lockBytes = readSource(id, sha, 'yarn.lock');
-    const projection = deriveConsumerProjection(id, sha, json(id, 'package.json'), yaml.load(lockBytes.toString('utf8')), config, json(id, 'angular.json'), prospective, providers, readSource(id, sha, config.yarnPath), lockBytes);
+    const projection = deriveConsumerProjection({
+      id, sha, manifest: json(id, 'package.json'), lock: yaml.load(lockBytes.toString('utf8')), config,
+      angular: json(id, 'angular.json'), prospective, providers, managerBytes: readSource(id, sha, config.yarnPath), lockBytes
+    });
     compareSourceProjection(byId[id], contract.profiles[id], projection);
   }
   const ngPackage = json('core', 'projects/core-lib/ng-package.json');

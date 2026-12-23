@@ -35,7 +35,7 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
   public static readonly ERROR_UPLOADING_FILE = 'Error Uploading File';
 
   @ViewChild('fileInput', { static: false }) public fileInput: ElementRef;
-  @ViewChild('documentField') private documentField: ReadDocumentFieldComponent;
+  @ViewChild('documentField') private readonly documentField: ReadDocumentFieldComponent;
 
   public selectedFile: File;
   public valid = true;

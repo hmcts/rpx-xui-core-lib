@@ -439,13 +439,14 @@ test('source projections retain canonical UTF-16 dependency ordering', () => {
   const names = ['é-package', 'package-2', '.dot-package', 'Z-package', 'package-10', 'a-package'];
   const requested = Object.fromEntries(names.map(name => [name, '1.0.0']));
   const dependencies = { ...requested, '@angular-devkit/build-angular': '20.3.35', '@angular/cli': '20.3.35', '@angular/compiler': '20.3.35', '@angular/compiler-cli': '20.3.35', typescript: '5.9.3' };
-  const projection = sourceVerification.deriveConsumerProjection(
-    'rpx-xui-manage-organisations', 'source', { dependencies },
-    Object.fromEntries(Object.entries(dependencies).map(([name, version]) => [`${name}@npm:${version}`, { version }])),
-    { yarnPath: '.yarn/releases/yarn-4.19.0.cjs' },
-    { projects: { host: { architect: { build: { builder: '@angular-devkit/build-angular:application' } } } } },
-    { dependencies: requested, peerDependencies: {} }, {}, Buffer.from('manager'), Buffer.from('lock')
-  );
+  const projection = sourceVerification.deriveConsumerProjection({
+    id: 'rpx-xui-manage-organisations', sha: 'source', manifest: { dependencies },
+    lock: Object.fromEntries(Object.entries(dependencies).map(([name, version]) => [`${name}@npm:${version}`, { version }])),
+    config: { yarnPath: '.yarn/releases/yarn-4.19.0.cjs' },
+    angular: { projects: { host: { architect: { build: { builder: '@angular-devkit/build-angular:application' } } } } },
+    prospective: { dependencies: requested, peerDependencies: {} }, providers: {},
+    managerBytes: Buffer.from('manager'), lockBytes: Buffer.from('lock')
+  });
   assert.deepEqual(Object.keys(projection.actual_requirements), ['.dot-package', 'Z-package', 'a-package', 'package-10', 'package-2', 'é-package']);
 });
 
@@ -1113,7 +1114,12 @@ test('source-derived projections reject the same invented lock and resolution in
   const manifest = { dependencies: { '@angular/core': deps['@angular/core'] }, devDependencies: deps, packageManager: 'yarn@4.9.2', engines: { node: '>=24' }, resolutions: { webpack: '5.112.0' } };
   const lock = Object.fromEntries(Object.entries(deps).map(([name, version]) => [`${name}@npm:${version}`, { version }]));
   const angular = { projects: { app: { architect: { build: { builder: '@angular-devkit/build-angular:application' } } } } };
-  const rawProjection = sourceVerification.deriveConsumerProjection('rpx-xui-manage-organisations', 'a'.repeat(40), manifest, lock, { yarnPath: '.yarn/releases/yarn-4.9.2.cjs' }, angular, { dependencies: {}, peerDependencies: { '@angular/core': '20.3.31' } }, {}, Buffer.from('manager'), Buffer.from('lock'));
+  const rawProjection = sourceVerification.deriveConsumerProjection({
+    id: 'rpx-xui-manage-organisations', sha: 'a'.repeat(40), manifest, lock, angular,
+    config: { yarnPath: '.yarn/releases/yarn-4.9.2.cjs' },
+    prospective: { dependencies: {}, peerDependencies: { '@angular/core': '20.3.31' } }, providers: {},
+    managerBytes: Buffer.from('manager'), lockBytes: Buffer.from('lock')
+  });
   const profile = structuredClone(rawProjection);
   const source = structuredClone(rawProjection);
   sourceVerification.compareSourceProjection(profile, source, rawProjection);

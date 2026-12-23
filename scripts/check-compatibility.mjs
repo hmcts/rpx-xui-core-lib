@@ -87,14 +87,16 @@ export function hostDependencies(_manifest, profile, peerProviders = {}) {
 
 const angular22ProfileIds = ['core-angular22', 'mc-api-standalone', 'rpx-xui-approve-org', 'rpx-xui-manage-organisations', 'rpx-xui-webapp'];
 
+const compareProfileIds = (left, right) => left.localeCompare(right, 'en');
+
 export function checkProfileInventory(profiles) {
-  assert.deepEqual(profiles.map(({ id }) => id).sort(), angular22ProfileIds, 'Missing or duplicated required profile');
+  assert.deepEqual(profiles.map(({ id }) => id).sort(compareProfileIds), angular22ProfileIds, 'Missing or duplicated required profile');
 }
 
 export function constructProfiles(profiles, sourceContract) {
   const matrix = [profiles.core_angular22, ...profiles.profiles, profiles.standalone_mc_api];
   checkProfileInventory(matrix);
-  assert.deepEqual(Object.keys(sourceContract.profiles).sort(), angular22ProfileIds, 'Invalid active source profile inventory');
+  assert.deepEqual(Object.keys(sourceContract.profiles).sort(compareProfileIds), angular22ProfileIds, 'Invalid active source profile inventory');
   for (const profile of matrix) validateHostProfile(profile, sourceContract);
   return matrix;
 }
@@ -116,7 +118,12 @@ export function validateHostProfile(profile, sourceContract) {
   const source = sourceContract.profiles[profile.id];
   assert.ok(source, `Missing source contract: ${profile.id}`);
   assert.deepEqual(Object.keys(source).sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), [...expectedFields].sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), `Invalid source contract fields: ${profile.id}`);
-  const sourceId = profile.id === 'core-angular22' ? 'core' : profile.id === 'mc-api-standalone' ? 'rpx-xui-webapp' : profile.id;
+  let sourceId = profile.id;
+  if (profile.id === 'core-angular22') {
+    sourceId = 'core';
+  } else if (profile.id === 'mc-api-standalone') {
+    sourceId = 'rpx-xui-webapp';
+  }
   const metadata = sourceContract.sources[sourceId];
   assert.ok(metadata, `Missing source metadata: ${profile.id}`);
   assert.equal(profile.gitHead, metadata.gitHead, 'Host source head differs from its frozen contract');

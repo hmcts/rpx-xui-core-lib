@@ -515,6 +515,15 @@ describe('Angular 22 Core DateTimePicker rendered contracts', () => {
     expect(host.dateControl.valid).toBe(true);
     expect(input.getAttribute('aria-invalid')).toBeNull();
     expect(changes).toEqual(['not a date', wrongFormat, wrongFormat]);
+
+    const invalidStoredValue = { toString() { throw new Error('Unexpected date conversion'); } };
+    expect(() => host.dateControl.setValue(invalidStoredValue)).not.toThrow();
+    current.detectChanges();
+    expect(host.dateControl.getError('matDatetimePickerParse')).toEqual({ text: '' });
+    expect(input.value).toBe('');
+
+    host.dateControl.setValue(Number.NaN);
+    expect(host.dateControl.getError('matDatetimePickerParse')).toEqual({ text: 'NaN' });
   });
 
   it('keeps an impossible typed date unnormalized through focus-out', async () => {

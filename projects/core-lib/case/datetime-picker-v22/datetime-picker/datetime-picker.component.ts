@@ -275,6 +275,9 @@ export class DatetimePickerComponentV22 extends DatetimePickerField implements O
   }
 
   private parseStoredDate(value: unknown): Moment {
+    if (typeof value !== 'string' && typeof value !== 'number' && !moment.isDate(value) && !moment.isMoment(value)) {
+      return moment.invalid();
+    }
     return moment.utc(value, [this.momentFormat, this.dateTimeEntryFormat, moment.ISO_8601], true);
   }
 
@@ -284,7 +287,8 @@ export class DatetimePickerComponentV22 extends DatetimePickerField implements O
     }
     const selected = this.parseStoredDate(value);
     if (value === this.invalidTypedValue || !selected.isValid()) {
-      return { matDatetimePickerParse: { text: String(value) } };
+      const text = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+      return { matDatetimePickerParse: { text } };
     }
     return this.validateDateBounds(selected);
   }
@@ -312,6 +316,7 @@ export class DatetimePickerComponentV22 extends DatetimePickerField implements O
   private parseTypedInput(value: string): string | null {
     const parsed = moment(value, this.dateTimeEntryFormat, true);
     this.invalidTypedValue = value && !parsed.isValid() ? value : undefined;
-    return parsed.isValid() ? parsed.format(this.momentFormat) : value || (this.emptyValue === null ? null : '');
+    const emptyInput = this.emptyValue === null ? null : '';
+    return parsed.isValid() ? parsed.format(this.momentFormat) : value || emptyInput;
   }
 }
