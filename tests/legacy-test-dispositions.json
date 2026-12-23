@@ -15723,11 +15723,10 @@
               "sourceScenario": "should clear the CaseField value, and idamId and personalCode values if the user clears the judicial user field",
               "sourceLine": 511,
               "coreIds": [
-                "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete",
-                "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
+                "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted"
               ],
-              "status": "partial",
-              "note": "Core proves both persisted identities become null after unmatched replacement. The exact raw CaseField null outcome after manually emptying a previously selected field is outside these contracts."
+              "status": "mapped",
+              "note": "The rendered Core control starts with hydrated identity data, is manually emptied, and proves the raw CaseField and both identity controls become null while safe sibling data remains."
             },
             {
               "sourceScenario": "should display an error message if there is a validation error",
@@ -15802,6 +15801,10 @@
         {
           "lane": "editorUnit",
           "id": "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted"
         },
         {
           "lane": "editorUnit",
