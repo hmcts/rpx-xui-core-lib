@@ -155,6 +155,30 @@ test('clears a stale staff identity after unmatched replacement text loses focus
     .toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
 });
 
+test('staff identity rejects unmatched text and recovers after a failed search in one rendered journey', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createStaffUserIdentityHost());
+  const input = page.getByLabel('Assigned staff');
+
+  await input.fill('Nobody');
+  await expect(page.getByRole('option', { name: 'No results found', exact: true })).toBeVisible();
+  await input.blur();
+  await expect(input).toHaveValue('');
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().value))
+    .toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
+
+  await input.fill('failure');
+  const failure = page.getByRole('option', { name: 'Invalid search term', exact: true });
+  await expect(failure).toBeVisible();
+  await expect(failure).toHaveAttribute('aria-disabled', 'true');
+
+  await input.fill('Alex');
+  await page.getByRole('option', { name: 'Alex Judge (alex.judge@example.test)', exact: true }).click();
+  await expect(input).toHaveValue('Alex Judge');
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState()))
+    .toMatchObject({ selected: true, valid: true, value: { AssignedStaff: { idamId: 'judge-user' }, Sibling: 'preserve sibling' } });
+});
+
 test('renders migrated staff and judicial user fields through the editor registry', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

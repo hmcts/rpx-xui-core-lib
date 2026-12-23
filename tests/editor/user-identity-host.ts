@@ -7,7 +7,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { CaseField, CaseNotifier, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseFlagRefdataService, FormValidatorsService, WriteStaffUserFieldComponent } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { CaseworkerService, FieldTypeSanitiser, FormValueService, IsCompoundPipe, JurisdictionService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 let fixture: ReturnType<typeof TestBed.createComponent<WriteStaffUserFieldComponent>>;
 
@@ -27,7 +27,12 @@ export async function createStaffUserIdentityHost(): Promise<void> {
     getJudicialUserByIdamId: () => of(null)
   };
   const caseworker = {
-    searchStaffUsers: () => of([{ idamId: 'selected-id', displayName: 'Selected person' }]),
+    searchStaffUsers: (_services: string[], term: string) => {
+      if (term === 'Nobody') return of([]);
+      if (term === 'failure') return throwError(() => new Error('synthetic staff search failure'));
+      if (term === 'Alex') return of([{ idamId: 'judge-user', displayName: 'Alex Judge', emailId: 'alex.judge@example.test' }]);
+      return of([{ idamId: 'selected-id', displayName: 'Selected person' }]);
+    },
     getUserByIdamId: () => of(null)
   };
 
