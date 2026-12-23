@@ -2035,7 +2035,7 @@ __metadata:
     tslib: "npm:^2.8.1"
     typescript: "npm:5.9.3"
     typescript-eslint: "npm:8.77.0"
-    underscore: "npm:1.13.8"
+    underscore: "npm:1.13.9"
     uuid: "npm:11.1.1"
     vitest: "npm:4.1.12"
     zone.js: "npm:0.16.4"
@@ -13133,10 +13133,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"underscore@npm:1.13.8":
-  version: 1.13.8
-  resolution: "underscore@npm:1.13.8"
-  checksum: 10c0/6677688daeda30484823e77c0b89ce4dcf29964a77d5a06f37299c007ab4bb1c66a0ff75e0d274620b62a1fe2a6ba29879f8214533ca611d71a1ae504f2bfc9b
+"underscore@npm:1.13.9":
+  version: 1.13.9
+  resolution: "underscore@npm:1.13.9"
+  checksum: 10c0/269e6cd7351e1cdb679d9888cd042cc0b4e8777b02c18e0d614fdab1703a79e499eed705faf64e2aeed65f3225735dfb4a7bb4ec453c36cb7e990ce073d29678
   languageName: node
   linkType: hard
 
