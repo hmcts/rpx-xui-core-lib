@@ -6377,7 +6377,7 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
   const group = ledger.groups.find(item => item.id === 'toolkit-field-controls-browser-parity');
   /** @type {Array<[string, string, number, 'mapped' | 'partial']>} */
   const expectedSources = [
-    ['playwright_tests/tests/field-boundary.negative.spec.ts', '54d1353a3678af3bd968103cc131cb88681ad15056200c63013665616cd64e4f', 2, 'partial'],
+    ['playwright_tests/tests/field-boundary.negative.spec.ts', '54d1353a3678af3bd968103cc131cb88681ad15056200c63013665616cd64e4f', 2, 'mapped'],
     ['playwright_tests/tests/field-boundary.positive.spec.ts', '713dc86a93adf781a94e26ce7a9d28274a62e7e4ba729e213d45f60f04ba6a4a', 4, 'mapped'],
     ['playwright_tests/tests/field-form.negative.spec.ts', '3517f1ed14691a1b3442b8fe75fa0ad20cdb318ee633e6482fff3eb00be8ad2e', 1, 'mapped'],
     ['playwright_tests/tests/field-form.positive.spec.ts', '2763dd8f0787ca2f3c523fd655e5f1dd56bf78e70303e3a947920e074fde6ab5', 1, 'mapped'],
@@ -6403,8 +6403,8 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
     total += active;
   }
   assert.equal(total, 31);
-  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 29);
-  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 2);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 30);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 1);
   const boundaryChecks = [
     {
       polarity: 'positive',
@@ -6420,7 +6420,7 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
       polarity: 'negative',
       cases: [
         [5, 'mapped', 'omits unrenderable money, absent dates and unknown dynamic codes'],
-        [19, 'partial', 'removes executable rich markup and unsafe attributes while retaining readable text',
+        [19, 'mapped', 'removes executable rich markup and unsafe attributes while retaining readable text',
           'removes forbidden rich markup and attributes while retaining readable text']
       ]
     }
