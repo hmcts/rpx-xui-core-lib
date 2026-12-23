@@ -1159,6 +1159,7 @@
   "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
   "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups",
   "Case flag summary migration contract keeps external party groups separate and marks the external read context",
+  "Case flag summary migration contract leaves a null selected CaseField blank in create context",
   "Case flag summary migration contract leaves summary display values unset when no flag has been selected",
   "Case flag summary migration contract navigates to the case flag form and stores the requested field state",
   "Case flag summary migration contract prioritises an active PVP party over an inactive PVP-only party",
