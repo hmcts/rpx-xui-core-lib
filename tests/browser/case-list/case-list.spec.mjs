@@ -130,6 +130,18 @@ test('case list preserves legacy checkbox selectors and namespaces IDs across in
   });
   expect(checkboxIds).toEqual({ missing: [], duplicates: [], unassociated: [] });
 
+  const sourceRows = page.getByRole('table', { name: 'Toolkit source cases', exact: true }).locator('tbody input[type="checkbox"]');
+  const sourceReferences = [
+    'd2e373c6-4e6a-4a01-88b1-983b4a6bdbd7',
+    '5f5f0779-a71f-49c7-991b-fb2bedd41a94',
+  ];
+  await expect(sourceRows).toHaveCount(sourceReferences.length);
+  for (const [index, reference] of sourceReferences.entries()) {
+    const labels = await sourceRows.nth(index).evaluate(input =>
+      input instanceof HTMLInputElement ? Array.from(input.labels ?? [], label => label.textContent?.trim()) : []);
+    expect(labels).toEqual([`Select case ${reference}`]);
+  }
+
   const secondary = page.getByRole('table', { name: 'Secondary cases' });
   const collision = page.getByRole('table', { name: 'Collision cases' });
   const clickLabel = async (table, checkbox) => {
