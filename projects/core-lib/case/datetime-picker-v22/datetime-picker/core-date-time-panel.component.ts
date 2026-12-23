@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewEncapsulation } from '@angular/core';
 import { Moment } from 'moment';
 
 /**
@@ -8,6 +8,7 @@ import { Moment } from 'moment';
   selector: 'ccd-core-date-time-panel',
   templateUrl: './core-date-time-panel.component.html',
   styleUrls: ['./core-date-time-panel.component.scss'],
+  encapsulation: ViewEncapsulation.None,
   standalone: false
 })
 export class CoreDateTimePanelComponent {
@@ -19,6 +20,12 @@ export class CoreDateTimePanelComponent {
   @Input() public showMinutes = true;
   @Input() public showSeconds = false;
   @Input() public useMeridian = false;
+  @Input() public showSpinners = true;
+  @Input() public touchUi = false;
+  @Input() public stepHour = 1;
+  @Input() public stepMinute = 1;
+  @Input() public stepSecond = 1;
+  @Input() public color: 'primary' | 'accent' | 'warn' = 'primary';
 
   @Output() public readonly selectedDateChange = new EventEmitter<Moment>();
   @Output() public readonly confirm = new EventEmitter<Moment>();
@@ -74,6 +81,22 @@ export class CoreDateTimePanelComponent {
 
   public secondChanged(value: string): void {
     this.updateUnit(value, 'second');
+  }
+
+  public stepTime(unit: 'hour' | 'minute' | 'second', direction: -1 | 1): void {
+    if (!this.selectedDate) {
+      return;
+    }
+    const step = { hour: this.stepHour, minute: this.stepMinute, second: this.stepSecond }[unit];
+    if (!Number.isInteger(step) || step < 1) {
+      return;
+    }
+    const next = this.selectedDate.clone().add(direction * step, unit);
+    if ((this.minimumDate?.isValid() && next.isBefore(this.minimumDate)) ||
+        (this.maximumDate?.isValid() && next.isAfter(this.maximumDate))) {
+      return;
+    }
+    this.emitDate(next);
   }
 
   public meridianChanged(value: string): void {

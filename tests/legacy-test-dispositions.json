@@ -370,7 +370,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
-          "disposition": "mapped"
+          "disposition": "partial",
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          },
+          "rationale": "Pinned CommonLib has 25 active and 1 skipped case. Explicit person-condition/reset, inputChanged radio activation and multi-service skill mappings are recorded in common-generic-filter-person-reset-conditions and common-generic-filter-multi-service-skills. Remaining source-specific cases are partial or supporting: callback/lifecycle internals, find-person hidden variants, the find-location skipped case, service indicator helper state, and exact multi-service helper output. Do not treat file-level rendered coverage as proof of every case."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/hmcts-session-dialog/hmcts-session-dialog.component.spec.ts",
@@ -5240,7 +5246,7 @@
             "active": 12,
             "skipped": 0
           },
-          "rationale": "Ten exact source cases map to required Core service contracts, including the explicit welsh-required=N plus external-only=Y combination. Two remain partial: the construction smoke case and the required-Welsh filter combined with source defaults."
+          "rationale": "Eleven exact source cases map to required Core service contracts, including PARTY with welsh-required=Y and external-only=N. The construction smoke case remains partial."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service.spec.ts",
@@ -6337,6 +6343,16 @@
               },
               "disposition": "mapped",
               "rationale": "At the current Toolkit pin, the route-transition case is exercised through the public Core wrapper and a real router harness."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "All ten active source cases map to direct Core contracts for flag selection, control creation and restoration, all-six-field rendering/limits, and validation navigation.",
+              "sourceSpecSha256": "51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9",
+              "caseInventory": {
+                "active": 10,
+                "skipped": 0
+              }
             }
           ]
         }
@@ -6783,6 +6799,30 @@
         {
           "lane": "editorUnit",
           "id": "ActivityService migration contract invalidates authorization when the activity endpoint changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract reverifies after a denied user is replaced with an allowed user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract reverifies after an allowed user is replaced with a denied user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract reverifies when the token changes for the same user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract ignores a stale in-flight authorization denial after the next user succeeds"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract ignores a stale in-flight authorization success after the next user is denied"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract allows a retry when the authorization request completes without a result"
         }
       ],
       "entryPoints": [
@@ -21866,13 +21906,14 @@
             {
               "sourceScenario": "should extract all flags-related data from the CaseView object in the snapshot data, grouping flags by groupId",
               "coreIds": [
-                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
+                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields",
+                "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups"
               ],
               "coreDrivers": [
                 "Toolkit case flag read workflow renders grouped internal party flags and case-level flags"
               ],
               "status": "partial",
-              "note": "The Core contract proves a matching grouped internal party, case-level separation and exclusion of an unrelated tab, but not the source fixture’s complete multi-group/internal-external merge matrix."
+              "note": "Core now exercises the pinned nine-field/five-group matrix, including party names, roles, representative fields, nested internal/external merging, case-level separation, and date/Yes-No conversion. Source date-ordering and the full multi-launcher field-selection matrix remain partial."
             },
             {
               "sourceScenario": "should extract all flags-related data from the CaseView object in the snapshot data, not grouping flags by groupId",
@@ -21912,7 +21953,7 @@
                 "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs"
               ],
               "status": "partial",
-              "note": "The rendered driver mounts each valid launcher against the same two tabs and verifies that flag content stays with its own tab. The source raw 9-to-1 count, field identifiers and role assertions remain uncovered.",
+              "note": "The new grouped matrix contract covers nine field IDs and party roles for one source-shaped CaseView, while the rendered driver verifies content stays with the correct launcher tab. It does not exercise the source's 9-to-1 field selection independently for each launcher.",
               "sourceLine": 909
             },
             {
@@ -22208,6 +22249,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag summary migration contract keeps external party groups separate and marks the external read context"
         },
         {
@@ -22298,7 +22343,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles for multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, external no-groupId separation and falsy-value omission now have direct Core assertions.",
+        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, raw field counts, identifiers and roles across multiple FlagLauncher instances, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, the nine-record/five-group internal merge matrix, external no-groupId separation and falsy-value omission now have direct Core assertions.",
         "Whole-table absence, blank-column omission, empty-comment omission, the language-interpreter subtype row, complete default-English values and Welsh Other-description selection have direct Core assertions.",
         "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
@@ -30269,7 +30314,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
-          "runner": "Toolkit Angular/Jasmine at pinned source revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Toolkit Angular/Jasmine at current source revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "51c1e1b20d2ec7216774f559d9a1b328c43d6babfa410fdb31b575534554d6d9",
           "caseInventory": {
             "active": 10,
@@ -30329,48 +30374,49 @@
             {
               "sourceScenario": "should add translation form controls if formGroup exists",
               "sourceLine": 118,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Case flag translation form restores the selected flag translations and balances the parent journey page"
               ],
-              "note": "Core covers the four description and comment controls. The Toolkit assertion for a Welsh update reason is outside this Core translation child."
+              "note": "The Core initialization contract verifies both saved status-reason controls are added to the form group alongside the four description and comment controls."
             },
             {
               "sourceScenario": "should pre-populate initial values for translation form controls if such values exist in the selected flag",
               "sourceLine": 126,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Case flag translation form restores the selected flag translations and balances the parent journey page"
               ],
-              "note": "Core restores the two descriptions and bilingual comments. Welsh update-reason restoration is unproven here."
+              "note": "The Core initialization contract verifies both saved English and Welsh status reasons are restored to their corresponding controls."
             },
             {
               "sourceScenario": "should have all six textareas based on names",
               "sourceLine": 137,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+                "Case flag translation form covers all six translation fields and the 200 character boundary"
               ],
-              "note": "Core renders the four description and comment textareas for Other. The two update-reason textareas are outside this child."
+              "note": "The Core rendered contract asserts IDs and names for all six bilingual translation textareas in the same Other-flag form."
             },
             {
               "sourceScenario": "should show an error message on clicking \"Next\" for each textarea input exceeding a 200-character limit",
               "sourceLine": 146,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
+                "Case flag translation form covers all six translation fields and the 200 character boundary",
                 "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200",
-                "Case flag translation form reports all four overlength entries and does not advance the child journey"
+                "Case flag translation form renders and validates both status reason translation inputs"
               ],
-              "note": "Core renders the four field-specific errors at 201 characters. Neither update-reason validation nor the combined six-field validation is covered."
+              "note": "Core coverage combines validation state for all six fields with rendered character-limit errors for the four description/comment fields and rendered errors for both status-reason fields."
             },
             {
               "sourceScenario": "should not show an error message for any textarea input equalling a 200-character limit",
               "sourceLine": 210,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+                "Case flag translation form covers all six translation fields and the 200 character boundary"
               ],
-              "note": "Core confirms the four in-scope fields pass at 200 characters. The exact limit on both update reasons remains unproven."
+              "note": "The same Core contract sets all six fields to exactly 200 characters and verifies no validation errors remain."
             },
             {
               "sourceScenario": "should not call super next method when errorMessages length is not 0",
@@ -30404,15 +30450,19 @@
         {
           "lane": "editorUnit",
           "id": "Case flag translation form lets comment translation advance with unused overlength Other descriptions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag translation form covers all six translation fields and the 200 character boundary"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The current-source evidence covers selection-specific description rendering and validation. The historical four-field Toolkit workflow remains pinned separately.",
+      "rationale": "All ten active current Toolkit translation-form cases map to direct Core contracts. The expanded Core tests cover saved bilingual status-reason restoration and the six-field rendered form with the shared 200-character boundary. Parent-flow persistence and consumer acceptance remain separate evidence.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
         "tests/editor/case-flag-add-translation-form.spec.ts",
         "tests/editor/required-specs.json"
       ],
@@ -30423,8 +30473,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Welsh update-reason form and bilingual update-reason persistence remain subject to case-flag owner acceptance.",
-        "External flag disclosure policy, real consumer integration and review remain open."
+        "Bilingual update-reason persistence across the full parent journey and owner acceptance remain separate gates.",
+        "External flag disclosure policy and real consumer integration remain open."
       ]
     },
     {
@@ -52615,7 +52665,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-fields/format-translator.service.spec.ts",
-          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "d8168c5256b6fb01a099b35d17c6dbf1997e531eb1029cb9e6b92fd4b82ba6bf",
           "caseInventory": {
             "active": 15,
@@ -52643,25 +52693,25 @@
               "sourceScenario": "should pass through normal date strings",
               "status": "mapped",
               "coreIds": [
-                "FormatTranslatorService migration contract translates date tokens and preserves literal handling"
+                "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases"
               ],
-              "note": "Core contract “FormatTranslatorService migration contract translates date tokens and preserves literal handling” asserts this token or classifier behavior."
+              "note": "The grouped parity contract asserts the exact Toolkit input dd MMM yyyy HH:mm:ss and output DD MMM YYYY HH:mm:ss."
             },
             {
               "sourceScenario": "should translate unhandled characters",
               "status": "mapped",
               "coreIds": [
-                "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens"
+                "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases"
               ],
-              "note": "Core contract “FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens” asserts this token or classifier behavior."
+              "note": "The grouped parity contract asserts the exact Toolkit input dYecFKkVOxX and output DYEEWHhzzZZ."
             },
             {
               "sourceScenario": "should reject AnN",
               "status": "mapped",
               "coreIds": [
-                "FormatTranslatorService migration contract marks unsupported nanosecond tokens"
+                "FormatTranslatorService migration contract matches Toolkit date-time formatting and unsupported token cases"
               ],
-              "note": "Core contract “FormatTranslatorService migration contract marks unsupported nanosecond tokens” asserts this token or classifier behavior."
+              "note": "The grouped parity contract asserts the exact Toolkit input AnN and output A***n******N***."
             },
             {
               "sourceScenario": "should ignore the contents of quoted strings",
@@ -55881,6 +55931,14 @@
         {
           "lane": "editorUnit",
           "id": "Angular 22 Core DateTimePicker rendered contracts emits the applied picker value without reformatting the input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
         }
       ],
       "entryPoints": [
@@ -58592,7 +58650,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "edd3184680230be6daa67e93ba724d340e34182163671a14be5ebb3a7ec65dd6",
           "caseInventory": {
             "active": 9,
@@ -58654,26 +58712,34 @@
             },
             {
               "sourceScenario": "should stop handing off when the new tab acknowledges the message",
-              "coreIds": [],
-              "status": "partial",
-              "note": "Core exercises a related Media Viewer flow, not this WindowService method, so source-specific parity remains unproved."
+              "coreIds": [
+                "Media viewer handoff sends to the current origin and stops after the matching acknowledgement"
+              ],
+              "status": "mapped",
+              "note": "The Core WindowService contract sends the handoff, accepts the matching origin/window/token acknowledgement, clears opener, removes the listener, and stops later retries."
             },
             {
               "sourceScenario": "should keep handing off while a slow new tab is loading",
-              "coreIds": [],
-              "status": "partial",
-              "note": "Core exercises a related Media Viewer flow, not this WindowService method, so source-specific parity remains unproved."
+              "coreIds": [
+                "Media viewer handoff sends to the current origin and stops after the matching acknowledgement"
+              ],
+              "status": "mapped",
+              "note": "The same direct Core WindowService contract verifies 22 handoffs over 2,100 ms before acknowledgement, then verifies the matching acknowledgement stops later retries."
             },
             {
               "sourceScenario": "should trigger alert",
               "coreIds": [],
               "status": "partial",
-              "note": "Source spies on WindowService.alert itself; no behavior contract is inferred."
+              "note": "Source spies on WindowService.alert itself and does not verify delegation to the browser alert API; no Core behavior contract is inferred."
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Media viewer handoff sends to the current origin and stops after the matching acknowledgement"
+        },
         {
           "lane": "editorUnit",
           "id": "Toolkit WindowService parity persists and reads a local storage key and value"
@@ -58703,9 +58769,10 @@
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts",
         "tests/editor/window-service-parity.spec.ts",
+        "tests/editor/window-handoff.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core maintainers",
@@ -58714,8 +58781,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Acknowledgement and retry contracts are tested through Media Viewer ownership and do not prove WindowService.openOnNewTabWithMessage parity.",
-        "The source alert case spies on the WindowService method itself and is not a behavior contract.",
+        "The source alert case only spies on WindowService.alert itself and does not prove browser alert delegation.",
         "The skipped confirm case remains excluded."
       ]
     },
@@ -59937,10 +60003,10 @@
               "sourceScenario": "should retrieve the Case Flags reference data for the given service ID, flag type, and Welsh language versions required",
               "sourceLine": 114,
               "coreIds": [
-                "Case flag reference data migration contract requests flag data with the supplied service, type, language and visibility filters"
+                "Case flag reference data migration contract requests Welsh party flags without external-only filtering and returns FlagDetails"
               ],
-              "status": "partial",
-              "note": "Core proves welsh-required=Y with extra CASE and external-only filters; source defaults to PARTY and external-only=N."
+              "status": "mapped",
+              "note": "Core asserts the source combination of PARTY, welsh-required=Y and external-only=N with the exact GET URL and returned FlagDetails."
             },
             {
               "sourceScenario": "should retrieve the Case Flags reference data for the given service ID and Welsh language versions not required",
@@ -60030,6 +60096,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag reference data migration contract requests Welsh party flags without external-only filtering and returns FlagDetails"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag reference data migration contract requests the service-ID-only URL and returns FlagDetails"
         },
         {
@@ -60045,7 +60115,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Ten source cases map to required Core service contracts, including the exact service-ID-only and Welsh-disabled/external-only requests. Two cases remain partial: constructor smoke and required-Welsh with source-default filters.",
+      "rationale": "Eleven source cases map to required Core service contracts, including the exact PARTY, Welsh-required and external-only=N request. Constructor smoke remains partial.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
         "tests/editor/case-flag-refdata-service.spec.ts",
@@ -60059,7 +60129,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Welsh-required source case uses PARTY and external-only=N; Core currently asserts the Y value with different additional filters.",
         "The constructor smoke case is not a distinct behavior contract."
       ]
     },
@@ -64953,13 +65022,17 @@
         {
           "lane": "editorUnit",
           "id": "CurrentUserService Toolkit session contract accepts selectors over primitive store state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "The seven active Toolkit service scenarios map to direct Core service contracts. Additional Core cases scope token and details state to the supplied Storage object, reject token retention after failed writes, and remove legacy sensitive fields. A supplementary public-adapter contract proves selectors over primitive state remain accepted.",
+      "rationale": "The seven active Toolkit service scenarios map to direct Core service contracts. Additional Core cases scope token and details state to the supplied Storage object, reject token retention after failed writes, and remove legacy sensitive fields. Supplementary public-adapter and non-secret generation contracts cover primitive selectors and authorization cache invalidation after token replacement.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts",
         "projects/core-lib/case/notifier/lib/shared/services/session/current-user.service.ts",
@@ -65177,6 +65250,266 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Only this one active source case is mapped; remaining source inventory and consumer acceptance are unchanged."
+      ]
+    },
+    {
+      "id": "common-generic-filter-person-reset-conditions",
+      "family": "common",
+      "contract": "Person filtering is conditionally enabled, and changing task-person mode or role clears every dependent person value and the visible search input.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "scenarios": [
+            "should correctly set field to disabled when condition met",
+            "should correctly set field to hidden when condition met",
+            "should correctly update domain when dropdown re-selected",
+            "should correctly remove person when radio button changed",
+            "should correctly update value when radio button changed",
+            "should correctly remove person field when method called"
+          ],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should correctly set field to disabled when condition met",
+              "sourceLine": 314,
+              "status": "mapped",
+              "coreIds": [
+                "conditional fields toggle disabled state, required validators, location reset and radio activation"
+              ],
+              "note": "The pinned selectField fixture sets disable:true and verifies the public disabled(field, form) result before and after the matching radio value; Core asserts those same two outputs directly."
+            },
+            {
+              "sourceScenario": "should correctly set field to hidden when condition met",
+              "sourceLine": 330,
+              "status": "partial",
+              "coreIds": [
+                "advanced filter conditional detail follows its controlling radio visibility"
+              ],
+              "note": "Core proves general conditional field visibility; the Webapp consumer-shaped person field uses enableCondition and is not hidden, so person-specific showCondition remains unproven."
+            },
+            {
+              "sourceScenario": "should correctly update domain when dropdown re-selected",
+              "sourceLine": 343,
+              "status": "mapped",
+              "coreIds": [
+                "advanced filter person mode and role changes clear the selected person"
+              ],
+              "note": "Changing the enabled role through the rendered select clears all five selected-person fields and its display input."
+            },
+            {
+              "sourceScenario": "should correctly remove person when radio button changed",
+              "sourceLine": 354,
+              "status": "mapped",
+              "coreIds": [
+                "advanced filter person mode and role changes clear the selected person"
+              ],
+              "note": "Changing the rendered task-person mode clears all five selected-person fields and the display input."
+            },
+            {
+              "sourceScenario": "should correctly update value when radio button changed",
+              "sourceLine": 369,
+              "status": "mapped",
+              "coreIds": [
+                "person input activates the specific-person radio choice"
+              ],
+              "note": "The direct Core component contract starts with All and invokes inputChanged on the configured person field, then asserts the Specific person radio value. The rendered host disables the person input while All is selected, so this does not claim a user typing journey."
+            },
+            {
+              "sourceScenario": "should correctly remove person field when method called",
+              "sourceLine": 377,
+              "status": "mapped",
+              "coreIds": [
+                "advanced filter person mode and role changes clear the selected person"
+              ],
+              "note": "The public rendered mode-change path verifies the same dependent-field clearing result without directly calling the component method."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "conditional fields toggle disabled state, required validators, location reset and radio activation"
+        },
+        {
+          "lane": "unit",
+          "id": "person input activates the specific-person radio choice"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "advanced filter person mode and role changes clear the selected person"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "advanced filter service changes restore defaults and clear dependent person state"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "reuse",
+      "rationale": "The direct Core unit contracts mirror the pinned CommonLib selectField disabled-condition and inputChanged radio-activation behavior. The rendered tests use the live Webapp task-manager role config, which omits disable:true, and exercise role/mode changes and dependent person-state clearing. The source person-specific hidden-condition case remains partial.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-webapp/blob/e6c35acc9aa9cabbcdba7942511a1103080138c1/src/work-allocation/components/task-manager-filter/task-manager-filter.component.ts",
+        "tests/browser/generic-filter/advanced-filter.spec.mjs",
+        "apps/test-host/generic-filter.ts"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and Core maintainer",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "CommonLib person-specific hidden-condition behavior is not covered by these rendered contracts. The inputChanged radio activation is covered only as a direct component contract."
+      ]
+    },
+    {
+      "id": "common-generic-filter-multi-service-skills",
+      "family": "common",
+      "contract": "Selecting multiple services exposes the grouped skills belonging to each selected service and allows a skill from those groups to be applied.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "scenarios": [
+            "line 677: should return filtered skills sorted alphabetically, if service is passed (multiple selected services)"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "advanced filter grouped skills include every selected service"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "reuse",
+      "rationale": "The registered rendered Chromium contract selects both service checkboxes, asserts both sorted skill groups and all three options, then applies a skill from the second group. The source contains duplicate test titles for single-service and multi-service variants; line 677 identifies the latter.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-webapp/blob/e6c35acc9aa9cabbcdba7942511a1103080138c1/src/staff-administrator/components/staff-users/staff-adv-filter/staff-adv-filter.component.ts",
+        "tests/browser/generic-filter/advanced-filter.spec.mjs",
+        "apps/test-host/generic-filter.ts"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and Core maintainer",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-full-access-draft-delete-confirmation",
+      "family": "toolkit",
+      "contract": "The full-access viewer deletes a draft only after the Delete dialog action and leaves it intact after Cancel.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "scenarios": [
+            "should trigger the delete case event when delete case button is clicked",
+            "should not trigger the delete case event when cancel button is clicked"
+          ],
+          "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+          "caseInventory": {
+            "active": 83,
+            "skipped": 9
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should trigger the delete case event when delete case button is clicked",
+              "sourceLine": 1049,
+              "coreIds": [
+                "Case view tabs migration contract deletes a draft after confirmation and clears the event-click guard",
+                {
+                  "projectName": "chromium",
+                  "title": "delete-or-cancel dialog returns Delete after the Delete draft action",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The rendered Core dialog returns Delete from its real button, and the viewer calls deleteDraft only for that result."
+            },
+            {
+              "sourceScenario": "should not trigger the delete case event when cancel button is clicked",
+              "sourceLine": 1062,
+              "coreIds": [
+                "Case view tabs migration contract does not delete a draft when the confirmation dialog is cancelled",
+                {
+                  "projectName": "chromium",
+                  "title": "delete-or-cancel dialog returns Cancel after the Cancel action",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The rendered Core dialog returns Cancel from its real button, and the viewer does not call deleteDraft for that result."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case view tabs migration contract deletes a draft after confirmation and clears the event-click guard"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case view tabs migration contract does not delete a draft when the confirmation dialog is cancelled"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "delete-or-cancel dialog returns Delete after the Delete draft action",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "delete-or-cancel dialog returns Cancel after the Cancel action",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Toolkit source checks the dialog button results. Core has separately registered rendered button-result contracts and viewer delete/cancel branch contracts, which together prove the same decision and a stronger deleteDraft side effect.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+        "tests/editor/case-view-tabs.spec.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit case viewer and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The authenticated consuming-app draft deletion route is not established by these synthetic Core fixtures."
       ]
     }
   ]

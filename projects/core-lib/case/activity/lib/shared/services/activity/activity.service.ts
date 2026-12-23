@@ -110,9 +110,16 @@ export class ActivityService {
       this.authorizationPending = false;
       return;
     }
+    let received = false;
     request.subscribe(
-      () => this.finishAuthorization(generation, true),
-      error => this.finishAuthorization(generation, [401, 403].indexOf(error.status) <= -1)
+      () => {
+        received = true;
+        this.finishAuthorization(generation, true);
+      },
+      error => this.finishAuthorization(generation, [401, 403].indexOf(error.status) <= -1),
+      () => {
+        if (!received && generation === this.authorizationGeneration) this.authorizationPending = false;
+      }
     );
   }
 

@@ -148,6 +148,13 @@ export class CurrentUserService {
     return CurrentUserService.sessionStates.get(storage)?.revision ?? CurrentUserService.noStateRevision;
   }
 
+  /** Non-secret revision of the current in-memory token and identity. */
+  public static getTransientGeneration(storage: Pick<Storage, 'getItem'>): number | null {
+    const userId = CurrentUserService.readUserId(storage);
+    const state = CurrentUserService.sessionStates.get(storage);
+    return userId && userId === state?.transientUserId && state.transientToken ? state.revision : null;
+  }
+
   /** An absent session is valid; a present but malformed value is not. */
   public static isStoredUserInfoValid(storage: Pick<Storage, 'getItem'>): boolean {
     const value = storage.getItem(USER_INFO_SESSION_KEY);
