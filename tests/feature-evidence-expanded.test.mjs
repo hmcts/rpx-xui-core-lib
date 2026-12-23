@@ -7245,8 +7245,8 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts',
       digest: '4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa',
       active: 23, overlayDisposition: 'partial',
-      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 377, 408, 413, 418, 427, 511],
-      partial: [218, 276, 357, 362, 393, 457, 474, 487, 533],
+      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 377, 408, 413, 418, 427, 511, 533],
+      partial: [218, 276, 357, 362, 393, 457, 474, 487],
       unmapped: [],
       confirmedLines: [263, 292, 308], contractId: recoveryId
     },
@@ -7284,6 +7284,10 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       const nullFormatter = legacy.caseMappings.find(item => item.sourceLine === 413);
       assert.deepEqual([nullFormatter?.status, nullFormatter?.coreIds], ['mapped', [nullFormatterId]]);
       assert.ok(inventory.editorUnit.required.includes(nullFormatterId));
+      const requiredErrorId = 'Judicial writer real control lifecycle registers mandatory auxiliary validation without changing case keys or a safe sibling';
+      const requiredError = legacy.caseMappings.find(item => item.sourceLine === 533);
+      assert.deepEqual([requiredError?.status, requiredError?.coreIds], ['mapped', [requiredErrorId]]);
+      assert.ok(inventory.editorUnit.required.includes(requiredErrorId));
     }
     const coreIds = legacy.caseMappings.flatMap(item => item.coreIds);
     assert.ok(coreIds.every(id => inventory.editorUnit.required.includes(id)
