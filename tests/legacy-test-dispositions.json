@@ -1606,8 +1606,8 @@
         },
         {
           "path": "playwright_tests/tests/field-boundary.negative.spec.ts",
-          "disposition": "partial",
-          "rationale": "The empty-reader case at Toolkit b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc maps in full. The rich-markup case remains partial for its execution side-effect sentinel.",
+          "disposition": "mapped",
+          "rationale": "Both source cases map to the real Core field readers. The rich-markup fixture now carries the source executable markup and asserts the browser execution side-effect sentinel remains absent after sanitized rendering.",
           "sourceSpecSha256": "54d1353a3678af3bd968103cc131cb88681ad15056200c63013665616cd64e4f",
           "caseInventory": {
             "active": 2,
@@ -4986,8 +4986,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "supporting",
+          "sourceSpecSha256": "884e27a2c06b5134442b60a287562e443071250239a1cbd1f66e7c20a7afe7a4",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "rationale": "The current Toolkit case constructs type-checked StaffUser and role-category literals and asserts those fixture values; it exercises no parser or writer behavior. Core's packed package.toolkit-public-contracts compilation exports the matching public types. This is supporting API-shape evidence, not executed behavior parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-reference/case-reference.pipe.spec.ts",
@@ -54445,11 +54450,11 @@
             },
             {
               "sourceScenario": "removes executable rich markup and unsafe attributes while retaining readable text",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Toolkit rendered field read boundaries removes forbidden rich markup and attributes while retaining readable text"
               ],
-              "note": "Core verifies the forbidden elements and attributes are removed and readable text remains using an inert fixture. The Toolkit execution side-effect sentinel requires separate evidence.",
+              "note": "Core mounts the real rich-text reader with the source executable markup, verifies forbidden elements and attributes are removed while readable text remains, and asserts the browser execution side-effect sentinel is absent.",
               "sourceLine": 19
             }
           ]

@@ -182,14 +182,21 @@ describe('Toolkit rendered field read boundaries', () => {
   });
 
   it('removes forbidden rich markup and attributes while retaining readable text', async () => {
-    const root = await mount([readField('rich-unsafe', 'RichTextArea',
-      '<p onclick="" style="color:red" data-indent="99">Safe remainder</p>' +
-      '<script type="application/json">"discard"</script><iframe srcdoc="discard"></iframe>' +
-      '<a href="javascript:">Link text</a>')]);
-    const rich = fieldOutput(root, 'rich-unsafe', 'ccd-read-rich-text-area-field');
+    const testWindow = window as Window & { richTextExecuted?: boolean };
+    delete testWindow.richTextExecuted;
+    try {
+      const root = await mount([readField('rich-unsafe', 'RichTextArea',
+        '<p onclick="window.richTextExecuted=true" style="color:red" data-indent="99">Safe remainder</p>' +
+        '<script>window.richTextExecuted=true</script><iframe srcdoc="unsafe"></iframe>' +
+        '<a href="javascript:window.richTextExecuted=true">Link text</a>')]);
+      const rich = fieldOutput(root, 'rich-unsafe', 'ccd-read-rich-text-area-field');
 
-    expect(text(rich)).toBe('Safe remainderLink text');
-    expect(rich.querySelectorAll('script, iframe, a, [onclick], [style], [data-indent], [class*="indent"]')).toHaveLength(0);
-    expect(text(elementIn(rich, 'p'))).toBe('Safe remainder');
+      expect(text(rich)).toBe('Safe remainderLink text');
+      expect(rich.querySelectorAll('script, iframe, a, [onclick], [style], [data-indent], [class*="indent"]')).toHaveLength(0);
+      expect(text(elementIn(rich, 'p'))).toBe('Safe remainder');
+      expect('richTextExecuted' in testWindow).toBe(false);
+    } finally {
+      delete testWindow.richTextExecuted;
+    }
   });
 });
