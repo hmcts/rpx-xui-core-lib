@@ -173,7 +173,7 @@
     "@lmdb/lmdb-win32-arm64": "3.5.12",
     "@lmdb/lmdb-win32-x64": "3.5.12",
     "vite@npm:7.3.7": "npm:vite@7.3.8",
-    "@oxc-parser/binding-wasm32-wasi@npm:0.158.0/@emnapi/core": "2.0.0-beta.2",
+    "@oxc-parser/binding-wasm32-wasi@npm:0.158.0/@emnapi/core": "2.0.0-rc.1",
     "@oxc-parser/binding-wasm32-wasi@npm:0.158.0/@emnapi/runtime": "2.0.0-beta.2"
   },
   "workspaces": [
