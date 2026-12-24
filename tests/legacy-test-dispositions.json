@@ -40129,10 +40129,12 @@
             },
             {
               "sourceScenario": "should return null for Collection type field",
-              "coreIds": [],
+              "coreIds": [
+                "Query management utility migration contract extracts only a populated editable case-level Complex query collection"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The source fixture is Complex with null value, not a Collection field; no Collection-type behavior is claimed."
+              "status": "mapped",
+              "note": "Despite its title, the pinned source fixture is a Complex field with null value. The required Core utility contract asserts the same null result for that shape; no Collection-type behavior is claimed."
             },
             {
               "sourceScenario": "should return true for non-empty object",

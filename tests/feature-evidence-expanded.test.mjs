@@ -6104,6 +6104,7 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
   assert.equal(legacy?.caseMappings.length, 20);
   const utilityMappings = [
+    [scenarios[8], 'mapped', 'Query management utility migration contract extracts only a populated editable case-level Complex query collection'],
     [scenarios[9], 'mapped', 'Query management utility migration contract rejects empty objects and non-object values as non-empty query collections'],
     [scenarios[10], 'mapped', 'Query management utility migration contract rejects empty objects and non-object values as non-empty query collections'],
     [scenarios[11], 'mapped', 'Query management utility migration contract rejects empty objects and non-object values as non-empty query collections'],
