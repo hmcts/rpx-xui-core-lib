@@ -5961,7 +5961,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   for (const [path, hash, active, skipped] of sourceSpecs) {
     const source = sources.find(item => item.path === path);
     const legacy = group?.legacy.find(item => item.path === path);
-    assert.equal(source?.disposition, path === sourceSpecs[1][0] ? 'mapped' : 'partial', path);
+    assert.equal(source?.disposition, 'mapped', path);
     assert.equal(source?.sourceSpecSha256, hash, path);
     assert.deepEqual(source?.caseInventory, { active, skipped }, path);
     assert.ok(group?.evidence.includes(path), `${path}: read-workflow crosswalk evidence`);
@@ -6009,7 +6009,21 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   assert.match(launcher?.note ?? '', /keeps one CaseView unchanged while switching the selected launcher.*first tab yields nine flags and the second yields only CaseFlag3/);
   assert.ok(inventory.editorUnit.required.includes(launcherContractId));
   assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === launcherContractId));
-  assert.ok(group?.gaps.some(gap => /other grouped-party flag-date matrices.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  const grouped = legacy?.caseMappings.find(item => item.sourceScenario ===
+    'should extract all flags-related data from the CaseView object in the snapshot data, grouping flags by groupId');
+  assert.equal(grouped?.status, 'mapped');
+  assert.deepEqual(grouped?.coreIds, [
+    'Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields',
+    'Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups',
+    launcherContractId
+  ]);
+  const selected = legacy?.caseMappings.find(item => item.sourceScenario ===
+    'should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Case Flags journey v2.1');
+  assert.equal(selected?.status, 'mapped');
+  assert.deepEqual(selected?.coreIds, [
+    'Case flag summary migration contract uses the selected update flag and overlays the current status and form values'
+  ]);
+  assert.ok(group?.gaps.some(gap => /all 17 active read-field source cases.*other grouped-party flag-date matrices.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter subtype row.*direct Core assertions/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
