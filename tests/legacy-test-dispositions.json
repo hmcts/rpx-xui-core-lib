@@ -3949,7 +3949,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The two explicit self-labelled Markdown URL cases and the detected named-link rendering case map to rendered Core contracts. The Markdown-without-link scenario remains unmapped because its source input is [Docs](https://example.com) but it expects plain Docs text, so that assertion is internally inconsistent.",
+          "rationale": "The two explicit self-labelled Markdown URL cases and the detected named-link rendering case map to rendered Core contracts. The remaining source case sets component content to plain Docs while parsing a separate Markdown link string; Core has no public rendered contract for that split-state parser path.",
           "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
           "caseInventory": {
             "active": 4,
@@ -3981,15 +3981,17 @@
             },
             {
               "sourceScenario": "should render markdown link text as anchor when markdown links are detected in content",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "coreIds": [
+                "Markdown named external link parity renders an anchor when Markdown link syntax is detected"
+              ],
+              "status": "mapped",
+              "note": "Core renders the source-shaped [Docs](https://example.com) input through the public Markdown component and asserts the resulting anchor href and visible label."
             },
             {
               "sourceScenario": "should render markdown link text without anchor when markdown links are not detected in content",
               "coreIds": [],
               "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "note": "Unmapped: Toolkit sets component.content to plain Docs, then parses a separate [Docs](https://example.com) string; its renderer uses component content to suppress the anchor. Core's registered public-component test does not exercise this split-state path."
             }
           ]
         },
@@ -5339,10 +5341,10 @@
             {
               "sourceScenario": "should populate list_items for DynamicMultiSelectList within complex fields",
               "coreIds": [
-                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+                "FieldTypeSanitiser pinned Toolkit parity hydrates a direct complex-field DynamicMultiSelectList from its parent case value"
               ],
-              "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
+              "status": "mapped",
+              "note": "Core calls the public FieldTypeSanitiser helper with the source-shaped sendMessageObject complex field and directly asserts that the child receives the parent value's list_items."
             },
             {
               "sourceScenario": "should update list_items with empty list_items in _value",
@@ -5387,10 +5389,10 @@
             {
               "sourceScenario": "should add list_items to type DynamicMultiSelectList in deeply nested field",
               "coreIds": [
-                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+                "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value"
               ],
-              "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
+              "status": "mapped",
+              "note": "Core directly asserts that the source-shaped deeply nested DynamicMultiSelectList receives the populated list_items array from its parent case value."
             },
             {
               "sourceScenario": "should add list_items to type DynamicRadioButtonList in deeply nested field",
@@ -12536,10 +12538,11 @@
               "sourceScenario": "should set error and emit value for non-401/403 status codes",
               "sourceLine": 962,
               "coreIds": [
-                "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
+                "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case",
+                "Full-access case viewer rendered contracts routes non-denied 400, 404 and 500 notifications to the callback stream and clears event submission"
               ],
               "status": "partial",
-              "note": "Core renders the 400 validation details, but this case does not assert the source callback stream for 400 or cover the source's 404 and 500 outcomes."
+              "note": "Core directly drives the wired notifier through 400, 404 and 500, verifying error state, callback emission and submission reset; the rendered 400 validation details are covered separately. The pinned Toolkit test sends these events to a disconnected Subject and expects zero emissions, so its actual assertion does not prove the intended callback behavior."
             },
             {
               "sourceScenario": "should not set error or emit value for 401/403 status codes",
@@ -12548,7 +12551,7 @@
                 "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
               ],
               "status": "mapped",
-              "note": "Core verifies that both 401 and 403 notifications leave the error state undefined and emit no callback-error value, while the rendered view suppresses denied details and retains the original case."
+              "note": "Core verifies that both 401 and 403 notifications leave the error state undefined and emit no callback-error value, while the rendered view suppresses denied details and retains the original case. The pinned Toolkit test's local error Subject is disconnected from its ErrorNotifierService, so Core supplies the direct behavior proof."
             }
           ]
         }
@@ -12577,6 +12580,10 @@
         {
           "lane": "editorUnit",
           "id": "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts routes non-denied 400, 404 and 500 notifications to the callback stream and clears event submission"
         },
         {
           "lane": "editorUnit",
@@ -59929,7 +59936,7 @@
     {
       "id": "toolkit-markdown-same-origin-link-parity",
       "family": "toolkit",
-      "contract": "Core Markdown rendering links a same-origin URL and a detected named Markdown destination while leaving a blocked-origin equal-label URL as text; the inconsistent no-link source expectation remains open.",
+      "contract": "Core Markdown rendering links a same-origin URL and a detected named Markdown destination while leaving a blocked-origin equal-label URL as text; the split-state no-link source case remains open.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
@@ -59975,7 +59982,7 @@
               "sourceScenario": "should render markdown link text without anchor when markdown links are not detected in content",
               "coreIds": [],
               "status": "unmapped",
-              "note": "Unmapped: the source input is [Docs](https://example.com) but the assertion expects plain Docs text with no anchor. This conflicts with detected-link behavior, so Core does not claim parity for it."
+              "note": "Unmapped: Toolkit sets component.content to plain Docs, then parses a separate [Docs](https://example.com) string; its renderer uses component content to suppress the anchor. Core's registered public-component test does not exercise this split-state path."
             }
           ]
         }
@@ -59998,7 +60005,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Three rendered contracts match Toolkit’s equal-label allowed and blocked URL branches and detected named Markdown links. The Markdown-without-link source expectation remains unclaimed because its Markdown input contains a link destination but expects plain text.",
+      "rationale": "Three rendered contracts match Toolkit’s equal-label allowed and blocked URL branches and detected named Markdown links. The split-state source case remains unclaimed: its component content is plain Docs while it parses a separate Markdown link string.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
         "tests/editor/markdown-same-origin-link-parity.spec.ts",
@@ -60012,7 +60019,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Toolkit Markdown-without-link assertion remains unmapped because its source supplies Markdown link syntax but expects plain text.",
+        "The Toolkit split-state parser assertion remains unmapped because Core has no public rendered contract that parses a different string from the component content.",
         "Consumer-level Markdown configuration and adoption remain outside this Core contract."
       ]
     },
@@ -65755,6 +65762,102 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "No Core test currently asserts this internal selected-service state transition."
+      ]
+    },
+    {
+      "id": "common-generic-filter-reset-callback-teardown",
+      "family": "common",
+      "contract": "Reset restores the configured form state and invokes the cancel callback; destroying the filter detaches form changes and clears its published errors.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "scenarios": [
+            "should reset the form",
+            "should call callback if cancelButtonCallback exists",
+            "should unsubscribe from form",
+            "should set givenErrors on filterService to null"
+          ],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should reset the form",
+              "sourceLine": 191,
+              "status": "partial",
+              "coreIds": [
+                "Reset, Apply and edit observe the active form, detach the old form, then unsubscribe on destroy",
+                "invalid Apply exposes template errors and Reset rebinds edits to the active form"
+              ],
+              "note": "Core proves the reset marker, default value, callback order and rendered reset. Its matching native fixture persists in memory, while this source scenario asserts an exact session-persisted example1 payload."
+            },
+            {
+              "sourceScenario": "should call callback if cancelButtonCallback exists",
+              "sourceLine": 224,
+              "status": "mapped",
+              "coreIds": [
+                "Reset, Apply and edit observe the active form, detach the old form, then unsubscribe on destroy",
+                "invalid Apply exposes template errors and Reset rebinds edits to the active form"
+              ],
+              "note": "Core's native fixture invokes the configured callback after reset persistence; the rendered Reset action increments the host callback count."
+            },
+            {
+              "sourceScenario": "should unsubscribe from form",
+              "sourceLine": 399,
+              "status": "mapped",
+              "coreIds": [
+                "Reset, Apply and edit observe the active form, detach the old form, then unsubscribe on destroy"
+              ],
+              "note": "After ngOnDestroy, editing the detached form leaves submitted unchanged in the required Core native contract."
+            },
+            {
+              "sourceScenario": "should set givenErrors on filterService to null",
+              "sourceLine": 405,
+              "status": "mapped",
+              "coreIds": [
+                "Reset, Apply and edit observe the active form, detach the old form, then unsubscribe on destroy"
+              ],
+              "note": "The Core contract seeds a non-null published error, calls ngOnDestroy and asserts the final givenErrors emission is null."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "Reset, Apply and edit observe the active form, detach the old form, then unsubscribe on destroy"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invalid Apply exposes template errors and Reset rebinds edits to the active form"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "reuse",
+      "rationale": "Required Core native and rendered contracts already prove the reset/callback and teardown effects. The source's exact session-persisted reset fixture is conservatively partial; no duplicate test is needed for the other three behaviors.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts#L191-L229",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts#L399-L408",
+        "tests/generic-filter/generic-filter.test.mjs",
+        "tests/browser/generic-filter/generic-filter.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and Core maintainer",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source's exact session-persisted example1 reset payload is not asserted by the matched Core fixture."
       ]
     }
   ]
