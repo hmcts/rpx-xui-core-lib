@@ -4385,8 +4385,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/qualifying-questions/qualifying-question-options/qualifying-question-options.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "Inventoried at the pinned Toolkit revision. Core now asserts the Queries-tab route arguments from a rendered host action; other source assertions map to existing qualification contracts, with the error-class assertion remaining partial.",
+          "disposition": "mapped",
+          "rationale": "All nine active cases at the pinned Toolkit revision map to required Core qualification contracts, including the rendered Queries-tab action, error class, exact trimmed message and selected option. Consumer route and provider acceptance remain separate.",
           "sourceSpecSha256": "d561d04541de9b40de32749f77d4ce17b9e284ee8780a14866a710c36a1b2e75",
           "caseInventory": {
             "active": 9,
@@ -36216,8 +36216,8 @@
               "coreIds": [
                 "Editor field utility branch contracts returns no fields for an invalid parent or absent child metadata"
               ],
-              "status": "partial",
-              "note": "Null or missing metadata yields the empty array. Explicit undefined input is not asserted."
+              "status": "mapped",
+              "note": "The Core pipe contract explicitly checks both null and undefined inputs return an empty array, alongside missing child metadata."
             },
             {
               "sourceScenario": "should return fields with embedded value as is",
@@ -40421,8 +40421,8 @@
                 "Query qualification renders the required option error and emits the selected radio option"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core asserts the required-option error text is present; it does not assert the source-specific Error prefix and exact full string."
+              "status": "mapped",
+              "note": "Core renders the touched-control error with a visually hidden Error: prefix and asserts the exact trimmed English message before selection, then removes it after a valid option is selected."
             },
             {
               "sourceScenario": "should initialize qualifyingQuestionsControl with saved selection if available",
@@ -40616,6 +40616,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Query qualification renders the required option error and emits the selected radio option"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Query management utility migration contract leaves messageType undefined when an unknown response type is supplied"
         },
         {
@@ -40655,7 +40659,7 @@
         "QueryManagementUtils fallback when both uid and id are absent remains only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
         "The disabled HMCTS-staff marker test remains skipped; session/provider identity, consumer migration and owner acceptance are separate gates.",
         "The source spec mocks ccd-write-collection-field and does not exercise rendered collection-editor controls, file selection, upload requests or real upload completion. Core parity here is limited to component inputs, mapping and output behavior.",
-        "The new Core host test proves the qualifying-question action routes with current case identity and the Queries fragment. It does not prove a consumer template exposes a production link to this method; Toolkit source line 75 directly calls component.click(). The source error-class CSS assertion remains partial."
+        "The new Core host test proves the qualifying-question action routes with current case identity and the Queries fragment. It does not prove a consumer template exposes a production link to this method; Toolkit source line 75 directly calls component.click()."
       ],
       "sourceCaseCrosswalk": [
         {

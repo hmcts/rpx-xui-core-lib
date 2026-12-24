@@ -76,6 +76,7 @@ describe('Editor field utility branch contracts', () => {
     const pipe = new FieldsFilterPipe();
 
     expect(pipe.transform(null as unknown as CaseField)).toEqual([]);
+    expect(pipe.transform(undefined as unknown as CaseField)).toEqual([]);
     expect(pipe.transform({} as CaseField)).toEqual([]);
     expect(pipe.transform(field('parent', 'Complex', {}, { field_type: { id: 'Complex', type: 'Complex', complex_fields: null } }))).toEqual([]);
   });
