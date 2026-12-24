@@ -1113,6 +1113,7 @@ const filterFeatureContracts = [
       "Work Allocation composes scalar service, booking location, person, task and work-type fields",
       "Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations",
       "Generic Filter select-all checks and clears every checkbox through the rendered control",
+      "Generic Filter location input requires a service and clears its warning after selection",
       "invalid Apply exposes template errors and Reset rebinds edits to the active form",
       "a local filter survives unavailable identity and restores after the same owner returns",
       "a local filter is not exposed to another known owner",

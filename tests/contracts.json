@@ -2311,6 +2311,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "Generic Filter location input requires a service and clears its warning after selection",
+        "feature": "generic-filter",
+        "file": "tests/browser/generic-filter/generic-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "Staff Admin titles its combobox, filters skills, and persists venue records from option-object services",
         "feature": "generic-filter-accessibility",
         "file": "tests/browser/generic-filter/generic-filter.spec.mjs"

@@ -343,6 +343,7 @@ filter-renderers|single location selection keeps its committed text on submissio
 generic-filter|Work Allocation composes scalar service, booking location, person, task and work-type fields
 generic-filter|Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations
 generic-filter|Generic Filter select-all checks and clears every checkbox through the rendered control
+generic-filter|Generic Filter location input requires a service and clears its warning after selection
 generic-filter|invalid Apply exposes template errors and Reset rebinds edits to the active form
 generic-filter|a local filter survives unavailable identity and restores after the same owner returns
 generic-filter|a local filter is not exposed to another known owner
