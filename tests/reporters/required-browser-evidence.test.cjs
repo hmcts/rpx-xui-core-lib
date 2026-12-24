@@ -543,6 +543,7 @@ filter-renderers|FindService renders supplied service options in alphabetical or
 });
 
 reviewedContracts.push(...[
+  ['chromium', 'CommonLib source-shaped Generic Filter renders three field types and persists their session values', 'generic-filter'],
   ['chromium', 'CommonLib coverage filter requires a service before persisting to session storage', 'advanced-filter'],
   ['chromium', 'CommonLib coverage filter persists its selected service, urgency and region together', 'advanced-filter'],
   ['chromium', 'CommonLib coverage filter persists the maximum allowed service selection after reload', 'advanced-filter'],
