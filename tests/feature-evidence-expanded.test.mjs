@@ -4825,6 +4825,12 @@ test('Toolkit document lifecycle crosswalk records exact sources including CaseF
     assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)), group?.id);
   }
 
+  const sort = ledger.groups.find(item => item.id === 'toolkit-case-file-tree-selection-sort')
+    ?.legacy.find(item => item.path === expected[3].path);
+  assert.deepEqual(sort?.caseMappings.slice(1, 3).map(item => item.status), ['mapped', 'mapped']);
+  assert.ok(sort?.caseMappings.slice(1, 3).every(item =>
+    item.coreIds.length === 1 && inventory.editorUnit.required.includes(item.coreIds[0])));
+
   const tree = ledger.groups.find(item => item.id === 'toolkit-case-file-tree-selection-sort')
     ?.legacy.find(item => item.path === expected[4].path);
   assert.deepEqual(tree?.caseMappings.filter(item => item.status === 'partial').map(item => item.sourceScenario), []);
