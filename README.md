@@ -2,7 +2,7 @@
 
 Shared EXUI library consolidating capabilities from CommonLib, CCD Toolkit, Translation and Node Lib behind explicit package entry points: browser features stay selective, with server code in Node-only entries.
 
-**Status:** private Angular 20 and Node package containing the CommonLib, CCD Toolkit, Translation and Node implementations with supported selective entry points. The local gallery and package checks exercise built output, but they do not establish full source-library parity, application cutover, supported release compatibility or production bundle savings. Publication remains disabled with `private: true` in both workspace and staged package.
+Version `0.1.0-alpha.1` is the first alpha candidate for the Angular 22 and Node package. It is unpublished on public npm. The plan is to publish under `next` after package verification, npm Trusted Publisher setup and owner approval. AO, MO and MC adoption each require application evidence with the exact released artifact. [Package release guide](docs/package-release.md)
 
 ## Scope
 

@@ -5,6 +5,25 @@
     ],
     "packageRules": [
         {
+            "description": "Wait for npm releases to pass the Yarn 24-hour age gate",
+            "matchDatasources": ["npm"],
+            "minimumReleaseAge": "1 day",
+            "minimumReleaseAgeBehaviour": "timestamp-required",
+            "internalChecksFilter": "strict"
+        },
+        {
+            "description": "Keep the OXC WASI Emnapi resolution pair on the compatible beta",
+            "matchManagers": ["npm"],
+            "matchDepTypes": ["resolutions"],
+            "matchDepNames": ["@emnapi/core", "@emnapi/runtime"],
+            "matchFileNames": [
+                "package.json",
+                "tests/package/query-qualification/package.json",
+                "tests/fixtures/package/package.json"
+            ],
+            "enabled": false
+        },
+        {
             "description": "Keep the historical Dexie version used by the cache upgrade fixture",
             "matchManagers": ["npm"],
             "matchDepNames": ["dexie-baseline"],
