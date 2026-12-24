@@ -1380,7 +1380,8 @@ test('Toolkit current Case List and flag table keep accessibility limits and ext
   assert.deepEqual(caseList[6].coreIds, ['select all emits the ordered selected arrays once per toggle']);
   assert.match(caseList[5].note, /exact row array and empty array.*one event per action/);
   assert.match(caseList[6].note, /ordered selected-case array and empty array, with one event per toggle/);
-  assert.match(caseList[7].note, /disabled-label click/);
+  assert.match(caseList[7].note, /clicks the associated label.*zero selection events/);
+  assert.match(caseList[7].note, /exact text parity remains partial/);
   for (const id of new Set(caseList.flatMap(item => item.coreIds))) {
     if (inventory.unit.required.includes(id)) {
       assert.ok(listGroup.core.some(item => item.lane === 'unit' && item.id === id), id);
