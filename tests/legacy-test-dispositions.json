@@ -4458,7 +4458,7 @@
             "active": 14,
             "skipped": 0
           },
-          "rationale": "Confirmation tests cover displayed role/context variants, absent event data, session-derived staff flags, QueryListData construction and response/follow-up ownership lookup. Cross-reference is partial; see toolkit-query-management-native-state-crosswalk."
+          "rationale": "The six visible role/context variants are mapped to direct Core rendered assertions; absent event data, staff flags and query ownership have class-level cross-references. Other source assertions and authenticated consumer navigation remain partial; see toolkit-query-management-native-state-crosswalk."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-details/query-details.component.spec.ts",
@@ -40172,7 +40172,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "runner": "Karma/Jasmine at Toolkit current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc; source spec bytes unchanged from 64356ad3",
           "sourceSpecSha256": "cd156759aadb48cffd6184aff0ac29651d69b1ba8645661d1a259dd627d23d0e",
           "caseInventory": {
             "active": 14,
@@ -40798,6 +40798,30 @@
         {
           "lane": "editorUnit",
           "id": "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'new query' details and case navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'query response' details and case navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'follow-up query' details and case navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'new query by HMCTS staff' details and case navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'query response by Professional user' details and case navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'follow-up query by HMCTS staff' details and case navigation"
         }
       ],
       "entryPoints": [
@@ -40825,7 +40849,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The pinned Toolkit test verifies that an initially undefined collection leaves queryListData unset; the Toolkit runtime preserves existing rows when a later input becomes undefined, so Core makes no populated-to-undefined clearing claim. Public Core tests now prove the initial undefined state, parent-only rows, visible values, selectedQuery output, sender/last-submitter HMCTS suffixes, truthy collection replacement, and header-driven subject, submission-date, response-date and submitter sorting in both directions. The source file contains 18 active cases; these direct tests do not claim one-to-one Core assertions for every source case.",
-        "Query confirmation tests are class-level only. The Core contracts do not prove all six source-visible detail variants or full rendered confirmation content.",
+        "Six source-visible confirmation title and link variants are now rendered and mapped. Callback Markdown content, authenticated consumer navigation and complete application wiring remain outside this fixture.",
         "The 32-case QueryListItem source matrix is only partially matched by the listed Core contracts; some child-type permutations and fallback branches remain unproved. The deeply nested closure case now has a direct Core assertion.",
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
         "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open.",
@@ -41037,6 +41061,42 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
           "sourceScenario": "should emit the value of each document entry on the formControl valueChanges",
           "coreId": "Query attachment migration contract preserves document links and filename in the CCD collection format",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for new query",
+          "coreId": "Query confirmation rendered source parity renders 'new query' details and case navigation",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for query response",
+          "coreId": "Query confirmation rendered source parity renders 'query response' details and case navigation",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for follow-up query",
+          "coreId": "Query confirmation rendered source parity renders 'follow-up query' details and case navigation",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for new query by HMCTS staff",
+          "coreId": "Query confirmation rendered source parity renders 'new query by HMCTS staff' details and case navigation",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for query response by Professional user",
+          "coreId": "Query confirmation rendered source parity renders 'query response by Professional user' details and case navigation",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for follow-up query by HMCTS staff",
+          "coreId": "Query confirmation rendered source parity renders 'follow-up query by HMCTS staff' details and case navigation",
           "status": "mapped"
         }
       ]
