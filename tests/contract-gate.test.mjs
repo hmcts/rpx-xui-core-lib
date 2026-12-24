@@ -1090,6 +1090,7 @@ const filterFeatureContracts = [
   { feature: "Generic Filter", contracts: {
     unit: [
       "all 14 field types restore their form shapes and project their saved records",
+      "CommonLib source-shaped grouped skills sort every, single and multiple service result",
       "configured defaults yield to explicit settings and the stored setting takes precedence",
       "a saved field with a missing value falls back to an empty string",
       "Apply emits the upstream public errors and callback order, then persists a valid projection",
@@ -1114,6 +1115,7 @@ const filterFeatureContracts = [
       "Work Allocation composes scalar service, booking location, person, task and work-type fields",
       "Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations",
       "Generic Filter select-all checks and clears every checkbox through the rendered control",
+      "CommonLib source-shaped Generic Filter renders three field types and persists their session values",
       "Generic Filter location input requires a service and clears its warning after selection",
       "invalid Apply exposes template errors and Reset rebinds edits to the active form",
       "a local filter survives unavailable identity and restores after the same owner returns",
