@@ -151,12 +151,34 @@ test('Work Allocation checkbox service lookup omits services_all and disabling c
   await expect(input).toBeEnabled();
 });
 
+test('Generic Filter location input requires a service and clears its warning after selection', async ({ page }) => {
+  collectPageDiagnostics(page);
+  await page.goto('/generic-filter?mode=staff');
+  const widget = page.locator('xuilib-generic-filter');
+  const service = widget.locator('#user-services exui-search-service input');
+  const location = widget.getByRole('combobox', { name: 'Search for a location by name' });
+
+  await expect(widget.getByText('Please select a service')).toHaveCount(0);
+  await location.fill('x');
+  await expect(widget.getByText('Please select a service')).toBeVisible();
+  await location.clear();
+
+  await service.fill('all');
+  const allOption = page.getByRole('listbox').getByRole('option', { name: 'All', exact: true });
+  await expect(allOption).toBeVisible();
+  await allOption.click();
+  await widget.getByRole('link', { name: 'Add service' }).click();
+  await expect(widget.locator('#user-services .hmcts-filter__tag')).toHaveText('All');
+  await expect(widget.getByText('Please select a service')).toHaveCount(0);
+});
+
 test('Staff Admin titles its combobox, filters skills, and persists venue records from option-object services', async ({ page }) => {
   collectPageDiagnostics(page);
   await page.goto('/generic-filter?mode=staff');
   const widget = page.locator('xuilib-generic-filter');
   const service = widget.locator('#user-services exui-search-service input');
   const skills = widget.getByRole('combobox', { name: 'Skills' });
+  const location = widget.getByRole('combobox', { name: 'Search for a location by name' });
   await expect(service).toHaveAccessibleName('Service');
   await expect(widget.getByRole('heading', { name: 'Service', exact: true })).toHaveCount(1);
   await expect(skills.getByRole('option', { name: 'Unmatched skill' })).toHaveCount(1);
@@ -174,7 +196,6 @@ test('Staff Admin titles its combobox, filters skills, and persists venue record
   await expect(widget.locator('#user-services .hmcts-filter__tag')).toHaveText('All');
   await expect(skills.getByRole('option', { name: 'Unmatched skill' })).toHaveCount(0);
 
-  const location = widget.getByRole('combobox', { name: 'Search for a location by name' });
   await location.fill('different site');
   await expect(page.getByRole('option', { name: 'No results found' })).toBeVisible();
   await selectSuggestion(page, location, 'ciVic', 'Civic hall');

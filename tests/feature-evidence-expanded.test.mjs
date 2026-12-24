@@ -856,8 +856,13 @@ test('CommonLib GenericFilter person showCondition maps to its exact required re
   assert.ok(group?.core.some(item => item.lane === 'browser' && item.id.projectName === 'chromium' && item.id.title === contract));
   assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === contract));
   assert.ok(feature?.contracts.browser.some(item => item.projectName === 'chromium' && item.title === contract));
+  const serviceTitle = 'Generic Filter location input requires a service and clears its warning after selection';
   assert.deepEqual([serviceIndicator?.sourceScenario, serviceIndicator?.sourceLine, serviceIndicator?.status, serviceIndicator?.coreIds],
-    ['should call the inputchanged function and set isSelectedService', 564, 'unmapped', []]);
+    ['should call the inputchanged function and set isSelectedService', 564, 'partial', [serviceTitle]]);
+  const indicatorGroup = ledger.groups.find(item => item.id === 'common-generic-filter-service-indicator');
+  assert.ok(indicatorGroup?.core.some(item => item.lane === 'browser' && item.id.projectName === 'chromium' && item.id.title === serviceTitle));
+  assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === serviceTitle));
+  assert.ok(feature?.contracts.browser.some(item => item.projectName === 'chromium' && item.title === serviceTitle));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -1459,7 +1464,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
     'Filter state': { unit: 16, package: 2 },
     'Filter renderers': { unit: 12, browser: 21, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 18, browser: 8, package: 3 },
+    'Generic Filter': { unit: 18, browser: 9, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {
@@ -7302,7 +7307,7 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
   assert.deepEqual(invitationGroup?.gaps, ['Production AO and MO invitation wiring and adoption remain pending.']);
 });
 
-test('Toolkit Markdown mappings distinguish supported and inconsistent source outcomes', () => {
+test('Toolkit Markdown mappings distinguish supported and split-state source outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts';
   const digest = '806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b';
