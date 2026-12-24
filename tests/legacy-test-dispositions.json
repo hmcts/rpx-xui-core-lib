@@ -5586,8 +5586,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/search/search.service.spec.ts",
-          "disposition": "partial",
-          "rationale": "The Toolkit source is byte-identical at 64356ad3 and current 1323f52f. Core covers optional views, the search-input request and result, and loading lifecycle. One source-only pilot-court fixture remains partial and six disabled cases remain skipped.",
+          "disposition": "mapped",
+          "rationale": "The Toolkit source is byte-identical at inventory pin 64356ad3 and current b7d0904. Core covers all 15 active transport cases, including the pilot-court fixture. Six disabled cases remain skipped and unclaimed.",
           "sourceSpecSha256": "918aed0eb88e2363f6c427e675467282590e3de8084ce81a3d2a1e9c96a60c15",
           "caseInventory": {
             "active": 15,
@@ -56900,11 +56900,12 @@
             },
             {
               "sourceScenario": "should call requestOptionsBuilder with right meta, case criteria and view arguments",
+              "sourceLine": 324,
               "coreIds": [
                 "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error"
               ],
-              "status": "partial",
-              "note": "Core forwards metadata and case filters to the POST options builder, but does not repeat the source preferredDQPilotCourt fixture literal."
+              "status": "mapped",
+              "note": "Core forwards the exact source preferredDQPilotCourt fixture and page to the POST options builder, then verifies the sanitized HTTP criterion."
             },
             {
               "sourceScenario": "should register loading token when called",
@@ -56943,7 +56944,7 @@
         "@hmcts/rpx-xui-core-lib/case/search-data"
       ],
       "disposition": "reuse",
-      "rationale": "Core's required GET/POST transport and rendered Case Search tests cover optional view arguments, the typed search-input request and result, and token lifecycle. The source-only preferredDQPilotCourt fixture remains partial and all six Toolkit xit cases remain skipped.",
+      "rationale": "Core's required GET/POST transport and rendered Case Search tests cover optional view arguments, the typed search-input request and result, token lifecycle and the source preferredDQPilotCourt fixture. All six Toolkit xit cases remain skipped.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/services/search/search.service.spec.ts",
         "tests/editor/search-result-data.spec.ts",
@@ -56958,7 +56959,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source preferredDQPilotCourt fixture remains partial.",
         "Six disabled Toolkit cases for query criteria serialization and direct result data remain skipped and unclaimed.",
         "Consumer endpoint/auth integration, package adoption and owner acceptance remain separate gates."
       ]

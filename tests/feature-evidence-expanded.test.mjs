@@ -4959,7 +4959,7 @@ test('Toolkit SearchService maps active transport cases and retains the six disa
   assert.equal(source?.caseMappings.length, 15);
   assert.equal(source?.skippedScenarios.length, 6);
   assert.deepEqual(sourceInventory?.caseInventory, { active: 15, skipped: 6 });
-  assert.equal(sourceInventory?.disposition, 'partial');
+  assert.equal(sourceInventory?.disposition, 'mapped');
   for (const item of source?.caseMappings ?? []) {
     assert.ok(item.coreIds.length > 0, item.sourceScenario);
     assert.ok(item.coreIds.every(id => group.core.some(core => core.id === id)), item.sourceScenario);
@@ -4971,9 +4971,8 @@ test('Toolkit SearchService maps active transport cases and retains the six disa
   assert.deepEqual([wire?.sourceLine, wire?.status, wire?.coreIds], [208, 'mapped', [wireId]]);
   assert.ok(mapping.features.find(item => item.feature === 'Case Search filter writers and saved selections')
     ?.contracts.editorUnit.includes(wireId));
-  assert.deepEqual(source?.caseMappings.filter(item => item.status === 'partial').map(item => item.sourceScenario), [
-    'should call requestOptionsBuilder with right meta, case criteria and view arguments'
-  ]);
+  assert.deepEqual(source?.caseMappings.filter(item => item.status === 'partial'), []);
+  assert.deepEqual(source?.caseMappings.find(item => item.sourceLine === 324)?.status, 'mapped');
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });
