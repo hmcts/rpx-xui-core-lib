@@ -1217,6 +1217,11 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     this.removeUnsupportedMarkup(documentElement);
     this.removeUnsupportedAttributes(documentElement);
     this.normaliseDocmosisInlineFormatting(documentElement);
+    const standaloneReference = /^\[([a-z]{1,100})\]\[[a-z]{1,100}\]$/.exec(documentElement.body.textContent || '');
+    if (standaloneReference) {
+      transformTextNodes(documentElement.body, (text) =>
+        text === standaloneReference[0] ? standaloneReference[1] : text);
+    }
     const hasMeaningfulContent = this.hasMeaningfulRichTextContent(documentElement);
     if (hasMeaningfulContent) {
       this.preserveDocmosisBlankParagraphs(documentElement);

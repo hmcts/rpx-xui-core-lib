@@ -567,5 +567,16 @@ describe('Case title migration contract', () => {
     const form = new FormGroup({ name: new FormControl({ value: 'Alex', disabled: true }) });
     const pipe = new CcdCaseTitlePipe(new PlaceholderService(), new FieldsUtils());
     expect(pipe.transform('${name} - ${caseType}', fields, form)).toBe('Alex - Appeal');
+
+    const sourceFields = [
+      { id: 'FirstNameId', label: 'First name', value: 'John', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' } },
+      { id: 'LastNameId', label: 'Last name', value: 'West', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' } },
+      { id: 'Case_ReferenceId', label: 'Case_Reference', value: '123456', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' } }
+    ] as unknown as Parameters<CcdCaseTitlePipe['transform']>[1];
+    const sourceForm = new FormGroup({ data: new FormGroup({
+      FirstNameId: new FormControl(), LastNameId: new FormControl(), Case_ReferenceId: new FormControl()
+    }) });
+    expect(pipe.transform('# ${Case_ReferenceId}: ${LastNameId}', sourceFields, sourceForm)).toBe('# 123456: West');
+    expect(pipe.transform('# ${Case_ReferenceId}: ${FirstNameId}', sourceFields, sourceForm)).toBe('# 123456: John');
   });
 });

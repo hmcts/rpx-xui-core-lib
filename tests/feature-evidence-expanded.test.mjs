@@ -4661,14 +4661,16 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     ['retains Label fields with a label when keepEmpty is true', 'Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested'],
     ['should NOT filter out Complex which has a great-grand-child with value', 'Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild'],
     ['should omit child fields with empty values (source line 392)', 'Complex field form binding renders populated parent-owned raw children and omits a child with no parent value'],
-    ['should remove dynamic list field if its value is null', 'Read field filtering migration contract omits a null dynamic-list selection in source-shaped hearing and metadata context']
+    ['should remove dynamic list field if its value is null', 'Read field filtering migration contract omits a null dynamic-list selection in source-shaped hearing and metadata context'],
+    ['should replace field interpolation and return actual value (source line 62)', 'Case title migration contract resolves disabled form values and falls back to case fields'],
+    ['should replace field interpolation and return actual value (source line 67)', 'Case title migration contract resolves disabled form values and falls back to case fields']
   ];
   for (const [sourceScenario, coreId] of newlyMapped) {
     const mapping = group.legacy.flatMap(source => source.caseMappings).find(item => item.sourceScenario === sourceScenario);
     assert.equal(mapping?.status, 'mapped', sourceScenario);
     assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
   }
-  assert.deepEqual(counts, { mapped: 90, partial: 9, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 92, partial: 7, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
@@ -4759,7 +4761,7 @@ test('Toolkit current ReadFieldsFilter source additions retain exact mapped case
   ]);
 });
 
-test('Toolkit case history display maps the pinned event-log assertions with explicit partial gaps', () => {
+test('Toolkit case history display maps the pinned event-log assertions with consumer gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-history-event-log-display');
   const registered = new Set(inventory.editorUnit.required);
@@ -4788,10 +4790,18 @@ test('Toolkit case history display maps the pinned event-log assertions with exp
       assert.ok(mapping.coreIds.every(id => linked.has(id) && registered.has(id)), mapping.sourceScenario);
     }
   }
-  assert.deepEqual(counts, { mapped: 23, partial: 2, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 25, partial: 0, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
-  assert.ok(group.gaps.some(gap => /subscriber-count/.test(gap)));
+  assert.ok(group.gaps.every(gap => !/subscriber-count/.test(gap)));
   assert.ok(group.gaps.every(gap => !/selection output payload|object identity/.test(gap)));
+  const eventLogSource = group.legacy.find(source => source.path.endsWith('/event-log.component.spec.ts'));
+  const standalone = eventLogSource.caseMappings.find(mapping => mapping.sourceScenario === 'should have log table with no historyDetails subscribers');
+  const timeline = eventLogSource.caseMappings.find(mapping => mapping.sourceScenario === 'should have log table with one historyDetails subscriber');
+  assert.deepEqual([standalone?.status, standalone?.coreIds], ['mapped', ['Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection']]);
+  assert.deepEqual([timeline?.status, timeline?.coreIds], ['mapped', ['Case history display migration contract emits the clicked event ID from a rendered timeline link']]);
+  const historySpec = readFileSync(new URL('./editor/history-display-parity.spec.ts', import.meta.url), 'utf8');
+  assert.ok(historySpec.includes('eventLogTable.onCaseHistory.observers).toHaveLength(0)'));
+  assert.ok(historySpec.includes('eventLogTable.onCaseHistory.observers).toHaveLength(1)'));
   const tableSource = group.legacy.find(source => source.path.endsWith('/event-log-table.component.spec.ts'));
   const selectedOutput = tableSource.caseMappings.find(mapping => mapping.sourceScenario === 'should fire onSelect event when another row is clicked');
   const selectedContract = 'Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection';
@@ -5951,7 +5961,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   for (const [path, hash, active, skipped] of sourceSpecs) {
     const source = sources.find(item => item.path === path);
     const legacy = group?.legacy.find(item => item.path === path);
-    assert.equal(source?.disposition, path === sourceSpecs[1][0] ? 'mapped' : 'partial', path);
+    assert.equal(source?.disposition, 'mapped', path);
     assert.equal(source?.sourceSpecSha256, hash, path);
     assert.deepEqual(source?.caseInventory, { active, skipped }, path);
     assert.ok(group?.evidence.includes(path), `${path}: read-workflow crosswalk evidence`);
@@ -5999,7 +6009,21 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   assert.match(launcher?.note ?? '', /keeps one CaseView unchanged while switching the selected launcher.*first tab yields nine flags and the second yields only CaseFlag3/);
   assert.ok(inventory.editorUnit.required.includes(launcherContractId));
   assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === launcherContractId));
-  assert.ok(group?.gaps.some(gap => /other grouped-party flag-date matrices.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  const grouped = legacy?.caseMappings.find(item => item.sourceScenario ===
+    'should extract all flags-related data from the CaseView object in the snapshot data, grouping flags by groupId');
+  assert.equal(grouped?.status, 'mapped');
+  assert.deepEqual(grouped?.coreIds, [
+    'Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields',
+    'Case flag summary migration contract maps the full Toolkit grouped CaseView matrix across nine flag fields and five party groups',
+    launcherContractId
+  ]);
+  const selected = legacy?.caseMappings.find(item => item.sourceScenario ===
+    'should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Case Flags journey v2.1');
+  assert.equal(selected?.status, 'mapped');
+  assert.deepEqual(selected?.coreIds, [
+    'Case flag summary migration contract uses the selected update flag and overlays the current status and form values'
+  ]);
+  assert.ok(group?.gaps.some(gap => /all 17 active read-field source cases.*other grouped-party flag-date matrices.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter subtype row.*direct Core assertions/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
@@ -6783,9 +6807,11 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
     lane: 'editorUnit',
     id: 'Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition'
   });
+  const standaloneId = 'Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders';
+  assert.deepEqual(group?.core[ids.length + 2], { lane: 'editorUnit', id: standaloneId });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['partial', ['Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition']]
+    ['partial', [standaloneId]]
   ]);
   const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
   const initialGroup = ledger.groups.find(item => item.id === 'toolkit-rich-text-value-normalization-and-safety');
@@ -6796,6 +6822,7 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   ]);
   assert.ok(contracts.editorUnit.required.includes(initialId) && feature?.contracts.editorUnit.includes(initialId));
   assert.ok(ids.every(id => contracts.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.ok(contracts.editorUnit.required.includes(standaloneId) && feature?.contracts.editorUnit.includes(standaloneId));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

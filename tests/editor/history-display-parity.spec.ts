@@ -87,6 +87,7 @@ describe('Case history display migration contract', () => {
     expect(rows[1].classList.contains('EventLogTable-Selected')).toBe(false);
     expect(eventLog.selected).toBe(historyEvents[0]);
     expect(eventLog.onCaseHistory.observers).toHaveLength(0);
+    expect(eventLogTable.onCaseHistory.observers).toHaveLength(0);
 
     const links = Array.from(table.querySelectorAll('a.event-link')) as HTMLAnchorElement[];
     expect(links.map(link => link.getAttribute('href'))).toEqual(['/event/5/history', '/event/4/history']);
@@ -140,6 +141,8 @@ describe('Case history display migration contract', () => {
     const onCaseHistory = vi.fn();
     fixture.componentInstance.onCaseHistory.subscribe(onCaseHistory);
     fixture.detectChanges();
+    const eventLogTable = fixture.debugElement.query(By.directive(EventLogTableComponent)).componentInstance as EventLogTableComponent;
+    expect(eventLogTable.onCaseHistory.observers).toHaveLength(1);
 
     const links = Array.from(fixture.nativeElement.querySelectorAll('#case-timeline a')) as HTMLAnchorElement[];
     expect(links).toHaveLength(2);

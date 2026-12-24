@@ -1,5 +1,6 @@
 import { TextSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
+import { FormValidatorsService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { createRichTextHost } from './rich-text-host';
 
 export const registered = true;
@@ -298,6 +299,28 @@ describe('Rich text editor migrated behavior', () => {
     expect(component.richTextAreaControl.value).toContain('[1][a]');
     expect((fixture.nativeElement.querySelector('.ProseMirror') as HTMLElement).textContent)
       .toBe('Hearing on [DATE][TIME]; paragraph [1][a]');
+    fixture.destroy();
+  });
+
+  it('normalises standalone lowercase Markdown references while preserving legal placeholders', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    const control = component.richTextAreaControl;
+    control.setValidators(FormValidatorsService.markDownPatternValidator());
+    component.editor.setContent('<p>[test][hello]</p>');
+    await fixture.whenStable();
+
+    expect(control.value).toBe('<p>test</p>');
+    expect((fixture.nativeElement.querySelector('.ProseMirror') as HTMLElement).textContent).toBe('test');
+    expect(control.hasError('markDownPattern')).toBe(false);
+
+    for (const value of ['[DATE][TIME]', '[1][a]', 'Smith v Jones [2023][EWCA] Civ 1', '[test] [hello]', 'See [test][hello]']) {
+      component.editor.setContent(`<p>${value}</p>`);
+      await fixture.whenStable();
+      expect(control.value).toBe(`<p>${value}</p>`);
+      expect((fixture.nativeElement.querySelector('.ProseMirror') as HTMLElement).textContent).toBe(value);
+    }
+
     fixture.destroy();
   });
 
