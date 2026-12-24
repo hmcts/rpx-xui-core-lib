@@ -107,6 +107,17 @@ describe('Search result data transport', () => {
     expect(buildOptions).toHaveBeenCalledExactlyOnceWith(noViewMetaCriteria, noViewCaseCriteria);
     noViewRequest.flush({ results: [] });
     expect(await noViewResult).toEqual({ results: [] });
+
+    const courtMetaCriteria = { page: 1 };
+    const courtCaseCriteria = { preferredDQPilotCourt: 'Sunderland County, Family, Magistrates’ and Tribunal Hearings' };
+    buildOptions.mockClear();
+    const courtResult = firstValueFrom(search.searchCases('T', courtMetaCriteria, courtCaseCriteria, 'WORKBASKET'));
+    const courtRequest = http.expectOne(req => req.url === '/data/internal/searchCases?ctid=T&use_case=WORKBASKET');
+    expect(buildOptions).toHaveBeenCalledExactlyOnceWith(courtMetaCriteria, courtCaseCriteria, 'WORKBASKET');
+    expect(courtRequest.request.params.get('case.preferredDQPilotCourt'))
+      .toBe("Sunderland County, Family, Magistrates' and Tribunal Hearings");
+    courtRequest.flush({ results: [] });
+    expect(await courtResult).toEqual({ results: [] });
     http.verify();
   });
 });
