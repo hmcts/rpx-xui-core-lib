@@ -36619,10 +36619,11 @@
             {
               "sourceScenario": "should filter out all the complex labels",
               "coreIds": [
-                "CYA label filtering removes label fields from complex values and nested collections"
+                "CYA label filtering removes label fields from complex values and nested collections",
+                "CYA label filtering keeps a root Label field while filtering Label children from complex values"
               ],
-              "status": "partial",
-              "note": "Core removes a nested complex label and preserves the text sibling. The pinned input also mixes top-level labels."
+              "status": "mapped",
+              "note": "The two required Core assertions together keep a root Label and the original non-Label child while removing nested Label children in the same public pipe call."
             },
             {
               "sourceScenario": "should not filter out the label",
