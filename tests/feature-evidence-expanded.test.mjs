@@ -4825,6 +4825,12 @@ test('Toolkit document lifecycle crosswalk records exact sources including CaseF
     assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)), group?.id);
   }
 
+  const sort = ledger.groups.find(item => item.id === 'toolkit-case-file-tree-selection-sort')
+    ?.legacy.find(item => item.path === expected[3].path);
+  assert.deepEqual(sort?.caseMappings.slice(1, 3).map(item => item.status), ['mapped', 'mapped']);
+  assert.ok(sort?.caseMappings.slice(1, 3).every(item =>
+    item.coreIds.length === 1 && inventory.editorUnit.required.includes(item.coreIds[0])));
+
   const tree = ledger.groups.find(item => item.id === 'toolkit-case-file-tree-selection-sort')
     ?.legacy.find(item => item.path === expected[4].path);
   assert.deepEqual(tree?.caseMappings.filter(item => item.status === 'partial').map(item => item.sourceScenario), []);
@@ -5925,6 +5931,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   ];
   const disabled = 'should map a Flags case field to a Flags object even if it has no flag details';
   const expectedMappings = [
+    [sourceSpecs[0][0], 'should order parties by active PVP first, and not prioritise inactive PVP-only parties', 'Case flag summary migration contract prioritises an active PVP party over an inactive PVP-only party'],
     [sourceSpecs[0][0], 'should extract all flags-related data from the CaseView object in the snapshot data, not grouping flags by groupId', 'Case flag summary migration contract keeps external party groups separate and marks the external read context'],
     [sourceSpecs[0][0], 'should extract all flags-related data from the CaseView object, grouping flags by groupId, where flags.details is null', 'Case flag summary migration contract merges grouped flags when one member has null details'],
     [sourceSpecs[0][0], 'should not map a Flags case field to a Flags object when the case field value is falsy', 'Case flag summary migration contract omits Flags fields with null or undefined values'],
@@ -5992,7 +5999,7 @@ test('Toolkit case flag read inventory records per-case mappings and the disable
   assert.match(launcher?.note ?? '', /keeps one CaseView unchanged while switching the selected launcher.*first tab yields nine flags and the second yields only CaseFlag3/);
   assert.ok(inventory.editorUnit.required.includes(launcherContractId));
   assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === launcherContractId));
-  assert.ok(group?.gaps.some(gap => /full grouped internal merge matrix.*per-party flag-date ordering.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /other grouped-party flag-date matrices.*Create Case Flag v1\/v2\.1.*Manage Support.*no-value CaseField.*Manage Case Flags v1\/v2\.1/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /language-interpreter subtype row.*direct Core assertions/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');

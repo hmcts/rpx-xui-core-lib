@@ -22104,8 +22104,8 @@
               "coreDrivers": [
                 "Toolkit case flag read workflow renders grouped internal party flags and case-level flags"
               ],
-              "status": "partial",
-              "note": "A direct Core assertion proves an active PF0021 party precedes an inactive-PVP-only party and sorts its flag details. The source fixture also asserts other flagsData null, party name and role fields, so the scenario remains partial."
+              "status": "mapped",
+              "note": "The direct Core assertion proves the active PF0021 respondent precedes the inactive-PVP-only applicant and that the applicant's flag details remain newest first as Date values. Other grouped-party matrices remain partial."
             },
             {
               "sourceScenario": "should extract all flags-related data from the CaseView object, grouping flags by groupId, where flags.details is null",
@@ -22524,7 +22524,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Read-field partials remain for the full grouped internal merge matrix, per-party flag-date ordering, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, the nine-record/five-group internal merge matrix, external no-groupId separation and falsy-value omission now have direct Core assertions.",
+        "Read-field partials remain for other grouped-party flag-date matrices, Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior, and the full Manage Case Flags v1/v2.1 selection matrices. Null-details merging, the nine-record/five-group internal merge matrix, the non-prioritised party's Date-valued flag order, external no-groupId separation and falsy-value omission have direct Core assertions.",
         "Whole-table absence, blank-column omission, empty-comment omission, the language-interpreter subtype row, complete default-English values and Welsh Other-description selection have direct Core assertions.",
         "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
@@ -35280,16 +35280,16 @@
               "coreIds": [
                 "Case-file folder sort rendered menu clicking the rendered A to Z ascending button emits only ascending for the document name column"
               ],
-              "status": "partial",
-              "note": "The new Core rendered overlay contract selects the document-name menu button and checks exact column/direction; browser proof is pending."
+              "status": "mapped",
+              "note": "The required Core rendered overlay contract clicks the actual A to Z ascending button, checks the document-name column and ascending callback, and proves the descending callback was not called. The source title says descending but its button and assertion are ascending."
             },
             {
               "sourceScenario": "should emit sortDescending on clicking \"Z to A descending\" button",
               "coreIds": [
                 "Case-file folder sort rendered menu clicking the rendered Z to A descending button emits only descending for the document name column"
               ],
-              "status": "partial",
-              "note": "The new Core rendered overlay contract selects the document-name menu button and checks exact column/direction; browser proof is pending."
+              "status": "mapped",
+              "note": "The required Core rendered overlay contract clicks the Z to A descending button, checks the document-name column and descending callback, and proves the ascending callback was not called."
             },
             {
               "sourceScenario": "should have sort by upload date options if feature toggle is on",
@@ -35470,7 +35470,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Folder sort callback cases are native action evidence; no new rendered overlay DOM or Core case-file-browser journey was run in this tranche.",
+        "Folder sort ascending and descending callbacks have passing rendered overlay DOM contracts; the full Core case-file consumer route remains separately unaccepted.",
         "The source's complete-date-only timestamp examples use a separate all-dates-present data fixture; Core's one focused test covers both directions with real dates plus missing-date-at-bottom behavior.",
         "The nine active direct CaseFileViewService GET/PUT and HttpError source cases are mapped separately in toolkit-case-file-view-service-http; this group covers the rendered file-view component and tree behavior.",
         "Consumer route, translation, document endpoint integration and codeowner acceptance remain pending."
