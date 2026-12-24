@@ -370,13 +370,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
-          "disposition": "partial",
+          "disposition": "mapped",
           "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
           "caseInventory": {
             "active": 25,
             "skipped": 1
           },
-          "rationale": "Pinned CommonLib has 25 active and 1 skipped case. Explicit person-condition/reset, rendered find-person showCondition, inputChanged radio activation, location-without-service warning and multi-service skill mappings are recorded in the crosswalk. Other active cases are not exhaustively mapped. The skipped find-location case is excluded. Do not treat file-level rendered coverage as proof of every case."
+          "rationale": "All 25 active source cases now have explicit line-aware Core mappings across form, select-all, person, skills, service indicator and reset groups. The line-557 xit find-location case remains skipped. The new source-shaped contracts prove exact form options, session projection and sorted skill arrays; consumer acceptance remains separate."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/hmcts-session-dialog/hmcts-session-dialog.component.spec.ts",
@@ -19652,10 +19652,35 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
-          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "scenarios": [
             "should select all checkboxes",
             "should unselect all checkboxes"
+          ],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should select all checkboxes",
+              "sourceLine": 469,
+              "status": "mapped",
+              "coreIds": [
+                "Generic Filter select-all checks and clears every checkbox through the rendered control"
+              ],
+              "note": "Rendered Core checks all three fixture options and the live FormGroup after Select All."
+            },
+            {
+              "sourceScenario": "should unselect all checkboxes",
+              "sourceLine": 484,
+              "status": "mapped",
+              "coreIds": [
+                "Generic Filter select-all checks and clears every checkbox through the rendered control"
+              ],
+              "note": "Rendered Core unchecks every fixture option and verifies the cleared FormGroup."
+            }
           ]
         }
       ],
@@ -19674,13 +19699,156 @@
       "disposition": "redesign",
       "rationale": "The Chromium journey clicks the rendered select-all checkbox in both directions, asserts every rendered option's checked state, and checks the live FormGroup value. This covers the template change handler and state update instead of invoking the method directly.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
         "tests/browser/generic-filter/generic-filter.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
       "owner": {
         "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-generic-filter-source-shaped-form-and-typed-controls",
+      "family": "common",
+      "contract": "The source-shaped checkbox, radio and select fields render their exact options, reject incomplete Apply and persist the selected three-field projection in session; task and work-type controls retain their form shapes.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "scenarios": [
+            "should build a form a with checkboxes,radio buttons and select input ",
+            "should submit form values if the form is valid",
+            "should set form state to be invalid",
+            "should display cancel filter button",
+            "should display find-task-filter filter",
+            "should add a formGroup and a form control",
+            "should display find-work-type filter",
+            "should add a FormArray for work types"
+          ],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should build a form a with checkboxes,radio buttons and select input ",
+              "sourceLine": 139,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped Generic Filter renders three field types and persists their session values",
+                "all 14 field types restore their form shapes and project their saved records"
+              ],
+              "note": "The source-shaped rendered fixture asserts all three form keys and exact five checkbox, five radio and six select options."
+            },
+            {
+              "sourceScenario": "should submit form values if the form is valid",
+              "sourceLine": 159,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
+              ],
+              "note": "Rendered Apply selects the source values, asserts each persisted field and the exact sessionStorage setting with reset:false."
+            },
+            {
+              "sourceScenario": "should set form state to be invalid",
+              "sourceLine": 210,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
+              ],
+              "note": "The source-shaped form is submitted before required radio/select values; Core asserts valid=false and no persisted setting."
+            },
+            {
+              "sourceScenario": "should display cancel filter button",
+              "sourceLine": 218,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
+              ],
+              "note": "The source-shaped fixture asserts the rendered cancel button is visible."
+            },
+            {
+              "sourceScenario": "should display find-task-filter filter",
+              "sourceLine": 735,
+              "status": "mapped",
+              "coreIds": [
+                "Work Allocation composes scalar service, booking location, person, task and work-type fields"
+              ],
+              "note": "The rendered Work Allocation journey finds and selects a task through the public task-name control."
+            },
+            {
+              "sourceScenario": "should add a formGroup and a form control",
+              "sourceLine": 741,
+              "status": "mapped",
+              "coreIds": [
+                "all 14 field types restore their form shapes and project their saved records",
+                "Work Allocation composes scalar service, booking location, person, task and work-type fields"
+              ],
+              "note": "The native contract asserts task is a FormGroup; rendered clear asserts task_type_id and task_type_name subcontrols become null."
+            },
+            {
+              "sourceScenario": "should display find-work-type filter",
+              "sourceLine": 806,
+              "status": "mapped",
+              "coreIds": [
+                "Work Allocation composes scalar service, booking location, person, task and work-type fields"
+              ],
+              "note": "The rendered Work Allocation journey searches and adds a work type through its public control."
+            },
+            {
+              "sourceScenario": "should add a FormArray for work types",
+              "sourceLine": 813,
+              "status": "mapped",
+              "coreIds": [
+                "all 14 field types restore their form shapes and project their saved records",
+                "Work Allocation composes scalar service, booking location, person, task and work-type fields"
+              ],
+              "note": "The native contract asserts work-types is a FormArray and the rendered journey adds and persists a work type."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Work Allocation composes scalar service, booking location, person, task and work-type fields"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "all 14 field types restore their form shapes and project their saved records"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "reuse",
+      "rationale": "The new rendered source-shaped fixture proves the literal three-field DOM and session setting; registered native and rendered Work Allocation contracts prove the task and work-type control shapes and interactions.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+        "apps/test-host/generic-filter.ts",
+        "tests/browser/generic-filter/generic-filter.spec.mjs",
+        "tests/generic-filter/generic-filter.test.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and Core maintainer",
         "acceptance": "pending",
         "reference": null
       },
@@ -65649,17 +65817,37 @@
           "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "scenarios": [
             "should display group-dropdown",
+            "should return all skills sorted alphabetically, if no service is passed",
+            "line 672: should return filtered skills sorted alphabetically, if service is passed (one selected service)",
             "line 677: should return filtered skills sorted alphabetically, if service is passed (multiple selected services)"
           ],
           "caseMappings": [
             {
               "sourceScenario": "should display group-dropdown",
               "sourceLine": 659,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "advanced filter grouped skills include every selected service"
+                "CommonLib source-shaped grouped skills sort every, single and multiple service result"
               ],
-              "note": "Core renders and applies grouped skills, but this contract does not assert the source fixture's exact filterSkillsByServices(null) sortedGroupOptions array."
+              "note": "The direct Core contract now asserts the exact source sortedGroupOptions array for a null service filter."
+            },
+            {
+              "sourceScenario": "should return all skills sorted alphabetically, if no service is passed",
+              "sourceLine": 667,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped grouped skills sort every, single and multiple service result"
+              ],
+              "note": "The direct Core contract asserts every sorted group and option from the source-shaped out-of-order fixture."
+            },
+            {
+              "sourceScenario": "line 672: should return filtered skills sorted alphabetically, if service is passed (one selected service)",
+              "sourceLine": 672,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped grouped skills sort every, single and multiple service result"
+              ],
+              "note": "The direct Core contract asserts the exact first sorted group when only servieA is selected; duplicate source titles are distinguished by line."
             },
             {
               "sourceScenario": "line 677: should return filtered skills sorted alphabetically, if service is passed (multiple selected services)",
@@ -65670,7 +65858,12 @@
               ],
               "note": "The rendered Core contract selects both services, checks the sorted groups and their options, then applies a skill from the second group."
             }
-          ]
+          ],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          }
         }
       ],
       "core": [
@@ -65680,18 +65873,23 @@
             "projectName": "chromium",
             "title": "advanced filter grouped skills include every selected service"
           }
+        },
+        {
+          "lane": "unit",
+          "id": "CommonLib source-shaped grouped skills sort every, single and multiple service result"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/generic-filter"
       ],
       "disposition": "reuse",
-      "rationale": "The registered rendered Chromium contract selects both service checkboxes, asserts both sorted skill groups and all three options, then applies a skill from the second group. The source contains duplicate test titles for single-service and multi-service variants; line 677 identifies the latter.",
+      "rationale": "The direct Core contract asserts the pinned source arrays for null, one and two selected services; the rendered Chromium contracts also verify sorted group options and applying a skill. Duplicate source titles at lines 672 and 677 remain distinct.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-webapp/blob/e6c35acc9aa9cabbcdba7942511a1103080138c1/src/staff-administrator/components/staff-users/staff-adv-filter/staff-adv-filter.component.ts",
         "tests/browser/generic-filter/advanced-filter.spec.mjs",
-        "apps/test-host/generic-filter.ts"
+        "apps/test-host/generic-filter.ts",
+        "tests/generic-filter/generic-filter.test.mjs"
       ],
       "owner": {
         "role": "CommonLib capability maintainer and Core maintainer",

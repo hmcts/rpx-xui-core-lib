@@ -255,6 +255,7 @@
       "search service filters by unselected key and case-insensitive label and emits the configured option",
       "Capitalize lowers the input and capitalizes only the first character",
       "all 14 field types restore their form shapes and project their saved records",
+      "CommonLib source-shaped grouped skills sort every, single and multiple service result",
       "configured defaults yield to explicit settings and the stored setting takes precedence",
       "a saved field with a missing value falls back to an empty string",
       "Apply emits the upstream public errors and callback order, then persists a valid projection",
@@ -2163,6 +2164,12 @@
       {
         "projectName": "chromium",
         "title": "Generic Filter select-all checks and clears every checkbox through the rendered control",
+        "feature": "generic-filter",
+        "file": "tests/browser/generic-filter/generic-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib source-shaped Generic Filter renders three field types and persists their session values",
         "feature": "generic-filter",
         "file": "tests/browser/generic-filter/generic-filter.spec.mjs"
       },

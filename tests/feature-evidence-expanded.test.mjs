@@ -871,6 +871,28 @@ test('CommonLib GenericFilter person showCondition maps to its exact required re
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('CommonLib GenericFilter accounts for 25 active source cases and its skipped location case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts';
+  const source = ledger.sources.common.testFiles.find(item => item.path === path);
+  const rows = ledger.groups.flatMap(group => group.legacy
+    .filter(item => item.path === path)
+    .flatMap(item => item.caseMappings ?? []));
+  assert.equal(source?.sourceSpecSha256, '77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd');
+  assert.deepEqual(source?.caseInventory, { active: 25, skipped: 1 });
+  assert.equal(source?.disposition, 'mapped');
+  assert.deepEqual(rows.map(item => item.sourceLine).sort((a, b) => a - b),
+    [139, 159, 191, 210, 218, 224, 314, 330, 343, 354, 369, 377, 399, 405, 469, 484,
+      564, 659, 667, 672, 677, 735, 741, 806, 813]);
+  assert.ok(rows.every(item => item.status === 'mapped'));
+  assert.ok(!rows.some(item => item.sourceLine === 557));
+  assert.notEqual(rows.find(item => item.sourceLine === 672)?.sourceScenario,
+    rows.find(item => item.sourceLine === 677)?.sourceScenario);
+  assert.ok(inventory.browser.required.some(item => item.title ===
+    'CommonLib source-shaped Generic Filter renders three field types and persists their session values'));
+  assert.ok(inventory.unit.required.includes('CommonLib source-shaped grouped skills sort every, single and multiple service result'));
+});
+
 test('Toolkit CaseEditDataService source cases map to direct required Core Editor contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.service.spec.ts';
@@ -1468,7 +1490,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
     'Filter state': { unit: 16, package: 2 },
     'Filter renderers': { unit: 12, browser: 21, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 19, browser: 9, package: 3 },
+    'Generic Filter': { unit: 20, browser: 10, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {

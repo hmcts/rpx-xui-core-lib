@@ -131,6 +131,23 @@ test('all 14 field types restore their form shapes and project their saved recor
   assert.deepEqual(calls, [['persist', { ...initial, reset: false }, 'memory']]);
 });
 
+test('CommonLib source-shaped grouped skills sort every, single and multiple service result', () => {
+  const groups = [
+    { group: 'servieA', options: [option('serviceA-key1', 'Key1'), option('serviceA-key3', 'Key3'), option('serviceA-key2', 'Key2')] },
+    { group: 'servieC', options: [option('serviceC-key3', 'Key3'), option('serviceC-key2', 'Key2'), option('serviceC-key1', 'Key1')] },
+    { group: 'servieB', options: [option('serviceB-key2', 'Key2'), option('serviceB-key1', 'Key1'), option('serviceB-key3', 'Key3')] },
+  ];
+  const expected = [
+    { group: 'servieA', options: [option('serviceA-key1', 'Key1'), option('serviceA-key2', 'Key2'), option('serviceA-key3', 'Key3')] },
+    { group: 'servieB', options: [option('serviceB-key1', 'Key1'), option('serviceB-key2', 'Key2'), option('serviceB-key3', 'Key3')] },
+    { group: 'servieC', options: [option('serviceC-key1', 'Key1'), option('serviceC-key2', 'Key2'), option('serviceC-key3', 'Key3')] },
+  ];
+  const { component } = fixture([makeField('group-select', 'user-skills', { groupOptions: groups })]);
+  assert.deepEqual(component.filterSkillsByServices(null, component.config), expected);
+  assert.deepEqual(component.filterSkillsByServices(['servieA'], component.config), expected.slice(0, 1));
+  assert.deepEqual(component.filterSkillsByServices(['servieA', 'servieB'], component.config), expected.slice(0, 2));
+});
+
 test('configured defaults yield to explicit settings and the stored setting takes precedence', () => {
   const fields = [makeField('text-input', 'name')];
   const config = { cancelSetting: setting({ name: ['default'] }) };

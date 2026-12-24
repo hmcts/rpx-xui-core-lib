@@ -5326,6 +5326,7 @@
       "contracts": {
         "unit": [
           "all 14 field types restore their form shapes and project their saved records",
+          "CommonLib source-shaped grouped skills sort every, single and multiple service result",
           "configured defaults yield to explicit settings and the stored setting takes precedence",
           "a saved field with a missing value falls back to an empty string",
           "Apply emits the upstream public errors and callback order, then persists a valid projection",
@@ -5361,6 +5362,10 @@
           {
             "projectName": "chromium",
             "title": "Generic Filter select-all checks and clears every checkbox through the rendered control"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
           },
           {
             "projectName": "chromium",
