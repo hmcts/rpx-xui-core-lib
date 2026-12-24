@@ -50,16 +50,16 @@
   },
   {
     "id": "payment-metadata",
-    "selection": "CCPay Angular 22 prereleases 6.6.2-cme-1202-angular-22.1 and 6.6.3-cme-1202-angular-22.3",
+    "selection": "CCPay Angular 22 prereleases 6.6.2-cme-1202-angular-22.1, 6.6.3-cme-1202-angular-22.3 and 6.6.3-cme-1202-angular-22.4",
     "conflict": "The pinned MO and MC baselines still declare CCPay 6.5.28. Published payment metadata and the provider identity need validation.",
     "required_proof": "Verify the declared dependencies and chosen Translation integration. Run packed Payment History, Ways to Pay, refunds and service request cancellation on the target consumer cohort and obtain application owner acceptance.",
     "status": "blocked"
   },
   {
     "id": "viewer-metadata",
-    "selection": "Angular 22 Viewer 4.2.50-upgrade-angular-22.0 or the staged 4.2.50-exui-5327-a22.1 candidate",
-    "conflict": "The published Angular 22 Viewer still references mutable-div with Angular 16 peers and its PDF and DatePipe declarations need the source correction. The staged Viewer version and canonical Translation facade require publication and same-artifact validation.",
-    "required_proof": "Resolve the Translation peer cohort, then verify the real 4.2.50 package, installed graph, PDF asset/runtime and document journeys in packed and application consumers",
+    "selection": "Angular 22 Viewer 4.2.50-upgrade-angular-22.0, 4.2.50-exui-5327-a22.1 or 4.2.50-exui-5327-a22.2",
+    "conflict": "The published Angular 22 Viewer still references mutable-div with Angular 16 peers and its PDF and DatePipe declarations need the source correction. The direct Core i18n Viewer candidate still requires reviewed publication and registry validation.",
+    "required_proof": "Validate the published Viewer and Core pair in the installed graph, and prove PDF rendering and document journeys in packed and application consumers.",
     "status": "blocked"
   },
   {
