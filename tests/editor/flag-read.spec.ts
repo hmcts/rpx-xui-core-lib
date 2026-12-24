@@ -264,6 +264,10 @@ describe('Case flag summary migration contract', () => {
     expect(component.partyLevelCaseFlagData[0].flags.details[0].flagCode).toBe('PF0021');
     expect(component.partyLevelCaseFlagData[0].flags.details[0].status).toBe(CaseFlagStatus.ACTIVE);
     expect(component.partyLevelCaseFlagData[1].flags.details.map(flag => flag.flagCode)).toEqual(['PF0021', 'VU1']);
+    expect(component.partyLevelCaseFlagData[1].flags.details.map(flag => flag.dateTimeCreated)).toEqual([
+      new Date('2024-01-01T00:00:00.000Z'),
+      new Date('2023-01-01T00:00:00.000Z')
+    ]);
   });
 
   it('selects the new party flag in both Create Case Flag summary versions', () => {
