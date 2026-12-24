@@ -2970,11 +2970,18 @@ describe('WriteRichTextAreaFieldComponent', () => {
     expect(formGroup.controls[FIELD_ID].hasError('markDownPattern')).toBe(false);
   }));
 
-  it('should preserve adjacent bracketed text when it has no Markdown reference definition', fakeAsync(() => {
+  it('should normalise a standalone lowercase undefined reference while preserving legal placeholders', fakeAsync(() => {
     formGroup.controls[FIELD_ID].setValue('<p>[test][hello]</p>');
     tick();
 
-    expect(formGroup.controls[FIELD_ID].value).toContain('<p>[test][hello]</p>');
+    expect(formGroup.controls[FIELD_ID].value).toBe('<p>test</p>');
+    expect(component.editor.view.dom.textContent).toBe('test');
+    formGroup.controls[FIELD_ID].setValue('<p>[DATE][TIME]</p>');
+    tick();
+    expect(formGroup.controls[FIELD_ID].value).toBe('<p>[DATE][TIME]</p>');
+    formGroup.controls[FIELD_ID].setValue('<p>[1][a]</p>');
+    tick();
+    expect(formGroup.controls[FIELD_ID].value).toBe('<p>[1][a]</p>');
   }));
 
   it('should preserve legal case citations in reference syntax', fakeAsync(() => {

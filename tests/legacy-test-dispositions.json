@@ -3810,7 +3810,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Three of seven active component scenarios map directly to rendered Core behavior; four remain partial with specific gaps recorded in toolkit-case-history-event-log-display.",
+          "rationale": "All seven active component scenarios map to required rendered Core history contracts, including the child table's zero and one history-link subscriber states.",
           "sourceSpecSha256": "7a78e35e6b63d025853baedcb0f5d9be894a8f16caf9122c9f42c2c033d1d61e",
           "caseInventory": {
             "active": 7,
@@ -37494,8 +37494,8 @@
               "coreIds": [
                 "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
               ],
-              "status": "partial",
-              "note": "The fixture checks the public event output has no unrelated subscribers, not the source internal table-output subscriber inspection."
+              "status": "mapped",
+              "note": "The rendered standalone history fixture checks that the child EventLogTable history output has zero subscribers."
             },
             {
               "sourceScenario": "should select the first event by default",
@@ -37524,10 +37524,10 @@
             {
               "sourceScenario": "should have log table with one historyDetails subscriber",
               "coreIds": [
-                "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider"
+                "Case history display migration contract emits the clicked event ID from a rendered timeline link"
               ],
-              "status": "partial",
-              "note": "The source subscriber-count invariant is not reproduced."
+              "status": "mapped",
+              "note": "The rendered timeline fixture subscribes to the parent before change detection, checks one child EventLogTable history subscriber, then verifies a single emitted event ID."
             },
             {
               "sourceScenario": "should emit event if hyperlink clicked",
@@ -37573,7 +37573,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "reuse",
-      "rationale": "Rendered Core tests cover selection outcomes, role-dependent links, the complete date-cell accessible label, and timeline-link event emission. Direct table selection output, selected-event object identity, and internal subscriber counts remain partial; consumer cutover and deployed acceptance are separate gates.",
+      "rationale": "Rendered Core tests cover selection outcomes and object identity, role-dependent links, the complete date-cell accessible label, child history-link subscriber counts, and timeline-link event emission. Consumer cutover and deployed acceptance are separate gates.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/case-history-viewer-field.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log-details.component.spec.ts",
@@ -37590,7 +37590,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The internal historyDetails subscriber-count assertions are not reproduced.",
         "Real application identity, provider wiring, deployed consumer behavior, release acceptance and owner review remain pending."
       ]
     },
@@ -57027,10 +57026,10 @@
             {
               "sourceScenario": "should continue to normalise adjacent Markdown reference syntax",
               "coreIds": [
-                "Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition"
+                "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders"
               ],
               "status": "partial",
-              "note": "Core covers Markdown references when clipboard definitions are present, but does not prove the source's form-value normalization of adjacent [text][reference] syntax."
+              "note": "Core checks the pinned <p>[test][hello]</p> form-value example, rendered editor and cleared validator. Toolkit's general adjacent-reference replacement is broader than Core's standalone lowercase rule, which protects legal placeholders. Broader syntax and consumer behavior remain open."
             }
           ]
         }
@@ -57059,13 +57058,17 @@
         {
           "lane": "editorUnit",
           "id": "Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case also verifies computed rendered bold and italic styles. The adjacent Markdown reference contract is included as related partial evidence only.",
+      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case verifies computed rendered bold and italic styles. The pinned adjacent lowercase reference example has direct form-value proof; Core's broader placeholder-safe behavior remains narrower than Toolkit's general replacement.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
@@ -57078,7 +57081,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining active source cases outside these six scenarios need individual reconciliation.",
+        "The remaining active source cases outside these seven scenarios need individual reconciliation; broader adjacent-reference syntax remains partial within the seventh.",
         "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
       ]
     },
