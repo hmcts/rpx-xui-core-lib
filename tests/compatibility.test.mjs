@@ -701,7 +701,7 @@ test('compatibility snapshots pin their frozen source revisions', () => {
   const expectedHeads = {
     core: '85976f03837af520dcf2b6e25091802189373d7f',
     'rpx-xui-webapp': '0ce5bdef382bee2ad32362491e5a563e1955e6ac',
-    'rpx-xui-manage-organisations': 'a98b218196cff12937186b3f7022cfd38ee7d667',
+    'rpx-xui-manage-organisations': 'db879c37ce52166925ea9ca7ea5f299a4ebce9f9',
     'rpx-xui-approve-org': '1de257ed5d4b77bf7489884b18107a645b5e9b19',
   };
   for (const [id, sha] of Object.entries(expectedHeads)) {
@@ -722,6 +722,7 @@ test('compatibility snapshots pin their frozen source revisions', () => {
   for (const profile of [webapp, manage]) {
     assert.equal(profile.actual_requirements['@hmcts/media-viewer'], '4.2.50-upgrade-angular-22.0');
     assert.equal(profile.locked_peer_versions['@hmcts/ccd-case-ui-toolkit'], '7.4.28-angular-22.4');
+    assert.equal(profile.actual_requirements['@ngxmc/datetime-picker'], '20.1.0');
   }
   assert.equal(approve.actual_requirements['@hmcts/ccd-case-ui-toolkit'], undefined);
   assert.equal(approve.actual_requirements['ngx-editor'], '19.1.1');

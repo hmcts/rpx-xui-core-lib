@@ -120,6 +120,7 @@ export function deriveConsumerProjection({ id, sha, manifest, lock, config, angu
   const graph = new Set([
     ...Object.keys(prospective.dependencies), ...Object.keys(prospective.peerDependencies), ...Object.keys(providers),
     'rpx-xui-translation', '@ngrx/router-store', '@hmcts/rpx-xui-common-lib', '@hmcts/ccd-case-ui-toolkit', '@hmcts/rpx-xui-node-lib',
+    '@ngxmc/datetime-picker', // Surface a host's remaining legacy picker until that app removes it.
   ]);
   if (id === 'rpx-xui-webapp') { graph.add('applicationinsights'); graph.add('global-agent'); }
   const names = [...graph].filter((name) => name in dependencies).sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; });
