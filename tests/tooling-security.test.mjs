@@ -82,7 +82,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   for (const parent of [angularBuild, cli]) assert.equal(parent('semver/package.json').version, '7.8.6');
   for (const parent of [eslint, configArray, estree]) assert.equal(parent('minimatch/package.json').version, '11.0.22');
   const htmlParser = createRequire(require.resolve('node-html-parser'));
-  assert.equal(require('../node_modules/node-html-parser/package.json').version, '9.0.22');
+  assert.equal(require('../node_modules/node-html-parser/package.json').version, '9.0.23');
   assert.equal(require('../node_modules/domutils/package.json').version, '4.1.2');
   assert.equal(htmlParser('css-what/package.json').version, '8.1.0');
   const beasties = createRequire(angularBuild.resolve('beasties'));
@@ -132,8 +132,9 @@ test('the package age gate stays enabled with only the approved exact temporary 
   const config = require('js-yaml').load(fs.readFileSync(new URL('../.yarnrc.yml', import.meta.url), 'utf8'));
   assert.equal(config.npmMinimalAgeGate, '1d');
   assert.deepEqual(config.npmPreapprovedPackages, [
-    'minimatch@11.0.22',
-    '@isaacs/nonrecursive-glob-match@1.1.10',
+    '@angular/cdk@22.3.5',
+    '@angular/material@22.3.5',
+    '@angular/material-moment-adapter@22.3.5',
   ]);
 });
 
