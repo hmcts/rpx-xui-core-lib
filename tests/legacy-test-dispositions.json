@@ -15745,8 +15745,8 @@
                 "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search",
                 "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal"
               ],
-              "status": "partial",
-              "note": "Core proves direct provider dispatch and primary case-type selection. It does not separately assert the fallback reference-data method remains uncalled before the provider responds."
+              "status": "mapped",
+              "note": "Core proves direct provider dispatch and primary case-type selection, and asserts the service-name fallback is not called for a successful direct lookup."
             },
             {
               "sourceScenario": "should search for judicial users for the specified jurisdiction if lookup by case type ID failed",

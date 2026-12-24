@@ -518,8 +518,10 @@ describe('Judicial writer real control lifecycle', () => {
 
   it('uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal', async () => {
     const h = await mount({ notifiedCaseType: 'ViewedCase-test' });
+    h.reference.getHmctsServiceDetailsByServiceName.mockClear();
     const request = await h.request('Ada');
     expect(h.reference.getHmctsServiceDetailsByCaseType).toHaveBeenCalledWith('ViewedCase');
+    expect(h.reference.getHmctsServiceDetailsByServiceName).not.toHaveBeenCalled();
     expect(request.service).toBe('CASE-SERVICE');
     const old = h.writer();
     h.fixture.componentRef.setInput('visible', false);
