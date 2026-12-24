@@ -4661,14 +4661,16 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     ['retains Label fields with a label when keepEmpty is true', 'Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested'],
     ['should NOT filter out Complex which has a great-grand-child with value', 'Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild'],
     ['should omit child fields with empty values (source line 392)', 'Complex field form binding renders populated parent-owned raw children and omits a child with no parent value'],
-    ['should remove dynamic list field if its value is null', 'Read field filtering migration contract omits a null dynamic-list selection in source-shaped hearing and metadata context']
+    ['should remove dynamic list field if its value is null', 'Read field filtering migration contract omits a null dynamic-list selection in source-shaped hearing and metadata context'],
+    ['should replace field interpolation and return actual value (source line 62)', 'Case title migration contract resolves disabled form values and falls back to case fields'],
+    ['should replace field interpolation and return actual value (source line 67)', 'Case title migration contract resolves disabled form values and falls back to case fields']
   ];
   for (const [sourceScenario, coreId] of newlyMapped) {
     const mapping = group.legacy.flatMap(source => source.caseMappings).find(item => item.sourceScenario === sourceScenario);
     assert.equal(mapping?.status, 'mapped', sourceScenario);
     assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
   }
-  assert.deepEqual(counts, { mapped: 90, partial: 9, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 92, partial: 7, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 

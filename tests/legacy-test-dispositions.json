@@ -5009,7 +5009,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-title/ccd-case-title.pipe.spec.ts",
           "disposition": "mapped",
-          "rationale": "Linked behaviors are recorded per source assertion. Remaining input shapes and rendered branches are explicit.",
+          "rationale": "The required Core case-title contract checks both pinned reference-and-name templates with the source-shaped nested data form, as well as disabled form values and case-field fallback.",
           "sourceSpecSha256": "3416414b5a27062f0943d1c701097c7985a921024d5aa266ba6385f1467ee379",
           "caseInventory": {
             "active": 2,
@@ -36589,16 +36589,16 @@
               "coreIds": [
                 "Case title migration contract resolves disabled form values and falls back to case fields"
               ],
-              "status": "partial",
-              "note": "Core resolves stored case fields when no form value exists. The source reference prefix and last-name template are not compared."
+              "status": "mapped",
+              "note": "Core checks the pinned reference prefix and last-name template against source-shaped case fields and a nested data form."
             },
             {
               "sourceScenario": "should replace field interpolation and return actual value (source line 67)",
               "coreIds": [
                 "Case title migration contract resolves disabled form values and falls back to case fields"
               ],
-              "status": "partial",
-              "note": "Core resolves stored case fields when no form value exists. The source reference prefix and first-name template are not compared."
+              "status": "mapped",
+              "note": "Core checks the pinned reference prefix and first-name template against source-shaped case fields and a nested data form."
             }
           ]
         },
