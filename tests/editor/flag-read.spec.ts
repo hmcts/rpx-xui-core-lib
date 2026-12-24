@@ -144,6 +144,9 @@ describe('Case flag summary migration contract', () => {
         GroupedCaseFlag2b: 'Plaintiff'
       });
     expect(component.partyLevelCaseFlagData).toHaveLength(5);
+    expect(component.partyLevelCaseFlagData.map(({ flags }) => flags.flagsCaseFieldId)).toEqual([
+      'PartyFlagsInternal', 'GroupedCaseFlag1a', 'GroupedCaseFlag2a', 'CaseFlag1', 'CaseFlag2'
+    ]);
     expect(component.partyLevelCaseFlagData.some(({ flags }) => flags.flagsCaseFieldId === 'caseFlags')).toBe(false);
     expect(component.caseLevelCaseFlagData.flags.flagsCaseFieldId).toBe('caseFlags');
     const claimantDetails = component.flagsData.find(({ flags }) => flags.flagsCaseFieldId === 'CaseFlag1')?.flags.details;
@@ -152,16 +155,22 @@ describe('Case flag summary migration contract', () => {
         ['Wheelchair access', 'WCA', CaseFlagStatus.ACTIVE, false],
         ['Sign language', 'BSL', CaseFlagStatus.INACTIVE, false]
       ]);
-    expect(claimantDetails?.every(({ dateTimeCreated, dateTimeModified }) =>
-      dateTimeCreated instanceof Date && dateTimeModified instanceof Date)).toBe(true);
+    expect(claimantDetails?.map(({ dateTimeCreated, dateTimeModified }) => [dateTimeCreated, dateTimeModified]))
+      .toEqual([[new Date(created), new Date(modified)], [new Date(created), new Date(modified)]]);
     const defendantDetails = component.flagsData.find(({ flags }) => flags.flagsCaseFieldId === 'CaseFlag2')?.flags.details;
     expect(defendantDetails?.map(({ name, flagCode, hearingRelevant }) => [name, flagCode, hearingRelevant]))
       .toEqual([
         ['Foreign national offender', 'FNO', true],
         ['Language interpreter', 'WCA', true]
       ]);
+    expect([defendantDetails?.[1].dateTimeCreated, defendantDetails?.[1].dateTimeModified])
+      .toEqual([new Date(created), new Date(modified)]);
     expect(component.caseLevelCaseFlagData.flags.details.map(({ name, flagCode, hearingRelevant }) =>
       [name, flagCode, hearingRelevant])).toEqual([['Other', 'OT0001', true]]);
+    expect(component.caseLevelCaseFlagData.flags.details.map(({ dateTimeCreated, dateTimeModified }) =>
+      [dateTimeCreated, dateTimeModified])).toEqual([
+        [new Date('2022-06-14T00:00:00.000'), new Date('2022-06-14T01:00:00.000')]
+      ]);
 
     const groupedById = new Map(component.partyLevelCaseFlagData
       .filter(({ flags }) => flags.groupId)
@@ -477,21 +486,47 @@ describe('Case flag summary migration contract', () => {
   });
 
   it('uses the selected update flag and overlays the current status and form values', () => {
+    const source = makeComponent(
+      PaletteContext.CHECK_YOUR_ANSWER, CaseFlagDisplayContextParameter.UPDATE_2_POINT_1
+    );
+    const sourceDetail = {
+      name: 'Foreign national offender',
+      dateTimeModified: '2022-02-13T00:00:00.000',
+      dateTimeCreated: '2022-02-11T00:00:00.000',
+      path: [{ id: null as string | null, value: 'Party' }, { id: null as string | null, value: 'Security adjustment' }],
+      hearingRelevant: 'Yes', flagCode: 'FNO', status: CaseFlagStatus.ACTIVE
+    };
+    const sourceSelection = { flagDetailDisplay: {
+      partyName: 'Ann Peterson', flagsCaseFieldId: 'CaseFlag2',
+      flagDetail: sourceDetail
+    } };
+    (source.launcher.component as { selectedFlag?: unknown }).selectedFlag = sourceSelection;
+    source.component.ngOnInit();
+    expect(source.component.flagForSummaryDisplay).toEqual(sourceSelection.flagDetailDisplay);
+    expect(source.component.flagForSummaryDisplay.flagDetail).toEqual(sourceDetail);
+    expect(source.component.displayContextParameter).toBe(CaseFlagDisplayContextParameter.UPDATE_2_POINT_1);
+
     const { component, launcher, stateService } = makeComponent(
       PaletteContext.CHECK_YOUR_ANSWER, CaseFlagDisplayContextParameter.UPDATE_2_POINT_1
     );
-    const selected = { flagDetailDisplay: { flagDetail: { id: 'flag-1', comment: 'original' } } };
+    const selected = { flagDetailDisplay: {
+      partyName: 'Ann Peterson', flagsCaseFieldId: 'CaseFlag2',
+      flagDetail: { id: 'flag-1', name: 'Foreign national offender', comment: 'original' }
+    } };
     (launcher.component as { selectedFlag?: unknown }).selectedFlag = selected;
     stateService.formGroup = {
-      get: vi.fn(() => new FormControl({ flagDetailDisplay: { flagDetail: { id: 'flag-1' } } })),
+      get: vi.fn(() => new FormControl({ flagDetailDisplay: { flagDetail: { id: 'fallback-flag' } } })),
       value: { status: 'ACTIVE', comment: 'updated' }
     } as unknown as typeof stateService.formGroup;
 
     component.ngOnInit();
 
     expect(component.flagForSummaryDisplay.flagDetail).toEqual({
-      id: 'flag-1', comment: 'updated', status: CaseFlagStatus.ACTIVE
+      id: 'flag-1', name: 'Foreign national offender', comment: 'updated', status: CaseFlagStatus.ACTIVE
     });
+    expect(component.flagForSummaryDisplay.partyName).toBe('Ann Peterson');
+    expect(component.flagForSummaryDisplay.flagsCaseFieldId).toBe('CaseFlag2');
+    expect(component.displayContextParameter).toBe(CaseFlagDisplayContextParameter.UPDATE_2_POINT_1);
   });
 
   it('uses the state service selection when the v2.1 update component has no selected flag', () => {
