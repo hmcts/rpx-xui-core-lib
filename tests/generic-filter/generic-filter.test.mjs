@@ -241,6 +241,15 @@ test('changing a field clears every value in a dependent checkbox FormArray', ()
 });
 
 test('Reset, Apply and edit observe the active form, detach the old form, then unsubscribe on destroy', () => {
+  const sourceDefault = setting({ example1: ['Fernando Alonso'] }, 'examples');
+  const sourceFixture = fixture([
+    makeField('checkbox', 'example1', { options: ['Fernando Alonso', 'Sebastian Vettel', 'Lewis Hamilton', 'Mick Schumacher', 'Lando Norris'].map(key => option(key)) }),
+    makeField('radio', 'example2', { options: ['Tinky Winky', 'Dipsy', 'Laa-Laa', 'Po', 'Noo-noo'].map(key => option(key)) }),
+    makeField('select', 'example3', { options: ['yellow', 'green', 'red', 'blue', 'orange'].map(key => option(key)) }),
+  ], { id: 'examples', persistence: 'session', cancelSetting: sourceDefault }, setting({ example1: ['Sebastian Vettel'] }, 'examples'));
+  sourceFixture.component.cancelFilter();
+  assert.deepEqual(sourceFixture.calls, [['persist', { ...sourceDefault, reset: true }, 'session']]);
+
   const order = [];
   const defaults = setting({ name: ['default'] });
   const { component, calls, givenErrors } = fixture([makeField('text-input', 'name')], {

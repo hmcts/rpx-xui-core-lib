@@ -65833,12 +65833,12 @@
             {
               "sourceScenario": "should reset the form",
               "sourceLine": 191,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Reset, Apply and edit observe the active form, detach the old form, then unsubscribe on destroy",
                 "invalid Apply exposes template errors and Reset rebinds edits to the active form"
               ],
-              "note": "Core proves the reset marker, default value, callback order and rendered reset. Its matching native fixture persists in memory, while this source scenario asserts an exact session-persisted example1 payload."
+              "note": "Core proves the rendered Reset action and the native exact examples/example1 reset payload with session persistence, alongside callback ordering and active-form rebinding."
             },
             {
               "sourceScenario": "should call callback if cancelButtonCallback exists",
@@ -65888,7 +65888,7 @@
         "@hmcts/rpx-xui-core-lib/ui/generic-filter"
       ],
       "disposition": "reuse",
-      "rationale": "Required Core native and rendered contracts already prove the reset/callback and teardown effects. The source's exact session-persisted reset fixture is conservatively partial; no duplicate test is needed for the other three behaviors.",
+      "rationale": "Required Core native and rendered contracts prove the reset/callback and teardown effects, including the source's exact session-persisted examples/example1 reset payload.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts#L191-L229",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts#L399-L408",
@@ -65902,9 +65902,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "The source's exact session-persisted example1 reset payload is not asserted by the matched Core fixture."
-      ]
+      "gaps": []
     }
   ]
 }
