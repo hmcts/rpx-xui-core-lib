@@ -4761,7 +4761,7 @@ test('Toolkit current ReadFieldsFilter source additions retain exact mapped case
   ]);
 });
 
-test('Toolkit case history display maps the pinned event-log assertions with explicit partial gaps', () => {
+test('Toolkit case history display maps the pinned event-log assertions with consumer gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-history-event-log-display');
   const registered = new Set(inventory.editorUnit.required);
@@ -4790,10 +4790,18 @@ test('Toolkit case history display maps the pinned event-log assertions with exp
       assert.ok(mapping.coreIds.every(id => linked.has(id) && registered.has(id)), mapping.sourceScenario);
     }
   }
-  assert.deepEqual(counts, { mapped: 23, partial: 2, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 25, partial: 0, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
-  assert.ok(group.gaps.some(gap => /subscriber-count/.test(gap)));
+  assert.ok(group.gaps.every(gap => !/subscriber-count/.test(gap)));
   assert.ok(group.gaps.every(gap => !/selection output payload|object identity/.test(gap)));
+  const eventLogSource = group.legacy.find(source => source.path.endsWith('/event-log.component.spec.ts'));
+  const standalone = eventLogSource.caseMappings.find(mapping => mapping.sourceScenario === 'should have log table with no historyDetails subscribers');
+  const timeline = eventLogSource.caseMappings.find(mapping => mapping.sourceScenario === 'should have log table with one historyDetails subscriber');
+  assert.deepEqual([standalone?.status, standalone?.coreIds], ['mapped', ['Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection']]);
+  assert.deepEqual([timeline?.status, timeline?.coreIds], ['mapped', ['Case history display migration contract emits the clicked event ID from a rendered timeline link']]);
+  const historySpec = readFileSync(new URL('./editor/history-display-parity.spec.ts', import.meta.url), 'utf8');
+  assert.ok(historySpec.includes('eventLogTable.onCaseHistory.observers).toHaveLength(0)'));
+  assert.ok(historySpec.includes('eventLogTable.onCaseHistory.observers).toHaveLength(1)'));
   const tableSource = group.legacy.find(source => source.path.endsWith('/event-log-table.component.spec.ts'));
   const selectedOutput = tableSource.caseMappings.find(mapping => mapping.sourceScenario === 'should fire onSelect event when another row is clicked');
   const selectedContract = 'Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection';
@@ -6785,9 +6793,11 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
     lane: 'editorUnit',
     id: 'Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition'
   });
+  const standaloneId = 'Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders';
+  assert.deepEqual(group?.core[ids.length + 2], { lane: 'editorUnit', id: standaloneId });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['partial', ['Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition']]
+    ['partial', [standaloneId]]
   ]);
   const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
   const initialGroup = ledger.groups.find(item => item.id === 'toolkit-rich-text-value-normalization-and-safety');
@@ -6798,6 +6808,7 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   ]);
   assert.ok(contracts.editorUnit.required.includes(initialId) && feature?.contracts.editorUnit.includes(initialId));
   assert.ok(ids.every(id => contracts.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
+  assert.ok(contracts.editorUnit.required.includes(standaloneId) && feature?.contracts.editorUnit.includes(standaloneId));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
