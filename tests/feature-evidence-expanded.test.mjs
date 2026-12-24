@@ -7307,7 +7307,7 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
   assert.deepEqual(invitationGroup?.gaps, ['Production AO and MO invitation wiring and adoption remain pending.']);
 });
 
-test('Toolkit Markdown mappings distinguish supported and inconsistent source outcomes', () => {
+test('Toolkit Markdown mappings distinguish supported and split-state source outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts';
   const digest = '806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b';

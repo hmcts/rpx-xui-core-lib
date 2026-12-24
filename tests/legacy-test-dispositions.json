@@ -3949,7 +3949,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The two explicit self-labelled Markdown URL cases and the detected named-link rendering case map to rendered Core contracts. The Markdown-without-link scenario remains unmapped because its source input is [Docs](https://example.com) but it expects plain Docs text, so that assertion is internally inconsistent.",
+          "rationale": "The two explicit self-labelled Markdown URL cases and the detected named-link rendering case map to rendered Core contracts. The remaining source case sets component content to plain Docs while parsing a separate Markdown link string; Core has no public rendered contract for that split-state parser path.",
           "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
           "caseInventory": {
             "active": 4,
@@ -3981,15 +3981,17 @@
             },
             {
               "sourceScenario": "should render markdown link text as anchor when markdown links are detected in content",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "coreIds": [
+                "Markdown named external link parity renders an anchor when Markdown link syntax is detected"
+              ],
+              "status": "mapped",
+              "note": "Core renders the source-shaped [Docs](https://example.com) input through the public Markdown component and asserts the resulting anchor href and visible label."
             },
             {
               "sourceScenario": "should render markdown link text without anchor when markdown links are not detected in content",
               "coreIds": [],
               "status": "unmapped",
-              "note": "No exact Core assertion for this distinct source scenario is claimed in this wave."
+              "note": "Unmapped: Toolkit sets component.content to plain Docs, then parses a separate [Docs](https://example.com) string; its renderer uses component content to suppress the anchor. Core's registered public-component test does not exercise this split-state path."
             }
           ]
         },
@@ -5339,10 +5341,10 @@
             {
               "sourceScenario": "should populate list_items for DynamicMultiSelectList within complex fields",
               "coreIds": [
-                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+                "FieldTypeSanitiser pinned Toolkit parity hydrates a direct complex-field DynamicMultiSelectList from its parent case value"
               ],
-              "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
+              "status": "mapped",
+              "note": "Core calls the public FieldTypeSanitiser helper with the source-shaped sendMessageObject complex field and directly asserts that the child receives the parent value's list_items."
             },
             {
               "sourceScenario": "should update list_items with empty list_items in _value",
@@ -5387,10 +5389,10 @@
             {
               "sourceScenario": "should add list_items to type DynamicMultiSelectList in deeply nested field",
               "coreIds": [
-                "Editor dynamic list submission contracts restores choices from nested case data without replacing hidden or absent field options"
+                "FieldTypeSanitiser pinned Toolkit parity hydrates a deeply nested DynamicMultiSelectList from its parent case value"
               ],
-              "status": "partial",
-              "note": "Core restores nested multi-select choices but does not reproduce this source assertion at the same helper boundary."
+              "status": "mapped",
+              "note": "Core directly asserts that the source-shaped deeply nested DynamicMultiSelectList receives the populated list_items array from its parent case value."
             },
             {
               "sourceScenario": "should add list_items to type DynamicRadioButtonList in deeply nested field",
@@ -59929,7 +59931,7 @@
     {
       "id": "toolkit-markdown-same-origin-link-parity",
       "family": "toolkit",
-      "contract": "Core Markdown rendering links a same-origin URL and a detected named Markdown destination while leaving a blocked-origin equal-label URL as text; the inconsistent no-link source expectation remains open.",
+      "contract": "Core Markdown rendering links a same-origin URL and a detected named Markdown destination while leaving a blocked-origin equal-label URL as text; the split-state no-link source case remains open.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
@@ -59975,7 +59977,7 @@
               "sourceScenario": "should render markdown link text without anchor when markdown links are not detected in content",
               "coreIds": [],
               "status": "unmapped",
-              "note": "Unmapped: the source input is [Docs](https://example.com) but the assertion expects plain Docs text with no anchor. This conflicts with detected-link behavior, so Core does not claim parity for it."
+              "note": "Unmapped: Toolkit sets component.content to plain Docs, then parses a separate [Docs](https://example.com) string; its renderer uses component content to suppress the anchor. Core's registered public-component test does not exercise this split-state path."
             }
           ]
         }
@@ -59998,7 +60000,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Three rendered contracts match Toolkit’s equal-label allowed and blocked URL branches and detected named Markdown links. The Markdown-without-link source expectation remains unclaimed because its Markdown input contains a link destination but expects plain text.",
+      "rationale": "Three rendered contracts match Toolkit’s equal-label allowed and blocked URL branches and detected named Markdown links. The split-state source case remains unclaimed: its component content is plain Docs while it parses a separate Markdown link string.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
         "tests/editor/markdown-same-origin-link-parity.spec.ts",
@@ -60012,7 +60014,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Toolkit Markdown-without-link assertion remains unmapped because its source supplies Markdown link syntax but expects plain text.",
+        "The Toolkit split-state parser assertion remains unmapped because Core has no public rendered contract that parses a different string from the component content.",
         "Consumer-level Markdown configuration and adoption remain outside this Core contract."
       ]
     },
