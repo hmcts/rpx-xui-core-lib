@@ -857,12 +857,16 @@ test('CommonLib GenericFilter person showCondition maps to its exact required re
   assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === contract));
   assert.ok(feature?.contracts.browser.some(item => item.projectName === 'chromium' && item.title === contract));
   const serviceTitle = 'Generic Filter location input requires a service and clears its warning after selection';
+  const stateTitle = 'location input marks a service missing when none is selected';
   assert.deepEqual([serviceIndicator?.sourceScenario, serviceIndicator?.sourceLine, serviceIndicator?.status, serviceIndicator?.coreIds],
-    ['should call the inputchanged function and set isSelectedService', 564, 'partial', [serviceTitle]]);
+    ['should call the inputchanged function and set isSelectedService', 564, 'mapped', [serviceTitle, stateTitle]]);
   const indicatorGroup = ledger.groups.find(item => item.id === 'common-generic-filter-service-indicator');
   assert.ok(indicatorGroup?.core.some(item => item.lane === 'browser' && item.id.projectName === 'chromium' && item.id.title === serviceTitle));
+  assert.ok(indicatorGroup?.core.some(item => item.lane === 'unit' && item.id === stateTitle));
   assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === serviceTitle));
+  assert.ok(inventory.unit.required.includes(stateTitle));
   assert.ok(feature?.contracts.browser.some(item => item.projectName === 'chromium' && item.title === serviceTitle));
+  assert.ok(feature?.contracts.unit.includes(stateTitle));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -1464,7 +1468,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
     'Filter state': { unit: 16, package: 2 },
     'Filter renderers': { unit: 12, browser: 21, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 18, browser: 9, package: 3 },
+    'Generic Filter': { unit: 19, browser: 9, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {
