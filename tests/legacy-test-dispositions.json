@@ -529,7 +529,7 @@
             "active": 24,
             "skipped": 0
           },
-          "rationale": "A bounded Core rendered journey maps continuation validation, add-user behavior, assigned/pending rows, and confirmation navigation. This is partial scenario coverage: 16 active source cases remain unmapped and are listed as gaps in the ledger group."
+          "rationale": "All 24 active source cases are cross-referenced to named Core unit and rendered contracts in common-share-case-continuation-scenario-parity. The Core page and sharing-state service jointly cover continuation, add and remove user, empty state, assigned and pending rows, validation and confirmation navigation. This is library-level evidence; real consumer wiring, backend persistence and owner acceptance remain open."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/tab/tab.component.spec.ts",
@@ -25649,7 +25649,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
-          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Jasmine via ng test at CommonLib revision 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "dc3a7181baf59d7de5c6d802621d19d5ea562170db8051dd0511af1db2569293",
           "caseInventory": {
             "active": 24,
@@ -25966,7 +25966,7 @@
       "disposition": "redesign",
       "rationale": "Core combines the public ShareCase page with the sharing-state service. All 24 pinned source cases map to named Core contracts, including the add-user guidance and optional remove-user controls rendered in both default and enabled states. Evidence covers continuation validation, selected and unselected removal, empty case/add-button state, add-user selection, assigned-user refresh, current and pending rows, no-change validation and confirmation navigation. Consumer wiring, backend persistence and human acceptance remain separate.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
         "tests/case-sharing/share-case.test.mjs",
         "tests/editor/case-sharing-rendered.spec.ts",
         "tests/contracts.json"
