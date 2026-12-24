@@ -4668,7 +4668,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     assert.equal(mapping?.status, 'mapped', sourceScenario);
     assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
   }
-  assert.deepEqual(counts, { mapped: 89, partial: 10, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 90, partial: 9, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 

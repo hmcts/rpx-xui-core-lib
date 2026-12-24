@@ -170,7 +170,9 @@ describe('Query qualification', () => {
     expect(root(fixture).querySelector('.govuk-form-group')?.classList.contains('govuk-form-group--error')).toBe(false);
     fixture.componentInstance.control.markAsTouched();
     await renderChanges(fixture);
-    expect(root(fixture).querySelector('.govuk-error-message')?.textContent).toContain(QualifyingQuestionsErrorMessage.SELECT_AN_OPTION);
+    const error = root(fixture).querySelector('.govuk-error-message');
+    expect(error?.querySelector('.govuk-visually-hidden')?.textContent?.trim()).toBe('Error:');
+    expect(error?.textContent?.trim()).toBe(`Error: ${QualifyingQuestionsErrorMessage.SELECT_AN_OPTION}`);
     expect(root(fixture).querySelector('.govuk-form-group')?.classList.contains('govuk-form-group--error')).toBe(true);
 
     const radio = root(fixture).querySelector<HTMLInputElement>('input[id="Bilingual help"]');
