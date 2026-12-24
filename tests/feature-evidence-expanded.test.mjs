@@ -7318,8 +7318,8 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts',
       digest: '4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa',
       active: 23, overlayDisposition: 'partial',
-      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 362, 377, 408, 413, 418, 427, 511, 533],
-      partial: [218, 276, 357, 393, 457, 474, 487],
+      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 362, 377, 408, 413, 418, 427, 457, 511, 533],
+      partial: [218, 276, 357, 393, 474, 487],
       unmapped: [],
       confirmedLines: [263, 292, 308], contractId: recoveryId
     },

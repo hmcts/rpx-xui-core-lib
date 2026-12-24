@@ -15807,10 +15807,10 @@
               "sourceScenario": "should clear the field if the user searches for a judicial user but makes no selection",
               "sourceLine": 457,
               "coreIds": [
-                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+                "Judicial writer real control lifecycle clears unselected judicial text even when a named option is visible"
               ],
-              "status": "partial",
-              "note": "A real Tab clears unmatched text without making a selection. This sequence uses an empty result list, while Toolkit blurs with a named result still in the list."
+              "status": "mapped",
+              "note": "A real rendered autocomplete displays a named judicial option, then Tab closes it without selection. Core asserts the text and control clear while the safe sibling and null identity payload remain intact."
             },
             {
               "sourceScenario": "should defer clearing an unselected value until the autocomplete closes",
@@ -15869,6 +15869,10 @@
         {
           "lane": "editorUnit",
           "id": "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle clears unselected judicial text even when a named option is visible"
         },
         {
           "lane": "editorUnit",
