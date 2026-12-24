@@ -6778,9 +6778,16 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['mapped', ['Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup']],
     ['partial', ['Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition']]
   ]);
+  const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
+  const initialGroup = ledger.groups.find(item => item.id === 'toolkit-rich-text-value-normalization-and-safety');
+  assert.deepEqual(initialGroup?.legacy[0]?.caseMappings.filter(item => item.coreIds.includes(initialId))
+    .map(item => [item.sourceScenario, item.sourceLine, item.status]), [
+    ['should initialise formControl with Docmosis-compatible HTML', 166, 'mapped'],
+    ['should render existing legacy semantic formatting correctly', 170, 'mapped']
+  ]);
+  assert.ok(contracts.editorUnit.required.includes(initialId) && feature?.contracts.editorUnit.includes(initialId));
   assert.ok(ids.every(id => contracts.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');

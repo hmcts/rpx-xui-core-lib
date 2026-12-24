@@ -5378,6 +5378,7 @@
       "Editor alert migration contract uses the replacement translation stream for errors and stops it on clear",
       "Editor notifier migration contract replays the latest error to late subscribers without copying it",
       "Rich text migration contract renders the real editable control and formatting toolbar",
+      "Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis",
       "Rich text migration contract normalizes legacy semantic formatting to the saved Docmosis markup",
       "Rich text migration contract stores an empty string after all editor text is deleted",
       "Rich text migration contract preserves intentional blank paragraphs in the saved form value",

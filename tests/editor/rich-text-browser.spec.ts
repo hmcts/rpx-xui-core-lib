@@ -228,6 +228,26 @@ describe('Rich text migration contract', () => {
     }
   });
 
+  it('initializes legacy semantic HTML with Docmosis markup and rendered emphasis', async () => {
+    const fixture = await createRichTextHost(false, '<p><strong><em>Initial value</em></strong></p>');
+    try {
+      await fixture.whenStable();
+      expect(fixture.componentInstance.formGroup.get('notes').value)
+        .toBe('<p><b><i>Initial value</i></b></p>');
+
+      const editor = fixture.nativeElement.querySelector('[contenteditable="true"]') as HTMLElement;
+      const bold = editor.querySelector('b') as HTMLElement;
+      const italic = editor.querySelector('i') as HTMLElement;
+      expect(bold.textContent).toBe('Initial value');
+      expect(italic.textContent).toBe('Initial value');
+      const weight = getComputedStyle(bold).fontWeight;
+      expect(weight === 'bold' || Number(weight) >= 700).toBe(true);
+      expect(getComputedStyle(italic).fontStyle).toBe('italic');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
   it('normalizes legacy semantic formatting to the saved Docmosis markup', async () => {
     const fixture = await createRichTextHost(true);
     try {
