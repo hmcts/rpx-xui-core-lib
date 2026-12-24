@@ -22529,7 +22529,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "All 17 active read-field source cases have direct Core assertions. Other grouped-party flag-date matrices and consumer variants of Create Case Flag v1/v2.1, Manage Support, no-value CaseField and Manage Case Flags v1/v2.1 remain unverified outside this pinned unit inventory.",
+        "All 17 active read-field source cases have direct Core assertions. Outside this pinned unit inventory, other grouped-party flag-date matrices and consumer variants of Create Case Flag v1/v2.1 selection, Manage Support selection, no-value CaseField behavior and the full Manage Case Flags v1/v2.1 selection matrices remain unverified. Null-details merging, the nine-record/five-group internal merge matrix, the non-prioritised party's Date-valued flag order, external no-groupId separation and falsy-value omission have direct Core assertions.",
         "Whole-table absence, blank-column omission, empty-comment omission, the language-interpreter subtype row, complete default-English values and Welsh Other-description selection have direct Core assertions.",
         "Current Toolkit expects external update reasons for Not approved and Inactive flags. Core keeps both reasons private pending capability-owner acceptance of a disclosure policy."
       ]
