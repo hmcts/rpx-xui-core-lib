@@ -12538,10 +12538,11 @@
               "sourceScenario": "should set error and emit value for non-401/403 status codes",
               "sourceLine": 962,
               "coreIds": [
-                "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
+                "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case",
+                "Full-access case viewer rendered contracts routes non-denied 400, 404 and 500 notifications to the callback stream and clears event submission"
               ],
               "status": "partial",
-              "note": "Core renders the 400 validation details, but this case does not assert the source callback stream for 400 or cover the source's 404 and 500 outcomes."
+              "note": "Core directly drives the wired notifier through 400, 404 and 500, verifying error state, callback emission and submission reset; the rendered 400 validation details are covered separately. The pinned Toolkit test sends these events to a disconnected Subject and expects zero emissions, so its actual assertion does not prove the intended callback behavior."
             },
             {
               "sourceScenario": "should not set error or emit value for 401/403 status codes",
@@ -12550,7 +12551,7 @@
                 "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
               ],
               "status": "mapped",
-              "note": "Core verifies that both 401 and 403 notifications leave the error state undefined and emit no callback-error value, while the rendered view suppresses denied details and retains the original case."
+              "note": "Core verifies that both 401 and 403 notifications leave the error state undefined and emit no callback-error value, while the rendered view suppresses denied details and retains the original case. The pinned Toolkit test's local error Subject is disconnected from its ErrorNotifierService, so Core supplies the direct behavior proof."
             }
           ]
         }
@@ -12579,6 +12580,10 @@
         {
           "lane": "editorUnit",
           "id": "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts routes non-denied 400, 404 and 500 notifications to the callback stream and clears event submission"
         },
         {
           "lane": "editorUnit",

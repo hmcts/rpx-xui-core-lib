@@ -527,6 +527,25 @@ describe('Full-access case viewer rendered contracts', () => {
     expect(errors.observed).toBe(false);
   });
 
+  it('routes non-denied 400, 404 and 500 notifications to the callback stream and clears event submission', async () => {
+    const { errors, view } = await mount();
+    const callbackErrors: unknown[] = [];
+    const subscription = view.callbackErrorsSubject.subscribe(error => callbackErrors.push(error));
+    try {
+      for (const status of [400, 404, 500]) {
+        const error = { status, message: `Synthetic ${status} failure` };
+        view.isEventButtonClicked = true;
+        errors.next(error);
+        expect(view.error).toBe(error);
+        expect(view.isEventButtonClicked).toBe(false);
+        expect(callbackErrors.at(-1)).toBe(error);
+      }
+      expect(callbackErrors).toHaveLength(3);
+    } finally {
+      subscription.unsubscribe();
+    }
+  });
+
   for (const external of [false, true]) {
     it(`keeps active case-flag notifications ${external ? 'hidden for external' : 'visible for internal'} display mode`, async () => {
       const data = details();
