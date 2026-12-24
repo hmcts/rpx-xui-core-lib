@@ -2,6 +2,7 @@ import { JsonPipe } from '@angular/common';
 import { Component, importProvidersFrom, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { bootstrapApplication } from '@angular/platform-browser';
+import { FormControl, FormGroup } from '@angular/forms';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { BookingCheckType, LocationService, type LocationsByService } from '@hmcts/rpx-xui-core-lib/reference/locations';
@@ -35,7 +36,12 @@ const taskService = signal<string | null>(null);
 
 declare global {
   interface Window {
-    genericFilterFixture: () => { form: Record<string, unknown>; valid: boolean; submitted: boolean };
+    genericFilterFixture: () => {
+      form: Record<string, unknown>;
+      valid: boolean;
+      submitted: boolean;
+      taskControlTypes: { task: boolean; taskTypeId: boolean; taskTypeName: boolean; taskNameInput: boolean };
+    };
   }
 }
 
@@ -110,7 +116,7 @@ function sourceExampleFields(): FilterFieldConfig[] {
     }),
     field('select', 'example3', 'Sample3 title', {
       subTitle: 'Sample3 subtitle', minSelected: 1, maxSelected: 1,
-      options: ['yellow', 'green', 'red', 'blue', 'orange'].map(key => ({ key, label: key })),
+      options: ['yellow', 'green', 'red', 'blue', 'orange'].map(key => ({ key, label: key[0].toUpperCase() + key.slice(1) })),
     }),
   ];
 }
@@ -312,7 +318,17 @@ class GenericFilterGallery {
         window.sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: ownerHash }));
       }
     }
-    window.genericFilterFixture = () => ({ form: this.widget.form.value, valid: this.widget.form.valid, submitted: this.widget.submitted });
+    window.genericFilterFixture = () => ({
+      form: this.widget.form.value,
+      valid: this.widget.form.valid,
+      submitted: this.widget.submitted,
+      taskControlTypes: {
+        task: this.widget.form.get('task') instanceof FormGroup,
+        taskTypeId: this.widget.form.get('task.task_type_id') instanceof FormControl,
+        taskTypeName: this.widget.form.get('task.task_type_name') instanceof FormControl,
+        taskNameInput: this.widget.form.get('findTaskNameControl') instanceof FormControl,
+      },
+    });
     this.filters.getStream(id).pipe(takeUntilDestroyed()).subscribe(value => this.persisted.set(value));
     this.filters.givenErrors.pipe(takeUntilDestroyed()).subscribe(value => this.errors.set(value));
   }

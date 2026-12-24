@@ -19744,7 +19744,7 @@
                 "CommonLib source-shaped Generic Filter renders three field types and persists their session values",
                 "all 14 field types restore their form shapes and project their saved records"
               ],
-              "note": "The source-shaped rendered fixture asserts all three form keys and exact five checkbox, five radio and six select options."
+              "note": "The source-shaped rendered fixture asserts the three ordered field groups, their exact form keys, five checkbox, five radio and six select options, including the source Yellow label/value."
             },
             {
               "sourceScenario": "should submit form values if the form is valid",
@@ -19753,7 +19753,7 @@
               "coreIds": [
                 "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
               ],
-              "note": "Rendered Apply selects the source values, asserts each persisted field and the exact sessionStorage setting with reset:false."
+              "note": "Rendered Apply asserts the three-field form is valid, selects the source values, and verifies each persisted field plus the exact sessionStorage setting with reset:false."
             },
             {
               "sourceScenario": "should set form state to be invalid",
@@ -19771,7 +19771,7 @@
               "coreIds": [
                 "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
               ],
-              "note": "The source-shaped fixture asserts the rendered cancel button is visible."
+              "note": "The source-shaped fixture asserts the rendered cancel button has the exact cancelFilter ID and is visible; clicking it restores the source cancelSetting default for example1."
             },
             {
               "sourceScenario": "should display find-task-filter filter",
@@ -19790,7 +19790,7 @@
                 "all 14 field types restore their form shapes and project their saved records",
                 "Work Allocation composes scalar service, booking location, person, task and work-type fields"
               ],
-              "note": "The native contract asserts task is a FormGroup; rendered clear asserts task_type_id and task_type_name subcontrols become null."
+              "note": "The rendered Work Allocation host checks the actual Core form controls: task is FormGroup, task_type_id and task_type_name are FormControl, and root findTaskNameControl is FormControl. The native contract also checks task's form shape."
             },
             {
               "sourceScenario": "should display find-work-type filter",
