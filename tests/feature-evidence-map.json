@@ -94,6 +94,7 @@
         "editorUnit": [
           "Rich text Word empty paragraph parity preserves repeated empty paragraphs from pasted Word content",
           "Rich text migration contract renders the real editable control and formatting toolbar",
+          "Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis",
           "Rich text migration contract normalizes legacy semantic formatting to the saved Docmosis markup",
           "Rich text migration contract stores an empty string after all editor text is deleted",
           "Rich text migration contract preserves intentional blank paragraphs in the saved form value",

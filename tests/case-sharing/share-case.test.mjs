@@ -10,10 +10,19 @@ test('sharing supplies a label when the consumer does not provide one', () => {
   assert.equal(component.addUserLabel, 'Find a person');
 });
 
-for (const Component of [ShareCaseComponent, ShareCaseConfirmComponent]) {
-  test(`${Component.name} releases the host state subscription`, () => {
+for (const { name, create } of [
+  {
+    name: ShareCaseComponent.name,
+    create: () => new ShareCaseComponent(new CaseSharingStateService(), /** @type {never} */ ({}))
+  },
+  {
+    name: ShareCaseConfirmComponent.name,
+    create: () => new ShareCaseConfirmComponent(new CaseSharingStateService())
+  }
+]) {
+  test(`${name} releases the host state subscription`, () => {
     const host = new BehaviorSubject([{ caseId: 'one', caseTitle: 'Case' }]);
-    const component = new Component(new CaseSharingStateService(), /** @type {never} */ ({}));
+    const component = create();
     component.shareCases$ = host;
     component.ngOnInit();
     assert.equal(host.observed, true);
