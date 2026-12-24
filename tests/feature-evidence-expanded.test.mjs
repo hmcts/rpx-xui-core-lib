@@ -5520,6 +5520,17 @@ test('Toolkit linked-cases inventory preserves pinned source counts and assertio
     ), `missing browser contract: ${item.id.title}`);
   }
   assert.ok(group?.gaps.some(gap => /skipped third-party missing-tag scenario remains skipped/i.test(gap)));
+  const service = group?.legacy.find(source => source.path.endsWith('/linked-service.spec.ts'));
+  for (const scenario of ['should return case name', 'should return case name as case name missing']) {
+    const mapping = service?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.deepEqual([mapping?.status, mapping?.coreIds], ['mapped', [
+      'LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback'
+    ]], `${scenario}: public CaseView name result`);
+  }
+  const reset = service?.caseMappings.find(item => item.sourceScenario === 'should reset linked case data');
+  assert.deepEqual([reset?.status, reset?.coreIds], ['mapped', [
+    'LinkedCasesService migration contract groups case references and resets journey state'
+  ]], 'reset linked case data: all source state fields');
   const linkCases = group?.legacy.find(source => source.path.endsWith('/link-cases/link-cases.component.spec.ts'));
   const caseNumberError = linkCases?.caseMappings.find(item => item.sourceScenario === 'should create UI with the case number error message ');
   assert.deepEqual([caseNumberError?.status, caseNumberError?.coreIds], ['mapped', [

@@ -49519,7 +49519,8 @@
               "sourceScenario": "should be mapped the linked cases",
               "coreIds": [
                 "LinkedCasesService migration contract builds the exact multi-case search query and maps jurisdiction, case type and state lookups",
-                "LinkedCasesService migration contract loads grouped search results into linked and initial values and records API failure"
+                "LinkedCasesService migration contract loads grouped search results into linked and initial values and records API failure",
+                "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
               ],
               "coreDrivers": [],
               "status": "partial",
@@ -49528,20 +49529,20 @@
             {
               "sourceScenario": "should return case name",
               "coreIds": [
-                "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+                "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The required Core service test returns a case name from the public CaseView tabs, including the source's named-case behavior."
             },
             {
               "sourceScenario": "should return case name as case name missing",
               "coreIds": [
-                "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+                "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The same required Core service test checks the exact `Case name missing` result when the CaseView has no tabs."
             },
             {
               "sourceScenario": "should reset linked case data",
@@ -49549,8 +49550,8 @@
                 "LinkedCasesService migration contract groups case references and resets journey state"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The required Core service test now seeds and clears the source's case field, linked cases, stored case number, final-step flag and navigation flag."
             }
           ]
         },
@@ -49733,6 +49734,10 @@
         {
           "lane": "editorUnit",
           "id": "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
         },
         {
           "lane": "editorUnit",
