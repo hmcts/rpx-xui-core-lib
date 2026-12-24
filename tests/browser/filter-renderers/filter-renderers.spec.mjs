@@ -64,10 +64,21 @@ test('FindService exposes the service label, native disabling, Add and the Selec
   await expect(input).toHaveValue('');
   const tags = renderer.locator('.hmcts-filter__tag');
   await expect(tags).toHaveText(['All']);
-  await renderer.getByRole('link', { name: 'All' }).click();
+  await expect(page.getByTestId('service-events')).toHaveText('1');
+  await input.fill('alpha');
+  await expect(page.getByRole('option', { name: 'Alpha service' })).toBeVisible();
+  await input.press('Enter');
+  await add.focus();
+  await add.press('Enter');
+  await expectValue(page, 'service-form', [alpha]);
+  await expect(input).toHaveValue('');
+  await expect(tags).toHaveText(['Alpha service']);
+  await expect(page.getByTestId('service-events')).toHaveText('2');
+
+  await renderer.getByRole('link', { name: 'Alpha service' }).click();
   await expectValue(page, 'service-form', []);
   await expect(tags).toHaveCount(0);
-  await expect(page.getByTestId('service-events')).toHaveText('2');
+  await expect(page.getByTestId('service-events')).toHaveText('3');
 
   await input.fill('draft');
   await page.getByRole('button', { name: 'Submit form' }).click();
