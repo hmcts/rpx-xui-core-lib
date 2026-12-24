@@ -1,9 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Subject, of, throwError } from 'rxjs';
+import { OverlayModule } from '@angular/cdk/overlay';
+import { CdkTreeModule } from '@angular/cdk/tree';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { ElementRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { provideRouter } from '@angular/router';
+import { AbstractAppConfig, FormatTranslatorService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
   CaseFileViewFieldComponent,
+  CaseFileViewFolderDocumentActionsComponent,
+  CaseFileViewFolderSortComponent,
+  CaseFileViewFolderToggleComponent,
   CaseFileViewFolderComponent,
   CaseFileViewFolderSelectorComponent,
   CaseFileViewOverlayMenuComponent
@@ -13,6 +24,7 @@ import {
   CaseFileViewCategory,
   CaseFileViewDocument,
   CaseFileViewSortColumns,
+  DatePipe,
   DocumentManagementService,
   DocumentTreeNode,
   DocumentTreeNodeType,
@@ -110,6 +122,41 @@ function createCaseFileReader(nativeElement = globalThis.document.createElement(
 }
 
 describe('Migrated case-file folder', () => {
+  it('renders folders after the categories arrive asynchronously', async () => {
+    const categories = new Subject<CategoriesAndDocuments>();
+    await TestBed.configureTestingModule({
+      declarations: [
+        CaseFileViewFolderComponent,
+        CaseFileViewFolderDocumentActionsComponent,
+        CaseFileViewFolderSortComponent,
+        CaseFileViewFolderToggleComponent,
+        CaseFileViewOverlayMenuComponent,
+        DatePipe
+      ],
+      imports: [CommonModule, ReactiveFormsModule, CdkTreeModule, OverlayModule],
+      providers: [
+        provideRouter([]),
+        FormatTranslatorService,
+        { provide: AbstractAppConfig, useValue: {} },
+        { provide: WindowService, useValue: {} },
+        { provide: DocumentManagementService, useValue: {} },
+        { provide: MatDialog, useValue: {} }
+      ]
+    }).compileComponents();
+    const view = TestBed.createComponent(CaseFileViewFolderComponent);
+    view.componentRef.setInput('categoriesAndDocuments', categories.asObservable());
+    await view.whenStable();
+    const element = view.nativeElement as HTMLElement;
+    expect(element.querySelector('[role="tree"]')).toBeNull();
+
+    categories.next(fixture().data);
+    await view.whenStable();
+
+    const treeText = element.querySelector('[role="tree"]')?.textContent ?? '';
+    expect(treeText).toContain('Alpha');
+    expect(treeText).toContain('Beta');
+  });
+
   it('maps ordered categories, nested documents and uncategorised document metadata', () => {
     const { component } = createComponent();
     const { data } = fixture();
@@ -411,6 +458,17 @@ describe('Migrated case-file reader lifecycle', () => {
     denied.component.ngOnInit();
     expect(denied.component.allowMoving).toBe(false);
     expect(denied.component.isIcpEnabled()).toBe(false);
+  });
+
+  it('keeps case files read-only when the case field omits ACLs', () => {
+    const { component, caseFileViewService } = createCaseFileReader();
+    component.caseField.acls = undefined;
+
+    component.ngOnInit();
+
+    expect(caseFileViewService.getCategoriesAndDocuments).toHaveBeenCalledExactlyOnceWith('case-1');
+    expect(component.getCategoriesAndDocumentsError).toBe(false);
+    expect(component.allowMoving).toBe(false);
   });
 
   it('defaults to no move permission when user details are malformed', () => {
