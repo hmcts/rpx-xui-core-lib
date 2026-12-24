@@ -19253,6 +19253,10 @@
                 "default service selection clears and repopulates the FormArray through public transitions",
                 {
                   "projectName": "chromium",
+                  "title": "FindService exposes the service label, native disabling, Add and the Select All display tag"
+                },
+                {
+                  "projectName": "chromium",
                   "title": "select all writes concrete unique service keys and a concrete choice replaces all",
                   "feature": "filter-renderers",
                   "file": "tests/browser/service-selection/service-selection.spec.mjs"
@@ -19265,7 +19269,7 @@
                 }
               ],
               "status": "mapped",
-              "note": "The Core unit contract verifies the public remove/add transitions against the FormArray for a default option. Existing browser contracts separately prove clearing a multi-value All selection and replacing it with a concrete choice."
+              "note": "The Core unit contract verifies public remove/add transitions against the FormArray. The rendered FindService wrapper selects a concrete service while All is still active, then proves only that service remains, the All tag is gone, the search term resets and one change event was emitted. Separate component browser contracts cover multi-value All selection."
             },
             {
               "sourceScenario": "does not remove any options if the selected option is not in the form array",
@@ -19336,7 +19340,7 @@
         "@hmcts/rpx-xui-core-lib/ui/find-service"
       ],
       "disposition": "redesign",
-      "rationale": "Core covers default selection and FormArray transitions through public component calls; existing browser contracts prove clearing a multi-value All selection, replacing it with a concrete choice, visible option ordering, Add controls and single/multi-selection behavior. Remaining source assertions and consumer-specific endpoint/options stay explicitly scoped.",
+      "rationale": "Core covers default selection and FormArray transitions through public component calls; rendered FindService now proves replacing active All with one concrete service, while separate component browser contracts cover multi-value All selection, visible option ordering, Add controls and single/multi-selection behavior. Remaining source assertions and consumer-specific endpoint/options stay explicitly scoped.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
         "tests/browser/filter-renderers/filter-renderers.spec.mjs",

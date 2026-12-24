@@ -6965,6 +6965,12 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   requireMapped('common-find-service-selection-and-form-state', 'should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1', stagedServiceContract, 'unit');
   const findServiceGroup = ledger.groups.find(item => item.id === 'common-find-service-selection-and-form-state');
   const clearScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || []).find(item => item.sourceScenario === 'clears and repopulates the FormArray');
+  const wrapperId = { projectName: 'chromium', title: 'FindService exposes the service label, native disabling, Add and the Select All display tag' };
+  assert.ok(clearScenario.coreIds.some(coreId => typeof coreId === 'object' && JSON.stringify(coreId) === JSON.stringify(wrapperId)));
+  assert.ok(findServiceGroup.core.some(core => core.lane === 'browser' && JSON.stringify(core.id) === JSON.stringify(wrapperId)));
+  assert.ok(required.browser.required.some(id => id.projectName === wrapperId.projectName &&
+    id.title === wrapperId.title && id.feature === 'filter-renderers' &&
+    id.file === 'tests/browser/filter-renderers/filter-renderers.spec.mjs'));
   const multiValueBrowserContracts = [
     { projectName: 'chromium', title: 'select all writes concrete unique service keys and a concrete choice replaces all', feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' },
     { projectName: 'chromium', title: 'removing select all empties the form and restores suggestions', feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' },
