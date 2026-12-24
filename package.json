@@ -114,7 +114,7 @@
     "ngx-editor": "19.1.1",
     "ngx-markdown": "22.1.1",
     "ngx-pagination": "6.0.3",
-    "node-html-parser": "9.0.22",
+    "node-html-parser": "9.0.23",
     "odhin-reports-playwright": "file:.yarn/patches/odhin-reports-playwright-1.1.8-core.tgz",
     "peggy": "5.1.1",
     "playwright": "1.66.1",
