@@ -3815,6 +3815,8 @@
       "package.gov-controls-types",
       "package.gov-controls-graphs",
       "package.commonlib-shell-selective-entries",
+      "package.commonlib-aggregate-entry",
+      "package.strict-commonlib-compat-types",
       "package.strict-commonlib-shell-types",
       "package.commonlib-checkbox-graphs",
       "package.commonlib-checkbox-identity",

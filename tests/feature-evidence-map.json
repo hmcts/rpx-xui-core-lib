@@ -5842,6 +5842,15 @@
       }
     },
     {
+      "feature": "CommonLib aggregate entry",
+      "contracts": {
+        "package": [
+          "package.commonlib-aggregate-entry",
+          "package.strict-commonlib-compat-types"
+        ]
+      }
+    },
+    {
       "feature": "CommonLib single checkbox",
       "contracts": {
         "browser": [

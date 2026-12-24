@@ -249,6 +249,28 @@ try {
       assert.deepEqual(findForbiddenExternalImports(loading.externalImports, nodeOnlyPackages, unrelatedPackages), [], `${key} must exclude Node-only and unrelated Core domains`);
     }
   });
+  await check('package.commonlib-aggregate-entry', async () => {
+    const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
+    const nodeWorkspace = JSON.parse(await readFile(join(root, 'projects/core-lib/node/package.json'), 'utf8'));
+    const nodeOnlyPackages = new Set(Object.keys({
+      ...nodeWorkspace.dependencies,
+      ...nodeWorkspace.devDependencies,
+      ...nodeWorkspace.peerDependencies,
+    }));
+    const unrelatedPackages = ['ngx-editor', 'prosemirror-commands', 'prosemirror-history', 'prosemirror-model', 'prosemirror-schema-list', 'prosemirror-state', '@hmcts/media-viewer', '@hmcts/ccpay-web-component'];
+    const key = './commonlib';
+    const expectedBundle = 'fesm2022/hmcts-rpx-xui-core-lib-commonlib.mjs';
+    assert.ok(manifest.exports[key]?.types && manifest.exports[key]?.default, 'Core must publish the CommonLib compatibility entry');
+    assert.equal(manifest.exports[key].default, `./${expectedBundle}`);
+    const declarations = await readFile(join(dist, entryDeclaration(manifest, key)), 'utf8');
+    assert.match(declarations, /\bExuiCommonLibModule\b/, 'The packed entry must expose ExuiCommonLibModule');
+    const loading = await probeLoading(dist, expectedBundle, 'ExuiCommonLibModule');
+    assert.equal(loading.mediaViewer, false, 'The CommonLib aggregate must not pull the file viewer into every consumer');
+    assert.equal(loading.payment, false, 'The CommonLib aggregate must not pull payment into every consumer');
+    assert.deepEqual(findForbiddenExternalImports(loading.externalImports, nodeOnlyPackages, unrelatedPackages), [],
+      'The CommonLib aggregate must remain a browser-only package closure');
+    await writeFile(join(evidence, 'commonlib-aggregate-loading.json'), JSON.stringify({ key, loading }, null, 2) + '\n');
+  });
   await cp(dist, staged, { recursive: true });
   await writeFile(join(staged, 'yarn.lock'), '');
   const candidate = join(scratch, 'candidate.tgz');
@@ -557,6 +579,11 @@ try {
     await check(id, () => run(id, [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', resolution, '--noEmit', fixture], consumer));
   }
   await check('package.strict-commonlib-shell-types', () => run('strict-commonlib-shell-types', [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'bundler', '--noEmit', 'commonlib-shell-types.ts'], consumer));
+  await cp(join(root, 'tests/package/commonlib-compat-types.ts'), join(consumer, 'commonlib-compat-types.ts'));
+  await check('package.strict-commonlib-compat-types', async () => {
+    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--noEmit'];
+    await run('commonlib-compat-types-bundler', [...options, '--module', 'ES2022', '--moduleResolution', 'bundler', 'commonlib-compat-types.ts'], consumer);
+  });
   await cp(join(root, 'tests/fixtures/package/commonlib-checkbox-types.ts'), join(consumer, 'commonlib-checkbox-types.ts'));
   await check('package.strict-commonlib-checkbox-types', async () => {
     const options = [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--noEmit'];
