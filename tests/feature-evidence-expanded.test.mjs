@@ -6613,7 +6613,7 @@ test('CommonLib accessibility demo assesses only the three cookie-choice scenari
   assert.equal(ledger.sources.common.revision, 'eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e');
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083', { active: 15, skipped: 0 }, 'partial']);
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.sourceScenario, item.coreIds[0], item.status]), expected.map(([scenario, id]) => [scenario, id, 'partial']));
-  assert.ok(group?.legacy[0]?.caseMappings.every(item => /Axe\/WAVE\/screen-reader/i.test(item.note)));
+  assert.ok(group?.legacy[0]?.caseMappings.every(item => /full-page default Axe.*WAVE-like and screen-reader-like/i.test(item.note)));
   assert.deepEqual(group?.gaps?.filter(gap => /remaining 12/i.test(gap)).length, 1);
   assert.ok(group?.core.every(item => contracts.browser.required.some(required => required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file)));
   assert.equal(group?.owner.acceptance, 'pending');
