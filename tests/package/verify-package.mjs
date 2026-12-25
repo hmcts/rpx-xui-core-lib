@@ -1127,7 +1127,7 @@ try {
     ['gov-select', 'gov-select-graph.mjs', ['ui-gov-select', 'ui-gov-input', 'ui-form-label', 'i18n']],
     ['locations', 'location-graph.mjs', ['reference-locations']],
     ['ref-data', 'ref-data-graph.mjs', ['reference-ref-data']],
-    ['service-messages', 'service-messages-graph.mjs', ['ui-service-messages', 'ui-feature-toggle', 'i18n']],
+    ['service-messages', 'service-messages-graph.mjs', ['ui-service-messages', 'ui-feature-toggle', 'ui-safe-html', 'i18n']],
     ['safe-html', 'safe-html-graph.mjs', ['ui-safe-html']],
     ['cookie-banner', 'cookie-banner-graph.mjs', ['ui-cookie-banner', 'ui-cookie', 'i18n']],
     ['feature-toggle', 'feature-toggle-graph.mjs', ['ui-feature-toggle']],
@@ -1268,7 +1268,7 @@ try {
     const verify = result => {
       const used = Object.values(result.metafile.outputs).flatMap(output => Object.entries(output.inputs).filter(([, value]) => value.bytesInOutput > 0).map(([input]) => input.replaceAll('\\', '/')));
       const core = used.filter(input => input.includes('/@hmcts/rpx-xui-core-lib/'));
-      assert.deepEqual(core.map(input => input.split('/').at(-1)).sort((a, b) => a.localeCompare(b)), ['hmcts-rpx-xui-core-lib-i18n.mjs', 'hmcts-rpx-xui-core-lib-terms-display.mjs']);
+      assert.deepEqual(core.map(input => input.split('/').at(-1)).sort((a, b) => a.localeCompare(b)), ['hmcts-rpx-xui-core-lib-i18n.mjs', 'hmcts-rpx-xui-core-lib-terms-display.mjs', 'hmcts-rpx-xui-core-lib-ui-safe-html.mjs']);
       assert.ok(!used.some(input => /(?:^|\/)node(?:\/|$)|^node:|@angular\/router/.test(input)));
     };
     const source = await readFile(join(consumer, 'terms-display-graph.mjs'), 'utf8');

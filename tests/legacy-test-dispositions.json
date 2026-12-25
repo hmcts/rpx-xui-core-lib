@@ -17647,7 +17647,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
-          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "runner": "Pinned CommonLib Jasmine source at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5",
           "caseInventory": {
             "active": 3,
@@ -17678,10 +17678,10 @@
             {
               "sourceScenario": "should render sanitized message HTML without executable attributes",
               "coreIds": [
-                "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup"
+                "CommonLib SafeHtml consumer wiring renders service messages and HTML terms through the shared SafeHtml directive"
               ],
               "status": "mapped",
-              "note": "Core asserts supported markup and visible text survive while script and event-handler content are removed; current link-specific behavior is covered by the separate SafeHtml and lifecycle mappings."
+              "note": "Core renders the message through the shared public SafeHtml directive and verifies executable content is removed while safe markup remains."
             }
           ]
         }
@@ -17689,11 +17689,11 @@
       "core": [
         {
           "lane": "editorUnit",
-          "id": "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup"
+          "id": "CommonLib service-message child parity renders sanitized rich text and emits the exact message object when hidden"
         },
         {
           "lane": "editorUnit",
-          "id": "CommonLib service-message child parity renders sanitized rich text and emits the exact message object when hidden"
+          "id": "CommonLib SafeHtml consumer wiring renders service messages and HTML terms through the shared SafeHtml directive"
         },
         {
           "lane": "editorUnit",
@@ -17708,9 +17708,9 @@
         "@hmcts/rpx-xui-core-lib/ui/service-messages"
       ],
       "disposition": "reuse",
-      "rationale": "The current CommonLib message child assertions are grouped here. Its standalone SafeHtml directive cases are mapped in common-safe-html-directive-parity. Additional Core allowlist and server-document tests remain supplemental behavior, not wider source parity.",
+      "rationale": "Current CommonLib renders service-message HTML through SafeHtmlDirective. Core now binds both language variants to the same directive; helper-level sanitizer tests remain supplemental.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts"
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts"
       ],
       "owner": {
         "role": "common capability maintainer and SDET",
@@ -25313,26 +25313,35 @@
     {
       "id": "common-terms-display-sanitization-contract",
       "family": "common",
-      "contract": "TermsAndConditions sanitizes HTML with Angular SecurityContext.HTML before rendering document content.",
+      "contract": "The Terms display feature module uses the shared SafeHtml directive for translated HTML documents.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
-          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
-          "sourceSpecSha256": "a637809317e0bfd0ce9d52b15db458e4b383ed777dc5441af595bbc47531651e",
+          "runner": "Pinned CommonLib Jasmine source at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "sourceSpecSha256": "e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5",
           "caseInventory": {
-            "active": 2,
+            "active": 1,
             "skipped": 0
           },
           "scenarios": [
-            "should create",
-            "should sanitize html content"
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "terms display renders sanitized HTML and excludes unsafe attributes"
+              ],
+              "status": "mapped",
+              "note": "The current source spec asserts construction only. Core browser coverage mounts TermsDisplayModule and checks the public rendered behavior."
+            }
           ]
         }
       ],
       "core": [
         {
-          "lane": "unit",
-          "id": "terms display delegates HTML sanitization with the HTML security context"
+          "lane": "editorUnit",
+          "id": "CommonLib SafeHtml consumer wiring renders service messages and HTML terms through the shared SafeHtml directive"
         },
         {
           "lane": "browser",
@@ -25346,21 +25355,23 @@
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/terms/display"
       ],
-      "disposition": "redesign",
-      "rationale": "The Core unit assertion proves the exact sanitizer context, supplied content and returned sanitized value; Chromium proves safe content renders and unsafe script markup is absent. Both active source tests map to direct Core evidence.",
+      "disposition": "reuse",
+      "rationale": "Core TermsDisplayModule imports SafeHtmlModule and binds translated HTML to the public directive. The current source unit spec only checks construction; the older sanitizer-mock assertion is no longer part of the current source inventory.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
-        "tests/terms/terms-confirmation.test.mjs",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
         "tests/browser/terms-display/terms-display.spec.mjs",
         "tests/contracts.json"
       ],
       "owner": {
-        "role": "CommonLib terms capability maintainer and SDET",
+        "role": "CommonLib Terms capability maintainer and Core security owner",
         "acceptance": "pending",
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "Current CommonLib source has no dedicated Terms HTML sanitization assertion; its unit spec checks construction only.",
+        "SafeHtml policy-owner acceptance and consuming-application acceptance remain open."
+      ]
     },
     {
       "id": "common-share-case-confirmation-empty-state",
@@ -63598,7 +63609,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
-          "runner": "Jasmine source spec at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "runner": "Pinned CommonLib Jasmine source at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5",
           "caseInventory": {
             "active": 1,
@@ -63643,7 +63654,7 @@
       "disposition": "reuse",
       "rationale": "The current source construction case initializes a plain-text document. The required Core browser test exercises the same plain renderer by setting a plain-text document on the mounted public wrapper.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts"
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts"
       ],
       "owner": {
         "role": "CommonLib terms capability maintainer and SDET",
@@ -65075,7 +65086,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts",
-          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "runner": "Pinned CommonLib Jasmine source at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7",
           "caseInventory": {
             "active": 2,
@@ -65121,7 +65132,7 @@
       "disposition": "reuse",
       "rationale": "The two pinned CommonLib source assertions now map directly to the Core SafeHtml public entry using the same fixtures. The full tag allowlist, target-blank hardening and clear/replacement tests are additional Core contracts, not extra claimed CommonLib source cases.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts"
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts"
       ],
       "owner": {
         "role": "CommonLib SafeHtml capability maintainer and Core security owner",

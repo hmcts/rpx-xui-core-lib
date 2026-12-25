@@ -1161,7 +1161,7 @@ test('CommonLib SafeHtml source cases map directly to the Core public directive'
     ['should remove unsafe html', 'CommonLib SafeHtmlDirective public parity removes unsafe HTML while keeping safe sibling text and attributes']
   ];
   assert.equal(source?.path, sourcePath);
-  assert.equal(source?.runner, 'Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81');
+  assert.equal(source?.runner, 'Pinned CommonLib Jasmine source at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
   assert.equal(source?.sourceSpecSha256, sourceHash);
   assert.deepEqual(source?.caseInventory, { active: 2, skipped: 0 });
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.coreIds[0], item.status]),
