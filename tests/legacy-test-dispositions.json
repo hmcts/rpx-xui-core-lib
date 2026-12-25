@@ -36221,7 +36221,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/fields-filter.pipe.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned Toolkit Jasmine/Karma source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "62ba60e3d75dd22774cadc47bcf82d2de2f4fa5ef249739e8bd51d553845d91f",
           "caseInventory": {
             "active": 19,
@@ -36310,8 +36310,8 @@
               "coreIds": [
                 "Read field filtering migration contract hydrates external false and zero without overwriting embedded values"
               ],
-              "status": "partial",
-              "note": "Externally owned values hydrate the correct output IDs. Entire legacy model object equality is not asserted."
+              "status": "mapped",
+              "note": "The required Core unit contract now compares the complete source-shaped two-field output: IDs, labels, OPTIONAL display context, Text field types, hydrated John/Doe values and order. It also verifies the source child definitions remain unmodified."
             },
             {
               "sourceScenario": "should filter out fields with external value empty",
