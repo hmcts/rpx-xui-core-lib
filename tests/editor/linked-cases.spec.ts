@@ -32,8 +32,19 @@ describe('LinkedCasesService migration contract', () => {
     expect(service.groupLinkedCasesByCaseType(service.caseFieldValue, 'CaseType')).toEqual({ A: ['123', '456'], B: ['789'] });
     service.casesToUnlink = ['123'];
     service.cachedFieldValues = service.caseFieldValue;
+    service.linkedCases = [{
+      caseReference: '123', reasons: [], createdDateTime: '', caseType: '', caseTypeDescription: '',
+      caseState: '', caseStateDescription: '', caseService: '', caseName: ''
+    }];
+    service.storedCaseNumber = '12345';
+    service.cameFromFinalStep = true;
+    service.hasNavigatedInJourney = true;
     service.resetLinkedCaseData();
     expect(service.caseFieldValue).toEqual([]);
+    expect(service.linkedCases).toEqual([]);
+    expect(service.storedCaseNumber).toBe('');
+    expect(service.cameFromFinalStep).toBe(false);
+    expect(service.hasNavigatedInJourney).toBe(false);
     expect(service.casesToUnlink).toEqual([]);
     expect(service.cachedFieldValues).toBeNull();
   });
