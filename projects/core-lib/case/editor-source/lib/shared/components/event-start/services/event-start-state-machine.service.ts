@@ -25,7 +25,7 @@ export class EventStartStateMachineService {
   constructor(private readonly abstractConfig: AbstractAppConfig) {}
 
   public initialiseStateMachine(context: EventStartStateMachineContext): StateMachine {
-    return new StateMachine(EVENT_STATE_MACHINE, { context });
+    return new StateMachine(EVENT_STATE_MACHINE, context);
   }
 
   public createStates(stateMachine: StateMachine): void {
