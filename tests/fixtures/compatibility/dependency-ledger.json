@@ -627,8 +627,7 @@
       ],
       "classification": "dependency",
       "selection": "3.0.2",
-      "corePackageSelection": "5.0.0",
-      "decision": "Core owns FSM 5.0.0; Toolkit retains its independent FSM ^3.0.2 dependency and can resolve that nested source dependency separately"
+      "decision": "Current Core and Toolkit source use the compatible FSM 3.0.2 cohort; keep a separate Core version only after packed consumer proof establishes constructor identity and runtime compatibility"
     },
     {
       "name": "@golevelup/ts-jest",

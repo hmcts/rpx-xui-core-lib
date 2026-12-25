@@ -454,26 +454,31 @@ test('the complete prospective manifest classifies each required module without 
   validateManifest(manifest, ledger);
 });
 
-test('Core-owned dependency versions can differ from a legacy source dependency selection', () => {
+test('Current Core shares Toolkit FSM 3 and allows an explicit Core-owned version override', () => {
   const prospective = fixture('prospective-package.json');
   const dependencyLedger = fixture('dependency-ledger.json');
   const fsm = dependencyLedger.modules.find((entry) => entry.name === '@edium/fsm');
   assert.equal(fsm.selection, '3.0.2');
-  assert.equal(fsm.corePackageSelection, '5.0.0');
-  assert.equal(prospective.dependencies['@edium/fsm'], '5.0.0');
+  assert.equal(prospective.dependencies['@edium/fsm'], '3.0.2');
   assert.doesNotThrow(() => compatibility.validateManifest(prospective, dependencyLedger));
 
-  const unsupported = structuredClone(dependencyLedger);
+  const separatelyProvenCore = structuredClone(dependencyLedger);
+  separatelyProvenCore.modules.find((entry) => entry.name === '@edium/fsm').corePackageSelection = '5.0.0';
+  const separateProspective = structuredClone(prospective);
+  separateProspective.dependencies['@edium/fsm'] = '5.0.0';
+  assert.doesNotThrow(() => compatibility.validateManifest(separateProspective, separatelyProvenCore));
+
+  const unsupported = structuredClone(separatelyProvenCore);
   delete unsupported.modules.find((entry) => entry.name === '@edium/fsm').corePackageSelection;
-  assert.throws(() => compatibility.validateManifest(prospective, unsupported), /Unclassified or missing provider: @edium\/fsm/);
+  assert.throws(() => compatibility.validateManifest(separateProspective, unsupported), /Unclassified or missing provider: @edium\/fsm/);
 
-  const wrongCoreVersion = structuredClone(prospective);
+  const wrongCoreVersion = structuredClone(separateProspective);
   wrongCoreVersion.dependencies['@edium/fsm'] = '3.0.2';
-  assert.throws(() => compatibility.validateManifest(wrongCoreVersion, dependencyLedger), /Unclassified or missing provider: @edium\/fsm/);
+  assert.throws(() => compatibility.validateManifest(wrongCoreVersion, separatelyProvenCore), /Unclassified or missing provider: @edium\/fsm/);
 
-  const wrongSourceSelection = structuredClone(dependencyLedger);
+  const wrongSourceSelection = structuredClone(separatelyProvenCore);
   wrongSourceSelection.modules.find((entry) => entry.name === '@edium/fsm').selection = '5.0.0';
-  assert.throws(() => compatibility.validateManifest(prospective, wrongSourceSelection), /Source dependency selection.*@edium\/fsm|Source dependency selection.*Toolkit/);
+  assert.throws(() => compatibility.validateManifest(separateProspective, wrongSourceSelection), /Source dependency selection.*@edium\/fsm|Source dependency selection.*Toolkit/);
 });
 
 test('CI scratch installs create a baseline lock, update a seeded candidate lock and replay both immutably offline', (t) => {
