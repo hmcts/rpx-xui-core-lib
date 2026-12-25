@@ -78,6 +78,28 @@ describe('Linked cases table migration contract', () => {
     });
     expect(linkedCasesService.getCaseName).toHaveBeenCalledOnce();
     expect(component.mapResponse({ case_id: 'not-linked', case_type: {}, state: {} })).toBeUndefined();
+
+    linkedCasesService.getCaseName.mockReturnValue('case name');
+    component.caseField = { id: 'caseLinks', value: [{ id: 'source-case', value: {
+      CaseReference: '1682374819203471',
+      ReasonForLink: [{ id: 'ffea83f4-3ec1-4be6-b530-e0b0b2a239aa', value: {
+        Reason: 'CLRC001', OtherDescription: 'testing'
+      } }]
+    } }] } as unknown as CaseField;
+    expect(component.mapResponse({
+      case_id: '1682374819203471',
+      case_type: { name: 'Benefit_Xui', description: 'some case_type description', jurisdiction: {
+        description: 'some jurisdiction description'
+      } },
+      state: { name: 'state name' }
+    })).toEqual({
+      caseReference: '1682374819203471', caseName: 'case name', caseType: 'Benefit_Xui',
+      caseTypeDescription: 'some case_type description', service: 'some jurisdiction description',
+      state: 'state name', stateDescription: '',
+      reasons: [{ id: 'ffea83f4-3ec1-4be6-b530-e0b0b2a239aa', value: {
+        Reason: 'CLRC001', OtherDescription: 'testing'
+      } }]
+    });
   });
 
   it('sorts known reason codes and classifies unknown reasons as ordinary links', () => {
