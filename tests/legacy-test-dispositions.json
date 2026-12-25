@@ -64894,10 +64894,11 @@
               "sourceLine": 49,
               "coreIds": [
                 "Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure",
-                "hides Change folder for a read-only document"
+                "hides Change folder for a read-only document",
+                "shows an untyped move failure then withholds Change folder on the read-only route"
               ],
               "status": "partial",
-              "note": "The focused Chromium fixture opens Change folder for an authorized reader, selects Wines and asserts the exact category update call, generic alert and document still in Beers. It uses the pinned Toolkit mock shape, an untyped {status: 503}. The message-only control keeps the same update call and fails at the alert assertion. The existing Core read-only browser fixture supplies update=false and proves the action is absent, without replaying the two Toolkit launcher routes. A typed Core HttpErrorResponse with status 503 has a distinct message, and the full consumer journey remains open."
+              "note": "The focused Chromium fixture opens Change folder for an authorized reader, selects Wines and asserts the exact category update call, generic alert and document still in Beers. It uses the pinned Toolkit mock shape, an untyped {status: 503}. The message-only control keeps the same update call and fails at the alert assertion. A combined Core browser fixture now renders the untyped failure, keeps the document in Beers, then navigates to a read-only route where Change folder is absent. This still uses a synthetic Core host rather than the Toolkit launcher or an adopted consumer application; a typed Core HttpErrorResponse with status 503 has a distinct message."
             }
           ]
         }
@@ -64928,6 +64929,14 @@
           "id": {
             "projectName": "chromium",
             "title": "hides Change folder for a read-only document",
+            "file": "tests/editor/file-view-read.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "shows an untyped move failure then withholds Change folder on the read-only route",
             "file": "tests/editor/file-view-read.spec.mjs"
           }
         }

@@ -177,6 +177,9 @@ export async function createFileViewReadHost(): Promise<void> {
       ? throwError(() => new Error('categories unavailable'))
       : of(state === 'empty' ? new CategoriesAndDocuments() : readDocuments()),
     updateDocumentCategory: (caseId: string, caseVersion: number, attributePath: string, newCategory: string) => {
+      if (state === 'move-untyped-failure') {
+        return throwError(() => ({ status: 503 }));
+      }
       if (state === 'move-conflict') {
         return throwError(() => new HttpErrorResponse({ status: 409 }));
       }
