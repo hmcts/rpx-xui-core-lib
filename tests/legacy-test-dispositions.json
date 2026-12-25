@@ -33,7 +33,7 @@
         {
           "path": "e2e/accessibility/demo.spec.ts",
           "disposition": "partial",
-          "rationale": "Three cookie-choice scenarios are cross-referenced to existing Core cookie-banner contracts. Core evidence does not reproduce the source full-page Axe/WAVE/screen-reader checks; the remaining 12 scenarios are unassessed.",
+          "rationale": "Three cookie-choice scenarios are cross-referenced to Core cookie-banner contracts with full-page default Axe before and after a persisted choice. Source WAVE-like and screen-reader-like checks and the exact demo shell remain unverified; the remaining 12 scenarios are unassessed.",
           "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
           "caseInventory": {
             "active": 15,
@@ -15807,10 +15807,10 @@
               "sourceScenario": "should clear the field if the user searches for a judicial user but makes no selection",
               "sourceLine": 457,
               "coreIds": [
-                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+                "Judicial writer real control lifecycle clears unselected judicial text even when a named option is visible"
               ],
-              "status": "partial",
-              "note": "A real Tab clears unmatched text without making a selection. This sequence uses an empty result list, while Toolkit blurs with a named result still in the list."
+              "status": "mapped",
+              "note": "A real rendered autocomplete displays a named judicial option, then Tab closes it without selection. Core asserts the text and control clear while the safe sibling and null identity payload remain intact."
             },
             {
               "sourceScenario": "should defer clearing an unselected value until the autocomplete closes",
@@ -15869,6 +15869,10 @@
         {
           "lane": "editorUnit",
           "id": "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle clears unselected judicial text even when a named option is visible"
         },
         {
           "lane": "editorUnit",
@@ -36658,8 +36662,8 @@
               "coreIds": [
                 "CYA label filtering removes label fields from complex values and nested collections"
               ],
-              "status": "partial",
-              "note": "Core removes a nested complex label and preserves the text sibling. The pinned input also mixes top-level labels."
+              "status": "mapped",
+              "note": "The source case asserts nested Complex Label children are removed and non-Label children remain. It does not assert root Label identity; that behavior is mapped from the separate source case below."
             },
             {
               "sourceScenario": "should not filter out the label",
@@ -48026,6 +48030,38 @@
             "title": "opens a selected PDF in the media viewer and exposes its document actions",
             "file": "tests/editor/case-file-media.spec.mjs"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "shows a rendered error when the deferred Media Viewer chunk cannot load",
+            "file": "tests/editor/case-file-media.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle does not load or create Media Viewer before a document is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle loads Media Viewer on selection and preserves every viewer input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle shows an import failure and retries on a later document selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle ignores a stale viewer import after a newer document selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle ignores a pending viewer import when the reader is destroyed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle keeps HTML documents on the direct new-tab path without loading Media Viewer"
         }
       ],
       "entryPoints": [
@@ -48256,7 +48292,8 @@
         }
       ],
       "gaps": [
-        "Toolkit unknown-status coverage only exercises the generic fallback at 500; Core also tests 418 as additive behavior, not a source parity claim."
+        "Toolkit unknown-status coverage only exercises the generic fallback at 500; Core also tests 418 as additive behavior, not a source parity claim.",
+        "The Toolkit component suite does not exercise lazy-import rejection/retry, out-of-order selection completion or destruction during import; Core covers these as additive lifecycle safeguards, not additional source-test parity."
       ]
     },
     {
@@ -49556,7 +49593,8 @@
               "sourceScenario": "should be mapped the linked cases",
               "coreIds": [
                 "LinkedCasesService migration contract builds the exact multi-case search query and maps jurisdiction, case type and state lookups",
-                "LinkedCasesService migration contract loads grouped search results into linked and initial values and records API failure"
+                "LinkedCasesService migration contract loads grouped search results into linked and initial values and records API failure",
+                "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
               ],
               "coreDrivers": [],
               "status": "partial",
@@ -49565,20 +49603,20 @@
             {
               "sourceScenario": "should return case name",
               "coreIds": [
-                "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+                "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The required Core service test returns a case name from the public CaseView tabs, including the source's named-case behavior."
             },
             {
               "sourceScenario": "should return case name as case name missing",
               "coreIds": [
-                "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+                "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The same required Core service test checks the exact `Case name missing` result when the CaseView has no tabs."
             },
             {
               "sourceScenario": "should reset linked case data",
@@ -49586,8 +49624,8 @@
                 "LinkedCasesService migration contract groups case references and resets journey state"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The required Core service test now seeds and clears the source's case field, linked cases, stored case number, final-step flag and navigation flag."
             }
           ]
         },
@@ -49770,6 +49808,10 @@
         {
           "lane": "editorUnit",
           "id": "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
         },
         {
           "lane": "editorUnit",
@@ -51580,11 +51622,11 @@
             },
             {
               "sourceScenario": "should set loadingAddresses to false when address service returns an error",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure"
               ],
-              "note": "The Core test checks the same generic Service error condition, loading reset, structured error and postcode exclusion. A new no-console.log assertion is awaiting focused browser proof before this source case is marked mapped. Neither fixture proves redaction of arbitrary postcode-bearing service errors."
+              "note": "The Core test checks the source-shaped generic Service error, loading reset, structured error, no console.log call and postcode exclusion. Neither fixture proves redaction of arbitrary postcode-bearing service errors."
             },
             {
               "sourceScenario": "should not set loadingAddresses to true when postcode is missing",
@@ -51704,7 +51746,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The Core test mounts the shipped address writer through the real palette and asserts rendered controls and lookup lifecycle with controlled responses. Source scenario mappings are assertion-level; error-detail redaction remains partial because the pinned generic error fixture does not exercise postcode-bearing error details.",
+      "rationale": "The Core test mounts the shipped address writer through the real palette and asserts rendered controls and lookup lifecycle with controlled responses. The source-shaped generic failure case is directly mapped; neither source nor Core fixture establishes redaction of arbitrary postcode-bearing service error details.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/address/write-address-field.component.spec.ts",
         "tests/editor/address-writer-controls.spec.ts",
@@ -55837,7 +55879,7 @@
       "legacy": [
         {
           "path": "e2e/accessibility/demo.spec.ts",
-          "runner": "Pinned CommonLib Playwright accessibility suite at revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Pinned CommonLib Playwright accessibility suite at revision 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
           "caseInventory": {
             "active": 15,
@@ -55855,7 +55897,7 @@
                 "cookie consent banner has a translated accessible name and a working details link"
               ],
               "status": "partial",
-              "note": "Core covers the consent or visible-choice behavior. The source full-page Axe/WAVE/screen-reader checks are not reproduced by this Core case."
+              "note": "Core checks the initial choice banner with full-page default Axe. The source WAVE-like and screen-reader-like audit outcomes and exact demo shell remain unverified."
             },
             {
               "sourceScenario": "cookies — accept persisted after reload",
@@ -55863,7 +55905,7 @@
                 "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
               ],
               "status": "partial",
-              "note": "Core covers the consent or visible-choice behavior. The source full-page Axe/WAVE/screen-reader checks are not reproduced by this Core case."
+              "note": "Core checks accepted consent after reload with full-page default Axe. The source WAVE-like and screen-reader-like audit outcomes and exact demo shell remain unverified."
             },
             {
               "sourceScenario": "cookies — reject persisted after reload",
@@ -55871,7 +55913,7 @@
                 "rejecting analytics consent persists false and does not enable Dynatrace"
               ],
               "status": "partial",
-              "note": "Core covers the consent or visible-choice behavior. The source full-page Axe/WAVE/screen-reader checks are not reproduced by this Core case."
+              "note": "Core checks rejected consent after reload with full-page default Axe. The source WAVE-like and screen-reader-like audit outcomes and exact demo shell remain unverified."
             }
           ]
         }
@@ -55906,9 +55948,10 @@
         "@hmcts/rpx-xui-core-lib/ui/cookie-banner"
       ],
       "disposition": "reuse",
-      "rationale": "Only the three cookie-choice scenarios from demo.spec.ts are assessed. Existing Core browser contracts cover consent and choice behavior, while source accessibility scanner checks remain unproven; the other 12 source scenarios remain unassessed.",
+      "rationale": "Only the three cookie-choice scenarios from demo.spec.ts are assessed. Core browser contracts cover consent, persisted choice and full-page default Axe in the synthetic CommonLib-mode gallery. Source WAVE-like and screen-reader-like checks and the exact demo shell remain unverified; the other 12 source scenarios remain unassessed.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/accessibility/demo.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/accessibility/demo.spec.ts",
+        "apps/test-host/cookie-banner.ts",
         "tests/browser/cookie-banner/cookie-banner.spec.mjs",
         "tests/contracts.json"
       ],
@@ -65675,7 +65718,28 @@
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
           "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "scenarios": [
+            "should display group-dropdown",
             "line 677: should return filtered skills sorted alphabetically, if service is passed (multiple selected services)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should display group-dropdown",
+              "sourceLine": 659,
+              "status": "partial",
+              "coreIds": [
+                "advanced filter grouped skills include every selected service"
+              ],
+              "note": "Core renders and applies grouped skills, but this contract does not assert the source fixture's exact filterSkillsByServices(null) sortedGroupOptions array."
+            },
+            {
+              "sourceScenario": "line 677: should return filtered skills sorted alphabetically, if service is passed (multiple selected services)",
+              "sourceLine": 677,
+              "status": "mapped",
+              "coreIds": [
+                "advanced filter grouped skills include every selected service"
+              ],
+              "note": "The rendered Core contract selects both services, checks the sorted groups and their options, then applies a skill from the second group."
+            }
           ]
         }
       ],
@@ -65822,16 +65886,21 @@
             {
               "sourceScenario": "should call the inputchanged function and set isSelectedService",
               "sourceLine": 564,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Generic Filter location input requires a service and clears its warning after selection"
+                "Generic Filter location input requires a service and clears its warning after selection",
+                "location input marks a service missing when none is selected"
               ],
-              "note": "The rendered Core Staff Admin journey types into the location input before selecting a service and requires the visible service warning, then selects a service and requires the warning to clear. The source's internal indicator state is not directly asserted, so the exact source assertion remains partial; application adoption is separate."
+              "note": "The Core unit contract calls inputChanged with the source's user-location field and no selected services, then asserts the selected-service indicator becomes true. The rendered journey also proves the visible warning and its clearing after service selection; application adoption is separate."
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "unit",
+          "id": "location input marks a service missing when none is selected"
+        },
         {
           "lane": "browser",
           "id": {
@@ -65844,10 +65913,11 @@
         "@hmcts/rpx-xui-core-lib/ui/generic-filter"
       ],
       "disposition": "redesign",
-      "rationale": "The source checks the indicator property directly; the Core browser contract checks the public warning after a real location-input event with no service, then verifies that adding a service clears it. Internal-state equivalence and consumer adoption remain open.",
+      "rationale": "The source's indicator transition is asserted directly through the Core component, and the browser contract checks the public warning after a real location-input event with no service, then verifies that adding a service clears it. Consumer adoption remains separate.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts#L564-L580",
         "projects/core-lib/ui/generic-filter/generic-filter.component.ts",
+        "tests/generic-filter/generic-filter.test.mjs",
         "tests/browser/generic-filter/generic-filter.spec.mjs",
         "tests/contracts.json"
       ],
@@ -65857,9 +65927,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "No Core test currently asserts this internal selected-service state transition."
-      ]
+      "gaps": []
     },
     {
       "id": "common-generic-filter-reset-callback-teardown",

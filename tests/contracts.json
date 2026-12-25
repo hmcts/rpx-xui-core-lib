@@ -263,6 +263,7 @@
       "Reset still empties the work-type form array even when a work-type default is configured",
       "copyFields may return a replacement FormGroup used for Apply and edits",
       "conditional fields toggle disabled state, required validators, location reset and radio activation",
+      "location input marks a service missing when none is selected",
       "person input activates the specific-person radio choice",
       "All locations can be applied without a selection and search restores location validation",
       "nested skill checkbox selection maps back to keys and keeps the selected groups",
@@ -3807,6 +3808,7 @@
       "package.cookie-banner-behavior",
       "package.cookie-banner-graph",
       "package.editor-source-case-viewer-api-and-loading",
+      "package.file-view-read-lazy-media-viewer",
       "package.editor-tabs-selective-entry",
       "package.toolkit-shell-types",
       "package.toolkit-shell-selective-entry-graphs",
@@ -3815,6 +3817,8 @@
       "package.gov-controls-types",
       "package.gov-controls-graphs",
       "package.commonlib-shell-selective-entries",
+      "package.commonlib-aggregate-entry",
+      "package.strict-commonlib-compat-types",
       "package.strict-commonlib-shell-types",
       "package.commonlib-checkbox-graphs",
       "package.commonlib-checkbox-identity",
@@ -5011,6 +5015,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "shows a rendered error when the deferred Media Viewer chunk cannot load",
+        "file": "tests/editor/case-file-media.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "shows WaysToPay empty-state guidance without actions after an empty payment groups response",
         "file": "tests/editor/runner.spec.mjs"
       },
@@ -5929,6 +5938,7 @@
       "Judicial writer real control lifecycle registers optional auxiliary validation without changing case keys or a safe sibling",
       "Judicial writer real control lifecycle uses the base case type and service-name fallback before selecting actual identity data",
       "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search",
+      "Judicial writer real control lifecycle clears unselected judicial text even when a named option is visible",
       "Judicial writer real control lifecycle replaces both serialized identities when a second real autocomplete option is selected",
       "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete",
       "Judicial writer real control lifecycle hydrates a saved personal code only once and displays its real name without replacing host identity data",
@@ -8210,7 +8220,13 @@
       "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached",
       "Angular 22 Core DateTimePicker rendered contracts uses the Material selected-date token for primary picker controls",
       "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds",
-      "Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView"
+      "Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView",
+      "Migrated case-file reader lifecycle does not load or create Media Viewer before a document is selected",
+      "Migrated case-file reader lifecycle loads Media Viewer on selection and preserves every viewer input",
+      "Migrated case-file reader lifecycle shows an import failure and retries on a later document selection",
+      "Migrated case-file reader lifecycle ignores a stale viewer import after a newer document selection",
+      "Migrated case-file reader lifecycle ignores a pending viewer import when the reader is destroyed",
+      "Migrated case-file reader lifecycle keeps HTML documents on the direct new-tab path without loading Media Viewer"
     ]
   },
   "cookieBannerUnit": {
