@@ -599,6 +599,21 @@ describe('Read field filtering migration contract', () => {
       ['populated', 'embedded'], ['boolean', false], ['number', 0], ['name', 'Ada']
     ]);
     expect(children.slice(1).every(({ value }) => value === undefined)).toBe(true);
+
+    const sourceChildren = [
+      { id: 'PersonFirstName', label: 'First name', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' } },
+      { id: 'PersonLastName', label: 'Last name', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' } }
+    ] as CaseField[];
+    const sourceParent = {
+      id: 'Applicant', label: 'Applicant', display_context: 'OPTIONAL',
+      field_type: { id: 'ApplicantType', type: 'Complex', complex_fields: sourceChildren },
+      value: { PersonFirstName: 'John', PersonLastName: 'Doe' }
+    } as CaseField;
+    expect(new FieldsFilterPipe().transform(sourceParent)).toEqual([
+      { id: 'PersonFirstName', label: 'First name', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' }, value: 'John' },
+      { id: 'PersonLastName', label: 'Last name', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' }, value: 'Doe' }
+    ]);
+    expect(sourceChildren.every(child => child.value === undefined)).toBe(true);
   });
 
   it('keeps nested populated data in the general field filter', () => {

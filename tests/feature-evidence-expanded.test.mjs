@@ -4684,6 +4684,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     ['should interpolate child field labels from top-level form values', 'Complex field form binding interpolates dotted child labels from the top-level form in the complex table'],
     ['should show child fields based on show conditions', 'Complex field form binding shows complex date children using their parent scoped show conditions'],
     ['should not filter out the label', 'CYA label filtering keeps a root Label field while filtering Label children from complex values'],
+    ['should return fields with external value as fields with embedded value', 'Read field filtering migration contract hydrates external false and zero without overwriting embedded values'],
     ['should return blank array if we sent blank array for complex field type', 'Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list'],
     ['retains Label fields with a label when keepEmpty is true', 'Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested'],
     ['should NOT filter out Complex which has a great-grand-child with value', 'Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild'],
@@ -4702,7 +4703,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
   assert.deepEqual([nestedLabels?.status, nestedLabels?.coreIds], ['mapped', [
     'CYA label filtering removes label fields from complex values and nested collections'
   ]]);
-  assert.deepEqual(counts, { mapped: 93, partial: 6, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 94, partial: 5, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
