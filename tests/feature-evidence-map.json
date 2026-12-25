@@ -7302,7 +7302,13 @@
           "Case-file overlay menu migration contracts runs the selected action, closes and emits false",
           "Case-file overlay menu migration contracts closeOverlay closes and emits false",
           "Case-file overlay menu migration contracts opens from the closed state when the trigger is activated",
-          "Case-file overlay menu migration contracts closes from the open state when the trigger is activated"
+          "Case-file overlay menu migration contracts closes from the open state when the trigger is activated",
+          "Migrated case-file reader lifecycle does not load or create Media Viewer before a document is selected",
+          "Migrated case-file reader lifecycle loads Media Viewer on selection and preserves every viewer input",
+          "Migrated case-file reader lifecycle shows an import failure and retries on a later document selection",
+          "Migrated case-file reader lifecycle ignores a stale viewer import after a newer document selection",
+          "Migrated case-file reader lifecycle ignores a pending viewer import when the reader is destroyed",
+          "Migrated case-file reader lifecycle keeps HTML documents on the direct new-tab path without loading Media Viewer"
         ],
         "editorDrivers": [
           {
@@ -7360,6 +7366,11 @@
           {
             "projectName": "chromium",
             "title": "opens a selected PDF in the media viewer and exposes its document actions",
+            "file": "tests/editor/case-file-media.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "shows a rendered error when the deferred Media Viewer chunk cannot load",
             "file": "tests/editor/case-file-media.spec.mjs"
           }
         ]
