@@ -33,7 +33,7 @@
         {
           "path": "e2e/accessibility/demo.spec.ts",
           "disposition": "partial",
-          "rationale": "Three cookie-choice scenarios are cross-referenced to existing Core cookie-banner contracts. Core evidence does not reproduce the source full-page Axe/WAVE/screen-reader checks; the remaining 12 scenarios are unassessed.",
+          "rationale": "Three cookie-choice scenarios are cross-referenced to Core cookie-banner contracts with full-page default Axe before and after a persisted choice. Source WAVE-like and screen-reader-like checks and the exact demo shell remain unverified; the remaining 12 scenarios are unassessed.",
           "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
           "caseInventory": {
             "active": 15,
@@ -55842,7 +55842,7 @@
       "legacy": [
         {
           "path": "e2e/accessibility/demo.spec.ts",
-          "runner": "Pinned CommonLib Playwright accessibility suite at revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Pinned CommonLib Playwright accessibility suite at revision 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
           "caseInventory": {
             "active": 15,
@@ -55860,7 +55860,7 @@
                 "cookie consent banner has a translated accessible name and a working details link"
               ],
               "status": "partial",
-              "note": "Core covers the consent or visible-choice behavior. The source full-page Axe/WAVE/screen-reader checks are not reproduced by this Core case."
+              "note": "Core checks the initial choice banner with full-page default Axe. The source WAVE-like and screen-reader-like audit outcomes and exact demo shell remain unverified."
             },
             {
               "sourceScenario": "cookies — accept persisted after reload",
@@ -55868,7 +55868,7 @@
                 "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
               ],
               "status": "partial",
-              "note": "Core covers the consent or visible-choice behavior. The source full-page Axe/WAVE/screen-reader checks are not reproduced by this Core case."
+              "note": "Core checks accepted consent after reload with full-page default Axe. The source WAVE-like and screen-reader-like audit outcomes and exact demo shell remain unverified."
             },
             {
               "sourceScenario": "cookies — reject persisted after reload",
@@ -55876,7 +55876,7 @@
                 "rejecting analytics consent persists false and does not enable Dynatrace"
               ],
               "status": "partial",
-              "note": "Core covers the consent or visible-choice behavior. The source full-page Axe/WAVE/screen-reader checks are not reproduced by this Core case."
+              "note": "Core checks rejected consent after reload with full-page default Axe. The source WAVE-like and screen-reader-like audit outcomes and exact demo shell remain unverified."
             }
           ]
         }
@@ -55911,9 +55911,10 @@
         "@hmcts/rpx-xui-core-lib/ui/cookie-banner"
       ],
       "disposition": "reuse",
-      "rationale": "Only the three cookie-choice scenarios from demo.spec.ts are assessed. Existing Core browser contracts cover consent and choice behavior, while source accessibility scanner checks remain unproven; the other 12 source scenarios remain unassessed.",
+      "rationale": "Only the three cookie-choice scenarios from demo.spec.ts are assessed. Core browser contracts cover consent, persisted choice and full-page default Axe in the synthetic CommonLib-mode gallery. Source WAVE-like and screen-reader-like checks and the exact demo shell remain unverified; the other 12 source scenarios remain unassessed.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/accessibility/demo.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/accessibility/demo.spec.ts",
+        "apps/test-host/cookie-banner.ts",
         "tests/browser/cookie-banner/cookie-banner.spec.mjs",
         "tests/contracts.json"
       ],

@@ -8,6 +8,7 @@ import { CookieBannerModule } from '@hmcts/rpx-xui-core-lib/ui/cookie-banner';
   selector: 'core-cookie-banner-host',
   imports: [CookieBannerModule, RouterOutlet],
   template: `<main>
+    <h1>{{ appName }} cookie preferences</h1>
     <button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
     <xuilib-cookie-banner
       [identifier]="identifier"
