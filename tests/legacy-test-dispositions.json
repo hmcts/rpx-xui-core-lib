@@ -49249,7 +49249,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-to-table.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "631d20dd778cc5eec3c9d52cb279891d5cf8b284e9af43339856ee712c2cd9da",
           "caseInventory": {
             "active": 9,
@@ -49282,45 +49282,47 @@
               "coreIds": [
                 "Linked cases table migration contract loads each outgoing case reference and retains both rendered rows"
               ],
-              "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "coreDrivers": [
+                "linked-case reader renders multiple outgoing and incoming rows from separate lookups"
+              ],
+              "status": "mapped",
+              "note": "The Toolkit spy checks two search wrapper calls. Core instead checks two distinct outgoing case-view requests and both resulting rows in its unit and rendered contracts; the wrapper call shape is an implementation detail."
             },
             {
               "sourceScenario": "should has lead case or consolidated return correct value",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases table migration contract sorts known reason codes and classifies unknown reasons as ordinary links"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract directly checks true for CLRC015 and CLRC016 and false for an unrelated reason code."
             },
             {
               "sourceScenario": "should get case reference link return ",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases table migration contract maps linked case fields to short references, names, service and state details"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract directly checks getCaseRefereneLink returns the final four reference digits."
             },
             {
               "sourceScenario": "should get sort order based on reason code",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases table migration contract sorts known reason codes and classifies unknown reasons as ordinary links"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract directly checks CLRC016=1, CLRC015=2 and unknown=3."
             },
             {
               "sourceScenario": "should map api response",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases table migration contract maps linked case fields to short references, names, service and state details"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract now checks the source-shaped full response, including case name, service and state fields, empty state description and the reason ID/value."
             },
             {
               "sourceScenario": "should render linkedcases top table",
@@ -49385,7 +49387,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/unlink-cases/unlink-cases.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "89bac82df84caba65fdcebbbc0ea389efba1da0f2df2c613692e63f5d974ea27",
           "caseInventory": {
             "active": 11,
@@ -49463,29 +49465,29 @@
             {
               "sourceScenario": "should call onNext method when next is called",
               "coreIds": [
-                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+                "Unlink case migration contract requires an unlink selection before continuing and clears the error after selecting a case"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core rendered Next action reaches the unlink continuation handler and checks the blocked and advancing states; the Toolkit case only spies on onNext being called."
             },
             {
               "sourceScenario": "should call super next method when errorMessages length is 0",
               "coreIds": [
-                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+                "Unlink case migration contract requires an unlink selection before continuing and clears the error after selecting a case"
               ],
               "coreDrivers": [],
               "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "note": "Core checks the public Next outcome after a valid selection, but neither this Core contract nor the pinned Toolkit self-spy directly proves a superclass method call."
             },
             {
               "sourceScenario": "should not call super next method when errorMessages length is not 0",
               "coreIds": [
-                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+                "Unlink case migration contract requires an unlink selection before continuing and clears the error after selecting a case"
               ],
               "coreDrivers": [],
               "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "note": "Core checks that Next stays blocked with a visible error, but the pinned Toolkit spy only counts its own next call and does not prove superclass suppression."
             },
             {
               "sourceScenario": "should not set the journeyPageNumber if the linkedCasePage is not less than the journeyPageNumber",
@@ -49509,7 +49511,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/read-linked-cases-field.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "6c2d819b548aa43c4541f83cfe092e4ffa1b54904fc9c192844249cdd2291ba5",
           "caseInventory": {
             "active": 2,
@@ -49527,17 +49529,18 @@
                 "Linked cases from read table migration contract retries linked-case and reason-code requests without navigating to the same URL"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract checks the refdata request and its recovered reason-code values in the mounted read field; the Toolkit case asserts only that getRefData is called."
             },
             {
               "sourceScenario": "should trigger failure handler errors",
               "coreIds": [
-                "Linked cases from read table migration contract retries linked-case and reason-code requests without navigating to the same URL"
+                "Linked cases from read table migration contract retries linked-case and reason-code requests without navigating to the same URL",
+                "Linked cases display migration contract keeps incoming and outgoing lookup failures separate"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contracts check refdata failure, both direction-specific server flags and the backend error ID; the second contract proves incoming and outgoing failure isolation."
             }
           ]
         },
@@ -49775,6 +49778,18 @@
         {
           "lane": "editorUnit",
           "id": "Linked cases table migration contract loads each outgoing case reference and retains both rendered rows"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases table migration contract maps linked case fields to short references, names, service and state details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases table migration contract sorts known reason codes and classifies unknown reasons as ordinary links"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases display migration contract keeps incoming and outgoing lookup failures separate"
         },
         {
           "lane": "editorDrivers",
