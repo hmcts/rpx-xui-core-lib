@@ -6330,6 +6330,7 @@ test('Toolkit Case file maps pinned dispatch, folder expansion, HTML handoff and
   const html = { ...core, title: 'opens an HTML case-file document directly without mounting Media Viewer' };
   const move = 'Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure';
   const readOnly = { ...core, title: 'hides Change folder for a read-only document' };
+  const combined = { ...core, title: 'shows an untyped move failure then withholds Change folder on the read-only route' };
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const current = toolkit.sourceOverlays.find(item => item.revision === revision);
 
@@ -6347,7 +6348,7 @@ test('Toolkit Case file maps pinned dispatch, folder expansion, HTML handoff and
     [`Pinned Toolkit Playwright source at ${folderRevision}`, folderHash, folderInventory, [folderScenario, htmlScenario, moveScenario]]);
   assert.deepEqual(folder.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
     [[folderScenario, 28, 'mapped', [core.title]], [htmlScenario, 38, 'mapped', [html.title]],
-      [moveScenario, 49, 'partial', [move, readOnly.title]]]);
+      [moveScenario, 49, 'partial', [move, readOnly.title, combined.title]]]);
   assert.match(folder.caseMappings[0].note, /collapsed.*expands.*reveals the document through both public wrappers/);
   assert.match(folder.caseMappings[0].note, /route-ID forwarding and live HTTP remain unproven/);
   assert.match(folder.caseMappings[1].note, /exact same-origin fixture URL.*zero rendered Media Viewer hosts/);
@@ -6355,7 +6356,7 @@ test('Toolkit Case file maps pinned dispatch, folder expansion, HTML handoff and
   assert.match(folder.caseMappings[1].note, /popup navigation, external document URLs and live HTTP remain unverified/);
   assert.ok(group.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L38-L46'));
   assert.match(folder.caseMappings[2].note, /untyped \{status: 503\}/);
-  assert.match(folder.caseMappings[2].note, /update=false.*action is absent/);
+  assert.match(folder.caseMappings[2].note, /combined Core browser fixture.*read-only route.*Change folder is absent/);
   assert.match(folder.caseMappings[2].note, /typed Core HttpErrorResponse with status 503 has a distinct message/);
   assert.ok(group.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L49-L67'));
   assert.ok(group.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/mocks/case-file-service.mock.ts#L46-L48'));
@@ -6363,13 +6364,14 @@ test('Toolkit Case file maps pinned dispatch, folder expansion, HTML handoff and
     { lane: 'editorDrivers', id: core },
     { lane: 'editorDrivers', id: html },
     { lane: 'editorUnit', id: move },
-    { lane: 'editorDrivers', id: readOnly }
+    { lane: 'editorDrivers', id: readOnly },
+    { lane: 'editorDrivers', id: combined }
   ]);
   const feature = mapping.features.find(item => item.feature === 'Case editor: migrated case-file folders');
   for (const ids of [inventory.editorUnit.required, requiredSpecs, feature?.contracts.editorUnit]) {
     assert.equal(ids?.filter(item => item === move).length, 1);
   }
-  for (const contract of [core, html, readOnly]) {
+  for (const contract of [core, html, readOnly, combined]) {
     assert.deepEqual(inventory.editorDrivers.required.filter(item => item.title === contract.title), [contract]);
     assert.deepEqual(feature?.contracts.editorDrivers.filter(item => item.title === contract.title),
       [{ projectName: contract.projectName, title: contract.title }]);

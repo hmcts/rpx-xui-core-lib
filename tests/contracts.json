@@ -4411,6 +4411,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "shows an untyped move failure then withholds Change folder on the read-only route",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "renders the service error page when case-file categories cannot be loaded",
         "file": "tests/editor/file-view-read.spec.mjs"
       },

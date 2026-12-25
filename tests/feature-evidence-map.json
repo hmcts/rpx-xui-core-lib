@@ -7359,6 +7359,10 @@
           },
           {
             "projectName": "chromium",
+            "title": "shows an untyped move failure then withholds Change folder on the read-only route"
+          },
+          {
+            "projectName": "chromium",
             "title": "opens a selected PDF in the media viewer and exposes its document actions",
             "file": "tests/editor/case-file-media.spec.mjs"
           }

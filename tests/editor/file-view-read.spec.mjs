@@ -193,6 +193,27 @@ test('hides Change folder for a read-only document', async ({ page }) => {
   await expect(page.getByText('Change folder', { exact: true })).toHaveCount(0);
 });
 
+test('shows an untyped move failure then withholds Change folder on the read-only route', async ({ page }) => {
+  const controls = await openDocumentActions(page, String.raw`Lager encyclopedia\.pdf`, '&case-file=move-untyped-failure');
+  await page.getByText('Change folder', { exact: true }).click();
+  const dialog = page.locator('mat-dialog-container');
+  await dialog.getByRole('radio', { name: 'Folder icon Wines', exact: true }).check();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+
+  await expect(page.getByRole('alert').getByRole('button', {
+    name: "We couldn't move the document. Please try again.", exact: true
+  })).toBeVisible();
+  const beersFolder = controls.getByRole('treeitem').filter({
+    has: page.getByRole('button', { name: 'Beers folder, 3 documents', exact: true })
+  });
+  await expect(beersFolder.getByRole('button', { name: 'Lager encyclopedia.pdf', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('core-file-view-moves') ?? '[]'))).toEqual([]);
+
+  await openDocumentActions(page, String.raw`Lager encyclopedia\.pdf`, '&read-only');
+  await expect(page.locator('.overlay-menu')).toBeVisible();
+  await expect(page.getByText('Change folder', { exact: true })).toHaveCount(0);
+});
+
 test('renders the service error page when case-file categories cannot be loaded', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
