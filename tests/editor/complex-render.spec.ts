@@ -78,6 +78,45 @@ describe('Complex field form binding', () => {
       ['first', 'Ada', PaletteContext.CHECK_YOUR_ANSWER],
       ['last', 'Example', PaletteContext.CHECK_YOUR_ANSWER]
     ]);
+
+    const embeddedChildren = [
+      { id: 'AddressLine1', label: 'Line 1', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' }, value: 'Flat 9' },
+      { id: 'AddressLine2', label: 'Line 2', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' }, value: '' },
+      { id: 'AddressLine3', label: 'Line 3', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' }, value: 'Poplar' }
+    ] as CaseField[];
+    const embeddedFixture = TestBed.createComponent(ReadComplexFieldRawComponent);
+    embeddedFixture.componentRef.setInput('caseField', {
+      id: '', label: 'Complex Field', display_context: 'OPTIONAL',
+      field_type: { id: 'IAmVeryComplex', type: 'Complex', complex_fields: embeddedChildren }
+    } as CaseField);
+    embeddedFixture.componentRef.setInput('context', PaletteContext.CHECK_YOUR_ANSWER);
+    embeddedFixture.componentRef.setInput('topLevelFormGroup', root.controls.data);
+    embeddedFixture.detectChanges();
+    const embeddedReaders = embeddedFixture.debugElement.queryAll(By.directive(FieldStub));
+    expect(embeddedReaders).toHaveLength(2);
+    expect(embeddedReaders.map(element => (element.componentInstance as FieldStub).caseField))
+      .toMatchObject([embeddedChildren[0], embeddedChildren[2]]);
+    expect(embeddedReaders.map(element => (element.componentInstance as FieldStub).context))
+      .toEqual([PaletteContext.CHECK_YOUR_ANSWER, PaletteContext.CHECK_YOUR_ANSWER]);
+
+    const parentChildren = embeddedChildren.map(({ id, label, display_context, field_type }) => ({
+      id, label, display_context, field_type
+    })) as CaseField[];
+    const parentValues = { AddressLine1: 'Flat 9', AddressLine2: '111 East India road', AddressLine3: 'Poplar' };
+    const parentFixture = TestBed.createComponent(ReadComplexFieldRawComponent);
+    parentFixture.componentRef.setInput('caseField', {
+      id: '', label: 'Complex Field', display_context: 'OPTIONAL',
+      field_type: { id: 'IAmVeryComplex', type: 'Complex', complex_fields: parentChildren }, value: parentValues
+    } as CaseField);
+    parentFixture.componentRef.setInput('context', PaletteContext.CHECK_YOUR_ANSWER);
+    parentFixture.componentRef.setInput('topLevelFormGroup', root.controls.data);
+    parentFixture.detectChanges();
+    const parentReaders = parentFixture.debugElement.queryAll(By.directive(FieldStub));
+    expect(parentReaders).toHaveLength(3);
+    expect(parentReaders.map(element => (element.componentInstance as FieldStub).caseField))
+      .toMatchObject(parentChildren.map(child => ({ ...child, value: parentValues[child.id as keyof typeof parentValues] })));
+    expect(parentReaders.map(element => (element.componentInstance as FieldStub).context))
+      .toEqual(Array(3).fill(PaletteContext.CHECK_YOUR_ANSWER));
   });
 
   it('renders populated parent-owned raw children and omits a child with no parent value', async () => {

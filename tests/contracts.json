@@ -4415,6 +4415,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "shows an untyped move failure then withholds Change folder on the read-only route",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "renders the service error page when case-file categories cannot be loaded",
         "file": "tests/editor/file-view-read.spec.mjs"
       },
@@ -5021,6 +5026,11 @@
       {
         "projectName": "chromium",
         "title": "shows WaysToPay empty-state guidance without actions after an empty payment groups response",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "renders permitted WaysToPay with empty refunds and unsupported launcher through CCD field readers",
         "file": "tests/editor/runner.spec.mjs"
       },
       {
@@ -5941,6 +5951,7 @@
       "Judicial writer real control lifecycle clears unselected judicial text even when a named option is visible",
       "Judicial writer real control lifecycle replaces both serialized identities when a second real autocomplete option is selected",
       "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete",
+      "Judicial writer real control lifecycle defers clearing unmatched JudicialUser text while the autocomplete panel is open",
       "Judicial writer real control lifecycle hydrates a saved personal code only once and displays its real name without replacing host identity data",
       "Judicial writer real control lifecycle skips saved-user hydration when the persisted personal code is null",
       "Judicial writer real control lifecycle ignores a direct load with a null personal code and keeps the empty control",

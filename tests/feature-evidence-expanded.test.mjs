@@ -3684,18 +3684,18 @@ test('Toolkit rendered payment readers map all five pinned scenarios to required
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
-test('Toolkit launcher maps only the proven WaysToPay role-gate scenario in full', () => {
+test('Toolkit launcher maps permitted payment composition and denied-role behavior', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const path = 'playwright_tests/tests/launcher-mini-apps.spec.ts';
-  const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const sourceHash = '4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e';
   const caseInventory = { active: 6, skipped: 0 };
   const roleIds = ['a missing profile', 'missing roles', 'empty roles']
     .map(scenario => `Toolkit WaysToPay role gating does not mount CCPay or request payment data for '${scenario}'`);
   const allowed = {
     projectName: 'chromium',
-    title: 'renders the unpaid WaysToPay service request amount and Review action from payment groups',
+    title: 'renders permitted WaysToPay with empty refunds and unsupported launcher through CCD field readers',
     file: 'tests/editor/runner.spec.mjs'
   };
   const group = ledger.groups.find(item => item.id === 'toolkit-launcher-ways-to-pay-role-gating');
@@ -3708,7 +3708,7 @@ test('Toolkit launcher maps only the proven WaysToPay role-gate scenario in full
   assert.deepEqual([source?.runner, source?.sourceSpecSha256, source?.caseInventory],
     [`Pinned Toolkit Playwright source at ${revision}`, sourceHash, caseInventory]);
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), [
-    [84, 'passes the authenticated consumer contract to payments and keeps bad launchers explicit', 'partial', [allowed.title]],
+    [84, 'passes the authenticated consumer contract to payments and keeps bad launchers explicit', 'mapped', [allowed.title]],
     [95, 'does not initialise WaysToPay when the consumer has no payment roles', 'mapped', roleIds]
   ]);
   assert.match(source?.caseMappings[1].note ?? '', /null LOGGEDINUSERROLES.*indexOf/);
@@ -3721,6 +3721,7 @@ test('Toolkit launcher maps only the proven WaysToPay role-gate scenario in full
   assert.ok(inventory.editorDrivers.required.some(({ projectName, title, file }) =>
     projectName === allowed.projectName && title === allowed.title && file === allowed.file));
   assert.deepEqual(feature?.contracts.editorUnit, roleIds);
+  assert.deepEqual(feature?.contracts.editorDrivers, [allowed]);
   for (const id of roleIds) {
     assert.equal(inventory.editorUnit.required.filter(required => required === id).length, 1, id);
     assert.equal(requiredSpecs.filter(required => required === id).length, 1, id);
@@ -4665,6 +4666,8 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     ['should return fields with external value as fields with embedded value', 'Read field filtering migration contract hydrates external false and zero without overwriting embedded values'],
     ['should NOT filter out Complex, even though Complex value itself is undefined but children have values', 'Read field filtering migration contract keeps nested populated data in the general field filter'],
     ['should deal with Array based values', 'Read field filtering migration contract reads the selected collection entry without using a neighbouring entry'],
+    ['should omit child fields with empty values (source line 240)', 'Complex field form binding renders ordered raw field labels and values and omits empty fields'],
+    ['should render one field read component per child field (source line 307)', 'Complex field form binding renders ordered raw field labels and values and omits empty fields'],
     ['should return blank array if we sent blank array for complex field type', 'Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list'],
     ['retains Label fields with a label when keepEmpty is true', 'Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested'],
     ['should NOT filter out Complex which has a great-grand-child with value', 'Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild'],
@@ -4685,7 +4688,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
   assert.deepEqual(filteredLabels.coreIds, ['CYA label filtering removes label fields from complex values and nested collections']);
   const rootLabel = cyaLabels.caseMappings.find(item => item.sourceScenario === 'should not filter out the label');
   assert.deepEqual(rootLabel?.coreIds, ['CYA label filtering keeps a root Label field while filtering Label children from complex values']);
-  assert.deepEqual(counts, { mapped: 97, partial: 2, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 99, partial: 0, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
@@ -6341,6 +6344,7 @@ test('Toolkit Case file maps pinned dispatch, folder expansion, HTML handoff and
   const html = { ...core, title: 'opens an HTML case-file document directly without mounting Media Viewer' };
   const move = 'Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure';
   const readOnly = { ...core, title: 'hides Change folder for a read-only document' };
+  const combined = { ...core, title: 'shows an untyped move failure then withholds Change folder on the read-only route' };
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const current = toolkit.sourceOverlays.find(item => item.revision === revision);
 
@@ -6358,7 +6362,7 @@ test('Toolkit Case file maps pinned dispatch, folder expansion, HTML handoff and
     [`Pinned Toolkit Playwright source at ${folderRevision}`, folderHash, folderInventory, [folderScenario, htmlScenario, moveScenario]]);
   assert.deepEqual(folder.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, item.coreIds]),
     [[folderScenario, 28, 'mapped', [core.title]], [htmlScenario, 38, 'mapped', [html.title]],
-      [moveScenario, 49, 'partial', [move, readOnly.title]]]);
+      [moveScenario, 49, 'partial', [move, readOnly.title, combined.title]]]);
   assert.match(folder.caseMappings[0].note, /collapsed.*expands.*reveals the document through both public wrappers/);
   assert.match(folder.caseMappings[0].note, /route-ID forwarding and live HTTP remain unproven/);
   assert.match(folder.caseMappings[1].note, /exact same-origin fixture URL.*zero rendered Media Viewer hosts/);
@@ -6366,7 +6370,7 @@ test('Toolkit Case file maps pinned dispatch, folder expansion, HTML handoff and
   assert.match(folder.caseMappings[1].note, /popup navigation, external document URLs and live HTTP remain unverified/);
   assert.ok(group.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L38-L46'));
   assert.match(folder.caseMappings[2].note, /untyped \{status: 503\}/);
-  assert.match(folder.caseMappings[2].note, /update=false.*action is absent/);
+  assert.match(folder.caseMappings[2].note, /combined Core browser fixture.*read-only route.*Change folder is absent/);
   assert.match(folder.caseMappings[2].note, /typed Core HttpErrorResponse with status 503 has a distinct message/);
   assert.ok(group.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts#L49-L67'));
   assert.ok(group.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/mocks/case-file-service.mock.ts#L46-L48'));
@@ -6374,13 +6378,14 @@ test('Toolkit Case file maps pinned dispatch, folder expansion, HTML handoff and
     { lane: 'editorDrivers', id: core },
     { lane: 'editorDrivers', id: html },
     { lane: 'editorUnit', id: move },
-    { lane: 'editorDrivers', id: readOnly }
+    { lane: 'editorDrivers', id: readOnly },
+    { lane: 'editorDrivers', id: combined }
   ]);
   const feature = mapping.features.find(item => item.feature === 'Case editor: migrated case-file folders');
   for (const ids of [inventory.editorUnit.required, requiredSpecs, feature?.contracts.editorUnit]) {
     assert.equal(ids?.filter(item => item === move).length, 1);
   }
-  for (const contract of [core, html, readOnly]) {
+  for (const contract of [core, html, readOnly, combined]) {
     assert.deepEqual(inventory.editorDrivers.required.filter(item => item.title === contract.title), [contract]);
     assert.deepEqual(feature?.contracts.editorDrivers.filter(item => item.title === contract.title),
       [{ projectName: contract.projectName, title: contract.title }]);
@@ -7337,8 +7342,8 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts',
       digest: '4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa',
       active: 23, overlayDisposition: 'partial',
-      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 362, 377, 408, 413, 418, 427, 457, 511, 533],
-      partial: [218, 276, 357, 393, 474, 487],
+      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 362, 377, 408, 413, 418, 427, 474, 511, 533],
+      partial: [218, 276, 357, 393, 457, 487],
       unmapped: [],
       confirmedLines: [263, 292, 308], contractId: recoveryId
     },
@@ -7380,6 +7385,10 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       const requiredError = legacy.caseMappings.find(item => item.sourceLine === 533);
       assert.deepEqual([requiredError?.status, requiredError?.coreIds], ['mapped', [requiredErrorId]]);
       assert.ok(inventory.editorUnit.required.includes(requiredErrorId));
+      const openPanelId = 'Judicial writer real control lifecycle defers clearing unmatched JudicialUser text while the autocomplete panel is open';
+      const openPanel = legacy.caseMappings.find(item => item.sourceLine === 474);
+      assert.deepEqual([openPanel?.status, openPanel?.coreIds], ['mapped', [openPanelId]]);
+      assert.ok(inventory.editorUnit.required.includes(openPanelId));
     }
     const coreIds = legacy.caseMappings.flatMap(item => item.coreIds);
     assert.ok(coreIds.every(id => inventory.editorUnit.required.includes(id)
