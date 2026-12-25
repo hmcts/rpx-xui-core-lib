@@ -894,7 +894,7 @@
     "joi": "18.3.2",
     "jwt-decode": "4.0.0",
     "luxon": "2.5.2",
-    "axios": "1.22.0",
+    "axios": "1.23.0",
     "express-session": "1.19.0",
     "openid-client": "5.7.1",
     "otplib": "13.6.0",

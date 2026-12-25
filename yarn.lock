@@ -975,12 +975,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@edium/fsm@npm:3.0.2":
-  version: 3.0.2
-  resolution: "@edium/fsm@npm:3.0.2"
-  dependencies:
-    lodash-es: "npm:^4.18.1"
-  checksum: 10c0/ca35cc2bd41ae070afa8982b271a032632d9803c8317faf3aa6c7c1c46628553d9688e9e87a41d199034142e98f63ff9c57bfcc072eafb9cbcfb5a55a0912262
+"@edium/fsm@npm:5.0.0":
+  version: 5.0.0
+  resolution: "@edium/fsm@npm:5.0.0"
+  checksum: 10c0/e322058789e832b0aa39c08fff4099bee1fcbbfaa83321ebf1d16ea2061709bbc62652dbde811d07c976cbfd898ab9b46797359d7554af8c1b28c4488ffd592f
   languageName: node
   linkType: hard
 
@@ -1481,7 +1479,7 @@ __metadata:
     "@angular/platform-browser": "npm:22.3.4"
     "@angular/router": "npm:22.3.4"
     "@axe-core/playwright": "npm:4.14.1"
-    "@edium/fsm": "npm:3.0.2"
+    "@edium/fsm": "npm:5.0.0"
     "@hmcts/ccpay-web-component": "npm:6.6.2-cme-1202-angular-22.1"
     "@hmcts/media-viewer": "npm:4.2.50-upgrade-angular-22.0"
     "@ng-idle/core": "npm:16.0.0"
@@ -4890,13 +4888,13 @@ __metadata:
   linkType: hard
 
 "axios@npm:^1.21.1":
-  version: 1.22.0
-  resolution: "axios@npm:1.22.0"
+  version: 1.23.0
+  resolution: "axios@npm:1.23.0"
   dependencies:
     follow-redirects: "npm:^1.16.2"
     form-data: "npm:^4.0.6"
     https-proxy-agent: "npm:^5.0.1"
-  checksum: 10c0/6005369fc75b99c53502c773c4576a33a4419800841060cb0e7b3e29c076cad0f1863eeab0924e507723194d539b6e1ed5879e1d2c75af7877627eea15a334db
+  checksum: 10c0/2a77b3eafb1499abc60edb3b506f572f17bfccaade4100d96c3a8a1589e907e65c0b26525cff1e9ecb125508cfe8118015ba5ad895b2edcb0884d9e9cef12fda
   languageName: node
   linkType: hard
 
@@ -8096,13 +8094,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodash-es@npm:^4.18.1":
-  version: 4.18.1
-  resolution: "lodash-es@npm:4.18.1"
-  checksum: 10c0/35d4dcf87ef07f8d090f409447575800108057e360b445f590d0d25d09e3d1e33a163d2fc100d4d072b0f901d5e2fc533cd7c4bfd8eeb38a06abec693823c8b8
-  languageName: node
-  linkType: hard
-
 "lodash.defaults@npm:^4.2.0":
   version: 4.2.0
   resolution: "lodash.defaults@npm:4.2.0"
@@ -11077,10 +11068,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:tar@8.1.12":
-  version: 8.1.12
-  resolution: "tar@npm:8.1.12"
-  checksum: 10c0/1468caaa2414da3e98290f83872dc4c45823a0c930a8509938ef5a836e43f2f267488ad319f5dc641615c555b93970fc77ad6dd23710d92238e1df0bf011febf
+"tar@npm:tar@8.2.0":
+  version: 8.2.0
+  resolution: "tar@npm:8.2.0"
+  checksum: 10c0/3889ebf129a4fdddc324007fa6e4414dfb859f29b54970f523adc5c96cd72052a14d8bf541adbbf7347e467ab101f6e6e6eaa6bf662338cd5586c200514d50d6
   languageName: node
   linkType: hard
 
