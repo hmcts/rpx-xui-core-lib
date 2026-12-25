@@ -2,6 +2,7 @@ import { JsonPipe } from '@angular/common';
 import { Component, importProvidersFrom, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { bootstrapApplication } from '@angular/platform-browser';
+import { FormControl, FormGroup } from '@angular/forms';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { BookingCheckType, LocationService, type LocationsByService } from '@hmcts/rpx-xui-core-lib/reference/locations';
@@ -35,7 +36,12 @@ const taskService = signal<string | null>(null);
 
 declare global {
   interface Window {
-    genericFilterFixture: () => { form: Record<string, unknown>; submitted: boolean };
+    genericFilterFixture: () => {
+      form: Record<string, unknown>;
+      valid: boolean;
+      submitted: boolean;
+      taskControlTypes: { task: boolean; taskTypeId: boolean; taskTypeName: boolean; taskNameInput: boolean };
+    };
   }
 }
 
@@ -94,6 +100,23 @@ function validationFields(): FilterFieldConfig[] {
     field('checkbox-large', 'roles', 'Roles', {
       maxSelected: 1, displayMaxSelectedError: true, maxSelectedError: 'Select only one role',
       options: [{ key: 'caseworker', label: 'Caseworker' }, { key: 'admin', label: 'Administrator' }],
+    }),
+  ];
+}
+
+function sourceExampleFields(): FilterFieldConfig[] {
+  return [
+    field('checkbox', 'example1', 'Sample title', {
+      subTitle: 'Sample subtitle', minSelected: 1, maxSelected: 1,
+      options: ['Fernando Alonso', 'Sebastian Vettel', 'Lewis Hamilton', 'Mick Schumacher', 'Lando Norris'].map(key => ({ key, label: key })),
+    }),
+    field('radio', 'example2', 'Sample2 title', {
+      subTitle: 'Sample2 subtitle', minSelected: 1, maxSelected: 1,
+      options: ['Tinky Winky', 'Dipsy', 'Laa-Laa', 'Po', 'Noo-noo'].map(key => ({ key, label: key })),
+    }),
+    field('select', 'example3', 'Sample3 title', {
+      subTitle: 'Sample3 subtitle', minSelected: 1, maxSelected: 1,
+      options: ['yellow', 'green', 'red', 'blue', 'orange'].map(key => ({ key, label: key[0].toUpperCase() + key.slice(1) })),
     }),
   ];
 }
@@ -234,11 +257,15 @@ class GenericFilterGallery {
     const query = new URLSearchParams(window.location.search);
     const feature = query.get('feature') ?? 'default';
     const checkbox = this.mode === 'checkbox';
+    const sourceExample = this.mode === 'source-example';
     const multipleServices = this.mode === 'services';
     const keySuffix = advanced && query.get('key') === 'alternate' ? '-alternate' : '';
-    const id = `core-generic-filter-${this.mode}-${feature}${keySuffix}`;
+    const id = sourceExample ? 'examples' : `core-generic-filter-${this.mode}-${feature}${keySuffix}`;
     const defaults: Record<string, unknown[]> = {};
-    if (advanced && feature === 'choices') {
+    if (sourceExample) {
+      defaults.example1 = ['Fernando Alonso'];
+      window.sessionStorage.removeItem(id);
+    } else if (advanced && feature === 'choices') {
       defaults.categories = ['civil'];
     } else if (advanced && (feature === 'person' || feature === 'person-hidden')) {
       defaults.service = ['A'];
@@ -260,20 +287,20 @@ class GenericFilterGallery {
       }
     }
     this.config = {
-      id, fields: advanced ? advancedFields(feature) : multipleServices ? [
+      id, fields: sourceExample ? sourceExampleFields() : advanced ? advancedFields(feature) : multipleServices ? [
         field('find-service', 'primary-service', 'Primary service', { options: [serviceA], enableAddButton: true }),
         field('find-service', 'secondary-service', 'Secondary service', { options: [serviceB], enableAddButton: true }),
       ] : staff ? staffFields() : validation ? validationFields() : workFields(checkbox),
-      persistence: advanced ? (query.get('persistence') as FilterConfig['persistence'] ?? 'local')
+      persistence: sourceExample ? 'session' : advanced ? (query.get('persistence') as FilterConfig['persistence'] ?? 'local')
         : staff ? 'session' : validation ? 'memory' : 'local',
-      applyButtonText: staff ? 'Search' : advanced && feature === 'coverage' ? 'Apply filters' : 'Apply',
-      cancelButtonText: advanced && feature === 'coverage' ? 'Cancel changes' : 'Reset to default',
+      applyButtonText: sourceExample ? 'apply' : staff ? 'Search' : advanced && feature === 'coverage' ? 'Apply filters' : 'Apply',
+      cancelButtonText: sourceExample ? 'cancel' : advanced && feature === 'coverage' ? 'Cancel changes' : 'Reset to default',
       ...(advanced && feature === 'coverage' ? {} : { cancelSetting: setting(id, defaults) }),
       showCancelFilterButton: !staff,
       applyButtonCallback: () => this.applyCount.update(count => count + 1),
       cancelButtonCallback: () => this.cancelCount.update(count => count + 1),
     };
-    this.seed = setting(id, advanced && feature === 'conditional' ? { include: ['no'], detail: [''] }
+    this.seed = setting(id, sourceExample ? {} : advanced && feature === 'conditional' ? { include: ['no'], detail: [''] }
       : advanced && feature === 'choices' ? { categories: ['civil'] }
         : validation ? { name: ['Seed name'], email: ['seed@example.com'] } : defaults);
     if (this.config.persistence === 'local') {
@@ -291,7 +318,17 @@ class GenericFilterGallery {
         window.sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: ownerHash }));
       }
     }
-    window.genericFilterFixture = () => ({ form: this.widget.form.value, submitted: this.widget.submitted });
+    window.genericFilterFixture = () => ({
+      form: this.widget.form.value,
+      valid: this.widget.form.valid,
+      submitted: this.widget.submitted,
+      taskControlTypes: {
+        task: this.widget.form.get('task') instanceof FormGroup,
+        taskTypeId: this.widget.form.get('task.task_type_id') instanceof FormControl,
+        taskTypeName: this.widget.form.get('task.task_type_name') instanceof FormControl,
+        taskNameInput: this.widget.form.get('findTaskNameControl') instanceof FormControl,
+      },
+    });
     this.filters.getStream(id).pipe(takeUntilDestroyed()).subscribe(value => this.persisted.set(value));
     this.filters.givenErrors.pipe(takeUntilDestroyed()).subscribe(value => this.errors.set(value));
   }

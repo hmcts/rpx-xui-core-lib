@@ -30,6 +30,12 @@ test('Work Allocation composes scalar service, booking location, person, task an
   const widget = page.locator('xuilib-generic-filter');
   await expect(widget.getByRole('combobox', { name: 'Service', exact: true })).toHaveValue('A');
   expect(await page.getByTestId('persisted').innerText()).toBe('null');
+  expect((await widgetState(page)).taskControlTypes).toEqual({
+    task: true,
+    taskTypeId: true,
+    taskTypeName: true,
+    taskNameInput: true,
+  });
 
   const location = widget.getByRole('combobox', { name: 'Find a work location' });
   await expect(location).toBeEnabled();
@@ -88,6 +94,47 @@ test('Generic Filter select-all checks and clears every checkbox through the ren
   await selectAll.uncheck();
   for (const checkbox of services) await expect(checkbox).not.toBeChecked();
   await expect.poll(async () => (await widgetState(page)).form.services).toEqual([false, false, false]);
+});
+
+test('CommonLib source-shaped Generic Filter renders three field types and persists their session values', async ({ page }) => {
+  collectPageDiagnostics(page);
+  await page.goto('/generic-filter?mode=source-example');
+  const widget = page.locator('xuilib-generic-filter');
+  const form = widget.locator('form');
+  expect(await form.evaluate(element => [...element.children]
+    .filter(child => child.classList.contains('contain-classes'))
+    .map(child => child.querySelector('.xui-generic-filter')?.id)))
+    .toEqual(['example1', 'example2', 'example3']);
+  await expect(form.locator('.govuk-checkboxes__item input')).toHaveCount(5);
+  await expect(form.locator('.govuk-radios__item input')).toHaveCount(5);
+  await expect(form.locator('select.govuk-select option')).toHaveCount(6);
+  await expect(widget.getByRole('option', { name: 'Yellow' })).toHaveAttribute('value', 'yellow');
+  expect(Object.keys((await widgetState(page)).form)).toEqual(['example1', 'example2', 'example3']);
+  await expect(widget.getByRole('button', { name: 'cancel' })).toBeVisible();
+  await expect(form.locator('button#cancelFilter')).toBeVisible();
+  await widget.getByRole('button', { name: 'apply' }).click();
+  expect((await widgetState(page)).valid).toBe(false);
+  await expect(page.getByTestId('persisted')).toHaveText('null');
+
+  await widget.getByRole('checkbox', { name: 'Fernando Alonso' }).check();
+  await widget.getByRole('radio', { name: 'Tinky Winky' }).check();
+  await widget.getByRole('combobox', { name: 'Sample3 title' }).selectOption('yellow');
+  expect((await widgetState(page)).valid).toBe(true);
+  await widget.getByRole('button', { name: 'apply' }).click();
+  await expect.poll(() => persistedFields(page)).toEqual({
+    example1: ['Fernando Alonso'],
+    example2: ['Tinky Winky'],
+    example3: ['yellow'],
+  });
+  await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem('examples') ?? 'null')))
+    .toMatchObject({ id: 'examples', reset: false, fields: [
+      { name: 'example1', value: ['Fernando Alonso'] },
+      { name: 'example2', value: ['Tinky Winky'] },
+      { name: 'example3', value: ['yellow'] },
+    ] });
+  await form.locator('button#cancelFilter').click();
+  await expect.poll(() => persistedFields(page)).toEqual({ example1: ['Fernando Alonso'] });
+  expect((await widgetState(page)).form.example1).toEqual([true, false, false, false, false]);
 });
 
 test('filter stream restores an owner-scoped setting after user details load', async ({ page }) => {

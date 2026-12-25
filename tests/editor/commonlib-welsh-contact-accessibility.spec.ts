@@ -14,6 +14,7 @@ const statementPhrases = {
   "some pages can't be zoomed in to 400% without content overlapping": 'Ni ellir chwyddo rhai tudalennau i 400% heb i’r cynnwys orgyffwrdd',
   'Preparation of this accessibility statement': 'Paratoi’r datganiad hygyrchedd hwn',
   'This statement was prepared on 16 September 2019. It was last reviewed on 26 March 2025.': 'Paratowyd y datganiad hwn ar 16 Medi 2019. Fe’i hadolygwyd ddiwethaf ar 26 Mawrth 2025.',
+  "We're always looking to improve the accessibility of this website. If you're a legal professional and find any problems not listed on this page or think we’re not meeting accessibility requirements, contact:": 'Rydym bob amser yn chwilio am ffyrdd o wella hygyrchedd y wefan hon. Os ydych yn weithiwr cyfreithiol proffesiynol ac yn dod o hyd i broblem nad yw wedi’i rhestru ar y dudalen hon, neu os ydych yn credu nad ydym yn bodloni’r gofynion hygyrchedd, cysylltwch â ni:',
   'This website was tested by': 'Profwyd y wefan hon gan',
   'Digital Accessibility Centre (DAC)': 'Canolfan Hygyrchedd Digidol (DAC)',
   ' in 19 February 2024': ' ar 19 Chwefror 2024',
@@ -68,6 +69,12 @@ describe('CommonLib Welsh accessibility rendering', () => {
       expect(root.textContent).toContain('Fformatau hygyrch i weithwyr cyfreithiol proffesiynol:');
       expect(root.textContent).toContain('Ffoniwch y gwasanaeth a restrir isod.');
       expect(root.textContent).toContain('Ffoniwch y gwasanaeth a restrir uchod.');
+      const reportingHeading = Array.from(root.querySelectorAll('h2'))
+        .find(heading => heading.textContent?.trim() === 'Reporting accessibility problems with this website');
+      expect(reportingHeading?.nextElementSibling?.textContent?.trim()).toBe('Rydym bob amser yn chwilio am ffyrdd o wella hygyrchedd y wefan hon. Os ydych yn weithiwr cyfreithiol proffesiynol ac yn dod o hyd i broblem nad yw wedi’i rhestru ar y dudalen hon, neu os ydych yn credu nad ydym yn bodloni’r gofynion hygyrchedd, cysylltwch â ni:');
+      expect(translation.useValue.getTranslation$).toHaveBeenCalledWith(
+        "We're always looking to improve the accessibility of this website. If you're a legal professional and find any problems not listed on this page or think we’re not meeting accessibility requirements, contact:"
+      );
       for (const email of ['HMCTSforms@justice.gov.uk', 'customer.service@justice.gov.uk']) {
         const link = root.querySelector(`a[href="mailto:${email}"]`);
         expect(link?.textContent).toBe(email);

@@ -871,6 +871,28 @@ test('CommonLib GenericFilter person showCondition maps to its exact required re
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('CommonLib GenericFilter accounts for 25 active source cases and its skipped location case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts';
+  const source = ledger.sources.common.testFiles.find(item => item.path === path);
+  const rows = ledger.groups.flatMap(group => group.legacy
+    .filter(item => item.path === path)
+    .flatMap(item => item.caseMappings ?? []));
+  assert.equal(source?.sourceSpecSha256, '77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd');
+  assert.deepEqual(source?.caseInventory, { active: 25, skipped: 1 });
+  assert.equal(source?.disposition, 'mapped');
+  assert.deepEqual(rows.map(item => item.sourceLine).sort((a, b) => a - b),
+    [139, 159, 191, 210, 218, 224, 314, 330, 343, 354, 369, 377, 399, 405, 469, 484,
+      564, 659, 667, 672, 677, 735, 741, 806, 813]);
+  assert.ok(rows.every(item => item.status === 'mapped'));
+  assert.ok(!rows.some(item => item.sourceLine === 557));
+  assert.notEqual(rows.find(item => item.sourceLine === 672)?.sourceScenario,
+    rows.find(item => item.sourceLine === 677)?.sourceScenario);
+  assert.ok(inventory.browser.required.some(item => item.title ===
+    'CommonLib source-shaped Generic Filter renders three field types and persists their session values'));
+  assert.ok(inventory.unit.required.includes('CommonLib source-shaped grouped skills sort every, single and multiple service result'));
+});
+
 test('Toolkit CaseEditDataService source cases map to direct required Core Editor contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.service.spec.ts';
@@ -1358,7 +1380,8 @@ test('Toolkit current Case List and flag table keep accessibility limits and ext
   assert.deepEqual(caseList[6].coreIds, ['select all emits the ordered selected arrays once per toggle']);
   assert.match(caseList[5].note, /exact row array and empty array.*one event per action/);
   assert.match(caseList[6].note, /ordered selected-case array and empty array, with one event per toggle/);
-  assert.match(caseList[7].note, /disabled-label click/);
+  assert.match(caseList[7].note, /clicks the associated label.*zero selection events/);
+  assert.match(caseList[7].note, /exact text parity remains partial/);
   for (const id of new Set(caseList.flatMap(item => item.coreIds))) {
     if (inventory.unit.required.includes(id)) {
       assert.ok(listGroup.core.some(item => item.lane === 'unit' && item.id === id), id);
@@ -1468,7 +1491,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
     'Filter state': { unit: 16, package: 2 },
     'Filter renderers': { unit: 12, browser: 21, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 19, browser: 9, package: 3 },
+    'Generic Filter': { unit: 20, browser: 10, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {
@@ -6090,6 +6113,37 @@ test('Toolkit CaseFlagRefdataService crosswalk records the exact service-ID-only
   ]);
   assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === externalContractId));
   assert.ok(inventory.editorUnit.required.includes(externalContractId));
+});
+
+test('Toolkit Query confirmation visible variants map to rendered Core contracts on the unchanged current source spec', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const features = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts';
+  const sourceSha = 'cd156759aadb48cffd6184aff0ac29651d69b1ba8645661d1a259dd627d23d0e';
+  const variants = [
+    'new query', 'query response', 'follow-up query',
+    'new query by HMCTS staff', 'query response by Professional user', 'follow-up query by HMCTS staff'
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-management-native-state-crosswalk');
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const feature = features.features.find(item => item.feature === 'Case editor: documents and queries');
+  assert.equal(source?.sourceSpecSha256, sourceSha);
+  assert.equal(legacy?.sourceSpecSha256, sourceSha);
+  assert.deepEqual(source?.caseInventory, { active: 14, skipped: 0 });
+
+  for (const variant of variants) {
+    const sourceScenario = `should display correct details for ${variant}`;
+    const coreId = `Query confirmation rendered source parity renders '${variant}' details and case navigation`;
+    assert.deepEqual(group?.sourceCaseCrosswalk.filter(item => item.sourceSpec === sourcePath && item.sourceScenario === sourceScenario), [
+      { sourceSpec: sourcePath, sourceScenario, coreId, status: 'mapped' }
+    ]);
+    assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+    assert.ok(inventory.editorUnit.required.includes(coreId));
+    assert.ok(required.includes(coreId));
+    assert.ok(feature?.contracts.editorUnit.includes(coreId));
+  }
 });
 
 test('Toolkit QueryListItem deeply nested closure maps to the public Core contract', () => {
