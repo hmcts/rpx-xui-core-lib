@@ -529,7 +529,7 @@
             "active": 24,
             "skipped": 0
           },
-          "rationale": "A bounded Core rendered journey maps continuation validation, add-user behavior, assigned/pending rows, and confirmation navigation. This is partial scenario coverage: 16 active source cases remain unmapped and are listed as gaps in the ledger group."
+          "rationale": "All 24 active source cases are cross-referenced to named Core unit and rendered contracts in common-share-case-continuation-scenario-parity. The Core page and sharing-state service jointly cover continuation, add and remove user, empty state, assigned and pending rows, validation and confirmation navigation. This is library-level evidence; real consumer wiring, backend persistence and owner acceptance remain open."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/tab/tab.component.spec.ts",
@@ -3464,7 +3464,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "All seven active source cases map to rendered filename/click/null/undefined/form-registration contracts or existing Core direct HTML/Media Viewer payload contracts; this records behavior parity for the tested contracts only.",
+          "rationale": "All seven active source cases map to rendered filename/button/click/null/undefined/form-registration contracts or existing Core direct HTML/Media Viewer payload contracts. The source title says clickable URL, but its assertion checks a filename and button, not an href; consuming-app URL and token wiring remain separate acceptance gates.",
           "sourceSpecSha256": "cb71162fb519feaff19899db09f3fc9a92e87152cd84be45388a4bff97757c5a",
           "caseInventory": {
             "active": 7,
@@ -25649,7 +25649,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
-          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Jasmine via ng test at CommonLib revision 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "dc3a7181baf59d7de5c6d802621d19d5ea562170db8051dd0511af1db2569293",
           "caseInventory": {
             "active": 24,
@@ -25966,7 +25966,7 @@
       "disposition": "redesign",
       "rationale": "Core combines the public ShareCase page with the sharing-state service. All 24 pinned source cases map to named Core contracts, including the add-user guidance and optional remove-user controls rendered in both default and enabled states. Evidence covers continuation validation, selected and unselected removal, empty case/add-button state, add-user selection, assigned-user refresh, current and pending rows, no-change validation and confirmation navigation. Consumer wiring, backend persistence and human acceptance remain separate.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
         "tests/case-sharing/share-case.test.mjs",
         "tests/editor/case-sharing-rendered.spec.ts",
         "tests/contracts.json"
@@ -57762,7 +57762,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at Toolkit b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc; source spec blob matches 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
           "sourceSpecSha256": "cb71162fb519feaff19899db09f3fc9a92e87152cd84be45388a4bff97757c5a",
           "caseInventory": {
             "active": 7,
@@ -57777,8 +57777,8 @@
             "should store media viewer payload and open media viewer with token",
             "should register readonly case field value with form group"
           ],
-          "disposition": "partial",
-          "rationale": "Four relevant rendered cases are covered by the new reader test; existing Core tests cover direct HTML and payload handling. Keep URL/token integration partial.",
+          "disposition": "mapped",
+          "rationale": "The rendered reader covers the source filename/button, click delegation, absent values and form registration; existing Core tests cover direct HTML and Media Viewer payload handling. The source case titled clickable URL asserts a button, not an href. Application URL/token configuration remains an unverified consumer gate.",
           "caseMappings": [
             {
               "sourceScenario": "should render provided value as a clickable URL",
@@ -57918,7 +57918,7 @@
         }
       ],
       "gaps": [
-        "The filename is rendered as a Core button; it does not assert the Toolkit URL value or demonstrate end-to-end media navigation.",
+        "Neither the pinned Toolkit filename/button assertion nor the Core rendered test establishes a destination href or end-to-end media navigation.",
         "Synthetic providers do not establish consuming-application URL/token configuration."
       ],
       "sourceCaseCrosswalk": [
@@ -57926,7 +57926,7 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
           "sourceScenario": "should render provided value as a clickable URL",
           "coreId": "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click",
-          "status": "partial"
+          "status": "mapped"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
