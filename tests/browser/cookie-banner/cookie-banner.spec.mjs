@@ -13,8 +13,8 @@ test('cookie consent banner has a translated accessible name and a working detai
   await expect(banner.getByRole('button', { name: 'Accept analytics cookies' })).toBeVisible();
   await expect(banner.getByRole('button', { name: 'Reject analytics cookies' })).toBeVisible();
   await expect(banner).toContainText('We use some essential cookies to make this service work.');
-  const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'];
-  expect((await new AxeBuilder({ page }).include('xuilib-cookie-banner').withTags(axeTags).analyze()).violations).toEqual([]);
+  await expect(page.getByRole('heading', { name: 'CommonLib demo cookie preferences', level: 1 })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   await page.getByRole('button', { name: 'Cymraeg' }).click();
   await expect(page.getByRole('region', { name: 'Cwcis ar CommonLib demo' })).toBeVisible();
@@ -57,8 +57,10 @@ test('accepting analytics consent stores it for a year and enables opted-in Dyna
   expect(cookie?.expires).toBeLessThanOrEqual(latestExpectedExpiry);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('synthetic-dtrum-calls')))).toEqual({ enable: 2, replay: 2 });
   await page.reload();
+  await expect(page.getByRole('heading', { name: 'CommonLib demo cookie preferences', level: 1 })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Cookies on CommonLib demo' })).toHaveCount(0);
   expect((await context.cookies()).find(item => item.name === 'commonlib-coverage-cookie')?.value).toBe('true');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('rejecting analytics consent persists false and does not enable Dynatrace', async ({ page, context }) => {
@@ -80,6 +82,8 @@ test('rejecting analytics consent persists false and does not enable Dynatrace',
   expect((await context.cookies()).find(item => item.name === 'commonlib-coverage-cookie')?.value).toBe('false');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('synthetic-dtrum-calls') ?? '{"enable":0,"replay":0}'))).toEqual({ enable: 0, replay: 0 });
   await page.reload();
+  await expect(page.getByRole('heading', { name: 'CommonLib demo cookie preferences', level: 1 })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Cookies on CommonLib demo' })).toHaveCount(0);
   expect((await context.cookies()).find(item => item.name === 'commonlib-coverage-cookie')?.value).toBe('false');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

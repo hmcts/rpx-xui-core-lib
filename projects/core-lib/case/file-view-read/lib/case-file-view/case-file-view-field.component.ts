@@ -1,4 +1,14 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ComponentRef,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ViewContainerRef
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { fromEvent, Observable, of, Subject, Subscription } from 'rxjs';
@@ -20,6 +30,7 @@ import {
   DocumentManagementService,
   WindowService
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { MediaViewerModuleService } from './media-viewer-module.service';
 
 @Component({
   selector: 'ccd-case-file-view-field',
@@ -41,6 +52,10 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
   public icp_jurisdictions: string[] = [];
   public icpEnabled: boolean = false;
   public caseId: string;
+  @ViewChild('mediaViewerHost', { read: ViewContainerRef })
+  private mediaViewerHost: ViewContainerRef;
+  private mediaViewerComponentRef: ComponentRef<unknown>;
+  private mediaViewerRenderId = 0;
 
   constructor(private readonly elementRef: ElementRef,
     private readonly route: ActivatedRoute,
@@ -51,6 +66,8 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
     private readonly windowService: WindowService,
     private readonly caseNotifier: CaseNotifier,
     private readonly abstractConfig: AbstractAppConfig,
+    private readonly changeDetectorRef: ChangeDetectorRef,
+    private readonly mediaViewerModuleService: MediaViewerModuleService,
   ) { }
 
   public ngOnInit(): void {
@@ -112,6 +129,8 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
       content_type: document.content_type
     };
     if (this.documentManagementService.isHtmlDocument(documentDetails)) {
+      this.mediaViewerRenderId++;
+      this.destroyMediaViewer();
       const documentBinaryUrl = this.documentManagementService.getDocumentBinaryUrl(documentDetails);
       if (documentBinaryUrl) {
         this.currentDocument = undefined;
@@ -122,6 +141,7 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
 
     const mediaViewerInfo = this.documentManagementService.getMediaViewerInfo(documentDetails);
     this.currentDocument = JSON.parse(mediaViewerInfo);
+    void this.renderMediaViewer();
   }
 
   public moveDocument(data: { document: DocumentTreeNode, newCategory: string }): void {
@@ -154,8 +174,10 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
   }
 
   public ngOnDestroy(): void {
+    this.mediaViewerRenderId++;
     this.destroy$.next();
     this.destroy$.complete();
+    this.destroyMediaViewer();
     if (this.categoriesAndDocumentsSubscription) {
       this.categoriesAndDocumentsSubscription.unsubscribe();
     }
@@ -164,6 +186,46 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
   public isIcpEnabled(): boolean {
     return this.icpEnabled && ((this.icp_jurisdictions?.length < 1) || this.icp_jurisdictions.includes(
       this.caseNotifier?.cachedCaseView?.case_type?.jurisdiction.id));
+  }
+
+  private async renderMediaViewer(): Promise<void> {
+    const renderId = ++this.mediaViewerRenderId;
+    this.destroyMediaViewer();
+    this.changeDetectorRef.detectChanges();
+
+    let viewer: Awaited<ReturnType<MediaViewerModuleService['loadMediaViewer']>>;
+    try {
+      viewer = await this.mediaViewerModuleService.loadMediaViewer();
+    } catch {
+      if (renderId === this.mediaViewerRenderId) {
+        this.errorMessages = ['The document viewer could not be loaded. Please try again.'];
+        this.changeDetectorRef.markForCheck();
+      }
+      return;
+    }
+
+    if (renderId !== this.mediaViewerRenderId || !this.currentDocument || !this.mediaViewerHost) {
+      return;
+    }
+
+    this.mediaViewerComponentRef = this.mediaViewerHost.createComponent(viewer.componentType, {
+      ngModuleRef: this.mediaViewerModuleService.getModuleRef(viewer.moduleType)
+    });
+    this.mediaViewerComponentRef.setInput('url', this.currentDocument.document_binary_url);
+    this.mediaViewerComponentRef.setInput('downloadFileName', this.currentDocument.document_filename);
+    this.mediaViewerComponentRef.setInput('showToolbar', true);
+    this.mediaViewerComponentRef.setInput('contentType', this.currentDocument.content_type);
+    this.mediaViewerComponentRef.setInput('enableAnnotations', true);
+    this.mediaViewerComponentRef.setInput('enableRedactions', true);
+    this.mediaViewerComponentRef.setInput('height', '94.5vh');
+    this.mediaViewerComponentRef.setInput('caseId', this.caseId);
+    this.mediaViewerComponentRef.setInput('multimediaPlayerEnabled', true);
+    this.mediaViewerComponentRef.setInput('enableICP', this.isIcpEnabled());
+  }
+
+  private destroyMediaViewer(): void {
+    this.mediaViewerHost?.clear();
+    this.mediaViewerComponentRef = undefined;
   }
 
   private moveDocumentError(err: unknown): string {
