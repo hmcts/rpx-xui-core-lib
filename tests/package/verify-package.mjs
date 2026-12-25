@@ -32,6 +32,9 @@ const yarn = join(root, '.yarn/releases/yarn-4.19.0.cjs');
 let current = 'package.setup';
 let scratch;
 let nodeOnlyConsumer;
+let nodeOnlyPackagesCache;
+
+const unrelatedCorePackages = ['ngx-editor', 'prosemirror-commands', 'prosemirror-history', 'prosemirror-model', 'prosemirror-schema-list', 'prosemirror-state', '@hmcts/media-viewer', '@hmcts/ccpay-web-component'];
 
 await mkdir(output, { recursive: true });
 await rm(join(output, 'package.json'), { force: true });
@@ -73,6 +76,18 @@ async function check(id, action) {
   report.tests.push({ id, status: 'passed' });
   console.log(`PASS ${id}`);
   return result;
+}
+
+async function nodeOnlyPackages() {
+  if (!nodeOnlyPackagesCache) {
+    const nodeWorkspace = JSON.parse(await readFile(join(root, 'projects/core-lib/node/package.json'), 'utf8'));
+    nodeOnlyPackagesCache = new Set(Object.keys({
+      ...nodeWorkspace.dependencies,
+      ...nodeWorkspace.devDependencies,
+      ...nodeWorkspace.peerDependencies,
+    }));
+  }
+  return nodeOnlyPackagesCache;
 }
 
 /** @param {string} label @param {string} consumer @param {'' | '/security'} entry */
@@ -223,13 +238,7 @@ try {
   });
   await check('package.commonlib-shell-selective-entries', async () => {
     const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
-    const nodeWorkspace = JSON.parse(await readFile(join(root, 'projects/core-lib/node/package.json'), 'utf8'));
-    const nodeOnlyPackages = new Set(Object.keys({
-      ...nodeWorkspace.dependencies,
-      ...nodeWorkspace.devDependencies,
-      ...nodeWorkspace.peerDependencies,
-    }));
-    const unrelatedPackages = ['ngx-editor', 'prosemirror-commands', 'prosemirror-history', 'prosemirror-model', 'prosemirror-schema-list', 'prosemirror-state', '@hmcts/media-viewer', '@hmcts/ccpay-web-component'];
+    const nodeOnly = await nodeOnlyPackages();
     const shellEntries = await Promise.all([
       ['hmcts-main-wrapper', 'HmctsMainWrapperModule', 'hmcts-main-wrapper'],
       ['hmcts-primary-navigation', 'HmctsPrimaryNavigationModule', 'hmcts-primary-navigation'],
@@ -246,8 +255,24 @@ try {
       assert.ok(loading.externalImports.includes('@angular/router'), `${key} must keep Router external`);
       assert.equal(loading.mediaViewer, false, `${key} must not load Media Viewer`);
       assert.equal(loading.payment, false, `${key} must not load payment components`);
-      assert.deepEqual(findForbiddenExternalImports(loading.externalImports, nodeOnlyPackages, unrelatedPackages), [], `${key} must exclude Node-only and unrelated Core domains`);
+      assert.deepEqual(findForbiddenExternalImports(loading.externalImports, nodeOnly, unrelatedCorePackages), [], `${key} must exclude Node-only and unrelated Core domains`);
     }
+  });
+  await check('package.commonlib-aggregate-entry', async () => {
+    const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
+    const nodeOnly = await nodeOnlyPackages();
+    const key = './commonlib';
+    const expectedBundle = 'fesm2022/hmcts-rpx-xui-core-lib-commonlib.mjs';
+    assert.ok(manifest.exports[key]?.types && manifest.exports[key]?.default, 'Core must publish the CommonLib compatibility entry');
+    assert.equal(manifest.exports[key].default, `./${expectedBundle}`);
+    const declarations = await readFile(join(dist, entryDeclaration(manifest, key)), 'utf8');
+    assert.match(declarations, /\bExuiCommonLibModule\b/, 'The packed entry must expose ExuiCommonLibModule');
+    const loading = await probeLoading(dist, expectedBundle, 'ExuiCommonLibModule');
+    assert.equal(loading.mediaViewer, false, 'The CommonLib aggregate must not pull the file viewer into every consumer');
+    assert.equal(loading.payment, false, 'The CommonLib aggregate must not pull payment into every consumer');
+    assert.deepEqual(findForbiddenExternalImports(loading.externalImports, nodeOnly, unrelatedCorePackages), [],
+      'The CommonLib aggregate must remain a browser-only package closure');
+    await writeFile(join(evidence, 'commonlib-aggregate-loading.json'), JSON.stringify({ key, loading }, null, 2) + '\n');
   });
   await cp(dist, staged, { recursive: true });
   await writeFile(join(staged, 'yarn.lock'), '');
@@ -461,6 +486,16 @@ try {
     report.package.caseViewerLoading = measured;
     await writeFile(join(evidence, 'case-viewer-loading.json'), JSON.stringify(measured, null, 2) + '\n');
   });
+  await check('package.file-view-read-lazy-media-viewer', async () => {
+    const fileView = await readFile(join(installed, 'fesm2022/hmcts-rpx-xui-core-lib-case-file-view-read.mjs'), 'utf8');
+    assert.match(fileView, /await import\(["']@hmcts\/media-viewer["']\)/,
+      'File-view reader must keep Media Viewer behind a deferred module import');
+    assert.doesNotMatch(fileView, /^\s*import\s+(?!\()[^\n]*["']@hmcts\/media-viewer["']/m,
+      'File-view entry must not statically import Media Viewer');
+
+    const readFields = await probeLoading(installed, 'fesm2022/hmcts-rpx-xui-core-lib-case-read-fields.mjs', 'FieldReadModule');
+    assert.equal(readFields.mediaViewer, false, 'Unrelated field-read consumers must not pull Media Viewer');
+  });
   await check('package.editor-tabs-selective-entry', async () => {
     const installedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
     assert.equal(installedManifest.exports['./case/editor-tabs'].default, './fesm2022/hmcts-rpx-xui-core-lib-case-editor-tabs.mjs');
@@ -483,8 +518,7 @@ try {
   });
   await check('package.toolkit-shell-selective-entry-graphs', async () => {
     const installedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
-    const nodeManifest = JSON.parse(await readFile(join(root, 'projects/core-lib/node/package.json'), 'utf8'));
-    const serverPackages = Object.keys({ ...nodeManifest.dependencies, ...nodeManifest.devDependencies, ...nodeManifest.peerDependencies });
+    const serverPackages = await nodeOnlyPackages();
     /** @type {[string, string, string[]][]} */
     const entries = [
       ['editor-body', 'BodyModule', []],
@@ -557,6 +591,11 @@ try {
     await check(id, () => run(id, [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', resolution, '--noEmit', fixture], consumer));
   }
   await check('package.strict-commonlib-shell-types', () => run('strict-commonlib-shell-types', [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'bundler', '--noEmit', 'commonlib-shell-types.ts'], consumer));
+  await cp(join(root, 'tests/package/commonlib-compat-types.ts'), join(consumer, 'commonlib-compat-types.ts'));
+  await check('package.strict-commonlib-compat-types', async () => {
+    const options = [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--noEmit'];
+    await run('commonlib-compat-types-bundler', [...options, '--module', 'ES2022', '--moduleResolution', 'bundler', 'commonlib-compat-types.ts'], consumer);
+  });
   await cp(join(root, 'tests/fixtures/package/commonlib-checkbox-types.ts'), join(consumer, 'commonlib-checkbox-types.ts'));
   await check('package.strict-commonlib-checkbox-types', async () => {
     const options = [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--noEmit'];

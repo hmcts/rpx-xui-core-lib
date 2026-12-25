@@ -346,6 +346,15 @@ test('conditional fields toggle disabled state, required validators, location re
   assert.deepEqual(component.form.get('person.email').errors, { required: true });
 });
 
+test('location input marks a service missing when none is selected', () => {
+  const location = makeField('find-location', 'user-location');
+  const { component } = fixture([location]);
+
+  assert.equal(component.isServiceSelected, false);
+  component.inputChanged(location);
+  assert.equal(component.isServiceSelected, true);
+});
+
 test('person input activates the specific-person radio choice', () => {
   const person = makeField('find-person', 'person', {
     enableCondition: 'selectPerson=Specific person',

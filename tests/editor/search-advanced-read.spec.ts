@@ -55,6 +55,7 @@ import { WaysToPayFieldComponent as EditorWaysToPay } from '../../projects/core-
 import { CaseFileViewService as EditorCaseFileViewService } from '../../projects/core-lib/case/editor-source/lib/shared/services/case-file-view/case-file-view.service';
 import { SearchResultReadResolver } from '../../projects/core-lib/case/search-results/search-result-read-resolver';
 import { CommonDataService as EditorCommonDataService } from '../../projects/core-lib/case/editor-source/lib/shared/services/common-data-service/common-data-service';
+import { MediaViewerModuleService } from '../../projects/core-lib/case/file-view-read/lib/case-file-view/media-viewer-module.service';
 
 export const registered = true;
 
@@ -141,6 +142,11 @@ describe('Advanced search readers', () => {
       configureFileViewReader();
       const store = TestBed.inject(Store);
       const reducers = TestBed.inject(ReducerManager);
+      expect(reducers.value(undefined, { type: '[Fixture] Probe' })['media-viewer']).toBeUndefined();
+      expect(connectFixtureViewer(store)).toHaveLength(0);
+      const viewerModule = TestBed.inject(MediaViewerModuleService);
+      const { moduleType } = await viewerModule.loadMediaViewer();
+      viewerModule.getModuleRef(moduleType);
       const hostReducer = reducers.value;
       expect(hostReducer(undefined, { type: '[Fixture] Probe' })['media-viewer']).toBeDefined();
       const connections = connectFixtureViewer(store);
@@ -206,7 +212,7 @@ describe('Advanced search readers', () => {
     });
 
     try {
-      expect(connectFixtureViewer(TestBed.inject(Store))).toHaveLength(1);
+      expect(connectFixtureViewer(TestBed.inject(Store))).toHaveLength(0);
 
       const fileService = TestBed.inject(CaseFileViewService);
       const filename = 'Lager encyclopedia.pdf';
