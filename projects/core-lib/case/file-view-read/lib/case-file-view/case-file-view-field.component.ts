@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { fromEvent, Observable, of, Subject, Subscription } from 'rxjs';
@@ -37,6 +37,7 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
   public errorMessages = [] as string[];
   private caseVersion: number;
   private readonly destroy$ = new Subject<void>();
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
   public caseField: CaseField;
   public icp_jurisdictions: string[] = [];
   public icpEnabled: boolean = false;
@@ -134,6 +135,7 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
         }),
         catchError((err) => {
           this.errorMessages = [this.moveDocumentError(err)];
+          this.changeDetectorRef.markForCheck();
           return of(null);
         }),
       )
