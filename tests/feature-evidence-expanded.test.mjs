@@ -4680,7 +4680,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
   assert.deepEqual([nestedLabels?.status, nestedLabels?.coreIds], ['mapped', [
     'CYA label filtering removes label fields from complex values and nested collections'
   ]]);
-  assert.deepEqual(counts, { mapped: 93, partial: 6, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 94, partial: 5, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
