@@ -3807,6 +3807,7 @@
       "package.cookie-banner-behavior",
       "package.cookie-banner-graph",
       "package.editor-source-case-viewer-api-and-loading",
+      "package.file-view-read-lazy-media-viewer",
       "package.editor-tabs-selective-entry",
       "package.toolkit-shell-types",
       "package.toolkit-shell-selective-entry-graphs",

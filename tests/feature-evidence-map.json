@@ -7373,6 +7373,9 @@
             "title": "shows a rendered error when the deferred Media Viewer chunk cannot load",
             "file": "tests/editor/case-file-media.spec.mjs"
           }
+        ],
+        "package": [
+          "package.file-view-read-lazy-media-viewer"
         ]
       }
     },
