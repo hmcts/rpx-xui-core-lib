@@ -1098,6 +1098,7 @@ const filterFeatureContracts = [
       "Reset still empties the work-type form array even when a work-type default is configured",
       "copyFields may return a replacement FormGroup used for Apply and edits",
       "conditional fields toggle disabled state, required validators, location reset and radio activation",
+      "location input marks a service missing when none is selected",
       "person input activates the specific-person radio choice",
       "All locations can be applied without a selection and search restores location validation",
       "nested skill checkbox selection maps back to keys and keeps the selected groups",

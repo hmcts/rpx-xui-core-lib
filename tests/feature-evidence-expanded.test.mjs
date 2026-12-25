@@ -857,12 +857,16 @@ test('CommonLib GenericFilter person showCondition maps to its exact required re
   assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === contract));
   assert.ok(feature?.contracts.browser.some(item => item.projectName === 'chromium' && item.title === contract));
   const serviceTitle = 'Generic Filter location input requires a service and clears its warning after selection';
+  const stateTitle = 'location input marks a service missing when none is selected';
   assert.deepEqual([serviceIndicator?.sourceScenario, serviceIndicator?.sourceLine, serviceIndicator?.status, serviceIndicator?.coreIds],
-    ['should call the inputchanged function and set isSelectedService', 564, 'partial', [serviceTitle]]);
+    ['should call the inputchanged function and set isSelectedService', 564, 'mapped', [serviceTitle, stateTitle]]);
   const indicatorGroup = ledger.groups.find(item => item.id === 'common-generic-filter-service-indicator');
   assert.ok(indicatorGroup?.core.some(item => item.lane === 'browser' && item.id.projectName === 'chromium' && item.id.title === serviceTitle));
+  assert.ok(indicatorGroup?.core.some(item => item.lane === 'unit' && item.id === stateTitle));
   assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === serviceTitle));
+  assert.ok(inventory.unit.required.includes(stateTitle));
   assert.ok(feature?.contracts.browser.some(item => item.projectName === 'chromium' && item.title === serviceTitle));
+  assert.ok(feature?.contracts.unit.includes(stateTitle));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -1464,7 +1468,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
     'Filter state': { unit: 16, package: 2 },
     'Filter renderers': { unit: 12, browser: 21, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 18, browser: 9, package: 3 },
+    'Generic Filter': { unit: 19, browser: 9, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {
@@ -4670,7 +4674,12 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     assert.equal(mapping?.status, 'mapped', sourceScenario);
     assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
   }
-  assert.deepEqual(counts, { mapped: 92, partial: 7, unmapped: 0 });
+  const cya = group.legacy.find(source => source.path.endsWith('/ccd-cyapage-label-filter.pipe.spec.ts'));
+  const nestedLabels = cya?.caseMappings.find(item => item.sourceScenario === 'should filter out all the complex labels');
+  assert.deepEqual([nestedLabels?.status, nestedLabels?.coreIds], ['mapped', [
+    'CYA label filtering removes label fields from complex values and nested collections'
+  ]]);
+  assert.deepEqual(counts, { mapped: 93, partial: 6, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
@@ -5520,6 +5529,17 @@ test('Toolkit linked-cases inventory preserves pinned source counts and assertio
     ), `missing browser contract: ${item.id.title}`);
   }
   assert.ok(group?.gaps.some(gap => /skipped third-party missing-tag scenario remains skipped/i.test(gap)));
+  const service = group?.legacy.find(source => source.path.endsWith('/linked-service.spec.ts'));
+  for (const scenario of ['should return case name', 'should return case name as case name missing']) {
+    const mapping = service?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.deepEqual([mapping?.status, mapping?.coreIds], ['mapped', [
+      'LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback'
+    ]], `${scenario}: public CaseView name result`);
+  }
+  const reset = service?.caseMappings.find(item => item.sourceScenario === 'should reset linked case data');
+  assert.deepEqual([reset?.status, reset?.coreIds], ['mapped', [
+    'LinkedCasesService migration contract groups case references and resets journey state'
+  ]], 'reset linked case data: all source state fields');
   const linkCases = group?.legacy.find(source => source.path.endsWith('/link-cases/link-cases.component.spec.ts'));
   const caseNumberError = linkCases?.caseMappings.find(item => item.sourceScenario === 'should create UI with the case number error message ');
   assert.deepEqual([caseNumberError?.status, caseNumberError?.coreIds], ['mapped', [
@@ -7297,8 +7317,8 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
       path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts',
       digest: '4ec4631a946bb89224e8ef4c5124ba029c3200824f2160868e2690fad4ffd3aa',
       active: 23, overlayDisposition: 'partial',
-      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 362, 377, 408, 413, 418, 427, 511, 533],
-      partial: [218, 276, 357, 393, 457, 474, 487],
+      mapped: [236, 249, 263, 292, 308, 334, 341, 349, 362, 377, 408, 413, 418, 427, 457, 511, 533],
+      partial: [218, 276, 357, 393, 474, 487],
       unmapped: [],
       confirmedLines: [263, 292, 308], contractId: recoveryId
     },
