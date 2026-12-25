@@ -113,18 +113,28 @@ function createCaseFileReader(nativeElement = globalThis.document.createElement(
   const windowService = { openOnNewTab: vi.fn(), openOnNewTabWithMessage: vi.fn() };
   const caseNotifier = { cachedCaseView: { case_type: { jurisdiction: { id: 'PUBLIC' } } } };
   const abstractConfig = { getIcpJurisdictions: vi.fn(() => ['PUBLIC']) };
-  const changeDetectorRef = { markForCheck: vi.fn() };
+  const changeDetectorRef = { markForCheck: vi.fn(), detectChanges: vi.fn() };
+  const componentRef = { setInput: vi.fn() };
+  const mediaViewerHost = { clear: vi.fn(), createComponent: vi.fn(() => componentRef) };
+  class FakeMediaViewerComponent {}
+  class FakeMediaViewerModule {}
+  const mediaViewerModuleService = {
+    loadMediaViewer: vi.fn(async () => ({ componentType: FakeMediaViewerComponent, moduleType: FakeMediaViewerModule })),
+    getModuleRef: vi.fn(() => ({}) as never)
+  };
   const injector = createEnvironmentInjector(
     [{ provide: ChangeDetectorRef, useValue: changeDetectorRef }],
     TestBed.inject(EnvironmentInjector)
   );
   const component = runInInjectionContext(injector, () => new CaseFileViewFieldComponent(
     { nativeElement } as never, route as never, caseFileViewService as never, documentManagementService as never,
-    loadingService as never, sessionStorageService as never, windowService as never, caseNotifier as never, abstractConfig as never
+    loadingService as never, sessionStorageService as never, windowService as never, caseNotifier as never, abstractConfig as never,
+    changeDetectorRef as never, mediaViewerModuleService as never
   ));
   injector.destroy();
+  (component as unknown as { mediaViewerHost: typeof mediaViewerHost }).mediaViewerHost = mediaViewerHost;
   component.caseField = { acls: [{ role: 'caseworker', update: true }] } as never;
-  return { component, caseFileViewService, documentManagementService, loadingService, sessionStorageService, windowService, caseNotifier, abstractConfig, changeDetectorRef };
+  return { component, caseFileViewService, documentManagementService, loadingService, sessionStorageService, windowService, caseNotifier, abstractConfig, changeDetectorRef, mediaViewerHost, componentRef };
 }
 
 describe('Migrated case-file folder', () => {
@@ -515,6 +525,25 @@ describe('Migrated case-file reader lifecycle', () => {
     expect(component.currentDocument).toEqual({
       document_binary_url: '/documents/notice', document_filename: 'notice.html', content_type: 'text/html'
     });
+  });
+
+  it('renders the lazy Media Viewer for a selected non-HTML document with its source inputs', async () => {
+    const { component, mediaViewerHost, componentRef } = createCaseFileReader();
+    const selected = Object.assign(new DocumentTreeNode(), {
+      document_binary_url: 'https://documents.example/evidence.pdf',
+      document_filename: 'evidence.pdf',
+      content_type: 'application/pdf'
+    });
+
+    component.caseId = 'case-123';
+    component.setMediaViewerFile(selected);
+    await vi.waitFor(() => expect(mediaViewerHost.createComponent).toHaveBeenCalledOnce());
+
+    expect(componentRef.setInput).toHaveBeenCalledWith('url', 'https://documents.example/evidence.pdf');
+    expect(componentRef.setInput).toHaveBeenCalledWith('downloadFileName', 'evidence.pdf');
+    expect(componentRef.setInput).toHaveBeenCalledWith('contentType', 'application/pdf');
+    expect(componentRef.setInput).toHaveBeenCalledWith('enableAnnotations', true);
+    expect(componentRef.setInput).toHaveBeenCalledWith('enableRedactions', true);
   });
 
   it('sends the current case version and unregisters the loading token after a successful move', () => {
