@@ -195,16 +195,24 @@ describe('Linked case reasons migration contract', () => {
       fieldId: 'caseNumber'
     });
     expect(scroll).toHaveBeenCalledWith(0, 0);
+    const invalid = createLinkCases();
+    invalid.component.linkCaseForm.controls.caseNumber.setValue('16934389402343');
+    invalid.component.submitCaseInfo();
+    expect(invalid.component.caseNumberError).toBe(LinkedCasesErrorMessages.CaseNumberError);
+    expect(invalid.component.selectedCases).toEqual([]);
+    expect(invalid.casesService.getCaseViewV2).not.toHaveBeenCalled();
     vi.restoreAllMocks();
   });
 
   it('normalizes proposed and initial references before matching them', () => {
     const { component } = createLinkCases({ initialRefs: ['1234567812345678'] });
+    expect(component.isCaseSelected([{ caseReference: '1234567812345678' } as never])).toBe(false);
     component.linkCaseForm.controls.caseNumber.setValue('1234-5678-1234-5678');
     expect(component.isCaseSelected([{ caseReference: '1234567812345678' } as never])).toBe(true);
     expect(component.isCaseInInitial(component.linkCaseForm.controls.caseNumber.value)).toBe(true);
     expect(component.isCaseInInitial('9999999999999999')).toBe(false);
     expect(component.isCaseInInitial('')).toBe(false);
+    expect(component.isCaseInInitial(null as never)).toBe(false);
   });
 
   it('submits a valid proposed case and serializes display and CCD reasons', () => {
