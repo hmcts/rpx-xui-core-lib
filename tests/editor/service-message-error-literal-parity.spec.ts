@@ -9,6 +9,7 @@ import {
   ServiceMessageComponent,
   ServiceMessagesComponent
 } from '@hmcts/rpx-xui-core-lib/ui/service-messages';
+import { SafeHtmlModule } from '@hmcts/rpx-xui-core-lib/ui/safe-html';
 import { afterEach, describe, expect, it } from 'vitest';
 
 @Pipe({ name: 'rpxTranslate', standalone: false })
@@ -29,7 +30,7 @@ describe('CommonLib service-message error rendering parity', () => {
     const message = '<img src="x" onerror="window.__messageMarkupExecuted = true"><b>Unsafe formatting</b>';
     await TestBed.configureTestingModule({
       declarations: [ServiceMessagesComponent, ServiceMessageComponent, TranslationPipe],
-      imports: [RouterTestingModule],
+      imports: [RouterTestingModule, SafeHtmlModule],
       providers: [{
         provide: FeatureToggleService,
         useValue: { getValue: () => NEVER }
