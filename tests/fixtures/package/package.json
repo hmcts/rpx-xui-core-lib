@@ -5,6 +5,7 @@
   "type": "module",
   "packageManager": "yarn@4.19.0",
   "resolutions": {
+    "tar": "npm:tar@8.2.0",
     "prosemirror-commands": "1.7.2",
     "prosemirror-history": "1.5.3",
     "prosemirror-model": "1.26.0",
