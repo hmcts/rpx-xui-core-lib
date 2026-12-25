@@ -38,29 +38,34 @@ async function renderCheckYourAnswers(service: Record<string, unknown>) {
 describe('Linked-cases check-your-answers compatibility contract', () => {
   it('reconciles pending case references and separates linked and unlink rows', () => {
     const linkedCases = [
-      { caseReference: '1111', unlink: false },
-      { caseReference: '2222', unlink: false }
+      { caseReference: '123', unlink: false },
+      { caseReference: '789', unlink: false },
+      { caseReference: '456', unlink: false }
     ];
-    const service = { linkedCases, casesToUnlink: ['2222'], isLinkedCasesEventTrigger: true };
+    const service = { linkedCases, casesToUnlink: ['123', '456'], isLinkedCasesEventTrigger: true };
     const instance = component(service);
 
     instance.ngOnInit();
 
-    expect(linkedCases[1].unlink).toBe(true);
-    expect(instance.linkedCases).toEqual([linkedCases[0]]);
-    expect(instance.casesToUnlink).toEqual([linkedCases[1]]);
+    expect(linkedCases.map(link => link.unlink)).toEqual([true, false, true]);
+    expect(instance.linkedCases).toEqual([linkedCases[1]]);
+    expect(instance.casesToUnlink).toEqual([linkedCases[0], linkedCases[2]]);
     expect(instance.linkedCasesTableCaption).toBe('Proposed case links');
   });
 
   it('keeps unmatched pending unlink references out of the rendered answers', async () => {
-    const retained = { caseReference: '1111', caseName: 'Retained case', reasons: [] as unknown[], unlink: false };
-    const service = { linkedCases: [retained], casesToUnlink: ['9999'], isLinkedCasesEventTrigger: false };
+    const retained = ['123', '789', '456'].map((caseReference, index) => ({
+      caseReference, caseName: `Retained case ${index + 1}`, reasons: [] as unknown[], unlink: false
+    }));
+    const service = { linkedCases: retained, casesToUnlink: ['999'], isLinkedCasesEventTrigger: false };
     const fixture = await renderCheckYourAnswers(service);
     const root = fixture.nativeElement as HTMLElement;
 
-    expect(retained.unlink).toBe(false);
+    expect(retained.map(link => link.unlink)).toEqual([false, false, false]);
     expect(root.querySelector('#cases-to-unlink-table')?.textContent).toContain('None');
-    expect(root.querySelector('#linked-cases-table')?.textContent).toContain('Retained case');
+    for (const link of retained) {
+      expect(root.querySelector('#linked-cases-table')?.textContent).toContain(link.caseName);
+    }
     fixture.destroy();
   });
 

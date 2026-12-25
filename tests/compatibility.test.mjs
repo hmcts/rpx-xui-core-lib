@@ -454,31 +454,36 @@ test('the complete prospective manifest classifies each required module without 
   validateManifest(manifest, ledger);
 });
 
-test('Current Core shares Toolkit FSM 3 and allows an explicit Core-owned version override', () => {
+test('Core-owned dependency versions can differ from a legacy source dependency selection', () => {
   const prospective = fixture('prospective-package.json');
   const dependencyLedger = fixture('dependency-ledger.json');
   const fsm = dependencyLedger.modules.find((entry) => entry.name === '@edium/fsm');
   assert.equal(fsm.selection, '3.0.2');
-  assert.equal(prospective.dependencies['@edium/fsm'], '3.0.2');
+  assert.equal(fsm.corePackageSelection, '5.0.0');
+  assert.equal(prospective.dependencies['@edium/fsm'], '5.0.0');
   assert.doesNotThrow(() => compatibility.validateManifest(prospective, dependencyLedger));
 
-  const separatelyProvenCore = structuredClone(dependencyLedger);
-  separatelyProvenCore.modules.find((entry) => entry.name === '@edium/fsm').corePackageSelection = '5.0.0';
-  const separateProspective = structuredClone(prospective);
-  separateProspective.dependencies['@edium/fsm'] = '5.0.0';
-  assert.doesNotThrow(() => compatibility.validateManifest(separateProspective, separatelyProvenCore));
+  const current = fixture('core-current-contract.json');
+  const actual = structuredClone(current);
+  delete actual.scope;
+  assert.equal(actual.libraryDependencies['@edium/fsm'], '3.0.2');
+  assert.doesNotThrow(() => compatibility.validateCurrentCore(actual, current, prospective, dependencyLedger));
+  assert.throws(() => compatibility.validateCurrentCore(actual, current, prospective), /Prospective dependency differs from current core: @edium\/fsm/);
+  const wrongCoreSelection = structuredClone(dependencyLedger);
+  wrongCoreSelection.modules.find((entry) => entry.name === '@edium/fsm').corePackageSelection = '5.0.1';
+  assert.throws(() => compatibility.validateCurrentCore(actual, current, prospective, wrongCoreSelection), /Prospective dependency differs from current core: @edium\/fsm/);
 
-  const unsupported = structuredClone(separatelyProvenCore);
+  const unsupported = structuredClone(dependencyLedger);
   delete unsupported.modules.find((entry) => entry.name === '@edium/fsm').corePackageSelection;
-  assert.throws(() => compatibility.validateManifest(separateProspective, unsupported), /Unclassified or missing provider: @edium\/fsm/);
+  assert.throws(() => compatibility.validateManifest(prospective, unsupported), /Unclassified or missing provider: @edium\/fsm/);
 
-  const wrongCoreVersion = structuredClone(separateProspective);
+  const wrongCoreVersion = structuredClone(prospective);
   wrongCoreVersion.dependencies['@edium/fsm'] = '3.0.2';
-  assert.throws(() => compatibility.validateManifest(wrongCoreVersion, separatelyProvenCore), /Unclassified or missing provider: @edium\/fsm/);
+  assert.throws(() => compatibility.validateManifest(wrongCoreVersion, dependencyLedger), /Unclassified or missing provider: @edium\/fsm/);
 
-  const wrongSourceSelection = structuredClone(separatelyProvenCore);
+  const wrongSourceSelection = structuredClone(dependencyLedger);
   wrongSourceSelection.modules.find((entry) => entry.name === '@edium/fsm').selection = '5.0.0';
-  assert.throws(() => compatibility.validateManifest(separateProspective, wrongSourceSelection), /Source dependency selection.*@edium\/fsm|Source dependency selection.*Toolkit/);
+  assert.throws(() => compatibility.validateManifest(prospective, wrongSourceSelection), /Source dependency selection.*@edium\/fsm|Source dependency selection.*Toolkit/);
 });
 
 test('CI scratch installs create a baseline lock, update a seeded candidate lock and replay both immutably offline', (t) => {
@@ -870,6 +875,8 @@ test('complete decisions are validated against the actual candidate before accep
     assert.throws(() => compatibility.validateDecisions([{...accepted, ...change}, ...decisions.slice(1)], expected));
   }
   compatibility.validateDecisions(decisions, expected);
+  assert.equal(decisions.find((decision) => decision.id === 'fsm-version').status, 'blocked');
+  assert.match(decisions.find((decision) => decision.id === 'fsm-version').required_proof, /actual Toolkit consumer/i);
   for (const incomplete of [[], decisions.slice(1), [...decisions, decisions[0]], [{ ...decisions[0], id: 'invented' }, ...decisions.slice(1)]]) {
     assert.throws(() => compatibility.validateDecisions(incomplete, expected));
   }
@@ -1203,18 +1210,19 @@ test('prospective exact dependency must satisfy the declared current core range'
   const current = fixture('core-current-contract.json');
   const actual = structuredClone(current);
   delete actual.scope;
+  const dependencyLedger = fixture('dependency-ledger.json');
   const supported = structuredClone(manifest);
   supported.dependencies['reflect-metadata'] = '0.2.2';
-  compatibility.validateCurrentCore(actual, current, supported);
+  compatibility.validateCurrentCore(actual, current, supported, dependencyLedger);
   assert.equal(manifest.dependencies['reflect-metadata'], '0.2.2');
-  assert.doesNotThrow(() => compatibility.validateCurrentCore(actual, current, manifest));
+  assert.doesNotThrow(() => compatibility.validateCurrentCore(actual, current, manifest, dependencyLedger));
   const staleToolkitVersion = structuredClone(supported);
   staleToolkitVersion.dependencies['reflect-metadata'] = '0.1.14';
-  assert.throws(() => compatibility.validateCurrentCore(actual, current, staleToolkitVersion), /Prospective dependency.*reflect-metadata/);
+  assert.throws(() => compatibility.validateCurrentCore(actual, current, staleToolkitVersion, dependencyLedger), /Prospective dependency.*reflect-metadata/);
   for (const version of ['1.19.99', '2.0.0', '1.21.0-beta.1', 'latest', '^1.20.0']) {
     const incompatible = structuredClone(supported);
     incompatible.dependencies.axios = version;
-    assert.throws(() => compatibility.validateCurrentCore(actual, current, incompatible), /Prospective dependency/);
+    assert.throws(() => compatibility.validateCurrentCore(actual, current, incompatible, dependencyLedger), /Prospective dependency/);
   }
 });
 
@@ -1273,17 +1281,18 @@ test('prospective concrete peer selections must satisfy the current declared ran
   const current = fixture('core-current-contract.json');
   const actual = structuredClone(current);
   delete actual.scope;
+  const dependencyLedger = fixture('dependency-ledger.json');
   for (const version of ['8.1.0', '8.2.0', '8.3.0']) {
     const proposal = structuredClone(manifest);
     proposal.dependencies['reflect-metadata'] = '0.2.2';
     proposal.peerDependencies.helmet = version;
-    compatibility.validateCurrentCore(actual, current, proposal);
+    compatibility.validateCurrentCore(actual, current, proposal, dependencyLedger);
   }
   for (const version of ['7.0.0', '9.0.0', '8.3.1-beta.1', '^8.3.0', 'latest']) {
     const proposal = structuredClone(manifest);
     proposal.dependencies['reflect-metadata'] = '0.2.2';
     proposal.peerDependencies.helmet = version;
-    assert.throws(() => compatibility.validateCurrentCore(actual, current, proposal), /Prospective peer/);
+    assert.throws(() => compatibility.validateCurrentCore(actual, current, proposal, dependencyLedger), /Prospective peer/);
   }
 });
 

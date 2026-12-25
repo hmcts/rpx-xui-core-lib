@@ -154,6 +154,7 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
         }),
         catchError((err) => {
           this.errorMessages = [this.moveDocumentError(err)];
+          this.changeDetectorRef.markForCheck();
           return of(null);
         }),
       )

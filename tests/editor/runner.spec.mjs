@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import {
-  emptyPaymentGroups, openPaymentHistory, openViewerPayment, openWaysToPay, populatedPaymentGroups, unpaidServiceRequest
+  emptyPaymentGroups, openLauncherComposition, openPaymentHistory, openViewerPayment, openWaysToPay,
+  populatedPaymentGroups, unpaidServiceRequest
 } from './payment-read-browser-fixture.mjs';
 
 test('loads the editor browser host without errors', async ({ page }) => {
@@ -14,6 +15,20 @@ test('loads the editor browser host without errors', async ({ page }) => {
 
 test.describe('Public WaysToPay response rendering', () => {
   test.use({ serviceWorkers: 'block', timezoneId: 'Europe/London' });
+
+  test('renders permitted WaysToPay with empty refunds and unsupported launcher through CCD field readers', async ({ page, baseURL }) => {
+    const { host, response, unexpectedRequests, browserErrors } = await openLauncherComposition(page, baseURL);
+    expect(await response.json()).toEqual(emptyPaymentGroups);
+    const payment = host.locator('ccd-ways-to-pay-field ccpay-payment-lib');
+    await expect(payment).toHaveCount(1);
+    await expect(payment.getByRole('heading', {
+      name: 'If you are expecting to pay and are not able to see a service request,'
+    })).toBeVisible();
+    await expect(payment.getByText('No refunds recorded')).toBeVisible();
+    await expect(host.getByText('Field type not supported', { exact: true })).toHaveCount(1);
+    expect(unexpectedRequests).toEqual([]);
+    expect(browserErrors).toEqual([]);
+  });
 
   test('shows WaysToPay empty-state guidance without actions after an empty payment groups response', async ({ page, baseURL }) => {
     const { payment, response, unexpectedRequests, browserErrors } = await openWaysToPay(page, baseURL, emptyPaymentGroups);
