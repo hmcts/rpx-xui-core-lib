@@ -3680,18 +3680,18 @@ test('Toolkit rendered payment readers map all five pinned scenarios to required
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
-test('Toolkit launcher maps only the proven WaysToPay role-gate scenario in full', () => {
+test('Toolkit launcher maps permitted payment composition and denied-role behavior', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const path = 'playwright_tests/tests/launcher-mini-apps.spec.ts';
-  const revision = 'b9ef152b2ea618b1ece97030fb6a00793c3bb931';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const sourceHash = '4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e';
   const caseInventory = { active: 6, skipped: 0 };
   const roleIds = ['a missing profile', 'missing roles', 'empty roles']
     .map(scenario => `Toolkit WaysToPay role gating does not mount CCPay or request payment data for '${scenario}'`);
   const allowed = {
     projectName: 'chromium',
-    title: 'renders the unpaid WaysToPay service request amount and Review action from payment groups',
+    title: 'renders permitted WaysToPay with empty refunds and unsupported launcher through CCD field readers',
     file: 'tests/editor/runner.spec.mjs'
   };
   const group = ledger.groups.find(item => item.id === 'toolkit-launcher-ways-to-pay-role-gating');
@@ -3704,7 +3704,7 @@ test('Toolkit launcher maps only the proven WaysToPay role-gate scenario in full
   assert.deepEqual([source?.runner, source?.sourceSpecSha256, source?.caseInventory],
     [`Pinned Toolkit Playwright source at ${revision}`, sourceHash, caseInventory]);
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), [
-    [84, 'passes the authenticated consumer contract to payments and keeps bad launchers explicit', 'partial', [allowed.title]],
+    [84, 'passes the authenticated consumer contract to payments and keeps bad launchers explicit', 'mapped', [allowed.title]],
     [95, 'does not initialise WaysToPay when the consumer has no payment roles', 'mapped', roleIds]
   ]);
   assert.match(source?.caseMappings[1].note ?? '', /null LOGGEDINUSERROLES.*indexOf/);
@@ -3717,6 +3717,7 @@ test('Toolkit launcher maps only the proven WaysToPay role-gate scenario in full
   assert.ok(inventory.editorDrivers.required.some(({ projectName, title, file }) =>
     projectName === allowed.projectName && title === allowed.title && file === allowed.file));
   assert.deepEqual(feature?.contracts.editorUnit, roleIds);
+  assert.deepEqual(feature?.contracts.editorDrivers, [allowed]);
   for (const id of roleIds) {
     assert.equal(inventory.editorUnit.required.filter(required => required === id).length, 1, id);
     assert.equal(requiredSpecs.filter(required => required === id).length, 1, id);

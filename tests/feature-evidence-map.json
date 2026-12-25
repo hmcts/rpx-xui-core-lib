@@ -8850,6 +8850,13 @@
     {
       "feature": "WaysToPay role gating",
       "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "renders permitted WaysToPay with empty refunds and unsupported launcher through CCD field readers",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        ],
         "editorUnit": [
           "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'a missing profile'",
           "Toolkit WaysToPay role gating does not mount CCPay or request payment data for 'missing roles'",
