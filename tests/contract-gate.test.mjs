@@ -703,7 +703,7 @@ addedBrowserJourneys.push(
 );
 
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
-addedBrowserJourneys.push("session error page renders default content", "session error page renders provided input values", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
+addedBrowserJourneys.push("session error page renders default content", "session error page renders provided input values", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through the shared SafeHtml directive");
 
 unitNames.push('search requires three characters and cancels previous in-flight request', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
 unitNames.push('constructor uses the supplied location and session instances without copying', 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup');
@@ -1091,6 +1091,7 @@ const filterFeatureContracts = [
   { feature: "Generic Filter", contracts: {
     unit: [
       "all 14 field types restore their form shapes and project their saved records",
+      "CommonLib source-shaped grouped skills sort every, single and multiple service result",
       "configured defaults yield to explicit settings and the stored setting takes precedence",
       "a saved field with a missing value falls back to an empty string",
       "Apply emits the upstream public errors and callback order, then persists a valid projection",
@@ -1115,6 +1116,7 @@ const filterFeatureContracts = [
       "Work Allocation composes scalar service, booking location, person, task and work-type fields",
       "Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations",
       "Generic Filter select-all checks and clears every checkbox through the rendered control",
+      "CommonLib source-shaped Generic Filter renders three field types and persists their session values",
       "Generic Filter location input requires a service and clears its warning after selection",
       "invalid Apply exposes template errors and Reset rebinds edits to the active form",
       "a local filter survives unavailable identity and restores after the same owner returns",

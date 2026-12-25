@@ -34,6 +34,7 @@ describe('CYA label filtering', () => {
 
   it('keeps a root Label field while filtering Label children from complex values', () => {
     const rootLabel = field('Label');
+    rootLabel.field_type.id = 'Label';
     const nestedLabel = field('Label');
     nestedLabel.id = 'otherOrder';
     nestedLabel.field_type.id = 'Label';

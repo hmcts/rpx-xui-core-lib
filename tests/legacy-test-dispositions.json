@@ -370,13 +370,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
-          "disposition": "partial",
+          "disposition": "mapped",
           "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
           "caseInventory": {
             "active": 25,
             "skipped": 1
           },
-          "rationale": "Pinned CommonLib has 25 active and 1 skipped case. Explicit person-condition/reset, rendered find-person showCondition, inputChanged radio activation, location-without-service warning and multi-service skill mappings are recorded in the crosswalk. Other active cases are not exhaustively mapped. The skipped find-location case is excluded. Do not treat file-level rendered coverage as proof of every case."
+          "rationale": "All 25 active source cases now have explicit line-aware Core mappings across form, select-all, person, skills, service indicator and reset groups. The line-557 xit find-location case remains skipped. The new source-shaped contracts prove exact form options, session projection and sorted skill arrays; consumer acceptance remains separate."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/hmcts-session-dialog/hmcts-session-dialog.component.spec.ts",
@@ -529,7 +529,7 @@
             "active": 24,
             "skipped": 0
           },
-          "rationale": "A bounded Core rendered journey maps continuation validation, add-user behavior, assigned/pending rows, and confirmation navigation. This is partial scenario coverage: 16 active source cases remain unmapped and are listed as gaps in the ledger group."
+          "rationale": "All 24 active source cases are cross-referenced to named Core unit and rendered contracts in common-share-case-continuation-scenario-parity. The Core page and sharing-state service jointly cover continuation, add and remove user, empty state, assigned and pending rows, validation and confirmation navigation. This is library-level evidence; real consumer wiring, backend persistence and owner acceptance remain open."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/tab/tab.component.spec.ts",
@@ -3464,7 +3464,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "All seven active source cases map to rendered filename/click/null/undefined/form-registration contracts or existing Core direct HTML/Media Viewer payload contracts; this records behavior parity for the tested contracts only.",
+          "rationale": "All seven active source cases map to rendered filename/button/click/null/undefined/form-registration contracts or existing Core direct HTML/Media Viewer payload contracts. The source title says clickable URL, but its assertion checks a filename and button, not an href; consuming-app URL and token wiring remain separate acceptance gates.",
           "sourceSpecSha256": "cb71162fb519feaff19899db09f3fc9a92e87152cd84be45388a4bff97757c5a",
           "caseInventory": {
             "active": 7,
@@ -4458,7 +4458,7 @@
             "active": 14,
             "skipped": 0
           },
-          "rationale": "Confirmation tests cover displayed role/context variants, absent event data, session-derived staff flags, QueryListData construction and response/follow-up ownership lookup. Cross-reference is partial; see toolkit-query-management-native-state-crosswalk."
+          "rationale": "The six visible role/context variants are mapped to direct Core rendered assertions; absent event data, staff flags and query ownership have class-level cross-references. Other source assertions and authenticated consumer navigation remain partial; see toolkit-query-management-native-state-crosswalk."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-details/query-details.component.spec.ts",
@@ -17651,7 +17651,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
-          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "runner": "Pinned CommonLib Jasmine source at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5",
           "caseInventory": {
             "active": 3,
@@ -17682,10 +17682,10 @@
             {
               "sourceScenario": "should render sanitized message HTML without executable attributes",
               "coreIds": [
-                "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup"
+                "CommonLib SafeHtml consumer wiring renders service messages and HTML terms through the shared SafeHtml directive"
               ],
               "status": "mapped",
-              "note": "Core asserts supported markup and visible text survive while script and event-handler content are removed; current link-specific behavior is covered by the separate SafeHtml and lifecycle mappings."
+              "note": "Core renders the message through the shared public SafeHtml directive and verifies executable content is removed while safe markup remains."
             }
           ]
         }
@@ -17693,11 +17693,11 @@
       "core": [
         {
           "lane": "editorUnit",
-          "id": "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup"
+          "id": "CommonLib service-message child parity renders sanitized rich text and emits the exact message object when hidden"
         },
         {
           "lane": "editorUnit",
-          "id": "CommonLib service-message child parity renders sanitized rich text and emits the exact message object when hidden"
+          "id": "CommonLib SafeHtml consumer wiring renders service messages and HTML terms through the shared SafeHtml directive"
         },
         {
           "lane": "editorUnit",
@@ -17712,9 +17712,9 @@
         "@hmcts/rpx-xui-core-lib/ui/service-messages"
       ],
       "disposition": "reuse",
-      "rationale": "The current CommonLib message child assertions are grouped here. Its standalone SafeHtml directive cases are mapped in common-safe-html-directive-parity. Additional Core allowlist and server-document tests remain supplemental behavior, not wider source parity.",
+      "rationale": "Current CommonLib renders service-message HTML through SafeHtmlDirective. Core now binds both language variants to the same directive; helper-level sanitizer tests remain supplemental.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts"
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts"
       ],
       "owner": {
         "role": "common capability maintainer and SDET",
@@ -19689,10 +19689,35 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
-          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "scenarios": [
             "should select all checkboxes",
             "should unselect all checkboxes"
+          ],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should select all checkboxes",
+              "sourceLine": 469,
+              "status": "mapped",
+              "coreIds": [
+                "Generic Filter select-all checks and clears every checkbox through the rendered control"
+              ],
+              "note": "Rendered Core checks all three fixture options and the live FormGroup after Select All."
+            },
+            {
+              "sourceScenario": "should unselect all checkboxes",
+              "sourceLine": 484,
+              "status": "mapped",
+              "coreIds": [
+                "Generic Filter select-all checks and clears every checkbox through the rendered control"
+              ],
+              "note": "Rendered Core unchecks every fixture option and verifies the cleared FormGroup."
+            }
           ]
         }
       ],
@@ -19711,13 +19736,156 @@
       "disposition": "redesign",
       "rationale": "The Chromium journey clicks the rendered select-all checkbox in both directions, asserts every rendered option's checked state, and checks the live FormGroup value. This covers the template change handler and state update instead of invoking the method directly.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
         "tests/browser/generic-filter/generic-filter.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
       "owner": {
         "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-generic-filter-source-shaped-form-and-typed-controls",
+      "family": "common",
+      "contract": "The source-shaped checkbox, radio and select fields render their exact options, reject incomplete Apply and persist the selected three-field projection in session; task and work-type controls retain their form shapes.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "scenarios": [
+            "should build a form a with checkboxes,radio buttons and select input ",
+            "should submit form values if the form is valid",
+            "should set form state to be invalid",
+            "should display cancel filter button",
+            "should display find-task-filter filter",
+            "should add a formGroup and a form control",
+            "should display find-work-type filter",
+            "should add a FormArray for work types"
+          ],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should build a form a with checkboxes,radio buttons and select input ",
+              "sourceLine": 139,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped Generic Filter renders three field types and persists their session values",
+                "all 14 field types restore their form shapes and project their saved records"
+              ],
+              "note": "The source-shaped rendered fixture asserts the three ordered field groups, their exact form keys, five checkbox, five radio and six select options, including the source Yellow label/value."
+            },
+            {
+              "sourceScenario": "should submit form values if the form is valid",
+              "sourceLine": 159,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
+              ],
+              "note": "Rendered Apply asserts the three-field form is valid, selects the source values, and verifies each persisted field plus the exact sessionStorage setting with reset:false."
+            },
+            {
+              "sourceScenario": "should set form state to be invalid",
+              "sourceLine": 210,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
+              ],
+              "note": "The source-shaped form is submitted before required radio/select values; Core asserts valid=false and no persisted setting."
+            },
+            {
+              "sourceScenario": "should display cancel filter button",
+              "sourceLine": 218,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
+              ],
+              "note": "The source-shaped fixture asserts the rendered cancel button has the exact cancelFilter ID and is visible; clicking it restores the source cancelSetting default for example1."
+            },
+            {
+              "sourceScenario": "should display find-task-filter filter",
+              "sourceLine": 735,
+              "status": "mapped",
+              "coreIds": [
+                "Work Allocation composes scalar service, booking location, person, task and work-type fields"
+              ],
+              "note": "The rendered Work Allocation journey finds and selects a task through the public task-name control."
+            },
+            {
+              "sourceScenario": "should add a formGroup and a form control",
+              "sourceLine": 741,
+              "status": "mapped",
+              "coreIds": [
+                "all 14 field types restore their form shapes and project their saved records",
+                "Work Allocation composes scalar service, booking location, person, task and work-type fields"
+              ],
+              "note": "The rendered Work Allocation host checks the actual Core form controls: task is FormGroup, task_type_id and task_type_name are FormControl, and root findTaskNameControl is FormControl. The native contract also checks task's form shape."
+            },
+            {
+              "sourceScenario": "should display find-work-type filter",
+              "sourceLine": 806,
+              "status": "mapped",
+              "coreIds": [
+                "Work Allocation composes scalar service, booking location, person, task and work-type fields"
+              ],
+              "note": "The rendered Work Allocation journey searches and adds a work type through its public control."
+            },
+            {
+              "sourceScenario": "should add a FormArray for work types",
+              "sourceLine": 813,
+              "status": "mapped",
+              "coreIds": [
+                "all 14 field types restore their form shapes and project their saved records",
+                "Work Allocation composes scalar service, booking location, person, task and work-type fields"
+              ],
+              "note": "The native contract asserts work-types is a FormArray and the rendered journey adds and persists a work type."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Work Allocation composes scalar service, booking location, person, task and work-type fields"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "all 14 field types restore their form shapes and project their saved records"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "reuse",
+      "rationale": "The new rendered source-shaped fixture proves the literal three-field DOM and session setting; registered native and rendered Work Allocation contracts prove the task and work-type control shapes and interactions.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+        "apps/test-host/generic-filter.ts",
+        "tests/browser/generic-filter/generic-filter.spec.mjs",
+        "tests/generic-filter/generic-filter.test.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and Core maintainer",
         "acceptance": "pending",
         "reference": null
       },
@@ -25354,26 +25522,35 @@
     {
       "id": "common-terms-display-sanitization-contract",
       "family": "common",
-      "contract": "TermsAndConditions sanitizes HTML with Angular SecurityContext.HTML before rendering document content.",
+      "contract": "The Terms display feature module uses the shared SafeHtml directive for translated HTML documents.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
-          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
-          "sourceSpecSha256": "a637809317e0bfd0ce9d52b15db458e4b383ed777dc5441af595bbc47531651e",
+          "runner": "Pinned CommonLib Jasmine source at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "sourceSpecSha256": "e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5",
           "caseInventory": {
-            "active": 2,
+            "active": 1,
             "skipped": 0
           },
           "scenarios": [
-            "should create",
-            "should sanitize html content"
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "terms display renders sanitized HTML and excludes unsafe attributes"
+              ],
+              "status": "mapped",
+              "note": "The current source spec asserts construction only. Core browser coverage mounts TermsDisplayModule and checks the public rendered behavior."
+            }
           ]
         }
       ],
       "core": [
         {
-          "lane": "unit",
-          "id": "terms display delegates HTML sanitization with the HTML security context"
+          "lane": "editorUnit",
+          "id": "CommonLib SafeHtml consumer wiring renders service messages and HTML terms through the shared SafeHtml directive"
         },
         {
           "lane": "browser",
@@ -25387,21 +25564,23 @@
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/terms/display"
       ],
-      "disposition": "redesign",
-      "rationale": "The Core unit assertion proves the exact sanitizer context, supplied content and returned sanitized value; Chromium proves safe content renders and unsafe script markup is absent. Both active source tests map to direct Core evidence.",
+      "disposition": "reuse",
+      "rationale": "Core TermsDisplayModule imports SafeHtmlModule and binds translated HTML to the public directive. The current source unit spec only checks construction; the older sanitizer-mock assertion is no longer part of the current source inventory.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
-        "tests/terms/terms-confirmation.test.mjs",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
         "tests/browser/terms-display/terms-display.spec.mjs",
         "tests/contracts.json"
       ],
       "owner": {
-        "role": "CommonLib terms capability maintainer and SDET",
+        "role": "CommonLib Terms capability maintainer and Core security owner",
         "acceptance": "pending",
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "Current CommonLib source has no dedicated Terms HTML sanitization assertion; its unit spec checks construction only.",
+        "SafeHtml policy-owner acceptance and consuming-application acceptance remain open."
+      ]
     },
     {
       "id": "common-share-case-confirmation-empty-state",
@@ -25518,7 +25697,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
-          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Jasmine via ng test at CommonLib revision 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "dc3a7181baf59d7de5c6d802621d19d5ea562170db8051dd0511af1db2569293",
           "caseInventory": {
             "active": 24,
@@ -25835,7 +26014,7 @@
       "disposition": "redesign",
       "rationale": "Core combines the public ShareCase page with the sharing-state service. All 24 pinned source cases map to named Core contracts, including the add-user guidance and optional remove-user controls rendered in both default and enabled states. Evidence covers continuation validation, selected and unselected removal, empty case/add-button state, add-user selection, assigned-user refresh, current and pending rows, no-change validation and confirmation navigation. Consumer wiring, backend persistence and human acceptance remain separate.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
         "tests/case-sharing/share-case.test.mjs",
         "tests/editor/case-sharing-rendered.spec.ts",
         "tests/contracts.json"
@@ -33721,7 +33900,7 @@
                 "case selection and select-all remain independent between list instances"
               ],
               "status": "partial",
-              "note": "Core verifies the labelled checkbox is disabled and empty selection records zero events. It uses its list-specific translated text and does not exercise the Toolkit programmatic disabled-label click."
+              "note": "Core clicks the associated label of the disabled select-all checkbox and verifies it stays unchecked with zero selection events. Its list-specific translated label text differs from Toolkit's literal Select all cases wording, so exact text parity remains partial."
             }
           ]
         }
@@ -36225,7 +36404,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/fields-filter.pipe.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned Toolkit Jasmine/Karma source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "62ba60e3d75dd22774cadc47bcf82d2de2f4fa5ef249739e8bd51d553845d91f",
           "caseInventory": {
             "active": 19,
@@ -36314,8 +36493,8 @@
               "coreIds": [
                 "Read field filtering migration contract hydrates external false and zero without overwriting embedded values"
               ],
-              "status": "partial",
-              "note": "Externally owned values hydrate the correct output IDs. Entire legacy model object equality is not asserted."
+              "status": "mapped",
+              "note": "The required Core unit contract now compares the complete source-shaped two-field output: IDs, labels, OPTIONAL display context, Text field types, hydrated John/Doe values and order. It also verifies the source child definitions remain unmodified."
             },
             {
               "sourceScenario": "should filter out fields with external value empty",
@@ -36646,7 +36825,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-cyapage-label-filter.pipe.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned Toolkit Jasmine/Karma source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "2534bf1309481e57fc14b44f950956c68ecd7753d76f1e2b61369314cb836217",
           "caseInventory": {
             "active": 2,
@@ -40040,7 +40219,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "runner": "Karma/Jasmine at Toolkit current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc; source spec bytes unchanged from 64356ad3",
           "sourceSpecSha256": "cd156759aadb48cffd6184aff0ac29651d69b1ba8645661d1a259dd627d23d0e",
           "caseInventory": {
             "active": 14,
@@ -40666,6 +40845,30 @@
         {
           "lane": "editorUnit",
           "id": "Query management utility migration contract preserves the author fallback in a FOLLOWUP payload"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'new query' details and case navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'query response' details and case navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'follow-up query' details and case navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'new query by HMCTS staff' details and case navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'query response by Professional user' details and case navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation rendered source parity renders 'follow-up query by HMCTS staff' details and case navigation"
         }
       ],
       "entryPoints": [
@@ -40693,7 +40896,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The pinned Toolkit test verifies that an initially undefined collection leaves queryListData unset; the Toolkit runtime preserves existing rows when a later input becomes undefined, so Core makes no populated-to-undefined clearing claim. Public Core tests now prove the initial undefined state, parent-only rows, visible values, selectedQuery output, sender/last-submitter HMCTS suffixes, truthy collection replacement, and header-driven subject, submission-date, response-date and submitter sorting in both directions. The source file contains 18 active cases; these direct tests do not claim one-to-one Core assertions for every source case.",
-        "Query confirmation tests are class-level only. The Core contracts do not prove all six source-visible detail variants or full rendered confirmation content.",
+        "Six source-visible confirmation title and link variants are now rendered and mapped. Callback Markdown content, authenticated consumer navigation and complete application wiring remain outside this fixture.",
         "The 32-case QueryListItem source matrix is only partially matched by the listed Core contracts; some child-type permutations and fallback branches remain unproved. The deeply nested closure case now has a direct Core assertion.",
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
         "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open.",
@@ -40905,6 +41108,42 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
           "sourceScenario": "should emit the value of each document entry on the formControl valueChanges",
           "coreId": "Query attachment migration contract preserves document links and filename in the CCD collection format",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for new query",
+          "coreId": "Query confirmation rendered source parity renders 'new query' details and case navigation",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for query response",
+          "coreId": "Query confirmation rendered source parity renders 'query response' details and case navigation",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for follow-up query",
+          "coreId": "Query confirmation rendered source parity renders 'follow-up query' details and case navigation",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for new query by HMCTS staff",
+          "coreId": "Query confirmation rendered source parity renders 'new query by HMCTS staff' details and case navigation",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for query response by Professional user",
+          "coreId": "Query confirmation rendered source parity renders 'query response by Professional user' details and case navigation",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "should display correct details for follow-up query by HMCTS staff",
+          "coreId": "Query confirmation rendered source parity renders 'follow-up query by HMCTS staff' details and case navigation",
           "status": "mapped"
         }
       ]
@@ -57604,7 +57843,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine at Toolkit b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc; source spec blob matches 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
           "sourceSpecSha256": "cb71162fb519feaff19899db09f3fc9a92e87152cd84be45388a4bff97757c5a",
           "caseInventory": {
             "active": 7,
@@ -57619,8 +57858,8 @@
             "should store media viewer payload and open media viewer with token",
             "should register readonly case field value with form group"
           ],
-          "disposition": "partial",
-          "rationale": "Four relevant rendered cases are covered by the new reader test; existing Core tests cover direct HTML and payload handling. Keep URL/token integration partial.",
+          "disposition": "mapped",
+          "rationale": "The rendered reader covers the source filename/button, click delegation, absent values and form registration; existing Core tests cover direct HTML and Media Viewer payload handling. The source case titled clickable URL asserts a button, not an href. Application URL/token configuration remains an unverified consumer gate.",
           "caseMappings": [
             {
               "sourceScenario": "should render provided value as a clickable URL",
@@ -57760,7 +57999,7 @@
         }
       ],
       "gaps": [
-        "The filename is rendered as a Core button; it does not assert the Toolkit URL value or demonstrate end-to-end media navigation.",
+        "Neither the pinned Toolkit filename/button assertion nor the Core rendered test establishes a destination href or end-to-end media navigation.",
         "Synthetic providers do not establish consuming-application URL/token configuration."
       ],
       "sourceCaseCrosswalk": [
@@ -57768,7 +58007,7 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
           "sourceScenario": "should render provided value as a clickable URL",
           "coreId": "Document reader rendered parity renders the filename as a clickable button, registers its value, and delegates the click",
-          "status": "partial"
+          "status": "mapped"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/read-document-field.component.spec.ts",
@@ -63317,7 +63556,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts",
-          "runner": "Toolkit source spec at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Toolkit source spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "82dbc444f4ea3e039e70279aae0057960524c22db0c6b37b265141c935e8ba6b",
           "caseInventory": {
             "active": 10,
@@ -63383,28 +63622,33 @@
               "coreIds": [
                 "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
               ],
-              "status": "partial"
+              "status": "mapped",
+              "note": "The source only asserts the default decision; its feature-toggle label does not toggle a flag. Core loads route details with no access metadata and asserts standard access."
             },
             {
               "sourceScenario": "should return true if feature toggling is true and user has access other than CHALLENGED or SPECIFIC",
               "coreIds": [
                 "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
               ],
-              "status": "partial"
+              "status": "mapped",
+              "note": "Core loads ordinary access metadata from route case details before asserting the standard-access decision."
             },
             {
               "sourceScenario": "should return false if feature toggling is true and user has BASIC access granted",
               "coreIds": [
+                "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions",
                 "Case viewer migration contract selects restricted access for challenged users until access is granted"
               ],
-              "status": "partial"
+              "status": "mapped",
+              "note": "Core loads CHALLENGED and BASIC metadata from route case details and asserts restricted access."
             },
             {
               "sourceScenario": "should return true if feature toggling is true and user has any other access granted",
               "coreIds": [
                 "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
               ],
-              "status": "partial"
+              "status": "mapped",
+              "note": "Core loads the multi-value access grant from route case details and asserts standard access."
             }
           ]
         }
@@ -63439,9 +63683,9 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The mounted Core wrapper receives conflicting route and input data. The source viewer cases without content changes keep their previous scoped dispositions.",
+      "rationale": "The mounted Core wrapper receives conflicting route and input data. The route-based Core access contract now exercises all four source decision cases through actual case-detail loading; the source labels mention feature toggling but do not change a feature flag.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core case editor maintainers",
@@ -63678,7 +63922,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
-          "runner": "Jasmine source spec at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "runner": "Pinned CommonLib Jasmine source at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5",
           "caseInventory": {
             "active": 1,
@@ -63723,7 +63967,7 @@
       "disposition": "reuse",
       "rationale": "The current source construction case initializes a plain-text document. The required Core browser test exercises the same plain renderer by setting a plain-text document on the mounted public wrapper.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts"
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts"
       ],
       "owner": {
         "role": "CommonLib terms capability maintainer and SDET",
@@ -65155,7 +65399,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts",
-          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "runner": "Pinned CommonLib Jasmine source at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7",
           "caseInventory": {
             "active": 2,
@@ -65201,7 +65445,7 @@
       "disposition": "reuse",
       "rationale": "The two pinned CommonLib source assertions now map directly to the Core SafeHtml public entry using the same fixtures. The full tag allowlist, target-blank hardening and clear/replacement tests are additional Core contracts, not extra claimed CommonLib source cases.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts"
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts"
       ],
       "owner": {
         "role": "CommonLib SafeHtml capability maintainer and Core security owner",
@@ -65719,17 +65963,37 @@
           "runner": "Pinned CommonLib Jasmine/Karma suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "scenarios": [
             "should display group-dropdown",
+            "should return all skills sorted alphabetically, if no service is passed",
+            "line 672: should return filtered skills sorted alphabetically, if service is passed (one selected service)",
             "line 677: should return filtered skills sorted alphabetically, if service is passed (multiple selected services)"
           ],
           "caseMappings": [
             {
               "sourceScenario": "should display group-dropdown",
               "sourceLine": 659,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "advanced filter grouped skills include every selected service"
+                "CommonLib source-shaped grouped skills sort every, single and multiple service result"
               ],
-              "note": "Core renders and applies grouped skills, but this contract does not assert the source fixture's exact filterSkillsByServices(null) sortedGroupOptions array."
+              "note": "The direct Core contract now asserts the exact source sortedGroupOptions array for a null service filter."
+            },
+            {
+              "sourceScenario": "should return all skills sorted alphabetically, if no service is passed",
+              "sourceLine": 667,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped grouped skills sort every, single and multiple service result"
+              ],
+              "note": "The direct Core contract asserts every sorted group and option from the source-shaped out-of-order fixture."
+            },
+            {
+              "sourceScenario": "line 672: should return filtered skills sorted alphabetically, if service is passed (one selected service)",
+              "sourceLine": 672,
+              "status": "mapped",
+              "coreIds": [
+                "CommonLib source-shaped grouped skills sort every, single and multiple service result"
+              ],
+              "note": "The direct Core contract asserts the exact first sorted group when only servieA is selected; duplicate source titles are distinguished by line."
             },
             {
               "sourceScenario": "line 677: should return filtered skills sorted alphabetically, if service is passed (multiple selected services)",
@@ -65740,7 +66004,12 @@
               ],
               "note": "The rendered Core contract selects both services, checks the sorted groups and their options, then applies a skill from the second group."
             }
-          ]
+          ],
+          "sourceSpecSha256": "77ca40d930d7a266297fde5a6cb7a9a03f14d4478dde825775c20daa0420a9dd",
+          "caseInventory": {
+            "active": 25,
+            "skipped": 1
+          }
         }
       ],
       "core": [
@@ -65750,18 +66019,23 @@
             "projectName": "chromium",
             "title": "advanced filter grouped skills include every selected service"
           }
+        },
+        {
+          "lane": "unit",
+          "id": "CommonLib source-shaped grouped skills sort every, single and multiple service result"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/generic-filter"
       ],
       "disposition": "reuse",
-      "rationale": "The registered rendered Chromium contract selects both service checkboxes, asserts both sorted skill groups and all three options, then applies a skill from the second group. The source contains duplicate test titles for single-service and multi-service variants; line 677 identifies the latter.",
+      "rationale": "The direct Core contract asserts the pinned source arrays for null, one and two selected services; the rendered Chromium contracts also verify sorted group options and applying a skill. Duplicate source titles at lines 672 and 677 remain distinct.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-webapp/blob/e6c35acc9aa9cabbcdba7942511a1103080138c1/src/staff-administrator/components/staff-users/staff-adv-filter/staff-adv-filter.component.ts",
         "tests/browser/generic-filter/advanced-filter.spec.mjs",
-        "apps/test-host/generic-filter.ts"
+        "apps/test-host/generic-filter.ts",
+        "tests/generic-filter/generic-filter.test.mjs"
       ],
       "owner": {
         "role": "CommonLib capability maintainer and Core maintainer",

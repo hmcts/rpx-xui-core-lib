@@ -174,7 +174,7 @@ search-location|blank opt-in preserves the external name and explicit text takes
 terms-display|terms display renders sanitized HTML and excludes unsafe attributes
 terms-display|terms display treats plain text as text and handles unsupported MIME types
 terms-display|terms display uses the shared translation service for language changes
-terms-display|translated HTML is rendered through Angular sanitization
+terms-display|translated HTML is rendered through the shared SafeHtml directive
 terms-confirmation|terms confirmation keeps its translation, review link and confirm event contract
 terms-confirmation|terms confirmation translates content and passes an accessibility scan
 gov-input|GOV.UK input connects its label and hint and updates the reactive form
@@ -543,6 +543,7 @@ filter-renderers|FindService renders supplied service options in alphabetical or
 });
 
 reviewedContracts.push(...[
+  ['chromium', 'CommonLib source-shaped Generic Filter renders three field types and persists their session values', 'generic-filter'],
   ['chromium', 'CommonLib coverage filter requires a service before persisting to session storage', 'advanced-filter'],
   ['chromium', 'CommonLib coverage filter persists its selected service, urgency and region together', 'advanced-filter'],
   ['chromium', 'CommonLib coverage filter persists the maximum allowed service selection after reload', 'advanced-filter'],

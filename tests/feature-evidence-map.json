@@ -1648,7 +1648,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "translated HTML is rendered through Angular sanitization",
+            "title": "translated HTML is rendered through the shared SafeHtml directive",
             "feature": "terms-display"
           }
         ],
@@ -2640,6 +2640,12 @@
           "Query confirmation migration contract initializes case identity and resolves staff status from judiciary or internal-user access",
           "Query confirmation migration contract resolves follow-up ownership by the selected message and returns null for unknown messages",
           "Query confirmation migration contract resolves response ownership through its parent and warns when no child matches",
+          "Query confirmation rendered source parity renders 'new query' details and case navigation",
+          "Query confirmation rendered source parity renders 'query response' details and case navigation",
+          "Query confirmation rendered source parity renders 'follow-up query' details and case navigation",
+          "Query confirmation rendered source parity renders 'new query by HMCTS staff' details and case navigation",
+          "Query confirmation rendered source parity renders 'query response by Professional user' details and case navigation",
+          "Query confirmation rendered source parity renders 'follow-up query by HMCTS staff' details and case navigation",
           "Query details migration contract does not mark a follow-up as answered when multi-follow-ups are enabled",
           "Query details migration contract does not mark a response child as answered",
           "Query details migration contract emits back navigation and resolves internal, judiciary and staff-message identity",
@@ -4849,7 +4855,8 @@
           "CommonLib SafeHtmlDirective public parity renders the pinned CommonLib allowed privacy link",
           "CommonLib SafeHtmlDirective public parity removes unsafe HTML while keeping safe sibling text and attributes",
           "CommonLib SafeHtmlDirective public parity retains the complete 18-tag allowlist and protects links opened in a new tab",
-          "CommonLib SafeHtmlDirective public parity replaces prior nodes and clears the view for null and empty updates"
+          "CommonLib SafeHtmlDirective public parity replaces prior nodes and clears the view for null and empty updates",
+          "CommonLib SafeHtml consumer wiring renders service messages and HTML terms through the shared SafeHtml directive"
         ]
       }
     },
@@ -5326,6 +5333,7 @@
       "contracts": {
         "unit": [
           "all 14 field types restore their form shapes and project their saved records",
+          "CommonLib source-shaped grouped skills sort every, single and multiple service result",
           "configured defaults yield to explicit settings and the stored setting takes precedence",
           "a saved field with a missing value falls back to an empty string",
           "Apply emits the upstream public errors and callback order, then persists a valid projection",
@@ -5361,6 +5369,10 @@
           {
             "projectName": "chromium",
             "title": "Generic Filter select-all checks and clears every checkbox through the rendered control"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CommonLib source-shaped Generic Filter renders three field types and persists their session values"
           },
           {
             "projectName": "chromium",
