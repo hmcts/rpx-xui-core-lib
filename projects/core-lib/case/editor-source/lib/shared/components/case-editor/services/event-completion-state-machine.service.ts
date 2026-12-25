@@ -28,7 +28,7 @@ export class EventCompletionStateMachineService {
   constructor(private readonly abstractConfig: AbstractAppConfig) {}
 
   public initialiseStateMachine(context: EventCompletionStateMachineContext): StateMachine {
-    return new StateMachine(EVENT_COMPLETION_STATE_MACHINE, { context });
+    return new StateMachine(EVENT_COMPLETION_STATE_MACHINE, context);
   }
 
   public startStateMachine(stateMachine: StateMachine): void {

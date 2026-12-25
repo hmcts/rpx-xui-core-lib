@@ -161,6 +161,25 @@ describe('Read field filtering migration contract', () => {
     const result = new FieldsFilterPipe().transform(parent, false, 1);
     expect(result.length).toBe(1);
     expect(result[0].value).toBe('Second');
+
+    const deepName = {
+      id: 'FirstName', label: 'First name', display_context: 'OPTIONAL',
+      field_type: { id: 'Text', type: 'Text' }
+    } as CaseField;
+    const nameContainer = {
+      id: 'FirstNameContainer', label: 'First name container', display_context: 'OPTIONAL',
+      field_type: { id: 'Complex', type: 'Complex', complex_fields: [deepName] }
+    } as CaseField;
+    const outerContainer = {
+      id: 'FirstNameContainerContainer', label: 'First name container container', display_context: 'OPTIONAL',
+      field_type: { id: 'Complex', type: 'Complex', complex_fields: [nameContainer] }
+    } as CaseField;
+    const collectionParent = {
+      id: 'Person', label: 'Person', display_context: 'OPTIONAL',
+      field_type: { id: 'Person', type: 'Complex', complex_fields: [outerContainer] },
+      value: [{ value: { FirstNameContainerContainer: { FirstNameContainer: { FirstName: 'Doe' } } } }]
+    } as CaseField;
+    expect(new FieldsFilterPipe().transform(collectionParent, false, 0)).toHaveLength(1);
   });
 
   it('Core read field pipe rejects missing complex input and can retain empty child fields', () => {
@@ -581,6 +600,16 @@ describe('Read field filtering migration contract', () => {
     expect(pipe.transform(parent, true).map(({ id, value }) => [id, value])).toEqual(
       children.map(({ id, value }) => [id, value])
     );
+
+    const embeddedField = {
+      id: 'PersonFirstName', label: 'First name', value: 'John', display_context: 'OPTIONAL',
+      field_type: { id: 'Text', type: 'Text' }
+    } as CaseField;
+    const sourceParent = {
+      id: 'Applicant', label: 'Applicant', display_context: 'OPTIONAL',
+      field_type: { id: 'ApplicantType', type: 'Complex', complex_fields: [embeddedField] }
+    } as CaseField;
+    expect(pipe.transform(sourceParent)).toEqual([embeddedField]);
   });
 
   it('hydrates external false and zero without overwriting embedded values', () => {
@@ -623,6 +652,20 @@ describe('Read field filtering migration contract', () => {
     nested.field_type.complex_fields = [field('child', 'Text', null)];
     parent.field_type.complex_fields = [nested, field('empty', 'Text', null)];
     expect(new FieldsFilterPipe().transform(parent).map(item => item.id)).toEqual(['nested']);
+
+    const embeddedChild = {
+      id: 'PersonFirstName', label: 'First name', display_context: 'OPTIONAL', value: 'John',
+      field_type: { id: 'Text', type: 'Text' }
+    } as CaseField;
+    const embeddedComplex = {
+      id: 'Person', label: 'Person', display_context: 'OPTIONAL',
+      field_type: { id: 'Person', type: 'Complex', complex_fields: [embeddedChild] }
+    } as CaseField;
+    const sourceParent = {
+      id: 'Applicant', label: 'Applicant', display_context: 'OPTIONAL',
+      field_type: { id: 'ApplicantType', type: 'Complex', complex_fields: [embeddedComplex] }
+    } as CaseField;
+    expect(new FieldsFilterPipe().transform(sourceParent)).toEqual([embeddedComplex]);
   });
 
 });

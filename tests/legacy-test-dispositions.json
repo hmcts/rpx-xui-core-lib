@@ -1697,7 +1697,7 @@
         {
           "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
           "disposition": "partial",
-          "rationale": "The synthetic Case file folder expansion and direct HTML handoff, and the no-role WaysToPay scenario map to Core. The category-update and ACL scenario and the authenticated launcher case remain partial. The combined launcher and history scenario remains unassessed in this source file.",
+          "rationale": "The synthetic Case file folder expansion and direct HTML handoff, and both authenticated and no-role WaysToPay scenarios map to Core. The category-update and ACL scenario remains partial. The combined launcher and history scenario remains unassessed in this source file.",
           "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
           "caseInventory": {
             "active": 6,
@@ -15816,11 +15816,10 @@
               "sourceScenario": "should defer clearing an unselected value until the autocomplete closes",
               "sourceLine": 474,
               "coreIds": [
-                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search",
-                "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete"
+                "Judicial writer real control lifecycle defers clearing unmatched JudicialUser text while the autocomplete panel is open"
               ],
-              "status": "partial",
-              "note": "Core verifies text before native Tab and clearing by the close boundary. It does not separately assert the mocked open-panel blur stage leaves the control unchanged."
+              "status": "mapped",
+              "note": "The mounted Core writer retains unmatched input and makes no null setValue call when its real trigger has a test-controlled open panel; onAutocompleteClosed then clears the control. This method-only source scenario does not prove immediate DOM input repaint, browser focus timing or application adoption."
             },
             {
               "sourceScenario": "should not clear the field if the user searches for a judicial user, makes no selection but did previously",
@@ -15881,6 +15880,10 @@
         {
           "lane": "editorUnit",
           "id": "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle defers clearing unmatched JudicialUser text while the autocomplete panel is open"
         },
         {
           "lane": "editorUnit",
@@ -15960,7 +15963,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact-current source cases are mapped by individual assertion. Remaining gaps include private stream, exact blur-phase behavior and the selected-identity divergence.",
+        "Exact-current source cases are mapped by individual assertion. Remaining gaps include the private stream and selected-identity divergence; browser focus timing is not covered by the controlled panel state.",
         "Hydration lookup failures and actual consumer identity/lifecycle integration are not established by the successful-hydration repair."
       ]
     },
@@ -36445,8 +36448,8 @@
               "coreIds": [
                 "Read field filtering migration contract keeps embedded false and zero while discarding empty field values"
               ],
-              "status": "partial",
-              "note": "Embedded field IDs and values retain order. Core assertion does not compare the entire model object."
+              "status": "mapped",
+              "note": "The Core contract compares the complete source-shaped PersonFirstName field, including its label, OPTIONAL display context, Text type and embedded John value."
             },
             {
               "sourceScenario": "should filter out fields with embedded value empty",
@@ -36541,8 +36544,8 @@
               "coreIds": [
                 "Read field filtering migration contract keeps nested populated data in the general field filter"
               ],
-              "status": "partial",
-              "note": "The populated complex is retained with a nested child value. This uses parent-owned nested input."
+              "status": "mapped",
+              "note": "The Core contract compares the complete source-shaped Person Complex with an embedded John child and no parent value."
             },
             {
               "sourceScenario": "should filter out Complex without fields",
@@ -36573,8 +36576,8 @@
               "coreIds": [
                 "Read field filtering migration contract reads the selected collection entry without using a neighbouring entry"
               ],
-              "status": "partial",
-              "note": "Core reads the requested array entry and excludes the neighbour. The source has a deeper nested fixture."
+              "status": "mapped",
+              "note": "The Core contract reproduces the source's three-level nested collection value at index zero and asserts the returned field count is one; the separate existing assertion checks selected-index isolation."
             },
             {
               "sourceScenario": "should not filter out fields with embedded value empty",
@@ -36709,7 +36712,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-raw.component.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned Toolkit Jasmine/Karma source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "05198fbc370fcfaeb770f56f32dd32d09ae1cdc873a89277746db1ddeac17c12",
           "caseInventory": {
             "active": 8,
@@ -36771,16 +36774,16 @@
               "coreIds": [
                 "Complex field form binding renders ordered raw field labels and values and omits empty fields"
               ],
-              "status": "partial",
-              "note": "The Core check removes an empty embedded child in a fixture with mixed value origins."
+              "status": "mapped",
+              "note": "The rendered Core contract uses the source-shaped three embedded address children, omits the empty middle reader and checks the two ordered child field inputs and CYA context."
             },
             {
               "sourceScenario": "should render one field read component per child field (source line 307)",
               "coreIds": [
                 "Complex field form binding renders ordered raw field labels and values and omits empty fields"
               ],
-              "status": "partial",
-              "note": "The Core check shows a correctly hydrated parent-owned value with a separate embedded sibling."
+              "status": "mapped",
+              "note": "The rendered Core contract uses the source-shaped three parent-owned address values and checks all three ordered child reader inputs, including hydrated values, field metadata and CYA context."
             },
             {
               "sourceScenario": "should omit child fields with empty values (source line 392)",
@@ -49049,7 +49052,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/before-you-start/before-you-start.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "15142c75bc4e36b8a9f791d378cad6ddcdf7a4c67f38287a90bc40e2117fb70e",
           "caseInventory": {
             "active": 8,
@@ -49107,8 +49110,8 @@
                 "Linked cases introduction coverage contracts emits the before-you-start state and advances when validation is clear or not supplied"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract invokes next and checks the emitted before-you-start state, including navigation and validation fields."
             },
             {
               "sourceScenario": "should call super.next when next is called and errorMessages is an empty array",
@@ -49125,23 +49128,23 @@
                 "Linked cases introduction coverage contracts captures persisted field references when the server has no linked-case projection"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core constructor contract checks that persisted caseFieldValue IDs become initialCaseLinkRefs when linkedCases is empty."
             },
             {
               "sourceScenario": "should set the initialCaseLinkRefs when linkedCases is not empty and caseFieldValue is not empty",
               "coreIds": [
-                "Linked cases introduction coverage contracts captures persisted field references when the server has no linked-case projection"
+                "Linked cases introduction coverage contracts keeps the complete server link snapshot when its count matches persisted and pending removals"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Toolkit test title says linkedCases is nonempty, but its setup leaves linkedCases empty; Core additionally tests a genuinely nonempty server link set and checks initialCaseLinkRefs from those links."
             }
           ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/check-your-answers/check-your-answers.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "8e61d134db91a3af73a3cbb1e1695154c1c0fa0121cc96923fc061e1e6aaf587",
           "caseInventory": {
             "active": 10,
@@ -49221,8 +49224,8 @@
                 "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract calls next and checks the exact emitted next-page state. The pinned Toolkit case asserts that event, not a separate super.next side effect."
             },
             {
               "sourceScenario": "should call next method",
@@ -49230,17 +49233,17 @@
                 "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The source case spies on its own next call; Core invokes next and asserts its emitted state."
             },
             {
               "sourceScenario": "should set unlink to true for matching case references",
               "coreIds": [
-                "Linked-cases check-your-answers compatibility contract keeps unmatched pending unlink references out of the rendered answers"
+                "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract checks two separated matching references among three rows become unlink=true, while the middle unmatched row stays false and the lists split accordingly."
             },
             {
               "sourceScenario": "should not set unlink to true if no matching case references",
@@ -49248,14 +49251,14 @@
                 "Linked-cases check-your-answers compatibility contract keeps unmatched pending unlink references out of the rendered answers"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core rendered contract supplies an unmatched pending reference and checks all three linked rows stay retained with unlink=false."
             }
           ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/link-cases/link-cases.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "b38a6f305a42ad1673545323f49e446caabfbac4a65aea5047890c54036f773b",
           "caseInventory": {
             "active": 14,
@@ -49298,20 +49301,23 @@
             {
               "sourceScenario": "should check submitCaseInfo",
               "coreIds": [
-                "Linked case reasons migration contract submits a valid proposed case and serializes display and CCD reasons"
+                "Linked case reasons migration contract submits a valid proposed case and serializes display and CCD reasons",
+                "Linked case reasons migration contract removes the selected case from all three journey lists"
               ],
-              "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "coreDrivers": [
+                "proposes and removes a linked case with exact case and reason data"
+              ],
+              "status": "mapped",
+              "note": "The Core contracts check a valid lookup, one selected case, and removal from selected and stored lists. The registered browser journey selects a reason through its rendered checkbox and checks the payload and Remove action. The pinned source calls onNext without asserting its result."
             },
             {
               "sourceScenario": "should check various error use cases",
               "coreIds": [
-                "Linked case reasons migration contract submits a valid proposed case and serializes display and CCD reasons"
+                "Linked case reasons migration contract keeps the case-number error visible on submit without looking up an invalid reference"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract submits the same invalid 14-digit reference and checks the case-number error, empty selection, and no lookup."
             },
             {
               "sourceScenario": "should get case info on error",
@@ -49319,8 +49325,8 @@
                 "Linked case reasons migration contract reports a failed case lookup without adding a proposal"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract injects a lookup error and checks CaseCheckAgainError and scrollTo(0, 0), as in the pinned source case."
             },
             {
               "sourceScenario": "should check onNext",
@@ -49328,26 +49334,27 @@
                 "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract calls onNext before and after a selection and checks the selection error is first set and then cleared."
             },
             {
               "sourceScenario": "should check isCaseSelected",
               "coreIds": [
+                "Linked case reasons migration contract normalizes proposed and initial references before matching them",
                 "Linked case reasons migration contract does not treat another case reference as the selected case"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract checks isCaseSelected is false before the form reference is set and true after setting the matching reference."
             },
             {
               "sourceScenario": "should check showErrorInfo",
               "coreIds": [
-                "Linked case reasons migration contract reports a failed case lookup without adding a proposal"
+                "Linked case reasons migration contract rejects references that are already proposed, linked, initial or the current case"
               ],
               "coreDrivers": [],
               "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "note": "The pinned Toolkit case expects CasesLinkedError after assigning selectedCases, but its shared linkedCases fixture is mutable across cases and the Toolkit and Core implementations both use CaseProposedError for a selected-only duplicate. Core checks proposed, linked and initial duplicate branches; the source test expectation is not established in isolation."
             },
             {
               "sourceScenario": "should call onNext method when next is called",
@@ -49382,8 +49389,8 @@
                 "Linked case reasons migration contract normalizes proposed and initial references before matching them"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract checks that the formatted proposed reference matches the normalized initial reference."
             },
             {
               "sourceScenario": "should return false if the proposed case link is not in the initial case links",
@@ -49391,17 +49398,17 @@
                 "Linked case reasons migration contract normalizes proposed and initial references before matching them"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract checks that an unrelated proposed reference does not match the initial reference."
             },
             {
               "sourceScenario": "should return false if the proposed case link is null or empty",
               "coreIds": [
-                "Linked case reasons migration contract does not treat another case reference as the selected case"
+                "Linked case reasons migration contract normalizes proposed and initial references before matching them"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract checks both null and empty proposed references return false."
             }
           ]
         },
@@ -49520,7 +49527,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-to-table.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "631d20dd778cc5eec3c9d52cb279891d5cf8b284e9af43339856ee712c2cd9da",
           "caseInventory": {
             "active": 9,
@@ -49553,45 +49560,47 @@
               "coreIds": [
                 "Linked cases table migration contract loads each outgoing case reference and retains both rendered rows"
               ],
-              "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "coreDrivers": [
+                "linked-case reader renders multiple outgoing and incoming rows from separate lookups"
+              ],
+              "status": "mapped",
+              "note": "The Toolkit spy checks two search wrapper calls. Core instead checks two distinct outgoing case-view requests and both resulting rows in its unit and rendered contracts; the wrapper call shape is an implementation detail."
             },
             {
               "sourceScenario": "should has lead case or consolidated return correct value",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases table migration contract sorts known reason codes and classifies unknown reasons as ordinary links"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract directly checks true for CLRC015 and CLRC016 and false for an unrelated reason code."
             },
             {
               "sourceScenario": "should get case reference link return ",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases table migration contract maps linked case fields to short references, names, service and state details"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract directly checks getCaseRefereneLink returns the final four reference digits."
             },
             {
               "sourceScenario": "should get sort order based on reason code",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases table migration contract sorts known reason codes and classifies unknown reasons as ordinary links"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract directly checks CLRC016=1, CLRC015=2 and unknown=3."
             },
             {
               "sourceScenario": "should map api response",
               "coreIds": [
-                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+                "Linked cases table migration contract maps linked case fields to short references, names, service and state details"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract now checks the source-shaped full response, including case name, service and state fields, empty state description and the reason ID/value."
             },
             {
               "sourceScenario": "should render linkedcases top table",
@@ -49656,7 +49665,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/unlink-cases/unlink-cases.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "89bac82df84caba65fdcebbbc0ea389efba1da0f2df2c613692e63f5d974ea27",
           "caseInventory": {
             "active": 11,
@@ -49734,29 +49743,29 @@
             {
               "sourceScenario": "should call onNext method when next is called",
               "coreIds": [
-                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+                "Unlink case migration contract requires an unlink selection before continuing and clears the error after selecting a case"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core rendered Next action reaches the unlink continuation handler and checks the blocked and advancing states; the Toolkit case only spies on onNext being called."
             },
             {
               "sourceScenario": "should call super next method when errorMessages length is 0",
               "coreIds": [
-                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+                "Unlink case migration contract requires an unlink selection before continuing and clears the error after selecting a case"
               ],
               "coreDrivers": [],
               "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "note": "Core checks the public Next outcome after a valid selection, but neither this Core contract nor the pinned Toolkit self-spy directly proves a superclass method call."
             },
             {
               "sourceScenario": "should not call super next method when errorMessages length is not 0",
               "coreIds": [
-                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+                "Unlink case migration contract requires an unlink selection before continuing and clears the error after selecting a case"
               ],
               "coreDrivers": [],
               "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "note": "Core checks that Next stays blocked with a visible error, but the pinned Toolkit spy only counts its own next call and does not prove superclass suppression."
             },
             {
               "sourceScenario": "should not set the journeyPageNumber if the linkedCasePage is not less than the journeyPageNumber",
@@ -49780,7 +49789,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/read-linked-cases-field.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "6c2d819b548aa43c4541f83cfe092e4ffa1b54904fc9c192844249cdd2291ba5",
           "caseInventory": {
             "active": 2,
@@ -49798,23 +49807,24 @@
                 "Linked cases from read table migration contract retries linked-case and reason-code requests without navigating to the same URL"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract checks the refdata request and its recovered reason-code values in the mounted read field; the Toolkit case asserts only that getRefData is called."
             },
             {
               "sourceScenario": "should trigger failure handler errors",
               "coreIds": [
-                "Linked cases from read table migration contract retries linked-case and reason-code requests without navigating to the same URL"
+                "Linked cases from read table migration contract retries linked-case and reason-code requests without navigating to the same URL",
+                "Linked cases display migration contract keeps incoming and outgoing lookup failures separate"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contracts check refdata failure, both direction-specific server flags and the backend error ID; the second contract proves incoming and outgoing failure isolation."
             }
           ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/services/linked-service.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "f1e434a55e29f3ff8749aae41e23c219b862909230aae7c6231bdcafc3a1196b",
           "caseInventory": {
             "active": 4,
@@ -49836,8 +49846,8 @@
                 "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core service test checks the jurisdiction lookup, linked search result and initial link state; this exceeds the source case's non-null assertions."
             },
             {
               "sourceScenario": "should return case name",
@@ -49942,7 +49952,15 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Linked cases introduction coverage contracts keeps the complete server link snapshot when its count matches persisted and pending removals"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Linked-cases check-your-answers compatibility contract keeps unmatched pending unlink references out of the rendered answers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows"
         },
         {
           "lane": "editorUnit",
@@ -49957,6 +49975,18 @@
           "id": "Linked case reasons migration contract submits a valid proposed case and serializes display and CCD reasons"
         },
         {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "proposes and removes a linked case with exact case and reason data",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reasons migration contract removes the selected case from all three journey lists"
+        },
+        {
           "lane": "editorUnit",
           "id": "Linked case reasons migration contract reports a failed case lookup without adding a proposal"
         },
@@ -49967,6 +49997,10 @@
         {
           "lane": "editorUnit",
           "id": "Linked case reasons migration contract does not treat another case reference as the selected case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reasons migration contract rejects references that are already proposed, linked, initial or the current case"
         },
         {
           "lane": "editorUnit",
@@ -50025,6 +50059,18 @@
           "id": "Linked cases table migration contract loads each outgoing case reference and retains both rendered rows"
         },
         {
+          "lane": "editorUnit",
+          "id": "Linked cases table migration contract maps linked case fields to short references, names, service and state details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases table migration contract sorts known reason codes and classifies unknown reasons as ordinary links"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases display migration contract keeps incoming and outgoing lookup failures separate"
+        },
+        {
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
@@ -50046,11 +50092,11 @@
         },
         {
           "lane": "editorUnit",
-          "id": "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+          "id": "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
         },
         {
           "lane": "editorUnit",
-          "id": "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
+          "id": "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
         },
         {
           "lane": "editorUnit",
@@ -63316,11 +63362,11 @@
     {
       "id": "toolkit-launcher-ways-to-pay-role-gating",
       "family": "toolkit",
-      "contract": "The public WaysToPay field leaves CCPay unmounted and sends no payment request when the session profile or its roles are absent, or the role list is empty.",
+      "contract": "The public field reader mounts CCPay for an allowed payment role alongside an explicit unsupported launcher, and the public WaysToPay field leaves CCPay unmounted with no payment request when the session profile or its roles are absent or empty.",
       "legacy": [
         {
           "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
-          "runner": "Pinned Toolkit Playwright source at b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "runner": "Pinned Toolkit Playwright source at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
           "caseInventory": {
             "active": 6,
@@ -63335,10 +63381,10 @@
               "sourceScenario": "passes the authenticated consumer contract to payments and keeps bad launchers explicit",
               "sourceLine": 84,
               "coreIds": [
-                "renders the unpaid WaysToPay service request amount and Review action from payment groups"
+                "renders permitted WaysToPay with empty refunds and unsupported launcher through CCD field readers"
               ],
-              "status": "partial",
-              "note": "The separate asynchronous browser case renders a permitted caseworker service request and Review action through real CCPay. The authenticated launcher composition, its unsupported-field message and its empty-refunds assertion remain open."
+              "status": "mapped",
+              "note": "The registered browser case mounts the public CCD field readers with the source-shaped caseworker role, real CCPay, an empty synthetic refunds response and an unknown ComponentLauncher; it checks the payment guidance, No refunds recorded, the single unsupported-field message and unexpected requests. Installed consumer and live payment acceptance remain separate."
             },
             {
               "sourceScenario": "does not initialise WaysToPay when the consumer has no payment roles",
@@ -63371,19 +63417,20 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
+            "title": "renders permitted WaysToPay with empty refunds and unsupported launcher through CCD field readers",
             "file": "tests/editor/runner.spec.mjs"
           }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/payment-read",
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "Core keeps the Toolkit role gate at the public WaysToPay field. The focused Chromium tests load the real CCPay module and use Angular HTTP testing providers.",
+      "rationale": "Core keeps the Toolkit role gate at the public WaysToPay field. Focused Chromium checks both an allowed role through the real CCPay module and the denied-role cases, with synthetic payment responses.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/playwright_tests/tests/launcher-mini-apps.spec.ts",
         "tests/editor/toolkit-ways-to-pay-role-gating.spec.ts",
         "tests/editor/runner.spec.mjs"
       ],
@@ -63394,7 +63441,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "One other launcher case remains unassessed in this source file: the combined launcher and history scenario. The authenticated launcher scenario is partially evidenced by the standalone allowed-role browser journey.",
+        "One other launcher case remains unassessed in this source file: the combined launcher and history scenario.",
         "Installed consumer authorization, live payment provider behavior and application adoption remain open."
       ]
     },
@@ -65136,10 +65183,11 @@
               "sourceLine": 49,
               "coreIds": [
                 "Advanced search readers shows the generic case-file error when an authorized folder move returns an untyped failure",
-                "hides Change folder for a read-only document"
+                "hides Change folder for a read-only document",
+                "shows an untyped move failure then withholds Change folder on the read-only route"
               ],
               "status": "partial",
-              "note": "The focused Chromium fixture opens Change folder for an authorized reader, selects Wines and asserts the exact category update call, generic alert and document still in Beers. It uses the pinned Toolkit mock shape, an untyped {status: 503}. The message-only control keeps the same update call and fails at the alert assertion. The existing Core read-only browser fixture supplies update=false and proves the action is absent, without replaying the two Toolkit launcher routes. A typed Core HttpErrorResponse with status 503 has a distinct message, and the full consumer journey remains open."
+              "note": "The focused Chromium fixture opens Change folder for an authorized reader, selects Wines and asserts the exact category update call, generic alert and document still in Beers. It uses the pinned Toolkit mock shape, an untyped {status: 503}. The message-only control keeps the same update call and fails at the alert assertion. A combined Core browser fixture now renders the untyped failure, keeps the document in Beers, then navigates to a read-only route where Change folder is absent. This still uses a synthetic Core host rather than the Toolkit launcher or an adopted consumer application; a typed Core HttpErrorResponse with status 503 has a distinct message."
             }
           ]
         }
@@ -65170,6 +65218,14 @@
           "id": {
             "projectName": "chromium",
             "title": "hides Change folder for a read-only document",
+            "file": "tests/editor/file-view-read.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "shows an untyped move failure then withholds Change folder on the read-only route",
             "file": "tests/editor/file-view-read.spec.mjs"
           }
         }
