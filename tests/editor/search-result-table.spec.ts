@@ -715,7 +715,7 @@ describe('Search results beside the full-editor writer', () => {
   it('keeps both table resolvers local while a sibling editor writes through the original palette', async () => {
     const [first, second] = await createTables({ count: 2, withEditor: true });
     try {
-      expect(connectFixtureViewer(TestBed.inject(Store))).toHaveLength(1);
+      expect(connectFixtureViewer(TestBed.inject(Store))).toHaveLength(0);
       const parent = first.injector.get(ResultsHost);
       const writer = parent.writer.createComponent(FieldWriteComponent);
       const form = new FormGroup({});

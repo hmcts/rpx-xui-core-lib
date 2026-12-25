@@ -987,7 +987,7 @@ addedBrowserJourneys.push(
   'terms confirmation keeps its translation, review link and confirm event contract',
   'terms confirmation translates content and passes an accessibility scan',
 );
-packageIds.push('package.terms-confirmation-graph', 'package.editor-source-case-viewer-api-and-loading');
+packageIds.push('package.terms-confirmation-graph', 'package.editor-source-case-viewer-api-and-loading', 'package.file-view-read-lazy-media-viewer');
 packageIds.push('package.case-logging-identity', 'package.session-guard-types', 'package.session-guard-graph');
 const shellBrowserJourneys = [
   'primary navigation is login-gated, labelled, translated and route-aware',
@@ -999,6 +999,7 @@ const shellBrowserJourneys = [
 ];
 addedBrowserJourneys.push(...shellBrowserJourneys);
 packageIds.push('package.commonlib-shell-selective-entries', 'package.strict-commonlib-shell-types');
+packageIds.push('package.commonlib-aggregate-entry', 'package.strict-commonlib-compat-types');
 const checkboxBrowserJourneys = [
   'single permission checkbox updates the reactive FormGroup like Manage Org expects',
   'preselected role checkbox follows its FormGroup and preserves the configured focus target',

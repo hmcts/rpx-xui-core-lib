@@ -30,6 +30,12 @@
             "enabled": false
         },
         {
+            "description": "Keep Media Viewer updates on the Angular 22 versions accepted by Core until a new artifact is verified",
+            "matchDatasources": ["npm"],
+            "matchPackageNames": ["@hmcts/media-viewer"],
+            "allowedVersions": "/^4\\.2\\.50-(?:upgrade-angular-22\\.0|exui-5327-a22\\.[12])$/"
+        },
+        {
             "matchDatasources": [
                 "npm"
             ],

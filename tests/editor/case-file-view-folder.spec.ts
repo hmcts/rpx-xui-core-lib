@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import { Subject, of, throwError } from 'rxjs';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CdkTreeModule } from '@angular/cdk/tree';
@@ -32,6 +32,10 @@ import {
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 
 export const registered = true;
+
+class FakeMediaViewerComponent {}
+class FakeMediaViewerModule {}
+type MediaViewerLoadResult = { componentType: typeof FakeMediaViewerComponent; moduleType: typeof FakeMediaViewerModule };
 
 const document = (filename: string, uploaded: string, contentType = 'application/pdf') => {
   const value = new CaseFileViewDocument();
@@ -115,10 +119,49 @@ function createCaseFileReader(nativeElement = globalThis.document.createElement(
   const abstractConfig = { getIcpJurisdictions: vi.fn(() => ['PUBLIC']) };
   const component = new CaseFileViewFieldComponent(
     { nativeElement } as never, route as never, caseFileViewService as never, documentManagementService as never,
-    loadingService as never, sessionStorageService as never, windowService as never, caseNotifier as never, abstractConfig as never
+    loadingService as never, sessionStorageService as never, windowService as never, caseNotifier as never, abstractConfig as never,
+    { detectChanges: vi.fn(), markForCheck: vi.fn() } as never, { loadMediaViewer: vi.fn() } as never
   );
   component.caseField = { acls: [{ role: 'caseworker', update: true }] } as never;
   return { component, caseFileViewService, documentManagementService, loadingService, sessionStorageService, windowService, caseNotifier, abstractConfig };
+}
+
+function createLazyMediaViewerReader(loadMediaViewer: Mock<() => Promise<MediaViewerLoadResult>> = vi.fn<() => Promise<MediaViewerLoadResult>>(
+  () => Promise.resolve({ componentType: FakeMediaViewerComponent, moduleType: FakeMediaViewerModule })
+)) {
+  const reader = createCaseFileReader();
+  const setInput = vi.fn();
+  const componentRef = { setInput };
+  const mediaViewerHost = {
+    clear: vi.fn(),
+    createComponent: vi.fn(() => componentRef)
+  };
+  (reader.component as unknown as { mediaViewerHost: typeof mediaViewerHost }).mediaViewerHost = mediaViewerHost;
+  const getModuleRef = vi.fn(() => ({ marker: 'viewer-module' }));
+  (reader.component as unknown as { mediaViewerModuleService: { loadMediaViewer: typeof loadMediaViewer; getModuleRef: typeof getModuleRef } }).mediaViewerModuleService = {
+    loadMediaViewer,
+    getModuleRef
+  };
+  reader.component.caseId = 'case-123';
+  reader.component.icpEnabled = true;
+  reader.component.icp_jurisdictions = [];
+  return { ...reader, loadMediaViewer, getModuleRef, mediaViewerHost, componentRef, setInput };
+}
+
+function mediaViewerDocument(filename: string, contentType = 'application/pdf'): DocumentTreeNode {
+  return Object.assign(new DocumentTreeNode(), {
+    document_binary_url: `https://documents.example/${filename}`,
+    document_filename: filename,
+    content_type: contentType
+  });
+}
+
+function deferred<T>() {
+  let resolve: (value: T) => void;
+  const promise = new Promise<T>(resolvePromise => {
+    resolve = resolvePromise;
+  });
+  return { promise, resolve: resolve! };
 }
 
 describe('Migrated case-file folder', () => {
@@ -443,6 +486,100 @@ describe('Case-file document action menu keyboard contract', () => {
 });
 
 describe('Migrated case-file reader lifecycle', () => {
+  it('does not load or create Media Viewer before a document is selected', () => {
+    const { loadMediaViewer, mediaViewerHost } = createLazyMediaViewerReader();
+
+    expect(loadMediaViewer).not.toHaveBeenCalled();
+    expect(mediaViewerHost.createComponent).not.toHaveBeenCalled();
+  });
+
+  it('loads Media Viewer on selection and preserves every viewer input', async () => {
+    const { component, loadMediaViewer, getModuleRef, mediaViewerHost, setInput } = createLazyMediaViewerReader();
+    const selected = mediaViewerDocument('evidence.pdf');
+
+    component.setMediaViewerFile(selected);
+    await vi.waitFor(() => expect(mediaViewerHost.createComponent).toHaveBeenCalledOnce());
+
+    expect(loadMediaViewer).toHaveBeenCalledOnce();
+    expect(getModuleRef).toHaveBeenCalledExactlyOnceWith(FakeMediaViewerModule);
+    expect(setInput.mock.calls).toEqual([
+      ['url', 'https://documents.example/evidence.pdf'],
+      ['downloadFileName', 'evidence.pdf'],
+      ['showToolbar', true],
+      ['contentType', 'application/pdf'],
+      ['enableAnnotations', true],
+      ['enableRedactions', true],
+      ['height', '94.5vh'],
+      ['caseId', 'case-123'],
+      ['multimediaPlayerEnabled', true],
+      ['enableICP', true]
+    ]);
+  });
+
+  it('shows an import failure and retries on a later document selection', async () => {
+    const loadMediaViewer = vi.fn<() => Promise<MediaViewerLoadResult>>()
+      .mockRejectedValueOnce(new Error('viewer import failed'))
+      .mockResolvedValue({ componentType: FakeMediaViewerComponent, moduleType: FakeMediaViewerModule });
+    const { component, getModuleRef, mediaViewerHost, setInput } = createLazyMediaViewerReader(loadMediaViewer);
+
+    component.setMediaViewerFile(mediaViewerDocument('first.pdf'));
+    await vi.waitFor(() => expect(component.errorMessages).toEqual([
+      'The document viewer could not be loaded. Please try again.'
+    ]));
+
+    component.resetErrorMessages();
+    component.setMediaViewerFile(mediaViewerDocument('retry.pdf'));
+    await vi.waitFor(() => expect(mediaViewerHost.createComponent).toHaveBeenCalledOnce());
+
+    expect(loadMediaViewer).toHaveBeenCalledTimes(2);
+    expect(getModuleRef).toHaveBeenCalledOnce();
+    expect(setInput).toHaveBeenCalledWith('url', 'https://documents.example/retry.pdf');
+  });
+
+  it('ignores a stale viewer import after a newer document selection', async () => {
+    const earlier = deferred<MediaViewerLoadResult>();
+    const later = deferred<MediaViewerLoadResult>();
+    const loadMediaViewer = vi.fn<() => Promise<MediaViewerLoadResult>>().mockReturnValueOnce(earlier.promise).mockReturnValueOnce(later.promise);
+    const { component, getModuleRef, mediaViewerHost, setInput } = createLazyMediaViewerReader(loadMediaViewer);
+
+    component.setMediaViewerFile(mediaViewerDocument('earlier.pdf'));
+    component.setMediaViewerFile(mediaViewerDocument('later.pdf'));
+    later.resolve({ componentType: FakeMediaViewerComponent, moduleType: FakeMediaViewerModule });
+    await vi.waitFor(() => expect(mediaViewerHost.createComponent).toHaveBeenCalledOnce());
+    earlier.resolve({ componentType: FakeMediaViewerComponent, moduleType: FakeMediaViewerModule });
+    await Promise.resolve();
+
+    expect(mediaViewerHost.createComponent).toHaveBeenCalledOnce();
+    expect(getModuleRef).toHaveBeenCalledOnce();
+    expect(setInput).toHaveBeenCalledWith('url', 'https://documents.example/later.pdf');
+    expect(setInput).not.toHaveBeenCalledWith('url', 'https://documents.example/earlier.pdf');
+  });
+
+  it('ignores a pending viewer import when the reader is destroyed', async () => {
+    const pending = deferred<MediaViewerLoadResult>();
+    const loadMediaViewer = vi.fn<() => Promise<MediaViewerLoadResult>>(() => pending.promise);
+    const { component, getModuleRef, mediaViewerHost } = createLazyMediaViewerReader(loadMediaViewer);
+
+    component.setMediaViewerFile(mediaViewerDocument('pending.pdf'));
+    component.ngOnDestroy();
+    pending.resolve({ componentType: FakeMediaViewerComponent, moduleType: FakeMediaViewerModule });
+    await Promise.resolve();
+
+    expect(mediaViewerHost.createComponent).not.toHaveBeenCalled();
+    expect(getModuleRef).not.toHaveBeenCalled();
+  });
+
+  it('keeps HTML documents on the direct new-tab path without loading Media Viewer', () => {
+    const { component, loadMediaViewer, mediaViewerHost, documentManagementService, windowService } = createLazyMediaViewerReader();
+    documentManagementService.isHtmlDocument.mockReturnValue(true);
+
+    component.setMediaViewerFile(mediaViewerDocument('notice.html', 'text/html'));
+
+    expect(windowService.openOnNewTab).toHaveBeenCalledWith('https://documents.example/notice.html');
+    expect(loadMediaViewer).not.toHaveBeenCalled();
+    expect(mediaViewerHost.createComponent).not.toHaveBeenCalled();
+  });
+
   it('sets move permission and jurisdiction eligibility from session and case context', () => {
     const allowed = createCaseFileReader();
     allowed.component.ngOnInit();

@@ -4700,8 +4700,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
   const cya = group.legacy.find(source => source.path.endsWith('/ccd-cyapage-label-filter.pipe.spec.ts'));
   const nestedLabels = cya?.caseMappings.find(item => item.sourceScenario === 'should filter out all the complex labels');
   assert.deepEqual([nestedLabels?.status, nestedLabels?.coreIds], ['mapped', [
-    'CYA label filtering removes label fields from complex values and nested collections',
-    'CYA label filtering keeps a root Label field while filtering Label children from complex values'
+    'CYA label filtering removes label fields from complex values and nested collections'
   ]]);
   assert.deepEqual(counts, { mapped: 93, partial: 6, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
@@ -6688,7 +6687,7 @@ test('CommonLib accessibility demo assesses only the three cookie-choice scenari
   assert.equal(ledger.sources.common.revision, 'eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e');
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083', { active: 15, skipped: 0 }, 'partial']);
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.sourceScenario, item.coreIds[0], item.status]), expected.map(([scenario, id]) => [scenario, id, 'partial']));
-  assert.ok(group?.legacy[0]?.caseMappings.every(item => /Axe\/WAVE\/screen-reader/i.test(item.note)));
+  assert.ok(group?.legacy[0]?.caseMappings.every(item => /full-page default Axe.*WAVE-like and screen-reader-like/i.test(item.note)));
   assert.deepEqual(group?.gaps?.filter(gap => /remaining 12/i.test(gap)).length, 1);
   assert.ok(group?.core.every(item => contracts.browser.required.some(required => required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file)));
   assert.equal(group?.owner.acceptance, 'pending');
@@ -7063,9 +7062,23 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   for (const sourceScenario of ['applies a default option', 'adds a selected service to the form', 'clears and repopulates the FormArray']) {
     requireMapped('common-find-service-selection-and-form-state', sourceScenario, "default service selection clears and repopulates the FormArray through public transitions", 'unit');
   }
+  for (const sourceScenario of ['should reset the search term on each formSubmissionEvent$', 'should unsubscribe on ngOnDestroy']) {
+    requireMapped('common-find-service-selection-and-form-state', sourceScenario,
+      'service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy', 'unit');
+  }
   const stagedServiceContract = 'FindService stages an option without changing or emitting the populated form before Add';
   requireMapped('common-find-service-selection-and-form-state', 'should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1', stagedServiceContract, 'unit');
   const findServiceGroup = ledger.groups.find(item => item.id === 'common-find-service-selection-and-form-state');
+  const singleScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || [])
+    .find(item => item.sourceScenario === 'honours single versus add-button selection rules');
+  const replacementId = {
+    projectName: 'chromium', title: 'single selection replaces the previous value without an Add button',
+    feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs'
+  };
+  assert.equal(singleScenario?.status, 'mapped');
+  assert.ok(singleScenario.coreIds.some(id => typeof id === 'object' && JSON.stringify(id) === JSON.stringify(replacementId)));
+  assert.ok(findServiceGroup.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(replacementId)));
+  assert.ok(required.browser.required.some(id => JSON.stringify(id) === JSON.stringify(replacementId)));
   const clearScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || []).find(item => item.sourceScenario === 'clears and repopulates the FormArray');
   const wrapperId = { projectName: 'chromium', title: 'FindService exposes the service label, native disabling, Add and the Select All display tag' };
   assert.ok(clearScenario.coreIds.some(coreId => typeof coreId === 'object' && JSON.stringify(coreId) === JSON.stringify(wrapperId)));
