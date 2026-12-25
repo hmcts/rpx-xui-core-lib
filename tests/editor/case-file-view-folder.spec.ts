@@ -5,7 +5,7 @@ import { CdkTreeModule } from '@angular/cdk/tree';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { ElementRef } from '@angular/core';
+import { ChangeDetectorRef, createEnvironmentInjector, ElementRef, EnvironmentInjector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
@@ -117,27 +117,34 @@ function createCaseFileReader(nativeElement = globalThis.document.createElement(
   const windowService = { openOnNewTab: vi.fn(), openOnNewTabWithMessage: vi.fn() };
   const caseNotifier = { cachedCaseView: { case_type: { jurisdiction: { id: 'PUBLIC' } } } };
   const abstractConfig = { getIcpJurisdictions: vi.fn(() => ['PUBLIC']) };
-  const component = new CaseFileViewFieldComponent(
+  const changeDetectorRef = { markForCheck: vi.fn(), detectChanges: vi.fn() };
+  const componentRef = { setInput: vi.fn() };
+  const mediaViewerHost = { clear: vi.fn(), createComponent: vi.fn(() => componentRef) };
+  const mediaViewerModuleService = {
+    loadMediaViewer: vi.fn<() => Promise<MediaViewerLoadResult>>(() => Promise.resolve({ componentType: FakeMediaViewerComponent, moduleType: FakeMediaViewerModule })),
+    getModuleRef: vi.fn(() => ({}) as never)
+  };
+  const injector = createEnvironmentInjector(
+    [{ provide: ChangeDetectorRef, useValue: changeDetectorRef }],
+    TestBed.inject(EnvironmentInjector)
+  );
+  const component = runInInjectionContext(injector, () => new CaseFileViewFieldComponent(
     { nativeElement } as never, route as never, caseFileViewService as never, documentManagementService as never,
     loadingService as never, sessionStorageService as never, windowService as never, caseNotifier as never, abstractConfig as never,
-    { detectChanges: vi.fn(), markForCheck: vi.fn() } as never, { loadMediaViewer: vi.fn() } as never
-  );
+    changeDetectorRef as never, mediaViewerModuleService as never
+  ));
+  injector.destroy();
+  (component as unknown as { mediaViewerHost: typeof mediaViewerHost }).mediaViewerHost = mediaViewerHost;
   component.caseField = { acls: [{ role: 'caseworker', update: true }] } as never;
-  return { component, caseFileViewService, documentManagementService, loadingService, sessionStorageService, windowService, caseNotifier, abstractConfig };
+  return { component, caseFileViewService, documentManagementService, loadingService, sessionStorageService, windowService, caseNotifier, abstractConfig, changeDetectorRef, mediaViewerHost, componentRef };
 }
 
-function createLazyMediaViewerReader(loadMediaViewer: Mock<() => Promise<MediaViewerLoadResult>> = vi.fn<() => Promise<MediaViewerLoadResult>>(
-  () => Promise.resolve({ componentType: FakeMediaViewerComponent, moduleType: FakeMediaViewerModule })
-)) {
+function createLazyMediaViewerReader(loadMediaViewer: Mock<() => Promise<MediaViewerLoadResult>> = vi.fn<() => Promise<MediaViewerLoadResult>>(() => Promise.resolve({
+  componentType: FakeMediaViewerComponent,
+  moduleType: FakeMediaViewerModule
+}))) {
   const reader = createCaseFileReader();
-  const setInput = vi.fn();
-  const componentRef = { setInput };
-  const mediaViewerHost = {
-    clear: vi.fn(),
-    createComponent: vi.fn(() => componentRef)
-  };
-  (reader.component as unknown as { mediaViewerHost: typeof mediaViewerHost }).mediaViewerHost = mediaViewerHost;
-  const getModuleRef = vi.fn(() => ({ marker: 'viewer-module' }));
+  const getModuleRef = vi.fn(() => ({ marker: 'viewer-module' }) as never);
   (reader.component as unknown as { mediaViewerModuleService: { loadMediaViewer: typeof loadMediaViewer; getModuleRef: typeof getModuleRef } }).mediaViewerModuleService = {
     loadMediaViewer,
     getModuleRef
@@ -145,7 +152,7 @@ function createLazyMediaViewerReader(loadMediaViewer: Mock<() => Promise<MediaVi
   reader.component.caseId = 'case-123';
   reader.component.icpEnabled = true;
   reader.component.icp_jurisdictions = [];
-  return { ...reader, loadMediaViewer, getModuleRef, mediaViewerHost, componentRef, setInput };
+  return { ...reader, loadMediaViewer, getModuleRef, setInput: reader.componentRef.setInput };
 }
 
 function mediaViewerDocument(filename: string, contentType = 'application/pdf'): DocumentTreeNode {
@@ -157,11 +164,9 @@ function mediaViewerDocument(filename: string, contentType = 'application/pdf'):
 }
 
 function deferred<T>() {
-  let resolve: (value: T) => void;
-  const promise = new Promise<T>(resolvePromise => {
-    resolve = resolvePromise;
-  });
-  return { promise, resolve: resolve! };
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(complete => { resolve = complete; });
+  return { promise, resolve };
 }
 
 describe('Migrated case-file folder', () => {
@@ -486,6 +491,74 @@ describe('Case-file document action menu keyboard contract', () => {
 });
 
 describe('Migrated case-file reader lifecycle', () => {
+  it('sets move permission and jurisdiction eligibility from session and case context', () => {
+    const allowed = createCaseFileReader();
+    allowed.component.ngOnInit();
+    expect(allowed.component.caseId).toBe('case-1');
+    expect(allowed.caseFileViewService.getCategoriesAndDocuments).toHaveBeenCalledExactlyOnceWith('case-1');
+    expect(allowed.component.getCategoriesAndDocumentsError).toBe(false);
+    expect(allowed.component.allowMoving).toBe(true);
+    expect(allowed.component.isIcpEnabled()).toBe(true);
+
+    const denied = createCaseFileReader();
+    denied.sessionStorageService.getItem.mockReturnValue('{"roles":["viewer"]}');
+    denied.abstractConfig.getIcpJurisdictions.mockReturnValue(['OTHER']);
+    denied.component.ngOnInit();
+    expect(denied.component.allowMoving).toBe(false);
+    expect(denied.component.isIcpEnabled()).toBe(false);
+  });
+
+  it('keeps case files read-only when the case field omits ACLs', () => {
+    const { component, caseFileViewService } = createCaseFileReader();
+    component.caseField.acls = undefined;
+
+    component.ngOnInit();
+
+    expect(caseFileViewService.getCategoriesAndDocuments).toHaveBeenCalledExactlyOnceWith('case-1');
+    expect(component.getCategoriesAndDocumentsError).toBe(false);
+    expect(component.allowMoving).toBe(false);
+  });
+
+  it('defaults to no move permission when user details are malformed', () => {
+    const { component, sessionStorageService } = createCaseFileReader();
+    sessionStorageService.getItem.mockReturnValue('{invalid-json');
+
+    component.ngOnInit();
+
+    expect(component.allowMoving).toBe(false);
+  });
+
+  it('allows ICP when the configured jurisdiction list is empty', () => {
+    const { component, abstractConfig } = createCaseFileReader();
+    abstractConfig.getIcpJurisdictions.mockReturnValue([]);
+
+    component.ngOnInit();
+
+    expect(component.isIcpEnabled()).toBe(true);
+  });
+
+  it('opens HTML directly and routes other documents through Media Viewer', () => {
+    const { component, documentManagementService, windowService } = createCaseFileReader();
+    const selected = new DocumentTreeNode();
+    selected.document_binary_url = '/documents/notice';
+    selected.document_filename = 'notice.html';
+    selected.content_type = 'text/html';
+    documentManagementService.isHtmlDocument.mockReturnValue(true);
+
+    component.setMediaViewerFile(selected);
+    expect(windowService.openOnNewTab).toHaveBeenCalledWith('https://documents.example/notice.html');
+    expect(component.currentDocument).toBeUndefined();
+
+    documentManagementService.isHtmlDocument.mockReturnValue(false);
+    component.setMediaViewerFile(selected);
+    expect(documentManagementService.getMediaViewerInfo).toHaveBeenCalledWith({
+      document_binary_url: '/documents/notice', document_filename: 'notice.html', content_type: 'text/html'
+    });
+    expect(component.currentDocument).toEqual({
+      document_binary_url: '/documents/notice', document_filename: 'notice.html', content_type: 'text/html'
+    });
+  });
+
   it('does not load or create Media Viewer before a document is selected', () => {
     const { loadMediaViewer, mediaViewerHost } = createLazyMediaViewerReader();
 
@@ -580,74 +653,6 @@ describe('Migrated case-file reader lifecycle', () => {
     expect(mediaViewerHost.createComponent).not.toHaveBeenCalled();
   });
 
-  it('sets move permission and jurisdiction eligibility from session and case context', () => {
-    const allowed = createCaseFileReader();
-    allowed.component.ngOnInit();
-    expect(allowed.component.caseId).toBe('case-1');
-    expect(allowed.caseFileViewService.getCategoriesAndDocuments).toHaveBeenCalledExactlyOnceWith('case-1');
-    expect(allowed.component.getCategoriesAndDocumentsError).toBe(false);
-    expect(allowed.component.allowMoving).toBe(true);
-    expect(allowed.component.isIcpEnabled()).toBe(true);
-
-    const denied = createCaseFileReader();
-    denied.sessionStorageService.getItem.mockReturnValue('{"roles":["viewer"]}');
-    denied.abstractConfig.getIcpJurisdictions.mockReturnValue(['OTHER']);
-    denied.component.ngOnInit();
-    expect(denied.component.allowMoving).toBe(false);
-    expect(denied.component.isIcpEnabled()).toBe(false);
-  });
-
-  it('keeps case files read-only when the case field omits ACLs', () => {
-    const { component, caseFileViewService } = createCaseFileReader();
-    component.caseField.acls = undefined;
-
-    component.ngOnInit();
-
-    expect(caseFileViewService.getCategoriesAndDocuments).toHaveBeenCalledExactlyOnceWith('case-1');
-    expect(component.getCategoriesAndDocumentsError).toBe(false);
-    expect(component.allowMoving).toBe(false);
-  });
-
-  it('defaults to no move permission when user details are malformed', () => {
-    const { component, sessionStorageService } = createCaseFileReader();
-    sessionStorageService.getItem.mockReturnValue('{invalid-json');
-
-    component.ngOnInit();
-
-    expect(component.allowMoving).toBe(false);
-  });
-
-  it('allows ICP when the configured jurisdiction list is empty', () => {
-    const { component, abstractConfig } = createCaseFileReader();
-    abstractConfig.getIcpJurisdictions.mockReturnValue([]);
-
-    component.ngOnInit();
-
-    expect(component.isIcpEnabled()).toBe(true);
-  });
-
-  it('opens HTML directly and routes other documents through Media Viewer', () => {
-    const { component, documentManagementService, windowService } = createCaseFileReader();
-    const selected = new DocumentTreeNode();
-    selected.document_binary_url = '/documents/notice';
-    selected.document_filename = 'notice.html';
-    selected.content_type = 'text/html';
-    documentManagementService.isHtmlDocument.mockReturnValue(true);
-
-    component.setMediaViewerFile(selected);
-    expect(windowService.openOnNewTab).toHaveBeenCalledWith('https://documents.example/notice.html');
-    expect(component.currentDocument).toBeUndefined();
-
-    documentManagementService.isHtmlDocument.mockReturnValue(false);
-    component.setMediaViewerFile(selected);
-    expect(documentManagementService.getMediaViewerInfo).toHaveBeenCalledWith({
-      document_binary_url: '/documents/notice', document_filename: 'notice.html', content_type: 'text/html'
-    });
-    expect(component.currentDocument).toEqual({
-      document_binary_url: '/documents/notice', document_filename: 'notice.html', content_type: 'text/html'
-    });
-  });
-
   it('sends the current case version and unregisters the loading token after a successful move', () => {
     const { component, caseFileViewService, loadingService } = createCaseFileReader();
     component.ngOnInit();
@@ -697,20 +702,22 @@ describe('Migrated case-file reader lifecycle', () => {
     [HttpStatusCode.InternalServerError, 'We couldn\'t move the document. Please try again.'],
     [418, 'We couldn\'t move the document. Please try again.']
   ])('reports an actionable message and releases loading state for move status %s', (status, message) => {
-    const { component, loadingService } = createCaseFileReader(undefined, throwError(() => new HttpErrorResponse({ status })));
+    const { component, loadingService, changeDetectorRef } = createCaseFileReader(undefined, throwError(() => new HttpErrorResponse({ status })));
     component.ngOnInit();
     component.moveDocument({ document: new DocumentTreeNode(), newCategory: 'evidence' });
     expect(component.errorMessages).toEqual([message]);
+    expect(changeDetectorRef.markForCheck).toHaveBeenCalledExactlyOnceWith();
     expect(loadingService.unregister).toHaveBeenCalledWith('loading-token');
   });
 
   it('reports a generic move error and releases loading state for an untyped failure', () => {
-    const { component, loadingService } = createCaseFileReader(undefined, throwError(() => new Error('move failed')));
+    const { component, loadingService, changeDetectorRef } = createCaseFileReader(undefined, throwError(() => new Error('move failed')));
     component.ngOnInit();
 
     component.moveDocument({ document: new DocumentTreeNode(), newCategory: 'evidence' });
 
     expect(component.errorMessages).toEqual(['We couldn\'t move the document. Please try again.']);
+    expect(changeDetectorRef.markForCheck).toHaveBeenCalledExactlyOnceWith();
     expect(loadingService.unregister).toHaveBeenCalledWith('loading-token');
   });
 

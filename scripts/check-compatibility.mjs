@@ -186,7 +186,7 @@ export function currentCoreProjection(manifest, library, ngPackage, config, lock
   return { packageManager: manifest.packageManager, engine: manifest.engines, rootWorkspaces: manifest.workspaces ?? [], nodeWorkspace, devCohort, resolutions: manifest.resolutions ?? {}, overrides: manifest.overrides ?? {}, libraryPeerDependencies: library.peerDependencies, libraryPeerDependenciesMeta: library.peerDependenciesMeta ?? {}, libraryDependencies: library.dependencies, libraryResolutions: library.resolutions ?? {}, libraryOverrides: library.overrides ?? {}, ngPackage, yarnConfig: config, lockedVersions };
 }
 
-export function validateCurrentCore(actual, expected, prospective) {
+export function validateCurrentCore(actual, expected, prospective, dependencyLedger) {
   const { scope, ...projection } = expected;
   assert.ok(typeof scope === 'string' && scope.trim(), 'Missing current core scope');
   assert.deepEqual(actual, projection, 'Current core cohort differs from its contract');
@@ -197,7 +197,9 @@ export function validateCurrentCore(actual, expected, prospective) {
     }
     for (const [name, version] of Object.entries(actual.libraryDependencies)) {
       const selected = prospective.dependencies[name];
-      assert.ok(typeof selected === 'string' && semver.valid(selected) && semver.validRange(String(version)) && semver.satisfies(selected, String(version)), `Prospective dependency differs from current core: ${name}`);
+      const corePackageSelection = dependencyLedger?.modules.find((module) => module.name === name)?.corePackageSelection;
+      const explicitlyPlanned = typeof selected === 'string' && semver.valid(selected) && selected === corePackageSelection;
+      assert.ok(explicitlyPlanned || (typeof selected === 'string' && semver.valid(selected) && semver.validRange(String(version)) && semver.satisfies(selected, String(version))), `Prospective dependency differs from current core: ${name}`);
     }
   }
 }
@@ -363,7 +365,7 @@ async function runMatrix(mode, candidatePath, approvalsPath) {
   const coreConfig = yaml.load(await readFile(join(root, '.yarnrc.yml'), 'utf8'));
   const coreLock = yaml.load(await readFile(join(root, 'yarn.lock'), 'utf8'));
   const nodeWorkspace = JSON.parse(await readFile(join(root, 'projects/core-lib/node/package.json'), 'utf8'));
-  validateCurrentCore(currentCoreProjection(coreRoot, coreLibrary, ngPackage, coreConfig, coreLock, nodeWorkspace), currentCore, manifest);
+  validateCurrentCore(currentCoreProjection(coreRoot, coreLibrary, ngPackage, coreConfig, coreLock, nodeWorkspace), currentCore, manifest, ledger);
   const scratch = await mkdtemp(join(tmpdir(), 'core-compatibility-'));
   /** @type {NodeJS.ProcessEnv} */
   const env = { ...process.env, PATH: `${dirname(process.execPath)}:${process.env.PATH}` };
