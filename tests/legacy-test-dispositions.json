@@ -33852,7 +33852,7 @@
                 "case selection and select-all remain independent between list instances"
               ],
               "status": "partial",
-              "note": "Core verifies the labelled checkbox is disabled and empty selection records zero events. It uses its list-specific translated text and does not exercise the Toolkit programmatic disabled-label click."
+              "note": "Core clicks the associated label of the disabled select-all checkbox and verifies it stays unchecked with zero selection events. Its list-specific translated label text differs from Toolkit's literal Select all cases wording, so exact text parity remains partial."
             }
           ]
         }
