@@ -3178,5 +3178,6 @@
   "Migrated case-file reader lifecycle shows an import failure and retries on a later document selection",
   "Migrated case-file reader lifecycle ignores a stale viewer import after a newer document selection",
   "Migrated case-file reader lifecycle ignores a pending viewer import when the reader is destroyed",
-  "Migrated case-file reader lifecycle keeps HTML documents on the direct new-tab path without loading Media Viewer"
+  "Migrated case-file reader lifecycle keeps HTML documents on the direct new-tab path without loading Media Viewer",
+  "CommonLib SafeHtml consumer wiring renders service messages and HTML terms through the shared SafeHtml directive"
 ]

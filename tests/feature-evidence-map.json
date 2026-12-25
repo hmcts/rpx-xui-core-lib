@@ -1648,7 +1648,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "translated HTML is rendered through Angular sanitization",
+            "title": "translated HTML is rendered through the shared SafeHtml directive",
             "feature": "terms-display"
           }
         ],
@@ -4855,7 +4855,8 @@
           "CommonLib SafeHtmlDirective public parity renders the pinned CommonLib allowed privacy link",
           "CommonLib SafeHtmlDirective public parity removes unsafe HTML while keeping safe sibling text and attributes",
           "CommonLib SafeHtmlDirective public parity retains the complete 18-tag allowlist and protects links opened in a new tab",
-          "CommonLib SafeHtmlDirective public parity replaces prior nodes and clears the view for null and empty updates"
+          "CommonLib SafeHtmlDirective public parity replaces prior nodes and clears the view for null and empty updates",
+          "CommonLib SafeHtml consumer wiring renders service messages and HTML terms through the shared SafeHtml directive"
         ]
       }
     },

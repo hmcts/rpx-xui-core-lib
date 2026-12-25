@@ -5,6 +5,7 @@ import {
   ServiceMessageComponent,
   ServiceMessages
 } from '@hmcts/rpx-xui-core-lib/ui/service-messages';
+import { SafeHtmlModule } from '@hmcts/rpx-xui-core-lib/ui/safe-html';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 @Pipe({ name: 'rpxTranslate', standalone: false })
@@ -24,7 +25,8 @@ describe('CommonLib service-message child parity', () => {
 
   async function renderMessage() {
     await TestBed.configureTestingModule({
-      declarations: [ServiceMessageComponent, TranslationPipe]
+      declarations: [ServiceMessageComponent, TranslationPipe],
+      imports: [SafeHtmlModule]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ServiceMessageComponent);
@@ -98,7 +100,6 @@ describe('CommonLib service-message child parity', () => {
       message_cy: '<em>Diogel</em><a href="javascript:alert(3)">Dolen anniogel</a>'
     };
     const emitted: ServiceMessages[] = [];
-    const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
     rendered.componentInstance.message_en = message.message_en;
     rendered.componentInstance.message_cy = message.message_cy;
     rendered.componentInstance.key = message;
@@ -106,14 +107,14 @@ describe('CommonLib service-message child parity', () => {
     rendered.detectChanges();
 
     const englishHeading = rendered.nativeElement.querySelector('h2') as HTMLElement;
-    expect(englishHeading.innerHTML).toContain('<strong>Safe</strong>');
+    expect(englishHeading.querySelector('strong')?.textContent).toBe('Safe');
     expect(englishHeading.innerHTML).not.toContain('onerror');
     expect(englishHeading.querySelector('a[href="/coverage"]')?.textContent).toBe('Details');
     expect(englishHeading.querySelector('a[href="javascript:alert(1)"]')).toBeNull();
     expect(englishHeading.querySelector('a:not([href])')?.textContent).toBe('Unsafe link');
 
     const welshHeading = rendered.nativeElement.querySelectorAll('h2')[1] as HTMLElement;
-    expect(welshHeading.innerHTML).toContain('<em>Diogel</em>');
+    expect(welshHeading.querySelector('em')?.textContent).toBe('Diogel');
     expect(welshHeading.querySelector('a:not([href])')?.textContent).toBe('Dolen anniogel');
 
     const hideButton = rendered.nativeElement.querySelector('button.service-message-action') as HTMLButtonElement;
@@ -121,11 +122,6 @@ describe('CommonLib service-message child parity', () => {
 
     expect(emitted).toHaveLength(1);
     expect(emitted[0]).toBe(message);
-    expect(warnings.mock.calls.map(([warning]) => String(warning))).toEqual(expect.arrayContaining([
-      expect.stringContaining('sanitizing unsafe URL value javascript:alert(1)'),
-      expect.stringContaining('sanitizing unsafe URL value javascript:alert(3)'),
-      expect.stringContaining('sanitizing HTML stripped some content')
-    ]));
   });
 
   it('normalizes nullish message content to an empty string', async () => {

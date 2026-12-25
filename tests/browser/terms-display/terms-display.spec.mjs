@@ -14,7 +14,8 @@ test('terms display renders sanitized HTML and excludes unsafe attributes', asyn
   const content = terms;
   await expect(content.getByText('Synthetic terms', { exact: true })).toBeVisible();
   await expect(content.locator('strong')).toHaveText('Synthetic terms');
-  await expect(content.locator('a')).toHaveAttribute('href', /^unsafe:/);
+  await expect(content.locator('a')).toHaveText('Link');
+  await expect(content.locator('a')).not.toHaveAttribute('href');
   await expect(content.locator('script')).toHaveCount(0);
   expect(await page.locator('body').textContent()).not.toContain('ignored');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -50,7 +51,8 @@ test('terms display treats plain text as text and handles unsupported MIME types
   await expect(error).toHaveCount(0);
   await expect(html.getByRole('heading', { name: 'HTML terms', exact: true })).toBeVisible();
   await expect(html.locator('strong')).toHaveText('Synthetic terms');
-  await expect(html.locator('a')).toHaveAttribute('href', /^unsafe:/);
+  await expect(html.locator('a')).toHaveText('Link');
+  await expect(html.locator('a')).not.toHaveAttribute('href');
   await expect(html.locator('script')).toHaveCount(0);
 });
 
@@ -64,12 +66,10 @@ test('terms display uses the shared translation service for language changes', a
 });
 
 
-test('translated HTML is rendered through Angular sanitization', async ({page}) => {
+test('translated HTML is rendered through the shared SafeHtml directive', async ({page}) => {
   await page.goto('/terms-display');
-  await page.getByRole('button', {name: 'Trace sanitizer'}).click();
   await page.getByRole('button', {name: 'Cymraeg'}).click();
   const content = page.locator('xuilib-terms-and-conditions');
-  await expect(page.getByTestId('sanitized-input')).toContainText('Telerau synthetig');
   await expect(content.locator('strong')).toHaveText('Telerau synthetig');
   await expect(content.locator('script')).toHaveCount(0);
 });
