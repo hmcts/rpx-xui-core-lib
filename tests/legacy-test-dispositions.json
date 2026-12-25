@@ -49857,7 +49857,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
+          "id": "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
         },
         {
           "lane": "editorUnit",
