@@ -86,26 +86,31 @@ describe('Case viewer access request source parity', () => {
   });
 
   it('CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions', () => {
-    const component = Object.create(CaseViewerComponent.prototype) as CaseViewerComponent;
-    expect(component.hasStandardAccess()).toBe(true);
+    for (const { process, granted, expected } of [
+      { process: null, granted: null, expected: true },
+      { process: 'STANDARD', granted: 'BASIC', expected: true },
+      { process: 'CHALLENGED', granted: 'BASIC', expected: false },
+      { process: 'CHALLENGED', granted: 'BASIC,CHALLENGED,STANDARD', expected: true }
+    ]) {
+      const metadataFields = [
+        ...(process ? [{ id: '[ACCESS_PROCESS]', value: process }] : []),
+        ...(granted ? [{ id: '[ACCESS_GRANTED]', value: granted }] : [])
+      ];
+      const caseDetails = { tabs: [] as { label: string }[], metadataFields };
+      const sort = vi.fn((tabs: unknown[]) => tabs);
+      const component = new CaseViewerComponent(
+        { snapshot: { data: { case: caseDetails } } } as never,
+        { caseView: new Subject() } as never,
+        {} as never,
+        { sort } as never
+      );
 
-    component.setUserAccessType({ metadataFields: [
-      { id: '[ACCESS_PROCESS]', value: 'CHALLENGED' },
-      { id: '[ACCESS_GRANTED]', value: 'BASIC' }
-    ] } as never);
-    expect(component.hasStandardAccess()).toBe(false);
-
-    component.setUserAccessType({ metadataFields: [
-      { id: '[ACCESS_PROCESS]', value: 'STANDARD' },
-      { id: '[ACCESS_GRANTED]', value: 'BASIC' }
-    ] } as never);
-    expect(component.hasStandardAccess()).toBe(true);
-
-    component.setUserAccessType({ metadataFields: [
-      { id: '[ACCESS_PROCESS]', value: 'CHALLENGED' },
-      { id: '[ACCESS_GRANTED]', value: 'BASIC,CHALLENGED,STANDARD' }
-    ] } as never);
-    expect(component.hasStandardAccess()).toBe(true);
+      component.ngOnInit();
+      expect(component.caseDetails).toBe(caseDetails);
+      expect(sort).toHaveBeenCalledExactlyOnceWith(caseDetails.tabs);
+      expect(component.hasStandardAccess()).toBe(expected);
+      component.ngOnDestroy();
+    }
   });
 
   it('CaseView source parity resolves and announces regular case details', async () => {

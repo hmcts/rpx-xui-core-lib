@@ -22,9 +22,18 @@ export function validateManifest(manifest, ledger) {
   const modules = ledger.modules.filter((entry) => ['dependency', 'peerDependency'].includes(entry.classification));
   for (const row of modules) {
     const field = row.classification === 'dependency' ? 'dependencies' : 'peerDependencies';
-    assert.equal(manifest[field]?.[row.name], row.selection, `Unclassified or missing provider: ${row.name}`);
-    if (field === 'dependencies') assert.match(String(row.selection), /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/, `Freeze exact dependency version: ${row.name}`);
-    else {
+    const corePackageSelection = row.corePackageSelection ?? row.selection;
+    assert.equal(manifest[field]?.[row.name], corePackageSelection, `Unclassified or missing provider: ${row.name}`);
+    if (field === 'dependencies') {
+      assert.match(String(corePackageSelection), /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/, `Freeze exact dependency version: ${row.name}`);
+      if (row.corePackageSelection !== undefined) {
+        assert.match(String(row.selection), /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/, `Freeze exact source dependency selection: ${row.name}`);
+        for (const source of row.declared_by ?? []) {
+          assert.ok(semver.satisfies(row.selection, source.range), `Source dependency selection for ${row.name} must satisfy ${source.package} range ${source.range}`);
+        }
+      }
+    } else {
+      assert.equal(row.corePackageSelection, undefined, `Core package selection override only applies to owned dependencies: ${row.name}`);
       assert.ok(semver.validRange(String(row.selection)) && String(row.selection) !== '*', `Invalid or unrestricted peer range: ${row.name}`);
       assert.equal(manifest.peerDependenciesMeta?.[row.name]?.optional === true, row.optional === true, `Optional peer lacks ledger evidence: ${row.name}`);
       if (row.optional) assert.ok(typeof row.optionalReason === 'string' && row.optionalReason.trim(), `Optional peer requires entrypoint evidence: ${row.name}`);

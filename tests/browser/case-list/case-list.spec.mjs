@@ -218,6 +218,10 @@ test('case list preserves legacy checkbox selectors and namespaces IDs across in
   const disabledDecoration = disabledLabel.locator('.govuk-checkboxes__label');
   await expect(disabledDecoration).toHaveCSS('cursor', 'not-allowed');
   await expect(disabledDecoration).toBeDisabled();
+  const bounds = await disabledDecoration.boundingBox();
+  if (!bounds) throw new Error('Disabled select-all label is not rendered');
+  await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await expect(emptyTable.getByRole('checkbox', { name: 'Select all cases in this list' })).not.toBeChecked();
   await expect(page.getByTestId('empty-selection-events')).toHaveText('0');
 
   const { default: AxeBuilder } = await import('@axe-core/playwright');

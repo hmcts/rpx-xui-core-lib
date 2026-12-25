@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { FeatureToggleService } from '@hmcts/rpx-xui-core-lib/ui/feature-toggle';
+import { SafeHtmlModule } from '@hmcts/rpx-xui-core-lib/ui/safe-html';
 import {
   ServiceMessageComponent,
   ServiceMessagesComponent,
@@ -29,6 +30,7 @@ describe('CommonLib service-message date-window parity', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ServiceMessagesComponent, ServiceMessageComponent, TranslationPipe],
+      imports: [SafeHtmlModule],
       providers: [{ provide: FeatureToggleService, useValue: featureToggle }]
     }).compileComponents();
 

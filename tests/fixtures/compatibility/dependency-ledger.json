@@ -627,7 +627,8 @@
       ],
       "classification": "dependency",
       "selection": "3.0.2",
-      "decision": "required owned implementation or public declaration type provider; preserve stated runtime behavior pending explicit adaptations"
+      "corePackageSelection": "5.0.0",
+      "decision": "Core owns FSM 5.0.0; Toolkit retains its independent FSM ^3.0.2 dependency and can resolve that nested source dependency separately"
     },
     {
       "name": "@golevelup/ts-jest",
