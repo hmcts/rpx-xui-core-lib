@@ -34,7 +34,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.deepEqual(manifest.resolutions, {
     'prosemirror-history': '1.5.3',
     'prosemirror-model': '1.26.0',
-    tar: 'npm:tar@8.1.12',
+    tar: 'npm:tar@8.2.0',
     'cross-spawn': '7.1.2',
     'semver@npm:7.7.2': 'npm:7.8.6',
     'vite@npm:7.3.7': 'npm:vite@7.3.8',
@@ -109,7 +109,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   }
   assert.equal(require('katex/package.json').version, '0.18.11');
   assert.equal(manifest.devDependencies['marked-katex-extension'], '5.1.13');
-  assert.equal(require('tar/package.json').version, '8.1.12');
+  assert.equal(require('tar/package.json').version, '8.2.0');
   assert.equal(createRequire(nodeWorkspace.resolve('jest-config'))('glob/package.json').version, '14.0.9');
   for (const parent of ['@jest/reporters', 'jest-config', 'jest-runtime', 'test-exclude']) {
     assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '14.0.9');
