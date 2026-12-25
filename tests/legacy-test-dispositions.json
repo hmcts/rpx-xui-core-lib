@@ -19184,7 +19184,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
-          "runner": "Pinned CommonLib Jasmine/Karma baseline at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "runner": "Pinned CommonLib Jasmine/Karma source at current master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "scenarios": [
             "creates and alphabetically sorts options",
             "applies a default option",
@@ -19192,7 +19192,9 @@
             "honours single versus add-button selection rules",
             "should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1",
             "clears and repopulates the FormArray",
-            "does not remove any options if the selected option is not in the form array"
+            "does not remove any options if the selected option is not in the form array",
+            "should reset the search term on each formSubmissionEvent$",
+            "should unsubscribe on ngOnDestroy"
           ],
           "sourceSpecSha256": "8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177",
           "caseInventory": {
@@ -19234,10 +19236,16 @@
                 {
                   "projectName": "chromium",
                   "title": "single service selection commits immediately and keeps its text on submission"
+                },
+                {
+                  "projectName": "chromium",
+                  "title": "single selection replaces the previous value without an Add button",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
                 }
               ],
-              "status": "partial",
-              "note": "Existing Core browser contracts cover Add and immediate single selection; full source option and form-state matrix remains partial."
+              "status": "mapped",
+              "note": "For enableAddButton=false and maxSelected=1, Core browser contracts prove an immediate FormArray commit, one change per selection, and replacement of the prior option. The separately mapped Add-button scenario proves selection stays staged until Add. These are public behavior checks; they do not claim the source's private method-spy assertions."
             },
             {
               "sourceScenario": "should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1",
@@ -19278,6 +19286,22 @@
               ],
               "status": "mapped",
               "note": "Core unit contract verifies no mutation when the target is absent."
+            },
+            {
+              "sourceScenario": "should reset the search term on each formSubmissionEvent$",
+              "coreIds": [
+                "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy"
+              ],
+              "status": "mapped",
+              "note": "The required Core unit contract emits through the supplied submission Subject and observes the search term clear."
+            },
+            {
+              "sourceScenario": "should unsubscribe on ngOnDestroy",
+              "coreIds": [
+                "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy"
+              ],
+              "status": "mapped",
+              "note": "The same unit contract destroys the component, emits again and verifies that the later draft term is unchanged."
             }
           ]
         }
@@ -19286,6 +19310,10 @@
         {
           "lane": "unit",
           "id": "FindService leaves the selected services unchanged when the removed option is absent"
+        },
+        {
+          "lane": "unit",
+          "id": "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy"
         },
         {
           "lane": "browser",
@@ -19299,6 +19327,15 @@
           "id": {
             "projectName": "chromium",
             "title": "single service selection commits immediately and keeps its text on submission"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single selection replaces the previous value without an Add button",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
           }
         },
         {

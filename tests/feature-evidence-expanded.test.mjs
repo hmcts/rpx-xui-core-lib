@@ -6988,9 +6988,23 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
   for (const sourceScenario of ['applies a default option', 'adds a selected service to the form', 'clears and repopulates the FormArray']) {
     requireMapped('common-find-service-selection-and-form-state', sourceScenario, "default service selection clears and repopulates the FormArray through public transitions", 'unit');
   }
+  for (const sourceScenario of ['should reset the search term on each formSubmissionEvent$', 'should unsubscribe on ngOnDestroy']) {
+    requireMapped('common-find-service-selection-and-form-state', sourceScenario,
+      'service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy', 'unit');
+  }
   const stagedServiceContract = 'FindService stages an option without changing or emitting the populated form before Add';
   requireMapped('common-find-service-selection-and-form-state', 'should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1', stagedServiceContract, 'unit');
   const findServiceGroup = ledger.groups.find(item => item.id === 'common-find-service-selection-and-form-state');
+  const singleScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || [])
+    .find(item => item.sourceScenario === 'honours single versus add-button selection rules');
+  const replacementId = {
+    projectName: 'chromium', title: 'single selection replaces the previous value without an Add button',
+    feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs'
+  };
+  assert.equal(singleScenario?.status, 'mapped');
+  assert.ok(singleScenario.coreIds.some(id => typeof id === 'object' && JSON.stringify(id) === JSON.stringify(replacementId)));
+  assert.ok(findServiceGroup.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(replacementId)));
+  assert.ok(required.browser.required.some(id => JSON.stringify(id) === JSON.stringify(replacementId)));
   const clearScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || []).find(item => item.sourceScenario === 'clears and repopulates the FormArray');
   const wrapperId = { projectName: 'chromium', title: 'FindService exposes the service label, native disabling, Add and the Select All display tag' };
   assert.ok(clearScenario.coreIds.some(coreId => typeof coreId === 'object' && JSON.stringify(coreId) === JSON.stringify(wrapperId)));
