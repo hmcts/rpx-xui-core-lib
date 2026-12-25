@@ -137,7 +137,12 @@ test('an unresponsive producer is terminated before cancellation releases its lo
   const exited = once(child, 'exit');
   let producerPid;
   try {
-    await until(() => existsSync(join(root, 'producer-ready')), 'owned producer did not start');
+    await until(() => {
+      const ready = join(root, 'producer-ready');
+      if (!existsSync(ready)) return false;
+      const pid = Number(readFileSync(ready, 'utf8'));
+      return Number.isSafeInteger(pid) && pid > 0;
+    }, 'owned producer did not start');
     producerPid = Number(readFileSync(join(root, 'producer-ready'), 'utf8'));
     child.kill('SIGINT');
     await until(() => existsSync(join(root, 'received-signal')), 'owned producer did not receive SIGINT');

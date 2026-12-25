@@ -35,6 +35,13 @@
     "status": "blocked"
   },
   {
+    "id": "fsm-version",
+    "selection": "Prospective Core dependency 5.0.0; current Core and Toolkit source select 3.0.2",
+    "conflict": "The prospective FSM version differs from the currently tested Core package. Matching ledger metadata does not prove constructor identity, state transitions or consumer runtime compatibility.",
+    "required_proof": "Build and pack the exact Core candidate, then run constructor identity and state-machine transition/action contracts from an actual Toolkit consumer using that exact artifact. Bind evidence to the candidate source and artifact digests.",
+    "status": "blocked"
+  },
+  {
     "id": "host-angular",
     "selection": "Angular 22.3 with TypeScript 6 for the Core Angular surface",
     "conflict": "The existing consumer rehearsals cover selected journeys. The revised Core archive, strict peer graph and application checks still require exact proof.",
