@@ -30,6 +30,10 @@ export function openWaysToPay(page, baseURL, paymentGroups) {
   return openPaymentRead(page, baseURL, paymentGroups, 'ways-to-pay');
 }
 
+export function openLauncherComposition(page, baseURL) {
+  return openPaymentRead(page, baseURL, emptyPaymentGroups, 'launcher-composition');
+}
+
 export function openPaymentHistory(page, baseURL, paymentGroups) {
   return openPaymentRead(page, baseURL, paymentGroups, 'payment-history');
 }
@@ -54,13 +58,14 @@ async function openPaymentRead(page, baseURL, paymentGroups, mode) {
   ]);
   const resourceTypes = new Set(['document', 'script', 'stylesheet', 'image', 'font']);
 
-  await page.addInitScript((hostOrigin) => {
+  await page.addInitScript(({ hostOrigin, launcherComposition }) => {
     if (window.location.origin === hostOrigin) {
       sessionStorage.setItem('userDetails', JSON.stringify({
-        roles: 'caseworker', sub: 'caseworker@example.invalid'
+        roles: launcherComposition ? ['caseworker-test'] : 'caseworker',
+        sub: 'caseworker@example.invalid'
       }));
     }
-  }, origin);
+  }, { hostOrigin: origin, launcherComposition: mode === 'launcher-composition' });
   await page.route('**/*', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -90,7 +95,7 @@ async function openPaymentRead(page, baseURL, paymentGroups, mode) {
     })
   ]);
   await orders.finished();
-  if (mode === 'ways-to-pay') {
+  if (mode === 'ways-to-pay' || mode === 'launcher-composition') {
     await page.waitForFunction(expected => globalThis.paymentReadResponseApplied(expected), paymentGroups.payment_groups.length);
   }
   // The shared Editor TestBed is zoneless. Refresh this third-party child after its mocked HTTP state settles.

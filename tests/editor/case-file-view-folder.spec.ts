@@ -5,7 +5,7 @@ import { CdkTreeModule } from '@angular/cdk/tree';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { ElementRef } from '@angular/core';
+import { ChangeDetectorRef, createEnvironmentInjector, ElementRef, EnvironmentInjector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
@@ -113,12 +113,18 @@ function createCaseFileReader(nativeElement = globalThis.document.createElement(
   const windowService = { openOnNewTab: vi.fn(), openOnNewTabWithMessage: vi.fn() };
   const caseNotifier = { cachedCaseView: { case_type: { jurisdiction: { id: 'PUBLIC' } } } };
   const abstractConfig = { getIcpJurisdictions: vi.fn(() => ['PUBLIC']) };
-  const component = new CaseFileViewFieldComponent(
+  const changeDetectorRef = { markForCheck: vi.fn() };
+  const injector = createEnvironmentInjector(
+    [{ provide: ChangeDetectorRef, useValue: changeDetectorRef }],
+    TestBed.inject(EnvironmentInjector)
+  );
+  const component = runInInjectionContext(injector, () => new CaseFileViewFieldComponent(
     { nativeElement } as never, route as never, caseFileViewService as never, documentManagementService as never,
     loadingService as never, sessionStorageService as never, windowService as never, caseNotifier as never, abstractConfig as never
-  );
+  ));
+  injector.destroy();
   component.caseField = { acls: [{ role: 'caseworker', update: true }] } as never;
-  return { component, caseFileViewService, documentManagementService, loadingService, sessionStorageService, windowService, caseNotifier, abstractConfig };
+  return { component, caseFileViewService, documentManagementService, loadingService, sessionStorageService, windowService, caseNotifier, abstractConfig, changeDetectorRef };
 }
 
 describe('Migrated case-file folder', () => {
@@ -560,20 +566,22 @@ describe('Migrated case-file reader lifecycle', () => {
     [HttpStatusCode.InternalServerError, 'We couldn\'t move the document. Please try again.'],
     [418, 'We couldn\'t move the document. Please try again.']
   ])('reports an actionable message and releases loading state for move status %s', (status, message) => {
-    const { component, loadingService } = createCaseFileReader(undefined, throwError(() => new HttpErrorResponse({ status })));
+    const { component, loadingService, changeDetectorRef } = createCaseFileReader(undefined, throwError(() => new HttpErrorResponse({ status })));
     component.ngOnInit();
     component.moveDocument({ document: new DocumentTreeNode(), newCategory: 'evidence' });
     expect(component.errorMessages).toEqual([message]);
+    expect(changeDetectorRef.markForCheck).toHaveBeenCalledExactlyOnceWith();
     expect(loadingService.unregister).toHaveBeenCalledWith('loading-token');
   });
 
   it('reports a generic move error and releases loading state for an untyped failure', () => {
-    const { component, loadingService } = createCaseFileReader(undefined, throwError(() => new Error('move failed')));
+    const { component, loadingService, changeDetectorRef } = createCaseFileReader(undefined, throwError(() => new Error('move failed')));
     component.ngOnInit();
 
     component.moveDocument({ document: new DocumentTreeNode(), newCategory: 'evidence' });
 
     expect(component.errorMessages).toEqual(['We couldn\'t move the document. Please try again.']);
+    expect(changeDetectorRef.markForCheck).toHaveBeenCalledExactlyOnceWith();
     expect(loadingService.unregister).toHaveBeenCalledWith('loading-token');
   });
 
