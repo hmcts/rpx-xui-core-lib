@@ -3,7 +3,6 @@ import { OverlayModule } from '@angular/cdk/overlay';
 import { CdkTreeModule } from '@angular/cdk/tree';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { MediaViewerModule } from '@hmcts/media-viewer';
 import { FieldReadModule } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { CaseFileViewFieldComponent } from './lib/case-file-view/case-file-view-field.component';
 import { CaseFileViewFolderDocumentActionsComponent } from './lib/case-file-view/components/case-file-view-folder/case-file-view-folder-document-actions/case-file-view-folder-document-actions.component';
@@ -24,7 +23,7 @@ const declarations = [
 ];
 
 @NgModule({
-  imports: [CommonModule, ReactiveFormsModule, CdkTreeModule, OverlayModule, FieldReadModule, MediaViewerModule],
+  imports: [CommonModule, ReactiveFormsModule, CdkTreeModule, OverlayModule, FieldReadModule],
   declarations,
   exports: declarations
 })

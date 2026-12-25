@@ -35,10 +35,16 @@ describe('CYA label filtering', () => {
   it('keeps a root Label field while filtering Label children from complex values', () => {
     const rootLabel = field('Label');
     const nestedLabel = field('Label');
-    const text = field('Text');
+    nestedLabel.id = 'otherOrder';
+    nestedLabel.field_type.id = 'Label';
+    const text = field('TextArea');
+    text.id = 'otherOrder';
+    text.field_type.id = 'TextArea';
     const complex = field('Complex', [nestedLabel, text]);
 
     expect(new CcdCYAPageLabelFilterPipe().transform([rootLabel, complex])).toEqual([rootLabel, complex]);
     expect(complex.field_type.complex_fields).toEqual([text]);
+    expect(complex.field_type.complex_fields[0].id).toBe('otherOrder');
+    expect(complex.field_type.complex_fields[0].field_type.id).toBe('TextArea');
   });
 });
