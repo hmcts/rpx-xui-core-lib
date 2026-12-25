@@ -1405,61 +1405,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hmcts/media-viewer@npm:4.2.50-upgrade-angular-22.0":
-  version: 4.2.50-upgrade-angular-22.0
-  resolution: "@hmcts/media-viewer@npm:4.2.50-upgrade-angular-22.0"
+"@hmcts/media-viewer@npm:4.2.50":
+  version: 4.2.50
+  resolution: "@hmcts/media-viewer@npm:4.2.50"
   dependencies:
-    "@swimlane/ngx-datatable": "npm:^25.1.0"
+    "@swimlane/ngx-datatable": "npm:23.0.1"
     moment-timezone: "npm:^0.6.2"
-    mutable-div: "npm:^2.0.0"
     pdfjs-dist: "npm:^4.10.38"
     socket.io-client: "npm:^4.8.0"
     tslib: "npm:^2.3.0"
     uuid: "npm:^11.1.1"
   peerDependencies:
-    "@angular/animations": ^22.0.0
-    "@angular/cdk": ^22.0.0
-    "@angular/common": ^22.0.0
-    "@angular/core": ^22.0.0
-    "@angular/forms": ^22.0.0
-    "@angular/platform-browser": ^22.0.0
-    "@angular/router": ^22.0.0
-    "@ngrx/effects": ^22.0.0
-    "@ngrx/store": ^22.0.0
-    "@ngrx/store-devtools": ^22.0.0
+    "@angular/animations": ^20.0.0
+    "@angular/cdk": ^20.0.0
+    "@angular/common": ^20.0.0
+    "@angular/core": ^20.0.0
+    "@angular/forms": ^20.0.0
+    "@angular/platform-browser": ^20.0.0
+    "@angular/router": ^20.0.0
+    "@ngrx/effects": ^20
+    "@ngrx/store": ^20
+    "@ngrx/store-devtools": ^20
     ngx-chips: 3.0.0
-    rpx-xui-translation: 1.2.20-angular-22-upgrade
+    rpx-xui-translation: 1.2.18
     rxjs: ^7.8.2
-  checksum: 10c0/ade08b4f37e839c955d9c7440e4e53fc9065f30733b6fe57fca622f75a357acb17779ebbc1177d236b8d86e71313f296cc1383721ef00c9374498520c6a5cd61
-  languageName: node
-  linkType: hard
-
-"@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.50-upgrade-angular-22.0#~/.yarn/patches/hmcts-media-viewer-4.2.50-angular22-pdf-worker.patch":
-  version: 4.2.50-upgrade-angular-22.0
-  resolution: "@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.50-upgrade-angular-22.0#~/.yarn/patches/hmcts-media-viewer-4.2.50-angular22-pdf-worker.patch::version=4.2.50-upgrade-angular-22.0&hash=4ede37"
-  dependencies:
-    "@swimlane/ngx-datatable": "npm:^25.1.0"
-    moment-timezone: "npm:^0.6.2"
-    mutable-div: "npm:^2.0.0"
-    pdfjs-dist: "npm:^4.10.38"
-    socket.io-client: "npm:^4.8.0"
-    tslib: "npm:^2.3.0"
-    uuid: "npm:^11.1.1"
-  peerDependencies:
-    "@angular/animations": ^22.0.0
-    "@angular/cdk": ^22.0.0
-    "@angular/common": ^22.0.0
-    "@angular/core": ^22.0.0
-    "@angular/forms": ^22.0.0
-    "@angular/platform-browser": ^22.0.0
-    "@angular/router": ^22.0.0
-    "@ngrx/effects": ^22.0.0
-    "@ngrx/store": ^22.0.0
-    "@ngrx/store-devtools": ^22.0.0
-    ngx-chips: 3.0.0
-    rpx-xui-translation: 1.2.20-angular-22-upgrade
-    rxjs: ^7.8.2
-  checksum: 10c0/b4c43ed540fc5f6cf5ed0241d3e03d20cd816ab2a084697ec67767febc49675ccbc9ba597900918f252382a75ea5802c5e4a3ce7f3f6bc58d2e3dbe198815065
+  checksum: 10c0/6abd57608a230d0e45fc4b32ed9b74b22aeabe71ccdcd0d3910dc20c0443e0d9324506636c9181827351cbbc63dbaf270c1e53786b409ef4f371d02910936f18
   languageName: node
   linkType: hard
 
@@ -1483,7 +1453,7 @@ __metadata:
     "@axe-core/playwright": "npm:4.14.1"
     "@edium/fsm": "npm:3.0.2"
     "@hmcts/ccpay-web-component": "npm:6.6.2-cme-1202-angular-22.1"
-    "@hmcts/media-viewer": "npm:4.2.50-upgrade-angular-22.0"
+    "@hmcts/media-viewer": "npm:4.2.50"
     "@ng-idle/core": "npm:16.0.0"
     "@ng-idle/keepalive": "npm:16.0.0"
     "@ngrx/effects": "npm:22.0.1"
@@ -3651,17 +3621,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swimlane/ngx-datatable@npm:^25.1.0":
-  version: 25.1.0
-  resolution: "@swimlane/ngx-datatable@npm:25.1.0"
+"@swimlane/ngx-datatable@npm:23.0.1":
+  version: 23.0.1
+  resolution: "@swimlane/ngx-datatable@npm:23.0.1"
   dependencies:
     tslib: "npm:^2.0.0"
   peerDependencies:
-    "@angular/common": 20.x || 21.x || 22.x
-    "@angular/core": 20.x || 21.x || 22.x
-    "@angular/platform-browser": 20.x || 21.x || 22.x
-    rxjs: 7.x || 8.x
-  checksum: 10c0/db23fdbd6dfcf498a9c3aa13e897c16a9596241247078955a67c718646314823c4a287d0bcebcf80ead7c29f4afd39dc2c1db7c57d7e9ba9abd9419c7d47aeef
+    "@angular/common": 18.x || 19.x || 20.x
+    "@angular/core": 18.x || 19.x || 20.x
+    "@angular/platform-browser": 18.x || 19.x || 20.x
+    rxjs: 7.x
+  checksum: 10c0/64b5f013bc4b0ed3210950657d560ec96deea51dbab973ad5c1ae6dafbda8e89a57d3808909f3c1aca48e2751915b9bb1d7142ab171d9fbb86ad339a20474f61
   languageName: node
   linkType: hard
 
@@ -8551,19 +8521,6 @@ __metadata:
     msgpackr-extract:
       optional: true
   checksum: 10c0/145a6477ff46ad3154b999ad9f1d80070f50b01f5a12975aad683455fa8968f3e12503d8397a8828bc15fd297da9694fc7b8ae9f21d3df64f559caa10a3a4731
-  languageName: node
-  linkType: hard
-
-"mutable-div@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "mutable-div@npm:2.0.0"
-  dependencies:
-    tslib: "npm:^2.0.0"
-  peerDependencies:
-    "@angular/common": ^16.2.12
-    "@angular/core": ^16.2.12
-    hammerjs: ^2.0.8
-  checksum: 10c0/fca0b26372ae5ddd627a1e3483b39619c5c2f0dd2e9490b537d690663e996166e874315019dd1e0d08d36aec9c07a3c08761e0ece15b0aa87a3508c2267c50bf
   languageName: node
   linkType: hard
 
