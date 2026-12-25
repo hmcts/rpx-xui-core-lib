@@ -331,6 +331,23 @@ describe('Judicial writer real control lifecycle', () => {
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: bobby.idamId, personalCode: bobby.personalCode } });
   });
 
+  it('clears unselected judicial text even when a named option is visible', async () => {
+    const h = await mount();
+    const input = page.getByRole('combobox', { name: 'Judicial person', exact: true });
+    const ada = user('Ada');
+    (await h.request('Ada')).response.next([ada]);
+    render(h.fixture);
+
+    await expect.element(page.getByRole('option', { name: 'Ada (ada@example.test)' })).toBeVisible();
+    await expect.element(input).toHaveValue('Ada');
+    await userEvent.keyboard('[Tab]');
+    await expect.element(page.getByRole('button', { name: 'Next case field', exact: true })).toHaveFocus();
+
+    await expect.element(input).toHaveValue('');
+    expect(h.writer().judicialUserControl.value).toBeNull();
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
+  });
+
   it('replaces both serialized identities when a second real autocomplete option is selected', async () => {
     const h = await mount();
     const ada = user('Ada');
