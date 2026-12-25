@@ -63475,7 +63475,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts",
-          "runner": "Toolkit source spec at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Toolkit source spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "82dbc444f4ea3e039e70279aae0057960524c22db0c6b37b265141c935e8ba6b",
           "caseInventory": {
             "active": 10,
@@ -63541,28 +63541,33 @@
               "coreIds": [
                 "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
               ],
-              "status": "partial"
+              "status": "mapped",
+              "note": "The source only asserts the default decision; its feature-toggle label does not toggle a flag. Core loads route details with no access metadata and asserts standard access."
             },
             {
               "sourceScenario": "should return true if feature toggling is true and user has access other than CHALLENGED or SPECIFIC",
               "coreIds": [
                 "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
               ],
-              "status": "partial"
+              "status": "mapped",
+              "note": "Core loads ordinary access metadata from route case details before asserting the standard-access decision."
             },
             {
               "sourceScenario": "should return false if feature toggling is true and user has BASIC access granted",
               "coreIds": [
+                "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions",
                 "Case viewer migration contract selects restricted access for challenged users until access is granted"
               ],
-              "status": "partial"
+              "status": "mapped",
+              "note": "Core loads CHALLENGED and BASIC metadata from route case details and asserts restricted access."
             },
             {
               "sourceScenario": "should return true if feature toggling is true and user has any other access granted",
               "coreIds": [
                 "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
               ],
-              "status": "partial"
+              "status": "mapped",
+              "note": "Core loads the multi-value access grant from route case details and asserts standard access."
             }
           ]
         }
@@ -63597,9 +63602,9 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The mounted Core wrapper receives conflicting route and input data. The source viewer cases without content changes keep their previous scoped dispositions.",
+      "rationale": "The mounted Core wrapper receives conflicting route and input data. The route-based Core access contract now exercises all four source decision cases through actual case-detail loading; the source labels mention feature toggling but do not change a feature flag.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core case editor maintainers",
