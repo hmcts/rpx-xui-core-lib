@@ -29464,10 +29464,10 @@
             {
               "sourceScenario": "should note edit ASCII characters",
               "coreIds": [
-                "Toolkit Case Edit support parity CaseEditUtils escapes ampersands while preserving other ASCII and pound signs"
+                "Toolkit Case Edit support parity CaseEditUtils preserves ampersands in the source fixture"
               ],
-              "status": "partial",
-              "note": "The pinned source spec expects the ampersand-containing ASCII string unchanged, matching the pinned Toolkit implementation. Core replaces ampersand with &#38;; this source behavior is therefore a Toolkit-to-Core divergence and is not claimed as parity."
+              "status": "mapped",
+              "note": "The pinned Toolkit implementation and Core now both preserve ASCII ampersands while converting non-ASCII characters to decimal entities."
             },
             {
               "sourceScenario": "should not edit £ (non ASCII)",
@@ -29656,7 +29656,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Toolkit Case Edit support parity CaseEditUtils escapes ampersands while preserving other ASCII and pound signs"
+          "id": "Toolkit Case Edit support parity CaseEditUtils preserves ampersands in the source fixture"
         },
         {
           "lane": "editorUnit",
@@ -29708,7 +29708,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Twenty-nine active source scenarios map directly to Core behavior; one CaseEditUtils source assertion is partial because pinned Toolkit preserves the ampersand-containing ASCII string while Core escapes ampersands as &#38;. The direct spec exercises Core exports re-used by editor-source. This bounded mapping does not establish consumer adoption or runtime behavior in a consuming application.",
+      "rationale": "All thirty active source scenarios map directly to Core behavior, including the pinned Toolkit behavior that preserves ASCII ampersands while converting non-ASCII characters. The direct spec exercises Core exports re-used by editor-source. This bounded mapping does not establish consumer adoption or runtime behavior in a consuming application.",
       "evidence": [
         "tests/editor/case-edit-support-parity.spec.ts",
         "tests/contracts.json",
@@ -29722,7 +29722,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Pinned Toolkit CaseEditUtils preserves the ampersand in its ASCII converter and source test; Core escapes it as &#38;, so this scenario remains a partial Toolkit-to-Core mapping.",
         "The Toolkit payload source assertion checks only beginTime; the new Core mapping intentionally asserts only beginTime and does not claim full access-request payload parity.",
         "The caseworker default and role-category source assertions duplicate the same input and output; both are inventoried but do not represent distinct behavior branches.",
         "Direct unit coverage does not prove consumer wiring, real session-storage/browser integration, owner acceptance, release approval or human acceptance."

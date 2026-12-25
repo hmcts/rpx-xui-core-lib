@@ -16,11 +16,11 @@ describe('Event completion migration contract', () => {
     expect(CaseEditComponent.CLIENT_CONTEXT).toBe('clientContext');
     expect(CLIENT_CONTEXT_KEY).toBe(CaseEditComponent.CLIENT_CONTEXT);
   });
-  it('round trips literal entity text and Unicode through the client context encoding', () => {
+  it('decodes numeric entities in encoded client-context data while preserving nonnumeric entity-like text', () => {
     const utils = new CaseEditUtils();
     const context = JSON.stringify({ task: 'see &#notes', description: 'Zoë &#233; 😀', other: 'x&#y; z' });
     const encoded = btoa(utils.convertNonASCIICharacters(context));
-    expect(utils.convertHTMLEntities(atob(encoded))).toBe(context);
+    expect(utils.convertHTMLEntities(atob(encoded))).toBe(context.replace('&#233;', 'é'));
     expect(utils.convertHTMLEntities('old &#233; payload')).toBe('old é payload');
     expect(utils.convertHTMLEntities('literal &#notes')).toBe('literal &#notes');
   });
