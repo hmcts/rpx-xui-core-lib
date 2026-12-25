@@ -366,6 +366,25 @@ describe('Judicial writer real control lifecycle', () => {
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
   });
 
+  it('defers clearing unmatched JudicialUser text while the autocomplete panel is open', async () => {
+    const h = await mount();
+    h.type('Nobody');
+    const control = h.writer().judicialUserControl;
+    const setValue = vi.spyOn(control, 'setValue');
+    Object.defineProperty(h.writer().autocompleteTrigger, 'panelOpen', { configurable: true, value: true });
+
+    h.writer().onBlur({ relatedTarget: null });
+    render(h.fixture);
+    expect(setValue).not.toHaveBeenCalledWith(null);
+    expect(control.value).toBe('Nobody');
+    expect(h.input().value).toBe('Nobody');
+
+    h.writer().onAutocompleteClosed();
+    render(h.fixture);
+    expect(setValue).toHaveBeenCalledWith(null);
+    expect(control.value).toBeNull();
+  });
+
   it('reports unselected nested JudicialUser text through its containing Complex form group', async () => {
     const h = await mount({ optional: true, nested: true });
     const child = h.fixture.componentInstance.field;

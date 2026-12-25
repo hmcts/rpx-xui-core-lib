@@ -15816,11 +15816,10 @@
               "sourceScenario": "should defer clearing an unselected value until the autocomplete closes",
               "sourceLine": 474,
               "coreIds": [
-                "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search",
-                "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete"
+                "Judicial writer real control lifecycle defers clearing unmatched JudicialUser text while the autocomplete panel is open"
               ],
-              "status": "partial",
-              "note": "Core verifies text before native Tab and clearing by the close boundary. It does not separately assert the mocked open-panel blur stage leaves the control unchanged."
+              "status": "mapped",
+              "note": "The mounted Core writer retains unmatched input and makes no null setValue call when its real trigger has a test-controlled open panel; onAutocompleteClosed then clears the control. This method-only source scenario does not prove immediate DOM input repaint, browser focus timing or application adoption."
             },
             {
               "sourceScenario": "should not clear the field if the user searches for a judicial user, makes no selection but did previously",
@@ -15877,6 +15876,10 @@
         {
           "lane": "editorUnit",
           "id": "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle defers clearing unmatched JudicialUser text while the autocomplete panel is open"
         },
         {
           "lane": "editorUnit",
@@ -15956,7 +15959,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact-current source cases are mapped by individual assertion. Remaining gaps include private stream, exact blur-phase behavior and the selected-identity divergence.",
+        "Exact-current source cases are mapped by individual assertion. Remaining gaps include the private stream and selected-identity divergence; browser focus timing is not covered by the controlled panel state.",
         "Hydration lookup failures and actual consumer identity/lifecycle integration are not established by the successful-hydration repair."
       ]
     },
