@@ -36526,7 +36526,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-raw.component.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned Toolkit Jasmine/Karma source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "05198fbc370fcfaeb770f56f32dd32d09ae1cdc873a89277746db1ddeac17c12",
           "caseInventory": {
             "active": 8,
@@ -36588,16 +36588,16 @@
               "coreIds": [
                 "Complex field form binding renders ordered raw field labels and values and omits empty fields"
               ],
-              "status": "partial",
-              "note": "The Core check removes an empty embedded child in a fixture with mixed value origins."
+              "status": "mapped",
+              "note": "The rendered Core contract uses the source-shaped three embedded address children, omits the empty middle reader and checks the two ordered child field inputs and CYA context."
             },
             {
               "sourceScenario": "should render one field read component per child field (source line 307)",
               "coreIds": [
                 "Complex field form binding renders ordered raw field labels and values and omits empty fields"
               ],
-              "status": "partial",
-              "note": "The Core check shows a correctly hydrated parent-owned value with a separate embedded sibling."
+              "status": "mapped",
+              "note": "The rendered Core contract uses the source-shaped three parent-owned address values and checks all three ordered child reader inputs, including hydrated values, field metadata and CYA context."
             },
             {
               "sourceScenario": "should omit child fields with empty values (source line 392)",
