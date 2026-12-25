@@ -486,6 +486,16 @@ try {
     report.package.caseViewerLoading = measured;
     await writeFile(join(evidence, 'case-viewer-loading.json'), JSON.stringify(measured, null, 2) + '\n');
   });
+  await check('package.file-view-read-lazy-media-viewer', async () => {
+    const fileView = await readFile(join(installed, 'fesm2022/hmcts-rpx-xui-core-lib-case-file-view-read.mjs'), 'utf8');
+    assert.match(fileView, /await import\(["']@hmcts\/media-viewer["']\)/,
+      'File-view reader must keep Media Viewer behind a deferred module import');
+    assert.doesNotMatch(fileView, /^\s*import\s+(?!\()[^\n]*["']@hmcts\/media-viewer["']/m,
+      'File-view entry must not statically import Media Viewer');
+
+    const readFields = await probeLoading(installed, 'fesm2022/hmcts-rpx-xui-core-lib-case-read-fields.mjs', 'FieldReadModule');
+    assert.equal(readFields.mediaViewer, false, 'Unrelated field-read consumers must not pull Media Viewer');
+  });
   await check('package.editor-tabs-selective-entry', async () => {
     const installedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
     assert.equal(installedManifest.exports['./case/editor-tabs'].default, './fesm2022/hmcts-rpx-xui-core-lib-case-editor-tabs.mjs');

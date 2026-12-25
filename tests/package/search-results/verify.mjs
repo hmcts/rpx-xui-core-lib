@@ -86,9 +86,8 @@ async function inspectChunks(workspace, evidence) {
       .map(([name]) => name);
     const bytes = await readFile(join(directory, name));
     const map = await readJson(join(directory, `${name}.map`)).catch(error => {
-      // Angular 22 emits forwarding-only chunks for these two lazy routes.
-      const forwardedRoute = ['loading-host/results-page.ts', 'loading-host/history.ts'].includes(record.entryPoint);
-      if (error.code !== 'ENOENT' || !forwardedRoute || Object.keys(record.inputs).length !== 0) throw error;
+      // Angular 22 can omit maps for forwarding-only chunks, including dynamic package imports.
+      if (error.code !== 'ENOENT' || Object.keys(record.inputs).length !== 0) throw error;
       const facade = ts.createSourceFile(name, bytes.toString('utf8'), ts.ScriptTarget.ESNext, false, ts.ScriptKind.JS);
       assert.ok(facade.statements.length > 0 && facade.statements.every(statement =>
         ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)),

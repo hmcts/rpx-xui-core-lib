@@ -47993,6 +47993,38 @@
             "title": "opens a selected PDF in the media viewer and exposes its document actions",
             "file": "tests/editor/case-file-media.spec.mjs"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "shows a rendered error when the deferred Media Viewer chunk cannot load",
+            "file": "tests/editor/case-file-media.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle does not load or create Media Viewer before a document is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle loads Media Viewer on selection and preserves every viewer input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle shows an import failure and retries on a later document selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle ignores a stale viewer import after a newer document selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle ignores a pending viewer import when the reader is destroyed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle keeps HTML documents on the direct new-tab path without loading Media Viewer"
         }
       ],
       "entryPoints": [
@@ -48223,7 +48255,8 @@
         }
       ],
       "gaps": [
-        "Toolkit unknown-status coverage only exercises the generic fallback at 500; Core also tests 418 as additive behavior, not a source parity claim."
+        "Toolkit unknown-status coverage only exercises the generic fallback at 500; Core also tests 418 as additive behavior, not a source parity claim.",
+        "The Toolkit component suite does not exercise lazy-import rejection/retry, out-of-order selection completion or destruction during import; Core covers these as additive lifecycle safeguards, not additional source-test parity."
       ]
     },
     {
