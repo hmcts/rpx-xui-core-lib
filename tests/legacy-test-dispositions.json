@@ -49539,7 +49539,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/services/linked-service.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "f1e434a55e29f3ff8749aae41e23c219b862909230aae7c6231bdcafc3a1196b",
           "caseInventory": {
             "active": 4,
@@ -49560,26 +49560,26 @@
                 "LinkedCasesService migration contract loads grouped search results into linked and initial values and records API failure"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core service test checks the jurisdiction lookup, linked search result and initial link state; this exceeds the source case's non-null assertions."
             },
             {
               "sourceScenario": "should return case name",
               "coreIds": [
-                "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+                "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract calls getCaseName directly and checks the returned name."
             },
             {
               "sourceScenario": "should return case name as case name missing",
               "coreIds": [
-                "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+                "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core contract calls getCaseName with no tabs and checks the source fallback text."
             },
             {
               "sourceScenario": "should reset linked case data",
@@ -49587,8 +49587,8 @@
                 "LinkedCasesService migration contract groups case references and resets journey state"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "The Core reset contract checks all five source state fields: caseFieldValue, linkedCases, storedCaseNumber, cameFromFinalStep and hasNavigatedInJourney."
             }
           ]
         },
@@ -49770,7 +49770,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+          "id": "LinkedCasesService migration contract uses the last case name found and retains the missing-name fallback"
         },
         {
           "lane": "editorUnit",
