@@ -35,10 +35,11 @@ describe('CYA label filtering', () => {
   it('keeps a root Label field while filtering Label children from complex values', () => {
     const rootLabel = field('Label');
     const nestedLabel = field('Label');
-    const text = field('Text');
-    const complex = field('Complex', [nestedLabel, text]);
+    const textArea = { id: 'otherOrder', field_type: { id: 'TextArea', type: 'TextArea' } } as CaseField;
+    const complex = field('Complex', [nestedLabel, textArea]);
 
     expect(new CcdCYAPageLabelFilterPipe().transform([rootLabel, complex])).toEqual([rootLabel, complex]);
-    expect(complex.field_type.complex_fields).toEqual([text]);
+    expect(complex.field_type.complex_fields).toEqual([textArea]);
+    expect(complex.field_type.complex_fields[0].field_type.id).toBe('TextArea');
   });
 });

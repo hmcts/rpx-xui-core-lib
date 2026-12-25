@@ -4670,7 +4670,15 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     assert.equal(mapping?.status, 'mapped', sourceScenario);
     assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
   }
-  assert.deepEqual(counts, { mapped: 92, partial: 7, unmapped: 0 });
+  const cyaLabels = group.legacy.find(source => source.path.endsWith('/ccd-cyapage-label-filter.pipe.spec.ts'));
+  const filteredLabels = cyaLabels.caseMappings.find(item => item.sourceScenario === 'should filter out all the complex labels');
+  assert.equal(cyaLabels.sourceSpecSha256, '2534bf1309481e57fc14b44f950956c68ecd7753d76f1e2b61369314cb836217');
+  assert.equal(filteredLabels.status, 'mapped');
+  assert.deepEqual(filteredLabels.coreIds, [
+    'CYA label filtering removes label fields from complex values and nested collections',
+    'CYA label filtering keeps a root Label field while filtering Label children from complex values'
+  ]);
+  assert.deepEqual(counts, { mapped: 93, partial: 6, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 

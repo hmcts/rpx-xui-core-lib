@@ -36642,7 +36642,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-cyapage-label-filter.pipe.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Pinned Toolkit Jasmine/Karma source at current master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "2534bf1309481e57fc14b44f950956c68ecd7753d76f1e2b61369314cb836217",
           "caseInventory": {
             "active": 2,
@@ -36656,10 +36656,11 @@
             {
               "sourceScenario": "should filter out all the complex labels",
               "coreIds": [
-                "CYA label filtering removes label fields from complex values and nested collections"
+                "CYA label filtering removes label fields from complex values and nested collections",
+                "CYA label filtering keeps a root Label field while filtering Label children from complex values"
               ],
-              "status": "partial",
-              "note": "Core removes a nested complex label and preserves the text sibling. The pinned input also mixes top-level labels."
+              "status": "mapped",
+              "note": "Required Core unit contracts preserve the root Label and complex field while removing the nested Label and retaining its TextArea sibling. The source-shaped Core assertion checks the result length, one retained nested child and TextArea field type."
             },
             {
               "sourceScenario": "should not filter out the label",
