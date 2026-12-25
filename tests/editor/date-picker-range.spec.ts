@@ -42,8 +42,11 @@ describe('DatePickerRangeComponent Toolkit source parity', () => {
 
   it('should leave empty, missing and invalid controls unchanged when normalising', () => {
     component = setup('', '2026-13-40');
-    component.formGroup.removeControl('dateTo');
 
+    component.normaliseDateRange();
+    expect(component.formGroup.getRawValue()).toEqual({ dateFrom: '', dateTo: '2026-13-40' });
+
+    component.formGroup.removeControl('dateTo');
     expect(() => component.normaliseDateRange()).not.toThrow();
     expect(component.formGroup.getRawValue()).toEqual({ dateFrom: '' });
   });
