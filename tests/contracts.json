@@ -5016,6 +5016,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "renders permitted WaysToPay with empty refunds and unsupported launcher through CCD field readers",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
         "file": "tests/editor/runner.spec.mjs"
       },

@@ -1697,7 +1697,7 @@
         {
           "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
           "disposition": "partial",
-          "rationale": "The synthetic Case file folder expansion and direct HTML handoff, and the no-role WaysToPay scenario map to Core. The category-update and ACL scenario and the authenticated launcher case remain partial. The combined launcher and history scenario remains unassessed in this source file.",
+          "rationale": "The synthetic Case file folder expansion and direct HTML handoff, and both authenticated and no-role WaysToPay scenarios map to Core. The category-update and ACL scenario remains partial. The combined launcher and history scenario remains unassessed in this source file.",
           "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
           "caseInventory": {
             "active": 6,
@@ -63078,11 +63078,11 @@
     {
       "id": "toolkit-launcher-ways-to-pay-role-gating",
       "family": "toolkit",
-      "contract": "The public WaysToPay field leaves CCPay unmounted and sends no payment request when the session profile or its roles are absent, or the role list is empty.",
+      "contract": "The public field reader mounts CCPay for an allowed payment role alongside an explicit unsupported launcher, and the public WaysToPay field leaves CCPay unmounted with no payment request when the session profile or its roles are absent or empty.",
       "legacy": [
         {
           "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
-          "runner": "Pinned Toolkit Playwright source at b9ef152b2ea618b1ece97030fb6a00793c3bb931",
+          "runner": "Pinned Toolkit Playwright source at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
           "caseInventory": {
             "active": 6,
@@ -63097,10 +63097,10 @@
               "sourceScenario": "passes the authenticated consumer contract to payments and keeps bad launchers explicit",
               "sourceLine": 84,
               "coreIds": [
-                "renders the unpaid WaysToPay service request amount and Review action from payment groups"
+                "renders permitted WaysToPay with empty refunds and unsupported launcher through CCD field readers"
               ],
-              "status": "partial",
-              "note": "The separate asynchronous browser case renders a permitted caseworker service request and Review action through real CCPay. The authenticated launcher composition, its unsupported-field message and its empty-refunds assertion remain open."
+              "status": "mapped",
+              "note": "The registered browser case mounts the public CCD field readers with the source-shaped caseworker role, real CCPay, an empty synthetic refunds response and an unknown ComponentLauncher; it checks the payment guidance, No refunds recorded, the single unsupported-field message and unexpected requests. Installed consumer and live payment acceptance remain separate."
             },
             {
               "sourceScenario": "does not initialise WaysToPay when the consumer has no payment roles",
@@ -63133,19 +63133,20 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "renders the unpaid WaysToPay service request amount and Review action from payment groups",
+            "title": "renders permitted WaysToPay with empty refunds and unsupported launcher through CCD field readers",
             "file": "tests/editor/runner.spec.mjs"
           }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/payment-read",
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "Core keeps the Toolkit role gate at the public WaysToPay field. The focused Chromium tests load the real CCPay module and use Angular HTTP testing providers.",
+      "rationale": "Core keeps the Toolkit role gate at the public WaysToPay field. Focused Chromium checks both an allowed role through the real CCPay module and the denied-role cases, with synthetic payment responses.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/playwright_tests/tests/launcher-mini-apps.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/playwright_tests/tests/launcher-mini-apps.spec.ts",
         "tests/editor/toolkit-ways-to-pay-role-gating.spec.ts",
         "tests/editor/runner.spec.mjs"
       ],
@@ -63156,7 +63157,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "One other launcher case remains unassessed in this source file: the combined launcher and history scenario. The authenticated launcher scenario is partially evidenced by the standalone allowed-role browser journey.",
+        "One other launcher case remains unassessed in this source file: the combined launcher and history scenario.",
         "Installed consumer authorization, live payment provider behavior and application adoption remain open."
       ]
     },
