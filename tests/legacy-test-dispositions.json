@@ -36262,8 +36262,8 @@
               "coreIds": [
                 "Read field filtering migration contract keeps embedded false and zero while discarding empty field values"
               ],
-              "status": "partial",
-              "note": "Embedded field IDs and values retain order. Core assertion does not compare the entire model object."
+              "status": "mapped",
+              "note": "The Core contract compares the complete source-shaped PersonFirstName field, including its label, OPTIONAL display context, Text type and embedded John value."
             },
             {
               "sourceScenario": "should filter out fields with embedded value empty",
@@ -36358,8 +36358,8 @@
               "coreIds": [
                 "Read field filtering migration contract keeps nested populated data in the general field filter"
               ],
-              "status": "partial",
-              "note": "The populated complex is retained with a nested child value. This uses parent-owned nested input."
+              "status": "mapped",
+              "note": "The Core contract compares the complete source-shaped Person Complex with an embedded John child and no parent value."
             },
             {
               "sourceScenario": "should filter out Complex without fields",
@@ -36390,8 +36390,8 @@
               "coreIds": [
                 "Read field filtering migration contract reads the selected collection entry without using a neighbouring entry"
               ],
-              "status": "partial",
-              "note": "Core reads the requested array entry and excludes the neighbour. The source has a deeper nested fixture."
+              "status": "mapped",
+              "note": "The Core contract reproduces the source's three-level nested collection value at index zero and asserts the returned field count is one; the separate existing assertion checks selected-index isolation."
             },
             {
               "sourceScenario": "should not filter out fields with embedded value empty",

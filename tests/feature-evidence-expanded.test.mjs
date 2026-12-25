@@ -4657,7 +4657,10 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     ['should interpolate child field labels from top-level form values', 'Complex field form binding interpolates dotted child labels from the top-level form in the complex table'],
     ['should show child fields based on show conditions', 'Complex field form binding shows complex date children using their parent scoped show conditions'],
     ['should not filter out the label', 'CYA label filtering keeps a root Label field while filtering Label children from complex values'],
+    ['should return fields with embedded value as is', 'Read field filtering migration contract keeps embedded false and zero while discarding empty field values'],
     ['should return fields with external value as fields with embedded value', 'Read field filtering migration contract hydrates external false and zero without overwriting embedded values'],
+    ['should NOT filter out Complex, even though Complex value itself is undefined but children have values', 'Read field filtering migration contract keeps nested populated data in the general field filter'],
+    ['should deal with Array based values', 'Read field filtering migration contract reads the selected collection entry without using a neighbouring entry'],
     ['should return blank array if we sent blank array for complex field type', 'Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list'],
     ['retains Label fields with a label when keepEmpty is true', 'Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested'],
     ['should NOT filter out Complex which has a great-grand-child with value', 'Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild'],
@@ -4679,7 +4682,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     'CYA label filtering removes label fields from complex values and nested collections',
     'CYA label filtering keeps a root Label field while filtering Label children from complex values'
   ]);
-  assert.deepEqual(counts, { mapped: 94, partial: 5, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 97, partial: 2, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
