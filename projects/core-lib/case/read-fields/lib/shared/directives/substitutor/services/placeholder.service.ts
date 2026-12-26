@@ -4,6 +4,122 @@ import { FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { FormValueService } from '../../../services/form/form-value.service';
 // This class implements ccd Field Interpolation
 
+// The PCS event-start builder emits this one same-origin document-link fragment. Keep
+// every other interpolated form value on the normal Markdown-escaping path.
+const EXISTING_APPLICATION_DOCUMENT_LINKS = 'lrDocUpload_ExistingApplicationDocumentLinks';
+const DOCUMENT_LINK_PATH = /^\/documents\/[a-zA-Z0-9-]{1,64}\/binary$/;
+const DOCUMENT_LINK_ATTRIBUTES = new Set(['href', 'target', 'rel', 'class']);
+const DOCUMENT_LINK_WRAPPER_ATTRIBUTES = new Set(['class']);
+
+function meaningfulChildren(parent: ParentNode): Node[] | null {
+    const children: Node[] = [];
+    for (const child of Array.from(parent.childNodes)) {
+        if (child.nodeType === Node.TEXT_NODE && !child.textContent?.trim()) {
+            continue;
+        }
+        if (child.nodeType !== Node.ELEMENT_NODE) {
+            return null;
+        }
+        children.push(child);
+    }
+    return children;
+}
+
+function hasOnlyAttributes(element: Element, allowed: Set<string>): boolean {
+    return Array.from(element.attributes).every(attribute => allowed.has(attribute.name.toLowerCase()));
+}
+
+function serializeSafeApplicationDocumentAnchor(node: Node): string | null {
+    if (!(node instanceof Element) || node.tagName !== 'A' || !hasOnlyAttributes(node, DOCUMENT_LINK_ATTRIBUTES)) {
+        return null;
+    }
+
+    const href = node.getAttribute('href') || '';
+    const target = node.getAttribute('target');
+    const rel = node.getAttribute('rel');
+    const className = node.getAttribute('class');
+    const text = node.textContent || '';
+
+    const isSafe = DOCUMENT_LINK_PATH.test(href)
+        && target === '_blank'
+        && (rel === null || rel === 'noopener noreferrer')
+        && (className === null || className === 'govuk-link')
+        && text.trim().length > 0
+        && text.length <= 512
+        && !text.includes('${')
+        && Array.from(node.childNodes).every(child => child.nodeType === Node.TEXT_NODE);
+
+    if (!isSafe) {
+        return null;
+    }
+
+    // Entity-encode punctuation before Marked sees this raw HTML so data-derived
+    // labels cannot become Markdown links, images, emphasis or block syntax.
+    const markdownSafeText = Array.from(text, character => /[a-zA-Z0-9 ]/.test(character)
+        ? character
+        : `&#${character.codePointAt(0)};`).join('');
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="govuk-link">${markdownSafeText}</a>`;
+}
+
+function safeApplicationDocumentLinkFragment(value: string): string | null {
+    const fragment = value.trim();
+    if (fragment.length > 50_000 || !/^<(?:a|div)(?:\s|>)/i.test(fragment) || typeof DOMParser === 'undefined') {
+        return null;
+    }
+
+    let documentElement: Document;
+    try {
+        documentElement = new DOMParser().parseFromString(fragment, 'text/html');
+    } catch {
+        return null;
+    }
+
+    const rootNodes = meaningfulChildren(documentElement.body);
+    if (!rootNodes || rootNodes.length !== 1) {
+        return null;
+    }
+
+    const root = rootNodes[0];
+    if (root instanceof Element && root.tagName === 'A') {
+        return serializeSafeApplicationDocumentAnchor(root);
+    }
+    if (!(root instanceof Element) || root.tagName !== 'DIV'
+        || !hasOnlyAttributes(root, DOCUMENT_LINK_WRAPPER_ATTRIBUTES)
+        || root.getAttribute('class') !== 'govuk-inset-text') {
+        return null;
+    }
+
+    const listNodes = meaningfulChildren(root);
+    if (!listNodes || listNodes.length !== 1
+        || !(listNodes[0] instanceof Element)
+        || listNodes[0].tagName !== 'UL'
+        || !hasOnlyAttributes(listNodes[0], DOCUMENT_LINK_WRAPPER_ATTRIBUTES)
+        || listNodes[0].getAttribute('class') !== 'govuk-list') {
+        return null;
+    }
+
+    const listItems = meaningfulChildren(listNodes[0] as Element);
+    if (!listItems || listItems.length === 0 || listItems.length > 100) {
+        return null;
+    }
+
+    const anchors = listItems.map(item => {
+        if (!(item instanceof Element) || item.tagName !== 'LI'
+            || !hasOnlyAttributes(item, DOCUMENT_LINK_WRAPPER_ATTRIBUTES)
+            || item.getAttribute('class') !== 'govuk-!-margin-bottom-1') {
+            return null;
+        }
+        const children = meaningfulChildren(item);
+        return children?.length === 1 ? serializeSafeApplicationDocumentAnchor(children[0]) : null;
+    });
+    if (anchors.some(anchor => anchor === null)) {
+        return null;
+    }
+
+    const serializedItems = anchors.map(anchor => `<li class="govuk-!-margin-bottom-1">${anchor}</li>`).join('');
+    return `<div class="govuk-inset-text"><ul class="govuk-list">${serializedItems}</ul></div>`;
+}
+
 // @dynamic
 @Injectable()
 export class PlaceholderService {
@@ -352,8 +468,12 @@ ___
 
         private substituteFromFormFields(): void {
             const value = `${this.getSubstitutionValueOrEmpty()}`;
+            const safeApplicationDocumentLinks = this.escapeMarkdownValues
+                && this.fieldIdToSubstitute === EXISTING_APPLICATION_DOCUMENT_LINKS
+                ? safeApplicationDocumentLinkFragment(value)
+                : null;
             this.doSubstitution(this.escapeMarkdownValues
-                ? value.replace(/[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/g, match => `\\${match}`)
+                ? safeApplicationDocumentLinks ?? value.replace(/[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/g, match => `\\${match}`)
                 : value);
             if (!this.limitReached) {
                 this.resetScanIndexAfterSubstitution();
