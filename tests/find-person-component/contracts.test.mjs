@@ -66,9 +66,9 @@ test('display names and field-change event preserve the component contract', t =
   const { component } = setup(t); let changes = 0;
   component.personFieldChanged.subscribe(() => changes++); component.onInput();
   assert.equal(changes, 1); assert.equal(component.getDisplayName(null), '');
-  assert.equal(component.getDisplayName({ id: 'a', name: 'Name', domain: PersonRole.ADMIN }), 'Name');
-  assert.equal(component.getDisplayName({ id: 'a', name: 'Name', email: 'a@example.test', domain: PersonRole.ADMIN }), 'Name (a@example.test)');
-  assert.equal(component.getDisplayName({ id: 'a', name: 'Name', fullName: 'Judge', email: 'a@example.test', domain: PersonRole.JUDICIAL }), 'Judge (a@example.test)');
+  assert.equal(component.getDisplayName({ id: 'someId', name: 'First Last', domain: PersonRole.JUDICIAL }), 'First Last');
+  assert.equal(component.getDisplayName({ id: 'someId', name: 'First Last', email: 'first.last@email.com', domain: PersonRole.JUDICIAL }), 'First Last (first.last@email.com)');
+  assert.equal(component.getDisplayName({ id: 'someId', name: 'First Last', knownAs: 'Lead Judge', fullName: 'Lead Judge First Last', email: 'first.last@email.com', domain: PersonRole.JUDICIAL }), 'Lead Judge First Last (first.last@email.com)');
 });
 
 test('judicial display name uses name and email when fullName is absent', t => {

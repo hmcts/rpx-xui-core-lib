@@ -1075,8 +1075,8 @@
                 "active": 10,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "Current cases include selection, Enforcement filtering and rendered All-domain merge behavior. Legacy delegation arguments keep the current file partial."
+              "disposition": "mapped",
+              "rationale": "All 10 active source cases map across the public component, All-domain search, and display-name fallback contracts. The exact delegated arguments are asserted directly; the FormControl-change case maps to Core shared-parent control behavior, with its two-instance fixture difference explicit."
             },
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
@@ -27721,7 +27721,7 @@
                 "FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term"
               ],
               "status": "mapped",
-              "note": "The direct Core component contract forwards the exact source options including undefined assignedUser and returns judicial, Legal Ops and Admin people in order; the separate browser journey renders both domain requests with an assigned user. The remaining source-file cases retain their own inventory status."
+              "note": "The direct Core component contract forwards the exact source options including undefined assignedUser and returns judicial, Legal Ops and Admin people in order; the separate browser journey renders both domain requests with an assigned user. Other component selection, display-name, and input-change cases are mapped in common-find-person-component-public-contract."
             },
             {
               "sourceScenario": "does nothing when no search term is specified",
@@ -27907,6 +27907,135 @@
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
         "tests/browser/find-person/person.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer integration and human acceptance remain outstanding."
+      ]
+    },
+    {
+      "id": "common-find-person-component-public-contract",
+      "family": "common",
+      "contract": "FindPersonComponent construction, control changes, selection events, display names, and field-change events preserve the public component behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine source at 1594ec65f6262368fb7e013c773961dd59aecf81",
+          "sourceSpecSha256": "6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "is Truthy",
+            "input element changes triggers search",
+            "selection change emits change with person",
+            "getDisplayName Non Judicial with email",
+            "getDisplayName Non Judicial with no email",
+            "getDisplayName Judicial",
+            "should emit an event when search person emits an event to the component"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "is Truthy",
+              "sourceLine": 54,
+              "coreIds": [
+                "FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term"
+              ],
+              "status": "mapped",
+              "note": "The Editor contract constructs the public component and invokes its public filter/delegation behavior; construction is required for those assertions to execute."
+            },
+            {
+              "sourceScenario": "input element changes triggers search",
+              "sourceLine": 58,
+              "coreIds": [
+                "find-person shared parent group uses one control with duplicate subscriptions"
+              ],
+              "status": "split-evidence",
+              "note": "Both tests change the component FormControl and observe FindAPersonService lookup. Core additionally mounts two components over one parent control, so the shared-control fixture is recorded as split evidence."
+            },
+            {
+              "sourceScenario": "selection change emits change with person",
+              "sourceLine": 67,
+              "coreIds": [
+                "selection emits a person and sets display text without starting another search"
+              ],
+              "status": "mapped",
+              "note": "The Core selection contract asserts both the null clear emission and the selected-person emission, plus display text and no lookup."
+            },
+            {
+              "sourceScenario": "getDisplayName Non Judicial with email",
+              "sourceLine": 81,
+              "coreIds": [
+                "display names and field-change event preserve the component contract"
+              ],
+              "status": "mapped",
+              "note": "The source fixture and expected name-plus-email formatting are asserted directly in the Core public display-name contract."
+            },
+            {
+              "sourceScenario": "getDisplayName Non Judicial with no email",
+              "sourceLine": 92,
+              "coreIds": [
+                "display names and field-change event preserve the component contract"
+              ],
+              "status": "mapped",
+              "note": "The source fixture and name-only fallback are asserted directly in the Core public display-name contract."
+            },
+            {
+              "sourceScenario": "getDisplayName Judicial",
+              "sourceLine": 102,
+              "coreIds": [
+                "display names and field-change event preserve the component contract"
+              ],
+              "status": "mapped",
+              "note": "The Core public display-name contract asserts the source knownAs/fullName/email shape and expected formatted value."
+            },
+            {
+              "sourceScenario": "should emit an event when search person emits an event to the component",
+              "sourceLine": 155,
+              "coreIds": [
+                "display names and field-change event preserve the component contract"
+              ],
+              "status": "mapped",
+              "note": "The Core public component contract calls onInput and asserts the personFieldChanged event."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FindPerson current CommonLib delegation combines judicial and caseworker matches without an assigned user and returns no options for an empty term"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person shared parent group uses one control with duplicate subscriptions"
+        },
+        {
+          "lane": "unit",
+          "id": "selection emits a person and sets display text without starting another search"
+        },
+        {
+          "lane": "unit",
+          "id": "display names and field-change event preserve the component contract"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-person"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core has direct public component checks for instantiation, FormControl-driven lookup, selection output, display formatting and input notifications. The shared-control setup uses two components, so its broader fixture is marked split evidence.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
+        "tests/find-person-component/contracts.test.mjs",
+        "tests/find-person-component/stale.test.mjs",
+        "tests/editor/find-person-delegation.spec.ts",
+        "tests/contracts.json"
       ],
       "owner": {
         "role": "CommonLib capability maintainer and SDET",
