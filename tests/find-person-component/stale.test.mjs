@@ -100,10 +100,12 @@ test('selection emits a person and sets display text without starting another se
   const { component, requests } = setup(t);
   const selected = [];
   component.personSelected.subscribe(value => selected.push(value));
+  component.onSelectionChange(null);
+  assert.deepEqual(selected, [null]);
   const person = { id: 'p1', name: 'Person', email: 'person@example.test', domain: PersonRole.ADMIN };
   component.onSelectionChange(person);
   await wait();
-  assert.deepEqual(selected, [person]);
+  assert.deepEqual(selected, [null, person]);
   assert.equal(component.findPersonControl.value, 'Person (person@example.test)');
   assert.equal(requests.length, 0);
 });

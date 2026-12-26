@@ -1091,7 +1091,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     ['e2e/src/address.spec.ts', ['0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea', { active: 6, skipped: 0 }, 'mapped']],
     ['e2e/src/lifecycle.spec.ts', ['3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7', { active: 17, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'mapped']],
-    ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts', ['39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }, 'partial']],
@@ -1634,6 +1634,30 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   assert.ok(group?.gaps.some(gap => /Consumer integration and human acceptance/.test(gap)));
   assert.ok(inventory.browser.required.some(item => item.title === 'resumed typing clears the selected person while retaining selection history'));
   assert.ok(inventory.browser.required.some(item => item.title === 'judicial lookup clears the selected control with the keyboard and retains selection history'));
+});
+
+test('CommonLib FindPerson component cases map to registered Core public contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts';
+  const hash = '6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2';
+  const overlay = ledger.sources.common.sourceOverlays.find(item => item.revision === '1594ec65f6262368fb7e013c773961dd59aecf81');
+  const source = overlay?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'common-find-person-component-public-contract');
+  const record = group?.legacy.find(item => item.path === path);
+  const expected = ['is Truthy', 'input element changes triggers search', 'selection change emits change with person',
+    'getDisplayName Non Judicial with email', 'getDisplayName Non Judicial with no email', 'getDisplayName Judicial',
+    'should emit an event when search person emits an event to the component'];
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [hash, { active: 10, skipped: 0 }, 'mapped']);
+  assert.deepEqual([record?.sourceSpecSha256, record?.caseInventory], [hash, { active: 10, skipped: 0 }]);
+  assert.deepEqual(record?.scenarios, expected);
+  assert.deepEqual(record?.caseMappings.map(item => item.sourceScenario), expected);
+  assert.equal(record?.caseMappings.find(item => item.sourceScenario === expected[1])?.status, 'split-evidence');
+  assert.equal(record?.caseMappings.filter(item => item.status === 'unmapped').length, 0);
+  const allDomain = ledger.groups.find(item => item.id === 'common-find-person-all-domain-search')?.legacy.find(item => item.path === path);
+  const fallback = ledger.groups.find(item => item.id === 'common-find-person-display-name-fallback')?.legacy.find(item => item.path === path);
+  const allCases = [...record.scenarios, ...allDomain.scenarios, ...fallback.scenarios];
+  assert.equal(allCases.length, 10);
+  assert.equal(new Set(allCases).size, 10);
 });
 
 test('CommonLib ShareCase source inventory maps exact behavior contracts and retains adoption gaps', () => {
