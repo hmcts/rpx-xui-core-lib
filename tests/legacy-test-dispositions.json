@@ -57532,8 +57532,14 @@
               "coreIds": [
                 "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders"
               ],
-              "status": "partial",
-              "note": "Core checks the pinned <p>[test][hello]</p> form-value example, rendered editor and cleared validator. Toolkit's general adjacent-reference replacement is broader than Core's standalone lowercase rule, which protects legal placeholders. Broader syntax and consumer behavior remain open."
+              "status": "mapped",
+              "note": "This source scenario contains the single <p>[test][hello]</p> fixture. The registered Core contract asserts the same normalized form value and rendered text, and also preserves legal and numeric placeholders. This mapping covers only the exact source fixture; other adjacent-reference syntax and consumer behavior remain outside this case."
+            },
+            {
+              "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Toolkit asserts the exact child[ren] [was] / [were] and child[ren] [is] / [are] legal alternatives. Core currently preserves adjacent date, citation and numeric placeholders, but does not assert these slash-separated legal forms."
             }
           ]
         }
@@ -57585,7 +57591,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining active source cases outside these seven scenarios need individual reconciliation; broader adjacent-reference syntax remains partial within the seventh.",
+        "The remaining active source cases outside these seven scenarios need individual reconciliation; slash-separated legal alternatives remain unmapped, and broader adjacent-reference syntax remains outside the exact mapped fixture.",
         "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
       ]
     },
