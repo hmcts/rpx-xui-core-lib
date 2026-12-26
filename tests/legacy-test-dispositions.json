@@ -6394,6 +6394,16 @@
                 "active": 10,
                 "skipped": 0
               }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "The current source keeps an event-specific document-link label through language changes after the form has resolved it. Core escapes helper interpolation as literal text; safe activation of this raw anchor and its producer remain unverified.",
+              "sourceSpecSha256": "0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95",
+              "caseInventory": {
+                "active": 3,
+                "skipped": 0
+              }
             }
           ]
         }
@@ -59633,7 +59643,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Karma/Jasmine at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95",
           "caseInventory": {
             "active": 3,
@@ -59702,8 +59712,7 @@
         "tests/editor/markdown-rendered-probe.spec.ts",
         "tests/editor/case-header-parity.spec.ts",
         "tests/contracts.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core label maintainers",

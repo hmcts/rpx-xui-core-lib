@@ -7312,7 +7312,7 @@ test('Toolkit LabelField pins current form-helper semantics without awarding par
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts';
-  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const digest = '0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95';
   const current = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
     ?.testFiles.find(item => item.path === path);
