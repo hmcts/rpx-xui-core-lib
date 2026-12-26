@@ -6921,6 +6921,20 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   ]);
   const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
   const initialGroup = ledger.groups.find(item => item.id === 'toolkit-rich-text-value-normalization-and-safety');
+  const legalAlternativeId = 'Rich text migration contract preserves adjacent legal placeholders through the mounted case editor';
+  const legalAlternativeUnitId = 'WriteRichTextAreaFieldComponent should preserve adjacent legal placeholders before slash-separated alternatives';
+  const richTextWriterSpec = readFileSync(new URL('./editor/rich-text-browser.spec.ts', import.meta.url), 'utf8');
+  const legalAlternativeMapping = initialGroup?.legacy[0]?.caseMappings.find(item =>
+    item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives');
+  assert.deepEqual(legalAlternativeMapping?.coreIds, [legalAlternativeUnitId, legalAlternativeId]);
+  assert.equal(legalAlternativeMapping?.status, 'mapped');
+  assert.ok(contracts.editorUnit.required.includes(legalAlternativeUnitId));
+  assert.ok(contracts.editorUnit.required.includes(legalAlternativeId));
+  assert.ok(feature?.contracts.editorUnit.includes(legalAlternativeUnitId));
+  assert.ok(feature?.contracts.editorUnit.includes(legalAlternativeId));
+  assert.ok(richTextWriterSpec.includes(`it('preserves adjacent legal placeholders through the mounted case editor', async () => {`));
+  assert.match(richTextWriterSpec, /expect\(control\.value\)\.toBe\(value\)/);
+  assert.match(richTextWriterSpec, /expect\(control\.hasError\('markDownPattern'\)\)\.toBe\(false\)/);
   assert.deepEqual(initialGroup?.legacy[0]?.caseMappings.filter(item => item.coreIds.includes(initialId))
     .map(item => [item.sourceScenario, item.sourceLine, item.status]), [
     ['should initialise formControl with Docmosis-compatible HTML', 166, 'mapped'],

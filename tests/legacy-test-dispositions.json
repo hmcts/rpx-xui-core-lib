@@ -12795,10 +12795,11 @@
               "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
               "sourceLine": 2957,
               "coreIds": [
-                "WriteRichTextAreaFieldComponent should preserve adjacent legal placeholders before slash-separated alternatives"
+                "WriteRichTextAreaFieldComponent should preserve adjacent legal placeholders before slash-separated alternatives",
+                "Rich text migration contract preserves adjacent legal placeholders through the mounted case editor"
               ],
               "status": "mapped",
-              "note": "The existing browser-backed Core Editor spec retains adjacent bracketed legal placeholders and verifies no Markdown validation error."
+              "note": "The existing component contract checks serialized value and markDownPattern; the additional mounted Core case-editor contract proves the parent FormControl retains the exact value while the real editor renders the legal wording."
             }
           ]
         }
@@ -12811,6 +12812,10 @@
         {
           "lane": "editorUnit",
           "id": "WriteRichTextAreaFieldComponent should preserve adjacent legal placeholders before slash-separated alternatives"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract preserves adjacent legal placeholders through the mounted case editor"
         },
         {
           "lane": "editorUnit",
