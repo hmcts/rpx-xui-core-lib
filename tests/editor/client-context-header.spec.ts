@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const original = {
   client_context: {
-    user_task: { task_data: { id: 'task-1', description: 'Café; Ready; ŵ; 😀; £' }, complete_task: true },
+    user_task: { task_data: { id: 'task-1', description: 'Café; Ready; ŵ; 😀; £ &; accepted' }, complete_task: true },
     user_language: { language: 'cy' },
     retained: 'A;B',
   },
@@ -26,14 +26,14 @@ function createService(responseHeader: boolean) {
 }
 
 describe('Client-Context event response', () => {
-  it('round trips the whole task context through the existing base64 header with semicolons', async () => {
+  it('preserves ASCII ampersands in the whole task context through the base64 header', async () => {
     const { submit, post, session, event } = createService(true);
     await expect(firstValueFrom(submit())).resolves.toEqual({ id: 'edited' });
     expect(session.getItem).toHaveBeenCalledExactlyOnceWith('clientContext');
     expect(post).toHaveBeenCalledExactlyOnceWith('/api/ccd/cases/101/events', event, {
       headers: expect.any(HttpHeaders), observe: 'response',
     });
-    const expected = JSON.stringify(original).replace('Café; Ready; ŵ; 😀; £', 'Caf&#233;; Ready; &#373;; &#55357;&#56832;; £');
+    const expected = JSON.stringify(original).replace('Café; Ready; ŵ; 😀; £ &; accepted', 'Caf&#233;; Ready; &#373;; &#55357;&#56832;; £ &; accepted');
     expect(post.mock.calls[0][2].headers.get('Client-Context')).toBe(window.btoa(expected));
     expect(session.setItem).toHaveBeenCalledExactlyOnceWith('clientContext', JSON.stringify(original));
   });

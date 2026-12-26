@@ -20,7 +20,7 @@ export class CaseEditUtils {
   public static readonly SUFFIX = ';';
 
   public convertNonASCIICharacters(rawString: string): string {
-    return rawString ? rawString.replace(/&/g, '&#38;').replace(/[^\x20-\x7E]/g, function (c) {
+    return rawString ? rawString.replace(/[^\x20-\x7E]/g, function (c) {
       return convertNonASCIICharacter(c);
     }) : '';
   }

@@ -2387,7 +2387,7 @@
           "Event-start outcome rendering renders the other-user assignment after caseworker and judicial lookups",
           "Case event task cancellation displays the cancelled-task guidance and returns Cancel to its task route",
           "Case event task cancellation clears stored completion context and emits successful continuation",
-          "Event completion migration contract round trips literal entity text and Unicode through the client context encoding",
+          "Event completion migration contract decodes numeric entities in encoded client-context data while preserving nonnumeric entity-like text",
           "Event completion migration contract leaves malformed stored context untouched without interrupting event completion",
           "Case event lifecycle restores an enabled submit button after a retryable task check failure",
           "Case event lifecycle submits the event once after the user continues without a missing task",
@@ -6256,7 +6256,7 @@
       "contracts": {
         "editorUnit": [
           "Client-Context event response leaves the stored context untouched when the event response has no header",
-          "Client-Context event response round trips the whole task context through the existing base64 header with semicolons"
+          "Client-Context event response preserves ASCII ampersands in the whole task context through the base64 header"
         ]
       }
     },
@@ -8309,7 +8309,7 @@
           "Toolkit Case Edit support parity CaseAccessUtils preserves the requested begin time in the access payload",
           "Toolkit Case Edit support parity CaseEditUtils converts undefined input to an empty string",
           "Toolkit Case Edit support parity CaseEditUtils leaves an empty string unchanged",
-          "Toolkit Case Edit support parity CaseEditUtils escapes ampersands while preserving other ASCII and pound signs",
+          "Toolkit Case Edit support parity CaseEditUtils preserves ampersands in the source fixture",
           "Toolkit Case Edit support parity CaseEditUtils preserves pound signs in ordinary text",
           "Toolkit Case Edit support parity CaseEditUtils converts non-ASCII characters to decimal entities",
           "Toolkit Case Edit support parity CaseEditUtils leaves text without numeric entity wrappers unchanged",
