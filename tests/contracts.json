@@ -5835,6 +5835,7 @@
       "Case Search filters forwards a user jurisdiction selection through the public wrapper output",
       "Actual shared-service Markdown probe keeps an explicit link when another enabled instance renders plain URL content and the first rerenders",
       "Actual shared-service Markdown probe keeps the real ngx default URL rendering for an opted-out instance after a policy-enabled sibling initializes",
+      "Rendered Markdown caller and lifecycle contracts keeps the validated existing-application document link through locale changes",
       "Rendered Markdown caller and lifecycle contracts preserves raw HTML anchors while suppressing a bare external Markdown URL in the same content",
       "Rendered Markdown caller and lifecycle contracts keeps host renderer and extension callbacks without mutating their objects",
       "Rendered Markdown caller and lifecycle contracts preserves configured line breaks and ngx indentation normalization with private mutable parser contexts",

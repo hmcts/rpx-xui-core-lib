@@ -7328,11 +7328,11 @@ test('Toolkit LoadingService maps observable token transitions and shared-spinne
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
-test('Toolkit LabelField pins current form-helper semantics without awarding parity to raw anchors or cached initialization', () => {
+test('Toolkit LabelField maps pinned scenarios and keeps cached initialization separately covered', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts';
-  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const digest = '0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95';
   const current = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
     ?.testFiles.find(item => item.path === path);
@@ -7345,22 +7345,23 @@ test('Toolkit LabelField pins current form-helper semantics without awarding par
     prefix + 'keeps a cached read-only label on initialization with a form group with only unrelated controls',
   ];
   const formId = prefix + 'keeps disabled form-only label text literal through repeated language switches';
+  const documentLinkId = 'Rendered Markdown caller and lifecycle contracts keeps the validated existing-application document link through locale changes';
   const contextId = prefix + 'keeps template links but renders interpolated Markdown as literal text';
   const plainId = 'CaseHeader standalone rendering parity renders the configured title through the real Markdown child';
 
   assert.deepEqual([current?.disposition, current?.caseInventory, current?.sourceSpecSha256],
-    ['partial', { active: 3, skipped: 0 }, digest]);
+    ['mapped', { active: 3, skipped: 0 }, digest]);
   assert.deepEqual([legacy?.path, legacy?.caseInventory, legacy?.sourceSpecSha256], [path, current?.caseInventory, digest]);
   assert.ok(legacy?.runner.endsWith(revision));
   assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]), [
-    [82, 'keeps event document links when switching languages with a helper value only in the form', 'partial', [formId]],
+    [82, 'keeps event document links when switching languages with a helper value only in the form', 'mapped', [documentLinkId]],
     [124, 'Should render a table with the field label in the markdown tag in the header', 'mapped', [plainId]],
     [140, 'Should render label after substitution of fields in label', 'mapped', [contextId]],
   ]);
-  assert.deepEqual(group?.core.map(item => item.id), [plainId, contextId, formId]);
-  assert.ok(group?.gaps.some(item => /Raw form-helper anchor activation/.test(item)));
+  assert.deepEqual(group?.core.map(item => item.id), [plainId, contextId, formId, documentLinkId]);
+  assert.ok(group?.gaps.some(item => /Consumer integration, PCS deployment behavior/.test(item)));
   const feature = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
-  assert.ok([...additiveIds, formId].every(id =>
+  assert.ok([...additiveIds, formId, documentLinkId].every(id =>
     requiredSpecs.includes(id) && inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
   const caseHeader = mapping.features.find(item => item.feature === 'Toolkit CaseHeader standalone rendering');
   assert.ok(requiredSpecs.includes(plainId) && inventory.editorUnit.required.includes(plainId)

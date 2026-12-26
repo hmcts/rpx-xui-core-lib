@@ -6394,6 +6394,16 @@
                 "active": 10,
                 "skipped": 0
               }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
+              "disposition": "mapped",
+              "rationale": "The event-specific source link is covered through language changes only for the validated PCS document-link helper. Other form interpolation remains escaped, and consumer/deployment behavior stays owner-gated.",
+              "sourceSpecSha256": "0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95",
+              "caseInventory": {
+                "active": 3,
+                "skipped": 0
+              }
             }
           ]
         }
@@ -59761,7 +59771,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
-          "runner": "Karma/Jasmine at Toolkit revision 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Karma/Jasmine at Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "0ce10a9c39279b19862ef2b1e660b21f3b815793eea80f8e33a86e7a2c869f95",
           "caseInventory": {
             "active": 3,
@@ -59778,10 +59788,10 @@
               "sourceContext": "LabelFieldComponent",
               "sourceLine": 82,
               "coreIds": [
-                "Markdown links in substituted case labels keeps disabled form-only label text literal through repeated language switches"
+                "Rendered Markdown caller and lifecycle contracts keeps the validated existing-application document link through locale changes"
               ],
-              "status": "partial",
-              "note": "Core resolves the disabled form-only helper before and after repeated language changes as literal text. Activating an interpolated raw document anchor stays outside Core’s Markdown policy."
+              "status": "mapped",
+              "note": "The rendered Core contract preserves the source anchor across locale changes only for the PCS existing-application helper and validates its same-origin document path, markup, and attributes. Unsafe markup and other helper keys retain the default escaped behavior."
             },
             {
               "sourceScenario": "Should render a table with the field label in the markdown tag in the header",
@@ -59818,20 +59828,23 @@
         {
           "lane": "editorUnit",
           "id": "Markdown links in substituted case labels keeps disabled form-only label text literal through repeated language switches"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rendered Markdown caller and lifecycle contracts keeps the validated existing-application document link through locale changes"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "The pinned Toolkit spec maps plain LabelField rendering through the real CaseHeader child and context substitution through the direct LabelField host; raw document-anchor activation remains partial. Three Core cached-initialization contracts provide additional local regression coverage.",
+      "rationale": "All three active Toolkit LabelField scenarios map to Core's real Markdown child and interpolation path. The source anchor is preserved only for the validated PCS document-link helper; other interpolated markup remains literal. Three cached-initialization contracts provide additional local regression coverage.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
         "tests/editor/markdown-rendered-probe.spec.ts",
         "tests/editor/case-header-parity.spec.ts",
         "tests/contracts.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit and Core label maintainers",
@@ -59840,7 +59853,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Raw form-helper anchor activation and deployed document-link behavior remain separate from Core’s literal interpolation contract."
+        "Consumer integration, PCS deployment behavior, and human owner acceptance remain separate from this Core rendered contract."
       ]
     },
     {

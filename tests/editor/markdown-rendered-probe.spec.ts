@@ -172,6 +172,91 @@ describe('Actual shared-service Markdown probe', () => {
 
 
 describe('Rendered Markdown caller and lifecycle contracts', () => {
+  it('keeps the validated existing-application document link through locale changes', async () => {
+    const helperId = 'lrDocUpload_ExistingApplicationDocumentLinks';
+    const markdownText = 'General app (GA1) - [Claimant](https://external.example) ![image](https://external.example/collect.png)';
+    const documentLinks = `<a href="/documents/application/binary" target="_blank">${markdownText}</a>`;
+    const language$ = new BehaviorSubject<'en' | 'cy'>('en');
+    const fixture = createSubstitutedLabelFixture(language$, text => text);
+    fixture.componentInstance.label = Object.assign(new CaseField(), {
+      id: 'existingApplication-application-links',
+      label: documentLinks,
+      originalLabel: `\$\{${helperId}\}`,
+      field_type: { id: 'Label', type: 'Label' }
+    });
+    fixture.componentInstance.formGroup = new FormGroup({
+      [helperId]: new FormControl({ value: documentLinks, disabled: true })
+    });
+    fixture.componentInstance.caseFields = [];
+    fixture.componentInstance.labelCanBeTranslated = true;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const rendered = fixture.nativeElement as HTMLElement;
+    for (const language of ['cy', 'en', 'cy'] as const) {
+      language$.next(language);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const link = rendered.querySelector('ccd-markdown markdown a');
+      expect(link?.getAttribute('href')).toBe('/documents/application/binary');
+      expect(link?.getAttribute('target')).toBe('_blank');
+      expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(link?.textContent).toBe(markdownText);
+      expect(link?.querySelector('a, img')).toBeNull();
+      expect(rendered.querySelectorAll('ccd-markdown markdown a')).toHaveLength(1);
+      expect(rendered.textContent).not.toContain('<a href=');
+    }
+
+    const producerLinks = `
+<div class="govuk-inset-text">
+    <ul class="govuk-list">
+        <li class="govuk-!-margin-bottom-1"><a href="/documents/44444444-4444-4444-4444-444444444444/binary" target="_blank" rel="noopener noreferrer" class="govuk-link">General app (GA1) - Claimant 1 (opens in new tab)</a>
+</li>
+    </ul>
+</div>
+`;
+    fixture.componentInstance.formGroup.get(helperId)?.setValue(producerLinks);
+    fixture.componentInstance.label.label = producerLinks;
+    language$.next('en');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    language$.next('cy');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const producerAnchor = rendered.querySelector('ccd-markdown markdown a');
+    expect(rendered.querySelector('.govuk-inset-text .govuk-list li')).not.toBeNull();
+    expect(producerAnchor?.getAttribute('href')).toBe('/documents/44444444-4444-4444-4444-444444444444/binary');
+    expect(producerAnchor?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(producerAnchor?.textContent).toBe('General app (GA1) - Claimant 1 (opens in new tab)');
+
+    const unapprovedMarkup = TestBed.inject(PlaceholderService)
+      .resolvePlaceholders({ unrelatedHelper: documentLinks }, '${unrelatedHelper}', true);
+    expect(unapprovedMarkup).not.toContain('<a href=');
+
+    const unsafeRel = '<a href="/documents/application/binary" target="_blank" rel="opener">Unsafe rel</a>';
+    fixture.componentInstance.formGroup.get(helperId)?.setValue(unsafeRel);
+    fixture.componentInstance.label.label = producerLinks;
+    language$.next('en');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    language$.next('cy');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(rendered.querySelector('ccd-markdown markdown a')).toBeNull();
+
+    const unsafeLinks = '<a href="javascript:alert(1)" target="_blank" onclick="alert(1)">Unsafe link</a>';
+    fixture.componentInstance.formGroup.get(helperId)?.setValue(unsafeLinks);
+    fixture.componentInstance.label.label = producerLinks;
+    language$.next('en');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    language$.next('cy');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(rendered.querySelector('ccd-markdown markdown a')).toBeNull();
+    expect(rendered.querySelector('ccd-markdown markdown img, ccd-markdown markdown script')).toBeNull();
+  });
+
   it('preserves raw HTML anchors while suppressing a bare external Markdown URL in the same content', async () => {
     const fixture = await create({ first: '<a href="https://example.com/raw">https://example.com/raw</a>\n\nhttps://example.com/bare' });
     const element = fixture.nativeElement as HTMLElement;
