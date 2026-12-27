@@ -57535,10 +57535,11 @@
             {
               "sourceScenario": "should continue to normalise adjacent Markdown reference syntax",
               "coreIds": [
-                "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders"
+                "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders",
+                "Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor"
               ],
               "status": "mapped",
-              "note": "This source scenario contains the single <p>[test][hello]</p> fixture. The registered Core contract asserts the same normalized form value and rendered text, and also preserves legal and numeric placeholders. This mapping covers only the exact source fixture; other adjacent-reference syntax and consumer behavior remain outside this case."
+              "note": "This source scenario contains the single <p>[test][hello]</p> fixture. Registered Core editor-unit and mounted-editor contracts assert the same normalized form value and rendered text, while preserving legal and numeric placeholders. This mapping covers only the exact source fixture; other adjacent-reference syntax and consumer behavior remain outside this case."
             },
             {
               "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
@@ -57577,13 +57578,17 @@
         {
           "lane": "editorUnit",
           "id": "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case verifies computed rendered bold and italic styles. The pinned adjacent lowercase reference example has direct form-value proof; Core's broader placeholder-safe behavior remains narrower than Toolkit's general replacement.",
+      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case verifies computed rendered bold and italic styles. The pinned adjacent lowercase reference example has both editor-unit and mounted-editor form-value proof; Core's broader placeholder-safe behavior remains narrower than Toolkit's general replacement.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
