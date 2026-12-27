@@ -1,4 +1,4 @@
-import { RoleCategory } from '../case-view';
+import type { RoleCategory } from './role-category.model';
 
 export interface UserInfo {
   uid?: string;

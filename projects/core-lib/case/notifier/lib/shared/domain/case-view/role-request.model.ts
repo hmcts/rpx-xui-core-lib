@@ -1,3 +1,6 @@
+import type { RoleCategory } from '@hmcts/rpx-xui-core-lib/case/current-user';
+export type { RoleCategory } from '@hmcts/rpx-xui-core-lib/case/current-user';
+
 export interface RoleRequestPayload {
   roleRequest: RoleRequest;
   requestedRoles: RequestedRole[];
@@ -31,8 +34,6 @@ export interface RequestedRoleNote {
   time: Date;
   comment: string;
 }
-
-export type RoleCategory = 'JUDICIAL' | 'LEGAL_OPERATIONS' | 'ADMIN' | 'PROFESSIONAL' | 'CITIZEN' | 'CTSC' | 'ENFORCEMENT';
 
 export type RoleGrantTypeCategory = 'BASIC' | 'STANDARD' | 'SPECIFIC' | 'CHALLENGED' | 'EXCLUDED';
 

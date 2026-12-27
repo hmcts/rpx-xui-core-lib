@@ -1,6 +1,6 @@
 import { SessionStorageService } from './services/session/session-storage.service';
 import { safeJsonParse } from './json-utils';
-import { UserInfo } from './domain/user/user-info.model';
+import type { UserInfo } from '@hmcts/rpx-xui-core-lib/case/current-user';
 
 export const USER_DETAILS = 'userDetails';
 export const PUI_CASE_MANAGER = 'pui-case-manager';

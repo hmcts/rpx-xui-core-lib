@@ -40,3 +40,16 @@ test('published browser helpers declare their tslib runtime dependency', async (
   assert.ok(manifest.dependencies.tslib, 'Core must declare tslib for strict package linkers');
   assert.ok(semver.satisfies('2.9.1', manifest.dependencies.tslib));
 });
+
+test('CurrentUserService has a small public entrypoint and notifier reexports the same package entry', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const currentUser = await readFile(new URL('../../projects/core-lib/case/current-user/public-api.ts', import.meta.url), 'utf8');
+  const notifier = await readFile(new URL('../../projects/core-lib/case/notifier/public-api.ts', import.meta.url), 'utf8');
+
+  assert.match(currentUser, /CurrentUserService/);
+  assert.match(currentUser, /CURRENT_USER_DETAILS/);
+  assert.match(currentUser, /USER_INFO_SESSION_KEY/);
+  assert.match(notifier, /export \{ CURRENT_USER_DETAILS, CurrentUserService, USER_INFO_SESSION_KEY \} from '@hmcts\/rpx-xui-core-lib\/case\/current-user'/);
+  assert.match(notifier, /export type \{ RoleAssignmentInfo, UserDetails, UserInfo \} from '@hmcts\/rpx-xui-core-lib\/case\/current-user'/);
+  assert.doesNotMatch(notifier, /from '\.\/lib\/shared\/(?:domain\/user\/(?:user-info|user-details|role-assignment-info)\.model|services\/session\/current-user\.service)'/);
+});
