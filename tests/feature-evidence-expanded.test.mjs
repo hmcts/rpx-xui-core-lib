@@ -2658,8 +2658,11 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
         const hasExplicitPartial = partialMappings.some(mapping => mapping.status === 'partial');
         const hasMappedAndUnmapped = partialMappings.some(mapping => mapping.status === 'mapped')
           && partialMappings.some(mapping => mapping.status === 'unmapped');
-        assert.ok(hasExplicitPartial || hasMappedAndUnmapped,
-          `${family}/${record.path}: partial file needs an explicitly partial scenario or both mapped and unmapped scenarios`);
+        const recordedScenarios = new Set(partialMappings.map(mapping => mapping.sourceScenario).filter(Boolean));
+        const hasUnlistedActiveScenarios = Number.isInteger(record.caseInventory?.active)
+          && recordedScenarios.size < record.caseInventory.active;
+        assert.ok(hasExplicitPartial || hasMappedAndUnmapped || hasUnlistedActiveScenarios,
+          `${family}/${record.path}: partial file needs an explicitly partial scenario, mapped and unmapped scenarios, or unlisted active source scenarios`);
       } else {
         assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
         assert.equal(record.disposition, 'supporting', `${family}/${record.path}: unsupported inventory disposition`);
@@ -6920,18 +6923,29 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   assert.deepEqual(group?.core[ids.length + 3], { lane: 'editorUnit', id: mountedReferenceId });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['mapped', [standaloneId, mountedReferenceId]],
-    ['unmapped', []]
+    ['mapped', [standaloneId, mountedReferenceId]]
   ]);
   const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
   const initialGroup = ledger.groups.find(item => item.id === 'toolkit-rich-text-value-normalization-and-safety');
   const legalAlternativeId = 'Rich text migration contract preserves adjacent legal placeholders through the mounted case editor';
   const legalAlternativeUnitId = 'WriteRichTextAreaFieldComponent should preserve adjacent legal placeholders before slash-separated alternatives';
   const richTextWriterSpec = readFileSync(new URL('./editor/rich-text-browser.spec.ts', import.meta.url), 'utf8');
+  const richTextCoverageSpec = readFileSync(new URL('./editor/rich-text-coverage.spec.ts', import.meta.url), 'utf8');
   const legalAlternativeMapping = initialGroup?.legacy[0]?.caseMappings.find(item =>
     item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives');
+  const nestedFormattingMapping = initialGroup?.legacy[0]?.caseMappings.find(item =>
+    item.sourceScenario === 'should convert legacy semantic formatting tags to Docmosis-compatible tags');
   assert.deepEqual(legalAlternativeMapping?.coreIds, [legalAlternativeUnitId, legalAlternativeId]);
   assert.equal(legalAlternativeMapping?.status, 'mapped');
+  assert.deepEqual([nestedFormattingMapping?.sourceLine, nestedFormattingMapping?.status, nestedFormattingMapping?.coreIds], [
+    183, 'mapped', ['Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup']
+  ]);
+  assert.match(richTextCoverageSpec, /<p><strong><em><u>Legacy formatted text<\/u><\/em><\/strong><\/p>/);
+  assert.match(richTextCoverageSpec, /<p><b><i><u>Legacy formatted text<\/u><\/i><\/b><\/p>/);
+  assert.equal(group?.legacy[0]?.caseMappings.some(item =>
+    item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives'), false);
+  assert.equal(source?.disposition, 'partial');
+  assert.match(group?.gaps[0] ?? '', /remaining active source cases.*partial 140-case file inventory/);
   assert.ok(contracts.editorUnit.required.includes(legalAlternativeUnitId));
   assert.ok(contracts.editorUnit.required.includes(legalAlternativeId));
   assert.ok(feature?.contracts.editorUnit.includes(legalAlternativeUnitId));

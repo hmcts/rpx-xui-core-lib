@@ -12766,6 +12766,7 @@
           "scenarios": [
             "should initialise formControl with Docmosis-compatible HTML",
             "should render existing legacy semantic formatting correctly",
+            "should convert legacy semantic formatting tags to Docmosis-compatible tags",
             "should store an empty string after all editor text is deleted",
             "should preserve repeated empty paragraphs entered in the editor",
             "should preserve adjacent legal placeholders before slash-separated alternatives",
@@ -12790,6 +12791,15 @@
               ],
               "status": "mapped",
               "note": "The same initial-value contract checks the rendered bold and italic elements and their computed emphasis styles."
+            },
+            {
+              "sourceScenario": "should convert legacy semantic formatting tags to Docmosis-compatible tags",
+              "sourceLine": 183,
+              "coreIds": [
+                "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
+              ],
+              "status": "mapped",
+              "note": "The registered Core contract now asserts Toolkit's exact nested <strong><em><u> fixture and the combined <b><i><u> Docmosis output."
             },
             {
               "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
@@ -12857,7 +12867,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path."
+        "The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path. Remaining active cases in the 140-case source file retain partial file-level inventory."
       ]
     },
     {
@@ -57540,12 +57550,6 @@
               ],
               "status": "mapped",
               "note": "This source scenario contains the single <p>[test][hello]</p> fixture. Registered Core editor-unit and mounted-editor contracts assert the same normalized form value and rendered text, while preserving legal and numeric placeholders. This mapping covers only the exact source fixture; other adjacent-reference syntax and consumer behavior remain outside this case."
-            },
-            {
-              "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "Toolkit asserts the exact child[ren] [was] / [were] and child[ren] [is] / [are] legal alternatives. Core currently preserves adjacent date, citation and numeric placeholders, but does not assert these slash-separated legal forms."
             }
           ]
         }
@@ -57590,7 +57594,7 @@
       "disposition": "redesign",
       "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case verifies computed rendered bold and italic styles. The pinned adjacent lowercase reference example has both editor-unit and mounted-editor form-value proof; Core's broader placeholder-safe behavior remains narrower than Toolkit's general replacement.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -57601,7 +57605,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining active source cases outside these seven scenarios need individual reconciliation; slash-separated legal alternatives remain unmapped, and broader adjacent-reference syntax remains outside the exact mapped fixture.",
+        "The remaining active source cases outside these five selected Word and reference scenarios need individual reconciliation under the partial 140-case file inventory; broader adjacent-reference syntax remains outside the exact mapped fixture.",
         "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
       ]
     },
