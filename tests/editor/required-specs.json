@@ -458,7 +458,7 @@
   "Editor link navigation preserves the legacy no-query navigation argument",
   "Editor link navigation preserves parsed query parameters",
   "Query attachment migration contract passes collection entries unchanged to the read field",
-  "Editor form events trims text on blur",
+  "Editor form events preserves entered text on blur",
   "Editor form events resizes the textarea for legacy browsers",
   "Editor form events adds and removes a selected checkbox value",
   "Editor form events emits money as pence and preserves invalid input for validation",

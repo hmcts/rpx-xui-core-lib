@@ -1749,8 +1749,8 @@
         },
         {
           "path": "playwright_tests/tests/mandatory-fields.positive.spec.ts",
-          "disposition": "partial",
-          "rationale": "Pinned source SHA c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0; 8 active scenarios map to required Core browser contracts and the text-blur value difference remains explicitly partial.",
+          "disposition": "mapped",
+          "rationale": "All nine active scenarios in the pinned source file have explicit mapped Core contracts at source SHA c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0.",
           "sourceSpecSha256": "c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0",
           "caseInventory": {
             "active": 9,
@@ -55280,11 +55280,12 @@
           "caseMappings": [
             {
               "sourceScenario": "binds a mandatory text field on blur",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Core field writers bind mandatory Toolkit control values and keep optional and read-only states distinct"
+                "Core text field preserves surrounding spaces in visible and bound values on blur"
               ],
-              "note": "Core trims both the visible input and submitted form value on blur; the pinned Toolkit case trims only the visible input and retains surrounding spaces in its bound value."
+              "note": "The Core Text writer keeps the pinned `  Alice  ` value in the visible input and caller-owned form model after blur; the registered rendered contract asserts both values.",
+              "sourceLine": 10
             },
             {
               "sourceScenario": "accepts a decimal number through the number control",
@@ -55543,7 +55544,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "Core text field trims both the visible and bound values on blur",
+            "title": "Core text field preserves surrounding spaces in visible and bound values on blur",
             "feature": "toolkit-field-controls",
             "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
           }
@@ -55587,7 +55588,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Of the 31 active pinned Toolkit browser scenarios, 29 have assertion-level mappings. The rich-markup execution sentinel and the text-blur submitted-value difference remain partial. Core retains its existing normalization contract. Consumer adoption and release acceptance remain separate.",
+      "rationale": "All 31 active pinned Toolkit browser scenarios have assertion-level Core mappings, including rendered sanitization and the executable-markup side-effect sentinel. Consumer adoption and release acceptance remain separate.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/tree/64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs",
@@ -55605,8 +55606,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The pinned text-field blur case retains surrounding spaces in the Toolkit form value; Core trims both the rendered and submitted value under its existing required contract.",
-        "The rich-markup read case remains partial for the Toolkit execution side-effect sentinel.",
         "Consumer application adoption, package release and human acceptance remain separate gates."
       ]
     },

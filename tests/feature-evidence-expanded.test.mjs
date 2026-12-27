@@ -6549,7 +6549,7 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
     ['playwright_tests/tests/field-form.negative.spec.ts', '3517f1ed14691a1b3442b8fe75fa0ad20cdb318ee633e6482fff3eb00be8ad2e', 1, 'mapped'],
     ['playwright_tests/tests/field-form.positive.spec.ts', '2763dd8f0787ca2f3c523fd655e5f1dd56bf78e70303e3a947920e074fde6ab5', 1, 'mapped'],
     ['playwright_tests/tests/mandatory-fields.negative.spec.ts', '7c315b63da74d5cc4ac26fbb4cd0f441c79a1bef7896bfb4c623b7465f58a89a', 11, 'mapped'],
-    ['playwright_tests/tests/mandatory-fields.positive.spec.ts', 'c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0', 9, 'partial'],
+    ['playwright_tests/tests/mandatory-fields.positive.spec.ts', 'c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0', 9, 'mapped'],
     ['playwright_tests/tests/money-field.negative.spec.ts', '5e7d613c35f0ae63dc9f214b42050123cf6f58f5ed02fe878d0e3642dd1c22c6', 2, 'mapped'],
     ['playwright_tests/tests/money-field.positive.spec.ts', '199a20f24f02f43279e01cc912a27b46e29210e7586bc42b8b1eb8995cd94a18', 1, 'mapped']
   ];
@@ -6570,8 +6570,8 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
     total += active;
   }
   assert.equal(total, 31);
-  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 30);
-  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 1);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 31);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 0);
   const boundaryChecks = [
     {
       polarity: 'positive',
@@ -6622,8 +6622,9 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
   }
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
-  assert.match(group?.gaps.join(' '), /rich-markup read case remains partial for the Toolkit execution side-effect sentinel/);
-  assert.match(group?.gaps.join(' '), /text-field blur case retains surrounding spaces/);
+  assert.ok(!group?.gaps.some(gap => /rich-markup read case remains partial for the Toolkit execution side-effect sentinel/.test(gap)));
+  assert.match(group?.rationale ?? '', /rendered sanitization and the executable-markup side-effect sentinel/);
+  assert.ok(!group?.gaps.some(gap => /text-field blur case retains surrounding spaces/.test(gap)));
 });
 
 test('Toolkit Case Flag location crosswalk records rendered party and case-level radio selection parity', () => {
