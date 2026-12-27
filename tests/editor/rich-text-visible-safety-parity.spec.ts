@@ -79,4 +79,17 @@ describe('Toolkit rich-text visible markup safety parity', () => {
       fixture.destroy();
     }
   });
+
+  it('allows supported editor-generated strong markup', async () => {
+    const fixture = await createRichTextHost();
+    try {
+      const control = fixture.componentInstance.formGroup.get('notes');
+      control.setValue('<p><strong>Safe formatted text</strong></p>');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(control.hasError('unsafeRichText')).toBe(false);
+    } finally {
+      fixture.destroy();
+    }
+  });
 });
