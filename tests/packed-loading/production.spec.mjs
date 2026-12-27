@@ -24,6 +24,7 @@ test('optimized installed package activates and reuses date and session chunks w
     await page.getByRole('textbox', { name: 'Month', exact: true }).pressSequentially('02');
     await page.getByRole('textbox', { name: 'Year', exact: true }).pressSequentially('2024');
     await expect(page.getByTestId('date-value')).toHaveText('2024-02-29');
+    await expect(page.getByTestId('formatted-date')).toHaveText('29 Feb 2024');
     await page.waitForLoadState('networkidle');
     expect(scripts.filter(file => file === date)).toHaveLength(1);
     expect(scripts).not.toContain(session);
