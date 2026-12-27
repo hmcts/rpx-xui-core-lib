@@ -6985,7 +6985,8 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   assert.deepEqual(group?.core[ids.length + 3], { lane: 'editorUnit', id: mountedReferenceId });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['mapped', [standaloneId, mountedReferenceId]]
+    ['mapped', [standaloneId, mountedReferenceId]],
+    ['unmapped', []]
   ]);
   const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
   const initialGroup = ledger.groups.find(item => item.id === 'toolkit-rich-text-value-normalization-and-safety');

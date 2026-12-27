@@ -57619,6 +57619,12 @@
               ],
               "status": "mapped",
               "note": "This source scenario contains the single <p>[test][hello]</p> fixture. Registered Core editor-unit and mounted-editor contracts assert the same normalized form value and rendered text, while preserving legal and numeric placeholders. This mapping covers only the exact source fixture; other adjacent-reference syntax and consumer behavior remain outside this case."
+            },
+            {
+              "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Toolkit asserts the exact child[ren] [was] / [were] and child[ren] [is] / [are] legal alternatives. Core currently preserves adjacent date, citation and numeric placeholders, but does not assert these slash-separated legal forms."
             }
           ]
         }
