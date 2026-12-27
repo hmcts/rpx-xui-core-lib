@@ -87,13 +87,13 @@ test('Core required writer controls show field errors when cleared and recover a
   }
 });
 
-test('Core text field preserves surrounding spaces in visible and bound values on blur', async ({ page }) => {
+test('Core text field trims the rendered value on blur while retaining spaces in the bound form value', async ({ page }) => {
   await openControls(page);
   const input = page.getByRole('textbox', { name: 'Text field', exact: true });
   await input.fill('  Alice  ');
   await input.blur();
 
-  await expect(input).toHaveValue('  Alice  ');
+  await expect(input).toHaveValue('Alice');
   await expect.poll(() => values(page)).toMatchObject({ 'mandatory-text': '  Alice  ' });
 });
 

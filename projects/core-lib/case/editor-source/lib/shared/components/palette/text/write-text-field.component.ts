@@ -16,7 +16,7 @@ export class WriteTextFieldComponent extends AbstractFieldWriteComponent impleme
   }
 
   public onBlur(event: Event): void {
-    // Keep the entered value intact; Toolkit text fields do not normalize on blur.
-    void event;
+    const input = event.target as HTMLInputElement;
+    input.value = input.value.trim();
   }
 }

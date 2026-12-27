@@ -55352,9 +55352,9 @@
               "sourceScenario": "binds a mandatory text field on blur",
               "status": "mapped",
               "coreIds": [
-                "Core text field preserves surrounding spaces in visible and bound values on blur"
+                "Core text field trims the rendered value on blur while retaining spaces in the bound form value"
               ],
-              "note": "The Core Text writer keeps the pinned `  Alice  ` value in the visible input and caller-owned form model after blur; the registered rendered contract asserts both values.",
+              "note": "The Toolkit Text writer trims the rendered input on blur without updating the caller-owned form model; Core asserts the visible `Alice` value and preserved `  Alice  ` form value.",
               "sourceLine": 10
             },
             {
@@ -55614,7 +55614,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "Core text field preserves surrounding spaces in visible and bound values on blur",
+            "title": "Core text field trims the rendered value on blur while retaining spaces in the bound form value",
             "feature": "toolkit-field-controls",
             "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
           }
