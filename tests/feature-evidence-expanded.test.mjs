@@ -6622,7 +6622,8 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
   }
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
-  assert.match(group?.gaps.join(' '), /rich-markup read case remains partial for the Toolkit execution side-effect sentinel/);
+  assert.ok(!group?.gaps.some(gap => /rich-markup read case remains partial for the Toolkit execution side-effect sentinel/.test(gap)));
+  assert.match(group?.rationale ?? '', /rendered sanitization and the executable-markup side-effect sentinel/);
   assert.ok(!group?.gaps.some(gap => /text-field blur case retains surrounding spaces/.test(gap)));
 });
 

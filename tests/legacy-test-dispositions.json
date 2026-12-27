@@ -55588,7 +55588,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "All 31 active pinned Toolkit browser scenarios have assertion-level Core mappings. The rich-markup execution sentinel still lacks complete behavior-level proof. Consumer adoption and release acceptance remain separate.",
+      "rationale": "All 31 active pinned Toolkit browser scenarios have assertion-level Core mappings, including rendered sanitization and the executable-markup side-effect sentinel. Consumer adoption and release acceptance remain separate.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/tree/64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs",
@@ -55606,7 +55606,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The rich-markup read case remains partial for the Toolkit execution side-effect sentinel.",
         "Consumer application adoption, package release and human acceptance remain separate gates."
       ]
     },
