@@ -7005,8 +7005,9 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   ]);
   assert.match(richTextCoverageSpec, /<p><strong><em><u>Legacy formatted text<\/u><\/em><\/strong><\/p>/);
   assert.match(richTextCoverageSpec, /<p><b><i><u>Legacy formatted text<\/u><\/i><\/b><\/p>/);
-  assert.equal(group?.legacy[0]?.caseMappings.some(item =>
-    item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives'), false);
+  const wordNormalizationLegalAlternative = group?.legacy[0]?.caseMappings.find(item =>
+    item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives');
+  assert.deepEqual([wordNormalizationLegalAlternative?.status, wordNormalizationLegalAlternative?.coreIds], ['unmapped', []]);
   assert.equal(source?.disposition, 'partial');
   assert.match(group?.gaps[0] ?? '', /remaining active source cases.*partial 140-case file inventory/);
   assert.ok(contracts.editorUnit.required.includes(legalAlternativeUnitId));
