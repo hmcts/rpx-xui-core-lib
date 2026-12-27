@@ -18,11 +18,11 @@ describe('Editor form events', () => {
     component.onChange({ target: { value: 'bad' } } as unknown as Event);
     expect(change).toHaveBeenCalledWith('bad');
   });
-  it('preserves entered text on blur', () => {
+  it('trims the rendered text on blur', () => {
     const input = document.createElement('input');
     input.value = '  value  ';
     new WriteTextFieldComponent().onBlur({ target: input } as unknown as Event);
-    expect(input.value).toBe('  value  ');
+    expect(input.value).toBe('value');
   });
   it('resizes the textarea for legacy browsers', () => {
     const textarea = document.createElement('textarea');

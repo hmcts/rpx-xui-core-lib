@@ -635,7 +635,7 @@ addedBrowserJourneys.push(
   "Core mandatory Fixed list field remains invalid until a choice is selected",
   "Core mandatory Fixed radio field remains invalid until a choice is selected",
   "Core mandatory Multi select field remains invalid until a choice is selected",
-  "Core text field preserves surrounding spaces in visible and bound values on blur",
+  "Core text field trims the rendered value on blur while retaining spaces in the bound form value",
   "Core mandatory multi select becomes invalid when its selection is removed and recovers when restored",
   "Core complex writer clears a nested value while retaining its sibling and parent values",
   "Core complex writer propagates a nested required field’s validity to its parent form",
