@@ -8995,7 +8995,8 @@
           "CurrentUserService Toolkit session contract prefers id, falls back to uid, and handles missing identity",
           "CurrentUserService Toolkit session contract exposes the full store response and its UserInfo separately",
           "CurrentUserService Toolkit session contract accepts selectors over primitive store state",
-          "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset"
+          "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset",
+          "CurrentUserService Toolkit session contract preserves a consumer-owned details shape with a nullable field"
         ]
       }
     },

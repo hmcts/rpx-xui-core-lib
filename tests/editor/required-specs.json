@@ -3137,6 +3137,7 @@
   "CurrentUserService Toolkit session contract writes safe identity data under the legacy key and validates stored JSON",
   "CurrentUserService Toolkit session contract accepts selectors over primitive store state",
   "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset",
+  "CurrentUserService Toolkit session contract preserves a consumer-owned details shape with a nullable field",
   "Case flag writer collection contracts updates the selected Other flag and restores untouched details across both collections",
   "CommonLib composed public modules rendered parity mounts direct terms displays and share confirmation in one host",
   "Judicial writer real control lifecycle returns undefined when direct display formatting receives a null judicial user",

@@ -1328,7 +1328,8 @@ test('Toolkit CurrentUserService maps its seven source cases and keeps storage h
   assert.equal(source?.scenarios.length, 7);
   assert.equal(source?.caseMappings.length, 7);
   assert.ok(source?.caseMappings.every(item => item.status === 'mapped'));
-  assert.equal(group?.core.length, 14);
+  assert.equal(group?.core.length, 15);
+  assert.ok(group?.core.some(item => item.id === 'CurrentUserService Toolkit session contract preserves a consumer-owned details shape with a nullable field'));
   const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));

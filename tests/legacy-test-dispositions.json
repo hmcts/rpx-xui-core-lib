@@ -65804,13 +65804,17 @@
         {
           "lane": "editorUnit",
           "id": "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract preserves a consumer-owned details shape with a nullable field"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "The seven active Toolkit service scenarios map to direct Core service contracts. Additional Core cases scope token and details state to the supplied Storage object, reject token retention after failed writes, and remove legacy sensitive fields. Supplementary public-adapter and non-secret generation contracts cover primitive selectors and authorization cache invalidation after token replacement.",
+      "rationale": "The seven active Toolkit service scenarios map to direct Core service contracts. Additional Core cases scope token and details state to the supplied Storage object, reject token retention after failed writes, remove legacy sensitive fields, and validate the consumer-owned selector result shape with a nullable field. Supplementary public-adapter and non-secret generation contracts cover primitive selectors and authorization cache invalidation after token replacement.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts",
         "projects/core-lib/case/notifier/lib/shared/services/session/current-user.service.ts",
@@ -65825,7 +65829,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Toolkit keeps transient token and loaded-details flags in process-wide static fields; Core scopes these to each Storage object to prevent cross-storage state sharing. This adaptation needs owner review.",
-        "A direct Core type/runtime adapter contract now verifies selectUserDetails accepts primitive state through a structural selector-store adapter without an @ngrx/store package dependency; actual consumer and application wiring remains unverified.",
+        "Direct Core type/runtime adapter contracts verify selectUserDetails accepts primitive state and preserves a consumer-owned nullable result shape through a structural selector-store adapter without an @ngrx/store package dependency; actual consumer and application wiring remains unverified.",
         "No Webapp, AO, MO or MC application wiring, published package, or deployed session behavior is established by these synthetic service tests."
       ]
     },

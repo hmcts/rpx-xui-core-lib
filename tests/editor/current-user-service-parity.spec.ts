@@ -181,10 +181,34 @@ describe('CurrentUserService Toolkit session contract', () => {
 
   it('accepts selectors over primitive store state', async () => {
     const details: UserDetails = { userInfo: user(), canShareCases: false, sessionTimeout: { idleModalDisplayTime: 0, totalIdleTime: 0 } };
-    const selected = await firstValueFrom(CurrentUserService.selectUserDetails({
-      select: (selector: (state: number) => UserDetails) => of(selector(7))
+    const selected = await firstValueFrom(CurrentUserService.selectUserDetails<number>({
+      select: <Selected>(selector: (state: number) => Selected) => of(selector(7))
     }, state => state === 7 ? details : { ...details, userInfo: null }));
 
+    expect(selected).toBe(details);
+  });
+
+  it('preserves a consumer-owned details shape with a nullable field', async () => {
+    type ConsumerUserDetails = Omit<UserDetails, 'roleAssignmentInfo'> & {
+      roleAssignmentInfo?: UserDetails['roleAssignmentInfo'] | null;
+    };
+    type ConsumerState = { userDetails: ConsumerUserDetails };
+    const details: ConsumerUserDetails = {
+      userInfo: user(),
+      canShareCases: false,
+      sessionTimeout: { idleModalDisplayTime: 0, totalIdleTime: 0 },
+      roleAssignmentInfo: null
+    };
+    const state: ConsumerState = { userDetails: details };
+    const store = {
+      select: <Selected>(selector: (state: ConsumerState) => Selected) => of(selector(state))
+    };
+    const selectDetails = (currentState: ConsumerState): ConsumerUserDetails => currentState.userDetails;
+
+    const selected = await firstValueFrom(CurrentUserService.selectUserDetails<ConsumerState, ConsumerUserDetails>(store, selectDetails));
+    const consumerRoleAssignments: ConsumerUserDetails['roleAssignmentInfo'] = selected.roleAssignmentInfo;
+
+    expect(consumerRoleAssignments).toBeNull();
     expect(selected).toBe(details);
   });
 });

@@ -161,11 +161,14 @@ export class CurrentUserService {
     return !value || CurrentUserService.parseUserInfo(value) !== null;
   }
 
-  /** Adapter for applications that use an NgRx selector to notify subscribers of updates. */
-  public static selectUserDetails<State>(
-    store: { select(selector: (state: State) => UserDetails): Observable<UserDetails> },
-    selector: (state: State) => UserDetails
-  ): Observable<UserDetails> {
+  /**
+   * Adapter for selector-backed applications. It preserves the selector's exact consumer-owned result
+   * without importing NgRx or imposing a Core-owned application-state type.
+   */
+  public static selectUserDetails<State, SelectedDetails = UserDetails>(
+    store: { select<Selection>(selector: (state: State) => Selection): Observable<Selection> },
+    selector: (state: State) => SelectedDetails
+  ): Observable<SelectedDetails> {
     return store.select(selector);
   }
 
