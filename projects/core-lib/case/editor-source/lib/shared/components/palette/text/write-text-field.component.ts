@@ -15,7 +15,8 @@ export class WriteTextFieldComponent extends AbstractFieldWriteComponent impleme
     this.textControl = this.registerControl(new FormControl(this.caseField.value)) as FormControl;
   }
 
-  public onBlur(_event: Event): void {
+  public onBlur(event: Event): void {
     // Keep the entered value intact; Toolkit text fields do not normalize on blur.
+    void event;
   }
 }
