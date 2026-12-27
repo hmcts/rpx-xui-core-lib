@@ -7,6 +7,25 @@ import { validateMapping, renderMatrix } from '../scripts/feature-evidence-matri
 const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
 const mapping = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
 const copy = value => structuredClone(value);
+const legacyCaseMappingStatuses = new Set([
+  'full', 'gap', 'mapped', 'owner-gated-divergence', 'partial', 'partial-subscenario',
+  'skipped', 'split-evidence', 'unassessed', 'unmapped'
+]);
+const hasPartialFileMappingEvidence = (record, mappings) => {
+  const validMappings = mappings.filter(item => typeof item.sourceScenario === 'string'
+    && item.sourceScenario.trim().length > 0
+    && legacyCaseMappingStatuses.has(item.status));
+  const hasExplicitPartial = validMappings.some(item => item.status === 'partial');
+  const hasMappedAndUnmapped = validMappings.some(item => item.status === 'mapped')
+    && validMappings.some(item => item.status === 'unmapped');
+  const scenarios = new Set(validMappings.map(item => item.sourceScenario));
+  const active = record.caseInventory?.active;
+  const hasUnlistedActiveScenarios = Number.isInteger(active)
+    && active > 0
+    && scenarios.size > 0
+    && scenarios.size < active;
+  return hasExplicitPartial || hasMappedAndUnmapped || hasUnlistedActiveScenarios;
+};
 test('every current required contract is explicitly mapped once', () => validateMapping(inventory, mapping));
 test('Multipage journey contracts are attributed to the Case editor journey-state feature', () => {
   const ids = [
@@ -2628,6 +2647,15 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
     toolkit: { count: 348, sha256: '1b1f27a82fdea31a42b2f1d3d847c188d7efaed320bc2fa0712e6dda24a2e075' },
   };
 
+  assert.equal(hasPartialFileMappingEvidence({ caseInventory: { active: 3 } }, []), false,
+    'a partial source file with no scenario mappings must not pass from its inventory count alone');
+  assert.equal(hasPartialFileMappingEvidence({ caseInventory: { active: 3 } }, [
+    { sourceScenario: 'one recorded source case', status: 'mapped' }
+  ]), true, 'one valid case mapping may coexist with unlisted active source cases');
+  assert.equal(hasPartialFileMappingEvidence({ caseInventory: { active: 3 } }, [
+    { sourceScenario: 'unknown disposition', status: 'unknown' }
+  ]), false, 'an unknown disposition is not valid partial-file evidence');
+
   for (const [family, contract] of Object.entries(expected)) {
     const records = ledger.sources[family].testFiles;
     assert.ok(Array.isArray(records), `${family} source inventory must be recorded`);
@@ -2655,13 +2683,7 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
       } else if (record.disposition === 'partial') {
         const partialMappings = samePath.flatMap(legacy => legacy.caseMappings ?? []);
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain partial coverage`);
-        const hasExplicitPartial = partialMappings.some(mapping => mapping.status === 'partial');
-        const hasMappedAndUnmapped = partialMappings.some(mapping => mapping.status === 'mapped')
-          && partialMappings.some(mapping => mapping.status === 'unmapped');
-        const recordedScenarios = new Set(partialMappings.map(mapping => mapping.sourceScenario).filter(Boolean));
-        const hasUnlistedActiveScenarios = Number.isInteger(record.caseInventory?.active)
-          && recordedScenarios.size < record.caseInventory.active;
-        assert.ok(hasExplicitPartial || hasMappedAndUnmapped || hasUnlistedActiveScenarios,
+        assert.ok(hasPartialFileMappingEvidence(record, partialMappings),
           `${family}/${record.path}: partial file needs an explicitly partial scenario, mapped and unmapped scenarios, or unlisted active source scenarios`);
       } else {
         assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
