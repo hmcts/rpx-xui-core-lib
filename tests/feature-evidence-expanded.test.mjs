@@ -976,6 +976,34 @@ test('Toolkit reassigned-task component cases map to direct Core Editor contract
   assert.ok(group?.gaps.some(gap => /lookup failures or alternate user fallbacks/i.test(gap)));
 });
 
+test('Toolkit event-start TaskReassigned case remains owner-gated and is not conflated with event completion', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-reassigned/task-reassigned.component.spec.ts';
+  const sourceHash = 'ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a';
+  const scenario = 'should display error message task reassigned';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-event-start-outcome-rendering');
+  const legacy = group?.legacy.find(item => item.path === path);
+
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], [
+    'owner-gated-divergence', sourceHash, { active: 1, skipped: 0 }
+  ]);
+  assert.deepEqual(source?.scenarios, [scenario]);
+  assert.deepEqual(legacy?.scenarios, [scenario]);
+  assert.deepEqual(legacy?.caseMappings, [{
+    sourceScenario: scenario,
+    sourceLine: 39,
+    coreIds: [],
+    status: 'owner-gated-divergence',
+    note: "The event-start component is not registered or exported at the pinned Toolkit source. Core's same-title assertion is in the distinct case-event-completion flow, so it does not establish this component's behavior or a consumer path."
+  }]);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps.some(gap => /unregistered event-start TaskReassigned component is retired or needs a consumer-supported implementation/i.test(gap)));
+  assert.ok(!legacy?.caseMappings.some(item => item.coreIds.length > 0),
+    'the unregistered event-start assertion must not be mapped to the event-completion contract');
+});
+
 test('Toolkit SessionError page cases map to separate required Core browser contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/error/session-error-page.component.spec.ts';
@@ -2685,6 +2713,15 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain partial coverage`);
         assert.ok(hasPartialFileMappingEvidence(record, partialMappings),
           `${family}/${record.path}: partial file needs an explicitly partial scenario, mapped and unmapped scenarios, or unlisted active source scenarios`);
+      } else if (record.disposition === 'owner-gated-divergence') {
+        const gatedMappings = samePath.flatMap(legacy => legacy.caseMappings ?? [])
+          .filter(item => item.status === 'owner-gated-divergence');
+        assert.equal(family, 'toolkit', `${family}/${record.path}: only Toolkit files may be owner-gated here`);
+        assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain the owner gate`);
+        assert.equal(gatedMappings.length, record.caseInventory?.active,
+          `${family}/${record.path}: every active source case must be explicitly owner-gated`);
+        assert.ok(gatedMappings.every(item => item.coreIds?.length === 0),
+          `${family}/${record.path}: owner-gated source cases cannot claim Core mappings`);
       } else {
         assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
         assert.equal(record.disposition, 'supporting', `${family}/${record.path}: unsupported inventory disposition`);

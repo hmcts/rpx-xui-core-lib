@@ -2749,8 +2749,16 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-reassigned/task-reassigned.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "Pinned spec SHA-256 ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a (44 lines). Pinned inspection found this component only in its own spec and source file; Toolkit viewer routing does not register task-reassigned, and no consumer route use was found. Core's event-completion reassigned page is a separate flow. Owner disposition is needed before mapping."
+          "disposition": "owner-gated-divergence",
+          "sourceSpecSha256": "ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display error message task reassigned"
+          ],
+          "rationale": "At pinned current Toolkit master b7d0904, this is one active heading assertion for TaskReassignedComponent. Source reference search finds the component only in its own spec and implementation; the event-start module/viewer does not register or export it. Core's similarly titled case-event-completion page is a different flow and is not credited as parity. Keep the source case owner-gated until Toolkit/Core owners confirm whether this unused component is retired or needs a supported consumer path."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
@@ -13733,6 +13741,26 @@
           ]
         },
         {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-reassigned/task-reassigned.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc; SHA-256 ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a (44 lines)",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display error message task reassigned"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should display error message task reassigned",
+              "sourceLine": 39,
+              "coreIds": [],
+              "status": "owner-gated-divergence",
+              "note": "The event-start component is not registered or exported at the pinned Toolkit source. Core's same-title assertion is in the distinct case-event-completion flow, so it does not establish this component's behavior or a consumer path."
+            }
+          ]
+        },
+        {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
           "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 42b0c8601000a4f0b5ef6bf3e0686405a989bd4ad5882b2468869a61dd6360b5 (50 lines)",
           "scenarios": [
@@ -13766,7 +13794,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core tests the actual outcome components in Angular fixtures: cancelled, conflict and unassigned headings plus their guidance and tasks links; task-assigned rendering verifies the resolved judicial name. The existing TaskAssigned contract separately verifies caseworker-first and judicial fallback calls and that outstanding subscriptions are released. The pinned TaskReassigned component is excluded: it is not registered by the source viewer routes and no current consumer route was found.",
+      "rationale": "Core tests the actual registered event-start outcome components in Angular fixtures: cancelled, conflict and unassigned headings plus their guidance and tasks links; task-assigned rendering verifies the resolved judicial name. The existing TaskAssigned contract separately verifies caseworker-first and judicial fallback calls and that outstanding subscriptions are released. The separate TaskReassigned component is recorded as an owner-gated divergence: it is not registered or exported by Toolkit's pinned event-start module, and the same-title Core contract belongs to case-event-completion.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
@@ -13784,7 +13812,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Synthetic case details and worker responses do not establish consuming-application route, Work Allocation provider or live worker-directory wiring.",
-        "The pinned TaskReassigned component spec remains unassessed pending owner disposition because no viewer route registers that component."
+        "Toolkit/Core owners must confirm whether the unregistered event-start TaskReassigned component is retired or needs a consumer-supported implementation; its one heading assertion remains owner-gated and is not credited to the separate Core event-completion flow."
       ]
     },
     {
