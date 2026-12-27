@@ -1765,7 +1765,7 @@ test('Toolkit FlagType crosswalk maps both pinned nested lookup assertions', () 
   assert.match(source?.caseMappings[1]?.note ?? '', /title says undefined, but its assertion expects false/i);
 });
 
-test('CommonLib LetDirective null restoration remains a partial rendered source mapping', () => {
+test('CommonLib LetDirective and CapitalizePipe map the combined rendered source scenario', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'e2e/src/remaining-coverage.spec.ts';
   const sourceHash = 'd8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369';
@@ -1776,10 +1776,11 @@ test('CommonLib LetDirective null restoration remains a partial rendered source 
   const feature = mapping.features.find(item => item.feature === 'Task and work-type lookups');
   const packageManifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-  assert.equal(ledger.sources.common.revision, 'eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e');
+  assert.equal(ledger.sources.common.upstreamSnapshot.currentMaster, '6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
+  assert.equal(source?.runner, 'CommonLib Playwright source at current master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033; source spec content matches the earlier pinned overlay');
   assert.deepEqual([sourceInventory?.sourceSpecSha256, sourceInventory?.caseInventory],
     [sourceHash, { active: 11, skipped: 0 }]);
-  assert.equal(source?.caseMappings[0]?.status, 'partial');
+  assert.equal(source?.caseMappings[0]?.status, 'mapped');
   assert.deepEqual(source?.caseMappings[0]?.coreIds, [
     id,
     'let directive updates both template variables without recreating its view',
@@ -1792,7 +1793,8 @@ test('CommonLib LetDirective null restoration remains a partial rendered source 
   assert.ok(inventory.editorUnit.required.includes(renderedId));
   assert.ok(feature?.contracts.editorUnit.includes(renderedId));
   assert.ok(packageManifest.scripts.test.includes('tests/generic-filter/generic-filter.test.mjs'));
-  assert.match(source?.caseMappings[0]?.note ?? '', /same DOM element remains connected/i);
+  assert.match(source?.caseMappings[0]?.note ?? '', /same view element remains connected/i);
+  assert.deepEqual(group?.gaps, []);
 });
 
 test('Toolkit FocusService maps both pinned source behaviors to registered Core contracts', () => {

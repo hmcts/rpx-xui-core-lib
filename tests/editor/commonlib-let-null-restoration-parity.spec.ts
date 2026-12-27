@@ -1,22 +1,25 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { CapitalizeModule } from '@hmcts/rpx-xui-core-lib/ui/capitalize';
 import { LetModule } from '@hmcts/rpx-xui-core-lib/ui/let';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, LetModule],
+  imports: [CommonModule, CapitalizeModule, LetModule],
   template: `<button type="button" aria-label="Update let value" (click)="value = 'updated value'">Update let value</button>
     <button type="button" aria-label="Clear let value" (click)="value = null">Clear let value</button>
     <div *xuilibLet="value as alias; let implicit" data-testid="let-view">
       <span data-testid="let-implicit">{{ implicit }}</span>
       <span data-testid="let-alias">{{ alias }}</span>
-    </div>`
+    </div>
+    <span data-testid="capitalize-value">{{ pipeValue | capitalize }}</span>`
 })
 class LetNullRestorationHost {
   public value: string | null = 'initial value';
+  public pipeValue = 'MIXED CASE';
 }
 
 describe('CommonLib LetDirective null-restoration parity', () => {
@@ -30,6 +33,7 @@ describe('CommonLib LetDirective null-restoration parity', () => {
     const view = fixture.nativeElement.querySelector('[data-testid="let-view"]') as HTMLElement;
     expect(fixture.nativeElement.querySelector('[data-testid="let-implicit"]')?.textContent).toBe('initial value');
     expect(fixture.nativeElement.querySelector('[data-testid="let-alias"]')?.textContent).toBe('initial value');
+    expect(fixture.nativeElement.querySelector('[data-testid="capitalize-value"]')?.textContent).toBe('Mixed case');
     expect(view.isConnected).toBe(true);
 
     await userEvent.click(fixture.nativeElement.querySelector('button[aria-label="Update let value"]') as HTMLButtonElement);

@@ -61207,7 +61207,7 @@
       "legacy": [
         {
           "path": "e2e/src/remaining-coverage.spec.ts",
-          "runner": "Pinned CommonLib Playwright source at eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+          "runner": "CommonLib Playwright source at current master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033; source spec content matches the earlier pinned overlay",
           "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
           "caseInventory": {
             "active": 11,
@@ -61225,8 +61225,8 @@
                 "Capitalize lowers the input and capitalizes only the first character",
                 "CommonLib LetDirective null-restoration parity keeps the rendered view connected while both aliases transition through null and restore"
               ],
-              "status": "partial",
-              "note": "Core directly tests both LetDirective aliases through null and restored values with one context object; the new rendered contract exercises Update → Clear → Update and asserts the same DOM element remains connected. The CapitalizePipe case remains separately mapped, so the combined source assertion stays partial."
+              "status": "mapped",
+              "note": "The exact source spec SHA and 11/0 active/skipped inventory match current CommonLib master. The rendered Core contract checks CapitalizePipe output from MIXED CASE, both LetDirective aliases at initial values, and the source Update → Clear → Update sequence while asserting the same view element remains connected. Existing unit contracts add direct context identity and broader CapitalizePipe input coverage."
             }
           ]
         }
@@ -61258,7 +61258,7 @@
         "@hmcts/rpx-xui-core-lib/ui/capitalize"
       ],
       "disposition": "reuse",
-      "rationale": "The rendered Core contract now directly verifies view connectivity through the null transition. Existing unit/browser contracts cover LetDirective aliases and CapitalizePipe; the source combines these behaviors in one scenario, which remains partial.",
+      "rationale": "The rendered Core contract exercises the combined source scenario, including CapitalizePipe output and LetDirective null-restoration in one host. Existing unit/browser contracts add direct context identity and broader input coverage.",
       "evidence": [
         "tests/generic-filter/generic-filter.test.mjs",
         "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs",
@@ -61270,9 +61270,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "The combined source scenario is not reproduced as one journey; CapitalizePipe is validated separately from the rendered LetDirective transition."
-      ]
+      "gaps": []
     },
     {
       "id": "common-person-model-public-contract",
