@@ -1,0 +1,1 @@
+export type RoleCategory = 'JUDICIAL' | 'LEGAL_OPERATIONS' | 'ADMIN' | 'PROFESSIONAL' | 'CITIZEN' | 'CTSC' | 'ENFORCEMENT';

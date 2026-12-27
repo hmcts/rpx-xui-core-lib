@@ -146,6 +146,10 @@
     "./case/datetime-picker-v22": {
       "types": "./case/datetime-picker-v22/index.d.ts",
       "default": "./fesm2022/hmcts-rpx-xui-core-lib-case-datetime-picker-v22.mjs"
+    },
+    "./case/current-user": {
+      "types": "./case/current-user/index.d.ts",
+      "default": "./case/current-user/public-api.ts"
     }
   },
   "type": "module",

@@ -3723,6 +3723,7 @@
       "package.session-error-graph",
       "package.loading-angular-build",
       "package.loading-eager-fault",
+      "package.current-user-selective-entry",
       "package.production-loading-admission",
       "package.production-loading-application",
       "package.production-loading-application-eager-fault",

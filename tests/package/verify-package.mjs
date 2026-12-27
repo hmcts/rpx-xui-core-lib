@@ -125,7 +125,7 @@ try {
   const filterLicenceEntries = ['ui/filter-state', 'ui/find-location', 'ui/find-service', 'ui/search-service', 'ui/capitalize', 'ui/generic-filter'];
   const commonlibControlLicences = ['ui/form-group', 'ui/gov-checkboxes', 'ui/gov-file-upload', 'ui/gov-radio', 'ui/gov-radios', 'ui/gov-textarea'];
   const sourceLicenceEntries = [
-    'case/notifier', 'case/selected-case', 'case/share-case',
+    'case/notifier', 'case/current-user', 'case/selected-case', 'case/share-case',
     ...filterLicenceEntries,
     'case/activity', 'case/read-fields', 'case/search-data', 'case/search-results',
     'case/definitions', 'case/create-case-filters', 'case/feedback', 'case/feedback/state', 'case/query-qualification',
@@ -200,6 +200,17 @@ try {
     assert.ok(manifest.exports['./address/lookup']?.types && manifest.exports['./address/lookup']?.default, 'Address lookup must be an exported secondary entry');
     assert.ok((await stat(join(dist, entryDeclaration(manifest, './address/lookup')))).isFile());
     assert.ok((await stat(join(dist, 'address/lookup/LICENCE'))).isFile());
+  });
+  await check('package.current-user-selective-entry', async () => {
+    const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
+    const key = './case/current-user';
+    assert.ok(manifest.exports[key]?.types && manifest.exports[key]?.default, 'Current user must be an exported secondary entry');
+    assert.ok((await stat(join(dist, entryDeclaration(manifest, key)))).isFile());
+    assert.equal(await readFile(join(dist, 'case/current-user/LICENCE'), 'utf8'), await readFile(join(root, 'projects/core-lib/case/current-user/LICENCE'), 'utf8'));
+    const bundle = await readFile(join(dist, 'fesm2022/hmcts-rpx-xui-core-lib-case-current-user.mjs'), 'utf8');
+    assert.doesNotMatch(bundle, /case\/notifier|lodash|underscore|moment|ngx-editor|media-viewer|ccpay-web-component/);
+    assert.match(bundle, /@angular\/core/);
+    assert.match(bundle, /rxjs/);
   });
   await check('package.runtime-services-selective-entries', async () => {
     const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
@@ -529,6 +540,7 @@ try {
       ['feedback/state', 'FocusService', []],
       ['query-qualification', 'QueryQualificationModule', [
         '@hmcts/rpx-xui-core-lib/browser/session-storage',
+        '@hmcts/rpx-xui-core-lib/case/current-user',
         '@hmcts/rpx-xui-core-lib/case/logging',
         '@hmcts/rpx-xui-core-lib/case/models',
         '@hmcts/rpx-xui-core-lib/case/notifier',

@@ -767,7 +767,7 @@ addedBrowserJourneys.push(
   'venue filters selected, duplicate and nameless results, then recovers after empty results',
 );
 
-packageIds.push('package.loading-angular-build', 'package.loading-eager-fault', 'package.runtime-services-selective-entries', 'package.launch-darkly-selective-entry');
+packageIds.push('package.loading-angular-build', 'package.loading-eager-fault', 'package.current-user-selective-entry', 'package.runtime-services-selective-entries', 'package.launch-darkly-selective-entry');
 packageIds.push('package.production-loading-admission', 'package.production-loading-application', 'package.production-loading-application-eager-fault', 'package.production-loading-tiny-validator-application');
 
 

@@ -38,6 +38,19 @@ test('notifier-only import initializes metadata and hydrates nested fields', asy
   assert.equal(result.status, 0, result.stderr);
 });
 
+test('notifier and current-user entrypoints expose the same service and injection token identities', () => {
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import assert from 'node:assert/strict';
+    await import('@angular/compiler');
+    const notifier = await import('@hmcts/rpx-xui-core-lib/case/notifier');
+    const currentUser = await import('@hmcts/rpx-xui-core-lib/case/current-user');
+    assert.strictEqual(notifier.CurrentUserService, currentUser.CurrentUserService);
+    assert.strictEqual(notifier.CURRENT_USER_DETAILS, currentUser.CURRENT_USER_DETAILS);
+    assert.strictEqual(notifier.USER_INFO_SESSION_KEY, currentUser.USER_INFO_SESSION_KEY);
+  `], { cwd: root, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test('removing metadata initialization breaks the isolated notifier', async () => {
   const directory = await mkdtemp(join(root, 'test-results/notifier-fault-'));
   try {

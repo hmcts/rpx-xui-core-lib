@@ -1,5 +1,5 @@
-import { UserInfo } from './user-info.model';
-import { RoleAssignmentInfo } from './role-assignment-info.model';
+import type { UserInfo } from './user-info.model';
+import type { RoleAssignmentInfo } from './role-assignment-info.model';
 
 export interface UserDetails {
   sessionTimeout: { idleModalDisplayTime: number; totalIdleTime: number };

@@ -374,6 +374,11 @@
         "output": "case/logging"
       },
       {
+        "input": "case/current-user",
+        "glob": "LICENCE",
+        "output": "case/current-user"
+      },
+      {
         "input": "case/session-guard",
         "glob": "LICENCE",
         "output": "case/session-guard"
