@@ -6929,8 +6929,13 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   const richTextWriterSpec = readFileSync(new URL('./editor/rich-text-browser.spec.ts', import.meta.url), 'utf8');
   const legalAlternativeMapping = initialGroup?.legacy[0]?.caseMappings.find(item =>
     item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives');
+  const nestedFormattingMapping = initialGroup?.legacy[0]?.caseMappings.find(item =>
+    item.sourceScenario === 'should convert legacy semantic formatting tags to Docmosis-compatible tags');
   assert.deepEqual(legalAlternativeMapping?.coreIds, [legalAlternativeUnitId, legalAlternativeId]);
   assert.equal(legalAlternativeMapping?.status, 'mapped');
+  assert.deepEqual([nestedFormattingMapping?.sourceLine, nestedFormattingMapping?.status, nestedFormattingMapping?.coreIds], [
+    183, 'partial', ['Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup']
+  ]);
   assert.equal(group?.legacy[0]?.caseMappings.some(item =>
     item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives'), false);
   assert.equal(source?.disposition, 'partial');

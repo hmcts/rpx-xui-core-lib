@@ -12766,6 +12766,7 @@
           "scenarios": [
             "should initialise formControl with Docmosis-compatible HTML",
             "should render existing legacy semantic formatting correctly",
+            "should convert legacy semantic formatting tags to Docmosis-compatible tags",
             "should store an empty string after all editor text is deleted",
             "should preserve repeated empty paragraphs entered in the editor",
             "should preserve adjacent legal placeholders before slash-separated alternatives",
@@ -12790,6 +12791,15 @@
               ],
               "status": "mapped",
               "note": "The same initial-value contract checks the rendered bold and italic elements and their computed emphasis styles."
+            },
+            {
+              "sourceScenario": "should convert legacy semantic formatting tags to Docmosis-compatible tags",
+              "sourceLine": 183,
+              "coreIds": [
+                "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
+              ],
+              "status": "partial",
+              "note": "Core checks strong, em and underline normalization individually, but does not assert Toolkit's exact nested <strong><em><u> fixture or its combined <b><i><u> output."
             },
             {
               "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
@@ -12857,7 +12867,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path. The remaining active cases in this 140-case source file are not covered by this group's three mapped scenarios and remain subject to the partial file-level inventory."
+        "Toolkit's nested strong/em/underline fixture is only partially covered by Core's separate inline-format assertions. The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path. Remaining active cases in the 140-case source file retain partial file-level inventory."
       ]
     },
     {
