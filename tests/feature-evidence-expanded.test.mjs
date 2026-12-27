@@ -8,7 +8,7 @@ const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.met
 const mapping = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
 const copy = value => structuredClone(value);
 const legacyCaseMappingStatuses = new Set([
-  'full', 'gap', 'mapped', 'owner-gated-divergence', 'partial', 'partial-subscenario',
+  'full', 'gap', 'mapped', 'owner-gated-divergence', 'partial', 'partial-subscenario', 'retired',
   'skipped', 'split-evidence', 'unassessed', 'unmapped'
 ]);
 const hasPartialFileMappingEvidence = (record, mappings) => {
@@ -7540,7 +7540,7 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
   assert.deepEqual(invitationGroup?.gaps, ['Production AO and MO invitation wiring and adoption remain pending.']);
 });
 
-test('Toolkit Markdown mappings distinguish supported and split-state source outcomes', () => {
+test('Toolkit Markdown mappings distinguish public contracts from retired global-parser test state', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts';
   const digest = '806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b';
@@ -7550,10 +7550,11 @@ test('Toolkit Markdown mappings distinguish supported and split-state source out
   const allowed = 'Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href';
   const blocked = 'Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href';
   const named = 'Markdown named external link parity renders an anchor when Markdown link syntax is detected';
-  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [digest, { active: 4, skipped: 0 }, 'partial']);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [digest, { active: 4, skipped: 0 }, 'mapped']);
   assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [digest, { active: 4, skipped: 0 }]);
-  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'mapped', 'unmapped']);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'mapped', 'retired']);
   assert.deepEqual(legacy?.caseMappings.map(item => item.coreIds), [[allowed], [blocked], [named], []]);
+  assert.match(legacy?.caseMappings[3].note ?? '', /global marked renderer.*separate Markdown link string.*instance-owned parser/);
   assert.deepEqual(group?.core.map(item => item.id), [allowed, blocked, named]);
   const feature = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
   assert.ok([allowed, blocked, named].every(id => inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
