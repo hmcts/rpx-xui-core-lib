@@ -1,4 +1,4 @@
-import { UserAccessType } from './user-access-type.model';
+import type { UserAccessType } from '@hmcts/rpx-xui-core-lib/case/models';
 
 export interface UserDetails {
   caseRoles?: string;

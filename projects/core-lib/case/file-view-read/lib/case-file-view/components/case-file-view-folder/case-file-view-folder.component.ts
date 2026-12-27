@@ -12,9 +12,9 @@ import {
   CategoriesAndDocuments,
   DocumentTreeNode,
   DocumentTreeNodeType,
-  DocumentManagementService,
-  WindowService
+  DocumentManagementService
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { WindowService } from '@hmcts/rpx-xui-core-lib/browser/window';
 import { SortOrder } from '@hmcts/rpx-xui-core-lib/case/models';
 import { FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseFileViewFolderSelectorComponent } from '../case-file-view-folder-selector/case-file-view-folder-selector.component';

@@ -1,11 +1,21 @@
 import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import type { UserDetails } from './domain/user/user-details.model';
 import type { UserInfo } from './domain/user/user-info.model';
 import { safeJsonParse } from '@hmcts/rpx-xui-core-lib/util/json';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { scrubStoredCredentials } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
+
+type SelectorBackedStore<State> = {
+  select<Selection>(selector: (state: State) => Selection): Observable<Selection>;
+};
+
+type ObservableBackedStore<State> = Pick<Observable<State>, 'pipe'>;
+
+function isSelectorBackedStore<State>(store: ObservableBackedStore<State> | SelectorBackedStore<State>): store is SelectorBackedStore<State> {
+  return 'select' in store && typeof store.select === 'function';
+}
 
 /** The session holds UserInfo and non-sensitive UserDetails fields under the legacy key. */
 export const USER_INFO_SESSION_KEY = 'userDetails';
@@ -166,10 +176,13 @@ export class CurrentUserService {
    * without importing NgRx or imposing a Core-owned application-state type.
    */
   public static selectUserDetails<State, SelectedDetails = UserDetails>(
-    store: { select<Selection>(selector: (state: State) => Selection): Observable<Selection> },
+    store: ObservableBackedStore<State> | SelectorBackedStore<State>,
     selector: (state: State) => SelectedDetails
   ): Observable<SelectedDetails> {
-    return store.select(selector);
+    if (isSelectorBackedStore(store)) {
+      return store.select(selector);
+    }
+    return store.pipe(map(selector), distinctUntilChanged());
   }
 
   private static stateFor(storage: object): SessionState {

@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { defer, EMPTY, Subscription } from 'rxjs';
 import { catchError, take, throwIfEmpty } from 'rxjs/operators';
 import { DocumentManagementService } from '../../../services/document-management/document-management.service';
-import { WindowService } from '../../../services/window/window.service';
+import { WindowService } from '@hmcts/rpx-xui-core-lib/browser/window';
 import { CasesService, FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { AbstractFieldReadComponent } from '../base-field/abstract-field-read.component';
 

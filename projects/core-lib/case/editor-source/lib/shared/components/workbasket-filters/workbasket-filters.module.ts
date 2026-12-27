@@ -10,7 +10,7 @@ import {
 } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { AlertService } from '../../services/alert/alert.service';
 import { JurisdictionService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
-import { WindowService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { WindowService } from '@hmcts/rpx-xui-core-lib/browser/window';
 import { WorkbasketInputFilterService } from '../../services/workbasket/workbasket-input-filter.service';
 import { ConditionalShowModule } from '../../directives/conditional-show/conditional-show.module';
 import { DatetimePickerRangeModuleV20 } from '../palette/datetime-picker-range/datetime-picker-range.module';
