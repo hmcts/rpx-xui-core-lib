@@ -6570,8 +6570,8 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
     total += active;
   }
   assert.equal(total, 31);
-  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 30);
-  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 1);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 31);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 0);
   const boundaryChecks = [
     {
       polarity: 'positive',
@@ -6623,7 +6623,7 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
   assert.match(group?.gaps.join(' '), /rich-markup read case remains partial for the Toolkit execution side-effect sentinel/);
-  assert.match(group?.gaps.join(' '), /text-field blur case retains surrounding spaces/);
+  assert.ok(!group?.gaps.some(gap => /text-field blur case retains surrounding spaces/.test(gap)));
 });
 
 test('Toolkit Case Flag location crosswalk records rendered party and case-level radio selection parity', () => {
