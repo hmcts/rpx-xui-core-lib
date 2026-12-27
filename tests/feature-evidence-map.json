@@ -120,6 +120,7 @@
           "Rich text visible-markup validation propagates encoded obfuscated text invalidity to the real parent form and recovers without dropping safe sibling values",
           "Rich text migration contract pastes Word table rows as readable rich text while keeping supported emphasis and removing Word markup",
           "Rich text migration contract keeps one toolbar tab stop and wraps arrow-key navigation between controls",
+          "Rich text migration contract preserves adjacent legal placeholders through the mounted case editor",
           "Rich text migration contract moves focus from the editor to the current toolbar tab stop on Escape",
           "Rich text migration contract applies bold to selected editor text and persists the formatted value",
           "Rich text migration contract applies the selected heading level to the current editor block",

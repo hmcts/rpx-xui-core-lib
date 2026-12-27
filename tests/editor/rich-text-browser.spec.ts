@@ -39,6 +39,25 @@ describe('Rich text migration contract', () => {
     fixture.destroy();
   });
 
+  it('preserves adjacent legal placeholders through the mounted case editor', async () => {
+    const value = '<p>the child[ren] [was] / [were] present and the child[ren] [is] / [are] protected</p>';
+    const fixture = await createRichTextHost(true);
+
+    try {
+      const component = fixture.componentInstance;
+      const control = component.formGroup.get('notes');
+      control.setValue(value);
+      await fixture.whenStable();
+
+      const editor = fixture.nativeElement.querySelector('.ProseMirror') as HTMLElement;
+      expect(control.value).toBe(value);
+      expect(editor.textContent).toBe('the child[ren] [was] / [were] present and the child[ren] [is] / [are] protected');
+      expect(control.hasError('markDownPattern')).toBe(false);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
   it('keeps one toolbar tab stop and wraps arrow-key navigation between controls', async () => {
     const fixture = await createRichTextHost();
     try {

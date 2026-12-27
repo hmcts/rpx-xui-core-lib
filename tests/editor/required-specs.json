@@ -1026,6 +1026,7 @@
   "Query details public composition shows the back link on a query detail route and hides it on response and follow-up routes",
   "Query details public composition stops applying case jurisdiction changes after the component is destroyed",
   "Rich text migration contract keeps one toolbar tab stop and wraps arrow-key navigation between controls",
+  "Rich text migration contract preserves adjacent legal placeholders through the mounted case editor",
   "Rich text migration contract moves focus from the editor to the current toolbar tab stop on Escape",
   "Rich text migration contract applies bold to selected editor text and persists the formatted value",
   "Rich text migration contract applies the selected heading level to the current editor block",
