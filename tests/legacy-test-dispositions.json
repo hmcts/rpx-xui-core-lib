@@ -12798,8 +12798,8 @@
               "coreIds": [
                 "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
               ],
-              "status": "partial",
-              "note": "Core checks strong, em and underline normalization individually, but does not assert Toolkit's exact nested <strong><em><u> fixture or its combined <b><i><u> output."
+              "status": "mapped",
+              "note": "The registered Core contract now asserts Toolkit's exact nested <strong><em><u> fixture and the combined <b><i><u> Docmosis output."
             },
             {
               "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
@@ -12867,7 +12867,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Toolkit's nested strong/em/underline fixture is only partially covered by Core's separate inline-format assertions. The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path. Remaining active cases in the 140-case source file retain partial file-level inventory."
+        "The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path. Remaining active cases in the 140-case source file retain partial file-level inventory."
       ]
     },
     {
