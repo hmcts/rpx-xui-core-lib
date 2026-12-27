@@ -6920,8 +6920,7 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   assert.deepEqual(group?.core[ids.length + 3], { lane: 'editorUnit', id: mountedReferenceId });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['mapped', [standaloneId, mountedReferenceId]],
-    ['unmapped', []]
+    ['mapped', [standaloneId, mountedReferenceId]]
   ]);
   const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
   const initialGroup = ledger.groups.find(item => item.id === 'toolkit-rich-text-value-normalization-and-safety');
@@ -6932,6 +6931,10 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
     item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives');
   assert.deepEqual(legalAlternativeMapping?.coreIds, [legalAlternativeUnitId, legalAlternativeId]);
   assert.equal(legalAlternativeMapping?.status, 'mapped');
+  assert.equal(group?.legacy[0]?.caseMappings.some(item =>
+    item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives'), false);
+  assert.equal(source?.disposition, 'partial');
+  assert.match(group?.gaps[0] ?? '', /remaining active source cases.*partial 140-case file inventory/);
   assert.ok(contracts.editorUnit.required.includes(legalAlternativeUnitId));
   assert.ok(contracts.editorUnit.required.includes(legalAlternativeId));
   assert.ok(feature?.contracts.editorUnit.includes(legalAlternativeUnitId));
