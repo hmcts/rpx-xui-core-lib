@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WindowService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { WindowService as BrowserWindowService } from '@hmcts/rpx-xui-core-lib/browser/window';
 
 const localStorageKey = 'core-window-service-parity-local';
 const sessionStorageKey = 'core-window-service-parity-session';
@@ -8,6 +9,10 @@ export const registered = true;
 
 describe('Toolkit WindowService parity', () => {
   const service = new WindowService();
+
+  it('shares one injectable class token across the browser and compatibility entrypoints', () => {
+    expect(BrowserWindowService).toBe(WindowService);
+  });
 
   afterEach(() => {
     window.localStorage.removeItem(localStorageKey);

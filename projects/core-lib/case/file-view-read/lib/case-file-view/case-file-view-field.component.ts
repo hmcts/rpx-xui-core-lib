@@ -27,9 +27,9 @@ import {
   CategoriesAndDocuments,
   DocumentTreeNode,
   CaseFileViewService,
-  DocumentManagementService,
-  WindowService
+  DocumentManagementService
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { WindowService } from '@hmcts/rpx-xui-core-lib/browser/window';
 import { MediaViewerModuleService } from './media-viewer-module.service';
 
 @Component({

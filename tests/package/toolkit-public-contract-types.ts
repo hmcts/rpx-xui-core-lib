@@ -1,5 +1,8 @@
 // Inventory: @hmcts/ccd-case-ui-toolkit 7.4.28 and source 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (513 public names).
 import type { Observable, Subscribable } from 'rxjs';
+import type { Store } from '@ngrx/store';
+import { CurrentUserService } from '@hmcts/rpx-xui-core-lib/case/current-user';
+import type { UserDetails } from '@hmcts/rpx-xui-core-lib/case/current-user';
 import { WorkbasketFiltersComponent as WorkbasketFilterController } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 // Published Toolkit production contracts use their canonical Core entry owners.
 import { BrowserService } from '@hmcts/rpx-xui-core-lib/browser/user-agent';
@@ -665,3 +668,13 @@ export type ToolkitRoleAssignmentInfoContracts = [
   ToolkitContract<LegacyToolkitRoleAssignmentInfo extends RoleAssignmentInfo ? true : false>,
   ToolkitContract<IsEqual<RoleAssignmentInfo, LegacyToolkitRoleAssignmentInfo>>
 ];
+interface ConsumerUserState {
+  userDetails: UserDetails;
+}
+
+declare const appStore: Store<ConsumerUserState>;
+const selectedUserDetails: Observable<UserDetails> = CurrentUserService.selectUserDetails(
+  appStore,
+  (state) => state.userDetails
+);
+void selectedUserDetails;

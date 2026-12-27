@@ -40,6 +40,7 @@ const toolkitEntries = {
   'feedback-focus': [],
   'query-qualification': [
     '@hmcts/rpx-xui-core-lib/browser/session-storage',
+    '@hmcts/rpx-xui-core-lib/browser/window',
     '@hmcts/rpx-xui-core-lib/case/current-user',
     '@hmcts/rpx-xui-core-lib/case/logging',
     '@hmcts/rpx-xui-core-lib/case/models',

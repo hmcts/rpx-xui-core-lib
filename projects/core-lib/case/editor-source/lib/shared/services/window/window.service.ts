@@ -1,1 +1,1 @@
-export { WindowService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+export { WindowService } from '@hmcts/rpx-xui-core-lib/browser/window';

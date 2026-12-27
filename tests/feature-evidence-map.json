@@ -8760,6 +8760,17 @@
       }
     },
     {
+      "feature": "Core WindowService public entrypoint identity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit WindowService parity shares one injectable class token across the browser and compatibility entrypoints"
+        ],
+        "package": [
+          "package.window-service-selective-entry"
+        ]
+      }
+    },
+    {
       "feature": "Toolkit FieldTypeSanitiser scalar and nested parity",
       "contracts": {
         "editorUnit": [
@@ -8995,8 +9006,10 @@
           "CurrentUserService Toolkit session contract prefers id, falls back to uid, and handles missing identity",
           "CurrentUserService Toolkit session contract exposes the full store response and its UserInfo separately",
           "CurrentUserService Toolkit session contract accepts selectors over primitive store state",
+          "CurrentUserService Toolkit session contract preserves selector-only store adapters",
           "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset",
-          "CurrentUserService Toolkit session contract preserves a consumer-owned details shape with a nullable field"
+          "CurrentUserService Toolkit session contract preserves a consumer-owned details shape with a nullable field",
+          "CurrentUserService Toolkit session contract suppresses repeated selected references while preserving distinct consumer-owned results"
         ]
       }
     },

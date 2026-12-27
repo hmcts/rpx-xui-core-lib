@@ -8,7 +8,7 @@ import { DefinitionsService } from '../../services/definitions/definitions.servi
 import { JurisdictionService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { OrderService } from '../../services/order/order.service';
 import { SearchService } from '@hmcts/rpx-xui-core-lib/case/search-data';
-import { WindowService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { WindowService } from '@hmcts/rpx-xui-core-lib/browser/window';
 import { PaletteModule } from '../palette/palette.module';
 
 import { SearchFiltersWrapperComponent } from './search-filters-wrapper.component';
