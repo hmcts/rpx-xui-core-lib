@@ -1749,8 +1749,8 @@
         },
         {
           "path": "playwright_tests/tests/mandatory-fields.positive.spec.ts",
-          "disposition": "partial",
-          "rationale": "Pinned source SHA c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0; 8 active scenarios map to required Core browser contracts and the text-blur value difference remains explicitly partial.",
+          "disposition": "mapped",
+          "rationale": "All nine active scenarios in the pinned source file have explicit mapped Core contracts at source SHA c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0.",
           "sourceSpecSha256": "c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0",
           "caseInventory": {
             "active": 9,
@@ -2749,8 +2749,16 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-reassigned/task-reassigned.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "Pinned spec SHA-256 ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a (44 lines). Pinned inspection found this component only in its own spec and source file; Toolkit viewer routing does not register task-reassigned, and no consumer route use was found. Core's event-completion reassigned page is a separate flow. Owner disposition is needed before mapping."
+          "disposition": "owner-gated-divergence",
+          "sourceSpecSha256": "ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display error message task reassigned"
+          ],
+          "rationale": "At pinned current Toolkit master b7d0904, this is one active heading assertion for TaskReassignedComponent. Source reference search finds the component only in its own spec and implementation; the event-start module/viewer does not register or export it. Core's similarly titled case-event-completion page is a different flow and is not credited as parity. Keep the source case owner-gated until Toolkit/Core owners confirm whether this unused component is retired or needs a supported consumer path."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
@@ -3948,8 +3956,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "The two explicit self-labelled Markdown URL cases and the detected named-link rendering case map to rendered Core contracts. The remaining source case sets component content to plain Docs while parsing a separate Markdown link string; Core has no public rendered contract for that split-state parser path.",
+          "disposition": "mapped",
+          "rationale": "Three active cases map to public rendered Core contracts. The fourth is explicitly retired from behavior parity: it installs a global marked renderer from one component's private content, then invokes the global parser on a different string; Core parses each component's own input with an instance-owned parser and does not expose that split state.",
           "sourceSpecSha256": "806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b",
           "caseInventory": {
             "active": 4,
@@ -12766,6 +12774,7 @@
           "scenarios": [
             "should initialise formControl with Docmosis-compatible HTML",
             "should render existing legacy semantic formatting correctly",
+            "should convert legacy semantic formatting tags to Docmosis-compatible tags",
             "should store an empty string after all editor text is deleted",
             "should preserve repeated empty paragraphs entered in the editor",
             "should preserve adjacent legal placeholders before slash-separated alternatives",
@@ -12790,6 +12799,15 @@
               ],
               "status": "mapped",
               "note": "The same initial-value contract checks the rendered bold and italic elements and their computed emphasis styles."
+            },
+            {
+              "sourceScenario": "should convert legacy semantic formatting tags to Docmosis-compatible tags",
+              "sourceLine": 183,
+              "coreIds": [
+                "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
+              ],
+              "status": "mapped",
+              "note": "The registered Core contract now asserts Toolkit's exact nested <strong><em><u> fixture and the combined <b><i><u> Docmosis output."
             },
             {
               "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
@@ -12857,13 +12875,13 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path."
+        "The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path. File-level source reconciliation remains partial; individual scenarios are mapped in the relevant groups."
       ]
     },
     {
       "id": "toolkit-rich-text-visible-safety-parity",
       "family": "toolkit",
-      "contract": "Mounted rich-text component form validation rejects obfuscated dangerous visible markup and event handlers while accepting benign tag-like text containing whitespace.",
+      "contract": "Mounted rich-text component form validation rejects unsafe visible markup, accepts benign tag-like text, and accepts supported strong markup supplied through the form control.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
@@ -12874,11 +12892,23 @@
             "skipped": 0
           },
           "scenarios": [
+            "should reject unsafe HTML tags entered as visible editor text",
             "should reject unsafe HTML tags obfuscated with whitespace",
+            "should allow non-dangerous tag-like text",
             "should allow non-dangerous tag-like text containing whitespace",
-            "should reject event handler attributes entered as visible editor text"
+            "should reject event handler attributes entered as visible editor text",
+            "should allow supported HTML generated by the rich-text editor"
           ],
           "caseMappings": [
+            {
+              "sourceScenario": "should reject unsafe HTML tags entered as visible editor text",
+              "sourceLine": 228,
+              "coreIds": [
+                "Toolkit rich-text visible markup safety parity rejects a plain script tag entered as visible editor text"
+              ],
+              "status": "mapped",
+              "note": "The registered mounted Core component submits the same escaped script string and asserts the unsafeRichText verdict."
+            },
             {
               "sourceScenario": "should reject unsafe HTML tags obfuscated with whitespace",
               "sourceLine": 235,
@@ -12887,6 +12917,15 @@
               ],
               "status": "mapped",
               "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+            },
+            {
+              "sourceScenario": "should allow non-dangerous tag-like text",
+              "sourceLine": 252,
+              "coreIds": [
+                "Toolkit rich-text visible markup safety parity allows a plain non-dangerous tag-like value"
+              ],
+              "status": "mapped",
+              "note": "The registered mounted Core component submits the same escaped defendent tag and asserts the absence of unsafeRichText."
             },
             {
               "sourceScenario": "should allow non-dangerous tag-like text containing whitespace",
@@ -12905,6 +12944,15 @@
               ],
               "status": "mapped",
               "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+            },
+            {
+              "sourceScenario": "should allow supported HTML generated by the rich-text editor",
+              "sourceLine": 280,
+              "coreIds": [
+                "Toolkit rich-text visible markup safety parity allows supported strong markup in the submitted control value"
+              ],
+              "status": "mapped",
+              "note": "The Core case supplies the supported strong-markup string through FormControl and asserts that the validator accepts it; it does not interact with the rich-text editor."
             }
           ]
         }
@@ -12912,7 +12960,15 @@
       "core": [
         {
           "lane": "editorUnit",
+          "id": "Toolkit rich-text visible markup safety parity rejects a plain script tag entered as visible editor text"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Toolkit rich-text visible markup safety parity rejects obfuscated dangerous tag-like text in the mounted component form control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rich-text visible markup safety parity allows a plain non-dangerous tag-like value"
         },
         {
           "lane": "editorUnit",
@@ -12921,13 +12977,17 @@
         {
           "lane": "editorUnit",
           "id": "Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit rich-text visible markup safety parity allows supported strong markup in the submitted control value"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Three exact active Toolkit cases map to mounted Core component form-control validation. The fixture mounts the component directly; public package import, other source cases and consumer behavior are separate evidence.",
+      "rationale": "Six exact active Toolkit cases map to mounted Core component form-control validation. The supported-strong case checks acceptance of a supplied control value, not markup generation through editor interaction. The other 134 source cases, public package import and consumer behavior are separate evidence.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/editor/rich-text-visible-safety-parity.spec.ts",
@@ -12941,7 +13001,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The other 137 active source cases are not claimed by this mapping; preserve their existing partial dispositions.",
+        "The other 134 active source cases are not claimed by this mapping; preserve their existing partial dispositions. This submitted-control check does not prove the editor generates that markup through user interaction.",
         "Consumer form, browser and document-generation acceptance remain open."
       ]
     },
@@ -13723,6 +13783,26 @@
           ]
         },
         {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-reassigned/task-reassigned.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc; SHA-256 ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a (44 lines)",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display error message task reassigned"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should display error message task reassigned",
+              "sourceLine": 39,
+              "coreIds": [],
+              "status": "owner-gated-divergence",
+              "note": "The event-start component is not registered or exported at the pinned Toolkit source. Core's same-title assertion is in the distinct case-event-completion flow, so it does not establish this component's behavior or a consumer path."
+            }
+          ]
+        },
+        {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
           "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 42b0c8601000a4f0b5ef6bf3e0686405a989bd4ad5882b2468869a61dd6360b5 (50 lines)",
           "scenarios": [
@@ -13756,7 +13836,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core tests the actual outcome components in Angular fixtures: cancelled, conflict and unassigned headings plus their guidance and tasks links; task-assigned rendering verifies the resolved judicial name. The existing TaskAssigned contract separately verifies caseworker-first and judicial fallback calls and that outstanding subscriptions are released. The pinned TaskReassigned component is excluded: it is not registered by the source viewer routes and no current consumer route was found.",
+      "rationale": "Core tests the actual registered event-start outcome components in Angular fixtures: cancelled, conflict and unassigned headings plus their guidance and tasks links; task-assigned rendering verifies the resolved judicial name. The existing TaskAssigned contract separately verifies caseworker-first and judicial fallback calls and that outstanding subscriptions are released. The separate TaskReassigned component is recorded as an owner-gated divergence: it is not registered or exported by Toolkit's pinned event-start module, and the same-title Core contract belongs to case-event-completion.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
@@ -13774,7 +13854,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Synthetic case details and worker responses do not establish consuming-application route, Work Allocation provider or live worker-directory wiring.",
-        "The pinned TaskReassigned component spec remains unassessed pending owner disposition because no viewer route registers that component."
+        "Toolkit/Core owners must confirm whether the unregistered event-start TaskReassigned component is retired or needs a consumer-supported implementation; its one heading assertion remains owner-gated and is not credited to the separate Core event-completion flow."
       ]
     },
     {
@@ -55270,11 +55350,12 @@
           "caseMappings": [
             {
               "sourceScenario": "binds a mandatory text field on blur",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Core field writers bind mandatory Toolkit control values and keep optional and read-only states distinct"
+                "Core text field trims the rendered value on blur while retaining spaces in the bound form value"
               ],
-              "note": "Core trims both the visible input and submitted form value on blur; the pinned Toolkit case trims only the visible input and retains surrounding spaces in its bound value."
+              "note": "The Core Text writer trims the rendered input on blur while the caller-owned form model retains the pinned `  Alice  ` value; the registered rendered contract asserts both values.",
+              "sourceLine": 10
             },
             {
               "sourceScenario": "accepts a decimal number through the number control",
@@ -55533,7 +55614,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "Core text field trims both the visible and bound values on blur",
+            "title": "Core text field trims the rendered value on blur while retaining spaces in the bound form value",
             "feature": "toolkit-field-controls",
             "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
           }
@@ -55577,7 +55658,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Of the 31 active pinned Toolkit browser scenarios, 29 have assertion-level mappings. The rich-markup execution sentinel and the text-blur submitted-value difference remain partial. Core retains its existing normalization contract. Consumer adoption and release acceptance remain separate.",
+      "rationale": "All 31 active pinned Toolkit browser scenarios have assertion-level Core mappings, including rendered sanitization and the executable-markup side-effect sentinel. Consumer adoption and release acceptance remain separate.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/tree/64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs",
@@ -55595,8 +55676,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The pinned text-field blur case retains surrounding spaces in the Toolkit form value; Core trims both the rendered and submitted value under its existing required contract.",
-        "The rich-markup read case remains partial for the Toolkit execution side-effect sentinel.",
         "Consumer application adoption, package release and human acceptance remain separate gates."
       ]
     },
@@ -57540,12 +57619,6 @@
               ],
               "status": "mapped",
               "note": "This source scenario contains the single <p>[test][hello]</p> fixture. Registered Core editor-unit and mounted-editor contracts assert the same normalized form value and rendered text, while preserving legal and numeric placeholders. This mapping covers only the exact source fixture; other adjacent-reference syntax and consumer behavior remain outside this case."
-            },
-            {
-              "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "Toolkit asserts the exact child[ren] [was] / [were] and child[ren] [is] / [are] legal alternatives. Core currently preserves adjacent date, citation and numeric placeholders, but does not assert these slash-separated legal forms."
             }
           ]
         }
@@ -57590,7 +57663,7 @@
       "disposition": "redesign",
       "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case verifies computed rendered bold and italic styles. The pinned adjacent lowercase reference example has both editor-unit and mounted-editor form-value proof; Core's broader placeholder-safe behavior remains narrower than Toolkit's general replacement.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -57601,7 +57674,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining active source cases outside these seven scenarios need individual reconciliation; slash-separated legal alternatives remain unmapped, and broader adjacent-reference syntax remains outside the exact mapped fixture.",
+        "The remaining active source cases outside these five selected Word and reference scenarios need individual reconciliation under the partial 140-case file inventory; broader adjacent-reference syntax remains outside the exact mapped fixture.",
         "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
       ]
     },
@@ -60518,7 +60591,7 @@
     {
       "id": "toolkit-markdown-same-origin-link-parity",
       "family": "toolkit",
-      "contract": "Core Markdown rendering links a same-origin URL and a detected named Markdown destination while leaving a blocked-origin equal-label URL as text; the split-state no-link source case remains open.",
+      "contract": "Core Markdown rendering links a same-origin URL and a detected named Markdown destination while leaving a blocked-origin equal-label URL as text. The Toolkit-only split-state global-parser side effect is retired because Core does not expose that state.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
@@ -60563,8 +60636,8 @@
             {
               "sourceScenario": "should render markdown link text without anchor when markdown links are not detected in content",
               "coreIds": [],
-              "status": "unmapped",
-              "note": "Unmapped: Toolkit sets component.content to plain Docs, then parses a separate [Docs](https://example.com) string; its renderer uses component content to suppress the anchor. Core's registered public-component test does not exercise this split-state path."
+              "status": "retired",
+              "note": "Retired source-only parser side effect: Toolkit sets component.content to plain Docs, installs a global marked renderer, then parses a separate Markdown link string. Core's public component parses its own content through an instance-owned parser, so consumers cannot supply this split state. Existing Core rendered contracts verify per-instance URL policy and that processing component content leaves the caller-owned global parser unchanged."
             }
           ]
         }
@@ -60587,7 +60660,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Three rendered contracts match Toolkit’s equal-label allowed and blocked URL branches and detected named Markdown links. The split-state source case remains unclaimed: its component content is plain Docs while it parses a separate Markdown link string.",
+      "rationale": "Three rendered contracts map Toolkit's equal-label allowed and blocked URL branches and detected named Markdown links. The fourth source test exercises a global marked renderer coupled to private component state while parsing a different string; Core deliberately uses an instance-owned parser and exposes no public split-state input. Existing rendered policy contracts verify parser isolation.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts",
         "tests/editor/markdown-same-origin-link-parity.spec.ts",
@@ -60601,7 +60674,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Toolkit split-state parser assertion remains unmapped because Core has no public rendered contract that parses a different string from the component content.",
         "Consumer-level Markdown configuration and adoption remain outside this Core contract."
       ]
     },

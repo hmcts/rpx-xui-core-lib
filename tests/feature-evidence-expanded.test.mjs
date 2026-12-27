@@ -7,6 +7,25 @@ import { validateMapping, renderMatrix } from '../scripts/feature-evidence-matri
 const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
 const mapping = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
 const copy = value => structuredClone(value);
+const legacyCaseMappingStatuses = new Set([
+  'full', 'gap', 'mapped', 'owner-gated-divergence', 'partial', 'partial-subscenario', 'retired',
+  'skipped', 'split-evidence', 'unassessed', 'unmapped'
+]);
+const hasPartialFileMappingEvidence = (record, mappings) => {
+  const validMappings = mappings.filter(item => typeof item.sourceScenario === 'string'
+    && item.sourceScenario.trim().length > 0
+    && legacyCaseMappingStatuses.has(item.status));
+  const hasExplicitPartial = validMappings.some(item => item.status === 'partial');
+  const hasMappedAndUnmapped = validMappings.some(item => item.status === 'mapped')
+    && validMappings.some(item => item.status === 'unmapped');
+  const scenarios = new Set(validMappings.map(item => item.sourceScenario));
+  const active = record.caseInventory?.active;
+  const hasUnlistedActiveScenarios = Number.isInteger(active)
+    && active > 0
+    && scenarios.size > 0
+    && scenarios.size < active;
+  return hasExplicitPartial || hasMappedAndUnmapped || hasUnlistedActiveScenarios;
+};
 test('every current required contract is explicitly mapped once', () => validateMapping(inventory, mapping));
 test('Multipage journey contracts are attributed to the Case editor journey-state feature', () => {
   const ids = [
@@ -955,6 +974,34 @@ test('Toolkit reassigned-task component cases map to direct Core Editor contract
   assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), coreIds);
   for (const id of coreIds) assert.ok(inventory.editorUnit.required.includes(id), `missing Core contract: ${id}`);
   assert.ok(group?.gaps.some(gap => /lookup failures or alternate user fallbacks/i.test(gap)));
+});
+
+test('Toolkit event-start TaskReassigned case remains owner-gated and is not conflated with event completion', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-reassigned/task-reassigned.component.spec.ts';
+  const sourceHash = 'ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a';
+  const scenario = 'should display error message task reassigned';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-event-start-outcome-rendering');
+  const legacy = group?.legacy.find(item => item.path === path);
+
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], [
+    'owner-gated-divergence', sourceHash, { active: 1, skipped: 0 }
+  ]);
+  assert.deepEqual(source?.scenarios, [scenario]);
+  assert.deepEqual(legacy?.scenarios, [scenario]);
+  assert.deepEqual(legacy?.caseMappings, [{
+    sourceScenario: scenario,
+    sourceLine: 39,
+    coreIds: [],
+    status: 'owner-gated-divergence',
+    note: "The event-start component is not registered or exported at the pinned Toolkit source. Core's same-title assertion is in the distinct case-event-completion flow, so it does not establish this component's behavior or a consumer path."
+  }]);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps.some(gap => /unregistered event-start TaskReassigned component is retired or needs a consumer-supported implementation/i.test(gap)));
+  assert.ok(!legacy?.caseMappings.some(item => item.coreIds.length > 0),
+    'the unregistered event-start assertion must not be mapped to the event-completion contract');
 });
 
 test('Toolkit SessionError page cases map to separate required Core browser contracts', () => {
@@ -2628,6 +2675,15 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
     toolkit: { count: 348, sha256: '1b1f27a82fdea31a42b2f1d3d847c188d7efaed320bc2fa0712e6dda24a2e075' },
   };
 
+  assert.equal(hasPartialFileMappingEvidence({ caseInventory: { active: 3 } }, []), false,
+    'a partial source file with no scenario mappings must not pass from its inventory count alone');
+  assert.equal(hasPartialFileMappingEvidence({ caseInventory: { active: 3 } }, [
+    { sourceScenario: 'one recorded source case', status: 'mapped' }
+  ]), true, 'one valid case mapping may coexist with unlisted active source cases');
+  assert.equal(hasPartialFileMappingEvidence({ caseInventory: { active: 3 } }, [
+    { sourceScenario: 'unknown disposition', status: 'unknown' }
+  ]), false, 'an unknown disposition is not valid partial-file evidence');
+
   for (const [family, contract] of Object.entries(expected)) {
     const records = ledger.sources[family].testFiles;
     assert.ok(Array.isArray(records), `${family} source inventory must be recorded`);
@@ -2655,11 +2711,17 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
       } else if (record.disposition === 'partial') {
         const partialMappings = samePath.flatMap(legacy => legacy.caseMappings ?? []);
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain partial coverage`);
-        const hasExplicitPartial = partialMappings.some(mapping => mapping.status === 'partial');
-        const hasMappedAndUnmapped = partialMappings.some(mapping => mapping.status === 'mapped')
-          && partialMappings.some(mapping => mapping.status === 'unmapped');
-        assert.ok(hasExplicitPartial || hasMappedAndUnmapped,
-          `${family}/${record.path}: partial file needs an explicitly partial scenario or both mapped and unmapped scenarios`);
+        assert.ok(hasPartialFileMappingEvidence(record, partialMappings),
+          `${family}/${record.path}: partial file needs an explicitly partial scenario, mapped and unmapped scenarios, or unlisted active source scenarios`);
+      } else if (record.disposition === 'owner-gated-divergence') {
+        const gatedMappings = samePath.flatMap(legacy => legacy.caseMappings ?? [])
+          .filter(item => item.status === 'owner-gated-divergence');
+        assert.equal(family, 'toolkit', `${family}/${record.path}: only Toolkit files may be owner-gated here`);
+        assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain the owner gate`);
+        assert.equal(gatedMappings.length, record.caseInventory?.active,
+          `${family}/${record.path}: every active source case must be explicitly owner-gated`);
+        assert.ok(gatedMappings.every(item => item.coreIds?.length === 0),
+          `${family}/${record.path}: owner-gated source cases cannot claim Core mappings`);
       } else {
         assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
         assert.equal(record.disposition, 'supporting', `${family}/${record.path}: unsupported inventory disposition`);
@@ -6524,7 +6586,7 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
     ['playwright_tests/tests/field-form.negative.spec.ts', '3517f1ed14691a1b3442b8fe75fa0ad20cdb318ee633e6482fff3eb00be8ad2e', 1, 'mapped'],
     ['playwright_tests/tests/field-form.positive.spec.ts', '2763dd8f0787ca2f3c523fd655e5f1dd56bf78e70303e3a947920e074fde6ab5', 1, 'mapped'],
     ['playwright_tests/tests/mandatory-fields.negative.spec.ts', '7c315b63da74d5cc4ac26fbb4cd0f441c79a1bef7896bfb4c623b7465f58a89a', 11, 'mapped'],
-    ['playwright_tests/tests/mandatory-fields.positive.spec.ts', 'c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0', 9, 'partial'],
+    ['playwright_tests/tests/mandatory-fields.positive.spec.ts', 'c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0', 9, 'mapped'],
     ['playwright_tests/tests/money-field.negative.spec.ts', '5e7d613c35f0ae63dc9f214b42050123cf6f58f5ed02fe878d0e3642dd1c22c6', 2, 'mapped'],
     ['playwright_tests/tests/money-field.positive.spec.ts', '199a20f24f02f43279e01cc912a27b46e29210e7586bc42b8b1eb8995cd94a18', 1, 'mapped']
   ];
@@ -6545,8 +6607,8 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
     total += active;
   }
   assert.equal(total, 31);
-  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 30);
-  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 1);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 31);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 0);
   const boundaryChecks = [
     {
       polarity: 'positive',
@@ -6597,8 +6659,9 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
   }
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
-  assert.match(group?.gaps.join(' '), /rich-markup read case remains partial for the Toolkit execution side-effect sentinel/);
-  assert.match(group?.gaps.join(' '), /text-field blur case retains surrounding spaces/);
+  assert.ok(!group?.gaps.some(gap => /rich-markup read case remains partial for the Toolkit execution side-effect sentinel/.test(gap)));
+  assert.match(group?.rationale ?? '', /rendered sanitization and the executable-markup side-effect sentinel/);
+  assert.ok(!group?.gaps.some(gap => /text-field blur case retains surrounding spaces/.test(gap)));
 });
 
 test('Toolkit Case Flag location crosswalk records rendered party and case-level radio selection parity', () => {
@@ -6920,18 +6983,29 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   assert.deepEqual(group?.core[ids.length + 3], { lane: 'editorUnit', id: mountedReferenceId });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['mapped', [standaloneId, mountedReferenceId]],
-    ['unmapped', []]
+    ['mapped', [standaloneId, mountedReferenceId]]
   ]);
   const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
   const initialGroup = ledger.groups.find(item => item.id === 'toolkit-rich-text-value-normalization-and-safety');
   const legalAlternativeId = 'Rich text migration contract preserves adjacent legal placeholders through the mounted case editor';
   const legalAlternativeUnitId = 'WriteRichTextAreaFieldComponent should preserve adjacent legal placeholders before slash-separated alternatives';
   const richTextWriterSpec = readFileSync(new URL('./editor/rich-text-browser.spec.ts', import.meta.url), 'utf8');
+  const richTextCoverageSpec = readFileSync(new URL('./editor/rich-text-coverage.spec.ts', import.meta.url), 'utf8');
   const legalAlternativeMapping = initialGroup?.legacy[0]?.caseMappings.find(item =>
     item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives');
+  const nestedFormattingMapping = initialGroup?.legacy[0]?.caseMappings.find(item =>
+    item.sourceScenario === 'should convert legacy semantic formatting tags to Docmosis-compatible tags');
   assert.deepEqual(legalAlternativeMapping?.coreIds, [legalAlternativeUnitId, legalAlternativeId]);
   assert.equal(legalAlternativeMapping?.status, 'mapped');
+  assert.deepEqual([nestedFormattingMapping?.sourceLine, nestedFormattingMapping?.status, nestedFormattingMapping?.coreIds], [
+    183, 'mapped', ['Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup']
+  ]);
+  assert.match(richTextCoverageSpec, /<p><strong><em><u>Legacy formatted text<\/u><\/em><\/strong><\/p>/);
+  assert.match(richTextCoverageSpec, /<p><b><i><u>Legacy formatted text<\/u><\/i><\/b><\/p>/);
+  assert.equal(group?.legacy[0]?.caseMappings.some(item =>
+    item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives'), false);
+  assert.equal(source?.disposition, 'partial');
+  assert.match(group?.gaps[0] ?? '', /remaining active source cases.*partial 140-case file inventory/);
   assert.ok(contracts.editorUnit.required.includes(legalAlternativeUnitId));
   assert.ok(contracts.editorUnit.required.includes(legalAlternativeId));
   assert.ok(feature?.contracts.editorUnit.includes(legalAlternativeUnitId));
@@ -6987,7 +7061,7 @@ test('Toolkit rich-text headings and empty paragraphs map pinned source cases wi
   assert.ok(expected.every(([groupId]) => ledger.groups.find(item => item.id === groupId)?.gaps.length > 0));
 });
 
-test('Toolkit visible rich-text safety maps only three current active source cases', () => {
+test('Toolkit visible rich-text safety maps six selected source cases without closing the source inventory', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
@@ -6997,15 +7071,20 @@ test('Toolkit visible rich-text safety maps only three current active source cas
   const sourceHash = '617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699';
   const group = ledger.groups.find(item => item.id === 'toolkit-rich-text-visible-safety-parity');
   const source = group?.legacy.find(item => item.path === path);
+  const sourceFile = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const feature = evidence.features.find(item => item.feature === 'Case editor: rich text');
   const expected = [
+    [228, 'should reject unsafe HTML tags entered as visible editor text', 'Toolkit rich-text visible markup safety parity rejects a plain script tag entered as visible editor text'],
     [235, 'should reject unsafe HTML tags obfuscated with whitespace', 'Toolkit rich-text visible markup safety parity rejects obfuscated dangerous tag-like text in the mounted component form control'],
+    [252, 'should allow non-dangerous tag-like text', 'Toolkit rich-text visible markup safety parity allows a plain non-dangerous tag-like value'],
     [259, 'should allow non-dangerous tag-like text containing whitespace', 'Toolkit rich-text visible markup safety parity allows ordinary tag-like text containing whitespace'],
-    [266, 'should reject event handler attributes entered as visible editor text', 'Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text']
+    [266, 'should reject event handler attributes entered as visible editor text', 'Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text'],
+    [280, 'should allow supported HTML generated by the rich-text editor', 'Toolkit rich-text visible markup safety parity allows supported strong markup in the submitted control value']
   ];
 
   assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 140, skipped: 0 }]);
+  assert.deepEqual([sourceFile?.disposition, sourceFile?.caseInventory], ['partial', { active: 140, skipped: 0 }]);
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.sourceScenario, item.status, item.coreIds]),
     expected.map(([line, scenario, id]) => [line, scenario, 'mapped', [id]]));
   assert.deepEqual(group?.core.map(item => item.id), expected.map(item => item[2]));
@@ -7015,7 +7094,8 @@ test('Toolkit visible rich-text safety maps only three current active source cas
     assert.ok(feature?.contracts.editorUnit.includes(id));
     assert.ok(spec.includes(`it('${String(id).replace('Toolkit rich-text visible markup safety parity ', '')}'`));
   }
-  assert.match(group?.rationale ?? '', /Three exact active Toolkit cases/);
+  assert.match(group?.rationale ?? '', /Six exact active Toolkit cases/);
+  assert.ok(group?.gaps.includes('The other 134 active source cases are not claimed by this mapping; preserve their existing partial dispositions. This submitted-control check does not prove the editor generates that markup through user interaction.'));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -7503,7 +7583,7 @@ test('Judicial and invitation map pinned scenarios without crediting unsupported
   assert.deepEqual(invitationGroup?.gaps, ['Production AO and MO invitation wiring and adoption remain pending.']);
 });
 
-test('Toolkit Markdown mappings distinguish supported and split-state source outcomes', () => {
+test('Toolkit Markdown mappings distinguish public contracts from retired global-parser test state', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/markdown/markdown.component.spec.ts';
   const digest = '806a0bb93d0df34027147ee84bab0c7d5794c956cd00307bdc38f35d26f75b3b';
@@ -7513,10 +7593,11 @@ test('Toolkit Markdown mappings distinguish supported and split-state source out
   const allowed = 'Markdown same-origin absolute link parity keeps an absolute same-origin URL as a link when its Markdown label matches the href';
   const blocked = 'Markdown blocked-origin absolute link parity renders a blocked-origin absolute URL as text when its Markdown label matches the href';
   const named = 'Markdown named external link parity renders an anchor when Markdown link syntax is detected';
-  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [digest, { active: 4, skipped: 0 }, 'partial']);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [digest, { active: 4, skipped: 0 }, 'mapped']);
   assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [digest, { active: 4, skipped: 0 }]);
-  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'mapped', 'unmapped']);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'mapped', 'retired']);
   assert.deepEqual(legacy?.caseMappings.map(item => item.coreIds), [[allowed], [blocked], [named], []]);
+  assert.match(legacy?.caseMappings[3].note ?? '', /global marked renderer.*separate Markdown link string.*instance-owned parser/);
   assert.deepEqual(group?.core.map(item => item.id), [allowed, blocked, named]);
   const feature = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
   assert.ok([allowed, blocked, named].every(id => inventory.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));

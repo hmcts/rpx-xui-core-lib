@@ -71,6 +71,11 @@ describe('Rich text editor migrated behavior', () => {
 
   it('preserves supported Docmosis inline formatting and removes arbitrary markup', async () => {
     const fixture = await createRichTextHost();
+    const nestedValue = fixture.componentInstance.normaliseRichTextValue(
+      '<p><strong><em><u>Legacy formatted text</u></em></strong></p>'
+    );
+    expect(nestedValue).toBe('<p><b><i><u>Legacy formatted text</u></i></b></p>');
+
     const value = fixture.componentInstance.normaliseRichTextValue(
       '<p><strong>Bold</strong> <em>Italic</em> <u>Underlined</u> <a href="https://example.test">link</a></p>'
     );

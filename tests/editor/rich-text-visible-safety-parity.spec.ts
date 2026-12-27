@@ -4,6 +4,19 @@ import { createRichTextHost } from './rich-text-host';
 export const registered = true;
 
 describe('Toolkit rich-text visible markup safety parity', () => {
+  it('rejects a plain script tag entered as visible editor text', async () => {
+    const fixture = await createRichTextHost();
+    try {
+      const control = fixture.componentInstance.formGroup.get('notes');
+      control.setValue('<p>&lt;script&gt;alert("xss")&lt;/script&gt;</p>');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(control.hasError('unsafeRichText')).toBe(true);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
   it('rejects obfuscated dangerous tag-like text in the mounted component form control', async () => {
     const fixture = await createRichTextHost();
     try {
@@ -23,6 +36,19 @@ describe('Toolkit rich-text visible markup safety parity', () => {
         await fixture.whenStable();
         expect(control.hasError('unsafeRichText'), value).toBe(true);
       }
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('allows a plain non-dangerous tag-like value', async () => {
+    const fixture = await createRichTextHost();
+    try {
+      const control = fixture.componentInstance.formGroup.get('notes');
+      control.setValue('<p>&lt;defendent&gt;Test&lt;/defendent&gt;</p>');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(control.hasError('unsafeRichText')).toBe(false);
     } finally {
       fixture.destroy();
     }
@@ -49,6 +75,19 @@ describe('Toolkit rich-text visible markup safety parity', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       expect(control.hasError('unsafeRichText')).toBe(true);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('allows supported strong markup in the submitted control value', async () => {
+    const fixture = await createRichTextHost();
+    try {
+      const control = fixture.componentInstance.formGroup.get('notes');
+      control.setValue('<p><strong>Safe formatted text</strong></p>');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(control.hasError('unsafeRichText')).toBe(false);
     } finally {
       fixture.destroy();
     }

@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { RpxTranslatePipe } from './rpx-translate.pipe';
 import { RpxTranslationConfig } from './rpx-translation.config';
@@ -16,7 +16,7 @@ export class RpxTranslationModule {
     return {
       ngModule: RpxTranslationModule,
       providers: [
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         {
           provide: RpxTranslationConfig, useValue: config
         },

@@ -15,11 +15,8 @@ export class WriteTextFieldComponent extends AbstractFieldWriteComponent impleme
     this.textControl = this.registerControl(new FormControl(this.caseField.value)) as FormControl;
   }
 
-  public onBlur(event: Event) {
+  public onBlur(event: Event): void {
     const input = event.target as HTMLInputElement;
     input.value = input.value.trim();
-    if (typeof this.textControl?.value === 'string' && this.textControl.value !== input.value) {
-      this.textControl.setValue(input.value);
-    }
   }
 }
