@@ -80,7 +80,7 @@ describe('Toolkit rich-text visible markup safety parity', () => {
     }
   });
 
-  it('allows supported editor-generated strong markup', async () => {
+  it('allows supported strong markup in the submitted control value', async () => {
     const fixture = await createRichTextHost();
     try {
       const control = fixture.componentInstance.formGroup.get('notes');
