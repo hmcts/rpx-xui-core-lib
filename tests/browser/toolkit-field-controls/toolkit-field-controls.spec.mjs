@@ -49,7 +49,7 @@ test('Core field writers bind mandatory Toolkit control values and keep optional
 
   await expect(page.getByTestId('field-status')).toHaveText('VALID');
   await expect.poll(() => values(page)).toMatchObject({
-    'mandatory-text': 'Alice',
+    'mandatory-text': '  Alice  ',
     'mandatory-number': '12.50',
     'mandatory-email': 'alice@example.test',
     'mandatory-phone': '020 7946 0000',
@@ -87,14 +87,14 @@ test('Core required writer controls show field errors when cleared and recover a
   }
 });
 
-test('Core text field trims both the visible and bound values on blur', async ({ page }) => {
+test('Core text field preserves surrounding spaces in visible and bound values on blur', async ({ page }) => {
   await openControls(page);
   const input = page.getByRole('textbox', { name: 'Text field', exact: true });
   await input.fill('  Alice  ');
   await input.blur();
 
-  await expect(input).toHaveValue('Alice');
-  await expect.poll(() => values(page)).toMatchObject({ 'mandatory-text': 'Alice' });
+  await expect(input).toHaveValue('  Alice  ');
+  await expect.poll(() => values(page)).toMatchObject({ 'mandatory-text': '  Alice  ' });
 });
 
 test('Core MoneyGBP writer rejects malformed and empty mandatory amounts then accepts valid pence', async ({ page }) => {

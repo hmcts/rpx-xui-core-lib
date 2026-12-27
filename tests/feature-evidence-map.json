@@ -3264,7 +3264,7 @@
           "Callback errors lifecycle migration contract stops receiving callback errors when the component is destroyed",
           "Page fields migration contract retains the legacy fallback for falsy top-level form values",
           "Tab fields migration contract retains values and field definitions in a readonly complex field",
-          "Editor form events trims text on blur",
+          "Editor form events preserves entered text on blur",
           "Editor form events resizes the textarea for legacy browsers",
           "Editor form events adds and removes a selected checkbox value",
           "Editor form events emits money as pence and preserves invalid input for validation",
@@ -5608,7 +5608,7 @@
       "contracts": {
         "unit": [
           "radio preserves caller configuration identity and focus/class initialization",
-      "checkbox and radio subscriptions follow a replacement form group",
+          "checkbox and radio subscriptions follow a replacement form group",
           "checkbox columns and selection preserve legacy order without mutating the prior value",
           "textarea and file upload preserve configured hint and error descriptions",
           "file upload retains legacy label sizing and reload default",
@@ -8556,7 +8556,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "Core text field trims both the visible and bound values on blur",
+            "title": "Core text field preserves surrounding spaces in visible and bound values on blur",
             "feature": "toolkit-field-controls",
             "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
           },

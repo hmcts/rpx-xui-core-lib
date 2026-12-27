@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { WriteTextFieldComponent } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 
 describe('Text writer blur submission', () => {
-  for (const [value, expected] of [['  AB12 3CD  ', 'AB12 3CD'], ['AB12 3CD', 'AB12 3CD'], [null, null], ['   ', '']] as const) {
+  for (const value of ['  AB12 3CD  ', 'AB12 3CD', null, '   '] as const) {
     it(`keeps rendered text and the caller-owned submitted value consistent for ${JSON.stringify(value)}`, async () => {
       await TestBed.configureTestingModule({
         imports: [CommonModule, ReactiveFormsModule, PaletteUtilsModule, RpxTranslationPipeModule],
@@ -37,14 +37,13 @@ describe('Text writer blur submission', () => {
         input.blur();
         fixture.detectChanges();
         await fixture.whenStable();
-        expect(input.value).toBe(expected ?? '');
+        expect(input.value).toBe(value ?? '');
         expect(fixture.componentInstance.textControl).toBe(control);
-        expect(control.value).toBe(expected);
-        expect(form.getRawValue()).toEqual({ reference: expected });
-        expect(control.valid).toBe(expected !== '');
-        if (expected === '') expect(control.errors).toEqual({ required: true });
-        if (value === expected) expect(changed).not.toHaveBeenCalled();
-        else expect(changed).toHaveBeenCalledExactlyOnceWith(expected);
+        expect(control.value).toBe(value);
+        expect(form.getRawValue()).toEqual({ reference: value });
+        expect(control.valid).toBe(value === null || value === 'AB12 3CD');
+        if (value !== null && value !== 'AB12 3CD') expect(control.errors).toHaveProperty('pattern');
+        expect(changed).not.toHaveBeenCalled();
       } finally { subscription.unsubscribe(); fixture.destroy(); }
     });
   }
