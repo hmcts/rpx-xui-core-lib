@@ -139,6 +139,10 @@
       "types": "./node/server/logging/index.d.ts",
       "node": "./node/server/logging/index.js"
     },
+    "./browser/window": {
+      "types": "./browser/window/index.d.ts",
+      "default": "./browser/window/public-api.ts"
+    },
     "./case/datetime-picker-shared": {
       "types": "./case/datetime-picker-shared/index.d.ts",
       "default": "./fesm2022/hmcts-rpx-xui-core-lib-case-datetime-picker-shared.mjs"

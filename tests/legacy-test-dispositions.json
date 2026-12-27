@@ -57535,10 +57535,11 @@
             {
               "sourceScenario": "should continue to normalise adjacent Markdown reference syntax",
               "coreIds": [
-                "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders"
+                "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders",
+                "Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor"
               ],
               "status": "mapped",
-              "note": "This source scenario contains the single <p>[test][hello]</p> fixture. The registered Core contract asserts the same normalized form value and rendered text, and also preserves legal and numeric placeholders. This mapping covers only the exact source fixture; other adjacent-reference syntax and consumer behavior remain outside this case."
+              "note": "This source scenario contains the single <p>[test][hello]</p> fixture. Registered Core editor-unit and mounted-editor contracts assert the same normalized form value and rendered text, while preserving legal and numeric placeholders. This mapping covers only the exact source fixture; other adjacent-reference syntax and consumer behavior remain outside this case."
             },
             {
               "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
@@ -57577,13 +57578,17 @@
         {
           "lane": "editorUnit",
           "id": "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case verifies computed rendered bold and italic styles. The pinned adjacent lowercase reference example has direct form-value proof; Core's broader placeholder-safe behavior remains narrower than Toolkit's general replacement.",
+      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case verifies computed rendered bold and italic styles. The pinned adjacent lowercase reference example has both editor-unit and mounted-editor form-value proof; Core's broader placeholder-safe behavior remains narrower than Toolkit's general replacement.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
@@ -65804,13 +65809,17 @@
         {
           "lane": "editorUnit",
           "id": "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CurrentUserService Toolkit session contract preserves a consumer-owned details shape with a nullable field"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "The seven active Toolkit service scenarios map to direct Core service contracts. Additional Core cases scope token and details state to the supplied Storage object, reject token retention after failed writes, and remove legacy sensitive fields. Supplementary public-adapter and non-secret generation contracts cover primitive selectors and authorization cache invalidation after token replacement.",
+      "rationale": "The seven active Toolkit service scenarios map to direct Core service contracts. Additional Core cases scope token and details state to the supplied Storage object, reject token retention after failed writes, remove legacy sensitive fields, and validate the consumer-owned selector result shape with a nullable field. Supplementary public-adapter and non-secret generation contracts cover primitive selectors and authorization cache invalidation after token replacement.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts",
         "projects/core-lib/case/notifier/lib/shared/services/session/current-user.service.ts",
@@ -65825,7 +65834,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Toolkit keeps transient token and loaded-details flags in process-wide static fields; Core scopes these to each Storage object to prevent cross-storage state sharing. This adaptation needs owner review.",
-        "A direct Core type/runtime adapter contract now verifies selectUserDetails accepts primitive state through a structural selector-store adapter without an @ngrx/store package dependency; actual consumer and application wiring remains unverified.",
+        "Direct Core type/runtime adapter contracts verify selectUserDetails accepts primitive state and preserves a consumer-owned nullable result shape through a structural selector-store adapter without an @ngrx/store package dependency; actual consumer and application wiring remains unverified.",
         "No Webapp, AO, MO or MC application wiring, published package, or deployed session behavior is established by these synthetic service tests."
       ]
     },

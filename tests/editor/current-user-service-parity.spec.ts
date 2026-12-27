@@ -1,4 +1,4 @@
-import { of, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of, Subject } from 'rxjs';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { CurrentUserService, USER_INFO_SESSION_KEY } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import type { UserDetails, UserInfo } from '@hmcts/rpx-xui-core-lib/case/notifier';
@@ -181,10 +181,69 @@ describe('CurrentUserService Toolkit session contract', () => {
 
   it('accepts selectors over primitive store state', async () => {
     const details: UserDetails = { userInfo: user(), canShareCases: false, sessionTimeout: { idleModalDisplayTime: 0, totalIdleTime: 0 } };
-    const selected = await firstValueFrom(CurrentUserService.selectUserDetails({
-      select: (selector: (state: number) => UserDetails) => of(selector(7))
-    }, state => state === 7 ? details : { ...details, userInfo: null }));
+    const selected = await firstValueFrom(CurrentUserService.selectUserDetails<number>(
+      new BehaviorSubject(7), state => state === 7 ? details : { ...details, userInfo: null }
+    ));
 
     expect(selected).toBe(details);
+  });
+
+  it('preserves selector-only store adapters', async () => {
+    const details: UserDetails = { userInfo: user(), canShareCases: false, sessionTimeout: { idleModalDisplayTime: 0, totalIdleTime: 0 } };
+    const store = {
+      select: <Selected>(selector: (state: number) => Selected) => of(selector(7))
+    };
+
+    const selected = await firstValueFrom(CurrentUserService.selectUserDetails<number>(
+      store, state => state === 7 ? details : { ...details, userInfo: null }
+    ));
+
+    expect(selected).toBe(details);
+  });
+
+  it('preserves a consumer-owned details shape with a nullable field', async () => {
+    type ConsumerUserDetails = Omit<UserDetails, 'roleAssignmentInfo'> & {
+      roleAssignmentInfo?: UserDetails['roleAssignmentInfo'] | null;
+    };
+    type ConsumerState = { userDetails: ConsumerUserDetails };
+    const details: ConsumerUserDetails = {
+      userInfo: user(),
+      canShareCases: false,
+      sessionTimeout: { idleModalDisplayTime: 0, totalIdleTime: 0 },
+      roleAssignmentInfo: null
+    };
+    const state: ConsumerState = { userDetails: details };
+    const selectDetails = (currentState: ConsumerState): ConsumerUserDetails => currentState.userDetails;
+
+    const selected = await firstValueFrom(CurrentUserService.selectUserDetails<ConsumerState, ConsumerUserDetails>(of(state), selectDetails));
+    const consumerRoleAssignments: ConsumerUserDetails['roleAssignmentInfo'] = selected.roleAssignmentInfo;
+
+    expect(consumerRoleAssignments).toBeNull();
+    expect(selected).toBe(details);
+  });
+
+  it('suppresses repeated selected references while preserving distinct consumer-owned results', () => {
+    type ConsumerDetails = UserDetails & { extension: string };
+    type ConsumerState = { current: ConsumerDetails };
+    const first: ConsumerDetails = {
+      userInfo: user(),
+      canShareCases: false,
+      sessionTimeout: { idleModalDisplayTime: 0, totalIdleTime: 0 },
+      extension: 'first'
+    };
+    const second: ConsumerDetails = { ...first, extension: 'second' };
+    const state$ = new Subject<ConsumerState>();
+    const emitted: ConsumerDetails[] = [];
+    const subscription = CurrentUserService.selectUserDetails<ConsumerState, ConsumerDetails>(state$, state => state.current)
+      .subscribe(value => emitted.push(value));
+
+    state$.next({ current: first });
+    state$.next({ current: first });
+    state$.next({ current: second });
+    subscription.unsubscribe();
+
+    expect(emitted).toEqual([first, second]);
+    expect(emitted[0]).toBe(first);
+    expect(emitted[1]).toBe(second);
   });
 });

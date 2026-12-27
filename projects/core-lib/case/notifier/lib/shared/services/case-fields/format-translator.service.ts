@@ -107,7 +107,7 @@ O, OO & OOO	Short localized GMT format	GMT-8
 OOOO	Long localized GMT format	GMT-08:00
  */
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class FormatTranslatorService {
   public translate(javaFormat: string): string {
     const result: string[] = [];

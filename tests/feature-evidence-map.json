@@ -310,6 +310,7 @@
           "Rich text editor migrated behavior preserves adjacent bracketed placeholders when normalising editor values",
           "Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition",
           "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders",
+          "Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor",
           "Rich text editor migrated behavior keeps the rendered editor in sync when editor-originated values are sanitised",
           "Rich text editor migrated behavior does not flag ordinary legal placeholders as unsafe markup",
           "Rich text editor migrated behavior keeps inline heading-like spans inside paragraphs during Word paste normalisation",
@@ -8760,6 +8761,17 @@
       }
     },
     {
+      "feature": "Core WindowService public entrypoint identity",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit WindowService parity shares one injectable class token across the browser and compatibility entrypoints"
+        ],
+        "package": [
+          "package.window-service-selective-entry"
+        ]
+      }
+    },
+    {
       "feature": "Toolkit FieldTypeSanitiser scalar and nested parity",
       "contracts": {
         "editorUnit": [
@@ -8995,7 +9007,10 @@
           "CurrentUserService Toolkit session contract prefers id, falls back to uid, and handles missing identity",
           "CurrentUserService Toolkit session contract exposes the full store response and its UserInfo separately",
           "CurrentUserService Toolkit session contract accepts selectors over primitive store state",
-          "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset"
+          "CurrentUserService Toolkit session contract preserves selector-only store adapters",
+          "CurrentUserService Toolkit session contract changes the non-secret transient generation on token replacement and reset",
+          "CurrentUserService Toolkit session contract preserves a consumer-owned details shape with a nullable field",
+          "CurrentUserService Toolkit session contract suppresses repeated selected references while preserving distinct consumer-owned results"
         ]
       }
     },

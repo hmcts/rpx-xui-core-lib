@@ -58,6 +58,28 @@ describe('Rich text migration contract', () => {
     }
   });
 
+  it('normalises adjacent lowercase Markdown references through the mounted case editor', async () => {
+    const fixture = await createRichTextHost(true);
+    try {
+      const control = fixture.componentInstance.formGroup.get('notes');
+      const editor = fixture.nativeElement.querySelector('.ProseMirror') as HTMLElement;
+      control.setValue('<p>[test][hello]</p>');
+      await fixture.whenStable();
+
+      expect(control.value).toBe('<p>test</p>');
+      expect(editor.textContent).toBe('test');
+
+      for (const value of ['[DATE][TIME]', '[1][a]']) {
+        control.setValue(`<p>${value}</p>`);
+        await fixture.whenStable();
+        expect(control.value).toBe(`<p>${value}</p>`);
+        expect(editor.textContent).toBe(value);
+      }
+    } finally {
+      fixture.destroy();
+    }
+  });
+
   it('keeps one toolbar tab stop and wraps arrow-key navigation between controls', async () => {
     const fixture = await createRichTextHost();
     try {

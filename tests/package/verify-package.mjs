@@ -161,6 +161,25 @@ try {
     }
   });
 
+  await check('package.window-service-selective-entry', async () => {
+    const sourceManifest = JSON.parse(await readFile(join(root, 'projects/core-lib/package.json'), 'utf8'));
+    assert.deepEqual(sourceManifest.exports['./browser/window'], {
+      types: './browser/window/index.d.ts',
+      default: './browser/window/public-api.ts'
+    }, 'The source manifest must declare the browser/window public export');
+    await stat(join(root, 'projects/core-lib', sourceManifest.exports['./browser/window'].default));
+    const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
+    const entry = manifest.exports['./browser/window'];
+    assert.ok(entry?.types && entry?.default, 'WindowService must be exported from the browser/window entrypoint');
+    const declarations = await readFile(join(dist, entryDeclaration(manifest, './browser/window')), 'utf8');
+    assert.match(declarations, /WindowService/, 'The packed browser/window types must expose WindowService');
+    assert.match(declarations, /DeferredWindowMessageHandoff/, 'The packed browser/window types must retain the handoff type');
+    assert.doesNotMatch(declarations, /case\/read-fields/, 'The leaf declaration must not depend on the read-fields entry');
+    const implementation = await readFile(join(dist, entry.default), 'utf8');
+    assert.match(implementation, /class WindowService/, 'The packed browser/window bundle must contain the implementation');
+    assert.doesNotMatch(implementation, /case\/read-fields|case-read-fields/, 'The leaf bundle must not depend on the read-fields entry');
+  });
+
   await check('package.physical-node', async () => {
     for (const file of [
       'node/index.js', 'node/index.d.ts', 'node/package.json', 'node/LICENCE',
@@ -540,6 +559,7 @@ try {
       ['feedback/state', 'FocusService', []],
       ['query-qualification', 'QueryQualificationModule', [
         '@hmcts/rpx-xui-core-lib/browser/session-storage',
+        '@hmcts/rpx-xui-core-lib/browser/window',
         '@hmcts/rpx-xui-core-lib/case/current-user',
         '@hmcts/rpx-xui-core-lib/case/logging',
         '@hmcts/rpx-xui-core-lib/case/models',

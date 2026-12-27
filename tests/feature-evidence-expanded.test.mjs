@@ -1328,7 +1328,8 @@ test('Toolkit CurrentUserService maps its seven source cases and keeps storage h
   assert.equal(source?.scenarios.length, 7);
   assert.equal(source?.caseMappings.length, 7);
   assert.ok(source?.caseMappings.every(item => item.status === 'mapped'));
-  assert.equal(group?.core.length, 14);
+  assert.equal(group?.core.length, 15);
+  assert.ok(group?.core.some(item => item.id === 'CurrentUserService Toolkit session contract preserves a consumer-owned details shape with a nullable field'));
   const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -6892,6 +6893,7 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
 test('Toolkit rich-text Word normalization contracts map pinned source cases and retain a partial source gap', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-rich-text-word-normalisation-parity');
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts';
@@ -6913,10 +6915,12 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
     id: 'Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition'
   });
   const standaloneId = 'Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders';
+  const mountedReferenceId = 'Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor';
   assert.deepEqual(group?.core[ids.length + 2], { lane: 'editorUnit', id: standaloneId });
+  assert.deepEqual(group?.core[ids.length + 3], { lane: 'editorUnit', id: mountedReferenceId });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['mapped', [standaloneId]],
+    ['mapped', [standaloneId, mountedReferenceId]],
     ['unmapped', []]
   ]);
   const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
@@ -6943,6 +6947,12 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   assert.ok(contracts.editorUnit.required.includes(initialId) && feature?.contracts.editorUnit.includes(initialId));
   assert.ok(ids.every(id => contracts.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
   assert.ok(contracts.editorUnit.required.includes(standaloneId) && feature?.contracts.editorUnit.includes(standaloneId));
+  assert.ok(contracts.editorUnit.required.includes(mountedReferenceId) && feature?.contracts.editorUnit.includes(mountedReferenceId));
+  assert.ok(required.includes(mountedReferenceId));
+  assert.ok(richTextWriterSpec.includes(`it('normalises adjacent lowercase Markdown references through the mounted case editor', async () => {`));
+  assert.match(richTextWriterSpec, /control\.setValue\('<p>\[test\]\[hello\]<\/p>'\)/);
+  assert.match(richTextWriterSpec, /expect\(control\.value\)\.toBe\('<p>test<\/p>'\)/);
+  assert.match(richTextWriterSpec, /expect\(editor\.textContent\)\.toBe\('test'\)/);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

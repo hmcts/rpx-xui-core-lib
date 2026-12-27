@@ -1,7 +1,9 @@
+import { Injectable } from '@angular/core';
 import moment from 'moment';
 
 import { FormatTranslatorService } from '../../../services/case-fields/format-translator.service';
 
+@Injectable({ providedIn: 'root' })
 export class DatePipe {
   private static readonly DATE_FORMAT_REGEXP =
     new RegExp('^(\\d{4})-?(\\d\\d)-?(\\d\\d)(?:T(\\d\\d)(?::?(\\d\\d)(?::?(\\d\\d)(?:\\.(\\d+))?)?)?(Z|([+-])(\\d\\d):?(\\d\\d))?|Z)?$');
