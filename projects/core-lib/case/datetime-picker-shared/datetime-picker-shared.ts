@@ -8,7 +8,7 @@ export const CUSTOM_MOMENT_FORMATS: MatDateFormats = {
   display: {
     dateInput: 'DD-MM-YYYY HH:mm:ss',
     monthYearLabel: 'MMMM YYYY',
-    dateA11yLabel: 'EEE/MMM/YYYY',
+    dateA11yLabel: 'dddd, MMMM D, YYYY',
     monthYearA11yLabel: 'MMMM YYYY'
   }
 };
