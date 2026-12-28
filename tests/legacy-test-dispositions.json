@@ -12777,6 +12777,7 @@
             "should convert legacy semantic formatting tags to Docmosis-compatible tags",
             "should store an empty string after all editor text is deleted",
             "should preserve repeated empty paragraphs entered in the editor",
+            "should emit non-breaking spaces for blank paragraphs so Docmosis retains carriage returns",
             "should preserve adjacent legal placeholders before slash-separated alternatives",
             "should reject unsafe URL schemes entered as visible editor text",
             "should intercept rich URL paste before the editor inserts link markup"
@@ -12808,6 +12809,15 @@
               ],
               "status": "mapped",
               "note": "The registered Core contract now asserts Toolkit's exact nested <strong><em><u> fixture and the combined <b><i><u> Docmosis output."
+            },
+            {
+              "sourceScenario": "should emit non-breaking spaces for blank paragraphs so Docmosis retains carriage returns",
+              "sourceLine": 209,
+              "coreIds": [
+                "Rich text migration contract preserves intentional blank paragraphs in the saved form value"
+              ],
+              "status": "mapped",
+              "note": "The registered Core editor contract uses the exact same four-paragraph input and asserts the exact serialized non-breaking-space value. This proves the source form-value behavior, not downstream Docmosis document rendering."
             },
             {
               "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",

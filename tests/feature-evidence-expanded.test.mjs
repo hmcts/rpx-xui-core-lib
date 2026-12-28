@@ -6989,6 +6989,7 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
   ]);
   const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
   const initialGroup = ledger.groups.find(item => item.id === 'toolkit-rich-text-value-normalization-and-safety');
+  const blankParagraphId = 'Rich text migration contract preserves intentional blank paragraphs in the saved form value';
   const legalAlternativeId = 'Rich text migration contract preserves adjacent legal placeholders through the mounted case editor';
   const legalAlternativeUnitId = 'WriteRichTextAreaFieldComponent should preserve adjacent legal placeholders before slash-separated alternatives';
   const richTextWriterSpec = readFileSync(new URL('./editor/rich-text-browser.spec.ts', import.meta.url), 'utf8');
@@ -6997,11 +6998,18 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
     item.sourceScenario === 'should preserve adjacent legal placeholders before slash-separated alternatives');
   const nestedFormattingMapping = initialGroup?.legacy[0]?.caseMappings.find(item =>
     item.sourceScenario === 'should convert legacy semantic formatting tags to Docmosis-compatible tags');
+  const blankParagraphMapping = initialGroup?.legacy[0]?.caseMappings.find(item =>
+    item.sourceScenario === 'should emit non-breaking spaces for blank paragraphs so Docmosis retains carriage returns');
   assert.deepEqual(legalAlternativeMapping?.coreIds, [legalAlternativeUnitId, legalAlternativeId]);
   assert.equal(legalAlternativeMapping?.status, 'mapped');
   assert.deepEqual([nestedFormattingMapping?.sourceLine, nestedFormattingMapping?.status, nestedFormattingMapping?.coreIds], [
     183, 'mapped', ['Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup']
   ]);
+  assert.deepEqual([blankParagraphMapping?.sourceLine, blankParagraphMapping?.status, blankParagraphMapping?.coreIds], [
+    209, 'mapped', [blankParagraphId]
+  ]);
+  assert.match(richTextWriterSpec, /editor\.setContent\('<p>First line<\/p><p><\/p><p><\/p><p>Fourth line<\/p>'\)/);
+  assert.match(richTextWriterSpec, /toBe\('<p>First line<\/p><p>&nbsp;<\/p><p>&nbsp;<\/p><p>Fourth line<\/p>'\)/);
   assert.match(richTextCoverageSpec, /<p><strong><em><u>Legacy formatted text<\/u><\/em><\/strong><\/p>/);
   assert.match(richTextCoverageSpec, /<p><b><i><u>Legacy formatted text<\/u><\/i><\/b><\/p>/);
   assert.equal(group?.legacy[0]?.caseMappings.some(item =>
@@ -7021,6 +7029,8 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
     ['should render existing legacy semantic formatting correctly', 170, 'mapped']
   ]);
   assert.ok(contracts.editorUnit.required.includes(initialId) && feature?.contracts.editorUnit.includes(initialId));
+  assert.ok(contracts.editorUnit.required.includes(blankParagraphId) && feature?.contracts.editorUnit.includes(blankParagraphId));
+  assert.ok(required.includes(blankParagraphId));
   assert.ok(ids.every(id => contracts.editorUnit.required.includes(id) && feature?.contracts.editorUnit.includes(id)));
   assert.ok(contracts.editorUnit.required.includes(standaloneId) && feature?.contracts.editorUnit.includes(standaloneId));
   assert.ok(contracts.editorUnit.required.includes(mountedReferenceId) && feature?.contracts.editorUnit.includes(mountedReferenceId));
