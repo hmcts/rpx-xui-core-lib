@@ -20,7 +20,7 @@
         <td data-selector="table-header" class="govuk-table__header" *ngIf="selectionEnabled">
           <label class="govuk-checkboxes__item">
             <input class="govuk-checkboxes__input" [id]="caseCheckboxId(c, i)" type="checkbox" (change)="changeSelection(c)"
-                  [checked]="isSelected(c)" [disabled]="!canBeShared(c)" />
+                  [checked]="isSelected(c)" [disabled]="!canBeShared(c)" (keyup)="onKeyUp($event, c)" />
             <span class="govuk-label govuk-checkboxes__label">
               <span class="govuk-visually-hidden">{{'Select case' | rpxTranslate}} {{caseCheckboxReference(c, i)}}</span>
             </span>

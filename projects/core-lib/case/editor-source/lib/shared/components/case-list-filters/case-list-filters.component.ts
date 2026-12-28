@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import type { CaseEditValidationError } from '../../commons/case-edit-data';
 import { READ_ACCESS } from '../../domain/case-view/access-types.model';
 import { Jurisdiction } from '../../domain/definition/jurisdiction.model';
 import { DefinitionsService } from '../../services/definitions/definitions.service';
@@ -53,6 +54,10 @@ export class CaseListFiltersComponent implements OnInit {
 
   public onWrapperReset(value: unknown) {
     this.onReset.emit(value);
+  }
+
+  public onWrapperValidationErrors(errors: CaseEditValidationError[]): void {
+    this.validationErrors.emit(errors);
   }
 
 }

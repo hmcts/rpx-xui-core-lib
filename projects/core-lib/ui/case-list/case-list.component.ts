@@ -24,11 +24,9 @@ export class CaseListComponent {
   private static nextPaginationId = 0;
   public readonly paginationId = `case-list-pagination-${++CaseListComponent.nextPaginationId}`;
 
-  // Retain the Toolkit constructor contract for callers that still instantiate
-  // this component directly; the value is no longer needed by the component.
-  public constructor(@Optional() _legacyBrowserService?: BrowserService) {
-    void _legacyBrowserService;
-  }
+  // Keep the Toolkit's optional constructor shape for direct callers while
+  // using its browser-specific checkbox fallback when the service is supplied.
+  public constructor(@Optional() private readonly browserService?: BrowserService) { }
 
   @Input() public classes = '';
 
@@ -119,6 +117,16 @@ export class CaseListComponent {
       }
     }
     this.selection.emit(this.selectedCases);
+  }
+
+  // Match Toolkit's browser-specific fallback for the legacy "Space" key name.
+  // Modern Space events remain handled by the checkbox's native change event.
+  // Preserve the Toolkit public type until consumers migrate.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  public onKeyUp(event: KeyboardEvent, aCase: any): void {
+    if (event.key === 'Space' && (this.browserService?.isFirefox() || this.browserService?.isSafari() || this.browserService?.isIEOrEdge())) {
+      this.changeSelection(aCase);
+    }
   }
 
   // Preserve the Toolkit public type until consumers migrate.

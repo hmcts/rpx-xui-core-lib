@@ -5133,6 +5133,7 @@
         "unit": [
           "case list retains its public table configuration and date formatting contract",
           "case sharing preserves the pinned Toolkit availability contract",
+          "case list applies the Toolkit legacy Space-key fallback only for supported browser agents",
           "an empty case list is not reported as fully selected",
           "an undefined cases input is normalized before selection and rendering",
           "case list emits the requested current page",
@@ -5145,6 +5146,7 @@
           "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
           "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
           "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
+          "Case list filters compatibility contract forwards wrapper validation errors unchanged through its public method",
           "Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply"
         ],
         "browser": [

@@ -34195,6 +34195,10 @@
         },
         {
           "lane": "unit",
+          "id": "case list applies the Toolkit legacy Space-key fallback only for supported browser agents"
+        },
+        {
+          "lane": "unit",
           "id": "case sharing preserves the pinned Toolkit availability contract"
         },
         {
@@ -34250,9 +34254,10 @@
         "@hmcts/rpx-xui-core-lib/ui/case-list"
       ],
       "disposition": "redesign",
-      "rationale": "The pinned eight-column Toolkit fixture is rendered in both selectable and read-only Core tables. Required browser evidence asserts exact header order, row count, first-column selection, source date/null/reference values, selection and its reversal. This is behavior-level evidence rather than one-to-one TestBed reproduction.",
+      "rationale": "The pinned eight-column Toolkit fixture is rendered in both selectable and read-only Core tables. Required browser evidence asserts exact header order, row count, first-column selection, source date/null/reference values, selection and its reversal. Core also preserves the source component's browser-specific legacy Space-key fallback through a required unit contract. This is behavior-level evidence rather than one-to-one TestBed reproduction.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.ts#L112-L118",
         "tests/case-list/case-list.test.mjs",
         "tests/browser/case-list/case-list.spec.mjs",
         "tests/contracts.json",
@@ -34267,7 +34272,8 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open.",
-        "The current source accessibility delta is mapped at the rendered boundary. Literal select-all wording, the programmatic disabled-label click and deployed consumer evidence remain partial."
+        "The current source accessibility delta is mapped at the rendered boundary. Literal select-all wording, the programmatic disabled-label click and deployed consumer evidence remain partial.",
+        "Toolkit's source spec has no direct assertion for the legacy Space-key fallback. Core tests the browser-flag and key-value branches directly; actual Firefox, Safari and IE/Edge rendered behavior remains unverified by the Chromium-only browser lane."
       ]
     },
     {
@@ -34341,6 +34347,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case list filters compatibility contract forwards wrapper validation errors unchanged through its public method"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply"
         }
       ],
@@ -34349,7 +34359,7 @@
         "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
       ],
       "disposition": "redesign",
-      "rationale": "The four current pinned cases map to public Core wrapper checks. The rendered date-range contract checks the exact forwarded error and recovery.",
+      "rationale": "The four current pinned cases map to public Core wrapper checks. A separate Core contract preserves the exported wrapper's direct validation-error method; the rendered date-range contract checks the exact forwarded error and recovery.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
         "tests/editor/case-list-filters-contract.spec.ts",

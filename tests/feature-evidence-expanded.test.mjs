@@ -2923,12 +2923,15 @@ test('Toolkit case-list specs retain pinned source hashes and exact mapped case 
     assert.ok(group?.gaps.length, `${id}: residual migration gaps remain explicit`);
   }
   const validationId = 'Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply';
+  const publicMethodId = 'Case list filters compatibility contract forwards wrapper validation errors unchanged through its public method';
   const wrapper = ledger.groups.find(item => item.id === 'toolkit-case-list-filters-wrapper');
   const validationCase = wrapper?.legacy[0]?.caseMappings.find(item => item.sourceScenario === 'should pass on WorkbasketFilters validation errors');
   assert.equal(validationCase?.status, 'mapped');
   assert.deepEqual(validationCase?.coreIds, [validationId]);
   assert.ok(inventory.editorUnit.required.includes(validationId));
   assert.ok(wrapper?.core.some(item => item.lane === 'editorUnit' && item.id === validationId));
+  assert.ok(inventory.editorUnit.required.includes(publicMethodId));
+  assert.ok(wrapper?.core.some(item => item.lane === 'editorUnit' && item.id === publicMethodId));
 });
 
 test('Toolkit CaseList eight-column rendering source cases map to required Core browser evidence', () => {

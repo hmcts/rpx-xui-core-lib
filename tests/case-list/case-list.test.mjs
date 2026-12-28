@@ -28,6 +28,37 @@ test('case sharing preserves the pinned Toolkit availability contract', () => {
   assert.equal(component.canAnyBeShared(), true);
 });
 
+test('case list applies the Toolkit legacy Space-key fallback only for supported browser agents', () => {
+  const row = { case_id: 'case-legacy-space' };
+  const scenarios = [
+    { browser: { isFirefox: true }, key: 'Space', expected: true },
+    { browser: { isSafari: true }, key: 'Space', expected: true },
+    { browser: { isIEOrEdge: true }, key: 'Space', expected: true },
+    { browser: {}, key: 'Space', expected: false },
+    { browser: { isFirefox: true }, key: ' ', expected: false },
+    { browser: { isSafari: true }, key: 'Enter', expected: false },
+  ];
+
+  for (const scenario of scenarios) {
+    const browserService = {
+      isFirefox: () => Boolean(scenario.browser.isFirefox),
+      isSafari: () => Boolean(scenario.browser.isSafari),
+      isIEOrEdge: () => Boolean(scenario.browser.isIEOrEdge),
+    };
+    const component = new CaseListComponent(browserService);
+    component.cases = [row];
+    const emitted = [];
+    component.selection.subscribe(value => emitted.push(value));
+    const event = new Event('keyup');
+    Object.defineProperty(event, 'key', { value: scenario.key });
+
+    component.onKeyUp(/** @type {KeyboardEvent} */ (/** @type {unknown} */ (event)), row);
+
+    assert.equal(component.isSelected(row), scenario.expected, `${JSON.stringify(scenario)}`);
+    assert.equal(emitted.length, scenario.expected ? 1 : 0, `${JSON.stringify(scenario)}`);
+  }
+});
+
 test('an empty case list is not reported as fully selected', () => {
   const component = new CaseListComponent(legacyBrowser);
   component.cases = [];
