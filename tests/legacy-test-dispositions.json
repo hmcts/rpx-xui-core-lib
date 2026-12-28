@@ -27330,6 +27330,8 @@
             "should have metadata Fields along with other fields",
             "should show valid title on the page",
             "unresolved placeholder detection distinguishes placeholder strings from ordinary and non-string values",
+            "should interpolate triggerText when end_button_label contains a placeholder",
+            "should delegate resolvePlaceholders to PlaceholderService",
             "should add missing flags to formatted_value.details",
             "should not add flags if they already exist in formatted_value.details",
             "should not modify details if priorFlags is undefined",
@@ -27346,6 +27348,26 @@
             "should call caseEdits onEventCanBeCompleted",
             "should call caseFieldServices isLabel",
             "should update triggerText and caseEdits ignoreWarning"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should interpolate triggerText when end_button_label contains a placeholder",
+              "sourceLine": 440,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service"
+              ],
+              "note": "The Core initialization contract verifies that current form and case metadata values, plus the exact label text, are passed into PlaceholderService and that the returned label is used."
+            },
+            {
+              "sourceScenario": "should delegate resolvePlaceholders to PlaceholderService",
+              "sourceLine": 1356,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service"
+              ],
+              "note": "The Core initialization contract exercises the public setup path through both interpolation helpers and asserts the exact PlaceholderService arguments and output label."
+            }
           ]
         }
       ],
@@ -27409,6 +27431,10 @@
         {
           "lane": "editorUnit",
           "id": "CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service"
         },
         {
           "lane": "editorUnit",
@@ -27507,7 +27533,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The 55-case source review leaves exact placeholder helper delegation unverified. The new rendered event-note matrix covers the visibility states without claiming one-to-one parity for repeated source test titles.",
+        "Two exact source placeholder-delegation scenarios are mapped to a Core initialization contract. The remaining active source assertions are not individually mapped; no one-to-one full-spec parity is claimed.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },
@@ -41539,36 +41565,26 @@
             },
             {
               "sourceCase": "should assign stable unique uid values to collection items",
-              "disposition": "partial",
-              "rationale": "Core proves survivor UID stability after removal but not that initial generated UIDs are defined and pairwise unique.",
+              "disposition": "mapped",
+              "rationale": "Directly asserts that each initial Core row has a defined unique UID and that trackBy returns that exact UID.",
               "core": [
                 {
                   "lane": "editorUnit",
-                  "id": "Collection field migration contract removes only the confirmed item and keeps remaining control identity",
+                  "id": "Collection writer Toolkit source contracts assigns unique initial row UIDs and uses each UID as the trackBy identity",
                   "file": "tests/editor/collection-write.spec.ts"
-                },
-                {
-                  "lane": "editorUnit",
-                  "id": "Collection real child form contracts removes only the confirmed middle row while keeping surviving controls, DOM and payload values",
-                  "file": "tests/editor/collection-composition.spec.ts"
                 }
               ],
               "sourceLine": 189
             },
             {
               "sourceCase": "should add empty item to collection when add button is clicked",
-              "disposition": "partial",
-              "rationale": "Top add creates a row and preserves siblings; Core does not assert the cloned child CaseField id/type/value immediately after add.",
+              "disposition": "mapped",
+              "rationale": "Directly asserts the added Core child CaseField id, null value, FieldType class and source-equivalent type id/type.",
               "core": [
                 {
                   "lane": "editorUnit",
-                  "id": "Collection field migration contract groups each rendered item while preserving add, focus, scroll and removal",
+                  "id": "Collection writer Toolkit source contracts creates the source-shaped child CaseField when adding a simple collection row",
                   "file": "tests/editor/collection-write.spec.ts"
-                },
-                {
-                  "lane": "editorUnit",
-                  "id": "Collection real child form contracts adds a real child row, focuses its text input and serializes edits without changing persisted siblings",
-                  "file": "tests/editor/collection-composition.spec.ts"
                 }
               ],
               "sourceLine": 197
@@ -41576,12 +41592,12 @@
             {
               "sourceCase": "should scroll when item added with top button",
               "disposition": "partial",
-              "rationale": "Core proves top-add scroll and focus but not the source target ID and exact smooth-scroll options/position.",
+              "rationale": "Asserts smooth scrolling to the actual rendered Core row and its scroll call shape. With the pinned source fixture (FIELD_ID=Values, two rows), Toolkit targets Values_2 while Core targets parent_items_2_2_collection. This is the documented Core row-ID convention in docs/migration-reference.md:426, so exact source DOM target identity remains an intentional partial.",
               "core": [
                 {
                   "lane": "editorUnit",
-                  "id": "Collection real child form contracts adds a real child row, focuses its text input and serializes edits without changing persisted siblings",
-                  "file": "tests/editor/collection-composition.spec.ts"
+                  "id": "Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention",
+                  "file": "tests/editor/collection-write.spec.ts"
                 }
               ],
               "sourceLine": 217
@@ -42020,13 +42036,25 @@
           "lane": "editorUnit",
           "id": "Collection real child form contracts keeps dynamic radio collection options uniquely labelled and independently bound to their row",
           "file": "tests/editor/collection-composition.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer Toolkit source contracts assigns unique initial row UIDs and uses each UID as the trackBy identity"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer Toolkit source contracts creates the source-shaped child CaseField when adding a simple collection row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The pinned 26-case Toolkit writer spec is reconciled assertion by assertion at source lines in scenarioMappings. Core tests directly cover target-missing and bottom-add scroll behavior, null initialization (the source body exercises null only), focus target priority and empty-QueryList focus no-throw. Remaining source assertions stay partial where identical internal child metadata is not asserted; the synthetic host and consumer acceptance boundaries remain separate.",
+      "rationale": "The pinned 26-case Toolkit writer spec is reconciled assertion by assertion at source lines in scenarioMappings. Core tests directly cover initial UID identity, newly added simple child metadata, target-missing and bottom-add scroll behavior, null initialization (the source body exercises null only), focus target priority and empty-QueryList focus no-throw. The simple-row scroll target ID differs from Toolkit's exact ID; other source assertions remain partial where internal child metadata is not asserted. The synthetic host and consumer acceptance boundaries remain separate.",
       "evidence": [
         "playwright_tests/tests/collection-field.positive.spec.ts",
         "playwright_tests/tests/collection-field.negative.spec.ts",
@@ -42043,7 +42071,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Partial assertions remain for exact child ID/type/value pass-through, internal simple-row idPrefix equivalence, initial UID uniqueness, cloned child metadata immediately after add, exact top-scroll target/options, undefined initial value (not exercised by the pinned source test body), and exact internal child id/prefix updates after removal.",
+        "Toolkit's simple-row top-add scroll target is Values_2 for the pinned fixture; Core scrolls to parent_items_2_2_collection. The new contract proves Core scrolls smoothly to its own rendered row and asserts the documented Core convention (docs/migration-reference.md:426); exact Toolkit DOM target identity remains a recorded intentional difference.",
+        "Partial assertions remain for exact initial child ID/type/value pass-through, internal simple-row idPrefix equivalence, undefined initial value (not exercised by the pinned source test body), and exact child id/prefix updates after removal.",
         "The Core gallery and composition harness use synthetic profile and form data; they do not prove a live consuming application’s route, profile or provider wiring.",
         "The synthetic test host does not replace consumer application integration, approved package release, rollback rehearsal or owner/human acceptance."
       ]

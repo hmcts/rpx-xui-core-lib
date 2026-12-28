@@ -3362,6 +3362,7 @@
           "Case event task reassignment uses the other-user fallback when the judicial lookup has no response",
           "Case event task reassignment uses the safe other-user fallback and cannot continue without a task",
           "CaseEditSubmitComponent public behavior initializes summary metadata, flag submission state and unresolved button placeholders",
+          "CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service",
           "Editor low-coverage behavior contracts builds an order-summary form with payment values and fee rows",
           "FieldsUtils remaining behavior contracts converts plain fields, retains model instances and builds nested value maps",
           "FieldsUtils remaining behavior contracts counts active flags through nested complex values and collection complex rows",
@@ -3550,7 +3551,10 @@
           "Email read-only field migration contracts registers readonly case field value with form group",
           "Read field filtering migration contract omits a null dynamic-list selection in source-shaped hearing and metadata context",
           "Read field filtering migration contract isolated collection show-condition context parity preserves a qualified collection condition beside an explicitly hidden date field",
-          "Read field filtering migration contract isolated collection show-condition context parity keeps frozen shared data unchanged when a collection parent value is empty"
+          "Read field filtering migration contract isolated collection show-condition context parity keeps frozen shared data unchanged when a collection parent value is empty",
+          "Collection writer Toolkit source contracts assigns unique initial row UIDs and uses each UID as the trackBy identity",
+          "Collection writer Toolkit source contracts creates the source-shaped child CaseField when adding a simple collection row",
+          "Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention"
         ]
       }
     },

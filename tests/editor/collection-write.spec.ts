@@ -4,7 +4,9 @@ import { firstValueFrom, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { Component, Input, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
+import { FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { WriteCollectionFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/collection/write-collection-field.component';
 import { ProfileNotifier } from '../../projects/core-lib/case/editor-source/lib/shared/services/profile/profile.notifier';
 import { createDialog, dialogs, TranslateStub } from './collection-dialog-host';
@@ -28,6 +30,90 @@ class FieldWriteStub {
 export const registered = true;
 type Dependencies = ConstructorParameters<typeof WriteCollectionFieldComponent>;
 type CaseField = WriteCollectionFieldComponent['caseField'];
+
+async function setupSimpleCollection() {
+  TestBed.resetTestingModule();
+  await TestBed.configureTestingModule({
+    imports: [CommonModule],
+    declarations: [WriteCollectionFieldComponent, FieldWriteStub, TranslateStub, FieldLabelStub, FirstErrorStub],
+    providers: [
+      { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of('Remove') }) } },
+      { provide: ProfileNotifier, useValue: {} }
+    ]
+  }).compileComponents();
+  const fixture = TestBed.createComponent(WriteCollectionFieldComponent);
+  const component = fixture.componentInstance;
+  component.idPrefix = 'parent_';
+  component.isExpanded = true;
+  component.formGroup = new FormGroup({});
+  component.caseField = {
+    id: 'items', label: 'Item', display_context: 'OPTIONAL', acls: [],
+    field_type: { type: 'Collection', collection_field_type: { id: 'Text', type: 'Text' } },
+    value: [{ value: 'one' }, { value: 'two' }]
+  } as unknown as CaseField;
+  document.body.appendChild(fixture.nativeElement);
+  fixture.detectChanges();
+  return { fixture, component, root: fixture.nativeElement as HTMLElement };
+}
+
+describe('Collection writer Toolkit source contracts', () => {
+  it('assigns unique initial row UIDs and uses each UID as the trackBy identity', async () => {
+    const { fixture, component } = await setupSimpleCollection();
+    try {
+      const uids = component.collItems.map(item => item.uid);
+      expect(uids).toHaveLength(2);
+      expect(uids.every(uid => typeof uid === 'string' && uid.length > 0)).toBe(true);
+      expect(new Set(uids).size).toBe(uids.length);
+      expect(component.collItems.map((item, index) => component.trackByCollectionItem(index, item))).toEqual(uids);
+    } finally {
+      fixture.destroy();
+      fixture.nativeElement.remove();
+    }
+  });
+
+  it('creates the source-shaped child CaseField when adding a simple collection row', async () => {
+    const { fixture, root } = await setupSimpleCollection();
+    try {
+      (root.querySelector('.write-collection-add-item__top') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      const childFields = fixture.debugElement.queryAll(By.directive(FieldWriteStub));
+      expect(childFields).toHaveLength(3);
+      const addedField = childFields[2].componentInstance.caseField as CaseField;
+      expect(addedField.id).toBe('value');
+      expect(addedField.value).toBeNull();
+      expect(addedField.field_type).toBeInstanceOf(FieldType);
+      expect(addedField.field_type.id).toBe('Text');
+      expect(addedField.field_type.type).toBe('Text');
+    } finally {
+      fixture.destroy();
+      fixture.nativeElement.remove();
+    }
+  });
+
+  it('scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention', async () => {
+    const { fixture, component, root } = await setupSimpleCollection();
+    const getElementById = vi.spyOn(document, 'getElementById');
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    try {
+      (root.querySelector('.write-collection-add-item__top') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      const renderedCoreId = `${component.buildIdPrefix(2)}2_collection`;
+      const toolkitSourceTargetId = 'Values_2';
+      expect(renderedCoreId).toBe('parent_items_2_2_collection');
+      expect(renderedCoreId).not.toBe(toolkitSourceTargetId);
+      expect(root.querySelector(`#${renderedCoreId}`)).not.toBeNull();
+      expect(getElementById).toHaveBeenCalledWith(renderedCoreId);
+      expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: expect.any(Number), behavior: 'smooth' });
+    } finally {
+      getElementById.mockRestore();
+      scrollTo.mockRestore();
+      fixture.destroy();
+      fixture.nativeElement.remove();
+    }
+  });
+});
 
 describe('Collection field migration contract', () => {
   it('groups each rendered item while preserving add, focus, scroll and removal', async () => {

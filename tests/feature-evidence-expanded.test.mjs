@@ -3882,6 +3882,20 @@ test('Toolkit collection writer maps permission journeys and leaves native-only 
   assert.equal(mappingAt(346)?.disposition, 'mapped', 'radio is skipped when selecting focus target');
   assert.equal(mappingAt(368)?.disposition, 'mapped', 'first non-input form control receives focus');
   assert.equal(mappingAt(389)?.disposition, 'mapped', 'empty focus query does not throw');
+  const sourceContractIds = [
+    'Collection writer Toolkit source contracts assigns unique initial row UIDs and uses each UID as the trackBy identity',
+    'Collection writer Toolkit source contracts creates the source-shaped child CaseField when adding a simple collection row',
+    'Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention'
+  ];
+  assert.equal(mappingAt(189)?.disposition, 'mapped', 'initial UIDs and trackBy identity are directly asserted');
+  assert.equal(mappingAt(197)?.disposition, 'mapped', 'added child CaseField metadata is directly asserted');
+  assert.equal(mappingAt(217)?.disposition, 'partial', 'Core rendered scroll target ID differs from the source ID');
+  assert.match(mappingAt(217)?.rationale ?? '', /documented Core row-ID convention in docs\/migration-reference\.md:426/);
+  assert.ok(sourceContractIds.every(id => group?.core.some(item => item.lane === 'editorUnit' && item.id === id)));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  assert.ok(sourceContractIds.every(id => inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id)));
+  const collectionFeature = mapping.features.find(item => item.feature === 'Case editor: fields and forms');
+  assert.ok(sourceContractIds.every(id => collectionFeature?.contracts.editorUnit.includes(id)));
   assert.equal(mappingAt(597)?.disposition, 'mapped', 'profile change makes rows readonly without update access');
   assert.ok(writer?.scenarioMappings.some(item => item.sourceLine === 502 && item.sourceCase === 'should render a row with a write field for each items'));
   assert.ok(writer?.scenarioMappings.some(item => item.sourceLine === 890 && item.sourceCase === 'should add dynamic item to collection when add button is clicked'));
@@ -4323,6 +4337,7 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
   const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-submit-action-state');
   const expected = [
     ['editorUnit', 'CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder'],
+    ['editorUnit', 'CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service'],
     ['editorUnit', 'Case edit submit review and completion contract does not duplicate a flag already present in the current submission'],
     ['editorUnit', 'Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details'],
     ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }],
@@ -4330,10 +4345,14 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
   ];
 
   assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 55, skipped: 0 });
+  assert.deepEqual(group?.legacy[0]?.caseMappings.map(({ sourceScenario, sourceLine, status, coreIds }) => [sourceScenario, sourceLine, status, coreIds]), [
+    ['should interpolate triggerText when end_button_label contains a placeholder', 440, 'mapped', ['CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service']],
+    ['should delegate resolvePlaceholders to PlaceholderService', 1356, 'mapped', ['CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service']]
+  ]);
   for (const [lane, id] of expected) {
     assert.ok(group?.core.some(contract => contract.lane === lane && JSON.stringify(contract.id) === JSON.stringify(id)));
   }
-  assert.ok(group?.gaps.some(gap => /55-case source review leaves exact placeholder helper delegation unverified/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /remaining active source assertions are not individually mapped/.test(gap)));
   assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
 });
 

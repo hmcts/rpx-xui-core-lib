@@ -96,6 +96,40 @@ describe('CaseEditSubmitComponent public behavior', () => {
     expect(profileSubscription.unsubscribe).toHaveBeenCalledOnce();
   });
 
+  it('passes merged current form and metadata values to the placeholder service', () => {
+    const { component, caseEdit, eventTrigger } = createComponent();
+    const profile = { roles: ['caseworker'] };
+    const profileSubscription = { unsubscribe: vi.fn() };
+    const resolvePlaceholders = vi.fn(() => 'Complete CASE-42 for Current answer');
+    const placeholderText = 'Complete ${caseReference} for ${answer}';
+    const metadataField = Object.assign(new CaseField(), { id: 'caseReference', value: 'CASE-42' });
+    Object.assign(eventTrigger, { end_button_label: placeholderText });
+    Object.assign(caseEdit, {
+      caseDetails: { case_id: 'case-123', metadataFields: [metadataField], tabs: [] }
+    });
+    Object.assign(component, {
+      profileNotifier: { profile: { subscribe: (next: (value: typeof profile) => void) => {
+        next(profile);
+        return profileSubscription;
+      } } },
+      orderService: { sort: (fields: unknown[]) => fields },
+      formValidatorsService: { addMarkDownValidators: vi.fn(() => ({ valid: true })) },
+      placeholderService: { resolvePlaceholders },
+      caseFlagStateService: { initialCaseFlags: null },
+      PLACEHOLDER_PATTERN: /\$\{[a-zA-Z0-9_.\]\[]+\}/
+    });
+
+    component.ngOnInit();
+
+    expect(resolvePlaceholders).toHaveBeenCalledExactlyOnceWith(
+      { caseReference: 'CASE-42', answer: 'confirmed' },
+      placeholderText
+    );
+    expect(component.triggerText).toBe('Complete CASE-42 for Current answer');
+    component.ngOnDestroy();
+    expect(profileSubscription.unsubscribe).toHaveBeenCalledOnce();
+  });
+
   it.each(invalidFieldStates)('does not submit when the $field control is invalid', ({ summaryValid, descriptionValid }) => {
     const { component, caseEdit, linkedCasesService } = createComponent({ summaryValid, descriptionValid });
 
