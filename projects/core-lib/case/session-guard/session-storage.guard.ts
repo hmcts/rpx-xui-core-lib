@@ -36,10 +36,8 @@ export class SessionStorageGuard implements CanActivate {
       });
       parsed = null;
     }
-    if (parsed !== null) {
-      if (typeof parsed === 'object' && !Array.isArray(parsed)) {
-        scrubStoredCredentials(this.sessionStorageService, 'userDetails', parsed);
-      }
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      scrubStoredCredentials(this.sessionStorageService, 'userDetails', parsed);
       return true;
     }
 

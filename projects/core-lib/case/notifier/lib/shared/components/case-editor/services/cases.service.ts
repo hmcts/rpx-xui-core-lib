@@ -333,7 +333,7 @@ export class CasesService {
 
     // EXUI-4758 - getMappedRoleCategories no longer returns a single string, checks all roles to get the most likely roleCategory
     // Unsure whether we should be using mapped role categories any more - should trust the roleCategories from userInfo if they exist
-    const roleCategories: RoleCategory[] = userInfo.roleCategories || camUtils.getMappedRoleCategories(userInfo.roles);
+    const roleCategories: string[] = userInfo.roleCategories || camUtils.getMappedRoleCategories(userInfo.roles);
     // If user has no role categories, default to LEGAL_OPERATIONS
     const roleName = camUtils.getAMRoleName('challenged', roleCategories?.length > 0 ? roleCategories[0] as RoleCategory : "LEGAL_OPERATIONS");
     const beginTime = new Date();
@@ -365,7 +365,7 @@ export class CasesService {
     }
 
     // EXUI-4758 - See above comment
-    const roleCategories: RoleCategory[] = userInfo.roleCategories || camUtils.getMappedRoleCategories(userInfo.roles);
+    const roleCategories: string[] = userInfo.roleCategories || camUtils.getMappedRoleCategories(userInfo.roles);
     // EXUI-4758 - Return first roleCategory as the roleCategory for now, unless not present, in which case default to LEGAL_OPERATIONS
     const roleCategory = roleCategories?.length > 0 ? roleCategories[0] as RoleCategory : "LEGAL_OPERATIONS";
     const roleName = camUtils.getAMRoleName('specific', roleCategory);
