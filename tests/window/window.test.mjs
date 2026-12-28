@@ -2,7 +2,7 @@ import '@angular/compiler';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { InjectionToken, Injector } from '@angular/core';
-import { windowToken, windowProvider } from '@hmcts/rpx-xui-core-lib/browser/window';
+import { windowToken, windowProvider, WindowService } from '@hmcts/rpx-xui-core-lib/browser/window';
 
 test('window provider retains the source ReferenceError when no browser window exists', () => {
   assert.equal('window' in globalThis, false);
@@ -32,4 +32,21 @@ test('a child injector override intentionally shadows the parent window token', 
   const root=Injector.create({providers:[{provide:windowToken,useValue:parentWindow}]});
   const child=Injector.create({parent:root,providers:[{provide:windowToken,useValue:childWindow}]});t.after(()=>{child.destroy();root.destroy()});
   assert.strictEqual(root.get(windowToken),parentWindow);assert.strictEqual(child.get(windowToken),childWindow);
+});
+
+test('WindowService.clearLocalStorage clears local storage without clearing session storage', t => {
+  const hadWindow = Object.hasOwn(globalThis, 'window');
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  t.after(() => { if (hadWindow) Object.defineProperty(globalThis, 'window', previous); else delete globalThis.window; });
+  const localValues = new Map([['saved-filter', 'old'], ['saved-sort', 'ascending']]);
+  const sessionValues = new Map([['active-session', 'keep']]);
+  Object.defineProperty(globalThis, 'window', {
+    value: { localStorage: { clear: () => localValues.clear() }, sessionStorage: { clear: () => sessionValues.clear() } },
+    configurable: true,
+  });
+
+  new WindowService().clearLocalStorage();
+
+  assert.deepEqual([...localValues], []);
+  assert.deepEqual([...sessionValues], [['active-session', 'keep']]);
 });

@@ -1,6 +1,13 @@
 // Inventory: @hmcts/ccd-case-ui-toolkit 7.4.28 and source 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (513 public names).
 import type { Observable, Subscribable } from 'rxjs';
 import type { Store } from '@ngrx/store';
+import { PersonRole as FindPersonRole } from '@hmcts/rpx-xui-core-lib/ui/find-person';
+import type { FilterFieldConfig } from '@hmcts/rpx-xui-core-lib/ui/search-location';
+const compatiblePersonRoleDomains: FilterFieldConfig['domain'][] = [
+  FindPersonRole.JUDICIAL, FindPersonRole.LEGAL_OPERATIONS, FindPersonRole.ADMIN, FindPersonRole.CTSC,
+  FindPersonRole.ENFORCEMENT, FindPersonRole.ALL
+];
+void compatiblePersonRoleDomains;
 import { CurrentUserService } from '@hmcts/rpx-xui-core-lib/case/current-user';
 import type { UserDetails } from '@hmcts/rpx-xui-core-lib/case/current-user';
 import type { UserAccessType } from '@hmcts/rpx-xui-core-lib/case/models';

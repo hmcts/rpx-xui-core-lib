@@ -22,6 +22,10 @@ export class WindowService {
     window.localStorage.removeItem(key);
   }
 
+  public clearLocalStorage(): void {
+    window.localStorage.clear();
+  }
+
   public locationAssign(url: string): void {
     window.location.assign(url);
   }

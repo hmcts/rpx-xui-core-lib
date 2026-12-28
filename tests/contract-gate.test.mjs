@@ -233,7 +233,8 @@ const addedLaneNames = {
     "window provider retains the source ReferenceError when no browser window exists",
     "window provider returns the exact browser global rather than a copy",
     "both alias directions share one supplied window across root and child injectors",
-    "a child injector override intentionally shadows the parent window token"
+    "a child injector override intentionally shadows the parent window token",
+    "WindowService.clearLocalStorage clears local storage without clearing session storage"
   ],
   "cookieUnit": [
     "cookie setter preserves legacy expiry and SameSite formatting",
