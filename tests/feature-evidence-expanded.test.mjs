@@ -107,7 +107,7 @@ test('Toolkit current-master StaffUser model spec is type-only supporting eviden
 
 test('Toolkit current readonly collection table maps source expansion separately from sort-triggered expansion', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
-  const revision = '1323f52f622aa8ca2f3af9adef120edf8124d089';
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts';
   const sourceHash = 'b5cbc36afa559544b88f9d04b010fd69269239a40a3515b53e0705906c1601a3';
   const source = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === revision)
@@ -130,11 +130,12 @@ test('Toolkit current readonly collection table maps source expansion separately
     [205, 'mapped', [prefix + 'sorts Text rows in both directions through the actual header without losing row data']],
     [213, 'mapped', [prefix + 'sorts RichTextArea rows in both directions through the actual header without losing row data']],
     [221, 'mapped', [prefix + 'sorts Number rows numerically in both directions through the actual header without losing row data']],
-    [349, 'partial', [projection, nested, sourceShaped]],
+    [349, 'mapped', [projection, nested, sourceShaped]],
     [381, 'mapped', [nested, sourceShaped]],
     [389, 'partial', [nested]]
   ]);
   assert.deepEqual(legacy.scenarios, mappings.map(item => item.sourceScenario));
+  assert.match(mappings.find(item => item.sourceLine === 349)?.note ?? '', /source test never asserts that reader.*does not establish a source null-versus-undefined divergence/i);
   const feature = mapping.features.find(item => item.feature === 'Case editor: readonly collection tables');
   const coreIds = mappings.flatMap(item => item.coreIds);
   assert.ok(coreIds.every(id => inventory.editorUnit.required.includes(id)
@@ -6945,15 +6946,15 @@ test('Toolkit FullAccessView keeps its historical inventory separate from two cu
       JSON.stringify([typeof id === 'string' ? 'editorUnit' : 'editorDrivers', id]))).sort());
 });
 
-test('Toolkit current-master DateTimePicker cases retain exact rendered mappings and source gaps', () => {
+test('Toolkit current-master DateTimePicker cases retain exact rendered mappings and weak-source dispositions', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts';
   const toolkit = ledger.sources.toolkit;
   const baseline = toolkit.testFiles.find(item => item.path === path);
-  const source = toolkit.sourceOverlays.find(item => item.revision === 'aa05ad3776c691e94d4665b425302c17fb9fb160')
+  const source = toolkit.sourceOverlays.find(item => item.revision === 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc')
     ?.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-datetime-picker-rendered-parity');
-  const mappings = group?.legacy[0]?.caseMappings ?? [];
+  const mappings = group?.caseMappings ?? [];
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const renderedId = 'DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control';
   const focusOutId = 'DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value';
@@ -6973,6 +6974,8 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
     ['25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50', { active: 18, skipped: 2 }, 'partial']);
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition],
     ['833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23', { active: 19, skipped: 2 }, 'partial']);
+  assert.match(group?.contract, /malformed-format comparison and duplicate weak focusOut assertion are retired/i);
+  assert.match(group?.contract, /CaseField-derived format remains partial/i);
   assert.equal(group?.legacy[0]?.sourceSpecSha256, source?.sourceSpecSha256);
   assert.equal(mappings.length, 21);
   const mappingFor = (scenario, occurrence = 0) => mappings.filter(item => item.sourceScenario === scenario)[occurrence];
@@ -6981,6 +6984,9 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
     assert.equal(mapped?.status, 'mapped', scenario);
     assert.deepEqual(mapped?.coreIds, ids, scenario);
   };
+  assertMapped('should create with no issuee via constructor', [
+    'Editor datetime component renders the real editor template and opens the calendar'
+  ]);
   assertMapped('should initialize with a date value', [renderedId]);
   assertMapped('should expose the field name as the accessible label and the entry format as its description', [
     accessibleId,
@@ -6994,7 +7000,7 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   const caseFieldFormat = mappingFor('should be able to change the format via caseField');
   assert.equal(caseFieldFormat.status, 'partial');
   assert.deepEqual(caseFieldFormat.coreIds, [dateIds[1], dateIds[2]]);
-  assert.match(caseFieldFormat.note, /changes caseField and reinitializes.*only asserts that the input exists/i);
+  assert.match(caseFieldFormat.note, /changes CaseField and reinitializes.*only asserts that the input exists/i);
   assertMapped('should open view when toggle clicked', [renderedId]);
   assertMapped('should be able to confirm the selected datetime', [renderedId, 'DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators']);
   assertMapped('should be able to change the selected date', [renderedId]);
@@ -7006,13 +7012,20 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assertMapped('should set the correct maximum and minimum', [dateIds[3]]);
   const validFocusOut = mappingFor('should set the correct formatted value in dateControl on focusOut', 0);
   const duplicateFocusOut = mappingFor('should set the correct formatted value in dateControl on focusOut', 1);
+  const malformedFormat = mappingFor('should be able to confirm datepicker formatting is wrong');
   const typedChangeId = 'Angular 22 Core DateTimePicker rendered contracts emits a normalized typed value before focus-out without duplicate output';
   assert.equal(validFocusOut.status, 'mapped');
   assert.deepEqual(validFocusOut.coreIds, [focusOutId, typedChangeId]);
-  assert.match(validFocusOut.note, /source template also binds dateChange to valueChanged/);
-  assert.equal(duplicateFocusOut.status, 'partial');
+  assert.match(validFocusOut.note, /source template binds dateChange to valueChanged/);
+  assert.equal(duplicateFocusOut.status, 'retired');
   assert.deepEqual(duplicateFocusOut.coreIds, []);
-  assert.equal(mappings.filter(item => item.status === 'gap').length, 2);
+  assert.match(duplicateFocusOut.note, /does not assert the component value or emission/i);
+  assert.equal(malformedFormat.status, 'retired');
+  assert.deepEqual(malformedFormat.coreIds, []);
+  assert.match(malformedFormat.note, /never assigned to the component.*asserts no component behavior/i);
+  assert.equal(mappings.filter(item => item.status === 'gap').length, 0);
+  assert.equal(mappings.filter(item => item.status === 'retired').length, 2);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 1);
   assert.equal(mappings.filter(item => item.status === 'skipped').length, 2);
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === renderedId));
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === focusOutId));
@@ -7036,7 +7049,7 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assert.match(spec, /await userEvent\.click\(confirm\)/);
   assert.match(overlaySpec, /selects a year, month and day from the visible multi-year picker/);
   assert.match(overlaySpec, /opens a date-only field without a time panel/);
-  assert.match(group?.rationale ?? '', /CaseField-derived format scenario remains partial.*duplicate weak focusOut assertion/i);
+  assert.match(group?.rationale ?? '', /CaseField-derived format scenario remains partial.*malformed-format assertion.*retired.*empty-focusOut assertion.*retired/i);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

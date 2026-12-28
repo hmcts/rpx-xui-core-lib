@@ -6412,6 +6412,26 @@
                 "active": 3,
                 "skipped": 0
               }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Current Toolkit master b7d0904 has 19 active and two skipped declarations in this unchanged spec. The expanded current-source mapping corrects the mounted smoke and two weak source-local assertions; the CaseField-derived format path remains partial.",
+              "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
+              "caseInventory": {
+                "active": 19,
+                "skipped": 2
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Current Toolkit master b7d0904 has eight active assertions. Its reader list fixture contains a null at position 8, but its source test does not assert that reader; see the occurrence-level mapping for the stronger Core assertion and remaining gaps.",
+              "sourceSpecSha256": "b5cbc36afa559544b88f9d04b010fd69269239a40a3515b53e0705906c1601a3",
+              "caseInventory": {
+                "active": 8,
+                "skipped": 0
+              }
             }
           ]
         }
@@ -11961,8 +11981,8 @@
                 "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
                 "Readonly collection table public composition renders the source-shaped nested company rows through their readers and two case links"
               ],
-              "status": "partial",
-              "note": "Core now renders the source-shaped two-company fixture through 13 real field readers and checks row-specific links. Core now checks all 13 positional CaseField IDs and values through the public reader instances. The source expects null for the second row AddressLine1, whereas Core normalizes it to undefined, so exact parity remains partial.",
+              "status": "mapped",
+              "note": "Core renders the source-shaped two-company fixture through 13 real field readers and checks the source's asserted reader positions and values, including its 13-reader count. The Toolkit fixture contains null at reader position 8 but the source test never asserts that reader; Core's additional position-8 assertion observes undefined after projection and does not establish a source null-versus-undefined divergence.",
               "sourceLine": 349
             },
             {
@@ -12033,7 +12053,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Open evidence includes the source exact header count, expanded-row headers/reader order, vertical metadata, the second-row null reader value, and raw reference text.",
+        "Open evidence includes the source exact header count, expanded-row headers/reader order, vertical metadata, and raw reference text.",
         "Live consumer navigation, keyboard focus and accessibility are separate acceptance gates."
       ]
     },
@@ -56599,11 +56619,11 @@
     {
       "id": "toolkit-datetime-picker-rendered-parity",
       "family": "toolkit",
-      "contract": "Core renders DateTime and Date overlays, supports explicit open and format refresh, multi-year navigation, min/max disabling, date/seconds selection and valid focusOut normalization with dateChange output; constructor-only and malformed-format behavior remain gaps, while CaseField-derived format and duplicate weak focusOut remain partial.",
+      "contract": "Core renders DateTime and Date overlays, supports explicit open and format refresh, multi-year navigation, min/max disabling, date/seconds selection and valid focusOut normalization with dateChange output. The mounted constructor smoke is mapped; the malformed-format comparison and duplicate weak focusOut assertion are retired, while the CaseField-derived format remains partial.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit origin/master aa05ad3776c691e94d4665b425302c17fb9fb160",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit origin/master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc; this spec's bytes match the reviewed aa05ad3776c691e94d4665b425302c17fb9fb160 snapshot",
           "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
           "caseInventory": {
             "active": 19,
@@ -56638,9 +56658,11 @@
             {
               "sourceScenario": "should create with no issuee via constructor",
               "sourceLine": 88,
-              "coreIds": [],
-              "status": "gap",
-              "note": "No retained Core rendered assertion isolates constructor-only creation without rendering or interacting with the picker."
+              "coreIds": [
+                "Editor datetime component renders the real editor template and opens the calendar"
+              ],
+              "status": "mapped",
+              "note": "Toolkit calls fixture.detectChanges and tick before asserting the component exists, so this is a mounted smoke test rather than constructor-only behavior. The required Core contract mounts the real editor template and opens the calendar."
             },
             {
               "sourceScenario": "should initialize with a date value",
@@ -56800,8 +56822,8 @@
               "sourceScenario": "should be able to confirm datepicker formatting is wrong",
               "sourceLine": 593,
               "coreIds": [],
-              "status": "gap",
-              "note": "The source assertion exercises malformed-format behavior without an equivalent retained Core error contract."
+          "status": "retired",
+          "note": "The source creates a local CaseField that is never assigned to the component and compares its format string with a constant. It asserts no component behavior, so it is excluded from parity behavior credit; no malformed-format error contract is inferred."
             },
             {
               "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
@@ -56817,11 +56839,11 @@
               "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
               "sourceLine": 630,
               "coreIds": [],
-              "status": "partial",
-              "note": "This duplicate source case asserts only a separately computed invalid-date string, not the component result; it does not prove empty-input focusOut parity."
+              "status": "retired",
+              "note": "This duplicate source case asserts only that a separately computed moment('') string is Invalid date; it does not assert the component value or emission. The independent Core empty-input focusOut contract is supplemental and receives no source-case credit."
             }
           ],
-          "rationale": "Core contract references cover Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, custom format separators, a Date-only format, multi-year navigation and valid focusOut normalization. Based on the source template's dateChange binding, an additional Core contract proves valid typed output before blur; further Core contracts verify empty and invalid text waits until focusOut. Other source cases, the weak duplicate source assertion, owner acceptance and consumer acceptance remain open."
+          "rationale": "Core contract references cover the source's mounted smoke test, Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, custom format separators, a Date-only format, multi-year navigation and valid focusOut normalization. Based on the source template's dateChange binding, an additional Core contract proves valid typed output before blur; further Core contracts verify empty and invalid text waits until focusOut but receive no credit for the source's weak duplicate empty assertion. The CaseField-derived format path, owner acceptance and consumer acceptance remain open."
         }
       ],
       "core": [
@@ -56902,11 +56924,11 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reference",
-      "rationale": "Core tests cover current Toolkit source for accessible name/format description, explicit picker open, focus/open refresh, date-only and DateTime selection, inclusive min/max, year/month navigation, Monday-first headings, seconds and custom formatting. The CaseField-derived format scenario remains partial: Toolkit only checks that an input exists after reinitialization, while Core refresh tests mutate the host format directly. constructor-only creation and malformed-format handling remain gaps. The duplicate weak focusOut assertion and two source xit cases are not overclaimed.",
+      "rationale": "Core tests cover current Toolkit source for mounted picker creation, accessible name/format description, explicit picker open, focus/open refresh, date-only and DateTime selection, inclusive min/max, year/month navigation, Monday-first headings, seconds and custom formatting. The CaseField-derived format scenario remains partial: Toolkit only checks that an input exists after reinitialization, while Core refresh tests mutate the host format directly. The malformed-format assertion compares a local, unassigned CaseField format with a constant and is retired as a component behavior requirement. The duplicate empty-focusOut assertion is source-local and retired from behavior parity; Core's independent empty-input contract receives no source-case credit. The two source xit cases stay skipped.",
       "evidence": [
         "tests/editor/datetime-editor.spec.ts",
         "tests/contracts.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/aa05ad3776c691e94d4665b425302c17fb9fb160/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts"
       ],
       "owner": {
         "role": "Toolkit DateTimePicker maintainer and SDET",
@@ -56915,18 +56937,17 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Constructor-only creation without a rendered host remains untested as a distinct Core contract.",
-        "Malformed-format source behavior remains a gap.",
-        "The duplicate empty-focusOut source assertion remains weak because it does not assert the component result.",
         "The CaseField-derived format source scenario weakly asserts only input existence after reinitialization; Core refresh contracts mutate the host format directly and do not establish this path."
       ],
       "caseMappings": [
         {
           "sourceScenario": "should create with no issuee via constructor",
           "sourceLine": 88,
-          "coreIds": [],
-          "status": "gap",
-          "note": "No retained Core assertion isolates constructor-only creation without rendering or interacting with the picker."
+          "coreIds": [
+            "Editor datetime component renders the real editor template and opens the calendar"
+          ],
+          "status": "mapped",
+          "note": "Toolkit calls fixture.detectChanges and tick before asserting the component exists, so this is a mounted smoke test rather than constructor-only behavior. The required Core contract mounts the real editor template and opens the calendar."
         },
         {
           "sourceScenario": "should initialize with a date value",
@@ -56992,8 +57013,8 @@
             "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
             "DateTimePicker rendered migration contracts applies the current date format when the picker opens"
           ],
-          "status": "mapped",
-          "note": "The Core host changes the current field format after initialization and verifies both focus and picker-open update paths."
+          "status": "partial",
+          "note": "Toolkit changes CaseField and reinitializes, but only asserts that the input exists. Core refresh contracts change the host's current format after initialization; they do not prove the CaseField-derived format path."
         },
         {
           "sourceScenario": "should be able to confirm the selected datetime",
@@ -57086,8 +57107,8 @@
           "sourceScenario": "should be able to confirm datepicker formatting is wrong",
           "sourceLine": 593,
           "coreIds": [],
-          "status": "gap",
-          "note": "The source assertion exercises malformed formatting behavior without an equivalent retained Core error contract."
+          "status": "retired",
+          "note": "The source creates a local CaseField that is never assigned to the component and compares its format string with a constant. It asserts no component behavior, so it is excluded from parity behavior credit; no malformed-format error contract is inferred."
         },
         {
           "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
@@ -57103,8 +57124,8 @@
           "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
           "sourceLine": 630,
           "coreIds": [],
-          "status": "partial",
-          "note": "This duplicate source case asserts only a separately computed invalid-date string, not the component result; it does not prove empty-input focusOut parity."
+          "status": "retired",
+          "note": "This duplicate source case asserts only that a separately computed moment('') string is Invalid date; it does not assert the component value or emission. The independent Core empty-input focusOut contract is supplemental and receives no source-case credit."
         }
       ]
     },
