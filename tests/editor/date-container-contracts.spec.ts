@@ -9,10 +9,11 @@ import { DateInputComponent, DateInputModule } from '@hmcts/rpx-xui-core-lib/cas
 import { CaseFieldService, DatetimePickerComponent, DatetimePickerModule, PaletteUtilsModule, WriteDateContainerFieldComponent, WriteDateFieldComponent } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { FieldTypeSanitiser, FormValueService, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationPipeModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
+import { MAT_DATE_FORMATS } from '@angular/material/core';
 import { CUSTOM_MOMENT_FORMATS } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-shared';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 export const registered = true;
 
@@ -148,12 +149,15 @@ describe('Date container public composition', () => {
 
   it('Datetime picker gives each calendar day a readable accessible label', async () => {
     const { fixture } = await mount('DateTime', 'DD/MM/YYYY HH:mm');
-    const picker = fixture.debugElement.query(By.directive(DatetimePickerComponent));
-    const dateAdapter = picker.injector.get(DateAdapter);
-    const date = dateAdapter.createDate(2026, 11, 15);
+    const opener = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#eventDate-picker-opener')!;
+    await userEvent.click(opener);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
-    expect(dateAdapter.format(date, CUSTOM_MOMENT_FORMATS.display.dateA11yLabel))
-      .toBe('Tuesday, December 15, 2026');
+    const dayCell = Array.from(document.querySelectorAll<HTMLElement>('.cdk-overlay-pane .mat-calendar-body-cell'))
+      .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === '6');
+    expect(dayCell?.getAttribute('aria-label')).toBe('Monday, May 6, 2024');
   });
 
   it('Datetime picker translates its input accessible name instead of exposing a pipe expression', async () => {
