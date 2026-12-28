@@ -13,6 +13,7 @@ import { MAT_DATE_FORMATS } from '@angular/material/core';
 import { CUSTOM_MOMENT_FORMATS } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-shared';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 export const registered = true;
 
@@ -144,6 +145,19 @@ describe('Date container public composition', () => {
     expect(formats.display).not.toBe(CUSTOM_MOMENT_FORMATS.display);
     expect(CUSTOM_MOMENT_FORMATS.parse.dateInput).toBe('DD-MM-YYYY HH:mm:ss');
     expect(CUSTOM_MOMENT_FORMATS.display.dateInput).toBe('DD-MM-YYYY HH:mm:ss');
+  });
+
+  it('Datetime picker gives each calendar day a readable accessible label', async () => {
+    const { fixture } = await mount('DateTime', 'DD/MM/YYYY HH:mm');
+    const opener = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#eventDate-picker-opener')!;
+    await userEvent.click(opener);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const dayCell = Array.from(document.querySelectorAll<HTMLElement>('.cdk-overlay-pane .mat-calendar-body-cell'))
+      .find(cell => cell.querySelector('.mat-calendar-body-cell-content')?.textContent?.trim() === '6');
+    expect(dayCell?.getAttribute('aria-label')).toBe('Monday, May 6, 2024');
   });
 
   it('Datetime picker translates its input accessible name instead of exposing a pipe expression', async () => {
