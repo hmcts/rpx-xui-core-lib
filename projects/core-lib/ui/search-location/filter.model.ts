@@ -1,5 +1,5 @@
 import type { BookingCheckType } from '@hmcts/rpx-xui-core-lib/reference/locations';
-import type { PersonRole } from './person-role';
+import type { PersonRoleValue } from './person-role';
 
 export type FilterFieldType = 'group-title' | 'checkbox' | 'radio' | 'select' | 'find-person' | 'find-location' | 'find-work-type' | 'checkbox-large' | 'find-service' | 'text-input' | 'email-input' | 'group-select' | 'nested-checkbox' | 'find-task-name';
 
@@ -42,7 +42,7 @@ export interface FilterFieldConfig {
   domainField?: string;
   disable?: boolean;
   disabledText?: string;
-  domain?: PersonRole;
+  domain?: PersonRoleValue;
   title?: string;
   titleClasses?: string;
   titleHint?: string;
