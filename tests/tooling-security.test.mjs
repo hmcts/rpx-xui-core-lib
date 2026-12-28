@@ -34,26 +34,26 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.deepEqual(manifest.resolutions, {
     'prosemirror-history': '1.5.3',
     'prosemirror-model': '1.26.0',
-    tar: 'npm:tar@8.2.0',
+    tar: 'npm:tar@8.2.2',
     'cross-spawn': '7.1.2',
     'semver@npm:7.7.2': 'npm:7.8.6',
     'vite@npm:7.3.7': 'npm:vite@7.3.8',
     'engine.io-client@npm:6.6.8/ws': '8.23.4',
     '@vitest/browser@npm:4.1.12/ws': '8.23.4',
-    'eslint@npm:10.17.0/minimatch': '11.0.22',
-    '@eslint/config-array@npm:0.23.7/minimatch': '11.0.22',
-    '@typescript-eslint/typescript-estree@npm:8.77.0/minimatch': '11.0.22',
+    'eslint@npm:10.17.0/minimatch': '11.0.28',
+    '@eslint/config-array@npm:0.23.7/minimatch': '11.0.28',
+    '@typescript-eslint/typescript-estree@npm:8.77.0/minimatch': '11.0.28',
     'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.2',
     '@hmcts/media-viewer@npm:4.2.50-upgrade-angular-22.0': 'patch:@hmcts/media-viewer@npm%3A4.2.50-upgrade-angular-22.0#~/.yarn/patches/hmcts-media-viewer-4.2.50-angular22-pdf-worker.patch',
     'glob@npm:^7.1.3': '14.0.9',
     'glob@npm:^7.1.4': '14.0.9',
     'glob@npm:^7.2.3': '14.0.9',
-    'glob@npm:14.0.9/minimatch': '11.0.22',
+    'glob@npm:14.0.9/minimatch': '11.0.28',
     '@jest/reporters@npm:30.5.2/glob': '14.0.9',
     'jest-config@npm:30.5.2/glob': '14.0.9',
     'jest-runtime@npm:30.5.2/glob': '14.0.9',
     'test-exclude@npm:7.0.2/glob': '14.0.9',
-    'test-exclude@npm:7.0.2/minimatch': '11.0.22',
+    'test-exclude@npm:7.0.2/minimatch': '11.0.28',
     'jest-config@npm:30.5.2/deepmerge': 'npm:@shivammathur/deepmerge@4.3.2',
     'exceljs@npm:4.4.0/uuid': '11.1.1',
     'exceljs@npm:4.4.0/unzipper': '0.12.5',
@@ -80,7 +80,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.equal(require('ngx-markdown/package.json').version, '22.1.1');
   assert.equal(require('marked/package.json').version, '18.4.4');
   for (const parent of [angularBuild, cli]) assert.equal(parent('semver/package.json').version, '7.8.6');
-  for (const parent of [eslint, configArray, estree]) assert.equal(parent('minimatch/package.json').version, '11.0.22');
+  for (const parent of [eslint, configArray, estree]) assert.equal(parent('minimatch/package.json').version, '11.0.28');
   const htmlParser = createRequire(require.resolve('node-html-parser'));
   assert.equal(require('../node_modules/node-html-parser/package.json').version, '9.0.23');
   assert.equal(require('../node_modules/domutils/package.json').version, '4.1.2');
@@ -109,12 +109,12 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   }
   assert.equal(require('katex/package.json').version, '0.18.11');
   assert.equal(manifest.devDependencies['marked-katex-extension'], '5.1.13');
-  assert.equal(require('tar/package.json').version, '8.2.0');
+  assert.equal(require('tar/package.json').version, '8.2.2');
   assert.equal(createRequire(nodeWorkspace.resolve('jest-config'))('glob/package.json').version, '14.0.9');
   for (const parent of ['@jest/reporters', 'jest-config', 'jest-runtime', 'test-exclude']) {
     assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '14.0.9');
   }
-  assert.equal(createRequire(nodeWorkspace.resolve('test-exclude'))('minimatch/package.json').version, '11.0.22');
+  assert.equal(createRequire(nodeWorkspace.resolve('test-exclude'))('minimatch/package.json').version, '11.0.28');
   const patchedMerge = createRequire(nodeWorkspace.resolve('jest-config'))('deepmerge/package.json');
   assert.equal(patchedMerge.name, '@shivammathur/deepmerge');
   assert.equal(patchedMerge.version, '4.3.2');
@@ -124,7 +124,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   ];
   for (const parent of legacyGlobConsumers) {
     assert.equal(parent('glob/package.json').version, '14.0.9');
-    assert.equal(parent('minimatch/package.json').version, '11.0.22');
+    assert.equal(parent('minimatch/package.json').version, '11.0.28');
   }
 });
 
