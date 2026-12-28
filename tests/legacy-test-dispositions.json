@@ -10191,7 +10191,7 @@
                 "L1 service messages preserve safe bilingual markup and strip unsafe markup"
               ],
               "status": "mapped",
-              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+              "note": "The Chromium contract checks English and Welsh strong markup in the rendered headings, then verifies that script and event-handler markup is removed."
             },
             {
               "sourceScenario": "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",

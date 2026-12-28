@@ -1135,6 +1135,10 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   assert.equal(display?.legacy[0].caseMappings.length, 13);
   assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 13);
   assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'partial').length, 0);
+  const bilingualScenario = display?.legacy[0].caseMappings.find(item => item.sourceScenario === 'L1 service messages preserve safe bilingual markup and strip unsafe markup');
+  const bilingualSpec = readFileSync(new URL('./browser/service-messages/service-messages.spec.mjs', import.meta.url), 'utf8');
+  assert.ok(bilingualScenario?.note.includes('English and Welsh strong markup'));
+  assert.match(bilingualSpec, /messages\.nth\(0\)\.locator\('h2'\)\.nth\(1\)\.locator\('strong'\)\)\.toHaveText\('gwaith cynnal a chadw'\)/);
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
   assert.equal(session.legacy[0].caseMappings.length, 7);
   assert.ok(session.legacy[0].caseMappings.every(item => item.status === 'mapped'));
