@@ -14,6 +14,12 @@ import semver from 'semver';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixtures = join(root, 'tests/fixtures/compatibility');
 const json = async (name) => JSON.parse(await readFile(join(fixtures, name), 'utf8'));
+export const legacyLibraryPackages = Object.freeze([
+  '@hmcts/rpx-xui-common-lib',
+  '@hmcts/ccd-case-ui-toolkit',
+  'rpx-xui-translation',
+  '@hmcts/rpx-xui-node-lib',
+]);
 
 export function validateManifest(manifest, ledger) {
   assert.equal(manifest.name, '@hmcts/rpx-xui-core-lib');
@@ -84,14 +90,18 @@ export function newPeerDiagnostics(candidateOutput, baselineOutput) {
   });
 }
 
-export function hostDependencies(_manifest, profile, peerProviders = {}) {
+export function hostDependencies(_manifest, profile, peerProviders = {}, { removeLegacyLibraries = false } = {}) {
   const hasLockedMarkedProvider = Boolean(profile.locked_peer_versions?.marked);
-  return {
+  const dependencies = {
     ...(hasLockedMarkedProvider ? peerProviders : {}),
     ...profile.actual_requirements,
     ...profile.locked_peer_versions,
     ...profile.locked_toolchain
   };
+  if (removeLegacyLibraries) {
+    for (const name of legacyLibraryPackages) delete dependencies[name];
+  }
+  return dependencies;
 }
 
 const angular22ProfileIds = ['core-angular22', 'mc-api-standalone', 'rpx-xui-approve-org', 'rpx-xui-manage-organisations', 'rpx-xui-webapp'];
@@ -242,12 +252,32 @@ export function hostInstallSettings(profile, cacheFolder, globalFolder) {
   return { ...profile.install_settings, nodeLinker: 'node-modules', enableGlobalCache: false, cacheFolder, globalFolder, enableTelemetry: false };
 }
 
-export function hostManifest(manifest, profile, peerProviders = {}, includeCandidate = true) {
+export function hostManifest(manifest, profile, peerProviders = {}, includeCandidate = true, options = {}) {
   return {
     name: `compatibility-${profile.id}`, version: '0.0.0', private: true, type: 'module', packageManager: `yarn@${profile.manager}`,
-    dependencies: { ...hostDependencies(manifest, profile, peerProviders), ...(includeCandidate ? { '@hmcts/rpx-xui-core-lib': 'file:./prospective.tgz' } : {}) },
+    dependencies: { ...hostDependencies(manifest, profile, peerProviders, options), ...(includeCandidate ? { '@hmcts/rpx-xui-core-lib': 'file:./prospective.tgz' } : {}) },
     ...(Object.keys(profile.host_resolutions ?? {}).length ? { resolutions: profile.host_resolutions } : {}),
   };
+}
+
+export function validateReplacementArtifact(manifest) {
+  for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+    assert.ok(manifest[field] === undefined || (manifest[field] && typeof manifest[field] === 'object' && !Array.isArray(manifest[field])),
+      `Core replacement artifact ${field} must be a package map`);
+  }
+  for (const field of ['bundledDependencies', 'bundleDependencies']) {
+    assert.ok(manifest[field] === undefined || (Array.isArray(manifest[field]) && manifest[field].every(name => typeof name === 'string')),
+      `Core replacement artifact ${field} must be an array of package names`);
+  }
+  const declaredPackages = new Set([
+    ...Object.keys(manifest.dependencies ?? {}),
+    ...Object.keys(manifest.optionalDependencies ?? {}),
+    ...Object.keys(manifest.peerDependencies ?? {}),
+    ...(manifest.bundledDependencies ?? []),
+    ...(manifest.bundleDependencies ?? []),
+  ]);
+  const retainedLegacyPackages = legacyLibraryPackages.filter(name => declaredPackages.has(name));
+  assert.deepEqual(retainedLegacyPackages, [], 'Core replacement artifact must not depend on or peer-require the legacy libraries');
 }
 
 export function validateDecisions(decisions, expected) {
@@ -334,19 +364,30 @@ export function checkMatrixReport(report) {
     assert.ok(profile.baselineNativeStatus === 0 && profile.baselineImmutableNativeStatus === 0, `${profile.id} no-Core baseline install failed`);
     assert.ok(profile.nativeStatus === 0 && profile.immutableNativeStatus === 0 && profile.cleanInstall && profile.immutableInstall, `${profile.id} native peer/install acceptance failed`);
     assert.deepEqual(profile.newPeerDiagnostics, [], `${profile.id} adds peer diagnostics absent from its no-Core baseline`);
-    assert.equal(profile.translationIdentityRequired, profile.id !== 'mc-api-standalone', `${profile.id} must declare whether translation identity applies`);
+    const identityRequired = report.artifactMode === 'replacement' ? false : profile.id !== 'mc-api-standalone';
+    assert.equal(profile.translationIdentityRequired, identityRequired, `${profile.id} must declare whether translation identity applies`);
     if (profile.translationIdentityRequired) assert.equal(profile.identity, true, `${profile.id} canonical identity probe failed or skipped`);
     else assert.equal(profile.identity, null, `${profile.id} has an unexpected translation identity result`);
+    if (report.artifactMode === 'replacement') {
+      assert.match(report.scope, /synthetic replacement dependency graph from frozen host snapshots/i, 'Replacement report must identify its synthetic scope');
+      assert.match(report.scope, /live PR head\/base, app source build and runtime\/provider cutover are unverified/i, 'Replacement report must state that app and provider cutover are unverified');
+      assert.ok(Array.isArray(profile.legacyPackagesInBaseline), `${profile.id} replacement report must record its baseline legacy packages`);
+      assert.deepEqual(profile.legacyPackagesRemoved, profile.legacyPackagesInBaseline, `${profile.id} removed-package report must match the baseline declarations`);
+      assert.deepEqual(profile.legacyPackagesStillPresent, [], `${profile.id} retains a legacy implementation package in its replacement manifest`);
+      assert.equal(profile.corePackagePresent, true, `${profile.id} replacement manifest must include Core`);
+      assert.equal(profile.translationIdentityStatus, 'not-run; prove imports and provider identity in the real app branch', `${profile.id} replacement must not imply app identity proof`);
+    }
   }
 }
 
 export function matrixArtifactManifest(built, prospective, mode) {
-  assert.ok(['current', 'prospective'].includes(mode), 'Unknown artifact mode');
-  return mode === 'current' ? { ...built } : { ...built, ...prospective };
+  assert.ok(['current', 'prospective', 'replacement'].includes(mode), 'Unknown artifact mode');
+  return mode === 'prospective' ? { ...built, ...prospective } : { ...built };
 }
 
 async function runMatrix(mode, candidatePath, approvalsPath) {
-  const output = join(root, mode === 'current' ? 'test-results/compatibility-current' : 'test-results/compatibility');
+  const outputName = mode === 'prospective' ? 'compatibility' : `compatibility-${mode}`;
+  const output = join(root, `test-results/${outputName}`);
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
   const requiredNodeVersion = (await readFile(join(root, '.nvmrc'), 'utf8')).trim();
@@ -371,7 +412,12 @@ async function runMatrix(mode, candidatePath, approvalsPath) {
   const env = { ...process.env, PATH: `${dirname(process.execPath)}:${process.env.PATH}` };
   for (const name of Object.keys(env)) if (name === 'NODE_PATH' || name === 'NODE_OPTIONS' || name.startsWith('YARN_')) delete env[name];
   env.YARN_IGNORE_PATH = '1';
-  const report = { schemaVersion: 1, status: 'running', artifactMode: mode, scope: mode === 'current' ? 'Current built package graph; not full migrated runtime or application adoption' : 'Prospective full graph on current real core bytes; not full migrated runtime or application adoption', scratch, candidateSourceSha: '', candidateWorktreeClean: false, artifactSha256: '', approvalsSha256: null, profiles: [], unresolvedDecisions: decisions };
+  const scopes = {
+    current: 'Current Core package added to frozen host dependency projections; not full migrated runtime or application adoption',
+    prospective: 'Prospective Core package added to frozen host dependency projections; not full migrated runtime or application adoption',
+    replacement: 'Synthetic replacement dependency graph from frozen host snapshots removes declared legacy library requirements and adds current Core bytes; live PR head/base, app source build and runtime/provider cutover are unverified',
+  };
+  const report = { schemaVersion: 1, status: 'running', artifactMode: mode, scope: scopes[mode], scratch, candidateSourceSha: '', candidateWorktreeClean: false, artifactSha256: '', approvalsSha256: null, profiles: [], unresolvedDecisions: decisions };
   async function command(name, args, cwd) {
     const result = spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8', timeout: 6 * 60_000 });
     await writeFile(join(output, `${name}.log`), `${result.stdout ?? ''}${result.stderr ?? ''}${result.error?.message ?? ''}`);
@@ -401,6 +447,7 @@ async function runMatrix(mode, candidatePath, approvalsPath) {
       assert.equal(packed.status, 0, 'Prospective artifact pack failed');
       candidateBytes = await readFile(candidate);
     }
+    if (mode === 'replacement') validateReplacementArtifact(artifactManifest);
     // Every host receives the same bytes, even if the source path changes during the matrix.
     report.artifactSha256 = createHash('sha256').update(candidateBytes).digest('hex');
     const source = spawnSync('/usr/bin/git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' });
@@ -449,7 +496,7 @@ async function runMatrix(mode, candidatePath, approvalsPath) {
         await cp(join(baselineCwd, 'package.json'), join(output, `${profile.id}-baseline-package.json`));
         if (await readFile(join(baselineCwd, 'yarn.lock')).then(() => true, () => false)) await cp(join(baselineCwd, 'yarn.lock'), join(output, `${profile.id}-baseline-yarn.lock`));
 
-        await writeFile(join(cwd, 'package.json'), `${JSON.stringify(hostManifest(artifactManifest, profile, peerProviders), null, 2)}\n`);
+        await writeFile(join(cwd, 'package.json'), `${JSON.stringify(hostManifest(artifactManifest, profile, peerProviders, true, { removeLegacyLibraries: mode === 'replacement' }), null, 2)}\n`);
         await writeFile(join(cwd, '.yarnrc.yml'), yarnrc);
         await writeFile(join(cwd, 'prospective.tgz'), candidateBytes);
         if (hostLock) await writeFile(join(cwd, 'yarn.lock'), hostLock);
@@ -460,7 +507,16 @@ async function runMatrix(mode, candidatePath, approvalsPath) {
       }
       const started = Date.now();
       const installed = await command(`${profile.id}-install`, scratchInstallCommands(manager).initial, cwd);
-      const translationIdentityRequired = profile.id !== 'mc-api-standalone';
+      const translationIdentityRequired = mode === 'replacement' ? false : profile.id !== 'mc-api-standalone';
+      const baselineHost = hostManifest(artifactManifest, profile, peerProviders, false);
+      const candidateHost = hostManifest(artifactManifest, profile, peerProviders, true, { removeLegacyLibraries: mode === 'replacement' });
+      const legacyPackagesInBaseline = mode === 'replacement' ? legacyLibraryPackages.filter(name => name in baselineHost.dependencies) : [];
+      const legacyPackagesRemoved = mode === 'replacement' ? legacyLibraryPackages.filter(name => name in baselineHost.dependencies && !(name in candidateHost.dependencies)) : [];
+      const legacyPackagesStillPresent = mode === 'replacement' ? legacyLibraryPackages.filter(name => name in candidateHost.dependencies) : [];
+      if (mode === 'replacement') {
+        assert.deepEqual(legacyPackagesStillPresent, [], `${profile.id} replacement manifest retains legacy libraries`);
+        assert.ok('@hmcts/rpx-xui-core-lib' in candidateHost.dependencies, `${profile.id} replacement manifest must include Core`);
+      }
       const row = {
         id: profile.id,
         manager: profile.manager,
@@ -485,6 +541,11 @@ async function runMatrix(mode, candidatePath, approvalsPath) {
         immutableInstall: false,
         translationIdentityRequired,
         identity: translationIdentityRequired ? false : null,
+        translationIdentityStatus: mode === 'replacement' ? 'not-run; prove imports and provider identity in the real app branch' : translationIdentityRequired ? 'pending synthetic probe' : 'not applicable to MC API install projection',
+        corePackagePresent: mode === 'replacement' ? '@hmcts/rpx-xui-core-lib' in candidateHost.dependencies : null,
+        legacyPackagesInBaseline,
+        legacyPackagesRemoved,
+        legacyPackagesStillPresent,
         issues: [],
       };
       if (baseline.status !== 0 || baselineImmutable.status !== 0) row.issues.push('No-Core source-host baseline did not install immutably');
@@ -527,6 +588,7 @@ async function runMatrix(mode, candidatePath, approvalsPath) {
             await cp(translationProbe, join(cwd, 'translation-identity.mjs'));
             const identity = await command(`${profile.id}-identity`, ['translation-identity.mjs'], cwd);
             row.identity = identity.status === 0;
+            row.translationIdentityStatus = identity.status === 0 ? 'passed synthetic legacy/core facade identity probe' : 'failed synthetic legacy/core facade identity probe';
             if (!row.identity) row.issues.push(`Published legacy/core import or identity probe failed; inspect ${profile.id}-identity.log before accepting a registry counterpart or direct cutover`);
           }
         }
@@ -551,13 +613,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const args = process.argv.slice(2);
   const [mode, candidateFlag, candidate, approvalsFlag, approvals] = args;
   const validPath = value => value?.trim() && !value.startsWith('--');
-  const current = mode === '--current' && (args.length === 1 || (candidateFlag === '--candidate' && validPath(candidate)
+  const artifactMode = mode === '--current' ? 'current' : mode === '--replacement' ? 'replacement' : null;
+  const current = artifactMode && (args.length === 1 || (candidateFlag === '--candidate' && validPath(candidate)
     && (args.length === 3 || (args.length === 5 && approvalsFlag === '--approvals' && validPath(approvals)))));
   if (args.length && !current) {
-    console.error('Usage: check-compatibility.mjs [--current [--candidate ARCHIVE.tgz [--approvals FILE.json]]]');
+    console.error('Usage: check-compatibility.mjs [--current|--replacement [--candidate ARCHIVE.tgz [--approvals FILE.json]]]');
     process.exitCode = 1;
   } else {
-    try { await runMatrix(current ? 'current' : 'prospective', candidate, approvals); }
+    try { await runMatrix(artifactMode ?? 'prospective', candidate, approvals); }
     catch (error) { console.error(error); process.exitCode = 1; }
   }
 }
