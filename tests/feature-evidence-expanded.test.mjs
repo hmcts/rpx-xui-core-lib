@@ -6980,12 +6980,14 @@ test('Toolkit rich-text Word normalization contracts map pinned source cases and
     id: 'Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition'
   });
   const standaloneId = 'Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders';
+  const pastedStandaloneId = 'Rich text editor migrated behavior normalises standalone lowercase Markdown references on paste while preserving legal placeholders';
   const mountedReferenceId = 'Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor';
   assert.deepEqual(group?.core[ids.length + 2], { lane: 'editorUnit', id: standaloneId });
-  assert.deepEqual(group?.core[ids.length + 3], { lane: 'editorUnit', id: mountedReferenceId });
+  assert.deepEqual(group?.core[ids.length + 3], { lane: 'editorUnit', id: pastedStandaloneId });
+  assert.deepEqual(group?.core[ids.length + 4], { lane: 'editorUnit', id: mountedReferenceId });
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.status, item.coreIds]), [
     ...ids.map(id => ['mapped', [id]]),
-    ['mapped', [standaloneId, mountedReferenceId]]
+    ['mapped', [standaloneId, pastedStandaloneId, mountedReferenceId]]
   ]);
   const initialId = 'Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis';
   const initialGroup = ledger.groups.find(item => item.id === 'toolkit-rich-text-value-normalization-and-safety');

@@ -1904,7 +1904,8 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
 
     return value
       .replace(/!?\[([^\]]{0,500})\]\(((?:https?:\/\/|mailto:|\/|#)[^)\s]{1,500})\)/gi,
-        (_match: string, text: string, url: string) => text || url);
+        (_match: string, text: string, url: string) => text || url)
+      .replace(/^\[([a-z]{1,100})\]\[[a-z]{1,100}\]$/, '$1');
   }
 
   private normalisePlainTextPaste(value: string): string {
