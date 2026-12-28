@@ -9,7 +9,7 @@ import { DateInputComponent, DateInputModule } from '@hmcts/rpx-xui-core-lib/cas
 import { CaseFieldService, DatetimePickerComponent, DatetimePickerModule, PaletteUtilsModule, WriteDateContainerFieldComponent, WriteDateFieldComponent } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { FieldTypeSanitiser, FormValueService, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationPipeModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { MAT_DATE_FORMATS } from '@angular/material/core';
+import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
 import { CUSTOM_MOMENT_FORMATS } from '@hmcts/rpx-xui-core-lib/case/datetime-picker-shared';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -144,6 +144,16 @@ describe('Date container public composition', () => {
     expect(formats.display).not.toBe(CUSTOM_MOMENT_FORMATS.display);
     expect(CUSTOM_MOMENT_FORMATS.parse.dateInput).toBe('DD-MM-YYYY HH:mm:ss');
     expect(CUSTOM_MOMENT_FORMATS.display.dateInput).toBe('DD-MM-YYYY HH:mm:ss');
+  });
+
+  it('Datetime picker gives each calendar day a readable accessible label', async () => {
+    const { fixture } = await mount('DateTime', 'DD/MM/YYYY HH:mm');
+    const picker = fixture.debugElement.query(By.directive(DatetimePickerComponent));
+    const dateAdapter = picker.injector.get(DateAdapter);
+    const date = dateAdapter.createDate(2026, 11, 15);
+
+    expect(dateAdapter.format(date, CUSTOM_MOMENT_FORMATS.display.dateA11yLabel))
+      .toBe('Tuesday, December 15, 2026');
   });
 
   it('Datetime picker translates its input accessible name instead of exposing a pipe expression', async () => {

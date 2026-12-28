@@ -7159,6 +7159,7 @@
           "Date container public composition dispatches a formatted DateTime to the real picker without replacing the owning controls",
           "Date container public composition Datetime picker owns an isolated date-format object for each component",
           "Date container public composition Datetime picker translates its input accessible name instead of exposing a pipe expression",
+          "Date container public composition Datetime picker gives each calendar day a readable accessible label",
           "Date container public composition Datetime picker cancels its deferred formatting and status subscription on destroy"
         ]
       }
