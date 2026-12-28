@@ -66,15 +66,17 @@ describe('SessionStorageGuard', () => {
     }
   });
 
-  it('uses the configured error route and logger for JSON null', () => {
-    const storage = { getItem: vi.fn().mockReturnValue('null') };
-    const router = { navigate: vi.fn() };
-    const errorLogger = vi.fn();
-    const guard = new SessionStorageGuard(storage as never, router as never, '/signed-out', errorLogger);
+  it('uses the configured error route and logger for null, arrays and primitive JSON', () => {
+    for (const userDetails of ['null', '[]', '["user-1"]', '"text"', '0', 'false']) {
+      const storage = { getItem: vi.fn().mockReturnValue(userDetails) };
+      const router = { navigate: vi.fn() };
+      const errorLogger = vi.fn();
+      const guard = new SessionStorageGuard(storage as never, router as never, '/signed-out', errorLogger);
 
-    expect(guard.canActivate()).toBe(false);
-    expect(router.navigate).toHaveBeenCalledWith(['/signed-out']);
-    expect(errorLogger).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid userDetails in session storage' }));
+      expect(guard.canActivate()).toBe(false);
+      expect(router.navigate).toHaveBeenCalledWith(['/signed-out']);
+      expect(errorLogger).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid userDetails in session storage' }));
+    }
   });
 
   it('uses the configured error route and logger for malformed JSON', () => {
