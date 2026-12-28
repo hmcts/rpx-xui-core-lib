@@ -2427,6 +2427,7 @@
   "Rich text editor migrated behavior preserves adjacent bracketed placeholders when normalising editor values",
   "Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition",
   "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders",
+  "Rich text editor migrated behavior normalises standalone lowercase Markdown references on paste while preserving legal placeholders",
   "Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor",
   "Rich text editor migrated behavior keeps the rendered editor in sync when editor-originated values are sanitised",
   "Rich text editor migrated behavior does not flag ordinary legal placeholders as unsafe markup",
