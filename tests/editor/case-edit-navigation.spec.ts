@@ -391,18 +391,22 @@ describe('Case edit task completion delivery contract', () => {
 
     component.onEventCanBeCompleted({ eventTrigger, eventCanBeCompleted: true, caseDetails, form, submit } as never);
 
-    return { component, sessionStorageService, workAllocationService, submitted, abstractConfig };
+    return { component, sessionStorageService, workAllocationService, submitted, abstractConfig, submit };
   }
 
   it('skips completion and clears context when the session task belongs to a different case', () => {
-    const { sessionStorageService, workAllocationService, submitted } = submitEvent(
+    const { sessionStorageService, workAllocationService, submitted, abstractConfig, submit } = submitEvent(
       { id: 'task-1', case_id: 'case-other' }, true, 'true'
     );
 
+    expect(submit).toHaveBeenCalledOnce();
     expect(workAllocationService.assignAndCompleteTask).not.toHaveBeenCalled();
     expect(workAllocationService.completeTask).not.toHaveBeenCalled();
     expect(sessionStorageService.removeItem).toHaveBeenCalledWith(CaseEditComponent.CLIENT_CONTEXT);
     expect(submitted).toHaveBeenCalledOnce();
+    expect(abstractConfig.logMessage).toHaveBeenCalledWith(
+      'postCompleteTaskIfRequired: task in session storage with taskId task-1 has caseId: case-other which does not match case details case id case-1, NOT completing task and clearing client context'
+    );
   });
 
   it('assigns and completes a matching task when reassignment is required', () => {

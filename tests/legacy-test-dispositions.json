@@ -2230,7 +2230,7 @@
             "active": 63,
             "skipped": 0
           },
-          "rationale": "Twenty-four active scenarios across task matching, submission outcomes, dynamic-list submission, navigation and hidden-field purging are cross-referenced to Core tests. The remaining 39 active cases are unassessed; this file-level status means partial reference, not complete suite parity."
+          "rationale": "Twenty-six active scenarios across task matching, submission outcomes, dynamic-list submission, navigation and hidden-field purging are cross-referenced to Core tests. The remaining 37 active cases are unassessed; this file-level status means partial reference, not complete suite parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -4418,7 +4418,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
           "disposition": "partial",
-          "rationale": "All 31 active assertions are cross-referenced at Toolkit pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a. Core now has rendered NEW_QUERY, RESPOND and FOLLOWUP summaries plus required-name/body form-validity checks; several field-resolution assertions remain partial or map through related query components.",
+          "rationale": "All 31 active assertions are cross-referenced at Toolkit pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (source SHA 0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621). Current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc has the same test assertions but changed attachment URL fixture literals (source SHA a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97); each new case mapping records its exact source revision/hash. Core now has rendered NEW_QUERY, RESPOND and FOLLOWUP summaries plus required-name/body form-validity checks; several field-resolution assertions remain partial or map through related query components.",
           "sourceSpecSha256": "0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621",
           "caseInventory": {
             "active": 31,
@@ -24949,7 +24949,7 @@
     {
       "id": "toolkit-case-edit-basic-navigation",
       "family": "toolkit",
-      "contract": "The public CaseEdit wizard methods report previous-page availability, navigate to the first or selected page and emit cancellation through the existing output.",
+      "contract": "The public CaseEdit wizard methods report previous-page availability, navigate to the first or selected page, prevent direct submit-page entry before a multi-page journey, and emit cancellation through the existing output.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
@@ -24963,7 +24963,8 @@
             "should return true for hasPrevious",
             "should navigate to first page when first is called",
             "should navigate to the page when navigateToPage is called",
-            "should emit cancel event when cancel is called"
+            "should emit cancel event when cancel is called",
+            "should redirect to first wizard page when user navigates directly to submit without initialUrl"
           ]
         }
       ],
@@ -24985,7 +24986,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Four source method-level assertions map to existing required Core tests of the real CaseEditComponent methods. Core also checks the first-page submit fallback and selected-page visibility. This does not prove the rendered Manage Cases journey or consumer adoption.",
+      "rationale": "Four source method-level assertions map to existing required Core tests of the real CaseEditComponent methods. The direct-submit source scenario is also mapped to Core's required route-guard contract, which tests an unordered multi-page wizard and redirects to its earliest page. This does not prove the rendered Manage Cases journey or consumer adoption.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
         "tests/editor/case-edit-navigation.spec.ts",
@@ -25038,6 +25039,16 @@
           "core": {
             "lane": "editorUnit",
             "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should redirect to first wizard page when user navigates directly to submit without initialUrl",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case edit navigation and completion contract redirects direct submit entry to the earliest ordered wizard page"
           },
           "status": "mapped"
         }
@@ -25178,6 +25189,58 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This group cross-references 10 of the 63 active cases; it does not claim coverage of the other scenarios."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-cross-case-task-completion-protection",
+      "family": "toolkit",
+      "contract": "A case event may submit even when stale session task context belongs to a different case, but that unrelated task is never completed and its client context is cleared.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "scenarios": [
+            "should submit the case and clear client context without completing task when case ids do not match"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should submit the case and clear client context without completing task when case ids do not match",
+              "sourceLine": 1488,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit task completion delivery contract skips completion and clears context when the session task belongs to a different case"
+              ],
+              "note": "The Core test asserts the event submit runs, the unrelated task is not assigned or completed, client context is cleared, the submitted output fires, and the mismatch diagnostic is emitted."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion delivery contract skips completion and clears context when the session task belongs to a different case"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The pinned source mismatch scenario and Core test traverse the completed event path with stale task context, preserve event submission, reject completing another case's task, and clear the stale client context. The Core assertion also checks the mismatch diagnostic. This is one scenario only, not coverage of the remaining source file or a rendered consumer journey.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1488-L1528",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps only the pinned cross-case completion scenario; other active CaseEdit assertions and consumer integration remain open."
       ]
     },
     {
@@ -52968,11 +53031,15 @@
             },
             {
               "sourceScenario": "should return undefined when wizard_page_fields is missing in wizard_pages",
-              "status": "partial",
+              "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
+              "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+              "sourceSpecSha256": "a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97",
+              "sourceLine": 740,
+              "status": "mapped",
               "coreIds": [
-                "Query-management service boundary coverage uses the explicit first-page order ahead of a collection omitted from that page"
+                "Query-management service boundary coverage returns undefined when the first wizard page omits its field list"
               ],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "note": "The Core test supplies one eligible query collection and wizard_pages containing a first page with no wizard_page_fields, then asserts the source-equivalent field-order helper returns undefined."
             },
             {
               "sourceScenario": "should initialize newQueryData correctly when fieldId is set",
@@ -53137,6 +53204,10 @@
         {
           "lane": "editorUnit",
           "id": "Query-management service boundary coverage uses the explicit first-page order ahead of a collection omitted from that page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage returns undefined when the first wizard page omits its field list"
         },
         {
           "lane": "editorUnit",

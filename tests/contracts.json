@@ -6993,6 +6993,7 @@
       "Query-management service boundary coverage rejects events without an editable query collection and clears stale case state",
       "Query-management service boundary coverage falls back safely when a civil event has multiple query collections but no first-page fields",
       "Query-management service boundary coverage uses the explicit first-page order ahead of a collection omitted from that page",
+      "Query-management service boundary coverage returns undefined when the first wizard page omits its field list",
       "Query-management service boundary coverage does not select an unrelated collection when jurisdiction information is absent",
       "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object",
       "Query-management service boundary coverage uses the supplied author name when creating a collection without existing messages",

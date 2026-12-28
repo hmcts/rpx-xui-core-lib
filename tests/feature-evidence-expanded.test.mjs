@@ -5206,6 +5206,42 @@ test('Toolkit CaseEdit maps hidden-field navigation and unresolved parent cases 
   assert.ok(group?.gaps.includes('The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open.'));
 });
 
+test('Toolkit CaseEdit direct-submit and cross-case task guards map to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
+  const sourceSha256 = 'b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763';
+  const sourceRecord = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const directSubmit = ledger.groups.find(item => item.id === 'toolkit-case-edit-basic-navigation');
+  const crossCase = ledger.groups.find(item => item.id === 'toolkit-case-edit-cross-case-task-completion-protection');
+  const directSubmitId = 'Case edit navigation and completion contract redirects direct submit entry to the earliest ordered wizard page';
+  const crossCaseId = 'Case edit task completion delivery contract skips completion and clears context when the session task belongs to a different case';
+  const directScenario = 'should redirect to first wizard page when user navigates directly to submit without initialUrl';
+  const crossCaseScenario = 'should submit the case and clear client context without completing task when case ids do not match';
+
+  assert.equal(sourceRecord?.sourceSpecSha256, sourceSha256);
+  assert.equal(directSubmit?.legacy[0]?.sourceSpecSha256, sourceSha256);
+  assert.ok(directSubmit?.legacy[0]?.scenarios.includes(directScenario));
+  assert.deepEqual(directSubmit?.scenarioMappings.find(item => item.legacy === directScenario), {
+    legacy: directScenario,
+    sourcePath,
+    sourceCommit: 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc',
+    core: { lane: 'editorUnit', id: directSubmitId },
+    status: 'mapped'
+  });
+  assert.equal(crossCase?.legacy[0]?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(crossCase?.legacy[0]?.caseMappings, [{
+    sourceScenario: crossCaseScenario,
+    sourceLine: 1488,
+    status: 'mapped',
+    coreIds: [crossCaseId],
+    note: 'The Core test asserts the event submit runs, the unrelated task is not assigned or completed, client context is cleared, the submitted output fires, and the mismatch diagnostic is emitted.'
+  }]);
+  assert.ok([directSubmitId, crossCaseId].every(id => inventory.editorUnit.required.includes(id)));
+  const pageFeature = mapping.features.find(item => item.feature === 'Case editor: page navigation and submission');
+  assert.ok([directSubmitId, crossCaseId].every(id => pageFeature?.contracts.editorUnit.includes(id)));
+  assert.ok(crossCase?.gaps.some(gap => /other active CaseEdit assertions and consumer integration remain open/.test(gap)));
+});
+
 test('Toolkit case creation pins all active source scenarios to the rendered Core lifecycle boundary', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-create/case-create.component.spec.ts';
@@ -6406,6 +6442,7 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   const legacy = group?.legacy.find(item => item.path === sourcePath);
   const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const feature = mapping.features.find(item => item.feature === 'Query qualification');
+  const serviceFeature = mapping.features.find(item => item.feature === 'Case query write journeys');
   const renderedSpec = readFileSync(new URL('./editor/query-check-your-answers-rendered.spec.ts', import.meta.url), 'utf8');
   const respondId = 'QueryCheckYourAnswers rendered migration contracts renders the RESPOND heading and submitted-query, response, attachment and close rows';
   const followupId = 'QueryCheckYourAnswers rendered migration contracts renders the FOLLOWUP heading and query-detail and attachment rows';
@@ -6420,6 +6457,7 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   ];
 
   assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
   assert.equal(source?.disposition, 'partial');
   assert.equal(source?.sourceSpecSha256, '0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621');
   assert.deepEqual(source?.caseInventory, { active: 31, skipped: 0 });
@@ -6439,6 +6477,21 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   const absentEvent = legacy?.caseMappings.find(item => item.sourceScenario === 'should set fieldId to undefined when eventData is unavailable');
   assert.equal(absentEvent?.status, 'partial', 'Core empty-string field ID remains a documented redesign divergence from source undefined');
   assert.ok(absentEvent?.coreIds.includes('Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data'));
+  const missingFirstPageFields = legacy?.caseMappings.find(item => item.sourceScenario === 'should return undefined when wizard_page_fields is missing in wizard_pages');
+  const missingFirstPageFieldsId = 'Query-management service boundary coverage returns undefined when the first wizard page omits its field list';
+  assert.deepEqual(missingFirstPageFields, {
+    sourceScenario: 'should return undefined when wizard_page_fields is missing in wizard_pages',
+    sourcePath,
+    sourceCommit: 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc',
+    sourceSpecSha256: 'a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97',
+    sourceLine: 740,
+    status: 'mapped',
+    coreIds: [missingFirstPageFieldsId],
+    note: 'The Core test supplies one eligible query collection and wizard_pages containing a first page with no wizard_page_fields, then asserts the source-equivalent field-order helper returns undefined.'
+  });
+  assert.ok(inventory.editorUnit.required.includes(missingFirstPageFieldsId));
+  assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === missingFirstPageFieldsId));
+  assert.ok(serviceFeature?.contracts.editorUnit.includes(missingFirstPageFieldsId));
   for (const id of [
     'Query check-your-answers contracts resolves the route message to its collection through the Query Check Your Answers service boundary',
     'Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data'
@@ -6447,8 +6500,8 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
     assert.ok(feature?.contracts.editorUnit.includes(id), `${id}: feature attribution`);
     assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${id}: crosswalk Core contract`);
   }
-  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 27);
-  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial').length, 4);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 28);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial').length, 3);
   assert.equal((renderedSpec.match(/root\.querySelector\('\.govuk-caption-l'\)\)\.toBeNull\(\)/g) ?? []).length, 2,
     'RESPOND and FOLLOWUP contracts both assert the source caption absence');
   assert.ok(group?.gaps.some(gap => /Some field-resolution cases map through/.test(gap)));
