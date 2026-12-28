@@ -599,6 +599,34 @@ test('a consumer without a locked marked dependency does not receive the synthet
   assert.equal('marked' in dependencies, false);
 });
 
+test('replacement host manifests remove only the four legacy libraries and retain the Core candidate', () => {
+  const profiles = fixture('profiles.json');
+  const matrix = compatibility.constructProfiles(profiles, fixture('source-contract.json'));
+  for (const profile of matrix) {
+    const baseline = hostManifest(manifest, profile, fixture('peer-providers.json'), false);
+    const replacement = hostManifest(manifest, profile, fixture('peer-providers.json'), true, { removeLegacyLibraries: true });
+    const expected = { ...baseline.dependencies };
+    for (const name of compatibility.legacyLibraryPackages) delete expected[name];
+    expected['@hmcts/rpx-xui-core-lib'] = 'file:./prospective.tgz';
+    assert.deepEqual(replacement.dependencies, expected, `${profile.id} must preserve every non-legacy host requirement`);
+    assert.deepEqual(compatibility.legacyLibraryPackages.filter(name => name in replacement.dependencies), [], `${profile.id} must not retain an old implementation package`);
+    assert.equal(replacement.dependencies['@hmcts/rpx-xui-core-lib'], 'file:./prospective.tgz');
+  }
+});
+
+test('a Core replacement artifact cannot retain a legacy library dependency or peer', () => {
+  compatibility.validateReplacementArtifact({ dependencies: { rxjs: '^7.8.0' }, peerDependencies: { '@angular/core': '^22.3.0' } });
+  for (const name of compatibility.legacyLibraryPackages) {
+    assert.throws(() => compatibility.validateReplacementArtifact({ dependencies: { [name]: '^1.0.0' }, peerDependencies: {} }), /must not depend on or peer-require/i);
+    assert.throws(() => compatibility.validateReplacementArtifact({ dependencies: {}, peerDependencies: { [name]: '^1.0.0' } }), /must not depend on or peer-require/i);
+    assert.throws(() => compatibility.validateReplacementArtifact({ dependencies: {}, optionalDependencies: { [name]: '^1.0.0' }, peerDependencies: {} }), /must not depend on or peer-require/i);
+    assert.throws(() => compatibility.validateReplacementArtifact({ dependencies: {}, peerDependencies: {}, bundledDependencies: [name] }), /must not depend on or peer-require/i);
+    assert.throws(() => compatibility.validateReplacementArtifact({ dependencies: {}, peerDependencies: {}, bundledDependencies: [], bundleDependencies: [name] }), /must not depend on or peer-require/i);
+  }
+  assert.throws(() => compatibility.validateReplacementArtifact({ dependencies: [], peerDependencies: {} }), /dependencies must be a package map/i);
+  assert.throws(() => compatibility.validateReplacementArtifact({ dependencies: {}, peerDependencies: {}, bundleDependencies: 'rpx-xui-node-lib' }), /bundleDependencies must be an array/i);
+});
+
 test('an unowned prospective dependency cannot evade the closure ledger', () => {
   assert.throws(() => validateManifest({ ...manifest, dependencies: { ...manifest.dependencies, 'unowned-module': '1.0.0' } }, ledger), /Unclassified/);
 });
@@ -613,6 +641,27 @@ function completeReport() {
     lockedTelemetryVerified: profile.id === 'rpx-xui-webapp' ? true : null,
   })) };
 }
+function completeReplacementReport() {
+  const report = completeReport();
+  const sourceProfiles = compatibility.constructProfiles(fixture('profiles.json'), fixture('source-contract.json'));
+  return {
+    ...report,
+    artifactMode: 'replacement',
+    scope: 'Synthetic replacement dependency graph from frozen host snapshots removes declared legacy library requirements and adds current Core bytes; live PR head/base, app source build and runtime/provider cutover are unverified',
+    profiles: report.profiles.map(profile => ({
+      ...profile,
+      translationIdentityRequired: false,
+      identity: null,
+      translationIdentityStatus: 'not-run; prove imports and provider identity in the real app branch',
+      corePackagePresent: true,
+      legacyPackagesInBaseline: compatibility.legacyLibraryPackages.filter(name => name in hostManifest(manifest,
+        sourceProfiles.find(sourceProfile => sourceProfile.id === profile.id), fixture('peer-providers.json'), false).dependencies),
+      legacyPackagesRemoved: compatibility.legacyLibraryPackages.filter(name => name in hostManifest(manifest,
+        sourceProfiles.find(sourceProfile => sourceProfile.id === profile.id), fixture('peer-providers.json'), false).dependencies),
+      legacyPackagesStillPresent: [],
+    })),
+  };
+}
 test('a completed compatibility report identifies the exact Core source commit', () => {
   const report = completeReport();
   checkMatrixReport(report);
@@ -621,6 +670,25 @@ test('a completed compatibility report identifies the exact Core source commit',
   }
   assert.throws(() => checkMatrixReport({ ...report, candidateWorktreeClean: false }), /worktree/i);
   assert.throws(() => checkMatrixReport({ ...report, candidateWorktreeClean: undefined }), /worktree/i);
+});
+test('replacement reports assert package removal and do not claim consumer identity proof', () => {
+  const report = completeReplacementReport();
+  checkMatrixReport(report);
+  const retained = completeReplacementReport();
+  retained.profiles[0].legacyPackagesStillPresent.push('@hmcts/rpx-xui-common-lib');
+  assert.throws(() => checkMatrixReport(retained), /retains a legacy/i);
+  const missingCore = completeReplacementReport();
+  missingCore.profiles[0].corePackagePresent = false;
+  assert.throws(() => checkMatrixReport(missingCore), /must include Core/i);
+  const inaccurateRemovalList = completeReplacementReport();
+  inaccurateRemovalList.profiles[0].legacyPackagesRemoved = [];
+  assert.throws(() => checkMatrixReport(inaccurateRemovalList), /must match the baseline/i);
+  const falselyClaimedIdentity = completeReplacementReport();
+  falselyClaimedIdentity.profiles[0].translationIdentityStatus = 'passed synthetic legacy/core facade identity probe';
+  assert.throws(() => checkMatrixReport(falselyClaimedIdentity), /must not imply app identity proof/i);
+  const overclaimedScope = completeReplacementReport();
+  overclaimedScope.scope = 'All consumer migrations have passed';
+  assert.throws(() => checkMatrixReport(overclaimedScope), /must identify its synthetic scope/i);
 });
 test('the Core Angular 22 host, all consumer profiles and accepted decisions are required', () => {
   checkMatrixReport(completeReport());
@@ -1301,6 +1369,7 @@ test('current artifact mode preserves built metadata while prospective mode over
   const planned = { peerDependencies: { express: '5.3.0', '@angular/upgrade': '20.3.35' } };
   assert.deepEqual(compatibility.matrixArtifactManifest(built, planned, 'current'), built);
   assert.deepEqual(compatibility.matrixArtifactManifest(built, planned, 'prospective'), { ...built, ...planned });
+  assert.deepEqual(compatibility.matrixArtifactManifest(built, planned, 'replacement'), built);
   assert.throws(() => compatibility.matrixArtifactManifest(built, planned, 'other'), /mode/i);
 });
 
@@ -1319,6 +1388,7 @@ test('current artifact host uses delivered peers without injecting prospective-o
 test('matrix CLI rejects unknown or duplicate artifact options before executing the matrix', () => {
   for (const args of [
     ['--unknown'], ['--current', '--current'], ['--candidate', 'candidate.tgz'],
+    ['--replacement', '--replacement'], ['--replacement', '--current'],
     ['--current', '--approvals', 'file'], ['--current', '--candidate', ''],
     ['--current', '--candidate', 'candidate.tgz', '--approvals'],
     ['--current', '--candidate', 'candidate.tgz', '--candidate', 'second.tgz']
