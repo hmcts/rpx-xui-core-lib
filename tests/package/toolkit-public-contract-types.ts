@@ -10,6 +10,16 @@ const compatiblePersonRoleDomains: FilterFieldConfig['domain'][] = [
 void compatiblePersonRoleDomains;
 import { CurrentUserService } from '@hmcts/rpx-xui-core-lib/case/current-user';
 import type { UserDetails } from '@hmcts/rpx-xui-core-lib/case/current-user';
+import { RoleCategory as CurrentUserRoleCategoryValue } from '@hmcts/rpx-xui-core-lib/case/current-user';
+import type { RoleCategory as CurrentUserRoleCategoryType } from '@hmcts/rpx-xui-core-lib/case/current-user';
+import { AMRoleSuffix, RoleCategory as NotifierRoleCategory, RoleKeyword } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { AMRoleSuffix as EditorRoleSuffix, RoleCategory as EditorRoleCategory, RoleKeyword as EditorRoleKeyword } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+const toolkitRoleApiTypeContracts: readonly [CurrentUserRoleCategoryType, CurrentUserRoleCategoryType] = [
+  NotifierRoleCategory.ENFORCEMENT, EditorRoleCategory.JUDICIAL
+];
+const toolkitRoleApiValues = [CurrentUserRoleCategoryValue, AMRoleSuffix, RoleKeyword, EditorRoleSuffix, EditorRoleKeyword] as const;
+void toolkitRoleApiTypeContracts;
+void toolkitRoleApiValues;
 import type { UserAccessType } from '@hmcts/rpx-xui-core-lib/case/models';
 import type { UserAccessType as SharingUserAccessType } from '@hmcts/rpx-xui-core-lib/case/sharing';
 import { WorkbasketFiltersComponent as WorkbasketFilterController } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';

@@ -1,4 +1,5 @@
 [
+  "Toolkit role runtime API exposes the pinned values from the editor-source entry and shares RoleCategory identity",
   "AbstractFieldWriteJourneyComponent navigation contract allows parent navigation before the child view has been initialized",
   "AbstractFieldWriteJourneyComponent navigation contract forwards Next to its child only while another page exists",
   "AbstractFieldWriteJourneyComponent navigation contract initializes at the start page and restores the saved journey range",

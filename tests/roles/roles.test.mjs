@@ -3,7 +3,25 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { firstValueFrom } from 'rxjs';
 import { InjectionToken, Injector } from '@angular/core';
+import { RoleCategory as CurrentUserRoleCategory } from '@hmcts/rpx-xui-core-lib/case/current-user';
+import { AMRoleSuffix, RoleCategory, RoleKeyword } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { RoleService, RoleMatching, matchRoles } from '@hmcts/rpx-xui-core-lib/ui/role-state';
+
+test('Toolkit role API values are exported from the public notifier entry', () => {
+  assert.deepEqual(RoleCategory, {
+    JUDICIAL: 'JUDICIAL', LEGAL_OPERATIONS: 'LEGAL_OPERATIONS', ADMIN: 'ADMIN', CTSC: 'CTSC',
+    PROFESSIONAL: 'PROFESSIONAL', CITIZEN: 'CITIZEN', ENFORCEMENT: 'ENFORCEMENT'
+  });
+  assert.strictEqual(CurrentUserRoleCategory, RoleCategory);
+  assert.deepEqual(AMRoleSuffix, {
+    JUDICIARY: 'judiciary', ADMIN: 'admin', PROFESSIONAL: 'professional', LEGAL_OPERATIONS: 'legal-ops',
+    CITIZEN: 'citizen', CTSC: 'ctsc', ENFORCEMENT: 'enforcement'
+  });
+  assert.deepEqual(RoleKeyword, {
+    JUDGE: 'judge', ADMIN: 'admin', SOLICITOR: 'solicitor', CITIZEN: 'citizen', CTSC: 'ctsc',
+    CASEWORKER: 'caseworker', ENFORCEMENT: 'enforcement'
+  });
+});
 
 test('role state stores assigned roles and exposes them through the observable', async () => {
   const roles = new RoleService();

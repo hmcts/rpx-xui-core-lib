@@ -7,6 +7,22 @@ import {
   createWizardPage, createWizardPageField, newCaseField, textFieldType
 } from '@hmcts/rpx-xui-core-lib/case/testing';
 import { CaseEventTrigger, CaseField, ComplexFieldOverride, WizardPage, WizardPageField } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { AMRoleSuffix, RoleCategory, RoleKeyword } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { RoleCategory as CurrentUserRoleCategory } from '@hmcts/rpx-xui-core-lib/case/current-user';
+
+assert.strictEqual(RoleCategory, CurrentUserRoleCategory);
+assert.deepEqual(RoleCategory, {
+  JUDICIAL: 'JUDICIAL', LEGAL_OPERATIONS: 'LEGAL_OPERATIONS', ADMIN: 'ADMIN', CTSC: 'CTSC',
+  PROFESSIONAL: 'PROFESSIONAL', CITIZEN: 'CITIZEN', ENFORCEMENT: 'ENFORCEMENT'
+});
+assert.deepEqual(AMRoleSuffix, {
+  JUDICIARY: 'judiciary', ADMIN: 'admin', PROFESSIONAL: 'professional', LEGAL_OPERATIONS: 'legal-ops',
+  CITIZEN: 'citizen', CTSC: 'ctsc', ENFORCEMENT: 'enforcement'
+});
+assert.deepEqual(RoleKeyword, {
+  JUDGE: 'judge', ADMIN: 'admin', SOLICITOR: 'solicitor', CITIZEN: 'citizen', CTSC: 'ctsc',
+  CASEWORKER: 'caseworker', ENFORCEMENT: 'enforcement'
+});
 
 const acl = createACL('caseworker', false, true, false, true);
 assert.deepEqual(acl, { role: 'caseworker', create: false, read: true, update: false, delete: true });

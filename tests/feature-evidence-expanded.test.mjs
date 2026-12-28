@@ -27,6 +27,17 @@ const hasPartialFileMappingEvidence = (record, mappings) => {
   return hasExplicitPartial || hasMappedAndUnmapped || hasUnlistedActiveScenarios;
 };
 test('every current required contract is explicitly mapped once', () => validateMapping(inventory, mapping));
+test('Toolkit role runtime API evidence pins its source declaration and tested public entry', () => {
+  const feature = mapping.features.find(item => item.feature === 'Toolkit role public runtime API');
+  assert.deepEqual(feature?.source, {
+    repository: 'hmcts/ccd-case-ui-toolkit',
+    revision: 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc',
+    path: 'projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-view/role-request.model.ts',
+    sha256: '913044d3a10d26bb3d1e08577306dbcfcfb35fa4910a83ec1841acf4c49d0b6f'
+  });
+  assert.ok(feature.contracts.editorUnit.includes('Toolkit role runtime API exposes the pinned values from the editor-source entry and shares RoleCategory identity'));
+  assert.ok(feature.contracts.roleUnit.includes('Toolkit role API values are exported from the public notifier entry'));
+});
 test('Multipage journey contracts are attributed to the Case editor journey-state feature', () => {
   const ids = [
     'Multipage journey state migration contract advances only the first unfinished journey',
@@ -1257,7 +1268,7 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   const sourceFile = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
   const booking = source?.caseMappings.find(item => item.sourceLine === 466 && item.occurrence === 2);
   const keyCode = source?.caseMappings.find(item => item.sourceScenario === 'should use keyCode when the keyboard event has no key');
-  const keyCodeTitle = 'work-type keyboard guard falls back to alphabetic and numeric key codes';
+  const keyCodeTitle = 'SearchLocation falls back to keyCode only when the keyboard event has no key';
   const fallback = 'reset and booking session inputs retain source behavior';
   const browserTitle = 'keyboard search presents and selects a location';
   const baseBookingTitle = 'Gallery booking-and-base search sends stored base locations instead of bookable locations';
@@ -1268,8 +1279,8 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   assert.equal(booking?.sourceScenario, 'should call get locations with the correct parameters');
   assert.equal(booking.status, 'partial');
   assert.deepEqual(booking.coreIds, [fallback, browserTitle, baseBookingTitle]);
-  assert.deepEqual([keyCode?.status, keyCode?.coreIds], ['partial', [keyCodeTitle]]);
-  assert.match(keyCode?.note, /same keyCode 65\/49 fallback predicate in SearchWorkType/);
+  assert.deepEqual([keyCode?.status, keyCode?.coreIds], ['mapped', [keyCodeTitle]]);
+  assert.match(keyCode?.note, /SearchLocation keyCode fallback only when event\.key is undefined/);
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === keyCodeTitle)
     && inventory.unit.required.includes(keyCodeTitle));
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === fallback) && inventory.unit.required.includes(fallback));

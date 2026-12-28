@@ -276,6 +276,7 @@ const addedLaneNames = {
     "feature-toggle guard preserves missing and empty route metadata behavior"
   ],
   "roleUnit": [
+    "Toolkit role API values are exported from the public notifier entry",
     "role state stores assigned roles and exposes them through the observable",
     "role state suppresses its initial null and emits each assigned array without copying",
     "both bridge directions reuse the chosen state in root and unshadowed child injectors",
@@ -707,7 +708,7 @@ addedBrowserJourneys.push(
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page renders default content", "session error page renders provided input values", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through the shared SafeHtml directive");
 
-unitNames.push('search requires three characters and cancels previous in-flight request', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
+unitNames.push('search requires three characters and cancels previous in-flight request', 'SearchLocation falls back to keyCode only when the keyboard event has no key', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
 unitNames.push('constructor uses the supplied location and session instances without copying', 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup');
 unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', );
 addedBrowserJourneys.push(

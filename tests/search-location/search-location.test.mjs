@@ -74,6 +74,21 @@ test('input change emits both source events with the entered term', async () => 
   assert.deepEqual(terms, ['court']); assert.equal(changes, 1); subscription.unsubscribe();
 });
 
+test('SearchLocation falls back to keyCode only when the keyboard event has no key', () => {
+  const component = create({});
+  let letterPrevented = false;
+  let numberPrevented = false;
+  let modernNumberPrevented = false;
+
+  component.onKeyDown(/** @type {KeyboardEvent} */ (/** @type {unknown} */ ({key: undefined, keyCode: 65, preventDefault: () => { letterPrevented = true; }})));
+  component.onKeyDown(/** @type {KeyboardEvent} */ (/** @type {unknown} */ ({key: undefined, keyCode: 49, preventDefault: () => { numberPrevented = true; }})));
+  component.onKeyDown(/** @type {KeyboardEvent} */ (/** @type {unknown} */ ({key: '1', keyCode: 49, preventDefault: () => { modernNumberPrevented = true; }})));
+
+  assert.equal(letterPrevented, false);
+  assert.equal(numberPrevented, true);
+  assert.equal(modernNumberPrevented, false);
+});
+
 test('lookup uses configured arguments and excludes previously selected locations', async () => {
   const existing = {site_name:'Court One',epimms_id:'1'}; const available = {site_name:'Court Two',epimms_id:'2'};
   let args; const component = create({getAllLocations(...value) {args=value; return of([existing, available]);}});

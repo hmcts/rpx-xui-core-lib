@@ -15,6 +15,23 @@
       }
     },
     {
+      "feature": "Toolkit role public runtime API",
+      "source": {
+        "repository": "hmcts/ccd-case-ui-toolkit",
+        "revision": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+        "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-view/role-request.model.ts",
+        "sha256": "913044d3a10d26bb3d1e08577306dbcfcfb35fa4910a83ec1841acf4c49d0b6f"
+      },
+      "contracts": {
+        "editorUnit": [
+          "Toolkit role runtime API exposes the pinned values from the editor-source entry and shares RoleCategory identity"
+        ],
+        "roleUnit": [
+          "Toolkit role API values are exported from the public notifier entry"
+        ]
+      }
+    },
+    {
       "feature": "Toolkit structured logging redaction",
       "contracts": {
         "editorUnit": [
@@ -1534,6 +1551,7 @@
       "contracts": {
         "unit": [
           "search requires three characters and cancels previous in-flight request",
+          "SearchLocation falls back to keyCode only when the keyboard event has no key",
           "lookup failure emits null and selection retains object identity",
           "service-code filtering excludes selected and duplicate locations",
           "reset and booking session inputs retain source behavior",

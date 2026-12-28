@@ -58,6 +58,7 @@
       "task name cancellation tears down the HTTP subscription without writing",
       "task service sends and caches through the Angular HTTP testing backend",
       "search requires three characters and cancels previous in-flight request",
+      "SearchLocation falls back to keyCode only when the keyboard event has no key",
       "lookup failure emits null and selection retains object identity",
       "service-code filtering excludes selected and duplicate locations",
       "reset and booking session inputs retain source behavior",
@@ -4131,6 +4132,7 @@
   "roleUnit": {
     "report": "test-results/roles.tap",
     "required": [
+      "Toolkit role API values are exported from the public notifier entry",
       "role state stores assigned roles and exposes them through the observable",
       "role state suppresses its initial null and emits each assigned array without copying",
       "both bridge directions reuse the chosen state in root and unshadowed child injectors",
@@ -5073,6 +5075,7 @@
   "editorUnit": {
     "report": "test-results/editor/vitest.json",
     "required": [
+      "Toolkit role runtime API exposes the pinned values from the editor-source entry and shares RoleCategory identity",
       "AbstractFieldWriteJourneyComponent navigation contract allows parent navigation before the child view has been initialized",
       "AbstractFieldWriteJourneyComponent navigation contract forwards Next to its child only while another page exists",
       "AbstractFieldWriteJourneyComponent navigation contract initializes at the start page and restores the saved journey range",

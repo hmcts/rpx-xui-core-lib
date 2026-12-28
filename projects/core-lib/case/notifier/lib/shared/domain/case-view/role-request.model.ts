@@ -1,5 +1,5 @@
-import type { RoleCategory } from '@hmcts/rpx-xui-core-lib/case/current-user';
-export type { RoleCategory } from '@hmcts/rpx-xui-core-lib/case/current-user';
+import type { RoleCategory as CoreRoleCategory } from '@hmcts/rpx-xui-core-lib/case/current-user';
+export { RoleCategory } from '@hmcts/rpx-xui-core-lib/case/current-user';
 
 export interface RoleRequestPayload {
   roleRequest: RoleRequest;
@@ -13,7 +13,7 @@ export interface RequestedRole {
   roleName: string;
   classification: RoleClassification;
   grantType: RoleGrantTypeCategory;
-  roleCategory: RoleCategory;
+  roleCategory: CoreRoleCategory;
   readOnly?: boolean;
   beginTime: Date;
   endTime: Date;
@@ -33,6 +33,26 @@ export interface RequestedRoleNote {
   userId: string;
   time: Date;
   comment: string;
+}
+
+export enum AMRoleSuffix {
+  JUDICIARY = 'judiciary',
+  ADMIN = 'admin',
+  PROFESSIONAL = 'professional',
+  LEGAL_OPERATIONS = 'legal-ops',
+  CITIZEN = 'citizen',
+  CTSC = 'ctsc',
+  ENFORCEMENT = 'enforcement'
+}
+
+export enum RoleKeyword {
+  JUDGE = 'judge',
+  ADMIN = 'admin',
+  SOLICITOR = 'solicitor',
+  CITIZEN = 'citizen',
+  CTSC = 'ctsc',
+  CASEWORKER = 'caseworker',
+  ENFORCEMENT = 'enforcement'
 }
 
 export type RoleGrantTypeCategory = 'BASIC' | 'STANDARD' | 'SPECIFIC' | 'CHALLENGED' | 'EXCLUDED';

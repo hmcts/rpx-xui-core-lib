@@ -127,6 +127,19 @@ export class SearchLocationComponent implements OnInit {
     this.searchLocationChanged.emit();
   }
 
+  public onKeyDown(event: KeyboardEvent): void {
+    // Keep Core's current-key behavior (including numeric searches) while
+    // preserving CommonLib's keyCode fallback for older browser events.
+    if (event.key !== undefined) {
+      return;
+    }
+
+    const legacyKey = event.keyCode === undefined ? undefined : String.fromCharCode(event.keyCode);
+    if (!legacyKey || !/[a-zA-Z\s'-]/.test(legacyKey)) {
+      event.preventDefault();
+    }
+  }
+
   public getLocations(term: string): Observable<LocationByEPIMMSModel[]> {
     let userLocations;
     // Booking type info - can create more
