@@ -6310,7 +6310,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
               "disposition": "mapped",
-              "rationale": "All five active source assertions have required Core guard contracts, including removal of legacy credentials. Core still accepts existing non-object JSON; consumer adoption remains pending.",
+              "rationale": "All five active source assertions have required Core guard contracts, including removal of legacy credentials. Core rejects null, arrays and primitive JSON profiles; consumer adoption remains pending.",
               "sourceSpecSha256": "6ce0a3e8b3163f30bb2eb703425459082d41dec9faae15ef6d345b4f0c3af525",
               "caseInventory": {
                 "active": 5,
@@ -28501,7 +28501,7 @@
     {
       "id": "toolkit-session-storage-guard-activation",
       "family": "toolkit",
-      "contract": "SessionStorageGuard allows absent or valid session data and blocks malformed JSON through the default or injected error route while keeping logged data sanitized.",
+      "contract": "SessionStorageGuard allows absent or object-valued session data and blocks malformed or non-object JSON through the default or injected error route while keeping logged data sanitized.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
@@ -28601,6 +28601,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "SessionStorageGuard uses the configured error route and logger for null, arrays and primitive JSON"
+        },
+        {
+          "lane": "editorUnit",
           "id": "SessionStorageGuard uses the configured error route and logger for malformed JSON"
         }
       ],
@@ -28608,7 +28612,7 @@
         "@hmcts/rpx-xui-core-lib/case/session-guard"
       ],
       "disposition": "redesign",
-      "rationale": "All five current source outcomes link to required Core guard contracts. Core removes legacy credentials before activation, retains its existing non-object JSON navigation behavior, rejects JSON null, and provides sanitized diagnostics on malformed JSON. Activity and Payment use the migrated session APIs; consumer acceptance remains pending.",
+      "rationale": "All five current source outcomes link to required Core guard contracts. Core removes legacy credentials before activation, rejects null, arrays and primitive JSON profiles like the Toolkit guard implementation, and provides sanitized diagnostics on malformed JSON. The source spec asserts object-valued valid JSON; the expanded Core contract covers invalid JSON shapes. Activity and Payment use the migrated session APIs; consumer acceptance remains pending.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b9ef152b2ea618b1ece97030fb6a00793c3bb931/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts#L30-L35",
@@ -28623,7 +28627,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Core's sanitized structured logging is intentionally safer than the source logger behavior; owner acceptance remains pending.",
-        "Toolkit now rejects arrays and primitive JSON as an invalid stored profile. Core retains acceptance for parsed non-null JSON without rewriting non-object values. Aligning those navigation rules requires a session capability-owner decision.",
         "Application owners must verify Activity transient-token and Payment email behavior against real consumer sessions before acceptance."
       ]
     },

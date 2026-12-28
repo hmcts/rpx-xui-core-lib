@@ -7508,7 +7508,8 @@ test('Toolkit session guard maps stored-profile cleanup to the required Core gua
     }
   }
   assert.ok(group?.gaps.some(gap => /consumer.*acceptance/.test(gap)));
-  assert.ok(group?.gaps.some(gap => /rejects arrays and primitive JSON.*session capability-owner decision/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /sanitized structured logging/.test(gap)));
+  assert.ok(!group?.gaps.some(gap => /rejects arrays and primitive JSON/.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
