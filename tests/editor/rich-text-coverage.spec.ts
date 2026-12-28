@@ -294,6 +294,33 @@ describe('Rich text editor migrated behavior', () => {
     fixture.destroy();
   });
 
+  it('normalises standalone lowercase Markdown references on paste while preserving legal placeholders', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    try {
+      const htmlValue = component.normalisePastedHtml(
+        '<p>[test][hello]</p><p>[DATE][TIME]</p><p>[1][a]</p><p>See [test][hello]</p><p>[test] [hello]</p>'
+      );
+      const htmlDocument = new DOMParser().parseFromString(htmlValue, 'text/html');
+      expect(Array.from(htmlDocument.querySelectorAll('p')).map((paragraph) => paragraph.textContent)).toEqual([
+        'test', '[DATE][TIME]', '[1][a]', 'See [test][hello]', '[test] [hello]'
+      ]);
+
+      const plainTextEvent = {
+        clipboardData: { getData: (type: string) => type === 'text/plain' ? '[test][hello]' : '' },
+        preventDefault: () => {},
+        stopPropagation: () => {}
+      } as unknown as ClipboardEvent;
+      expect(component.handleEditorPaste(plainTextEvent)).toBe(true);
+      await fixture.whenStable();
+
+      expect(component.richTextAreaControl.value).toBe('<p>test</p>');
+      expect((fixture.nativeElement.querySelector('.ProseMirror') as HTMLElement).textContent).toBe('test');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
   it('preserves adjacent bracketed placeholders when normalising editor values', async () => {
     const fixture = await createRichTextHost();
     const component = fixture.componentInstance;
