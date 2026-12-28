@@ -1,5 +1,162 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "types": ["vitest/globals", "node"] },
-  "include": ["**/*.spec.ts", "**/*.d.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts", "../vitest-setup.ts", "../vitest-zoneless.providers.ts"]
+  "compilerOptions": {
+    "types": [
+      "vitest/globals",
+      "node"
+    ],
+    "paths": {
+      "@hmcts/rpx-xui-core-lib/ui/gov-checkbox": [
+        "../../projects/core-lib/ui/gov-checkbox/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/notifier": [
+        "../../projects/core-lib/case/notifier/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/editor-source": [
+        "../../projects/core-lib/case/editor-source/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/datetime-picker-shared": [
+        "../../projects/core-lib/case/datetime-picker-shared/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/datetime-picker-v22": [
+        "../../projects/core-lib/case/datetime-picker-v22/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/editor-tabs": [
+        "../../projects/core-lib/case/editor-tabs/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/editor-body": [
+        "../../projects/core-lib/case/editor-body/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/editor-alert": [
+        "../../projects/core-lib/case/editor-alert/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/editor-notification-banner": [
+        "../../projects/core-lib/case/editor-notification-banner/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/editor-footer": [
+        "../../projects/core-lib/case/editor-footer/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/editor-header": [
+        "../../projects/core-lib/case/editor-header/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/browser/session-storage": [
+        "../../projects/core-lib/browser/session-storage/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/session-guard": [
+        "../../projects/core-lib/case/session-guard/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/workbasket-filters": [
+        "../../projects/core-lib/case/workbasket-filters/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/date-picker-range-shared": [
+        "../../projects/core-lib/case/date-picker-range-shared/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/date-picker-range-v22": [
+        "../../projects/core-lib/case/date-picker-range-v22/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/util/json": [
+        "../../projects/core-lib/util/json/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/models": [
+        "../../projects/core-lib/case/models/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/reference": [
+        "../../projects/core-lib/case/reference/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/editor-date": [
+        "../../projects/core-lib/case/editor-date/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/address/normalization": [
+        "../../projects/core-lib/address/normalization/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/browser/user-agent": [
+        "../../projects/core-lib/browser/user-agent/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/read-fields": [
+        "../../projects/core-lib/case/read-fields/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/search-data": [
+        "../../projects/core-lib/case/search-data/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/search-results": [
+        "../../projects/core-lib/case/search-results/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/activity": [
+        "../../projects/core-lib/case/activity/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/history-read": [
+        "../../projects/core-lib/case/history-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/query-read": [
+        "../../projects/core-lib/case/query-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/linked-cases-read": [
+        "../../projects/core-lib/case/linked-cases-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/flags-read": [
+        "../../projects/core-lib/case/flags-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/payment-read": [
+        "../../projects/core-lib/case/payment-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/file-view-read": [
+        "../../projects/core-lib/case/file-view-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/ccd-pagination": [
+        "../../projects/core-lib/ui/ccd-pagination/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/definitions": [
+        "../../projects/core-lib/case/definitions/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/create-case-filters": [
+        "../../projects/core-lib/case/create-case-filters/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/feedback": [
+        "../../projects/core-lib/case/feedback/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/query-qualification": [
+        "../../projects/core-lib/case/query-qualification/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/feedback/state": [
+        "../../projects/core-lib/case/feedback/state/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/form-group": [
+        "../../projects/core-lib/ui/form-group/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/testing": [
+        "../../projects/core-lib/case/testing/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/gov-input": [
+        "../../projects/core-lib/ui/gov-input/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/form-label": [
+        "../../projects/core-lib/ui/form-label/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/sharing": [
+        "../../projects/core-lib/case/sharing/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/sharing-state": [
+        "../../projects/core-lib/case/sharing-state/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/selected-case": [
+        "../../projects/core-lib/case/selected-case/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/share-case": [
+        "../../projects/core-lib/case/share-case/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/accessibility": [
+        "../../projects/core-lib/ui/accessibility/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/contact-details": [
+        "../../projects/core-lib/ui/contact-details/public-api.ts"
+      ]
+    }
+  },
+  "include": [
+    "**/*.spec.ts",
+    "**/*.d.ts",
+    "../../projects/core-lib/case/editor-source/**/*.spec.ts",
+    "../vitest-setup.ts",
+    "../vitest-zoneless.providers.ts"
+  ]
 }
