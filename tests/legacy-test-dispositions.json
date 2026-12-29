@@ -3431,8 +3431,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
-          "disposition": "partial",
-          "rationale": "Historical DateTimePicker inventory before the later accessibility assertion and changed focusOut case. Selected rendered behavior has Core coverage. Source gaps and the two skipped cases remain.",
+          "disposition": "mapped",
+          "rationale": "All meaningful active scenarios in this historical inventory map to Core contracts; the two weak active assertions are explicitly retired and the two xit cases remain skipped.",
           "sourceSpecSha256": "25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50",
           "caseInventory": {
             "active": 18,
@@ -6425,8 +6425,8 @@
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
-              "disposition": "partial",
-              "rationale": "Current Toolkit master b7d0904 has 19 active and two skipped declarations in this unchanged spec. The expanded current-source mapping corrects the mounted smoke and two weak source-local assertions; the CaseField-derived format path remains partial.",
+              "disposition": "mapped",
+              "rationale": "Current Toolkit master b7d0904 has 19 active and two skipped declarations in this unchanged spec. All meaningful active scenarios map to Core contracts; the weak malformed-format and duplicate focusOut assertions are explicitly retired, and both xit cases remain skipped.",
               "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
               "caseInventory": {
                 "active": 19,
@@ -56731,7 +56731,7 @@
     {
       "id": "toolkit-datetime-picker-rendered-parity",
       "family": "toolkit",
-      "contract": "Core renders DateTime and Date overlays, supports explicit open and format refresh, multi-year navigation, min/max disabling, date/seconds selection and valid focusOut normalization with dateChange output. The mounted constructor smoke is mapped; the malformed-format comparison and duplicate weak focusOut assertion are retired, while the CaseField-derived format remains partial.",
+      "contract": "Core renders DateTime and Date overlays, supports explicit open and format refresh, multi-year navigation, min/max disabling, date/seconds selection, valid focusOut normalization with dateChange output, and format derivation from a source-shaped CaseField. The malformed-format comparison and duplicate weak focusOut assertion are retired.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
@@ -56837,11 +56837,10 @@
               "sourceScenario": "should be able to change the format via caseField",
               "sourceLine": 158,
               "coreIds": [
-                "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
-                "DateTimePicker rendered migration contracts applies the current date format when the picker opens"
+                "DateTimePicker rendered migration contracts derives parse, display and input formats from the CaseField entry format"
               ],
-              "status": "partial",
-              "note": "The pinned Toolkit case changes caseField and reinitializes, but only asserts that the input exists. Core separately proves focus/open refresh after directly changing the host format; it does not prove the CaseField-derived format path."
+              "status": "mapped",
+              "note": "The stronger Core contract mounts a source-shaped CaseField with a non-default entry format and asserts the derived host format, Material parse/display formats, and rendered input value."
             },
             {
               "sourceScenario": "should be able to confirm the selected datetime",
@@ -56955,7 +56954,7 @@
               "note": "This duplicate source case asserts only that a separately computed moment('') string is Invalid date; it does not assert the component value or emission. The independent Core empty-input focusOut contract is supplemental and receives no source-case credit."
             }
           ],
-          "rationale": "Core contract references cover the source's mounted smoke test, Date and DateTime initial values, toggle-open behavior, Monday-first headings, seconds selection with form save, custom format separators, a Date-only format, multi-year navigation and valid focusOut normalization. Based on the source template's dateChange binding, an additional Core contract proves valid typed output before blur; further Core contracts verify empty and invalid text waits until focusOut but receive no credit for the source's weak duplicate empty assertion. The CaseField-derived format path, owner acceptance and consumer acceptance remain open."
+          "rationale": "Core contract references cover the source's mounted smoke test, Date and DateTime initial values, toggle-open behavior, a non-default format derived from a source-shaped CaseField, Monday-first headings, seconds selection with form save, custom format separators, a Date-only format, multi-year navigation and valid focusOut normalization. Based on the source template's dateChange binding, an additional Core contract proves valid typed output before blur; further Core contracts verify empty and invalid text waits until focusOut but receive no credit for the source's weak duplicate empty assertion. Owner acceptance and consumer acceptance remain open."
         }
       ],
       "core": [
@@ -57001,6 +57000,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "DateTimePicker rendered migration contracts derives parse, display and input formats from the CaseField entry format"
+        },
+        {
+          "lane": "editorUnit",
           "id": "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar"
         },
         {
@@ -57036,7 +57039,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reference",
-      "rationale": "Core tests cover current Toolkit source for mounted picker creation, accessible name/format description, explicit picker open, focus/open refresh, date-only and DateTime selection, inclusive min/max, year/month navigation, Monday-first headings, seconds and custom formatting. The CaseField-derived format scenario remains partial: Toolkit only checks that an input exists after reinitialization, while Core refresh tests mutate the host format directly. The malformed-format assertion compares a local, unassigned CaseField format with a constant and is retired as a component behavior requirement. The duplicate empty-focusOut assertion is source-local and retired from behavior parity; Core's independent empty-input contract receives no source-case credit. The two source xit cases stay skipped.",
+      "rationale": "Core tests cover current Toolkit source for mounted picker creation, accessible name/format description, explicit picker open, focus/open refresh, a non-default format derived from a source-shaped CaseField, date-only and DateTime selection, inclusive min/max, year/month navigation, Monday-first headings, seconds and custom formatting. The malformed-format assertion compares a local, unassigned CaseField format with a constant and is retired as a component behavior requirement. The duplicate empty-focusOut assertion is source-local and retired from behavior parity; Core's independent empty-input contract receives no source-case credit. The two source xit cases stay skipped.",
       "evidence": [
         "tests/editor/datetime-editor.spec.ts",
         "tests/contracts.json",
@@ -57048,9 +57051,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "The CaseField-derived format source scenario weakly asserts only input existence after reinitialization; Core refresh contracts mutate the host format directly and do not establish this path."
-      ],
+      "gaps": [],
       "caseMappings": [
         {
           "sourceScenario": "should create with no issuee via constructor",
@@ -57122,11 +57123,10 @@
           "sourceScenario": "should be able to change the format via caseField",
           "sourceLine": 158,
           "coreIds": [
-            "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
-            "DateTimePicker rendered migration contracts applies the current date format when the picker opens"
+            "DateTimePicker rendered migration contracts derives parse, display and input formats from the CaseField entry format"
           ],
-          "status": "partial",
-          "note": "Toolkit changes CaseField and reinitializes, but only asserts that the input exists. Core refresh contracts change the host's current format after initialization; they do not prove the CaseField-derived format path."
+          "status": "mapped",
+          "note": "The stronger Core contract mounts a source-shaped CaseField with a non-default entry format and asserts the derived host format, Material parse/display formats, and rendered input value."
         },
         {
           "sourceScenario": "should be able to confirm the selected datetime",

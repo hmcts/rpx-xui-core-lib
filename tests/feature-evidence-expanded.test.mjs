@@ -7061,11 +7061,13 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   const group = ledger.groups.find(item => item.id === 'toolkit-datetime-picker-rendered-parity');
   const mappings = group?.caseMappings ?? [];
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const renderedId = 'DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control';
   const focusOutId = 'DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value';
   const yearSelectionId = 'DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form';
   const dateOnlyId = 'DateTimePicker overlay selection parity opens a date-only field without a time panel and confirms the configured date format';
   const accessibleId = 'Toolkit date-time field exposes its configured format in the accessible description';
+  const caseFieldFormatId = 'DateTimePicker rendered migration contracts derives parse, display and input formats from the CaseField entry format';
   const dateIds = [
     'DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle',
     'DateTimePicker rendered migration contracts applies the current date format when the input receives focus',
@@ -7076,11 +7078,11 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   const overlaySpec = readFileSync(new URL('./editor/datetime-picker-selection-parity.spec.ts', import.meta.url), 'utf8');
   assert.equal(toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
   assert.deepEqual([baseline?.sourceSpecSha256, baseline?.caseInventory, baseline?.disposition],
-    ['25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50', { active: 18, skipped: 2 }, 'partial']);
+    ['25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50', { active: 18, skipped: 2 }, 'mapped']);
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition],
-    ['833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23', { active: 19, skipped: 2 }, 'partial']);
+    ['833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23', { active: 19, skipped: 2 }, 'mapped']);
   assert.match(group?.contract, /malformed-format comparison and duplicate weak focusOut assertion are retired/i);
-  assert.match(group?.contract, /CaseField-derived format remains partial/i);
+  assert.match(group?.contract, /format derivation from a source-shaped CaseField/i);
   assert.equal(group?.legacy[0]?.sourceSpecSha256, source?.sourceSpecSha256);
   assert.equal(mappings.length, 21);
   const mappingFor = (scenario, occurrence = 0) => mappings.filter(item => item.sourceScenario === scenario)[occurrence];
@@ -7102,10 +7104,9 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assertMapped('should set datetime format when input clicked', [dateIds[1]]);
   assertMapped('should set datetime format when datetime picker opened', [dateIds[2]]);
   assertMapped('should open view when datetime picker opened', [dateIds[0]]);
-  const caseFieldFormat = mappingFor('should be able to change the format via caseField');
-  assert.equal(caseFieldFormat.status, 'partial');
-  assert.deepEqual(caseFieldFormat.coreIds, [dateIds[1], dateIds[2]]);
-  assert.match(caseFieldFormat.note, /changes CaseField and reinitializes.*only asserts that the input exists/i);
+  assertMapped('should be able to change the format via caseField', [caseFieldFormatId]);
+  assert.match(mappingFor('should be able to change the format via caseField').note,
+    /source-shaped CaseField.*Material parse\/display formats.*rendered input value/i);
   assertMapped('should open view when toggle clicked', [renderedId]);
   assertMapped('should be able to confirm the selected datetime', [renderedId, 'DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators']);
   assertMapped('should be able to change the selected date', [renderedId]);
@@ -7130,7 +7131,7 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assert.match(malformedFormat.note, /never assigned to the component.*asserts no component behavior/i);
   assert.equal(mappings.filter(item => item.status === 'gap').length, 0);
   assert.equal(mappings.filter(item => item.status === 'retired').length, 2);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 1);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 0);
   assert.equal(mappings.filter(item => item.status === 'skipped').length, 2);
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === renderedId));
   assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === focusOutId));
@@ -7144,8 +7145,11 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assert.ok(contracts.editorUnit.required.includes(focusOutId));
   assert.ok(contracts.editorUnit.required.includes(yearSelectionId));
   assert.ok(contracts.editorUnit.required.includes(dateOnlyId));
+  assert.ok(contracts.editorUnit.required.includes(caseFieldFormatId));
+  assert.ok(required.includes(caseFieldFormatId));
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === caseFieldFormatId));
   const dateFeature = mapping.features.find(item => item.feature === 'Toolkit date-time field');
-  for (const id of [...dateIds, renderedId, focusOutId, yearSelectionId, dateOnlyId]) assert.ok(dateFeature?.contracts.editorUnit.includes(id));
+  for (const id of [...dateIds, renderedId, focusOutId, yearSelectionId, dateOnlyId, caseFieldFormatId]) assert.ok(dateFeature?.contracts.editorUnit.includes(id));
   assert.ok(dateFeature?.contracts.browser.some(item => item.title === accessibleId));
   assert.match(spec, /input\[aria-label="Second"\]/);
   assert.match(spec, /button\[aria-label="Increase second"\]/);
@@ -7154,7 +7158,9 @@ test('Toolkit current-master DateTimePicker cases retain exact rendered mappings
   assert.match(spec, /await userEvent\.click\(confirm\)/);
   assert.match(overlaySpec, /selects a year, month and day from the visible multi-year picker/);
   assert.match(overlaySpec, /opens a date-only field without a time panel/);
-  assert.match(group?.rationale ?? '', /CaseField-derived format scenario remains partial.*malformed-format assertion.*retired.*empty-focusOut assertion.*retired/i);
+  assert.match(group?.rationale ?? '', /non-default format derived from a source-shaped CaseField.*malformed-format assertion.*retired.*empty-focusOut assertion.*retired/i);
+  assert.match(spec, /derives parse, display and input formats from the CaseField entry format/);
+  assert.match(spec, /expect\(host\.dateTimeEntryFormat\)\.toBe\(caseFieldFormat\)/);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
