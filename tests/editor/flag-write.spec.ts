@@ -955,6 +955,40 @@ describe('Case flag writer migration contract', () => {
     expect(clearFormValidationErrors).toHaveBeenCalledTimes(3);
   });
 
+  it('blocks parent continuation when Manage Case Flags emits the no-flags error', () => {
+    const proceedToNextState = vi.fn();
+    const moveToFinalReviewStage = vi.fn();
+    let emittedState: Parameters<WriteCaseFlagFieldComponent['onCaseFlagStateEmitted']>[0] | undefined;
+    const parent = Object.assign(Object.create(WriteCaseFlagFieldComponent.prototype), {
+      caseEditDataService: { clearFormValidationErrors: vi.fn() }, errorMessages: [], selectedFlag: null,
+      canMoveToFinalReviewStage: vi.fn(() => false), proceedToNextState, moveToFinalReviewStage
+    }) as WriteCaseFlagFieldComponent;
+    const child = Object.assign(Object.create(ManageCaseFlagsComponent.prototype), {
+      displayContextParameter: CaseFlagDisplayContextParameter.UPDATE,
+      excludedFlagStatuses: [CaseFlagStatus.INACTIVE, CaseFlagStatus.NOT_APPROVED],
+      selectedControlName: 'selectedManageCaseLocation', formGroup: new FormGroup({}), flagsData: [],
+      caseFlagStateEmitter: {
+        emit: (state: Parameters<WriteCaseFlagFieldComponent['onCaseFlagStateEmitted']>[0]) => {
+          emittedState = state;
+          parent.onCaseFlagStateEmitted(state);
+        }
+      }
+    }) as ManageCaseFlagsComponent;
+
+    child.ngOnInit();
+
+    expect(child.noFlagsError).toBe(true);
+    expect(parent.errorMessages).toEqual([{
+      title: '', description: SelectFlagErrorMessage.NO_FLAGS, fieldId: 'conditional-radios-list'
+    }]);
+    expect(emittedState).toEqual({
+      currentCaseFlagFieldState: CaseFlagFieldState.FLAG_MANAGE_CASE_FLAGS,
+      errorMessages: child.errorMessages
+    });
+    expect(proceedToNextState).not.toHaveBeenCalled();
+    expect(moveToFinalReviewStage).not.toHaveBeenCalled();
+  });
+
   it('handles the back button for the start page and the flag-type subjourney boundary', () => {
     const preventDefault = vi.fn();
     const navigate = vi.fn();

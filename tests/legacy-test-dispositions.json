@@ -31742,10 +31742,11 @@
             {
               "sourceScenario": "should set an error condition if the case has no flags",
               "coreIds": [
-                "Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain"
+                "Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain",
+                "Case flag writer migration contract blocks parent continuation when Manage Case Flags emits the no-flags error"
               ],
-              "status": "partial",
-              "note": "Core now checks the empty display data, exact NO_FLAGS error and parent state payload. Parent rendering that hides the Next button remains unproven, so this source case remains partial."
+              "status": "mapped",
+              "note": "The no-flags child emits its exact NO_FLAGS error into the Core writer parent, and the composed contract verifies that the parent does not proceed to the next state or final review. Core proves this parent-owned continuation behavior; it does not claim child button DOM parity."
             },
             {
               "sourceScenario": "should map flag details to display model",
@@ -32908,6 +32909,10 @@
         {
           "lane": "editorUnit",
           "id": "Case flag type selection contracts restores a nested selection and sibling choices on Previous"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract blocks parent continuation when Manage Case Flags emits the no-flags error"
         }
       ],
       "entryPoints": [
@@ -32940,8 +32945,8 @@
         "Additional active source assertions remain unmapped or partial; current Core tests provide neighboring coverage that is not counted as exact parity. Component smoke and method-dispatch assertions are not treated as user-facing behavior gaps.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open.",
-        "The parent wizard is not rendered by this unit contract, so the source Next-button absence assertion remains unproven.",
-        "The pinned Toolkit multi-level Previous test expects the cached node child options, while its implementation traverses only ancestor names for the fixture path. Core now follows the expected result; confirm intended runtime behavior with the Toolkit capability owner before upgrading this mapping from partial."
+        "The pinned Toolkit multi-level Previous test expects the cached node child options, while its implementation traverses only ancestor names for the fixture path. Core now follows the expected result; confirm intended runtime behavior with the Toolkit capability owner before upgrading this mapping from partial.",
+        "Core keeps wizard navigation in the parent editor rather than the ManageCaseFlags child; the composed no-flags contract verifies that the emitted NO_FLAGS state blocks both next-state and final-review continuation."
       ]
     },
     {
