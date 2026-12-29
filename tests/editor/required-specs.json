@@ -1193,6 +1193,7 @@
   "Case flag writer migration contract falls back to service-name lookup and reports a failed flag reference-data request",
   "Case flag writer migration contract filters Other from external flag types and restores the root path on Previous",
   "Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain",
+  "Case flag writer migration contract blocks parent continuation when Manage Case Flags emits the no-flags error",
   "Case flag writer migration contract handles the back button for the start page and the flag-type subjourney boundary",
   "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions",
   "Case flag writer migration contract loads children for a selected parent and emits its current subjourney state",

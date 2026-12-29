@@ -3321,12 +3321,12 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 0);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 107);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 18);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 108);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 17);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 0);
-  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'partial').length, 5);
-  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'mapped').length, 14);
+  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'partial').length, 4);
+  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'mapped').length, 15);
   for (const [scenario, coreId] of [
     ['should map all parties and their flags to a single array for display purposes, excluding "Inactive" and "Not approved"', 'Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain'],
     ['should map a flag instance for display, where the parent Flags object is a sub-field of a Complex type', 'Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status'],
@@ -3338,9 +3338,18 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
     assert.ok(inventory.editorUnit.required.includes(coreId));
   }
   const noFlagsMapping = noFlagsSource?.caseMappings.find(mapping => mapping.sourceScenario === 'should set an error condition if the case has no flags');
-  assert.ok(noFlagsMapping?.status === 'partial' && noFlagsMapping.coreIds.includes(
-    'Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain'));
-  assert.ok(group?.gaps.some(gap => /Next-button absence assertion remains unproven/.test(gap)));
+  const noFlagsContinuation = 'Case flag writer migration contract blocks parent continuation when Manage Case Flags emits the no-flags error';
+  assert.deepEqual(noFlagsMapping && { status: noFlagsMapping.status, coreIds: noFlagsMapping.coreIds }, {
+    status: 'mapped',
+    coreIds: [
+      'Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain',
+      noFlagsContinuation
+    ]
+  });
+  assert.ok(inventory.editorUnit.required.includes(noFlagsContinuation));
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === noFlagsContinuation));
+  assert.ok(group?.gaps.some(gap => /parent editor rather than the ManageCaseFlags child/.test(gap)));
+  assert.ok(!group?.gaps.some(gap => /Next-button absence assertion remains unproven/.test(gap)));
   const addCommentsSource = group?.legacy.find(source => source.path.endsWith('/add-comments/add-comments.component.spec.ts'));
   const exactLimitMapping = addCommentsSource?.caseMappings.find(mapping => mapping.sourceScenario.includes('comments equal a 200-character limit'));
   assert.equal(exactLimitMapping?.status, 'mapped');
