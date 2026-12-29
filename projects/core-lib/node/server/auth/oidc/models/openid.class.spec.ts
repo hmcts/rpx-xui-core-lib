@@ -869,8 +869,9 @@ test('strategy logout', async () => {
     const session = createMock<MySessionData>()
     const mockRequest = createMock<Request>()
     mockRequest.query = { noredirect: '1' }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- keep this inherited provider fixture shape; contract-specific tests constrain the runtime behavior.
-    ;(mockRequest.logout as jest.Mock).mockImplementation((_options: any, callback: (error?: any) => void) => callback())
+    ;(mockRequest.logout as unknown as jest.Mock).mockImplementation(
+        (_options: unknown, callback: (error?: unknown) => void) => callback(),
+    )
     const mockNextFunction = createMock<NextFunction>()
     session.passport = {
         user: {

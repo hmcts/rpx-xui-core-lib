@@ -138,7 +138,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     assert.equal(lock[`${name}@npm:2.0.0-alpha.6`], undefined);
     assert.ok(semver.satisfies(selection, wasmRuntime.peerDependencies[name]), `${name} must satisfy the installed WASI runtime`);
   }
-  assert.equal(require('katex/package.json').version, '0.18.11');
+  assert.equal(require('katex/package.json').version, '0.19.4');
   assert.equal(manifest.devDependencies['marked-katex-extension'], '5.1.13');
   assert.equal(require('tar/package.json').version, tarVersion);
   assert.equal(createRequire(nodeWorkspace.resolve('jest-config'))('glob/package.json').version, '14.0.9');
