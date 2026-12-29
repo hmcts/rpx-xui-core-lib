@@ -815,8 +815,12 @@ describe('Case flag location and reference-data contracts', () => {
     }]);
   });
 
-  it('uses the external-user title and advances only after a location is selected', () => {
+  it('uses internal and external-user titles and advances only after a location is selected', () => {
     const selected = location('party.flags', 'Applicant');
+    const internalComponent = selectLocation([selected]);
+    internalComponent.ngOnInit();
+    expect(internalComponent.flagLocationTitle).toBe(CaseFlagWizardStepTitle.SELECT_FLAG_LOCATION);
+
     const component = selectLocation([selected]);
     const continueJourney = vi.fn();
     component.isDisplayContextParameterExternal = true;

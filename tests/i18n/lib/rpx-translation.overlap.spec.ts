@@ -63,6 +63,7 @@ describe('RpxTranslationService overlapping batches', () => {
       subscriptions.push(service.getTranslation$(hearing).subscribe((value) => second.push(value)));
       await vi.advanceTimersByTimeAsync(debounceMs / 2);
       expect(second.at(-1)).toBe(`${hearing} [Translation in progress]`);
+      expect(alias.at(-1)).toBe('Notice  of charge [Translation in progress]');
       if (outcome === 'success') {
         requests[0].reply.next({ translations: { [notice]: welshNotice } });
       } else {

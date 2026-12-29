@@ -3321,8 +3321,8 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 0);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 108);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 17);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 109);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 16);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 0);
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'partial').length, 4);
@@ -7333,7 +7333,10 @@ test('Toolkit rich-text headings and empty paragraphs map pinned source cases wi
     ['toolkit-rich-text-word-heading-parity', [
       'Rich text Word heading parity converts an Objective paragraph with a bottom border into a bold section label and divider',
       'Rich text Word heading parity converts implicit Word heading styles without bold and exposes heading toolbar state',
-      'Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings'
+      'Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings',
+      'Rich text editor migrated behavior maps Word stylesheet headings and list styles while ignoring invalid selectors',
+      'Rich text editor migrated behavior normalises Word title, large-font and unsupported heading levels to supported headings',
+      'Rich text Word heading parity converts an empty bordered Word paragraph into a section divider'
     ]],
     ['toolkit-rich-text-empty-paragraph-parity', [
       'Rich text empty paragraph parity keeps an empty rich-text paragraph editable',
