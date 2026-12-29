@@ -19430,6 +19430,20 @@
               "note": "Core unit contract verifies no mutation when the target is absent."
             },
             {
+              "sourceScenario": "should remove all formArrays and make isSelectedAll = true",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "removing select all empties the form and restores suggestions",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
+                },
+                "removing Select All clears the service form and emits exactly once after the form and tags update"
+              ],
+              "status": "mapped",
+              "note": "The source title is inverted: the body starts with isSelectedAll=true, removes Select All, then asserts the FormArray is empty and the private flag is false. Core's rendered contract verifies the empty form and restored suggestions; its unit contract also checks form/tag update and one emitted change. The source does not assert change-event count."
+            },
+            {
               "sourceScenario": "should reset the search term on each formSubmissionEvent$",
               "coreIds": [
                 "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy"
