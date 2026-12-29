@@ -243,7 +243,7 @@ describe('getStore()', () => {
         await flushPromises()
 
         expect(logger.error).toHaveBeenCalledWith('redis client connection error', 'Error')
-        expect(JSON.stringify((logger.error as jest.Mock).mock.calls)).not.toContain('synthetic-redis-password')
+        expect(JSON.stringify(logger.error.mock.calls)).not.toContain('synthetic-redis-password')
         expect(spyEmitEvent).toHaveBeenCalledWith(SESSION.EVENT.REDIS_CLIENT_ERROR, error)
     })
 
@@ -308,7 +308,7 @@ describe('getStore()', () => {
             expect(logger.error).toHaveBeenCalledWith('redis client emitted an error', 'Error')
             expect(logger.error).not.toHaveBeenCalledWith(error)
             expect(logger.info).not.toHaveBeenCalledWith('redisClient is ', redisClient)
-            expect(JSON.stringify((logger.error as jest.Mock).mock.calls)).not.toContain('synthetic-redis-password')
+            expect(JSON.stringify(logger.error.mock.calls)).not.toContain('synthetic-redis-password')
             expect(spyEmitEvent).toHaveBeenCalledWith(SESSION.EVENT.REDIS_CLIENT_ERROR, error)
         })
     })
