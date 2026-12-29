@@ -10,9 +10,28 @@ const compatiblePersonRoleDomains: FilterFieldConfig['domain'][] = [
 void compatiblePersonRoleDomains;
 import { CurrentUserService } from '@hmcts/rpx-xui-core-lib/case/current-user';
 import type { UserDetails } from '@hmcts/rpx-xui-core-lib/case/current-user';
+import { RoleCategory as CurrentUserRoleCategoryValue } from '@hmcts/rpx-xui-core-lib/case/current-user';
+import type { RoleCategory as CurrentUserRoleCategoryType } from '@hmcts/rpx-xui-core-lib/case/current-user';
+import { AMRoleSuffix, RoleCategory as NotifierRoleCategory, RoleKeyword } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { AMRoleSuffix as EditorRoleSuffix, RoleCategory as EditorRoleCategory, RoleKeyword as EditorRoleKeyword } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+const toolkitRoleApiTypeContracts: readonly [CurrentUserRoleCategoryType, CurrentUserRoleCategoryType] = [
+  NotifierRoleCategory.ENFORCEMENT, EditorRoleCategory.JUDICIAL
+];
+const toolkitRoleApiValues = [CurrentUserRoleCategoryValue, AMRoleSuffix, RoleKeyword, EditorRoleSuffix, EditorRoleKeyword] as const;
+void toolkitRoleApiTypeContracts;
+void toolkitRoleApiValues;
 import type { UserAccessType } from '@hmcts/rpx-xui-core-lib/case/models';
 import type { UserAccessType as SharingUserAccessType } from '@hmcts/rpx-xui-core-lib/case/sharing';
 import { WorkbasketFiltersComponent as WorkbasketFilterController } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
+import { WorkbasketFiltersV22Component, WorkbasketFiltersV22Module } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters-v22';
+import type { WorkbasketApplyEvent } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters-v22';
+const v22WorkbasketEvent: WorkbasketApplyEvent = {
+  selected: { caseState: [{ id: 'Open', name: 'Open' }, { id: 'Closed', name: 'Closed' }] },
+  queryParams: { 'case-state': 'Open,Closed' }
+};
+const v22WorkbasketPublicTypes = [WorkbasketFiltersV22Component, WorkbasketFiltersV22Module] as const;
+void v22WorkbasketEvent;
+void v22WorkbasketPublicTypes;
 // Published Toolkit production contracts use their canonical Core entry owners.
 import { BrowserService } from '@hmcts/rpx-xui-core-lib/browser/user-agent';
 import { Activity, ActivityBannerComponent, ActivityComponent, ActivityIconComponent, ActivityInfo, ActivityModule, ActivityPollingService, ActivityService, DisplayMode } from '@hmcts/rpx-xui-core-lib/case/activity';

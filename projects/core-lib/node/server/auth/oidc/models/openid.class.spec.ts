@@ -6,7 +6,7 @@ import { oidc, OpenID } from './openid.class'
 import passport from 'passport'
 import express, { NextFunction, Request, response, Response, Router } from 'express'
 import { AUTH } from '../../auth.constants'
-import { Client, custom, Issuer, Strategy, TokenSet, UserinfoResponse } from 'openid-client'
+import { Client, custom, HttpOptions, Issuer, Strategy, TokenSet, UserinfoResponse } from 'openid-client'
 import { createMock } from '@golevelup/ts-jest';
 import { OpenIDMetadata } from './OpenIDMetadata.interface'
 import { VERIFY_ERROR_MESSAGE_NO_ACCESS_ROLES } from '../../messaging.constants'
@@ -827,11 +827,20 @@ test('OIDC strategy diagnostics omit option values and discovery URL queries', a
     expect(diagnostic).not.toContain('synthetic-query-token')
 })
 
-test('OIDC defaults contain only the supported timeout and explicit HTTP options', () => {
+test('OIDC defaults preserve source retries, timeout and caller overrides', () => {
     const logger = createMock<XuiLogger>()
-    const httpDefaults = jest.spyOn(custom, 'setHttpOptionsDefaults')
+    const defaults: HttpOptions[] = []
+    const httpDefaults = jest.spyOn(custom, 'setHttpOptionsDefaults').mockImplementation((options) => {
+        defaults.push(options)
+    })
     new OpenID(Router({ mergeParams: true }), logger)
-    expect(httpDefaults).toHaveBeenCalledWith({ timeout: 15000 })
+    expect(defaults).toEqual([{ retry: 3, timeout: 15000 }])
+
+    // openid-client's runtime accepts retry, though its HttpOptions declaration omits that property.
+    const callerOptions = { retry: 1, timeout: 5000 } as HttpOptions
+    new OpenID(Router({ mergeParams: true }), logger, callerOptions)
+    expect(defaults).toEqual([{ retry: 3, timeout: 15000 }, { retry: 1, timeout: 5000 }])
+
     httpDefaults.mockRestore()
 })
 

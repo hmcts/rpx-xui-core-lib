@@ -100,6 +100,15 @@ describe('Query-management service boundary coverage', () => {
     expect(service.fieldId).toBe('on-page');
   });
 
+  it('returns undefined when the first wizard page omits its field list', () => {
+    const { service } = createService();
+    const eventData = event([queryField('field1')], [{}]);
+    const getFieldOrder = Reflect.get(service, 'getCaseQueriesCollectionFieldOrderFromWizardPages') as
+      (data: CaseEventTrigger) => unknown;
+
+    expect(getFieldOrder.call(service, eventData)).toBeUndefined();
+  });
+
   it('does not select an unrelated collection when jurisdiction information is absent', () => {
     const { service } = createService();
 

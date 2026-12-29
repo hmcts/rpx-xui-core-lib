@@ -433,7 +433,7 @@
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The 22 pinned source cases are explicitly crosswalked in common-search-location-scenario-parity: 15 mapped and seven partial. The keyCode fallback predicate is tested on Core SearchWorkType, not Core SearchLocation; rendered digit/Delete behavior also differs and remains owner-gated.",
+          "rationale": "The 22 pinned source cases are explicitly crosswalked in common-search-location-scenario-parity: 16 mapped and six partial. Core now covers the keyCode fallback in SearchLocation; rendered digit/Delete behavior still differs and remains owner-gated.",
           "sourceSpecSha256": "b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39",
           "caseInventory": {
             "active": 22,
@@ -2230,7 +2230,7 @@
             "active": 63,
             "skipped": 0
           },
-          "rationale": "Twenty-four active scenarios across task matching, submission outcomes, dynamic-list submission, navigation and hidden-field purging are cross-referenced to Core tests. The remaining 39 active cases are unassessed; this file-level status means partial reference, not complete suite parity."
+          "rationale": "Twenty-six active scenarios across task matching, submission outcomes, dynamic-list submission, navigation and hidden-field purging are cross-referenced to Core tests. The remaining 37 active cases are unassessed; this file-level status means partial reference, not complete suite parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -4418,7 +4418,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
           "disposition": "partial",
-          "rationale": "All 31 active assertions are cross-referenced at Toolkit pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a. Core now has rendered NEW_QUERY, RESPOND and FOLLOWUP summaries plus required-name/body form-validity checks; several field-resolution assertions remain partial or map through related query components.",
+          "rationale": "All 31 active assertions are cross-referenced at Toolkit pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (source SHA 0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621). Current Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc has the same test assertions but changed attachment URL fixture literals (source SHA a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97); each new case mapping records its exact source revision/hash. Core now has rendered NEW_QUERY, RESPOND and FOLLOWUP summaries plus required-name/body form-validity checks; several field-resolution assertions remain partial or map through related query components.",
           "sourceSpecSha256": "0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621",
           "caseInventory": {
             "active": 31,
@@ -24949,7 +24949,7 @@
     {
       "id": "toolkit-case-edit-basic-navigation",
       "family": "toolkit",
-      "contract": "The public CaseEdit wizard methods report previous-page availability, navigate to the first or selected page and emit cancellation through the existing output.",
+      "contract": "The public CaseEdit wizard methods report previous-page availability, navigate to the first or selected page, prevent direct submit-page entry before a multi-page journey, and emit cancellation through the existing output.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
@@ -24963,7 +24963,8 @@
             "should return true for hasPrevious",
             "should navigate to first page when first is called",
             "should navigate to the page when navigateToPage is called",
-            "should emit cancel event when cancel is called"
+            "should emit cancel event when cancel is called",
+            "should redirect to first wizard page when user navigates directly to submit without initialUrl"
           ]
         }
       ],
@@ -24985,7 +24986,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Four source method-level assertions map to existing required Core tests of the real CaseEditComponent methods. Core also checks the first-page submit fallback and selected-page visibility. This does not prove the rendered Manage Cases journey or consumer adoption.",
+      "rationale": "Four source method-level assertions map to existing required Core tests of the real CaseEditComponent methods. The direct-submit source scenario is also mapped to Core's required route-guard contract, which tests an unordered multi-page wizard and redirects to its earliest page. This does not prove the rendered Manage Cases journey or consumer adoption.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
         "tests/editor/case-edit-navigation.spec.ts",
@@ -25038,6 +25039,16 @@
           "core": {
             "lane": "editorUnit",
             "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should redirect to first wizard page when user navigates directly to submit without initialUrl",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case edit navigation and completion contract redirects direct submit entry to the earliest ordered wizard page"
           },
           "status": "mapped"
         }
@@ -25178,6 +25189,58 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This group cross-references 10 of the 63 active cases; it does not claim coverage of the other scenarios."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-cross-case-task-completion-protection",
+      "family": "toolkit",
+      "contract": "A case event may submit even when stale session task context belongs to a different case, but that unrelated task is never completed and its client context is cleared.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "scenarios": [
+            "should submit the case and clear client context without completing task when case ids do not match"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should submit the case and clear client context without completing task when case ids do not match",
+              "sourceLine": 1488,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit task completion delivery contract skips completion and clears context when the session task belongs to a different case"
+              ],
+              "note": "The Core test asserts the event submit runs, the unrelated task is not assigned or completed, client context is cleared, the submitted output fires, and the mismatch diagnostic is emitted."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion delivery contract skips completion and clears context when the session task belongs to a different case"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The pinned source mismatch scenario and Core test traverse the completed event path with stale task context, preserve event submission, reject completing another case's task, and clear the stale client context. The Core assertion also checks the mismatch diagnostic. This is one scenario only, not coverage of the remaining source file or a rendered consumer journey.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1488-L1528",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps only the pinned cross-case completion scenario; other active CaseEdit assertions and consumer integration remain open."
       ]
     },
     {
@@ -26536,11 +26599,11 @@
     {
       "id": "common-search-location-scenario-parity",
       "family": "common",
-      "contract": "SearchLocation covers minimum-term lookup behavior, a verified 300ms debounce boundary, service-code filtering, booking inputs, rendered keyboard interactions, selected-location identity and public search events.",
+      "contract": "SearchLocation covers minimum-term lookup behavior, a verified 300ms debounce boundary, service-code filtering, booking inputs, rendered keyboard interactions, selected-location identity, public search events and keyCode fallback when KeyboardEvent.key is absent.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
-          "runner": "Jasmine via ng test at CommonLib revision eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+          "runner": "Jasmine via ng test at CommonLib revision 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39",
           "scenarios": [
             "should create",
@@ -26566,7 +26629,7 @@
             "should set the selected location and emit the exact selected object",
             "should emit when the location input changes"
           ],
-          "revision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+          "revision": "6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "caseInventory": {
             "active": 22,
             "skipped": 0
@@ -26727,10 +26790,10 @@
             {
               "sourceScenario": "should use keyCode when the keyboard event has no key",
               "coreIds": [
-                "work-type keyboard guard falls back to alphabetic and numeric key codes"
+                "SearchLocation falls back to keyCode only when the keyboard event has no key"
               ],
-              "status": "partial",
-              "note": "Core directly tests the same keyCode 65/49 fallback predicate in SearchWorkType, but SearchLocation has no equivalent guard or rendered input binding; cross-component coverage is partial."
+              "status": "mapped",
+              "note": "Core now applies the pinned SearchLocation keyCode fallback only when event.key is undefined; its unit contract asserts keyCode 65 is allowed, keyCode 49 is blocked, and a modern event.key of 1 remains allowed as an intentional Core extension."
             },
             {
               "sourceScenario": "should prevent invalid input but leave valid input actionable",
@@ -26761,6 +26824,10 @@
         }
       ],
       "core": [
+        {
+          "lane": "unit",
+          "id": "SearchLocation falls back to keyCode only when the keyboard event has no key"
+        },
         {
           "lane": "unit",
           "id": "search requires three characters and cancels previous in-flight request"
@@ -26828,10 +26895,6 @@
         {
           "lane": "editorUnit",
           "id": "SearchLocation rendered input contract waits 300ms before querying for a valid term"
-        },
-        {
-          "lane": "unit",
-          "id": "work-type keyboard guard falls back to alphabetic and numeric key codes"
         }
       ],
       "entryPoints": [
@@ -26839,11 +26902,11 @@
         "@hmcts/rpx-xui-core-lib/reference/locations"
       ],
       "disposition": "redesign",
-      "rationale": "The 22-case pinned source file is inventoried at CommonLib revision eb3300b6. Core has 15 mapped scenarios and seven partial scenarios. The keyCode fallback predicate is directly tested in SearchWorkType, but Core SearchLocation has no corresponding guard or rendered binding, so that cross-component evidence remains partial. Core also intentionally allows digits in the rendered location search and uses Delete for editing while the source rejects both; owner acceptance remains open.",
+      "rationale": "The 22-case source file is pinned at CommonLib revision 6451c0ab. Core has 16 mapped scenarios and six partial scenarios. Core SearchLocation now applies the keyCode fallback only when KeyboardEvent.key is undefined. Core also intentionally allows digits in the rendered location search and uses Delete for editing while the source rejects both; owner acceptance remains open.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L478-L483",
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L471-L477",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L478-L483",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L471-L477",
         "tests/search-location/search-location.test.mjs",
         "tests/browser/search-location/search-location.spec.mjs",
         "tests/contracts.json"
@@ -26855,7 +26918,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Seven source scenarios remain partial; one has cross-component keyCode-predicate evidence but no SearchLocation guard. Do not claim full source-file parity.",
+        "Six source scenarios remain partial. Do not claim full source-file parity.",
         "Core intentionally accepts digits and uses Delete for editing while pinned CommonLib rejects digits and Delete; CommonLib owner acceptance is pending.",
         "Tests use synthetic Core providers and do not prove real consumer endpoint, route wiring or human accessibility acceptance."
       ],
@@ -27330,6 +27393,8 @@
             "should have metadata Fields along with other fields",
             "should show valid title on the page",
             "unresolved placeholder detection distinguishes placeholder strings from ordinary and non-string values",
+            "should interpolate triggerText when end_button_label contains a placeholder",
+            "should delegate resolvePlaceholders to PlaceholderService",
             "should add missing flags to formatted_value.details",
             "should not add flags if they already exist in formatted_value.details",
             "should not modify details if priorFlags is undefined",
@@ -27346,6 +27411,26 @@
             "should call caseEdits onEventCanBeCompleted",
             "should call caseFieldServices isLabel",
             "should update triggerText and caseEdits ignoreWarning"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should interpolate triggerText when end_button_label contains a placeholder",
+              "sourceLine": 440,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service"
+              ],
+              "note": "The Core initialization contract verifies that current form and case metadata values, plus the exact label text, are passed into PlaceholderService and that the returned label is used."
+            },
+            {
+              "sourceScenario": "should delegate resolvePlaceholders to PlaceholderService",
+              "sourceLine": 1356,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service"
+              ],
+              "note": "The Core initialization contract exercises the public setup path through both interpolation helpers and asserts the exact PlaceholderService arguments and output label."
+            }
           ]
         }
       ],
@@ -27409,6 +27494,10 @@
         {
           "lane": "editorUnit",
           "id": "CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service"
         },
         {
           "lane": "editorUnit",
@@ -27507,7 +27596,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The 55-case source review leaves exact placeholder helper delegation unverified. The new rendered event-note matrix covers the visibility states without claiming one-to-one parity for repeated source test titles.",
+        "Two exact source placeholder-delegation scenarios are mapped to a Core initialization contract. The remaining active source assertions are not individually mapped; no one-to-one full-spec parity is claimed.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },
@@ -34195,6 +34284,10 @@
         },
         {
           "lane": "unit",
+          "id": "case list applies the Toolkit legacy Space-key fallback only for supported browser agents"
+        },
+        {
+          "lane": "unit",
           "id": "case sharing preserves the pinned Toolkit availability contract"
         },
         {
@@ -34250,9 +34343,10 @@
         "@hmcts/rpx-xui-core-lib/ui/case-list"
       ],
       "disposition": "redesign",
-      "rationale": "The pinned eight-column Toolkit fixture is rendered in both selectable and read-only Core tables. Required browser evidence asserts exact header order, row count, first-column selection, source date/null/reference values, selection and its reversal. This is behavior-level evidence rather than one-to-one TestBed reproduction.",
+      "rationale": "The pinned eight-column Toolkit fixture is rendered in both selectable and read-only Core tables. Required browser evidence asserts exact header order, row count, first-column selection, source date/null/reference values, selection and its reversal. Core also preserves the source component's browser-specific legacy Space-key fallback through a required unit contract. This is behavior-level evidence rather than one-to-one TestBed reproduction.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.ts#L112-L118",
         "tests/case-list/case-list.test.mjs",
         "tests/browser/case-list/case-list.spec.mjs",
         "tests/contracts.json",
@@ -34267,7 +34361,8 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open.",
-        "The current source accessibility delta is mapped at the rendered boundary. Literal select-all wording, the programmatic disabled-label click and deployed consumer evidence remain partial."
+        "The current source accessibility delta is mapped at the rendered boundary. Literal select-all wording, the programmatic disabled-label click and deployed consumer evidence remain partial.",
+        "Toolkit's source spec has no direct assertion for the legacy Space-key fallback. Core tests the browser-flag and key-value branches directly; actual Firefox, Safari and IE/Edge rendered behavior remains unverified by the Chromium-only browser lane."
       ]
     },
     {
@@ -34341,6 +34436,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case list filters compatibility contract forwards wrapper validation errors unchanged through its public method"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply"
         }
       ],
@@ -34349,7 +34448,7 @@
         "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
       ],
       "disposition": "redesign",
-      "rationale": "The four current pinned cases map to public Core wrapper checks. The rendered date-range contract checks the exact forwarded error and recovery.",
+      "rationale": "The four current pinned cases map to public Core wrapper checks. A separate Core contract preserves the exported wrapper's direct validation-error method; the rendered date-range contract checks the exact forwarded error and recovery.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
         "tests/editor/case-list-filters-contract.spec.ts",
@@ -41529,36 +41628,26 @@
             },
             {
               "sourceCase": "should assign stable unique uid values to collection items",
-              "disposition": "partial",
-              "rationale": "Core proves survivor UID stability after removal but not that initial generated UIDs are defined and pairwise unique.",
+              "disposition": "mapped",
+              "rationale": "Directly asserts that each initial Core row has a defined unique UID and that trackBy returns that exact UID.",
               "core": [
                 {
                   "lane": "editorUnit",
-                  "id": "Collection field migration contract removes only the confirmed item and keeps remaining control identity",
+                  "id": "Collection writer Toolkit source contracts assigns unique initial row UIDs and uses each UID as the trackBy identity",
                   "file": "tests/editor/collection-write.spec.ts"
-                },
-                {
-                  "lane": "editorUnit",
-                  "id": "Collection real child form contracts removes only the confirmed middle row while keeping surviving controls, DOM and payload values",
-                  "file": "tests/editor/collection-composition.spec.ts"
                 }
               ],
               "sourceLine": 189
             },
             {
               "sourceCase": "should add empty item to collection when add button is clicked",
-              "disposition": "partial",
-              "rationale": "Top add creates a row and preserves siblings; Core does not assert the cloned child CaseField id/type/value immediately after add.",
+              "disposition": "mapped",
+              "rationale": "Directly asserts the added Core child CaseField id, null value, FieldType class and source-equivalent type id/type.",
               "core": [
                 {
                   "lane": "editorUnit",
-                  "id": "Collection field migration contract groups each rendered item while preserving add, focus, scroll and removal",
+                  "id": "Collection writer Toolkit source contracts creates the source-shaped child CaseField when adding a simple collection row",
                   "file": "tests/editor/collection-write.spec.ts"
-                },
-                {
-                  "lane": "editorUnit",
-                  "id": "Collection real child form contracts adds a real child row, focuses its text input and serializes edits without changing persisted siblings",
-                  "file": "tests/editor/collection-composition.spec.ts"
                 }
               ],
               "sourceLine": 197
@@ -41566,12 +41655,12 @@
             {
               "sourceCase": "should scroll when item added with top button",
               "disposition": "partial",
-              "rationale": "Core proves top-add scroll and focus but not the source target ID and exact smooth-scroll options/position.",
+              "rationale": "Asserts smooth scrolling to the actual rendered Core row and its scroll call shape. With the pinned source fixture (FIELD_ID=Values, two rows), Toolkit targets Values_2 while Core targets parent_items_2_2_collection. This is the documented Core row-ID convention in docs/migration-reference.md:426, so exact source DOM target identity remains an intentional partial.",
               "core": [
                 {
                   "lane": "editorUnit",
-                  "id": "Collection real child form contracts adds a real child row, focuses its text input and serializes edits without changing persisted siblings",
-                  "file": "tests/editor/collection-composition.spec.ts"
+                  "id": "Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention",
+                  "file": "tests/editor/collection-write.spec.ts"
                 }
               ],
               "sourceLine": 217
@@ -42010,13 +42099,25 @@
           "lane": "editorUnit",
           "id": "Collection real child form contracts keeps dynamic radio collection options uniquely labelled and independently bound to their row",
           "file": "tests/editor/collection-composition.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer Toolkit source contracts assigns unique initial row UIDs and uses each UID as the trackBy identity"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer Toolkit source contracts creates the source-shaped child CaseField when adding a simple collection row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The pinned 26-case Toolkit writer spec is reconciled assertion by assertion at source lines in scenarioMappings. Core tests directly cover target-missing and bottom-add scroll behavior, null initialization (the source body exercises null only), focus target priority and empty-QueryList focus no-throw. Remaining source assertions stay partial where identical internal child metadata is not asserted; the synthetic host and consumer acceptance boundaries remain separate.",
+      "rationale": "The pinned 26-case Toolkit writer spec is reconciled assertion by assertion at source lines in scenarioMappings. Core tests directly cover initial UID identity, newly added simple child metadata, target-missing and bottom-add scroll behavior, null initialization (the source body exercises null only), focus target priority and empty-QueryList focus no-throw. The simple-row scroll target ID differs from Toolkit's exact ID; other source assertions remain partial where internal child metadata is not asserted. The synthetic host and consumer acceptance boundaries remain separate.",
       "evidence": [
         "playwright_tests/tests/collection-field.positive.spec.ts",
         "playwright_tests/tests/collection-field.negative.spec.ts",
@@ -42033,7 +42134,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Partial assertions remain for exact child ID/type/value pass-through, internal simple-row idPrefix equivalence, initial UID uniqueness, cloned child metadata immediately after add, exact top-scroll target/options, undefined initial value (not exercised by the pinned source test body), and exact internal child id/prefix updates after removal.",
+        "Toolkit's simple-row top-add scroll target is Values_2 for the pinned fixture; Core scrolls to parent_items_2_2_collection. The new contract proves Core scrolls smoothly to its own rendered row and asserts the documented Core convention (docs/migration-reference.md:426); exact Toolkit DOM target identity remains a recorded intentional difference.",
+        "Partial assertions remain for exact initial child ID/type/value pass-through, internal simple-row idPrefix equivalence, undefined initial value (not exercised by the pinned source test body), and exact child id/prefix updates after removal.",
         "The Core gallery and composition harness use synthetic profile and form data; they do not prove a live consuming application’s route, profile or provider wiring.",
         "The synthetic test host does not replace consumer application integration, approved package release, rollback rehearsal or owner/human acceptance."
       ]
@@ -52929,11 +53031,15 @@
             },
             {
               "sourceScenario": "should return undefined when wizard_page_fields is missing in wizard_pages",
-              "status": "partial",
+              "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
+              "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+              "sourceSpecSha256": "a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97",
+              "sourceLine": 740,
+              "status": "mapped",
               "coreIds": [
-                "Query-management service boundary coverage uses the explicit first-page order ahead of a collection omitted from that page"
+                "Query-management service boundary coverage returns undefined when the first wizard page omits its field list"
               ],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "note": "The Core test supplies one eligible query collection and wizard_pages containing a first page with no wizard_page_fields, then asserts the source-equivalent field-order helper returns undefined."
             },
             {
               "sourceScenario": "should initialize newQueryData correctly when fieldId is set",
@@ -53098,6 +53204,10 @@
         {
           "lane": "editorUnit",
           "id": "Query-management service boundary coverage uses the explicit first-page order ahead of a collection omitted from that page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage returns undefined when the first wizard page omits its field list"
         },
         {
           "lane": "editorUnit",

@@ -27,6 +27,17 @@ const hasPartialFileMappingEvidence = (record, mappings) => {
   return hasExplicitPartial || hasMappedAndUnmapped || hasUnlistedActiveScenarios;
 };
 test('every current required contract is explicitly mapped once', () => validateMapping(inventory, mapping));
+test('Toolkit role runtime API evidence pins its source declaration and tested public entry', () => {
+  const feature = mapping.features.find(item => item.feature === 'Toolkit role public runtime API');
+  assert.deepEqual(feature?.source, {
+    repository: 'hmcts/ccd-case-ui-toolkit',
+    revision: 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc',
+    path: 'projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-view/role-request.model.ts',
+    sha256: '913044d3a10d26bb3d1e08577306dbcfcfb35fa4910a83ec1841acf4c49d0b6f'
+  });
+  assert.ok(feature.contracts.editorUnit.includes('Toolkit role runtime API exposes the pinned values from the editor-source entry and shares RoleCategory identity'));
+  assert.ok(feature.contracts.roleUnit.includes('Toolkit role API values are exported from the public notifier entry'));
+});
 test('Multipage journey contracts are attributed to the Case editor journey-state feature', () => {
   const ids = [
     'Multipage journey state migration contract advances only the first unfinished journey',
@@ -1257,7 +1268,7 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   const sourceFile = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
   const booking = source?.caseMappings.find(item => item.sourceLine === 466 && item.occurrence === 2);
   const keyCode = source?.caseMappings.find(item => item.sourceScenario === 'should use keyCode when the keyboard event has no key');
-  const keyCodeTitle = 'work-type keyboard guard falls back to alphabetic and numeric key codes';
+  const keyCodeTitle = 'SearchLocation falls back to keyCode only when the keyboard event has no key';
   const fallback = 'reset and booking session inputs retain source behavior';
   const browserTitle = 'keyboard search presents and selects a location';
   const baseBookingTitle = 'Gallery booking-and-base search sends stored base locations instead of bookable locations';
@@ -1268,8 +1279,8 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   assert.equal(booking?.sourceScenario, 'should call get locations with the correct parameters');
   assert.equal(booking.status, 'partial');
   assert.deepEqual(booking.coreIds, [fallback, browserTitle, baseBookingTitle]);
-  assert.deepEqual([keyCode?.status, keyCode?.coreIds], ['partial', [keyCodeTitle]]);
-  assert.match(keyCode?.note, /same keyCode 65\/49 fallback predicate in SearchWorkType/);
+  assert.deepEqual([keyCode?.status, keyCode?.coreIds], ['mapped', [keyCodeTitle]]);
+  assert.match(keyCode?.note, /SearchLocation keyCode fallback only when event\.key is undefined/);
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === keyCodeTitle)
     && inventory.unit.required.includes(keyCodeTitle));
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === fallback) && inventory.unit.required.includes(fallback));
@@ -2912,12 +2923,15 @@ test('Toolkit case-list specs retain pinned source hashes and exact mapped case 
     assert.ok(group?.gaps.length, `${id}: residual migration gaps remain explicit`);
   }
   const validationId = 'Case list filters compatibility contract forwards date-range errors through the rendered wrapper and clears them before a valid Apply';
+  const publicMethodId = 'Case list filters compatibility contract forwards wrapper validation errors unchanged through its public method';
   const wrapper = ledger.groups.find(item => item.id === 'toolkit-case-list-filters-wrapper');
   const validationCase = wrapper?.legacy[0]?.caseMappings.find(item => item.sourceScenario === 'should pass on WorkbasketFilters validation errors');
   assert.equal(validationCase?.status, 'mapped');
   assert.deepEqual(validationCase?.coreIds, [validationId]);
   assert.ok(inventory.editorUnit.required.includes(validationId));
   assert.ok(wrapper?.core.some(item => item.lane === 'editorUnit' && item.id === validationId));
+  assert.ok(inventory.editorUnit.required.includes(publicMethodId));
+  assert.ok(wrapper?.core.some(item => item.lane === 'editorUnit' && item.id === publicMethodId));
 });
 
 test('Toolkit CaseList eight-column rendering source cases map to required Core browser evidence', () => {
@@ -3868,6 +3882,20 @@ test('Toolkit collection writer maps permission journeys and leaves native-only 
   assert.equal(mappingAt(346)?.disposition, 'mapped', 'radio is skipped when selecting focus target');
   assert.equal(mappingAt(368)?.disposition, 'mapped', 'first non-input form control receives focus');
   assert.equal(mappingAt(389)?.disposition, 'mapped', 'empty focus query does not throw');
+  const sourceContractIds = [
+    'Collection writer Toolkit source contracts assigns unique initial row UIDs and uses each UID as the trackBy identity',
+    'Collection writer Toolkit source contracts creates the source-shaped child CaseField when adding a simple collection row',
+    'Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention'
+  ];
+  assert.equal(mappingAt(189)?.disposition, 'mapped', 'initial UIDs and trackBy identity are directly asserted');
+  assert.equal(mappingAt(197)?.disposition, 'mapped', 'added child CaseField metadata is directly asserted');
+  assert.equal(mappingAt(217)?.disposition, 'partial', 'Core rendered scroll target ID differs from the source ID');
+  assert.match(mappingAt(217)?.rationale ?? '', /documented Core row-ID convention in docs\/migration-reference\.md:426/);
+  assert.ok(sourceContractIds.every(id => group?.core.some(item => item.lane === 'editorUnit' && item.id === id)));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  assert.ok(sourceContractIds.every(id => inventory.editorUnit.required.includes(id) && requiredSpecs.includes(id)));
+  const collectionFeature = mapping.features.find(item => item.feature === 'Case editor: fields and forms');
+  assert.ok(sourceContractIds.every(id => collectionFeature?.contracts.editorUnit.includes(id)));
   assert.equal(mappingAt(597)?.disposition, 'mapped', 'profile change makes rows readonly without update access');
   assert.ok(writer?.scenarioMappings.some(item => item.sourceLine === 502 && item.sourceCase === 'should render a row with a write field for each items'));
   assert.ok(writer?.scenarioMappings.some(item => item.sourceLine === 890 && item.sourceCase === 'should add dynamic item to collection when add button is clicked'));
@@ -4309,6 +4337,7 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
   const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-submit-action-state');
   const expected = [
     ['editorUnit', 'CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder'],
+    ['editorUnit', 'CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service'],
     ['editorUnit', 'Case edit submit review and completion contract does not duplicate a flag already present in the current submission'],
     ['editorUnit', 'Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details'],
     ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }],
@@ -4316,10 +4345,14 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
   ];
 
   assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 55, skipped: 0 });
+  assert.deepEqual(group?.legacy[0]?.caseMappings.map(({ sourceScenario, sourceLine, status, coreIds }) => [sourceScenario, sourceLine, status, coreIds]), [
+    ['should interpolate triggerText when end_button_label contains a placeholder', 440, 'mapped', ['CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service']],
+    ['should delegate resolvePlaceholders to PlaceholderService', 1356, 'mapped', ['CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service']]
+  ]);
   for (const [lane, id] of expected) {
     assert.ok(group?.core.some(contract => contract.lane === lane && JSON.stringify(contract.id) === JSON.stringify(id)));
   }
-  assert.ok(group?.gaps.some(gap => /55-case source review leaves exact placeholder helper delegation unverified/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /remaining active source assertions are not individually mapped/.test(gap)));
   assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
 });
 
@@ -5171,6 +5204,42 @@ test('Toolkit CaseEdit maps hidden-field navigation and unresolved parent cases 
     ]
   ]);
   assert.ok(group?.gaps.includes('The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open.'));
+});
+
+test('Toolkit CaseEdit direct-submit and cross-case task guards map to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
+  const sourceSha256 = 'b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763';
+  const sourceRecord = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const directSubmit = ledger.groups.find(item => item.id === 'toolkit-case-edit-basic-navigation');
+  const crossCase = ledger.groups.find(item => item.id === 'toolkit-case-edit-cross-case-task-completion-protection');
+  const directSubmitId = 'Case edit navigation and completion contract redirects direct submit entry to the earliest ordered wizard page';
+  const crossCaseId = 'Case edit task completion delivery contract skips completion and clears context when the session task belongs to a different case';
+  const directScenario = 'should redirect to first wizard page when user navigates directly to submit without initialUrl';
+  const crossCaseScenario = 'should submit the case and clear client context without completing task when case ids do not match';
+
+  assert.equal(sourceRecord?.sourceSpecSha256, sourceSha256);
+  assert.equal(directSubmit?.legacy[0]?.sourceSpecSha256, sourceSha256);
+  assert.ok(directSubmit?.legacy[0]?.scenarios.includes(directScenario));
+  assert.deepEqual(directSubmit?.scenarioMappings.find(item => item.legacy === directScenario), {
+    legacy: directScenario,
+    sourcePath,
+    sourceCommit: 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc',
+    core: { lane: 'editorUnit', id: directSubmitId },
+    status: 'mapped'
+  });
+  assert.equal(crossCase?.legacy[0]?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(crossCase?.legacy[0]?.caseMappings, [{
+    sourceScenario: crossCaseScenario,
+    sourceLine: 1488,
+    status: 'mapped',
+    coreIds: [crossCaseId],
+    note: 'The Core test asserts the event submit runs, the unrelated task is not assigned or completed, client context is cleared, the submitted output fires, and the mismatch diagnostic is emitted.'
+  }]);
+  assert.ok([directSubmitId, crossCaseId].every(id => inventory.editorUnit.required.includes(id)));
+  const pageFeature = mapping.features.find(item => item.feature === 'Case editor: page navigation and submission');
+  assert.ok([directSubmitId, crossCaseId].every(id => pageFeature?.contracts.editorUnit.includes(id)));
+  assert.ok(crossCase?.gaps.some(gap => /other active CaseEdit assertions and consumer integration remain open/.test(gap)));
 });
 
 test('Toolkit case creation pins all active source scenarios to the rendered Core lifecycle boundary', () => {
@@ -6373,6 +6442,7 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   const legacy = group?.legacy.find(item => item.path === sourcePath);
   const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const feature = mapping.features.find(item => item.feature === 'Query qualification');
+  const serviceFeature = mapping.features.find(item => item.feature === 'Case query write journeys');
   const renderedSpec = readFileSync(new URL('./editor/query-check-your-answers-rendered.spec.ts', import.meta.url), 'utf8');
   const respondId = 'QueryCheckYourAnswers rendered migration contracts renders the RESPOND heading and submitted-query, response, attachment and close rows';
   const followupId = 'QueryCheckYourAnswers rendered migration contracts renders the FOLLOWUP heading and query-detail and attachment rows';
@@ -6387,6 +6457,7 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   ];
 
   assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
   assert.equal(source?.disposition, 'partial');
   assert.equal(source?.sourceSpecSha256, '0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621');
   assert.deepEqual(source?.caseInventory, { active: 31, skipped: 0 });
@@ -6406,6 +6477,21 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   const absentEvent = legacy?.caseMappings.find(item => item.sourceScenario === 'should set fieldId to undefined when eventData is unavailable');
   assert.equal(absentEvent?.status, 'partial', 'Core empty-string field ID remains a documented redesign divergence from source undefined');
   assert.ok(absentEvent?.coreIds.includes('Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data'));
+  const missingFirstPageFields = legacy?.caseMappings.find(item => item.sourceScenario === 'should return undefined when wizard_page_fields is missing in wizard_pages');
+  const missingFirstPageFieldsId = 'Query-management service boundary coverage returns undefined when the first wizard page omits its field list';
+  assert.deepEqual(missingFirstPageFields, {
+    sourceScenario: 'should return undefined when wizard_page_fields is missing in wizard_pages',
+    sourcePath,
+    sourceCommit: 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc',
+    sourceSpecSha256: 'a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97',
+    sourceLine: 740,
+    status: 'mapped',
+    coreIds: [missingFirstPageFieldsId],
+    note: 'The Core test supplies one eligible query collection and wizard_pages containing a first page with no wizard_page_fields, then asserts the source-equivalent field-order helper returns undefined.'
+  });
+  assert.ok(inventory.editorUnit.required.includes(missingFirstPageFieldsId));
+  assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === missingFirstPageFieldsId));
+  assert.ok(serviceFeature?.contracts.editorUnit.includes(missingFirstPageFieldsId));
   for (const id of [
     'Query check-your-answers contracts resolves the route message to its collection through the Query Check Your Answers service boundary',
     'Query check-your-answers contracts clears stale query collection state when Check Your Answers initializes without event data'
@@ -6414,8 +6500,8 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
     assert.ok(feature?.contracts.editorUnit.includes(id), `${id}: feature attribution`);
     assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${id}: crosswalk Core contract`);
   }
-  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 27);
-  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial').length, 4);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 28);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial').length, 3);
   assert.equal((renderedSpec.match(/root\.querySelector\('\.govuk-caption-l'\)\)\.toBeNull\(\)/g) ?? []).length, 2,
     'RESPOND and FOLLOWUP contracts both assert the source caption absence');
   assert.ok(group?.gaps.some(gap => /Some field-resolution cases map through/.test(gap)));

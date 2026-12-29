@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { DefinitionsService } from '@hmcts/rpx-xui-core-lib/case/definitions';
+import type { CaseEditValidationError } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import {
   CaseListFiltersComponent, CaseListFiltersModule, DatetimePickerComponent, PaletteModule, WorkbasketFiltersModule
 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
@@ -60,6 +61,20 @@ describe('Case list filters compatibility contract', () => {
 
     expect(apply).toHaveBeenCalledWith(payload);
     expect(reset).toHaveBeenCalledWith(payload);
+  });
+
+  it('forwards wrapper validation errors unchanged through its public method', () => {
+    const component = new CaseListFiltersComponent({ getJurisdictions: () => of([]) } as never);
+    const validationErrors = vi.spyOn(component.validationErrors, 'emit');
+    const errors: CaseEditValidationError[] = [
+      { id: 'dateTo', message: 'Date To must be the same as or later than Date From', label: 'Date To' }
+    ];
+
+    component.onWrapperValidationErrors(errors);
+
+    expect(validationErrors).toHaveBeenCalledOnce();
+    expect(validationErrors).toHaveBeenCalledWith(errors);
+    expect(validationErrors.mock.calls[0][0]).toBe(errors);
   });
 
   it('forwards date-range errors through the rendered wrapper and clears them before a valid Apply', async () => {

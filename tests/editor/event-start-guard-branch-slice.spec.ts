@@ -104,4 +104,25 @@ describe('EventStartGuard branch contracts', () => {
     expect(guard.checkTaskInEventNotRequired({ tasks } as never, '101', '', 'edit', 'user')).toBe(false);
     expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/cases/case-details/J/T/101/multiple-tasks-exist']);
   });
+
+  it.each([
+    { name: 'missing storage', value: null },
+    { name: 'invalid JSON', value: '{' },
+  ])('does not claim another user task when userDetails is $name', async ({ value }) => {
+    const session = storage();
+    if (value === null) session.removeItem('userDetails');
+    else session.setItem('userDetails', value);
+    const getTasks = vi.fn(() => of({
+      task_required_for_event: false,
+      tasks: [{ id: 'other-task', assignee: 'another-user', task_state: 'assigned' }],
+    }));
+    const { guard, router } = createGuard({ session, getTasks });
+
+    await expect(firstValueFrom(guard.canActivate(route))).resolves.toBe(true);
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(session.getItem(CaseEditComponent.TASK_EVENT_COMPLETION_INFO)).toBeNull();
+    expect(JSON.parse(session.getItem(CaseEditComponent.CLIENT_CONTEXT)!)).toEqual({
+      client_context: { user_language: { language: 'en' } },
+    });
+  });
 });

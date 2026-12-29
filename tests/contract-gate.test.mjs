@@ -276,6 +276,7 @@ const addedLaneNames = {
     "feature-toggle guard preserves missing and empty route metadata behavior"
   ],
   "roleUnit": [
+    "Toolkit role API values are exported from the public notifier entry",
     "role state stores assigned roles and exposes them through the observable",
     "role state suppresses its initial null and emits each assigned array without copying",
     "both bridge directions reuse the chosen state in root and unshadowed child injectors",
@@ -707,7 +708,7 @@ addedBrowserJourneys.push(
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page renders default content", "session error page renders provided input values", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through the shared SafeHtml directive");
 
-unitNames.push('search requires three characters and cancels previous in-flight request', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
+unitNames.push('search requires three characters and cancels previous in-flight request', 'SearchLocation falls back to keyCode only when the keyboard event has no key', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
 unitNames.push('constructor uses the supplied location and session instances without copying', 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup');
 unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', );
 addedBrowserJourneys.push(
@@ -955,7 +956,7 @@ const hmctsPrimaryNavigationBrowserJourneys = [
 unitNames.push('primary navigation preserves the logged-in visibility input');
 addedBrowserJourneys.push(...hmctsPrimaryNavigationBrowserJourneys);
 packageIds.push('package.hmcts-primary-navigation-types');
-packageIds.push('package.workbasket-filters-graph');
+packageIds.push('package.workbasket-filters-graph', 'package.workbasket-filters-v22-entry');
 packageIds.push('package.search-results-installed');
 packageIds.push('package.case-intake-installed', 'package.query-qualification-installed');
 packageIds.push('package.strict-node-strategy-extension-types', 'package.strict-commonlib-gov-ui-types', 'package.toolkit-public-contracts');
@@ -1172,7 +1173,8 @@ test('Case query write journeys maps every required browser and editor-unit cont
     browser: titles.map(title => ({ projectName: 'chromium', title })),
     editorUnit: [
       'Query-management service boundary coverage extracts the selected collection and its existing message data',
-      'Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections'
+      'Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections',
+      'Query-management service boundary coverage returns undefined when the first wizard page omits its field list'
     ],
   });
 });
@@ -1393,7 +1395,7 @@ addedBrowserJourneys.push(...[
   "work-type empty results recover to a new keyboard selection"
 ]);
 
-unitNames.push(...["address service encodes postcode delimiters as a query parameter value", "address component removes all postcode whitespace before lookup", "address component ignores a stale postcode response after a newer lookup starts", "postcode formatter capitalizes each word token without changing later substrings", "analytics loaders do not append external scripts when the host has no CSP nonce", "case selection uses the configured row ID when case_id is absent", "case selection emits the exact row arrays once per change", "select all emits the ordered selected arrays once per toggle", "an invalid role pattern skips only its own message", "null and later valid emissions clear stale banners and validation errors", "work-type disable state honors the field-level flag regardless of input binding order"]);
+unitNames.push(...["address service encodes postcode delimiters as a query parameter value", "address component removes all postcode whitespace before lookup", "address component ignores a stale postcode response after a newer lookup starts", "postcode formatter capitalizes each word token without changing later substrings", "analytics loaders do not append external scripts when the host has no CSP nonce", "case selection uses the configured row ID when case_id is absent", "case selection emits the exact row arrays once per change", "select all emits the ordered selected arrays once per toggle", "case list applies the Toolkit legacy Space-key fallback only for supported browser agents", "an invalid role pattern skips only its own message", "null and later valid emissions clear stale banners and validation errors", "work-type disable state honors the field-level flag regardless of input binding order"]);
 addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 24-hour periods", "legacy error-summary focus id remains stable after a previous picker is removed", "GOV.UK controls preserve CommonLib raw labels when the language changes", "HMCTS paginator reports a zero range for an empty result set", "CCD pagination exposes the current page as non-interactive current-page text", "location search accepts punctuation, digits and Welsh characters and supports editing keys", "task-name legacy focus id remains stable after the component is recreated", "task name reuses the session cache after reload without another request"]);
 addedBrowserJourneys.push(...[
   'task-name cache invalidation requests and renders fresh data',

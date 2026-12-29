@@ -3,6 +3,7 @@
     [id]="inputId"
     [attr.aria-label]="accessibleLabel ? (accessibleLabel | rpxTranslate) : null"
     #char
+    (keydown)="onKeyDown($event)"
     (input)="onInput()"
     [formControl]="searchTermFormControl"
     [matAutocomplete]="autoSearchLocation"
