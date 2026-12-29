@@ -125,6 +125,7 @@ test('L1 service messages preserve safe bilingual markup and strip unsafe markup
   await expect(messages).toHaveCount(2);
   await expect(messages.nth(0).locator('h2').nth(0).locator('strong')).toHaveText('planned maintenance');
   await expect(messages.nth(0).locator('h2').nth(1)).toHaveText('Mae gwaith cynnal a chadw ar gael.');
+  await expect(messages.nth(0).locator('h2').nth(1).locator('strong')).toHaveText('gwaith cynnal a chadw');
   await expect(messages.locator('script, [onerror]')).toHaveCount(0);
   expect(await page.evaluate(() => Reflect.get(window, '__unsafeEnglish'))).toBeUndefined();
 });
