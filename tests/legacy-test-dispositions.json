@@ -1055,8 +1055,8 @@
                 "active": 17,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "Current lifecycle source is crosswalked across display, dismissal and feature-toggle groups. Keep the standalone unsafe-href scenario partial because the Core assertion covers href removal but not the source suite's full bilingual DOMPurify allowlist matrix."
+              "disposition": "mapped",
+              "rationale": "All 17 current lifecycle scenarios are mapped across display, dismissal and feature-toggle groups. The standalone bilingual sanitizer occurrence maps to a Core browser contract that asserts the English and Welsh allowed tag and attribute matrices, safe-link attributes, and removal of scripts, event handlers and javascript URLs. Consumer acceptance remains separate."
             },
             {
               "path": "projects/exui-common-lib/src/lib/models/person.model.spec.ts",
@@ -35133,7 +35133,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Fifteen of the seventeen pinned source scenarios are outside this feature-toggle group; two message-dismissal scenarios are mapped separately by common-lifecycle-message-dismissal, while thirteen remain unmapped across the full source inventory, including role/date filtering, cookie isolation and standalone-message output.",
+        "Fifteen of the seventeen pinned source scenarios are outside this feature-toggle group; two message-dismissal scenarios are mapped by common-lifecycle-message-dismissal, and the remaining thirteen display, eligibility, sanitization and standalone-message scenarios are mapped by common-lifecycle-service-message-display.",
         "Consumer provider wiring and human acceptance remain separate gates."
       ]
     },

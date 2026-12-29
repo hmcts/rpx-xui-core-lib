@@ -398,7 +398,7 @@ test('CommonLib feature-toggle lifecycle maps only the two pinned L2 view journe
     'L2 rebinding follows only the new feature key without stale content'
   ];
 
-  assert.equal(source?.disposition, 'partial');
+  assert.equal(source?.disposition, 'mapped');
   assert.equal(source?.sourceSpecSha256, expectedHash);
   assert.deepEqual(source?.caseInventory, { active: 17, skipped: 0 });
   assert.equal(legacy?.sourceSpecSha256, expectedHash);
@@ -410,7 +410,8 @@ test('CommonLib feature-toggle lifecycle maps only the two pinned L2 view journe
     'directive ignores previous feature emissions after rebinding and releases subscriptions'
   ]) assert.ok(inventory.featureToggleUnit.required.includes(id), `missing native contract: ${id}`);
   assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === 'feature directive retains view state on repeated enable and recreates the view after disable'));
-  assert.ok(group.gaps.some(gap => /fifteen of the seventeen/i.test(gap) && /thirteen remain unmapped/i.test(gap)));
+  assert.ok(group.gaps.some(gap => /fifteen of the seventeen.*outside this feature-toggle group/i.test(gap)
+    && /thirteen.*mapped by common-lifecycle-service-message-display/i.test(gap)));
 });
 
 test('CommonLib checkbox threshold maps only the strict boolean transition from the pinned scenario', () => {
@@ -1077,7 +1078,7 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
       path: 'e2e/src/lifecycle.spec.ts',
       hash: '3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7',
       count: 17,
-      disposition: 'partial',
+      disposition: 'mapped',
       groupId: 'common-lifecycle-message-dismissal',
       mapped: [
         'L1 keyboard dismissal persists only the selected message in the session cookie after reload',
@@ -1152,7 +1153,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
   const currentSnapshot = ledger.sources.common.currentSnapshot;
   const expected = new Map([
     ['e2e/src/address.spec.ts', ['0c1598c9812a8c28128d2d9960d7ef2d00b11fe05fe204a3a704672cb298fdea', { active: 6, skipped: 0 }, 'mapped']],
-    ['e2e/src/lifecycle.spec.ts', ['3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7', { active: 17, skipped: 0 }, 'partial']],
+    ['e2e/src/lifecycle.spec.ts', ['3b4a0b5746b6e8926382ab22cb81ec234dc72834948b216e40fa7c2af2c2e1f7', { active: 17, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'mapped']],
