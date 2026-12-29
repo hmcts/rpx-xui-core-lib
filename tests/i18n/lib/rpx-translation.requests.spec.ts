@@ -98,6 +98,14 @@ describe('RpxTranslationService request lifecycle', () => {
     expect(failed.at(-1)).toBe('Notice of charge [Translation in progress]');
     failure.reply.error(new HttpErrorResponse({ status: 500, statusText: 'Synthetic failure' }));
     expect(failed.at(-1)).toBe('Notice of charge');
+    expect(db.translations.bulkAdd).toHaveBeenCalledWith([
+      expect.objectContaining({
+        phrase: 'Notice of charge',
+        lang: 'cy',
+        translation: { translation: 'Notice of charge' },
+        validity: expect.any(String)
+      })
+    ]);
 
     const pendingRecovery = firstValueFrom(requests);
     const recovered: string[] = [];
@@ -113,13 +121,12 @@ describe('RpxTranslationService request lifecycle', () => {
     expect(post).toHaveBeenCalledTimes(2);
   });
 
-  it('caches the legacy source fallback after an HTTP failure when compatibility is enabled', async () => {
+  it('caches the source fallback after an HTTP failure by default', async () => {
     service = new RpxTranslationService({
       baseUrl: '/translations',
       debounceTimeMs: 20,
       validity: { days: 1 },
-      testMode: false,
-      cacheFailureFallback: true
+      testMode: false
     }, { post } as unknown as HttpClient);
     service.language = 'cy';
 

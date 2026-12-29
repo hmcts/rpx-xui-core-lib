@@ -8078,13 +8078,13 @@
         },
         {
           "lane": "i18nUnit",
-          "id": "RpxTranslationService request lifecycle caches the legacy source fallback after an HTTP failure when compatibility is enabled"
+          "id": "RpxTranslationService request lifecycle caches the source fallback after an HTTP failure by default"
         },
         {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback"
+            "title": "keeps English after a delayed HTTP 500 and caches the failed Welsh fallback by default"
           }
         }
       ],
@@ -8092,7 +8092,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "English isolation is retained. Core keeps its no-cache behavior by default. The unit contract proves the compatibility option writes the fallback, and the translation-delayed-failure-english-fallback group covers rendered reuse with that option. The current Translation facade candidate does not enable it. Public package cutover and consumer acceptance remain pending.",
+      "rationale": "English isolation is retained. Production Core now matches Toolkit by persisting failed Welsh source fallbacks by default while retaining English selection. The explicit cacheFailureFallback=false option preserves no-cache and retry behavior. The rendered contracts cover the default cache reuse and the explicit opt-out; public package cutover and consumer acceptance remain pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
         "tests/i18n/lib/rpx-translation.language.spec.ts",
@@ -17162,7 +17162,7 @@
         "@hmcts/rpx-xui-core-lib/ui/service-messages"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
@@ -17348,7 +17348,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-timeline/case-timeline.component.spec.ts"
       ],
@@ -17395,7 +17395,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/services/case.resolver.spec.ts"
       ],
@@ -17442,7 +17442,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-progress/case-progress.component.spec.ts"
       ],
@@ -17535,7 +17535,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/label-substitutor.directive.spec.ts"
       ],
@@ -17579,7 +17579,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts",
         "tests/translation-side-by-side/comparison.spec.mjs",
@@ -17592,7 +17592,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The existing explicit HTTP-error fallback cache-policy difference remains separately recorded for source-owner acceptance; this test adds no new cache policy."
+        "The diagnostic test host explicitly sets cacheFailureFallback=false to retain its no-cache demonstration; the general testMode configuration follows the same default caching policy as production."
       ]
     },
     {
@@ -17621,7 +17621,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts"
       ],
@@ -17662,7 +17662,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/accessibility/translation-demo.a11y.spec.ts"
       ],
@@ -44090,7 +44090,7 @@
                   }
                 }
               ],
-              "boundary": "Core matches the pinned S4 HTTP 500 failure, verifies the test-mode fallback and persisted Welsh preference cookie, and additionally checks that the fallback is not cached. The separate delayed-failure cache-policy difference remains owner-gated."
+              "boundary": "Core matches the pinned S4 HTTP 500 failure, verifies the test-mode fallback and persisted Welsh preference cookie, and additionally checks that test-mode fallbacks are not cached. Production HTTP failures cache the source fallback by default, matching Toolkit; the explicit cacheFailureFallback=false option preserves the retry path."
             },
             {
               "sourceScenario": "switches both languages with the keyboard after the language control is replaced",
@@ -44196,13 +44196,13 @@
                   "lane": "browser",
                   "id": {
                     "projectName": "chromium",
-                    "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback",
+                    "title": "keeps English after a delayed HTTP 500 and caches the failed Welsh fallback by default",
                     "feature": "i18n",
                     "file": "tests/browser/i18n/parity.spec.mjs"
                   }
                 }
               ],
-              "boundary": "With cacheFailureFallback enabled, the Core Gallery preserves English through the delayed 500, persists the Welsh test-mode fallback in IndexedDB, and reuses it after switching back without a second POST in the source observation window. The companion contract verifies Core's default no-cache behavior. Facade wiring and owner acceptance remain open."
+              "boundary": "With production defaults, the Core Gallery preserves English through the delayed 500, persists the Welsh source fallback in IndexedDB, and reuses it after switching back without a second POST. A separate explicit false configuration proves no-cache and retry behavior. Facade wiring and owner acceptance remain open."
             }
           ]
         },
@@ -44383,7 +44383,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback",
+            "title": "keeps English after a delayed HTTP 500 and caches the failed Welsh fallback by default",
             "feature": "i18n",
             "file": "tests/browser/i18n/parity.spec.mjs"
           }
@@ -65752,7 +65752,7 @@
     {
       "id": "translation-delayed-failure-english-fallback",
       "family": "translation",
-      "contract": "A delayed translation HTTP 500 after returning to English leaves Core on English. Default Core leaves the result uncached and allows a later retry. Legacy compatibility mode retains the fallback in IndexedDB and reuses it on switching back to Welsh.",
+      "contract": "A delayed translation HTTP 500 after returning to English leaves Core on English. Default Core retains the failed Welsh source fallback in IndexedDB while English remains selected, then reuses it when Welsh is selected again. Setting cacheFailureFallback=false keeps the fallback uncached and allows a later retry.",
       "legacy": [
         {
           "path": "playwright_tests/smoke/translation-language.spec.ts",
@@ -65773,7 +65773,7 @@
               "coreIds": [
                 "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST"
               ],
-              "note": "The opt-in Core Gallery covers the legacy test-mode fallback, IndexedDB persistence and one POST across the language switches. Default Core remains no-cache and is covered by the existing contract. The current Translation facade candidate does not enable the opt-in."
+              "note": "The Core Gallery covers the default production source fallback, IndexedDB persistence and one POST across the language switches. The explicit cacheFailureFallback=false scenario separately proves no-cache and retry behavior. The current Translation facade candidate and consumer acceptance remain pending."
             }
           ]
         }
@@ -65783,7 +65783,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry",
+            "title": "an explicit cache opt-out keeps a delayed failure uncached and permits a later retry",
             "file": "tests/browser/i18n/translation.spec.mjs"
           }
         },
@@ -65800,7 +65800,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "Retain the default no-cache and retry contract alongside a rendered opt-in check for source fallback persistence and reuse. The opt-in proof covers the Core Gallery. The current facade candidate does not enable it, and public package cutover remains pending.",
+      "rationale": "Match Toolkit by caching production source fallbacks by default and retain an explicit false opt-out with retry coverage. The Core Gallery proves delayed English isolation and cached Welsh reuse. Public package cutover remains pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/759c6264a9f39229ae442a2d6f45f21d3f69f6d7/playwright_tests/smoke/translation-language.spec.ts",
         "tests/browser/i18n/translation.spec.mjs"

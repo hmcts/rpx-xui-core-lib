@@ -528,7 +528,9 @@
           "RpxTranslationService Null/Undefined handling returns an empty string for undefined yesOrNoValue without a request",
           "translation real cache recovery recovers from a rejected invalid deletion with real IndexedDB and a fresh service",
           "translation real cache recovery recovers from a rejected expired deletion with real IndexedDB and a fresh service",
-          "translation real cache recovery shows the source fallback after a transient service failure without caching it, then retries translation",
+          "translation real cache recovery persists a source fallback by default and reuses it in a fresh service after failure",
+          "translation real cache recovery persists a test-mode fallback by default and reuses it in a fresh service after failure",
+          "translation real cache recovery allows a source fallback after a transient service failure without caching it, then retries when caching is disabled",
           "translation real cache recovery keeps a malformed response fallback stable then recovers after a language cycle",
           "replacePlaceholders handles literal metacharacter keys, repeated values and empty literals",
           "RpxTranslatePipe transform passes explicit literal replacements to the service",
@@ -564,7 +566,7 @@
           "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
           "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
           "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
-          "RpxTranslationService request lifecycle caches the legacy source fallback after an HTTP failure when compatibility is enabled"
+          "RpxTranslationService request lifecycle caches the source fallback after an HTTP failure by default"
         ],
         "browser": [
           {
@@ -594,7 +596,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback",
+            "title": "keeps English after a delayed HTTP 500 and caches the failed Welsh fallback by default",
             "feature": "i18n"
           }
         ]
@@ -753,7 +755,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "a translation HTTP failure returns the source fallback without caching and retries successfully",
+            "title": "a translation HTTP failure caches the source fallback by default",
             "feature": "i18n"
           },
           {
@@ -768,7 +770,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry",
+            "title": "an explicit cache opt-out keeps a delayed failure uncached and permits a later retry",
             "feature": "i18n"
           },
           {

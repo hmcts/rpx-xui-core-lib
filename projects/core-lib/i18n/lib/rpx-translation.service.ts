@@ -310,7 +310,7 @@ export class RpxTranslationService implements OnDestroy {
         catchError(() => of(phrases.map((p) => ({
           phrase: p,
           data: fallback(p),
-          cache: this.config.cacheFailureFallback === true
+          cache: this.config.cacheFailureFallback ?? true
         })))),
         take(1),
         finalize(() => phrases.forEach((p) => inFlight.delete(p)))
