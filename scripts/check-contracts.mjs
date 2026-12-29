@@ -76,7 +76,10 @@ export function vitestOutcomes(text) {
     'Case event task reassignment uses the safe other-user fallback and cannot continue without a task',
     'Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection',
     'SessionStorageGuard uses the configured error route and logger for malformed JSON',
-    'Migrated case-file reader lifecycle defaults to no move permission when user details are malformed'
+    'Migrated case-file reader lifecycle defaults to no move permission when user details are malformed',
+    "EventStartGuard branch contracts does not claim another user task when userDetails is 'invalid JSON'",
+    "Event-start task routing parity routes an assigned task safely when userDetails is 'invalid JSON'",
+    "Event-start task routing parity does not store task completion if userDetails becomes 'invalid JSON' before task start"
   ]);
   const expectedParseError = /^\{\n  "context": \{\n    "errorName": "SyntaxError",\n  \},\n  "level": "error",\n  "message": "safeJsonParse failed to parse JSON\.",\n  "timestamp": "\d{4}-\d{2}-\d{2}T[\d:.]+Z",\n\}$/;
 

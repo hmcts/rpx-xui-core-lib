@@ -10,7 +10,7 @@ import { WriteTextFieldComponent } from '@hmcts/rpx-xui-core-lib/case/editor-sou
 
 describe('Text writer blur submission', () => {
   for (const value of ['  AB12 3CD  ', 'AB12 3CD', null, '   '] as const) {
-    it(`trims rendered text on blur while preserving the caller-owned value for ${JSON.stringify(value)}`, async () => {
+    it(`preserves rendered spaces and the caller-owned value for ${JSON.stringify(value)}`, async () => {
       await TestBed.configureTestingModule({
         imports: [CommonModule, ReactiveFormsModule, PaletteUtilsModule, RpxTranslationPipeModule],
         declarations: [WriteTextFieldComponent],
@@ -37,7 +37,7 @@ describe('Text writer blur submission', () => {
         input.blur();
         fixture.detectChanges();
         await fixture.whenStable();
-        expect(input.value).toBe((value ?? '').trim());
+        expect(input.value).toBe(value ?? '');
         expect(fixture.componentInstance.textControl).toBe(control);
         expect(control.value).toBe(value);
         expect(form.getRawValue()).toEqual({ reference: value });
