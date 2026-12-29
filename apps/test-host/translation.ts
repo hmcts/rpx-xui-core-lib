@@ -32,11 +32,12 @@ export function startTranslationGallery() {
   const scenario = new URLSearchParams(window.location.search).get('scenario');
   const failure = scenario === 'failure' || scenario === 'test-mode';
   const legacyFailureCache = scenario === 'legacy-failure-cache';
+  const cacheFailureFallback = scenario === 'uncached-failure' || scenario === 'test-mode' ? false : legacyFailureCache ? true : undefined;
   return bootstrapApplication(TranslationGallery, {
     providers: [importProvidersFrom(RpxTranslationModule.forRoot({
       baseUrl: failure ? '/translations/failure' : '/translations', debounceTimeMs: 20, validity: { days: 1 },
       testMode: scenario === 'test-mode' || legacyFailureCache,
-      cacheFailureFallback: legacyFailureCache,
+      ...(cacheFailureFallback === undefined ? {} : { cacheFailureFallback }),
     }))],
   }).then(appRef => {
     Object.assign(window, { whenTranslationStable: () => appRef.whenStable() });

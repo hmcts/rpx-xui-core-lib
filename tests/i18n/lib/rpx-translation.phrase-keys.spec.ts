@@ -64,7 +64,10 @@ describe('RpxTranslationService phrase dictionary keys', () => {
             expect.objectContaining({ phrase: 'Normal phrase', lang: 'cy', translation: { translation: 'Cy normal' } })
           ]);
         } else {
-          expect(writes).not.toHaveBeenCalled();
+          expect(writes).toHaveBeenCalledWith([
+            expect.objectContaining({ phrase, lang: 'cy', translation: { translation: phrase } }),
+            expect.objectContaining({ phrase: 'Normal phrase', lang: 'cy', translation: { translation: 'Normal phrase' } })
+          ]);
         }
       });
     }

@@ -136,7 +136,7 @@ test('pinned translation demo journeys match for language switching, reload and 
   }
 });
 
-test('pinned test-mode failure renders alike but preserves the known fallback-cache divergence', async ({ browser }) => {
+test('pinned test-mode failure renders and caches the same fallback in both implementations', async ({ browser }) => {
   const pair = await openPair(browser, route => route.fulfill({ status: 500, json: { error: 'Synthetic unavailable' } }));
   try {
     for (const item of pair) {
@@ -148,7 +148,9 @@ test('pinned test-mode failure renders alike but preserves the known fallback-ca
     await expect.poll(() => cachedPhrase(pair[0].page)).toEqual([
       { phrase: 'Hello world', lang: 'cy', translation: '[Test translation for Hello world]' }
     ]);
-    await expect.poll(() => cachedPhrase(pair[1].page)).toEqual([]);
+    await expect.poll(() => cachedPhrase(pair[1].page)).toEqual([
+      { phrase: 'Hello world', lang: 'cy', translation: '[Test translation for Hello world]' }
+    ]);
     assert.deepEqual(pair[0].requests, pair[1].requests);
     assert.equal(await pair[0].page.getByTestId('translation').innerText(), await pair[1].page.getByTestId('translation').innerText());
   } finally {
