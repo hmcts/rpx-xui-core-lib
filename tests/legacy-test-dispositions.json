@@ -67,13 +67,13 @@
         },
         {
           "path": "e2e/accessibility/self-check/scanner.spec.ts",
-          "disposition": "unassessed",
+          "disposition": "supporting",
           "sourceSpecSha256": "95e9a923309c11b16e0ccd9705c7e63158e7efc452970df52e05edff0a3af9e0",
           "caseInventory": {
             "active": 5,
             "skipped": 0
           },
-          "rationale": "Two direct declarations plus three parameterized description states exercise CommonLib scanner and report tooling with page.setContent fixtures. The four injected faults and missing-control setup error are assertions within one recovery case. No library component or app is mounted. Core rendered description contracts cover component behaviour separately. Cross-runner tooling equivalence and retirement remain unverified."
+          "rationale": "Two direct declarations plus three parameterized description states exercise CommonLib scanner and report tooling with page.setContent fixtures. The four injected faults and missing-control setup error are assertions within one recovery case. No library component or app is mounted. These cases belong to scanner assurance, not package behavior; Core rendered description contracts remain separate and cross-runner tooling equivalence is not claimed."
         },
         {
           "path": "e2e/src/additional-coverage.spec.ts",
@@ -935,13 +935,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/http-global-interceptors/http-global-interceptor.spec.ts",
-          "disposition": "unassessed",
+          "disposition": "supporting",
           "sourceSpecSha256": "af87e863ded8ba2c4afd7873ae48af0dbec86279abb791dc783d66e4d3a00f61",
           "caseInventory": {
             "active": 2,
             "skipped": 0
           },
-          "rationale": "Two direct cases call assignErrorMessage for the outer message and the nested error message. The class is outside the package export chain and only the checked CommonLib demo creates it. No checked AO, MO or Webapp app or API source references it. Core TaskService status propagation proves a separate contract. The capability owner still needs to confirm external usage and decide retirement or app-owned wiring."
+          "rationale": "Two direct cases call assignErrorMessage for the outer message and the nested error message. The class is outside the package export chain and CommonLib module providers; current CommonLib master imports it only in a demo component, and checked AO, MO and Webapp masters contain no caller. Core TaskService status propagation is a separate public contract. Treat these tests as private demo support, not package behavior; external usage still needs capability-owner confirmation."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/loading/loading.service.spec.ts",
@@ -1015,13 +1015,13 @@
         },
         {
           "path": "src/app/app.component.spec.ts",
-          "disposition": "unassessed",
+          "disposition": "supporting",
           "sourceSpecSha256": "1d732d7145efb7cf1bb970b3eec988464ae27e500b410ef8bc7006d05f717ec1",
           "caseInventory": {
             "active": 3,
             "skipped": 0
           },
-          "rationale": "Three direct unit cases exercise the CommonLib demo home component: construction, the rpx-xui-common-lib title property, and a rendered ExUI Common Lib Test Page heading. AppShellComponent separately owns bootstrap and the skip link. The component is not a package entry. Core gallery headings and wrapper title contracts exercise different components and do not provide a matching test."
+          "rationale": "Three direct unit cases exercise CommonLib demo branding: component construction, the demo title property and a rendered heading. AppShellComponent separately owns bootstrap and the skip link; this component is not a package entry or exported library behavior. Keep as demo-startup support, not a Core feature parity case. The separate shell accessibility contract remains unassessed."
         }
       ],
       "reviewedChanges": [
