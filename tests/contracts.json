@@ -3764,6 +3764,7 @@
       "package.node-security-optional-peer",
       "package.express-5_3_0-peer",
       "package.node-public-consumer-auth-session-smoke",
+      "package.node-redis-protocol-session-smoke",
       "package.strict-node-security-types",
       "package.node-security-consumer-contracts",
       "package.node-security-nonce-fault",
