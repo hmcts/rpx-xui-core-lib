@@ -1897,6 +1897,7 @@
           "package.node-public-type-closure",
           "package.express-5_3_0-peer",
           "package.node-public-consumer-auth-session-smoke",
+          "package.node-redis-protocol-session-smoke",
           "package.strict-node-node-types",
           "package.strict-node-server-types",
           "package.strict-node-auth-types",
