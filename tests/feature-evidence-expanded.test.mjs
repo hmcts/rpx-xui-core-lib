@@ -2698,6 +2698,23 @@ test('Toolkit Activity polling source cases map to required public Core contract
   assert.equal(rendered?.legacy[0]?.caseInventory?.skipped, 0);
 });
 
+test('CommonLib scanner, private demo interceptor and app-root specs stay outside package behavior', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = new Map([
+    ['e2e/accessibility/self-check/scanner.spec.ts', 5],
+    ['projects/exui-common-lib/src/lib/services/http-global-interceptors/http-global-interceptor.spec.ts', 2],
+    ['src/app/app.component.spec.ts', 3],
+  ]);
+  const references = ledger.groups.flatMap(group => group.legacy);
+  for (const [path, active] of expected) {
+    const record = ledger.sources.common.testFiles.find(item => item.path === path);
+    assert.equal(record?.disposition, 'supporting', `${path}: reviewed non-package coverage disposition`);
+    assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, `${path}: source case count`);
+    assert.ok(record?.rationale?.trim(), `${path}: explain supporting scope`);
+    assert.equal(references.some(item => item.path === path), false, `${path}: no Core feature case is claimed`);
+  }
+});
+
 test('pinned source digests are complete SHA-256 values', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const inventories = Object.values(ledger.sources).flatMap(source => [
@@ -2768,11 +2785,12 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
           `${family}/${record.path}: every active source case must be explicitly owner-gated`);
         assert.ok(gatedMappings.every(item => item.coreIds?.length === 0),
           `${family}/${record.path}: owner-gated source cases cannot claim Core mappings`);
-      } else {
-        assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
-        assert.equal(record.disposition, 'supporting', `${family}/${record.path}: unsupported inventory disposition`);
+      } else if (record.disposition === 'supporting') {
+        assert.ok(['common', 'toolkit'].includes(family), `${family}/${record.path}: supporting inventory family is not reviewed`);
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain why it is supporting evidence`);
-        assert.equal(samePath.length, 0, `${family}/${record.path}: supporting file cannot be marked mapped`);
+        assert.equal(samePath.length, 0, `${family}/${record.path}: supporting file cannot be mapped as package behavior`);
+      } else {
+        assert.fail(`${family}/${record.path}: unsupported inventory disposition ${record.disposition}`);
       }
     }
     for (const group of groups) {
