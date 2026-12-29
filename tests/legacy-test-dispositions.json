@@ -33,7 +33,7 @@
         {
           "path": "e2e/accessibility/demo.spec.ts",
           "disposition": "partial",
-          "rationale": "Three cookie-choice scenarios are cross-referenced to Core cookie-banner contracts with full-page default Axe before and after a persisted choice. Source WAVE-like and screen-reader-like checks and the exact demo shell remain unverified; the remaining 12 scenarios are unassessed.",
+          "rationale": "All 15 active source scenarios are cross-referenced in three groups: three cookie-choice cases, two user-selection cases, and ten component/demo cases. Mappings remain partial because Core gallery contracts do not reproduce the exact CommonLib demo shell or its WAVE-like and screen-reader-like audit outcomes.",
           "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
           "caseInventory": {
             "active": 15,
@@ -1204,6 +1204,16 @@
           "revision": "6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "note": "Current source pin for this tested feature only. The source spec is byte-identical to the historical inventory; this overlay does not advance the aggregate inventory.",
           "testFiles": [
+            {
+              "path": "e2e/accessibility/demo.spec.ts",
+              "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
+              "caseInventory": {
+                "active": 15,
+                "skipped": 0
+              },
+              "disposition": "partial",
+              "rationale": "The current source pin retains the same fifteen demo scenarios as the historical spec. Core component mappings remain partial because the source accessibility audit results and complete demo-shell composition are not reproduced."
+            },
             {
               "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
               "sourceSpecSha256": "2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1",
@@ -21865,7 +21875,7 @@
       "legacy": [
         {
           "path": "e2e/accessibility/demo.spec.ts",
-          "runner": "Pinned CommonLib Playwright accessibility suite",
+          "runner": "Pinned CommonLib Playwright accessibility suite at revision 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
           "caseInventory": {
             "active": 15,
@@ -21928,7 +21938,7 @@
       ],
       "gaps": [
         "The open option overlay reports a moderate region finding and incomplete color contrast.",
-        "The WAVE-like and screen-reader-like diagnostics and thirteen other source demo cases remain unassessed here.",
+        "The WAVE-like and screen-reader-like diagnostics and the other thirteen source demo scenarios are cross-referenced in separate groups; their source WAVE-like and screen-reader-like outcomes remain unverified.",
         "Consumer assistive-technology acceptance remains pending."
       ],
       "owner": {
@@ -56641,7 +56651,7 @@
         "@hmcts/rpx-xui-core-lib/ui/cookie-banner"
       ],
       "disposition": "reuse",
-      "rationale": "Only the three cookie-choice scenarios from demo.spec.ts are assessed. Core browser contracts cover consent, persisted choice and full-page default Axe in the synthetic CommonLib-mode gallery. Source WAVE-like and screen-reader-like checks and the exact demo shell remain unverified; the other 12 source scenarios remain unassessed.",
+      "rationale": "The three cookie-choice scenarios are cross-referenced to Core cookie-banner contracts with full-page default Axe before and after a persisted choice. The other twelve active scenarios are cross-referenced in separate user-selection and component/demo groups; source WAVE-like and screen-reader-like audit outcomes and the exact CommonLib demo shell remain unverified.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/accessibility/demo.spec.ts",
         "apps/test-host/cookie-banner.ts",
@@ -56656,7 +56666,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Full-page Axe/WAVE/screen-reader source checks are not reproduced by the Core consent journeys.",
-        "The remaining 12 active demo.spec.ts scenarios are unassessed."
+        "The other twelve active scenarios are cross-referenced in separate groups; their source WAVE-like and screen-reader-like audit results remain unverified."
       ]
     },
     {
@@ -66775,6 +66785,233 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "commonlib-accessibility-demo-component-crosswalk",
+      "family": "common",
+      "contract": "CommonLib accessibility demo component and shell scenarios are cross-referenced to existing Core component browser contracts without claiming source audit parity.",
+      "legacy": [
+        {
+          "path": "e2e/accessibility/demo.spec.ts",
+          "runner": "Pinned CommonLib Playwright accessibility suite at revision 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+          "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 0
+          },
+          "scenarios": [
+            "home — initial components",
+            "filter — initial controls",
+            "filter — required-service error",
+            "filter — applied selection",
+            "navigation — active destinations",
+            "terms — awaiting confirmation",
+            "terms — accepted",
+            "feedback — success and warning banners",
+            "feedback — validation summary",
+            "session — visible timeout dialog"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "home — initial components",
+              "sourceLine": 7,
+              "sourceOccurrence": 1,
+              "coreIds": [
+                "checkbox list instances keep labels and selections independent"
+              ],
+              "status": "partial",
+              "note": "Core proves the checkbox-list component renders independently labeled lists and keeps their values isolated. It does not assert the source demo heading, exact demo-shell composition, or source accessibility audit outputs."
+            },
+            {
+              "sourceScenario": "filter — initial controls",
+              "sourceLine": 15,
+              "sourceOccurrence": 1,
+              "coreIds": [
+                "CommonLib coverage filter requires a service before persisting to session storage"
+              ],
+              "status": "partial",
+              "note": "Core exercises the related source-shaped filter controls and required service path. The source demo heading and complete initial-state audit are not asserted by this Core case."
+            },
+            {
+              "sourceScenario": "filter — required-service error",
+              "sourceLine": 24,
+              "sourceOccurrence": 1,
+              "coreIds": [
+                "CommonLib coverage filter requires a service before persisting to session storage"
+              ],
+              "status": "partial",
+              "note": "Core verifies required-service feedback and prevents invalid session persistence. The exact CommonLib demo output and its WAVE-like and screen-reader-like audit results are not reproduced."
+            },
+            {
+              "sourceScenario": "filter — applied selection",
+              "sourceLine": 34,
+              "sourceOccurrence": 1,
+              "coreIds": [
+                "CommonLib coverage filter persists its selected service, urgency and region together"
+              ],
+              "status": "partial",
+              "note": "Core verifies the service selection persists through reload along with the source-shaped filter values. The source demo shell and its accessibility audit output are not reproduced."
+            },
+            {
+              "sourceScenario": "navigation — active destinations",
+              "sourceLine": 66,
+              "sourceOccurrence": 1,
+              "coreIds": [
+                "primary navigation is login-gated, labelled, translated and route-aware"
+              ],
+              "status": "partial",
+              "note": "Core verifies active and inactive destinations, translated labels and route changes. The source demo also checks its secondary navigation and its audit output, so this remains partial."
+            },
+            {
+              "sourceScenario": "terms — awaiting confirmation",
+              "sourceLine": 95,
+              "sourceOccurrence": 1,
+              "coreIds": [
+                "terms confirmation keeps its translation, review link and confirm event contract"
+              ],
+              "status": "partial",
+              "note": "The Core contract covers the unaccepted initial state and confirm event. It does not reproduce the exact demo-shell composition or its source audit output."
+            },
+            {
+              "sourceScenario": "terms — accepted",
+              "sourceLine": 95,
+              "sourceOccurrence": 2,
+              "coreIds": [
+                "terms confirmation keeps its translation, review link and confirm event contract"
+              ],
+              "status": "partial",
+              "note": "The Core contract covers the accepted result after confirmation. It does not reproduce the exact demo-shell composition or its source audit output."
+            },
+            {
+              "sourceScenario": "feedback — success and warning banners",
+              "sourceLine": 107,
+              "sourceOccurrence": 1,
+              "coreIds": [
+                "success and warning banners render distinct messages and assistive labels"
+              ],
+              "status": "partial",
+              "note": "Core verifies the distinct success and warning messages and assistive labels. The source demo shell and its WAVE-like and screen-reader-like audit outputs are not reproduced."
+            },
+            {
+              "sourceScenario": "feedback — validation summary",
+              "sourceLine": 115,
+              "sourceOccurrence": 1,
+              "coreIds": [
+                "error summary focuses the summary, links to a present field and reports missing targets as text"
+              ],
+              "status": "partial",
+              "note": "Core verifies a focused validation summary, field links and the error-title behavior. The exact source email message and its source audit outputs are not reproduced by this case."
+            },
+            {
+              "sourceScenario": "session — visible timeout dialog",
+              "sourceLine": 125,
+              "sourceOccurrence": 1,
+              "coreIds": [
+                "CommonLib coverage session dialog presents the source timeout content and offset"
+              ],
+              "status": "partial",
+              "note": "Core verifies the visible source timeout copy, modal state and offset. It does not reproduce the exact CommonLib demo-shell composition or source accessibility audit outputs."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "checkbox list instances keep labels and selections independent",
+            "file": "tests/browser/checkbox-list/checkbox-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter requires a service before persisting to session storage",
+            "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter persists its selected service, urgency and region together",
+            "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "primary navigation is login-gated, labelled, translated and route-aware",
+            "file": "tests/browser/commonlib-shell/commonlib-shell.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "terms confirmation keeps its translation, review link and confirm event contract",
+            "file": "tests/browser/terms-confirmation/terms-confirmation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "success and warning banners render distinct messages and assistive labels",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "error summary focuses the summary, links to a present field and reports missing targets as text",
+            "file": "tests/browser/hmcts-shell/hmcts-shell.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib coverage session dialog presents the source timeout content and offset",
+            "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/checkbox-list",
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter",
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation",
+        "@hmcts/rpx-xui-core-lib/terms/confirmation",
+        "@hmcts/rpx-xui-core-lib/ui/banner",
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-error-summary",
+        "@hmcts/rpx-xui-core-lib/ui/session-dialog"
+      ],
+      "disposition": "reuse",
+      "rationale": "The ten source assertions are matched to existing Core component contracts. Each mapping remains partial because the component tests run in Core gallery fixtures, while the source cases also exercise the CommonLib demo shell and WAVE-like or screen-reader-like audit outputs.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/accessibility/demo.spec.ts",
+        "tests/browser/checkbox-list/checkbox-list.spec.mjs",
+        "tests/browser/generic-filter/advanced-filter.spec.mjs",
+        "tests/browser/commonlib-shell/commonlib-shell.spec.mjs",
+        "tests/browser/terms-confirmation/terms-confirmation.spec.mjs",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/browser/hmcts-shell/hmcts-shell.spec.mjs",
+        "tests/browser/session-dialog/session-dialog.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib demo accessibility maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source WAVE-like and screen-reader-like checks and exact demo-shell composition are not reproduced by these component-level Core gallery journeys."
+      ]
     }
   ]
 }
