@@ -34351,8 +34351,8 @@
                 "case list preserves legacy checkbox selectors and namespaces IDs across instances",
                 "case identifiers stay local when translating accessible selection labels"
               ],
-              "status": "partial",
-              "note": "Core verifies the native label association and translation request. Its English accessible name is “Select all cases in this list” while Toolkit expects “Select all cases”."
+              "status": "mapped",
+              "note": "Core verifies the native label association and translated accessible name “Select all cases”, matching the pinned Toolkit source label."
             },
             {
               "sourceScenario": "should associate each case checkbox with a label containing its configured ID",
@@ -34417,8 +34417,8 @@
                 "case list preserves legacy checkbox selectors and namespaces IDs across instances",
                 "case selection and select-all remain independent between list instances"
               ],
-              "status": "partial",
-              "note": "Core clicks the associated label of the disabled select-all checkbox and verifies it stays unchecked with zero selection events. Its list-specific translated label text differs from Toolkit's literal Select all cases wording, so exact text parity remains partial."
+              "status": "mapped",
+              "note": "Core's rendered contract verifies the exact Select all cases accessible label is natively associated with a disabled checkbox; clicking its label leaves it unchecked and emits zero selection events."
             }
           ]
         }

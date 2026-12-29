@@ -37,7 +37,7 @@ test('installed Case list retains keyboard selection, consumer sorting and pagin
 
   await shareable.press('Space');
   await outputJson(selected).toEqual([]);
-  await result.getByRole('checkbox', { name: 'Select all cases in this list' }).press('Space');
+  await result.getByRole('checkbox', { name: 'Select all cases' }).press('Space');
   await outputJson(selected).toEqual([shared]);
   await result.getByRole('link', { name: 'Reset case selection' }).click();
   await outputJson(selected).toEqual([]);

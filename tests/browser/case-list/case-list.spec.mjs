@@ -118,7 +118,7 @@ test('case list emits the page selection and displays the requested page', async
 
 test('case list preserves legacy checkbox selectors and namespaces IDs across instances', async ({ page }) => {
   await page.goto('/case-list');
-  await expect(page.getByRole('checkbox', { name: 'Select all cases in this list' })).toHaveCount(8);
+  await expect(page.getByRole('checkbox', { name: 'Select all cases' })).toHaveCount(8);
   await expect(page.getByRole('checkbox', { name: 'Select case case-2001' })).toBeVisible();
   await expect(page.locator('#select-case-1001')).toHaveCount(1);
   await expect(page.locator('#select-all')).toHaveCount(1);
@@ -177,8 +177,8 @@ test('case list preserves legacy checkbox selectors and namespaces IDs across in
   await clickLabel(secondary, numericZero);
   await expect(numericZero).toBeChecked();
   await expect(stringZero).toBeChecked();
-  await expect(secondary.getByRole('checkbox', { name: 'Select all cases in this list' })).not.toBeChecked();
-  await expect(collision.getByRole('checkbox', { name: 'Select all cases in this list' })).toBeChecked();
+  await expect(secondary.getByRole('checkbox', { name: 'Select all cases' })).not.toBeChecked();
+  await expect(collision.getByRole('checkbox', { name: 'Select all cases' })).toBeChecked();
   await expect(page.getByTestId('secondary-selected-count')).toHaveText('7');
   await expect(page.getByTestId('collision-selected-count')).toHaveText('4');
 
@@ -206,12 +206,12 @@ test('case list preserves legacy checkbox selectors and namespaces IDs across in
   const emptyTable = page.getByRole('table', { name: 'Empty cases' });
   const unspecifiedTable = page.getByRole('table', { name: 'Unspecified cases' });
   for (const table of [emptyTable, unspecifiedTable]) {
-    const selectAll = table.getByRole('checkbox', { name: 'Select all cases in this list' });
+    const selectAll = table.getByRole('checkbox', { name: 'Select all cases' });
     await expect(selectAll).toBeDisabled();
     await expect(selectAll).not.toBeChecked();
     await expect(table.locator('tbody tr')).toHaveCount(0);
   }
-  const disabledLabel = emptyTable.locator('label').filter({ hasText: 'Select all cases in this list' });
+  const disabledLabel = emptyTable.locator('label').filter({ hasText: 'Select all cases' });
   expect(await disabledLabel.evaluate(label =>
     label instanceof HTMLLabelElement && label.control instanceof HTMLInputElement && label.control.disabled
   )).toBe(true);
@@ -221,7 +221,7 @@ test('case list preserves legacy checkbox selectors and namespaces IDs across in
   const bounds = await disabledDecoration.boundingBox();
   if (!bounds) throw new Error('Disabled select-all label is not rendered');
   await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-  await expect(emptyTable.getByRole('checkbox', { name: 'Select all cases in this list' })).not.toBeChecked();
+  await expect(emptyTable.getByRole('checkbox', { name: 'Select all cases' })).not.toBeChecked();
   await expect(page.getByTestId('empty-selection-events')).toHaveText('0');
 
   const { default: AxeBuilder } = await import('@axe-core/playwright');
@@ -236,7 +236,7 @@ test('case identifiers stay local when translating accessible selection labels',
   const { phrases } = (await translationRequest).postDataJSON();
   expect(phrases).not.toContain('Select case case-1001');
   expect(phrases).toContain('Select case');
-  expect(phrases).toContain('Select all cases in this list');
+  expect(phrases).toContain('Select all cases');
   await expect(page.getByRole('checkbox', { name: 'Dewis achos case-1001' })).toBeVisible();
 });
 
@@ -265,7 +265,7 @@ test('case list labels select only their row for ambiguous and fallback case IDs
   for (const { tableName, rowName, accessibleName, index, countId, rowsId, reference } of cases) {
     const table = page.getByRole('table', { name: tableName, exact: true });
     const rowCheckboxes = table.locator('tbody input[type="checkbox"]');
-    const selectAll = table.getByRole('checkbox', { name: 'Select all cases in this list' });
+    const selectAll = table.getByRole('checkbox', { name: 'Select all cases' });
     const count = page.getByTestId(countId);
     const row = table.getByRole('row', { name: rowName });
     const checkbox = row.getByRole('checkbox', { name: accessibleName, exact: true });
@@ -309,7 +309,7 @@ test('case selection and select-all remain independent between list instances', 
   await expect(page.getByTestId('secondary-selected-count')).toHaveText('1');
   await expect(page.getByTestId('selected-count')).toHaveText('0');
 
-  const primarySelectAll = primary.getByRole('checkbox', { name: 'Select all cases in this list' });
+  const primarySelectAll = primary.getByRole('checkbox', { name: 'Select all cases' });
   const primarySelectAllLabel = primary.locator('#select-all + .govuk-checkboxes__label');
   await primarySelectAllLabel.click();
   await expect(primarySelectAll).toBeChecked();
@@ -334,7 +334,7 @@ test('case selection and select-all remain independent between list instances', 
   await expect(primary.getByRole('checkbox', { name: 'Select case 1234567890123456' })).not.toBeChecked();
 
   const empty = page.getByRole('table', { name: 'Empty cases' });
-  await expect(empty.getByRole('checkbox', { name: 'Select all cases in this list' })).toBeDisabled();
+  await expect(empty.getByRole('checkbox', { name: 'Select all cases' })).toBeDisabled();
   await expect(empty.locator('tbody tr')).toHaveCount(0);
 
   await test.step('native labels target their own controls in repeated default and named scopes', async () => {
@@ -351,7 +351,7 @@ test('case selection and select-all remain independent between list instances', 
       const firstAll = first.locator(`input[id="${allId}"]`);
       const secondAll = second.locator(`input[id="${allId}"]`);
       const rowLabel = second.locator('label').filter({ hasText: 'Select case 1234567890123456' });
-      const allLabel = second.locator('label').filter({ hasText: 'Select all cases in this list' });
+      const allLabel = second.locator('label').filter({ hasText: 'Select all cases' });
       const association = [];
       for (const { label, id } of [{ label: rowLabel, id: rowId }, { label: allLabel, id: allId }]) {
         association.push(await label.evaluate((element, expectedId) => {
@@ -368,7 +368,7 @@ test('case selection and select-all remain independent between list instances', 
       await rowDecoration.click();
       const rowChecked = [await firstRow.isChecked(), await secondRow.isChecked()];
       await rowDecoration.click();
-      await decoration.filter({ hasText: 'Select all cases in this list' }).click();
+      await decoration.filter({ hasText: 'Select all cases' }).click();
       const allChecked = [await firstAll.isChecked(), await secondAll.isChecked()];
       observed.push({ scopeName, association, rowChecked, allChecked });
     }
