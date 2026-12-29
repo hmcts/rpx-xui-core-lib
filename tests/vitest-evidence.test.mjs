@@ -129,6 +129,21 @@ test('native Vitest permits the malformed-session diagnostic for the case-file p
   assert.equal(vitestOutcomes(JSON.stringify(report)).length, 1);
 });
 
+test('native Vitest permits exact invalid-JSON diagnostics for EventStart identity contracts', () => {
+  const report = passing();
+  const names = [
+    "EventStartGuard branch contracts does not claim another user task when userDetails is 'invalid JSON'",
+    "Event-start task routing parity routes an assigned task safely when userDetails is 'invalid JSON'",
+    "Event-start task routing parity does not store task completion if userDetails becomes 'invalid JSON' before task start"
+  ];
+  report.tests = names.map((fullName, index) => ({ taskId: `event-start-${index}`, fullName, status: 'pass' }));
+  report.consoleErrors = names.map((_, index) => ({ taskId: `event-start-${index}`, content: parseDiagnostic }));
+  assert.equal(vitestOutcomes(JSON.stringify(report)).length, 3);
+  report.tests = [{ taskId: 'event-start-unrelated', fullName: 'EventStartGuard accepts malformed but non-JSON identity data', status: 'pass' }];
+  report.consoleErrors = [{ taskId: 'event-start-unrelated', content: parseDiagnostic }];
+  assert.throws(() => vitestOutcomes(JSON.stringify(report)));
+});
+
 // Failure screenshots must remain useful after the packed workspace is removed.
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSync, truncateSync, chmodSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';

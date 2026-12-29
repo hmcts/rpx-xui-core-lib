@@ -3,6 +3,7 @@ import { ActivatedRouteSnapshot, CanActivate, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
+import { CurrentUserService } from '@hmcts/rpx-xui-core-lib/case/current-user';
 import { AbstractAppConfig } from '../../../../app.config';
 import { Task, TaskEventCompletionInfo } from '../../../domain/work-allocation/Task';
 import { isTaskAssignedToUser } from '../models/is-task-assigned-to-user';
@@ -48,12 +49,7 @@ export class EventStartGuard implements CanActivate {
         map(() => true)
       ) : of(true);
 
-    let userId: string;
-    const userInfoStr = this.sessionStorageService.getItem('userDetails');
-    if (userInfoStr) {
-      const userInfo = JSON.parse(userInfoStr);
-      userId = userInfo.id ? userInfo.id : userInfo.uid;
-    }
+    const userId = CurrentUserService.readUserId(this.sessionStorageService);
     const languageCookie = this.cookieService.getCookie('exui-preferred-language');
     const currentLanguage = !!languageCookie && languageCookie !== '' ? languageCookie : 'en';
     const preClientContext = this.sessionStorageService.getItem(CaseEditComponent.CLIENT_CONTEXT);
@@ -108,7 +104,7 @@ export class EventStartGuard implements CanActivate {
     return this.router.getCurrentNavigation()?.extras?.state?.[EVENT_START_FIRST_PAGE_REDIRECT] === true;
   }
 
-  public checkTaskInEventNotRequired(payload: TaskPayload, caseId: string, taskId: string, eventId: string, userId: string): boolean {
+  public checkTaskInEventNotRequired(payload: TaskPayload, caseId: string, taskId: string, eventId: string, userId: string | null): boolean {
     if (taskId) {
       this.storeExplicitTask(payload, caseId, taskId, eventId, userId);
       return true;
@@ -116,21 +112,21 @@ export class EventStartGuard implements CanActivate {
     if (!payload?.tasks?.length) {
       return true;
     }
-    const userInfo = JSON.parse(this.sessionStorageService.getItem('userDetails'));
-    const assigned = payload.tasks.filter(task => isTaskAssignedToUser(task, userInfo));
+    const userInfo = CurrentUserService.readUserInfo(this.sessionStorageService);
+    const assigned = userInfo ? payload.tasks.filter(task => isTaskAssignedToUser(task, userInfo)) : [];
     if (assigned.length > 1) {
       this.router.navigate([`/cases/case-details/${this.jurisdiction}/${this.caseType}/${caseId}/multiple-tasks-exist`]);
       return false;
     }
-    if (assigned.length === 1) {
+    if (assigned.length === 1 && userId) {
       this.setClientContextStorage(assigned[0], caseId, eventId, userId);
     }
     return true;
   }
 
-  private storeExplicitTask(payload: TaskPayload, caseId: string, taskId: string, eventId: string, userId: string): void {
+  private storeExplicitTask(payload: TaskPayload, caseId: string, taskId: string, eventId: string, userId: string | null): void {
     const task = payload?.tasks?.find(candidate => candidate.id === taskId);
-    if (task) {
+    if (task && userId) {
       this.setClientContextStorage(task, caseId, eventId, userId);
     } else {
       removeTaskFromClientContext(this.sessionStorageService);
@@ -138,7 +134,7 @@ export class EventStartGuard implements CanActivate {
     }
   }
 
-  private checkForTasks(payload: TaskPayload, caseId: string, eventId: string, taskId: string, userId: string): Observable<boolean> {
+  private checkForTasks(payload: TaskPayload, caseId: string, eventId: string, taskId: string, userId: string | null): Observable<boolean> {
     this.abstractConfig.logMessage(`checkForTasks: for caseId ${caseId} and eventId ${eventId} and taskId ${taskId} and userId ${userId}`);
     if (payload.task_required_for_event) {
       if (taskId && payload.tasks?.length) {

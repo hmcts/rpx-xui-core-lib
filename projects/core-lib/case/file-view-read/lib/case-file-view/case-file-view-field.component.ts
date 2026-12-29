@@ -149,6 +149,7 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
     const loadingToken = this.loadingService.register();
     this.caseFileViewService.updateDocumentCategory(cid, this.caseVersion, data.document.attribute_path, data.newCategory)
       .pipe(
+        takeUntil(this.destroy$),
         finalize(() => {
           this.loadingService.unregister(loadingToken);
         }),

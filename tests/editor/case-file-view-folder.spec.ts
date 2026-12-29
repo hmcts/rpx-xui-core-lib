@@ -670,6 +670,35 @@ describe('Migrated case-file reader lifecycle', () => {
     expect(component.errorMessages).toEqual([]);
   });
 
+  it('does not apply a pending move success or error after the reader is destroyed and finalizes loading', () => {
+    const pendingSuccess = new Subject<boolean>();
+    const successfulReader = createCaseFileReader(undefined, pendingSuccess);
+    successfulReader.component.ngOnInit();
+    successfulReader.component.errorMessages = ['existing message'];
+    const successfulReload = vi.spyOn(successfulReader.component, 'reloadPage').mockImplementation(() => undefined);
+
+    successfulReader.component.moveDocument({ document: new DocumentTreeNode(), newCategory: 'evidence' });
+    successfulReader.component.ngOnDestroy();
+    pendingSuccess.next(true);
+    pendingSuccess.complete();
+
+    expect(successfulReload).not.toHaveBeenCalled();
+    expect(successfulReader.component.errorMessages).toEqual(['existing message']);
+    expect(successfulReader.loadingService.unregister).toHaveBeenCalledExactlyOnceWith('loading-token');
+
+    const pendingError = new Subject<boolean>();
+    const failedReader = createCaseFileReader(undefined, pendingError);
+    failedReader.component.ngOnInit();
+    failedReader.component.errorMessages = ['existing message'];
+    failedReader.component.moveDocument({ document: new DocumentTreeNode(), newCategory: 'evidence' });
+    failedReader.component.ngOnDestroy();
+    pendingError.error(new Error('late move failure'));
+
+    expect(failedReader.component.errorMessages).toEqual(['existing message']);
+    expect(failedReader.changeDetectorRef.markForCheck).not.toHaveBeenCalled();
+    expect(failedReader.loadingService.unregister).toHaveBeenCalledExactlyOnceWith('loading-token');
+  });
+
   it('reports the case-file service error without leaving a stale success state', () => {
     const { component } = createCaseFileReader(undefined, of(true), throwError(() => new Error('categories unavailable')));
 

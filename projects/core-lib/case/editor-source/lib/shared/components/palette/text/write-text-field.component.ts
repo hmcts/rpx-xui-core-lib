@@ -16,7 +16,7 @@ export class WriteTextFieldComponent extends AbstractFieldWriteComponent impleme
   }
 
   public onBlur(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    input.value = input.value.trim();
+    // The selected Core contract preserves the displayed value on blur.
+    void event;
   }
 }
