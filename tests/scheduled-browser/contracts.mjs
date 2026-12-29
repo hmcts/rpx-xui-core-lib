@@ -14,7 +14,7 @@ export function selectEngineOutput(requested, root) {
 export const visualTitles = ['en', 'cy'].flatMap(language => ['normal', 'focus', 'error'].map(state => `preserves ${language} ${state} label, hint and control layout`));
 export const repeatedTitles = [
   'locale switches reuse persisted translations across English and page reloads',
-  'a translation HTTP failure returns the source fallback without caching and retries successfully',
+  'a translation HTTP failure caches the source fallback by default',
   'a malformed Welsh response falls back without caching and retries successfully',
   'a late Welsh response preserves English and is reused after switching back',
 ];

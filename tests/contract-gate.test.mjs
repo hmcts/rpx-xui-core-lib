@@ -338,7 +338,9 @@ const i18nNames = [
   "replacePlaceholders handles literal metacharacter keys, repeated values and empty literals",
   "RpxTranslatePipe transform passes explicit literal replacements to the service",
   "translation real cache recovery keeps literal values out of requests and real IndexedDB across language changes",
-  "translation real cache recovery shows the source fallback after a transient service failure without caching it, then retries translation",
+  "translation real cache recovery persists a source fallback by default and reuses it in a fresh service after failure",
+  "translation real cache recovery persists a test-mode fallback by default and reuses it in a fresh service after failure",
+  "translation real cache recovery allows a source fallback after a transient service failure without caching it, then retries when caching is disabled",
   "RpxTranslationService public API composition keeps explicit literal replacements out of translation requests",
   "matchCase should return the second string with the same case as the first string if the first character is uppercase",
   "matchCase should return the second string in lowercase if the first character is lowercase",
@@ -458,7 +460,7 @@ i18nNames.push(
   "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
   "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
   "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
-  "RpxTranslationService request lifecycle caches the legacy source fallback after an HTTP failure when compatibility is enabled"
+  "RpxTranslationService request lifecycle caches the source fallback after an HTTP failure by default"
 );
 const i18nJourneys = [
   "contact links are keyboard reachable and remain accessible through data changes",
@@ -469,11 +471,11 @@ const i18nJourneys = [
   "spinner start and stop controls track the mounted component state",
   "spinner stays visible until the last registered loading operation finishes",
   "a late Welsh response preserves English and is reused after switching back",
-  "a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry",
+  "an explicit cache opt-out keeps a delayed failure uncached and permits a later retry",
   "legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST",
   "defaults to English and switches to Welsh with one translation request",
   "locale switches reuse persisted translations across English and page reloads",
-  "a translation HTTP failure returns the source fallback without caching and retries successfully",
+  "a translation HTTP failure caches the source fallback by default",
   "a malformed Welsh response falls back without caching and retries successfully",
   "local gallery translates through its own synthetic service",
   "local gallery demonstrates a synthetic service failure",
@@ -483,7 +485,7 @@ const i18nJourneys = [
   "uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback",
   "refreshes a Welsh cache entry written by Core when it has expired",
   "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
-  "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback"
+  "keeps English after a delayed HTTP 500 and caches the failed Welsh fallback by default"
 ];
 const dueDateJourneys = [
   'due-date displays urgency, date and accessible labels at cutoff boundaries',

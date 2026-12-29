@@ -103,7 +103,7 @@ test('locale switches reuse persisted translations across English and page reloa
   expect(requests).toEqual([{ phrases: ['Hello world'] }]);
 });
 
-test('a translation HTTP failure returns the source fallback without caching and retries successfully', async ({ page }) => {
+test('a translation HTTP failure caches the source fallback by default', async ({ page }) => {
   const requests = [];
   await page.route('**/translations/cy', async (route) => {
     requests.push(route.request().postDataJSON());
@@ -116,19 +116,21 @@ test('a translation HTTP failure returns the source fallback without caching and
   await page.goto('/translation');
   await page.getByRole('button', { name: 'Cymraeg' }).click();
   await expect(page.getByTestId('language')).toHaveText('cy');
-  await expect.poll(() => cachedTranslations(page)).toEqual([]);
   await expect(page.getByTestId('translation')).toHaveText('Hello world');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
+  await expect.poll(() => cachedTranslations(page)).toEqual([
+    expect.objectContaining({ phrase: 'Hello world', lang: 'cy', translation: { translation: 'Hello world' } }),
+  ]);
   await page.getByRole('button', { name: 'English' }).click();
   await page.getByRole('button', { name: 'Cymraeg' }).click();
-  await expect(page.getByTestId('translation')).toHaveText('Helo byd');
+  await expect(page.getByTestId('translation')).toHaveText('Hello world');
   await expect.poll(() => cachedTranslations(page)).toEqual([
-    expect.objectContaining({ phrase: 'Hello world', lang: 'cy', translation: { translation: 'Helo byd' } }),
+    expect.objectContaining({ phrase: 'Hello world', lang: 'cy', translation: { translation: 'Hello world' } }),
   ]);
-  expect(requests).toEqual([{ phrases: ['Hello world'] }, { phrases: ['Hello world'] }]);
+  expect(requests).toEqual([{ phrases: ['Hello world'] }]);
 });
 
-test('a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry', async ({ page }) => {
+test('an explicit cache opt-out keeps a delayed failure uncached and permits a later retry', async ({ page }) => {
   const requests = [];
   let releaseFailure = () => {};
   const failureHeld = new Promise(resolve => { releaseFailure = () => resolve(); });
@@ -143,7 +145,7 @@ test('a delayed HTTP failure after returning to English keeps the fallback uncac
   });
 
   try {
-    await page.goto('/translation');
+    await page.goto('/translation?scenario=uncached-failure');
     await expect(page.getByTestId('translation')).toHaveText('Hello world');
     const firstRequest = page.waitForRequest(request => request.method() === 'POST'
       && new URL(request.url()).pathname === '/translations/cy');

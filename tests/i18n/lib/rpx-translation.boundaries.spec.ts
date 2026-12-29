@@ -204,7 +204,7 @@ describe('translation boundary validation', () => {
   it('uses the test-mode fallback on HTTP 503 without caching it', async () => {
     vi.useFakeTimers();
     service.ngOnDestroy();
-    service = new RpxTranslationService({ ...config, testMode: true }, TestBed.inject(HttpClient));
+    service = new RpxTranslationService({ ...config, testMode: true, cacheFailureFallback: false }, TestBed.inject(HttpClient));
     service.language = 'cy';
     const values: string[] = [];
     service.getTranslation$('source').subscribe(value => values.push(value));

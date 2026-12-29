@@ -75,7 +75,8 @@ describe('RpxTranslationService overlapping batches', () => {
       if (outcome === 'success') {
         expect(writes.mock.lastCall![0].map(translation => translation.phrase)).toEqual([notice]);
       } else {
-        expect(writes).not.toHaveBeenCalled();
+        expect(writes).toHaveBeenCalledTimes(1);
+        expect(writes.mock.lastCall![0].map(translation => translation.phrase)).toEqual([notice]);
       }
       await vi.advanceTimersByTimeAsync(debounceMs / 2);
       expect(requests.length).toBe(2);
@@ -113,7 +114,7 @@ describe('RpxTranslationService overlapping batches', () => {
       expect(first.at(-1)).toBe(outcome === 'success' ? welshNotice : notice);
       expect(alias.at(-1)).toBe(outcome === 'success' ? welshNotice : notice);
       expect(second.at(-1)).toBe(welshHearing);
-      expect(writes.mock.lastCall![0].map(translation => translation.phrase)).toEqual(outcome === 'success' ? [notice] : [hearing]);
+      expect(writes.mock.lastCall![0].map(translation => translation.phrase)).toEqual([notice]);
       expect(requests.length).toBe(2);
     });
   }

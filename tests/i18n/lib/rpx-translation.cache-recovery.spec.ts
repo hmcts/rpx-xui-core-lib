@@ -28,8 +28,8 @@ describe('translation real cache recovery', () => {
   let warning: MockInstance<typeof console.warn>;
   let expectsDeleteWarning: boolean;
 
-  function createService(): RpxTranslationService {
-    const service = new RpxTranslationService(config, client);
+  function createService(overrides: { cacheFailureFallback?: boolean } = {}): RpxTranslationService {
+    const service = new RpxTranslationService({ ...config, ...overrides }, client);
     services.push(service);
     service.language = 'cy';
     return service;
@@ -184,9 +184,58 @@ describe('translation real cache recovery', () => {
     });
   }
 
-  it('shows the source fallback after a transient service failure without caching it, then retries translation', async () => {
-    const bulkAdd = vi.spyOn(db.translations, 'bulkAdd');
+  it('persists a source fallback by default and reuses it in a fresh service after failure', async () => {
     const service = createService();
+    const values: string[] = [];
+    service.getTranslation$('source').subscribe(value => values.push(value));
+
+    (await nextRequest()).flush({}, { status: 503, statusText: 'Synthetic Service Unavailable' });
+
+    expect(values.at(-1)).toBe('source');
+    await waitFor(async () => (await db.translations.count()) === 1 ? true : undefined);
+    expect((await db.translations.toArray())[0].translation).toEqual({ translation: 'source' });
+
+    service.ngOnDestroy();
+    const recovered = createService();
+    const recoveredValues: string[] = [];
+    recovered.getTranslation$('source').subscribe(value => recoveredValues.push(value));
+    await waitFor(() => recoveredValues.includes('source') ? true : undefined);
+    await new Promise<void>(resolve => setTimeout(resolve, config.debounceTimeMs * 5));
+
+    expect(recoveredValues.at(-1)).toBe('source');
+    expect(http.match('/translations/cy')).toEqual([]);
+  });
+
+  it('persists a test-mode fallback by default and reuses it in a fresh service after failure', async () => {
+    const createTestModeService = (): RpxTranslationService => {
+      const service = new RpxTranslationService({ ...config, testMode: true }, client);
+      services.push(service);
+      service.language = 'cy';
+      return service;
+    };
+    const service = createTestModeService();
+    const values: string[] = [];
+    service.getTranslation$('source').subscribe(value => values.push(value));
+
+    (await nextRequest()).flush({}, { status: 503, statusText: 'Synthetic Service Unavailable' });
+
+    expect(values.at(-1)).toBe('[Test translation for source]');
+    await waitFor(async () => (await db.translations.count()) === 1 ? true : undefined);
+    expect((await db.translations.toArray())[0].translation).toEqual({ translation: '[Test translation for source]' });
+
+    service.ngOnDestroy();
+    const recovered = createTestModeService();
+    const recoveredValues: string[] = [];
+    recovered.getTranslation$('source').subscribe(value => recoveredValues.push(value));
+    await waitFor(() => recoveredValues.includes('[Test translation for source]') ? true : undefined);
+    await new Promise<void>(resolve => setTimeout(resolve, config.debounceTimeMs * 5));
+
+    expect(http.match('/translations/cy')).toEqual([]);
+  });
+
+  it('allows a source fallback after a transient service failure without caching it, then retries when caching is disabled', async () => {
+    const bulkAdd = vi.spyOn(db.translations, 'bulkAdd');
+    const service = createService({ cacheFailureFallback: false });
     const values: string[] = [];
     service.getTranslation$('source').subscribe(value => values.push(value));
 
@@ -198,7 +247,7 @@ describe('translation real cache recovery', () => {
     expect(await db.translations.count()).toBe(0);
 
     service.ngOnDestroy();
-    const recovered = createService();
+    const recovered = createService({ cacheFailureFallback: false });
     const recoveredValues: string[] = [];
     recovered.getTranslation$('source').subscribe(value => recoveredValues.push(value));
     const retry = await nextRequest();
@@ -212,7 +261,7 @@ describe('translation real cache recovery', () => {
   });
 
   it('retries a failed phrase in the same service after a bounded cooldown', async () => {
-    const service = createService();
+    const service = createService({ cacheFailureFallback: false });
     const values: string[] = [];
     const original = service.getTranslation$('source').subscribe(value => values.push(value));
     (await nextRequest()).flush({}, { status: 503, statusText: 'Synthetic unavailable' });

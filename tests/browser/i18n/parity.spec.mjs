@@ -195,7 +195,7 @@ test('refreshes a Welsh cache entry written by Core when it has expired', async 
   }
 });
 
-test('keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback', async ({ page }) => {
+test('keeps English after a delayed HTTP 500 and caches the failed Welsh fallback by default', async ({ page }) => {
   const requests = [];
   const release = await delayWelshTranslation(page, async route => {
     requests.push(route.request().postDataJSON());
@@ -227,18 +227,18 @@ test('keeps English after a delayed HTTP 500 and does not cache the failed Welsh
     await expect(page.getByTestId('language')).toHaveText('en');
     await expect(page.getByTestId('translation')).toHaveText('Hello world');
     await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
-    await expect.poll(() => cachedTranslations(page)).toEqual([]);
+    await expect.poll(() => cachedTranslations(page)).toEqual([
+      expect.objectContaining({ phrase: 'Hello world', lang: 'cy', translation: { translation: 'Hello world' } }),
+    ]);
     expect(requests).toEqual([{ phrases: ['Hello world'] }]);
 
-    const retryResponse = page.waitForResponse('**/translations/cy');
     await page.getByRole('button', { name: 'Cymraeg' }).click();
-    expect((await retryResponse).status()).toBe(500);
-    await page.evaluate(async () => {
-      if (!window.whenTranslationStable) throw new Error('Translation gallery did not expose its stability probe');
-      await window.whenTranslationStable();
-    });
-    await expect.poll(() => cachedTranslations(page)).toEqual([]);
-    expect(requests).toEqual([{ phrases: ['Hello world'] }, { phrases: ['Hello world'] }]);
+    await expect(page.getByTestId('language')).toHaveText('cy');
+    await expect(page.getByTestId('translation')).toHaveText('Hello world');
+    await expect.poll(() => cachedTranslations(page)).toEqual([
+      expect.objectContaining({ phrase: 'Hello world', lang: 'cy', translation: { translation: 'Hello world' } }),
+    ]);
+    expect(requests).toEqual([{ phrases: ['Hello world'] }]);
   } finally {
     release();
     await page.unrouteAll({ behavior: 'wait' });

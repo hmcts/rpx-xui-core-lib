@@ -96,10 +96,10 @@ validation|validator states retain semantic headings and keyboard-accessible tra
 validation|nested checkbox validator updates the diagnostic parent form validity and submitted errors
 i18n|defaults to English and switches to Welsh with one translation request
 i18n|locale switches reuse persisted translations across English and page reloads
-i18n|a translation HTTP failure returns the source fallback without caching and retries successfully
+i18n|a translation HTTP failure caches the source fallback by default
 i18n|a malformed Welsh response falls back without caching and retries successfully
 i18n|a late Welsh response preserves English and is reused after switching back
-i18n|a delayed HTTP failure after returning to English keeps the fallback uncached and permits a later retry
+i18n|an explicit cache opt-out keeps a delayed failure uncached and permits a later retry
 i18n|legacy cache mode reuses a delayed Welsh HTTP failure fallback without another POST
 i18n|local gallery translates through its own synthetic service
 i18n|local gallery demonstrates a synthetic service failure
@@ -504,7 +504,7 @@ i18n|has no Axe violations in English and translated Welsh states
 i18n|uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback
 i18n|refreshes a Welsh cache entry written by Core when it has expired
 i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
-i18n|keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback
+i18n|keeps English after a delayed HTTP 500 and caches the failed Welsh fallback by default
 selected-cases|sharing can remove one assignee when another remains assigned
 selected-cases|sharing confirmation shows an empty-state message and hides the case list and confirm action
 pagination|HMCTS contract pagination caps the visible page window at maxSize
