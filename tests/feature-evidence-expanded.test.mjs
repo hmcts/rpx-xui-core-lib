@@ -3241,11 +3241,12 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 13);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 110);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 3);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 0);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 107);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 18);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
-  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 4);
+  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 0);
+  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'partial').length, 5);
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'mapped').length, 14);
   for (const [scenario, coreId] of [
     ['should map all parties and their flags to a single array for display purposes, excluding "Inactive" and "Not approved"', 'Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain'],
@@ -3290,7 +3291,7 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.equal(defaultStatusMappings.length, 2);
   assert.equal(new Set(defaultStatusMappings.map(mapping => mapping.coreIds[0])).size, 1);
   const statusCreate = confirmStatusSource?.caseMappings.find(mapping => mapping.sourceScenario === 'should create component');
-  assert.ok(statusCreate?.status === 'mapped' && statusCreate.coreIds.includes(
+  assert.ok(statusCreate?.status === 'partial' && statusCreate.coreIds.includes(
     'Case flag status confirmation contracts preselects the Requested or Active workflow status'));
   const statusNextMappings = confirmStatusSource?.caseMappings.filter(mapping => mapping.sourceScenario.includes('onNext method') ||
     mapping.sourceScenario.includes('super next method')) ?? [];
@@ -3304,7 +3305,9 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   const translationSource = group?.legacy.find(source => source.path.endsWith('/update-flag-add-translation-form.component.spec.ts'));
   assert.equal(translationSource?.caseMappings.length, 7);
   const translationMappings = translationSource?.caseMappings ?? [];
-  assert.ok(translationMappings.slice(0, 3).every(mapping => mapping.status === 'mapped' && mapping.coreIds.includes(
+  assert.ok(translationMappings[0].status === 'partial' && translationMappings[0].coreIds.includes(
+    'Case flag translation form restores the selected flag translations and balances the parent journey page'));
+  assert.ok(translationMappings.slice(1, 3).every(mapping => mapping.status === 'mapped' && mapping.coreIds.includes(
     'Case flag translation form restores the selected flag translations and balances the parent journey page')));
   assert.ok(translationMappings.slice(3, 6).every(mapping => mapping.status === 'mapped' && mapping.coreIds.includes(
     'Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200')));
@@ -3347,9 +3350,9 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   ];
   const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
   assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
-  assert.equal(covered.length, 49);
+  assert.equal(covered.length, 50);
   assert.equal(covered.filter(item => item.status === 'mapped').length, 49);
-  assert.equal(covered.filter(item => item.status === 'partial').length, 0);
+  assert.equal(covered.filter(item => item.status === 'partial').length, 1);
   const selectFlagTypeSpec = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts';
   const selectFlagTypeCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === selectFlagTypeSpec);
   const skippedCachedTitle = selectFlagTypeCases.find(item => item.sourceScenario ===
@@ -3379,14 +3382,20 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
     assert.deepEqual([mapping?.status, mapping?.coreId], ['mapped', coreId], sourceScenario);
   }
-  for (const sourceScenario of [
-    'should create component',
-    'should call super.previous when subJourneyIndex is less than or equal to 0',
-    'should not call super.previous when subJourneyIndex is greater than 0'
-  ]) {
-    const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
-    assert.deepEqual([mapping?.status, mapping?.coreId], ['unmapped', null], sourceScenario);
-  }
+  const selectTypeCreate = selectFlagTypeCases.find(item => item.sourceScenario === 'should create component');
+  assert.deepEqual([selectTypeCreate?.status, selectTypeCreate?.coreId], [
+    'partial', 'Case flag selection parity renders the no-selection error on the flag-type screen'
+  ]);
+  const rootPrevious = selectFlagTypeCases.find(item => item.sourceScenario ===
+    'should call super.previous when subJourneyIndex is less than or equal to 0');
+  assert.deepEqual([rootPrevious?.status, rootPrevious?.coreId], [
+    'partial', 'Case flag writer migration contract handles the back button for the start page and the flag-type subjourney boundary'
+  ]);
+  const nestedPrevious = selectFlagTypeCases.find(item => item.sourceScenario ===
+    'should not call super.previous when subJourneyIndex is greater than 0');
+  assert.deepEqual([nestedPrevious?.status, nestedPrevious?.coreId], [
+    'partial', 'Case flag type selection contracts restores a nested selection and sibling choices on Previous'
+  ]);
   const expectedSelectionMappings = [
     ['should set selected flag type if radio button selected for "Other"', 'Case flag selection parity filters Other and enforces party visibility checkbox rules'],
     ['should set selected flag type if radio button selected but not for "Other"', 'Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags'],
@@ -3431,8 +3440,8 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   assert.ok(interpreterCases.slice(20, 23).every(item => item.status === 'mapped' &&
     item.coreId === 'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries'));
   assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 72);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 1);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 3);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 4);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 0);
   const skippedInventory = group.legacy.flatMap(source => source.skippedScenarios.map(sourceScenario => `${source.path}\n${sourceScenario}`)).sort();
   const skippedCrosswalk = group.sourceCaseCrosswalk.filter(item => item.status === 'skipped')
     .map(item => `${item.sourceSpec}\n${item.sourceScenario}`).sort();
@@ -5729,7 +5738,7 @@ test('Toolkit linked-cases inventory preserves pinned source counts and assertio
   for (const source of group?.legacy ?? []) {
     assert.deepEqual(source.caseMappings.map(item => item.sourceScenario), source.scenarios, `${source.path}: source mapping order`);
     for (const item of source.caseMappings) {
-      assert.ok(['mapped', 'partial', 'gap'].includes(item.status), `${source.path}: ${item.sourceScenario}`);
+      assert.ok(['mapped', 'partial', 'gap', 'unmapped'].includes(item.status), `${source.path}: ${item.sourceScenario}`);
       assert.ok(Array.isArray(item.coreIds) && Array.isArray(item.coreDrivers), `${source.path}: explicit Core references`);
       if (item.status === 'gap') assert.deepEqual([item.coreIds, item.coreDrivers], [[], []], `${source.path}: uncovered scenario has no claimed contracts`);
       assert.ok(item.status !== 'mapped' || item.coreIds.length + item.coreDrivers.length > 0, `${source.path}: mapped scenario has evidence`);
@@ -5786,7 +5795,10 @@ test('Toolkit linked-cases inventory preserves pinned source counts and assertio
     const mapping = fromTable?.caseMappings.find(item => item.sourceScenario === scenario);
     assert.deepEqual([mapping?.status, mapping?.coreIds], ['mapped', [id]], `${scenario}: direct Core assertion`);
   }
-  assert.equal(fromTable?.caseMappings.find(item => item.sourceScenario === 'should create component')?.status, 'gap');
+  const fromTableCreate = fromTable?.caseMappings.find(item => item.sourceScenario === 'should create component');
+  assert.deepEqual([fromTableCreate?.status, fromTableCreate?.coreIds], ['partial', [
+    'Linked cases from read table migration contract exposes the short case reference, lead reasons, and show-hide toggle'
+  ]]);
   assert.ok(!group?.gaps.some(gap => gap.includes('should call super.next when errorMessages length is not 0')));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
@@ -7821,4 +7833,24 @@ test('Toolkit external query follow-up maps selected identity to a real Core rou
   assert.ok(inventory.editorUnit.required.includes(coreId) && requiredSpecs.includes(coreId));
   assert.ok(feature?.contracts.editorUnit.includes(coreId));
   assert.match(group?.rationale ?? '', /public-wrapper router harness/);
+});
+
+test('AddressesService valid empty-result contract is registered as additive Core evidence, not Toolkit parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const id = 'Address lookup migration contract Address lookup additive contract returns an empty list for a valid zero-result response';
+  const group = ledger.groups.find(item => item.id === 'toolkit-addresses-service-parity');
+  const source = group?.legacy.find(item => item.path.endsWith('/services/addresses/addresses.service.spec.ts'));
+  const sourceCase = source?.caseMappings.find(item => item.sourceScenario === 'should return subscriber error when postcode service returns zero');
+  const additive = featureMap.features.filter(item => item.feature === 'Address lookup empty result behavior (additive Core contract)');
+
+  assert.ok(contracts.editorUnit.required.includes(id));
+  assert.ok(required.includes(id));
+  assert.deepEqual(additive, [{ feature: 'Address lookup empty result behavior (additive Core contract)', contracts: { editorUnit: [id] } }]);
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
+  assert.equal(source?.runner, 'Karma/Jasmine at Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+  assert.deepEqual([sourceCase?.status, sourceCase?.coreIds], ['unassessed', []]);
+  assert.match(sourceCase?.note ?? '', /not a source parity mapping/);
 });

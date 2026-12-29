@@ -9098,6 +9098,14 @@
           "Angular 22 Core DateTimePicker rendered contracts renders touch panel within viewport bounds"
         ]
       }
+    },
+    {
+      "feature": "Address lookup empty result behavior (additive Core contract)",
+      "contracts": {
+        "editorUnit": [
+          "Address lookup migration contract Address lookup additive contract returns an empty list for a valid zero-result response"
+        ]
+      }
     }
   ],
   "suiteGroups": [

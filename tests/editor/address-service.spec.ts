@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { firstValueFrom, of } from 'rxjs';
+import { AddressesService as PublicAddressesService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { AddressesService } from '../../projects/core-lib/case/editor-source/lib/shared/services/addresses/addresses.service';
 import { AddressParser } from '../../projects/core-lib/case/editor-source/lib/shared/services/addresses/address-parser';
 
@@ -93,5 +94,17 @@ describe('Address lookup migration contract', () => {
     expect(address.PostTown).toBe('Leeds');
     expect(address.PostCode).toBe('LS1 1AA');
     expect(JSON.stringify(address)).not.toMatch(/null|undefined/);
+  });
+
+  it('Address lookup additive contract returns an empty list for a valid zero-result response', async () => {
+    const http = { get: vi.fn().mockReturnValue(of({ results: [] })) };
+    type Dependencies = ConstructorParameters<typeof PublicAddressesService>;
+    const config = { getPostcodeLookupUrl: () => '/lookup/${postcode}' };
+    const service = new PublicAddressesService(
+      http as unknown as Dependencies[0], config as unknown as Dependencies[1]
+    );
+
+    await expect(firstValueFrom(service.getAddressesForPostcode('LS1 1AA'))).resolves.toEqual([]);
+    expect(http.get).toHaveBeenCalledExactlyOnceWith('/lookup/LS1 1AA', undefined, false);
   });
 });
