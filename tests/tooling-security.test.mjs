@@ -21,6 +21,7 @@ const { Minimatch, minimatch } = eslint('minimatch');
 const reviewedToolingVersions = Object.freeze({
   tar: new Map([
     ['npm:tar@8.2.2', '8.2.2'],
+    ['npm:tar@8.2.3', '8.2.3'],
   ]),
   minimatch: new Map([
     ['11.0.28', '11.0.28'],
@@ -41,10 +42,11 @@ async function fixture(/** @type {import('node:test').TestContext} */ t) {
 
 test('only explicitly reviewed exact versions are accepted for tooling overrides', () => {
   assert.equal(reviewedToolingVersion('tar', 'npm:tar@8.2.2'), '8.2.2');
+  assert.equal(reviewedToolingVersion('tar', 'npm:tar@8.2.3'), '8.2.3');
   assert.equal(reviewedToolingVersion('minimatch', '11.0.28'), '11.0.28');
   assert.throws(() => reviewedToolingVersion('tar', 'npm:tar@8.2.0'), /Only reviewed exact tar resolutions/);
   assert.throws(() => reviewedToolingVersion('minimatch', '11.0.22'), /Only reviewed exact minimatch resolutions/);
-  assert.throws(() => reviewedToolingVersion('tar', 'npm:tar@8.2.3'), /Only reviewed exact tar resolutions/);
+  assert.throws(() => reviewedToolingVersion('tar', 'npm:tar@8.2.4'), /Only reviewed exact tar resolutions/);
   assert.throws(() => reviewedToolingVersion('minimatch', '11.0.29'), /Only reviewed exact minimatch resolutions/);
   assert.throws(() => reviewedToolingVersion('minimatch', '11.0'), /Only reviewed exact minimatch resolutions/);
 });
