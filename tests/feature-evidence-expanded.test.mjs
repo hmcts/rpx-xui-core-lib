@@ -2589,6 +2589,66 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   assert.deepEqual([...referencedTestFiles].sort(), expectedFiles);
 });
 
+test('Translation helper and request crosswalks keep late-subscriber evidence separate', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const helperPath = 'projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts';
+  const requestPath = 'projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts';
+  const helperInventory = ledger.groups.find(group => group.id === 'translation-placeholder-repeated-and-unknown');
+  const helperSource = helperInventory?.legacy.find(source => source.path === helperPath);
+  const aggregate = ledger.groups.find(group => group.id === 'translation-native-and-browser-source-crosswalk');
+  const requests = ledger.groups.find(group => group.id === 'translation-request-coalescing');
+  const late = ledger.groups.find(group => group.id === 'translation-replacement-and-late-request-composition');
+  const lateScenario = 'shares an in-flight request with a late subscriber and normalized alias';
+  const expectedRequestContracts = [
+    'RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber',
+    'RpxTranslationService overlapping batches keeps a queued second batch after an in-flight success',
+    'RpxTranslationService overlapping batches keeps a queued second batch after an in-flight failure'
+  ];
+
+  assert.equal(helperSource?.sourceSpecSha256, '3c9897fffcab02241260d38137adb83eca573f5bc25d7a5aaca679d4bfc45151');
+  assert.deepEqual(helperSource?.caseInventory, { active: 11, skipped: 0 });
+  assert.equal(helperSource?.scenarioMappings.length, 11);
+  assert.ok(helperSource?.scenarioMappings.every(mapping => mapping.status === 'mapped' && mapping.core.length > 0));
+  assert.deepEqual(helperSource?.scenarioMappings.map(mapping => mapping.sourceScenario), helperSource?.scenarios);
+  assert.deepEqual(new Set(helperSource?.scenarioMappings.flatMap(mapping => mapping.core.map(contract => contract.id))),
+    new Set(helperInventory?.core.map(contract => contract.id)));
+  assert.equal(ledger.groups.filter(group => group.legacy.some(source => source.path === helperPath)).length, 1,
+    'each placeholder-helper source case has one occurrence-level group');
+  assert.equal(aggregate?.legacy.some(source => source.path === helperPath || source.path === requestPath), false,
+    'aggregate Translation evidence excludes paths with dedicated case crosswalks');
+  assert.equal(ledger.groups.some(group => group.id === 'translation-empty-map-exact-spacing'), false,
+    'the exact-spacing case is owned by the placeholder-helper crosswalk');
+  assert.equal(ledger.groups.flatMap(group => group.core)
+    .filter(contract => helperInventory?.core.some(helperContract => helperContract.id === contract.id)).length,
+  helperInventory?.core.length, 'placeholder-helper Core IDs occur once in the crosswalk');
+
+  const requestSource = requests?.legacy.find(source => source.path === requestPath);
+  assert.deepEqual(requestSource?.scenarios, ['batches distinct phrases and deduplicates repeated subscriptions and normalized aliases']);
+  assert.deepEqual(requests?.core.map(contract => contract.id), [
+    'RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases'
+  ]);
+
+  const lateSource = late?.legacy.find(source => source.path === requestPath);
+  assert.deepEqual([lateSource?.sourceSpecSha256, lateSource?.caseInventory], [
+    '9065ddc94f77bb2f0f5a7693ac8e5622097cc73a7bc4f5c1bbbc17494948c20d',
+    { active: 3, skipped: 0 }
+  ]);
+  assert.deepEqual(lateSource?.scenarios, [lateScenario]);
+  assert.equal(late?.legacy.some(source => source.path === helperPath), false, 'helper assertions have a single source crosswalk');
+  assert.deepEqual(late?.core.map(contract => contract.id), expectedRequestContracts);
+  assert.equal(late?.disposition, 'redesign');
+  assert.ok(late?.gaps.some(gap => /alias-specific pending text remains unverified/.test(gap)));
+  const requestScenarios = ledger.groups.flatMap(group => group.legacy
+    .filter(source => source.path === requestPath)
+    .flatMap(source => source.scenarios));
+  assert.deepEqual(requestScenarios.sort(), [
+    'batches distinct phrases and deduplicates repeated subscriptions and normalized aliases',
+    'shares an in-flight request with a late subscriber and normalized alias',
+    'uses source fallback in production mode and allows a subsequent phrase to translate'
+  ].sort());
+  assert.equal(new Set(requestScenarios).size, 3, 'each active request source case appears once');
+});
+
 test('pinned Translation same-reader expiry links to the required Core Gallery Chromium case', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'playwright_tests/smoke/translation-demo.spec.ts';
