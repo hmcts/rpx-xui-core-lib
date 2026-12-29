@@ -1190,6 +1190,33 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [hash, cases, disposition], path);
   }
 
+  const selectedConfirmPath = 'projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts';
+  const selectedConfirmGroup = ledger.groups.find(item => item.id === 'common-selected-case-confirm-scenario-parity');
+  const selectedConfirm = selectedConfirmGroup?.legacy.find(item => item.path === selectedConfirmPath);
+  assert.deepEqual([selectedConfirm?.sourceSpecSha256, selectedConfirm?.caseInventory], [
+    'd2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82',
+    { active: 3, skipped: 0 }
+  ]);
+  assert.deepEqual(selectedConfirm?.scenarios, [
+    'should create',
+    'should not show user access block',
+    'should show user access block'
+  ]);
+  assert.deepEqual(selectedConfirm?.caseMappings.map(item => [item.sourceScenario, item.status, item.coreIds]), [
+    ['should create', 'mapped', [
+      'SelectedCaseConfirmComponent stops listening to shared state when destroyed',
+      'CommonLib current-template parity renders the selected-case confirmation table with its hidden accessible caption'
+    ]],
+    ['should not show user access block', 'mapped', [
+      'list forwards selection and confirmation displays pending changes only',
+      'case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes'
+    ]],
+    ['should show user access block', 'mapped', [
+      'list forwards selection and confirmation displays pending changes only',
+      'case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes'
+    ]]
+  ]);
+
   const addressGroup = ledger.groups.find(item => item.id === 'common-address-browser-journeys');
   const addressSource = addressGroup?.legacy.find(item => item.path === 'e2e/src/address.spec.ts');
   const firstResult = 'address lookup uses the external endpoint and writes the selected public model';

@@ -25526,18 +25526,60 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
-          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Jasmine via ng test at pinned CommonLib master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
           "scenarios": [
-            "should not show user access block without pending changes",
-            "should show user access block for a pending unshare"
+            "should create",
+            "should not show user access block",
+            "should show user access block"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "SelectedCaseConfirmComponent stops listening to shared state when destroyed",
+                "CommonLib current-template parity renders the selected-case confirmation table with its hidden accessible caption"
+              ],
+              "status": "mapped",
+              "note": "Core constructs and initializes the component in its native lifecycle contract and creates its Angular fixture in the rendered template contract."
+            },
+            {
+              "sourceScenario": "should not show user access block",
+              "coreIds": [
+                "list forwards selection and confirmation displays pending changes only",
+                "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"
+              ],
+              "status": "mapped",
+              "note": "The native and rendered Core contracts verify that no pending changes keep the confirmation block hidden."
+            },
+            {
+              "sourceScenario": "should show user access block",
+              "coreIds": [
+                "list forwards selection and confirmation displays pending changes only",
+                "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"
+              ],
+              "status": "mapped",
+              "note": "The native and rendered Core contracts verify that pending additions and removals show the confirmation block."
+            }
           ]
         }
       ],
       "core": [
         {
           "lane": "unit",
+          "id": "SelectedCaseConfirmComponent stops listening to shared state when destroyed"
+        },
+        {
+          "lane": "unit",
           "id": "list forwards selection and confirmation displays pending changes only"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib current-template parity renders the selected-case confirmation table with its hidden accessible caption"
         },
         {
           "lane": "editorUnit",
@@ -25556,11 +25598,12 @@
         "@hmcts/rpx-xui-core-lib/case/selected-case"
       ],
       "disposition": "redesign",
-      "rationale": "Core checks pending additions and removals and the no-change state through unit, rendered and browser confirmation contracts. This is a narrow scenario mapping to the two assertions in this source spec, not coverage of the complete selected-case confirmation journey.",
+      "rationale": "Each of the three pinned active source assertions is mapped: component construction, absent pending-change visibility, and visible pending-addition/removal visibility. Core uses native, rendered and browser contracts; the source spec does not cover the complete selected-case confirmation journey, surrounding row content or routing behavior.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
         "tests/editor/case-sharing-rendered.spec.ts",
+        "tests/editor/commonlib-current-template-parity.spec.ts",
         "tests/contracts.json"
       ],
       "owner": {
