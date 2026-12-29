@@ -97,6 +97,19 @@ describe('DateTimePicker rendered migration contracts', () => {
     expect(formats.display.dateInput).toBe(openedFormat);
   });
 
+  it('derives parse, display and input formats from the CaseField entry format', async () => {
+    const caseFieldFormat = 'DD-MM-YYYY HH:mm:ss';
+    const { fixture: current, host } = await mount(caseFieldFormat);
+    const input = current.nativeElement.querySelector('input') as HTMLInputElement;
+
+    expect(host.dateTimeEntryFormat).toBe(caseFieldFormat);
+    expect(input.value).toBe('15-01-2024 09:10:11');
+
+    const formats = current.debugElement.injector.get(MAT_DATE_FORMATS);
+    expect(formats.parse.dateInput).toBe(caseFieldFormat);
+    expect(formats.display.dateInput).toBe(caseFieldFormat);
+  });
+
   it('applies the field minimum and maximum dates to the rendered calendar', async () => {
     const { fixture: current } = await mount('DD/MM/YYYY HH:mm:ss', {
       min: new Date('2024-01-10T00:00:00.000'),

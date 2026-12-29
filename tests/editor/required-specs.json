@@ -3171,6 +3171,7 @@
   "Angular 22 Core DateTimePicker rendered contracts keeps pre-translated optional labels and appends the translated suffix",
   "Angular 22 Core DateTimePicker rendered contracts applies the current date format when the input receives focus",
   "Angular 22 Core DateTimePicker rendered contracts applies the current date format when the picker opens",
+  "DateTimePicker rendered migration contracts derives parse, display and input formats from the CaseField entry format",
   "Angular 22 Core DateTimePicker rendered contracts applies the field minimum and maximum dates to the rendered calendar",
   "Angular 22 Core DateTimePicker rendered contracts keeps keyboard focus inside the picker dialog and restores it after dismissal",
   "Angular 22 Core DateTimePicker rendered contracts discards the draft and restores input focus when the overlay backdrop is clicked",
