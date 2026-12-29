@@ -2170,7 +2170,7 @@ describe('WriteRichTextAreaFieldComponent', () => {
 
     const normalisedHtml = component.normalisePastedHtml(wordHtml);
     const normalisedDocument = new DOMParser().parseFromString(normalisedHtml, 'text/html');
-    const boldText = Array.prototype.slice.call(normalisedDocument.querySelectorAll('b'))
+    const boldText = Array.prototype.slice.call(normalisedDocument.querySelectorAll('strong, b'))
       .map((element: HTMLElement) => element.textContent);
     const rowText = normalisedDocument.querySelector('p').textContent;
 
@@ -2438,7 +2438,7 @@ describe('WriteRichTextAreaFieldComponent', () => {
     while (dateText && dateText.textContent.trim() !== '20XX – 20XX') {
       dateText = walker.nextNode();
     }
-    expect(dateText.parentElement.closest('b')).toBeNull();
+    expect(dateText.parentElement.closest('strong, b')).toBeNull();
   });
 
   it('should preserve a nested regular-weight date and spacing inside a bold Word row', () => {
@@ -2461,7 +2461,7 @@ describe('WriteRichTextAreaFieldComponent', () => {
     }
 
     expect(dateText).toBeTruthy();
-    expect(dateText.parentElement.closest('b')).toBeNull();
+    expect(dateText.parentElement.closest('strong, b')).toBeNull();
     expectTextToHaveAncestorTags(normalisedHtml, 'Senior Editor, Surat, Gujarat', ['strong']);
     expect(paragraph.textContent).toMatch(/20XX – 20XX\s{12,}Senior Editor, Surat, Gujarat/);
   });
@@ -2474,7 +2474,7 @@ describe('WriteRichTextAreaFieldComponent', () => {
     const paragraph = normalisedDocument.querySelector('p');
     const dateText = paragraph.firstChild;
 
-    expect(dateText.parentElement.closest('b')).toBeNull();
+    expect(dateText.parentElement.closest('strong, b')).toBeNull();
     expectTextToHaveAncestorTags(normalisedHtml, 'Copyeditor, Jaipur, Rajasthan', ['strong']);
     expect(paragraph.textContent).toMatch(/20XX – 20XX\u00a0{12}Copyeditor, Jaipur, Rajasthan/);
   });
