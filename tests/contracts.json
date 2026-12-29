@@ -8285,7 +8285,8 @@
       "CommonLib SafeHtml consumer wiring renders service messages and HTML terms through the shared SafeHtml directive",
       "Collection writer Toolkit source contracts assigns unique initial row UIDs and uses each UID as the trackBy identity",
       "Collection writer Toolkit source contracts creates the source-shaped child CaseField when adding a simple collection row",
-      "Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention"
+      "Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention",
+      "Address lookup migration contract Address lookup additive contract returns an empty list for a valid zero-result response"
     ]
   },
   "cookieBannerUnit": {
