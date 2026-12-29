@@ -6888,7 +6888,7 @@ test('Toolkit DocumentUrlPipe maps four unique behaviors and records its duplica
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
-test('CommonLib accessibility demo assesses only the three cookie-choice scenarios', () => {
+test('CommonLib accessibility demo keeps the three cookie-choice scenarios in their own crosswalk', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const path = 'e2e/accessibility/demo.spec.ts';
@@ -6903,10 +6903,53 @@ test('CommonLib accessibility demo assesses only the three cookie-choice scenari
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083', { active: 15, skipped: 0 }, 'partial']);
   assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.sourceScenario, item.coreIds[0], item.status]), expected.map(([scenario, id]) => [scenario, id, 'partial']));
   assert.ok(group?.legacy[0]?.caseMappings.every(item => /full-page default Axe.*WAVE-like and screen-reader-like/i.test(item.note)));
-  assert.deepEqual(group?.gaps?.filter(gap => /remaining 12/i.test(gap)).length, 1);
+  assert.ok(group?.gaps?.some(gap => /other twelve active scenarios are cross-referenced in separate groups/i.test(gap)));
   assert.ok(group?.core.every(item => contracts.browser.required.some(required => required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('CommonLib accessibility demo maps the ten non-cookie and non-user component scenarios as partial', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const path = 'e2e/accessibility/demo.spec.ts';
+  const sourceOverlay = ledger.sources.common.sourceOverlays.find(item => item.revision === '6451c0abbc0bfc692dc95cd07c1e4b95877c3033');
+  const source = sourceOverlay?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'commonlib-accessibility-demo-component-crosswalk');
+  const allDemoEntries = ledger.groups.flatMap(item => item.legacy.filter(legacy => legacy.path === path));
+  const allDemoMappings = allDemoEntries.flatMap(legacy => legacy.caseMappings);
+  const expected = [
+    ['home — initial components', 7, 1, 'checkbox list instances keep labels and selections independent'],
+    ['filter — initial controls', 15, 1, 'CommonLib coverage filter requires a service before persisting to session storage'],
+    ['filter — required-service error', 24, 1, 'CommonLib coverage filter requires a service before persisting to session storage'],
+    ['filter — applied selection', 34, 1, 'CommonLib coverage filter persists its selected service, urgency and region together'],
+    ['navigation — active destinations', 66, 1, 'primary navigation is login-gated, labelled, translated and route-aware'],
+    ['terms — awaiting confirmation', 95, 1, 'terms confirmation keeps its translation, review link and confirm event contract'],
+    ['terms — accepted', 95, 2, 'terms confirmation keeps its translation, review link and confirm event contract'],
+    ['feedback — success and warning banners', 107, 1, 'success and warning banners render distinct messages and assistive labels'],
+    ['feedback — validation summary', 115, 1, 'error summary focuses the summary, links to a present field and reports missing targets as text'],
+    ['session — visible timeout dialog', 125, 1, 'CommonLib coverage session dialog presents the source timeout content and offset'],
+  ];
+  const mappings = group?.legacy[0]?.caseMappings ?? [];
+  assert.deepEqual([sourceOverlay?.revision, source?.sourceSpecSha256, source?.caseInventory, source?.disposition],
+    ['6451c0abbc0bfc692dc95cd07c1e4b95877c3033', '7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083', { active: 15, skipped: 0 }, 'partial']);
+  assert.deepEqual([group?.legacy[0]?.runner, group?.legacy[0]?.sourceSpecSha256, group?.legacy[0]?.caseInventory],
+    ['Pinned CommonLib Playwright accessibility suite at revision 6451c0abbc0bfc692dc95cd07c1e4b95877c3033', source?.sourceSpecSha256, { active: 15, skipped: 0 }]);
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition],
+    ['7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083', { active: 15, skipped: 0 }, 'partial']);
+  assert.deepEqual(mappings.map(item => [item.sourceScenario, item.sourceLine, item.sourceOccurrence, item.status, item.coreIds[0]]),
+    expected.map(([scenario, line, occurrence, coreId]) => [scenario, line, occurrence, 'partial', coreId]));
+  assert.equal(group?.legacy[0]?.caseInventory.active, 15);
+  assert.ok(allDemoEntries.every(item => item.sourceSpecSha256 === source?.sourceSpecSha256 && item.caseInventory.active === 15 && item.runner.includes(sourceOverlay.revision)));
+  assert.equal(allDemoMappings.length, 15);
+  assert.equal(new Set(allDemoMappings.map(item => `${item.sourceScenario}:${item.sourceOccurrence ?? 1}`)).size, 15);
+  assert.ok(allDemoMappings.every(item => item.status === 'partial'));
+  assert.deepEqual(group?.core.map(item => item.id.title), [...new Set(expected.map(item => item[3]))]);
+  assert.ok(group?.core.every(item => contracts.browser.required.some(required =>
+    required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps?.some(gap => /source WAVE-like and screen-reader-like checks/i.test(gap)));
 });
 
 test('CommonLib and Node source revisions record reviewed workflow-only deltas', () => {
