@@ -8188,6 +8188,7 @@
           "DateTimePicker overlay selection parity selects a year, month and day from the visible multi-year picker and updates the owning form",
           "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
           "DateTimePicker rendered migration contracts applies the current date format when the picker opens",
+          "DateTimePicker rendered migration contracts derives parse, display and input formats from the CaseField entry format",
           "DateTimePicker rendered migration contracts applies the field minimum and maximum dates to the rendered calendar",
           "DateTimePicker rendered migration contracts formats a confirmed calendar selection with custom separators",
           "DateTimePicker rendered migration contracts keeps the field label visible when caseFieldLabel is false and retains the input accessible name",
