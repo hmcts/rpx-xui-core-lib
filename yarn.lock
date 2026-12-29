@@ -1329,10 +1329,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@golevelup/ts-jest@npm:^0.7.0":
-  version: 0.7.0
-  resolution: "@golevelup/ts-jest@npm:0.7.0"
-  checksum: 10c0/98f8663bca40c42c02cd875259b4a37671f5e931a20c44c64f86f2a9cb98431a0b3e96b14a6b2b07ce6f8407cd40015c127714d95fa6acda7e99f22de1a22199
+"@golevelup/ts-jest@npm:^3.0.0":
+  version: 3.0.1
+  resolution: "@golevelup/ts-jest@npm:3.0.1"
+  checksum: 10c0/31cf8af85fd205655640f8aa6fd11a4670e1b9173c3858b9c6b24c6e2346f9fca63acd96e5142b5d1727c3d5a7147257cd7ec7ce770f427ef6e93c7c0588373a
   languageName: node
   linkType: hard
 
@@ -1554,7 +1554,7 @@ __metadata:
   resolution: "@hmcts/rpx-xui-core-node-workspace@workspace:projects/core-lib/node"
   dependencies:
     "@dr.pogodin/csurf": "npm:^1.17.1"
-    "@golevelup/ts-jest": "npm:^0.7.0"
+    "@golevelup/ts-jest": "npm:^3.0.0"
     "@types/cookie": "npm:^0.6.0"
     "@types/debug": "npm:^4.1.5"
     "@types/express": "npm:5.0.6"
