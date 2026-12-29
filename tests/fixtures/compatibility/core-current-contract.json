@@ -374,6 +374,11 @@
         "output": "case/logging"
       },
       {
+        "input": "case/workbasket-filters-v22",
+        "glob": "LICENCE",
+        "output": "case/workbasket-filters-v22"
+      },
+      {
         "input": "case/current-user",
         "glob": "LICENCE",
         "output": "case/current-user"

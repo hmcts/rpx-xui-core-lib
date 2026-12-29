@@ -1,0 +1,26 @@
+<rpx-workbasket-filters
+  #workbasket
+  [jurisdictions]="jurisdictions"
+  [defaults]="defaults"
+  [resultsHeadingId]="resultsHeadingId"
+  (onApply)="onApply.emit($event)"
+  (onReset)="onReset.emit($event)"
+  (validationErrors)="validationErrors.emit($event)">
+  <ng-template let-workbasketInputs let-formGroup="formGroup" let-selected="selected" let-apply="apply">
+    <ng-container *ngTemplateOutlet="fieldRenderer; context: {
+      $implicit: workbasketInputs,
+      workbasketInputs: workbasketInputs,
+      formGroup: formGroup,
+      selected: selected,
+      apply: apply
+    }"></ng-container>
+  </ng-template>
+  <rpx-date-picker-range-v22
+    ngProjectAs="[workbasketDateRange]"
+    #workbasketDateRange
+    [formGroup]="workbasket.formGroup"
+    [emptyDateValue]="null"
+    [useFieldIdsForInputs]="true"
+    (validationErrors)="workbasket.onDateRangeValidationErrors($event)">
+  </rpx-date-picker-range-v22>
+</rpx-workbasket-filters>

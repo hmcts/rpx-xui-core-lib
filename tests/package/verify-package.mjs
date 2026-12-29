@@ -146,7 +146,7 @@ try {
     'ui/banner', 'ui/form-label', 'case/models', 'case/reference', 'case/sharing', 'browser/user-agent',
     'ui/ccd-pagination', 'ui/case-list', 'address/normalization', 'address/lookup', 'ui/address',
     'ui/google-analytics', 'ui/google-tag-manager', 'ui/manage-session', 'ui/timeout-notifications', 'ui/launch-darkly',
-    'case/editor-footer', 'case/editor-header'
+    'case/editor-footer', 'case/editor-header', 'case/workbasket-filters-v22'
   ];
 
   // Fail before dependency setup when the legacy TypeScript entry point is absent.
@@ -452,6 +452,39 @@ try {
   assert.equal((await lstat(installed)).isSymbolicLink(), false, 'Candidate must be installed, never a workspace link');
   assert.equal(await realpath(installed), installed);
   assert.ok((await stat(join(installed, declaration))).isFile());
+  await check('package.workbasket-filters-v22-entry', async () => {
+    const manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
+    const key = './case/workbasket-filters-v22';
+    const entry = manifest.exports[key];
+    assert.equal(entry.default, './fesm2022/hmcts-rpx-xui-core-lib-case-workbasket-filters-v22.mjs');
+    assert.ok((await stat(join(installed, entryDeclaration(manifest, key)))).isFile());
+    assert.ok((await stat(join(installed, entry.default))).isFile());
+    assert.ok((await stat(join(installed, 'case/workbasket-filters-v22/LICENCE'))).isFile());
+    const declarations = await readFile(join(installed, entryDeclaration(manifest, key)), 'utf8');
+    assert.match(declarations, /WorkbasketFiltersV22Module/);
+    assert.match(declarations, /WorkbasketFiltersV22Component/);
+
+    const rangeKey = './case/date-picker-range-v22';
+    const rangeEntry = manifest.exports[rangeKey];
+    assert.ok(rangeEntry, 'The V22 workbasket peer picker must be a public package entry');
+    for (const file of [entryDeclaration(manifest, rangeKey), rangeEntry.default]) {
+      assert.ok((await stat(join(installed, file))).isFile(), `Packed V22 date-range member must exist: ${file}`);
+    }
+    const runtime = await readFile(join(installed, entry.default), 'utf8');
+    assert.match(runtime, /@hmcts\/rpx-xui-core-lib\/case\/date-picker-range-v22/,
+      'Packed workbasket runtime must consume the public V22 date-range entry');
+    assert.match(declarations, /@hmcts\/rpx-xui-core-lib\/case\/date-picker-range-v22/,
+      'Packed workbasket declarations must consume the public V22 date-range entry');
+
+    const resolver = join(consumer, 'workbasket-v22-package-resolution.mjs');
+    await writeFile(resolver, [
+      "const workbasket = import.meta.resolve('@hmcts/rpx-xui-core-lib/case/workbasket-filters-v22');",
+      "const dateRange = import.meta.resolve('@hmcts/rpx-xui-core-lib/case/date-picker-range-v22');",
+      "if (!workbasket.endsWith('/fesm2022/hmcts-rpx-xui-core-lib-case-workbasket-filters-v22.mjs')) throw new Error(`Unexpected workbasket entry: ${workbasket}`);",
+      "if (!dateRange.endsWith('/fesm2022/hmcts-rpx-xui-core-lib-case-date-picker-range-v22.mjs')) throw new Error(`Unexpected date range entry: ${dateRange}`);"
+    ].join('\n') + '\n');
+    await run('workbasket-v22-installed-subpath-resolution', [resolver], consumer);
+  });
   await check('package.angular-22_3_0-cohort-compile', async () => {
     const fixture = join(root, 'tests/fixtures/packed-loading');
     const host = join(consumer, 'loading-host');
