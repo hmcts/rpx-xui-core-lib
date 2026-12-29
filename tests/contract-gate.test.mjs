@@ -637,7 +637,7 @@ addedBrowserJourneys.push(
   "Core mandatory Fixed list field remains invalid until a choice is selected",
   "Core mandatory Fixed radio field remains invalid until a choice is selected",
   "Core mandatory Multi select field remains invalid until a choice is selected",
-  "Core text field trims the rendered value on blur while retaining spaces in the bound form value",
+  "Core text field preserves surrounding spaces on blur and in the bound form value",
   "Core mandatory multi select becomes invalid when its selection is removed and recovers when restored",
   "Core complex writer clears a nested value while retaining its sibling and parent values",
   "Core complex writer propagates a nested required field’s validity to its parent form",
@@ -956,7 +956,7 @@ const hmctsPrimaryNavigationBrowserJourneys = [
 unitNames.push('primary navigation preserves the logged-in visibility input');
 addedBrowserJourneys.push(...hmctsPrimaryNavigationBrowserJourneys);
 packageIds.push('package.hmcts-primary-navigation-types');
-packageIds.push('package.workbasket-filters-graph');
+packageIds.push('package.workbasket-filters-graph', 'package.workbasket-filters-v22-entry');
 packageIds.push('package.search-results-installed');
 packageIds.push('package.case-intake-installed', 'package.query-qualification-installed');
 packageIds.push('package.strict-node-strategy-extension-types', 'package.strict-commonlib-gov-ui-types', 'package.toolkit-public-contracts');
