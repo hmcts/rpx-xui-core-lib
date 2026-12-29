@@ -48,7 +48,8 @@ export class OpenID extends AuthStrategy {
 
     /** Apply the HTTP options supported by openid-client; provider diagnostics are emitted around operations. */
     public setHttpOptionsDefaults = (options: HttpOptions): void => {
-        custom.setHttpOptionsDefaults({ timeout: 15000, ...options })
+        // `retry` is accepted by openid-client at runtime but omitted from its HttpOptions declaration.
+        custom.setHttpOptionsDefaults({ retry: 3, timeout: 15000, ...options } as HttpOptions)
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.

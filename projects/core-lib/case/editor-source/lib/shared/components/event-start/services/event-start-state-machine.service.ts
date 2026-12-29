@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Params } from '@angular/router';
 import { State, StateMachine } from '@edium/fsm';
+import { CurrentUserService } from '@hmcts/rpx-xui-core-lib/case/current-user';
 import { AbstractAppConfig } from '../../../../app.config';
 import { isTaskAssignedToUser } from '../models/is-task-assigned-to-user';
 import { EventStartStateMachineContext, EventStartStates } from '../models';
 import { TaskEventCompletionInfo } from '../../../domain/work-allocation/Task';
-import { UserInfo } from '../../../domain/user/user-info.model';
 import { CaseEditComponent } from '../../case-editor';
 
 const EVENT_STATE_MACHINE = 'EVENT STATE MACHINE';
@@ -135,9 +135,8 @@ export class EventStartStateMachineService {
 
   public entryActionForStateTaskAssignedToUser(state: State, context: EventStartStateMachineContext): void {
     // Get number of tasks assigned to user
-    const userInfoStr = context.sessionStorageService.getItem('userDetails');
-    const userInfo = JSON.parse(userInfoStr);
-    const assigned = context.tasks.filter(task => isTaskAssignedToUser(task, userInfo));
+    const userInfo = CurrentUserService.readUserInfo(context.sessionStorageService);
+    const assigned = userInfo ? context.tasks.filter(task => isTaskAssignedToUser(task, userInfo)) : [];
     const selected = assigned.find(task => task.id === context.taskId) ?? (assigned.length === 1 ? assigned[0] : undefined);
     if (selected) {
       context.selectedTask = selected;
@@ -185,16 +184,17 @@ export class EventStartStateMachineService {
         }
       }
     };
-    let userInfo: UserInfo;
-    const userInfoStr = context.sessionStorageService.getItem('userDetails');
-    if (userInfoStr) {
-      userInfo = JSON.parse(userInfoStr);
+    const userId = CurrentUserService.readUserId(context.sessionStorageService);
+    if (!userId) {
+      context.router.navigate([`/cases/case-details/${task.jurisdiction}/${task.case_type_id}/${context.caseId}/task-assigned`],
+        { queryParams: task, relativeTo: context.route });
+      return;
     }
     // Store task to session
     const taskEventCompletionInfo: TaskEventCompletionInfo = {
       caseId: context.caseId,
       eventId: context.eventId,
-      userId: userInfo.id ? userInfo.id : userInfo.uid,
+      userId,
       taskId: task.id,
       createdTimestamp: Date.now()};
     context.sessionStorageService.setItem(CaseEditComponent.TASK_EVENT_COMPLETION_INFO, JSON.stringify(taskEventCompletionInfo));

@@ -956,7 +956,7 @@ const hmctsPrimaryNavigationBrowserJourneys = [
 unitNames.push('primary navigation preserves the logged-in visibility input');
 addedBrowserJourneys.push(...hmctsPrimaryNavigationBrowserJourneys);
 packageIds.push('package.hmcts-primary-navigation-types');
-packageIds.push('package.workbasket-filters-graph');
+packageIds.push('package.workbasket-filters-graph', 'package.workbasket-filters-v22-entry');
 packageIds.push('package.search-results-installed');
 packageIds.push('package.case-intake-installed', 'package.query-qualification-installed');
 packageIds.push('package.strict-node-strategy-extension-types', 'package.strict-commonlib-gov-ui-types', 'package.toolkit-public-contracts');

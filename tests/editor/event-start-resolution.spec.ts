@@ -239,4 +239,59 @@ describe('Event-start task routing parity', () => {
       expect(session.has('taskEventCompletionInfo')).toBe(false);
     });
   }
+
+  it.each([
+    { name: 'missing storage', value: null },
+    { name: 'invalid JSON', value: '{' },
+  ])('routes an assigned task safely when userDetails is $name', ({ value }) => {
+    const session = new Map<string, string>();
+    if (value !== null) session.set('userDetails', value);
+    const storage = {
+      getItem: vi.fn((key: string) => session.get(key) ?? null),
+      setItem: vi.fn((key: string, stored: string) => { session.set(key, stored); }),
+      removeItem: vi.fn()
+    };
+    const route = { snapshot: { data: { case: { case_type: { id: 'Asylum', jurisdiction: { id: 'IA' } } } } } };
+    const navigate = vi.fn();
+    const tasks = [task('owned-by-someone-else', 'another-user')];
+    const context = { tasks, taskId: null, caseId: 'case-1', eventId: 'edit', router: { navigate }, route,
+      sessionStorageService: storage, cookieService: { getCookie: () => 'en' } } as unknown as Context;
+    const service = new EventStartStateMachineService({ logMessage: vi.fn() } as never);
+    const machine = service.initialiseStateMachine(context);
+    service.createStates(machine);
+    service.addTransitions();
+    service.startStateMachine(machine);
+
+    expect(machine.currentState.id).toBe(EventStartStates.FINAL);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      ['/cases/case-details/IA/Asylum/case-1/task-assigned'], { queryParams: tasks[0], relativeTo: route }
+    );
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { name: 'missing storage', value: null },
+    { name: 'invalid JSON', value: '{' },
+  ])('does not store task completion if userDetails becomes $name before task start', ({ value }) => {
+    const session = new Map<string, string>();
+    if (value !== null) session.set('userDetails', value);
+    const storage = {
+      getItem: vi.fn((key: string) => session.get(key) ?? null),
+      setItem: vi.fn((key: string, stored: string) => { session.set(key, stored); }),
+      removeItem: vi.fn()
+    };
+    const route = { snapshot: { data: { case: { case_type: { id: 'Asylum', jurisdiction: { id: 'IA' } } } } } };
+    const navigate = vi.fn();
+    const selectedTask = task('selected-task', 'user-1');
+    const service = new EventStartStateMachineService({ logMessage: vi.fn() } as never);
+    service.entryActionForStateOneTaskAssignedToUser({ trigger: vi.fn() } as never, {
+      tasks: [selectedTask], selectedTask, taskId: null, caseId: 'case-1', eventId: 'edit',
+      router: { navigate }, route, sessionStorageService: storage, cookieService: { getCookie: () => 'en' }
+    } as unknown as Context);
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      ['/cases/case-details/IA/Asylum/case-1/task-assigned'], { queryParams: selectedTask, relativeTo: route }
+    );
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
 });
