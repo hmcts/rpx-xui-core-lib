@@ -31,6 +31,22 @@ describe('Rich text Word heading parity', () => {
     expect(value).not.toMatch(/MsoTitle|style=/i);
   });
 
+  it('converts an empty bordered Word paragraph into a section divider', async () => {
+    const fixture = await createRichTextHost();
+    activeFixture = fixture;
+    const value = fixture.componentInstance.normalisePastedHtml(`
+      <p>OBJECTIVE</p>
+      <p style="border-bottom: solid #bfbfbf 1pt;">&nbsp;</p>
+      <p>Resume objective text</p>`);
+    const document = new DOMParser().parseFromString(value, 'text/html');
+
+    expect(document.querySelector('p')?.innerHTML).toBe('<b>OBJECTIVE</b>');
+    expect(document.querySelectorAll('hr')).toHaveLength(1);
+    expect(Array.from(document.querySelectorAll('p')).map((paragraph) => paragraph.textContent))
+      .toEqual(['OBJECTIVE', 'Resume objective text']);
+    expect(value).not.toContain('<p></p>');
+  });
+
   it('converts implicit Word heading styles without bold and exposes heading toolbar state', async () => {
     const fixture = await createRichTextHost();
     activeFixture = fixture;

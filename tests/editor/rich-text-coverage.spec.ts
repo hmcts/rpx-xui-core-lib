@@ -150,6 +150,18 @@ describe('Rich text editor migrated behavior', () => {
     expect(document.querySelector('ol')?.getAttribute('type')).toBe('i');
     expect(value).not.toMatch(/<style|class=/i);
 
+    const outlineLevelValue = fixture.componentInstance.normalisePastedHtml(`
+      <html>
+        <head><style>h2 { mso-outline-level: 2; } p.word-body { font: 12pt Times; }</style></head>
+        <body><h2>Contact centre</h2><p class="word-body">Such contact is to be supervised at the contact centre.</p></body>
+      </html>`);
+    const outlineLevelDocument = new DOMParser().parseFromString(outlineLevelValue, 'text/html');
+    expect(outlineLevelDocument.querySelector('h2')?.textContent).toBe('Contact centre');
+    expect(outlineLevelDocument.querySelector('p')?.textContent).toBe('Such contact is to be supervised at the contact centre.');
+    fixture.componentInstance.editor.setContent(outlineLevelValue);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.ProseMirror h2')?.textContent).toBe('Contact centre');
+
     fixture.destroy();
   });
 
@@ -158,13 +170,16 @@ describe('Rich text editor migrated behavior', () => {
     const value = fixture.componentInstance.normalisePastedHtml(`
       <p class="MsoTitle">Case title</p>
       <p><span style="font-size:24pt">Large section</span></p>
+      <p><span style="font-size:26pt">ANEELA MOHAN</span></p>
       <h5 id="legacy-heading">Nested section</h5>
     `);
     const document = new DOMParser().parseFromString(value, 'text/html');
 
-    expect(Array.from(document.body.children).map((element) => element.tagName.toLowerCase())).toEqual(['h1', 'h1', 'h3']);
+    expect(Array.from(document.body.children).map((element) => element.tagName.toLowerCase())).toEqual(['h1', 'h1', 'h1', 'h3']);
     expect(document.body.textContent).toContain('Case title');
     expect(document.body.textContent).toContain('Large section');
+    expect(document.querySelector('h1')?.textContent).toBe('Case title');
+    expect(Array.from(document.querySelectorAll('h1')).map((heading) => heading.textContent)).toContain('ANEELA MOHAN');
     expect(document.querySelector('#legacy-heading')).toBeNull();
 
     fixture.destroy();

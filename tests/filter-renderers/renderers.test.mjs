@@ -74,6 +74,30 @@ test('disabling a location search changes native control state without emitting 
   assert.deepEqual(statuses, ['VALID']);
 });
 
+test('Core SearchLocation permits modern numeric and Delete keys while retaining its legacy keyCode filter', () => {
+  const component = new SearchLocationComponent(null, null, null);
+  const prevented = new Set();
+  const keyEvent = (id, key, keyCode) => /** @type {KeyboardEvent} */ ({
+    key,
+    keyCode,
+    preventDefault() { prevented.add(id); }
+  });
+  const modernDigit = keyEvent('modern-digit', '7', 55);
+  const modernDelete = keyEvent('modern-delete', 'Delete', 46);
+  const legacyDigit = keyEvent('legacy-digit', undefined, 49);
+  const legacyLetter = keyEvent('legacy-letter', undefined, 65);
+
+  component.onKeyDown(modernDigit);
+  component.onKeyDown(modernDelete);
+  component.onKeyDown(legacyDigit);
+  component.onKeyDown(legacyLetter);
+
+  assert.equal(prevented.has('modern-digit'), false);
+  assert.equal(prevented.has('modern-delete'), false);
+  assert.equal(prevented.has('legacy-digit'), true);
+  assert.equal(prevented.has('legacy-letter'), false);
+});
+
 test('location lookup preserves the fallback, scalar values and ordered checkbox service keys', () => {
   const { component } = setupLocation();
   component.services = 'A';

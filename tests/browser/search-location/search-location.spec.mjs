@@ -1,6 +1,20 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('Core SearchLocation keeps numeric location-ID input and Delete editing usable', async ({ page }) => {
+  await page.goto('/search-location?label=1&lookup-recovery=1');
+  const input = page.getByRole('combobox', { name: 'Find a location' });
+  await expect(input).toBeEnabled();
+  await input.pressSequentially('1234');
+  await expect(input).toHaveValue('1234');
+  await expect.poll(() => page.evaluate(() => window.locationHarness.requests().map(request => request.searchTerm))).toEqual(['1234']);
+
+  await input.press('Home');
+  await input.press('Delete');
+  await expect(input).toHaveValue('234');
+  await expect.poll(() => page.evaluate(() => window.locationHarness.requests().map(request => request.searchTerm))).toEqual(['1234', '234']);
+});
+
 test('keyboard search presents and selects a location', async ({page}) => {
   await page.goto('/search-location?label=1');
   const search = page.getByLabel('Find a location');

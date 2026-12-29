@@ -342,7 +342,8 @@
           "Rich text Word heading parity converts an Objective paragraph with a bottom border into a bold section label and divider",
           "Rich text Word heading parity converts implicit Word heading styles without bold and exposes heading toolbar state",
           "Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings",
-          "Rich text empty paragraph parity keeps an empty rich-text paragraph editable"
+          "Rich text empty paragraph parity keeps an empty rich-text paragraph editable",
+          "Rich text Word heading parity converts an empty bordered Word paragraph into a section divider"
         ]
       }
     },
@@ -1552,6 +1553,7 @@
         "unit": [
           "search requires three characters and cancels previous in-flight request",
           "SearchLocation falls back to keyCode only when the keyboard event has no key",
+          "Core SearchLocation permits modern numeric and Delete keys while retaining its legacy keyCode filter",
           "lookup failure emits null and selection retains object identity",
           "service-code filtering excludes selected and duplicate locations",
           "reset and booking session inputs retain source behavior",
@@ -1565,6 +1567,11 @@
           {
             "projectName": "chromium",
             "title": "keyboard search presents and selects a location",
+            "feature": "search-location"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core SearchLocation keeps numeric location-ID input and Delete editing usable",
             "feature": "search-location"
           },
           {
@@ -8392,7 +8399,7 @@
           "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available",
           "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes",
           "Case flag location and reference-data contracts emits a selection error when Next is pressed without a location",
-          "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected",
+          "Case flag location and reference-data contracts uses internal and external-user titles and advances only after a location is selected",
           "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup",
           "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code",
           "Case flag location and reference-data contracts requests case-level flag types for the selected case collection",

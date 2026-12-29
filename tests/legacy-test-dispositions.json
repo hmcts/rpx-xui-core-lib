@@ -32114,7 +32114,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-location/select-flag-location.component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "CCD Toolkit Angular/Jasmine suite at pinned source commit b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "29704cf4e095687b0861f5cf58224b8483db65e3e4a30eb03c40bc0d7e5fc6e1",
           "caseInventory": {
             "active": 9,
@@ -32177,15 +32177,16 @@
             {
               "sourceScenario": "should set correct title",
               "coreIds": [
-                "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected"
+                "Case flag location and reference-data contracts uses internal and external-user titles and advances only after a location is selected"
               ],
-              "status": "partial",
-              "note": "Core verifies the external-user title; other title contexts remain open."
+              "status": "mapped",
+              "sourceLine": 203,
+              "note": "The Core contract verifies both the default internal title and the external-user title from the Toolkit source scenario."
             },
             {
               "sourceScenario": "should call onNext method when next is called",
               "coreIds": [
-                "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected"
+                "Case flag location and reference-data contracts uses internal and external-user titles and advances only after a location is selected"
               ],
               "status": "partial",
               "note": "Core directly proves the selected-location continuation outcome; the source spy only observes onNext dispatch, so exact method-call parity is not claimed."
@@ -32193,7 +32194,7 @@
             {
               "sourceScenario": "should call super next method when errorMessages length is 0",
               "coreIds": [
-                "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected"
+                "Case flag location and reference-data contracts uses internal and external-user titles and advances only after a location is selected"
               ],
               "status": "partial",
               "note": "Core directly proves valid location continuation; the source spy does not independently prove a superclass call."
@@ -32800,7 +32801,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected"
+          "id": "Case flag location and reference-data contracts uses internal and external-user titles and advances only after a location is selected"
         },
         {
           "lane": "editorUnit",
@@ -57786,7 +57787,10 @@
           "scenarios": [
             "should retain Word title and section-heading semantics",
             "should convert a Word heading style without exposing implicit heading bold as an explicit mark",
-            "should convert a Word clipboard heading while retaining its explicit bold formatting"
+            "should convert a Word clipboard heading while retaining its explicit bold formatting",
+            "should retain a Word heading identified by its outline level",
+            "should infer a Word title from its large font size",
+            "should convert an empty bordered Word paragraph into a section divider"
           ],
           "caseMappings": [
             {
@@ -57812,6 +57816,33 @@
               ],
               "status": "mapped",
               "note": "The registered Core contract directly exercises this pinned source behavior."
+            },
+            {
+              "sourceScenario": "should retain a Word heading identified by its outline level",
+              "sourceLine": 2302,
+              "coreIds": [
+                "Rich text editor migrated behavior maps Word stylesheet headings and list styles while ignoring invalid selectors"
+              ],
+              "status": "mapped",
+              "note": "The required Core contract now includes the pinned source's h2 outline-level fixture and verifies both the rendered heading and following paragraph."
+            },
+            {
+              "sourceScenario": "should infer a Word title from its large font size",
+              "sourceLine": 2328,
+              "coreIds": [
+                "Rich text editor migrated behavior normalises Word title, large-font and unsupported heading levels to supported headings"
+              ],
+              "status": "mapped",
+              "note": "The required Core contract now includes the exact pinned 26pt title input and verifies it is normalized as an h1."
+            },
+            {
+              "sourceScenario": "should convert an empty bordered Word paragraph into a section divider",
+              "sourceLine": 2334,
+              "coreIds": [
+                "Rich text Word heading parity converts an empty bordered Word paragraph into a section divider"
+              ],
+              "status": "mapped",
+              "note": "The required Core component contract runs the exact pinned OBJECTIVE, 1pt bottom-border and nbsp fixture through normalisePastedHtml, retaining one divider and no empty paragraph."
             }
           ]
         }
@@ -57828,6 +57859,18 @@
         {
           "lane": "editorUnit",
           "id": "Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text editor migrated behavior maps Word stylesheet headings and list styles while ignoring invalid selectors"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text editor migrated behavior normalises Word title, large-font and unsupported heading levels to supported headings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text Word heading parity converts an empty bordered Word paragraph into a section divider"
         }
       ],
       "entryPoints": [
@@ -57847,7 +57890,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Other Word title, outline-level, font-size and empty-divider scenarios remain outside this batch.",
+        "The rest of the 140 active rich-text source scenarios remain outside this selected heading/divider slice.",
         "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
       ]
     },
