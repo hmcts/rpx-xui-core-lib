@@ -186,7 +186,7 @@ The production fixture applies an audited development-tooling security repair: `
 
 ### Location search (migration prototype)
 
-`@hmcts/rpx-xui-core-lib/ui/search-location` provides the migrated search component and module. This entry requires Angular Material and CDK 20.2.14; these are optional package-wide peers so Node-only consumers do not install the Angular UI stack. Consumers of this UI entry must provide the compatible Angular, Material and CDK packages. Core and legacy component and service classes have different runtime identities, so importing both does not automatically share providers or satisfy existing `ViewChild` queries. Coordinate imports, providers and selectors as one consumer change.
+`@hmcts/rpx-xui-core-lib/ui/search-location` provides the migrated search component and module. The current Core compatibility profile requires Angular framework peers `^22.3.0` and Angular Material/CDK peers `~22.3.0`; Material and CDK are optional package-wide peers so Node-only consumers do not install the Angular UI stack. Consumers of this UI entry must provide the compatible Angular, Material and CDK packages. Core and legacy component and service classes have different runtime identities, so importing both does not automatically share providers or satisfy existing `ViewChild` queries. Coordinate imports, providers and selectors as one consumer change.
 
 The consumer must give the input an appropriate accessible name. For a single instance, a contextual `<label for="inputLocationSearch">` can provide it; the component's existing fixed input ID is not suitable for multiple instances without further work. The test gallery's labelled host is synthetic. A separate unlabelled booking-style host intentionally demonstrates the existing Axe label violation; it is not evidence that the application is accessible. Real application naming, translation, keyboard behavior and peer compatibility remain to be verified.
 
@@ -767,7 +767,7 @@ Workbasket saved settings now require `userDetails.filterOwnerHash`. Core does n
 
 ### Location input and role patterns
 
-Location lookup accepts digits, punctuation and Welsh characters, with native editing and navigation keys. The alphabet-only `isCharacterValid` / `removeInvalidString` helpers and their keyCode filtering are removed. Consumers with custom bindings to those helpers must use the normal input events instead.
+SearchLocation defaults to CommonLib's keydown allowlist: ASCII letters, spaces, apostrophes and hyphens, plus Tab, ArrowLeft, ArrowRight, Backspace and Enter; it prevents digits, `@`, Escape and Delete. The source-compatible `removeInvalidString` and `isCharacterValid` methods remain available. Set `[allowExtendedInput]="true"` only when a host needs Core's broader native keydown input and editing behavior. This policy filters keydown events only; paste and IME input are not filtered.
 
 Role patterns retain the libraries’ trusted regular-expression semantics. Use explicit anchors for exact matching, and keep pattern configuration under application control. Invalid service-message patterns skip only that message; they do not suppress other valid messages.
 

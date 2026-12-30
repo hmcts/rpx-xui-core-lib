@@ -45,6 +45,7 @@ window.locationHarness = {
 } @else {
 @if (label) { <label for="inputLocationSearch">Find a location</label> }
 <exui-search-location [disabled]="false" [singleMode]="true"
+  [allowExtendedInput]="allowExtendedInput"
   [serviceIds]="bookingSearch ? 'IA,CIVIL' : (lookupRecovery ? 'SSCS,IA' : '')"
   [locationType]="lookupRecovery ? 'case-management' : ''"
   [bookingCheck]="bookingCheck"
@@ -55,6 +56,7 @@ class SearchGallery {
   readonly cacheMode = new URLSearchParams(window.location.search).has('cache');
   readonly locationServiceMode = locationServiceMode;
   readonly bookingSearch = bookingSearch;
+  readonly allowExtendedInput = searchParams.has('extended-input');
   readonly bookingCheck = searchParams.get('booking-search') === 'base'
     ? BookingCheckType.BOOKINGS_AND_BASE
     : (bookingSearch ? BookingCheckType.POSSIBLE_BOOKINGS : BookingCheckType.NO_CHECK);

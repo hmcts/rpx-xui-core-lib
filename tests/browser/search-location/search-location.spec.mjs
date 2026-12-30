@@ -1,17 +1,29 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('Core SearchLocation keeps numeric location-ID input and Delete editing usable', async ({ page }) => {
+test('Core SearchLocation blocks legacy-incompatible keydown input unless the host opts in', async ({ page }) => {
   await page.goto('/search-location?label=1&lookup-recovery=1');
   const input = page.getByRole('combobox', { name: 'Find a location' });
   await expect(input).toBeEnabled();
-  await input.pressSequentially('1234');
-  await expect(input).toHaveValue('1234');
-  await expect.poll(() => page.evaluate(() => window.locationHarness.requests().map(request => request.searchTerm))).toEqual(['1234']);
+  await input.pressSequentially('12');
+  await expect(input).toHaveValue('');
+  await expect.poll(() => page.evaluate(() => window.locationHarness.requests().length)).toBe(0);
 
+  await input.pressSequentially('London');
+  await expect(input).toHaveValue('London');
   await input.press('Home');
   await input.press('Delete');
-  await expect(input).toHaveValue('234');
+  await expect(input).toHaveValue('London');
+
+  await page.goto('/search-location?label=1&lookup-recovery=1&extended-input=1');
+  const extendedInput = page.getByRole('combobox', { name: 'Find a location' });
+  await expect(extendedInput).toBeEnabled();
+  await extendedInput.pressSequentially('1234');
+  await expect(extendedInput).toHaveValue('1234');
+  await expect.poll(() => page.evaluate(() => window.locationHarness.requests().map(request => request.searchTerm))).toEqual(['1234']);
+  await extendedInput.press('Home');
+  await extendedInput.press('Delete');
+  await expect(extendedInput).toHaveValue('234');
   await expect.poll(() => page.evaluate(() => window.locationHarness.requests().map(request => request.searchTerm))).toEqual(['1234', '234']);
 });
 
@@ -188,6 +200,19 @@ test('location cached lookup deduplicates matching site names and reuses one ser
 test('location search accepts punctuation, digits and Welsh characters and supports editing keys', async ({page}) => {
   await page.goto('/search-location?label=1');
   const search = page.getByRole('combobox', { name: 'Find a location' });
+  await search.focus();
+  await page.keyboard.type("St Albans O'Brien-Mon");
+  await expect(search).toHaveValue("St Albans O'Brien-Mon");
+  await page.keyboard.type('123@');
+  await expect(search).toHaveValue("St Albans O'Brien-Mon");
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Delete');
+  await expect(search).toHaveValue("St Albans O'Brien-Mon");
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await expect(search).toHaveValue("St Albans O'Brien-Mo");
+
+  await page.goto('/search-location?label=1&extended-input=1');
   await search.focus();
   await page.keyboard.type('St. Albans (Ynys Môn) 2');
   await expect(search).toHaveValue('St. Albans (Ynys Môn) 2');

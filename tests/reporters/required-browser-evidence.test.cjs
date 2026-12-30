@@ -166,7 +166,7 @@ search-location|LocationService sends the location search GET and exposes the re
 search-location|LocationService exposes a location search GET 502 and clears stale results
 search-location|location cached lookup deduplicates matching site names and reuses one service request
 search-location|a caller supplied label gives the location search an accessible name
-search-location|Core SearchLocation keeps numeric location-ID input and Delete editing usable
+search-location|Core SearchLocation blocks legacy-incompatible keydown input unless the host opts in
 search-location-accessibility-gap|unlabelled booking-style host exposes the existing accessible-name gap
 search-location|explicit labels preserve caller context and distinct input identifiers
 search-location|changing, clearing and removing a supplied label updates the input name

@@ -433,7 +433,7 @@
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
           "disposition": "partial",
-          "rationale": "The 22 pinned source cases are explicitly crosswalked in common-search-location-scenario-parity: 16 mapped and six partial. Core now covers the keyCode fallback in SearchLocation; rendered digit/Delete behavior still differs and remains owner-gated.",
+          "rationale": "The 22 pinned source cases are explicitly crosswalked in common-search-location-scenario-parity: 21 mapped and one partial. Core preserves the source keyboard helper methods and defaults to the pinned keydown allowlist; hosts can opt into broader keydown behavior. One booking-location parameter combination remains partial. Paste and IME input are outside this keydown contract.",
           "sourceSpecSha256": "b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39",
           "caseInventory": {
             "active": 22,
@@ -4589,13 +4589,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "disposition": "partial",
+          "disposition": "mapped",
           "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "caseInventory": {
             "active": 140,
             "skipped": 0
           },
-          "rationale": "The current pinned source file contains 140 active scenarios and no skipped cases. Core now directly covers selected Word normalization, heading, and empty-paragraph behaviors; the remaining source scenarios still require individual mapping or explicit disposition."
+          "rationale": "All 140 active source cases are individually mapped once across the seven RichText writer groups at the pinned Toolkit revision. Core runner and DOM harness adaptations do not claim identical implementation; consumer application, cross-browser clipboard, assistive-technology and generated-document acceptance remain separate."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/read-staff-user-field.component.spec.ts",
@@ -6441,6 +6441,16 @@
               "caseInventory": {
                 "active": 8,
                 "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Current Toolkit master b7d0904 has 83 active and nine skipped cases. The host-input test for hiding print and event controls now maps to a mounted Core assertion; the remaining active cases are not fully crosswalked here, and skipped cases remain unclaimed.",
+              "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+              "caseInventory": {
+                "active": 83,
+                "skipped": 9
               }
             }
           ]
@@ -12721,13 +12731,50 @@
             "skipped": 0
           },
           "scenarios": [
+            "should switch a pasted list group split by blank Word paragraphs to bullets",
+            "should switch a continued Word list sequence between numbers and bullets across headings",
+            "should continue numbering across pasted bullet lists split by blank Word paragraphs",
+            "should continue numbering across pasted bullet lists separated by bold Word headings",
+            "should repair later bullet sections when the active section is already numbered",
+            "should not switch a separate list after a non-empty paragraph",
+            "should retain Word paragraph indentation from shorthand margin styles",
+            "should retain Word tab indentation as editor paragraph indentation",
+            "should preserve a Word tab between a date and job title as visible spacing",
+            "should preserve a regular-weight Word date inside a bold experience row",
+            "should preserve a nested regular-weight date and spacing inside a bold Word row",
+            "should add spacing between an adjacent regular-weight date range and bold job title",
+            "should align a Word experience title with its indented company and description",
+            "should normalise nested Word list paragraphs",
+            "should retain a Word bullet list nested beneath a numbered list item",
             "should retain nested numbered, lettered and Roman Word list styles",
             "should preserve visual nesting when Word list IDs report conflicting declared levels",
             "should retain nested list text when a Word wrapper contains both the marker and content",
-            "should continue numbering across pasted bullet lists split by blank Word paragraphs",
-            "should remove XSS payloads from pasted rich text while retaining supported formatting"
+            "should retain nested lettered and Roman list styles pasted from Outlook HTML",
+            "should use an implicit zero margin as the first Word list indentation level",
+            "should repair a nested Word list placed directly inside its parent list",
+            "should retain a nested Word numbered list when Word restarts it at level one",
+            "should retain ordered-list numbering when Word wraps items in separate containers",
+            "should keep same-indent Word lettered lists flat and continue them across headings"
           ],
           "caseMappings": [
+            {
+              "sourceScenario": "should switch a pasted list group split by blank Word paragraphs to bullets",
+              "sourceLine": 1652,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should switch a pasted list group split by blank Word paragraphs to bullets"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should switch a continued Word list sequence between numbers and bullets across headings",
+              "sourceLine": 1674,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should switch a continued Word list sequence between numbers and bullets across headings"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
             {
               "sourceScenario": "should continue numbering across pasted bullet lists split by blank Word paragraphs",
               "sourceLine": 1711,
@@ -12735,16 +12782,196 @@
                 "WriteRichTextAreaFieldComponent should continue numbering across pasted bullet lists split by blank Word paragraphs"
               ],
               "status": "mapped",
-              "note": "The existing browser-backed Core editor-source spec exercises the same numbered-list conversion and saved start=3 value on the Core writer."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should continue numbering across pasted bullet lists separated by bold Word headings",
+              "sourceLine": 1733,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should continue numbering across pasted bullet lists separated by bold Word headings"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should repair later bullet sections when the active section is already numbered",
+              "sourceLine": 1760,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should repair later bullet sections when the active section is already numbered"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should not switch a separate list after a non-empty paragraph",
+              "sourceLine": 1787,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should not switch a separate list after a non-empty paragraph"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain Word paragraph indentation from shorthand margin styles",
+              "sourceLine": 2375,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain Word paragraph indentation from shorthand margin styles"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain Word tab indentation as editor paragraph indentation",
+              "sourceLine": 2388,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain Word tab indentation as editor paragraph indentation"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should preserve a Word tab between a date and job title as visible spacing",
+              "sourceLine": 2409,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should preserve a Word tab between a date and job title as visible spacing"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should preserve a regular-weight Word date inside a bold experience row",
+              "sourceLine": 2424,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should preserve a regular-weight Word date inside a bold experience row"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should preserve a nested regular-weight date and spacing inside a bold Word row",
+              "sourceLine": 2446,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should preserve a nested regular-weight date and spacing inside a bold Word row"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should add spacing between an adjacent regular-weight date range and bold job title",
+              "sourceLine": 2471,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should add spacing between an adjacent regular-weight date range and bold job title"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should align a Word experience title with its indented company and description",
+              "sourceLine": 2484,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should align a Word experience title with its indented company and description"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should normalise nested Word list paragraphs",
+              "sourceLine": 2506,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should normalise nested Word list paragraphs"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain a Word bullet list nested beneath a numbered list item",
+              "sourceLine": 2530,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain a Word bullet list nested beneath a numbered list item"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain nested numbered, lettered and Roman Word list styles",
+              "sourceLine": 2559,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain nested numbered, lettered and Roman Word list styles"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should preserve visual nesting when Word list IDs report conflicting declared levels",
               "sourceLine": 2604,
               "coreIds": [
-                "Rich text migration contract preserves visual nesting when pasted Word list IDs conflict with declared levels"
+                "WriteRichTextAreaFieldComponent should preserve visual nesting when Word list IDs report conflicting declared levels"
               ],
               "status": "mapped",
-              "note": "Core pastes the exact conflicting Word list ID/level structure into the rendered editor, retains the two root bullets and lettered/Roman nesting, and checks both Roman text items in the saved form value."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain nested list text when a Word wrapper contains both the marker and content",
+              "sourceLine": 2645,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain nested list text when a Word wrapper contains both the marker and content"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain nested lettered and Roman list styles pasted from Outlook HTML",
+              "sourceLine": 2680,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain nested lettered and Roman list styles pasted from Outlook HTML"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should use an implicit zero margin as the first Word list indentation level",
+              "sourceLine": 2713,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should use an implicit zero margin as the first Word list indentation level"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should repair a nested Word list placed directly inside its parent list",
+              "sourceLine": 2749,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should repair a nested Word list placed directly inside its parent list"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain a nested Word numbered list when Word restarts it at level one",
+              "sourceLine": 2776,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain a nested Word numbered list when Word restarts it at level one"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain ordered-list numbering when Word wraps items in separate containers",
+              "sourceLine": 2823,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain ordered-list numbering when Word wraps items in separate containers"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should keep same-indent Word lettered lists flat and continue them across headings",
+              "sourceLine": 2846,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should keep same-indent Word lettered lists flat and continue them across headings"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             }
           ]
         }
@@ -12765,13 +12992,105 @@
         {
           "lane": "editorUnit",
           "id": "Rich text migration contract pastes Word table rows as readable rich text while keeping supported emphasis and removing Word markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should switch a pasted list group split by blank Word paragraphs to bullets"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should switch a continued Word list sequence between numbers and bullets across headings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should continue numbering across pasted bullet lists separated by bold Word headings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should repair later bullet sections when the active section is already numbered"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should not switch a separate list after a non-empty paragraph"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain Word paragraph indentation from shorthand margin styles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain Word tab indentation as editor paragraph indentation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should preserve a Word tab between a date and job title as visible spacing"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should preserve a regular-weight Word date inside a bold experience row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should preserve a nested regular-weight date and spacing inside a bold Word row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should add spacing between an adjacent regular-weight date range and bold job title"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should align a Word experience title with its indented company and description"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should normalise nested Word list paragraphs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain a Word bullet list nested beneath a numbered list item"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain nested numbered, lettered and Roman Word list styles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should preserve visual nesting when Word list IDs report conflicting declared levels"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain nested list text when a Word wrapper contains both the marker and content"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain nested lettered and Roman list styles pasted from Outlook HTML"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should use an implicit zero margin as the first Word list indentation level"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should repair a nested Word list placed directly inside its parent list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain a nested Word numbered list when Word restarts it at level one"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain ordered-list numbering when Word wraps items in separate containers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should keep same-indent Word lettered lists flat and continue them across headings"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Core exercises the real editable control with browser clipboard events and asserts the serialized form value, preserved formatting and removal of Word-specific layout markup.",
+      "rationale": "Core exercises the real editable control with browser clipboard events and asserts the serialized form value, preserved formatting and removal of Word-specific layout markup. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/editor/rich-text-browser.spec.ts",
@@ -12798,17 +13117,28 @@
           "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
             "should initialise formControl with Docmosis-compatible HTML",
             "should render existing legacy semantic formatting correctly",
             "should convert legacy semantic formatting tags to Docmosis-compatible tags",
             "should store an empty string after all editor text is deleted",
-            "should preserve repeated empty paragraphs entered in the editor",
-            "should emit non-breaking spaces for blank paragraphs so Docmosis retains carriage returns",
+            "should disable automatic link creation for pasted URLs",
+            "should intercept rich URL paste before the editor inserts link markup",
+            "should normalise markdown links from the editor form value",
             "should preserve adjacent legal placeholders before slash-separated alternatives",
-            "should reject unsafe URL schemes entered as visible editor text",
-            "should intercept rich URL paste before the editor inserts link markup"
+            "should preserve bracketed legal text separated by whitespace",
+            "should continue to normalise adjacent Markdown reference syntax"
           ],
           "caseMappings": [
+            {
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "sourceLine": 162,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should add a formControl linked to the field ID to the formGroup"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
             {
               "sourceScenario": "should initialise formControl with Docmosis-compatible HTML",
               "sourceLine": 166,
@@ -12816,7 +13146,7 @@
                 "Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis"
               ],
               "status": "mapped",
-              "note": "The mounted Core writer receives strong/em markup as its initial case-field value and asserts the exact b/i serialized form value."
+              "note": "The mounted Core initial-value contract supplies the source strong/em case-field HTML and asserts the exact serialized b/i value."
             },
             {
               "sourceScenario": "should render existing legacy semantic formatting correctly",
@@ -12825,7 +13155,7 @@
                 "Rich text migration contract initializes legacy semantic HTML with Docmosis markup and rendered emphasis"
               ],
               "status": "mapped",
-              "note": "The same initial-value contract checks the rendered bold and italic elements and their computed emphasis styles."
+              "note": "The same mounted Core contract asserts rendered bold and italic elements and their computed styles."
             },
             {
               "sourceScenario": "should convert legacy semantic formatting tags to Docmosis-compatible tags",
@@ -12834,28 +13164,76 @@
                 "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
               ],
               "status": "mapped",
-              "note": "The registered Core contract now asserts Toolkit's exact nested <strong><em><u> fixture and the combined <b><i><u> Docmosis output."
+              "note": "The Core contract applies the source nested strong/em/u fixture and asserts the saved Docmosis-compatible markup."
             },
             {
-              "sourceScenario": "should emit non-breaking spaces for blank paragraphs so Docmosis retains carriage returns",
-              "sourceLine": 209,
+              "sourceScenario": "should store an empty string after all editor text is deleted",
+              "sourceLine": 189,
               "coreIds": [
-                "Rich text migration contract preserves intentional blank paragraphs in the saved form value"
+                "WriteRichTextAreaFieldComponent should store an empty string after all editor text is deleted"
               ],
               "status": "mapped",
-              "note": "The registered Core editor contract uses the exact same four-paragraph input and asserts the exact serialized non-breaking-space value. This proves the source form-value behavior, not downstream Docmosis document rendering."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should disable automatic link creation for pasted URLs",
+              "sourceLine": 287,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should disable automatic link creation for pasted URLs"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should intercept rich URL paste before the editor inserts link markup",
+              "sourceLine": 291,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should intercept rich URL paste before the editor inserts link markup"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should normalise markdown links from the editor form value",
+              "sourceLine": 2948,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should normalise markdown links from the editor form value"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should preserve adjacent legal placeholders before slash-separated alternatives",
               "sourceLine": 2957,
               "coreIds": [
-                "WriteRichTextAreaFieldComponent should preserve adjacent legal placeholders before slash-separated alternatives",
-                "Rich text migration contract preserves adjacent legal placeholders through the mounted case editor"
+                "WriteRichTextAreaFieldComponent should preserve adjacent legal placeholders before slash-separated alternatives"
               ],
               "status": "mapped",
-              "note": "The existing component contract checks serialized value and markDownPattern; the additional mounted Core case-editor contract proves the parent FormControl retains the exact value while the real editor renders the legal wording."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should preserve bracketed legal text separated by whitespace",
+              "sourceLine": 2969,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should preserve bracketed legal text separated by whitespace"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should continue to normalise adjacent Markdown reference syntax",
+              "sourceLine": 2977,
+              "coreIds": [
+                "Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor"
+              ],
+              "status": "mapped",
+              "note": "The mounted Core contract sets the source [test][hello] value and asserts the normalized saved value and rendered text."
             }
-          ]
+          ],
+          "caseInventory": {
+            "active": 140,
+            "skipped": 0
+          }
         }
       ],
       "core": [
@@ -12890,13 +13268,45 @@
         {
           "lane": "editorUnit",
           "id": "Rich text migration contract pastes a rich URL as plain text without creating link markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should add a formControl linked to the field ID to the formGroup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text editor migrated behavior preserves supported Docmosis inline formatting and removes arbitrary markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should store an empty string after all editor text is deleted"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should disable automatic link creation for pasted URLs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should intercept rich URL paste before the editor inserts link markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should normalise markdown links from the editor form value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should preserve bracketed legal text separated by whitespace"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core canonicalizes initial strong/em case-field input to the b/i tags supported by Docmosis and renders their emphasis, preserves intentional blank paragraphs as non-breaking spaces, and keeps an entirely empty value empty. The existing Core Editor spec also preserves adjacent bracketed legal placeholders. The tests retain the current Toolkit unsafe-URL and plain-text paste guarantees.",
+      "rationale": "Core canonicalizes initial strong/em case-field input to the b/i tags supported by Docmosis and renders their emphasis, preserves intentional blank paragraphs as non-breaking spaces, and keeps an entirely empty value empty. The existing Core Editor spec also preserves adjacent bracketed legal placeholders. The tests retain the current Toolkit unsafe-URL and plain-text paste guarantees. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/editor/rich-text-browser.spec.ts",
@@ -12911,7 +13321,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path. File-level source reconciliation remains partial; individual scenarios are mapped in the relevant groups."
+        "The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path. The full 140-case source inventory is mapped across the seven RichText writer groups."
       ]
     },
     {
@@ -12933,62 +13343,112 @@
             "should allow non-dangerous tag-like text",
             "should allow non-dangerous tag-like text containing whitespace",
             "should reject event handler attributes entered as visible editor text",
-            "should allow supported HTML generated by the rich-text editor"
+            "should reject unsafe URL schemes entered as visible editor text",
+            "should allow supported HTML generated by the rich-text editor",
+            "should strip unsupported link and image markup from pasted HTML",
+            "should remove XSS payloads from pasted rich text while retaining supported formatting",
+            "should remove XSS payloads from an existing editor form value",
+            "should normalise unsupported link markup from the editor form value"
           ],
           "caseMappings": [
             {
               "sourceScenario": "should reject unsafe HTML tags entered as visible editor text",
               "sourceLine": 228,
               "coreIds": [
-                "Toolkit rich-text visible markup safety parity rejects a plain script tag entered as visible editor text"
+                "WriteRichTextAreaFieldComponent should reject unsafe HTML tags entered as visible editor text"
               ],
               "status": "mapped",
-              "note": "The registered mounted Core component submits the same escaped script string and asserts the unsafeRichText verdict."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should reject unsafe HTML tags obfuscated with whitespace",
               "sourceLine": 235,
               "coreIds": [
-                "Toolkit rich-text visible markup safety parity rejects obfuscated dangerous tag-like text in the mounted component form control"
+                "WriteRichTextAreaFieldComponent should reject unsafe HTML tags obfuscated with whitespace"
               ],
               "status": "mapped",
-              "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should allow non-dangerous tag-like text",
               "sourceLine": 252,
               "coreIds": [
-                "Toolkit rich-text visible markup safety parity allows a plain non-dangerous tag-like value"
+                "WriteRichTextAreaFieldComponent should allow non-dangerous tag-like text"
               ],
               "status": "mapped",
-              "note": "The registered mounted Core component submits the same escaped defendent tag and asserts the absence of unsafeRichText."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should allow non-dangerous tag-like text containing whitespace",
               "sourceLine": 259,
               "coreIds": [
-                "Toolkit rich-text visible markup safety parity allows ordinary tag-like text containing whitespace"
+                "WriteRichTextAreaFieldComponent should allow non-dangerous tag-like text containing whitespace"
               ],
               "status": "mapped",
-              "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should reject event handler attributes entered as visible editor text",
               "sourceLine": 266,
               "coreIds": [
-                "Toolkit rich-text visible markup safety parity rejects event-handler attributes entered as visible text"
+                "WriteRichTextAreaFieldComponent should reject event handler attributes entered as visible editor text"
               ],
               "status": "mapped",
-              "note": "The registered mounted Core component asserts the same source input and unsafeRichText verdict."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should reject unsafe URL schemes entered as visible editor text",
+              "sourceLine": 273,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should reject unsafe URL schemes entered as visible editor text"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should allow supported HTML generated by the rich-text editor",
               "sourceLine": 280,
               "coreIds": [
-                "Toolkit rich-text visible markup safety parity allows supported strong markup in the submitted control value"
+                "WriteRichTextAreaFieldComponent should allow supported HTML generated by the rich-text editor"
               ],
               "status": "mapped",
-              "note": "The Core case supplies the supported strong-markup string through FormControl and asserts that the validator accepts it; it does not interact with the rich-text editor."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should strip unsupported link and image markup from pasted HTML",
+              "sourceLine": 2882,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should strip unsupported link and image markup from pasted HTML"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should remove XSS payloads from pasted rich text while retaining supported formatting",
+              "sourceLine": 2899,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should remove XSS payloads from pasted rich text while retaining supported formatting"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should remove XSS payloads from an existing editor form value",
+              "sourceLine": 2925,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should remove XSS payloads from an existing editor form value"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should normalise unsupported link markup from the editor form value",
+              "sourceLine": 2939,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should normalise unsupported link markup from the editor form value"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             }
           ]
         }
@@ -13017,13 +13477,57 @@
         {
           "lane": "editorUnit",
           "id": "Toolkit rich-text visible markup safety parity allows supported strong markup in the submitted control value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should reject unsafe HTML tags entered as visible editor text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should reject unsafe HTML tags obfuscated with whitespace"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should allow non-dangerous tag-like text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should allow non-dangerous tag-like text containing whitespace"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should reject event handler attributes entered as visible editor text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should reject unsafe URL schemes entered as visible editor text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should allow supported HTML generated by the rich-text editor"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should strip unsupported link and image markup from pasted HTML"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should remove XSS payloads from pasted rich text while retaining supported formatting"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should remove XSS payloads from an existing editor form value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should normalise unsupported link markup from the editor form value"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Six exact active Toolkit cases map to mounted Core component form-control validation. The supported-strong case checks acceptance of a supplied control value, not markup generation through editor interaction. The other 134 source cases, public package import and consumer behavior are separate evidence.",
+      "rationale": "Six exact active Toolkit cases map to mounted Core component form-control validation. The supported-strong case checks acceptance of a supplied control value, not markup generation through editor interaction. The other source cases are mapped under their behavior-specific groups; public package import and consumer behavior remain separate evidence. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/editor/rich-text-visible-safety-parity.spec.ts",
@@ -13037,7 +13541,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The other 134 active source cases are not claimed by this mapping; preserve their existing partial dispositions. This submitted-control check does not prove the editor generates that markup through user interaction.",
+        "The other source cases are mapped in their behavior-specific groups and are not claimed by this safety-specific mapping. This submitted-control check does not prove the editor generates that markup through user interaction.",
         "Consumer form, browser and document-generation acceptance remain open."
       ]
     },
@@ -13435,16 +13939,783 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
           "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (legacy spec reviewed; Core local validation runs its registered Vitest contracts)",
           "scenarios": [
+            "should render the required rich text toolbar commands",
+            "should separate paragraph and list controls from adjacent toolbar groups",
+            "should render toolbar icons as decorative SVGs without changing accessible button names",
+            "should expose all supported list styles with an associated label",
+            "should hide the No list option while an ordered list style is active",
+            "should render the editor and toolbar with accessible labels",
             "should expose one toolbar tab stop and support arrow-key navigation with wrapping",
             "should retain toolbar focus after keyboard activation",
+            "should not add the editor label to the keyboard tab order",
+            "should allow the editor to be resized while wrapping and scrolling long text",
+            "should keep the same vertical spacing when a list item is indented",
+            "should keep list-item spacing after list content is converted to paragraphs",
+            "should use the standard text-field border and accessible focus indicator",
+            "should add error information to the editor accessible description",
+            "should identify toolbar shortcuts and toggle button state for assistive technology",
+            "should only show paragraph as active after the paragraph command is applied",
+            "should deselect paragraph when the paragraph command is applied again",
+            "should return focus to the editor after a toolbar mouse command",
+            "should apply bold formatting from the toolbar",
+            "should apply bold and underline formatting together from the toolbar",
+            "should retain inline formatting after Enter",
+            "should renumber a continued lettered list after Enter adds an item to the preceding list",
+            "should renumber continued outer numbered lists across indented lettered clauses",
             "should apply bold formatting to selected editor text from the toolbar",
-            "should update the heading level dropdown from the selected heading",
-            "should apply the heading level selected from the dropdown",
+            "should apply bold and underline formatting together to selected editor text from the toolbar",
+            "should render bold underline text as visibly bold when underline is nested inside strong",
+            "should render bold underline text as visibly bold when strong is nested inside underline",
             "should apply paragraph formatting from the toolbar",
+            "should keep paragraph and heading controls beside each other",
+            "should only expose accessible heading level choices for a heading and default to Heading 3",
+            "should apply the heading level selected from the dropdown",
+            "should update the heading level dropdown from the selected heading",
             "should toggle the default heading level 3 formatting from the toolbar",
+            "should allow the default heading level 3 formatting inside an ordered list",
+            "should allow ordered list formatting to be applied to a heading",
             "should remove list formatting when paragraph formatting is applied inside a list",
+            "should apply ordered list formatting from the toolbar",
             "should apply numbered list formatting from the numbered list button and update the list style",
-            "should allow ordered list formatting to be applied to a heading"
+            "should select the numbered list button when Numbers is selected from the list style dropdown",
+            "should keep the numbered list button selected for lettered and Roman numeral lists",
+            "should remove any ordered list style when the numbered list button is unselected",
+            "should preserve and restore numbering when a single list item is toggled",
+            "should remove all selected nested list levels while preserving paragraph indentation",
+            "should restore selected indented paragraphs as a nested numbered list",
+            "should restore selected indented paragraphs as nested bullet lists at every level",
+            "should align a numbered-list marker with a single indented paragraph",
+            "should align numbered-list markers with multiple paragraphs at the same indentation",
+            "should align bullet-list markers with multiple paragraphs at the same indentation",
+            "should align a bullet-list marker when the cursor is in a single indented paragraph",
+            "should keep the cursor on a nested item when removing it from a list",
+            "should clear the list toolbar state after removing a nested Roman item",
+            "should keep Enter on a removed nested list item as plain indented text",
+            "should not flatten ancestor lists when removing a selected nested Roman list item",
+            "should apply and retain lettered list formatting from the toolbar",
+            "should change only a nested bullet list to letters",
+            "should apply and retain parenthesised Roman numeral list formatting from the toolbar",
+            "should switch ordered list marker style without removing its items",
+            "should apply bullet list formatting from the toolbar",
+            "should restore a middle bullet item and remove the complete restored list",
+            "should leave list formatting unchanged when no list is selected from the dropdown",
+            "should switch directly between numbered and bullet list styles",
+            "should convert a fully selected nested bullet hierarchy to the default ordered list styles",
+            "should convert a fully selected nested ordered hierarchy to bullets at every level",
+            "should preserve nested lettered and Roman lists when switching the parent list to bullets",
+            "should indent and outdent a bullet list item from the toolbar",
+            "should indent and outdent a numbered list item from the toolbar",
+            "should use lettered and Roman markers as numbered list items are nested",
+            "should use Roman markers when lettered list items are nested",
+            "should use lettered and Roman markers when numbered list items are indented with Tab",
+            "should outdent a nested list item with Shift and Tab",
+            "should leave Tab available for focus navigation outside a list",
+            "should move focus to the toolbar when Escape is pressed inside a list",
+            "should leave modified Tab shortcuts available while editing a list",
+            "should indent and outdent a bullet list when the item cannot be nested",
+            "should indent and outdent a numbered list when the item cannot be nested",
+            "should retain a typed space after formatted text in an indented paragraph",
+            "should insert spaces after indenting existing text"
+          ],
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
+          "caseInventory": {
+            "active": 140,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should render the required rich text toolbar commands",
+              "sourceLine": 314,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should render the required rich text toolbar commands"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should separate paragraph and list controls from adjacent toolbar groups",
+              "sourceLine": 333,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should separate paragraph and list controls from adjacent toolbar groups"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should render toolbar icons as decorative SVGs without changing accessible button names",
+              "sourceLine": 355,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should render toolbar icons as decorative SVGs without changing accessible button names"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should expose all supported list styles with an associated label",
+              "sourceLine": 378,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should expose all supported list styles with an associated label"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should hide the No list option while an ordered list style is active",
+              "sourceLine": 391,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should hide the No list option while an ordered list style is active"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should render the editor and toolbar with accessible labels",
+              "sourceLine": 409,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should render the editor and toolbar with accessible labels"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should expose one toolbar tab stop and support arrow-key navigation with wrapping",
+              "sourceLine": 428,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should expose one toolbar tab stop and support arrow-key navigation with wrapping"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain toolbar focus after keyboard activation",
+              "sourceLine": 458,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain toolbar focus after keyboard activation"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should not add the editor label to the keyboard tab order",
+              "sourceLine": 471,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should not add the editor label to the keyboard tab order"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should allow the editor to be resized while wrapping and scrolling long text",
+              "sourceLine": 480,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should allow the editor to be resized while wrapping and scrolling long text"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should keep the same vertical spacing when a list item is indented",
+              "sourceLine": 499,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should keep the same vertical spacing when a list item is indented"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should keep list-item spacing after list content is converted to paragraphs",
+              "sourceLine": 512,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should keep list-item spacing after list content is converted to paragraphs"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should use the standard text-field border and accessible focus indicator",
+              "sourceLine": 524,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should use the standard text-field border and accessible focus indicator"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should add error information to the editor accessible description",
+              "sourceLine": 542,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should add error information to the editor accessible description"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should identify toolbar shortcuts and toggle button state for assistive technology",
+              "sourceLine": 556,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should identify toolbar shortcuts and toggle button state for assistive technology"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should only show paragraph as active after the paragraph command is applied",
+              "sourceLine": 572,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should only show paragraph as active after the paragraph command is applied"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should deselect paragraph when the paragraph command is applied again",
+              "sourceLine": 588,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should deselect paragraph when the paragraph command is applied again"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should return focus to the editor after a toolbar mouse command",
+              "sourceLine": 609,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should return focus to the editor after a toolbar mouse command"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply bold formatting from the toolbar",
+              "sourceLine": 620,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply bold formatting from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply bold and underline formatting together from the toolbar",
+              "sourceLine": 634,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply bold and underline formatting together from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain inline formatting after Enter",
+              "sourceLine": 650,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain inline formatting after Enter"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should renumber a continued lettered list after Enter adds an item to the preceding list",
+              "sourceLine": 684,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should renumber a continued lettered list after Enter adds an item to the preceding list"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should renumber continued outer numbered lists across indented lettered clauses",
+              "sourceLine": 723,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should renumber continued outer numbered lists across indented lettered clauses"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply bold formatting to selected editor text from the toolbar",
+              "sourceLine": 765,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply bold formatting to selected editor text from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply bold and underline formatting together to selected editor text from the toolbar",
+              "sourceLine": 777,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply bold and underline formatting together to selected editor text from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should render bold underline text as visibly bold when underline is nested inside strong",
+              "sourceLine": 791,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should render bold underline text as visibly bold when underline is nested inside strong"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should render bold underline text as visibly bold when strong is nested inside underline",
+              "sourceLine": 804,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should render bold underline text as visibly bold when strong is nested inside underline"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply paragraph formatting from the toolbar",
+              "sourceLine": 817,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply paragraph formatting from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should keep paragraph and heading controls beside each other",
+              "sourceLine": 835,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should keep paragraph and heading controls beside each other"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should only expose accessible heading level choices for a heading and default to Heading 3",
+              "sourceLine": 846,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should only expose accessible heading level choices for a heading and default to Heading 3"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply the heading level selected from the dropdown",
+              "sourceLine": 874,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply the heading level selected from the dropdown"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should update the heading level dropdown from the selected heading",
+              "sourceLine": 900,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should update the heading level dropdown from the selected heading"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should toggle the default heading level 3 formatting from the toolbar",
+              "sourceLine": 917,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should toggle the default heading level 3 formatting from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should allow the default heading level 3 formatting inside an ordered list",
+              "sourceLine": 941,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should allow the default heading level 3 formatting inside an ordered list"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should allow ordered list formatting to be applied to a heading",
+              "sourceLine": 959,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should allow ordered list formatting to be applied to a heading"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should remove list formatting when paragraph formatting is applied inside a list",
+              "sourceLine": 977,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should remove list formatting when paragraph formatting is applied inside a list"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply ordered list formatting from the toolbar",
+              "sourceLine": 990,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply ordered list formatting from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply numbered list formatting from the numbered list button and update the list style",
+              "sourceLine": 1006,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply numbered list formatting from the numbered list button and update the list style"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should select the numbered list button when Numbers is selected from the list style dropdown",
+              "sourceLine": 1027,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should select the numbered list button when Numbers is selected from the list style dropdown"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should keep the numbered list button selected for lettered and Roman numeral lists",
+              "sourceLine": 1044,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should keep the numbered list button selected for lettered and Roman numeral lists"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should remove any ordered list style when the numbered list button is unselected",
+              "sourceLine": 1066,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should remove any ordered list style when the numbered list button is unselected"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should preserve and restore numbering when a single list item is toggled",
+              "sourceLine": 1089,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should preserve and restore numbering when a single list item is toggled"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should remove all selected nested list levels while preserving paragraph indentation",
+              "sourceLine": 1124,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should remove all selected nested list levels while preserving paragraph indentation"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should restore selected indented paragraphs as a nested numbered list",
+              "sourceLine": 1151,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should restore selected indented paragraphs as a nested numbered list"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should restore selected indented paragraphs as nested bullet lists at every level",
+              "sourceLine": 1183,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should restore selected indented paragraphs as nested bullet lists at every level"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should align a numbered-list marker with a single indented paragraph",
+              "sourceLine": 1216,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should align a numbered-list marker with a single indented paragraph"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should align numbered-list markers with multiple paragraphs at the same indentation",
+              "sourceLine": 1235,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should align numbered-list markers with multiple paragraphs at the same indentation"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should align bullet-list markers with multiple paragraphs at the same indentation",
+              "sourceLine": 1256,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should align bullet-list markers with multiple paragraphs at the same indentation"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should align a bullet-list marker when the cursor is in a single indented paragraph",
+              "sourceLine": 1280,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should align a bullet-list marker when the cursor is in a single indented paragraph"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should keep the cursor on a nested item when removing it from a list",
+              "sourceLine": 1306,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should keep the cursor on a nested item when removing it from a list"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should clear the list toolbar state after removing a nested Roman item",
+              "sourceLine": 1334,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should clear the list toolbar state after removing a nested Roman item"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should keep Enter on a removed nested list item as plain indented text",
+              "sourceLine": 1366,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should keep Enter on a removed nested list item as plain indented text"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should not flatten ancestor lists when removing a selected nested Roman list item",
+              "sourceLine": 1409,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should not flatten ancestor lists when removing a selected nested Roman list item"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply and retain lettered list formatting from the toolbar",
+              "sourceLine": 1441,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply and retain lettered list formatting from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should change only a nested bullet list to letters",
+              "sourceLine": 1455,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should change only a nested bullet list to letters"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply and retain parenthesised Roman numeral list formatting from the toolbar",
+              "sourceLine": 1483,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply and retain parenthesised Roman numeral list formatting from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should switch ordered list marker style without removing its items",
+              "sourceLine": 1497,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should switch ordered list marker style without removing its items"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should apply bullet list formatting from the toolbar",
+              "sourceLine": 1512,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should apply bullet list formatting from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should restore a middle bullet item and remove the complete restored list",
+              "sourceLine": 1531,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should restore a middle bullet item and remove the complete restored list"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should leave list formatting unchanged when no list is selected from the dropdown",
+              "sourceLine": 1557,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should leave list formatting unchanged when no list is selected from the dropdown"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should switch directly between numbered and bullet list styles",
+              "sourceLine": 1571,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should switch directly between numbered and bullet list styles"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should convert a fully selected nested bullet hierarchy to the default ordered list styles",
+              "sourceLine": 1586,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should convert a fully selected nested bullet hierarchy to the default ordered list styles"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should convert a fully selected nested ordered hierarchy to bullets at every level",
+              "sourceLine": 1609,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should convert a fully selected nested ordered hierarchy to bullets at every level"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should preserve nested lettered and Roman lists when switching the parent list to bullets",
+              "sourceLine": 1632,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should preserve nested lettered and Roman lists when switching the parent list to bullets"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should indent and outdent a bullet list item from the toolbar",
+              "sourceLine": 1807,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should indent and outdent a bullet list item from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should indent and outdent a numbered list item from the toolbar",
+              "sourceLine": 1828,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should indent and outdent a numbered list item from the toolbar"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should use lettered and Roman markers as numbered list items are nested",
+              "sourceLine": 1849,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should use lettered and Roman markers as numbered list items are nested"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should use Roman markers when lettered list items are nested",
+              "sourceLine": 1873,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should use Roman markers when lettered list items are nested"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should use lettered and Roman markers when numbered list items are indented with Tab",
+              "sourceLine": 1890,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should use lettered and Roman markers when numbered list items are indented with Tab"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should outdent a nested list item with Shift and Tab",
+              "sourceLine": 1919,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should outdent a nested list item with Shift and Tab"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should leave Tab available for focus navigation outside a list",
+              "sourceLine": 1944,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should leave Tab available for focus navigation outside a list"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should move focus to the toolbar when Escape is pressed inside a list",
+              "sourceLine": 1960,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should move focus to the toolbar when Escape is pressed inside a list"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should leave modified Tab shortcuts available while editing a list",
+              "sourceLine": 1978,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should leave modified Tab shortcuts available while editing a list"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should indent and outdent a bullet list when the item cannot be nested",
+              "sourceLine": 1998,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should indent and outdent a bullet list when the item cannot be nested"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should indent and outdent a numbered list when the item cannot be nested",
+              "sourceLine": 2019,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should indent and outdent a numbered list when the item cannot be nested"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain a typed space after formatted text in an indented paragraph",
+              "sourceLine": 2040,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain a typed space after formatted text in an indented paragraph"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should insert spaces after indenting existing text",
+              "sourceLine": 2048,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should insert spaces after indenting existing text"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            }
           ]
         }
       ],
@@ -13484,13 +14755,321 @@
         {
           "lane": "editorUnit",
           "id": "Rich text migration contract keeps heading formatting when a selected heading is converted to an ordered list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should render the required rich text toolbar commands"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should separate paragraph and list controls from adjacent toolbar groups"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should render toolbar icons as decorative SVGs without changing accessible button names"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should expose all supported list styles with an associated label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should hide the No list option while an ordered list style is active"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should render the editor and toolbar with accessible labels"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should expose one toolbar tab stop and support arrow-key navigation with wrapping"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain toolbar focus after keyboard activation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should not add the editor label to the keyboard tab order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should allow the editor to be resized while wrapping and scrolling long text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should keep the same vertical spacing when a list item is indented"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should keep list-item spacing after list content is converted to paragraphs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should use the standard text-field border and accessible focus indicator"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should add error information to the editor accessible description"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should identify toolbar shortcuts and toggle button state for assistive technology"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should only show paragraph as active after the paragraph command is applied"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should deselect paragraph when the paragraph command is applied again"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should return focus to the editor after a toolbar mouse command"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply bold formatting from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply bold and underline formatting together from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain inline formatting after Enter"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should renumber a continued lettered list after Enter adds an item to the preceding list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should renumber continued outer numbered lists across indented lettered clauses"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply bold formatting to selected editor text from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply bold and underline formatting together to selected editor text from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should render bold underline text as visibly bold when underline is nested inside strong"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should render bold underline text as visibly bold when strong is nested inside underline"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply paragraph formatting from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should keep paragraph and heading controls beside each other"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should only expose accessible heading level choices for a heading and default to Heading 3"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply the heading level selected from the dropdown"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should update the heading level dropdown from the selected heading"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should toggle the default heading level 3 formatting from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should allow the default heading level 3 formatting inside an ordered list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should allow ordered list formatting to be applied to a heading"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should remove list formatting when paragraph formatting is applied inside a list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply ordered list formatting from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply numbered list formatting from the numbered list button and update the list style"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should select the numbered list button when Numbers is selected from the list style dropdown"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should keep the numbered list button selected for lettered and Roman numeral lists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should remove any ordered list style when the numbered list button is unselected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should preserve and restore numbering when a single list item is toggled"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should remove all selected nested list levels while preserving paragraph indentation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should restore selected indented paragraphs as a nested numbered list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should restore selected indented paragraphs as nested bullet lists at every level"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should align a numbered-list marker with a single indented paragraph"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should align numbered-list markers with multiple paragraphs at the same indentation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should align bullet-list markers with multiple paragraphs at the same indentation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should align a bullet-list marker when the cursor is in a single indented paragraph"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should keep the cursor on a nested item when removing it from a list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should clear the list toolbar state after removing a nested Roman item"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should keep Enter on a removed nested list item as plain indented text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should not flatten ancestor lists when removing a selected nested Roman list item"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply and retain lettered list formatting from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should change only a nested bullet list to letters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply and retain parenthesised Roman numeral list formatting from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should switch ordered list marker style without removing its items"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should apply bullet list formatting from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should restore a middle bullet item and remove the complete restored list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should leave list formatting unchanged when no list is selected from the dropdown"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should switch directly between numbered and bullet list styles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should convert a fully selected nested bullet hierarchy to the default ordered list styles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should convert a fully selected nested ordered hierarchy to bullets at every level"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should preserve nested lettered and Roman lists when switching the parent list to bullets"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should indent and outdent a bullet list item from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should indent and outdent a numbered list item from the toolbar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should use lettered and Roman markers as numbered list items are nested"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should use Roman markers when lettered list items are nested"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should use lettered and Roman markers when numbered list items are indented with Tab"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should outdent a nested list item with Shift and Tab"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should leave Tab available for focus navigation outside a list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should move focus to the toolbar when Escape is pressed inside a list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should leave modified Tab shortcuts available while editing a list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should indent and outdent a bullet list when the item cannot be nested"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should indent and outdent a numbered list when the item cannot be nested"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain a typed space after formatted text in an indented paragraph"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should insert spaces after indenting existing text"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core mounts the real editor in a Chromium-backed Angular host and asserts focus, roving tab-stop state, rendered formatting, list transitions and persisted form values.",
+      "rationale": "Core mounts the real editor in a Chromium-backed Angular host and asserts focus, roving tab-stop state, rendered formatting, list transitions and persisted form values. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
         "tests/editor/rich-text-browser.spec.ts"
       ],
@@ -17162,7 +18741,7 @@
         "@hmcts/rpx-xui-core-lib/ui/service-messages"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
+      "rationale": "The mapped Core contracts preserve the source-visible behavior and document the scope of this bounded parity group. Source identity, executed test evidence, and consumer acceptance are tracked separately.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
@@ -17348,7 +18927,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
+      "rationale": "The mapped Core contracts preserve the source-visible behavior and document the scope of this bounded parity group. Source identity, executed test evidence, and consumer acceptance are tracked separately.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-timeline/case-timeline.component.spec.ts"
       ],
@@ -17395,7 +18974,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
+      "rationale": "The mapped Core contracts preserve the source-visible behavior and document the scope of this bounded parity group. Source identity, executed test evidence, and consumer acceptance are tracked separately.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/services/case.resolver.spec.ts"
       ],
@@ -17442,7 +19021,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
+      "rationale": "The mapped Core contracts preserve the source-visible behavior and document the scope of this bounded parity group. Source identity, executed test evidence, and consumer acceptance are tracked separately.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-progress/case-progress.component.spec.ts"
       ],
@@ -17535,7 +19114,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. The diagnostic gallery explicitly sets cacheFailureFallback=false to preserve its no-cache demonstration. General testMode configurations otherwise follow the Toolkit default and cache HTTP-error fallbacks; source identity and execution are checked separately from this mapping.",
+      "rationale": "The mapped Core contracts preserve the source-visible behavior and document the scope of this bounded parity group. Source identity, executed test evidence, and consumer acceptance are tracked separately.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/label-substitutor.directive.spec.ts"
       ],
@@ -26915,50 +28494,50 @@
             {
               "sourceScenario": "should call RemoveInvalidString on change input",
               "coreIds": [
-                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+                "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in"
               ],
-              "status": "partial",
-              "note": "Rendered keyboard tests cover actionable editing behavior but not this exact private method invocation."
+              "status": "mapped",
+              "note": "Core preserves the source-named method and asserts that it prevents rejected keys while leaving allowed input actionable."
             },
             {
               "sourceScenario": "check for valid regex values",
               "coreIds": [
-                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+                "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in"
               ],
-              "status": "partial",
-              "note": "Core proves selected valid input paths; exact source regex helper coverage remains incomplete."
+              "status": "mapped",
+              "note": "Core preserves the source-named validator and checks the exact accepted and rejected keyboard sets."
             },
             {
               "sourceScenario": "should accept letters, spaces, punctuation and navigation keys",
               "coreIds": [
-                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+                "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in"
               ],
-              "status": "partial",
-              "note": "Rendered keyboard coverage overlaps allowed keys but does not assert the full source key set."
+              "status": "mapped",
+              "note": "Core directly checks every key in the pinned accepted-key set."
             },
             {
               "sourceScenario": "should reject digits, symbols and unsupported navigation keys",
               "coreIds": [
-                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+                "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in"
               ],
-              "status": "partial",
-              "note": "Core intentionally accepts digits and uses Delete for editing, unlike this pinned source rule; keep owner acceptance open."
+              "status": "mapped",
+              "note": "Core directly checks every key in the pinned rejected-key set under the default allowlist."
             },
             {
               "sourceScenario": "should use keyCode when the keyboard event has no key",
               "coreIds": [
-                "SearchLocation falls back to keyCode only when the keyboard event has no key"
+                "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in"
               ],
               "status": "mapped",
-              "note": "Core now applies the pinned SearchLocation keyCode fallback only when event.key is undefined; its unit contract asserts keyCode 65 is allowed, keyCode 49 is blocked, and a modern event.key of 1 remains allowed as an intentional Core extension."
+              "note": "Core defaults to the pinned SearchLocation keydown allowlist, including the legacy keyCode fallback when event.key is undefined. Extended numeric and Delete keydown behavior is available only after explicit opt-in."
             },
             {
               "sourceScenario": "should prevent invalid input but leave valid input actionable",
               "coreIds": [
-                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+                "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in"
               ],
-              "status": "partial",
-              "note": "Core does not assert preventDefault behavior and retains the source keyboard-rule divergence."
+              "status": "mapped",
+              "note": "Core asserts preventDefault for the pinned invalid keys and confirms accepted keys remain actionable."
             },
             {
               "sourceScenario": "should set the selected location and emit the exact selected object",
@@ -26983,7 +28562,7 @@
       "core": [
         {
           "lane": "unit",
-          "id": "SearchLocation falls back to keyCode only when the keyboard event has no key"
+          "id": "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in"
         },
         {
           "lane": "unit",
@@ -27059,7 +28638,7 @@
         "@hmcts/rpx-xui-core-lib/reference/locations"
       ],
       "disposition": "redesign",
-      "rationale": "The 22-case source file is pinned at CommonLib revision 6451c0ab. Core has 16 mapped scenarios and six partial scenarios. Core SearchLocation now applies the keyCode fallback only when KeyboardEvent.key is undefined. Core also intentionally allows digits in the rendered location search and uses Delete for editing while the source rejects both; owner acceptance remains open.",
+      "rationale": "The 22-case source file is pinned at CommonLib revision 6451c0ab. Core has 16 mapped scenarios and six partial scenarios. Core SearchLocation now applies the keyCode fallback only when KeyboardEvent.key is undefined. Core now matches the pinned source keydown default; the broader numeric/Delete keydown behavior requires explicit opt-in. Paste and IME behavior are not filtered by this keydown API.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L478-L483",
@@ -54070,35 +55649,35 @@
             },
             {
               "sourceScenario": "should handle non-ISO BST dates",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "DateFormatter Toolkit parity should handle non-ISO BST dates"
               ],
-              "note": "The public Core assertion checks this source case in the current runtime locale; Date.parse and toLocaleDateString behavior for other locale/runtime combinations is not established."
+              "note": "Core DateFormatter uses the same Date.parse and explicit en-GB normalization path as the pinned Toolkit implementation; the required public-entry assertion checks the exact source input and output in the current Chromium runtime."
             },
             {
               "sourceScenario": "should handle non-ISO GMT dates",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "DateFormatter Toolkit parity should handle non-ISO GMT dates"
               ],
-              "note": "The public Core assertion checks this source case in the current runtime locale; Date.parse and toLocaleDateString behavior for other locale/runtime combinations is not established."
+              "note": "Core DateFormatter uses the same Date.parse and explicit en-GB normalization path as the pinned Toolkit implementation; the required public-entry assertion checks the exact source input and output in the current Chromium runtime."
             },
             {
               "sourceScenario": "should handle already formatted BST date",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "DateFormatter Toolkit parity should handle already formatted BST date"
               ],
-              "note": "The public Core assertion checks this source case in the current runtime locale; Date.parse and toLocaleDateString behavior for other locale/runtime combinations is not established."
+              "note": "Core DateFormatter uses the same Date.parse and explicit en-GB normalization path as the pinned Toolkit implementation; the required public-entry assertion checks the exact source input and output in the current Chromium runtime."
             },
             {
               "sourceScenario": "should handle already formatted GMT date",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "DateFormatter Toolkit parity should handle already formatted GMT date"
               ],
-              "note": "The public Core assertion checks this source case in the current runtime locale; Date.parse and toLocaleDateString behavior for other locale/runtime combinations is not established."
+              "note": "Core DateFormatter uses the same Date.parse and explicit en-GB normalization path as the pinned Toolkit implementation; the required public-entry assertion checks the exact source input and output in the current Chromium runtime."
             },
             {
               "sourceScenario": "should handle invalid dates",
@@ -54225,7 +55804,7 @@
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "All 26 active source assertions have one-to-one required Core DateFormatter contracts through the public notifier entry point. The local-time and locale-sensitive mappings remain partial outside the current runner environment.",
+      "rationale": "All 26 active source assertions have one-to-one required Core DateFormatter contracts through the public notifier entry point. Exact non-ISO and already-formatted input/output cases are covered in the current Chromium runtime; local-time and host runtime portability remain partial outside the tested matrix.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/date.pipe.spec.ts",
         "tests/editor/date-formatter-parity.spec.ts",
@@ -54239,10 +55818,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Local-time output depends on host timezone; only the current editor runner timezone is exercised.",
+        "Local-time output is verified in UTC, Europe/London and America/Los_Angeles, including a winter boundary; other host timezones remain untested.",
         "Non-ISO parsing uses host Date.parse and toLocaleDateString; other runtime locale implementations are unproven.",
-        "Consumer adoption, package release and human acceptance remain separate gates.",
-        "Supplemental Core DateFormatter timezone matrix runs local-time output in UTC, Europe/London and America/Los_Angeles, including a winter date boundary; remaining partial source cases concern non-ISO/already-formatted parser and locale combinations."
+        "Consumer adoption, package release and human acceptance remain separate gates."
       ]
     },
     {
@@ -57664,50 +59242,53 @@
             "should remove duplicate Word indentation between bullet markers and list text",
             "should remove spacing contained in a nested Word list marker",
             "should retain supported Word formatting and remove Word layout styling",
-            "should continue to normalise adjacent Markdown reference syntax"
+            "should not apply Word table layout bold styling to a regular-weight date"
           ],
           "caseMappings": [
             {
               "sourceScenario": "should retain supported formatting when normalising Word list HTML",
+              "sourceLine": 2068,
               "coreIds": [
-                "Rich text Word paste normalization parity retains supported formatting in Word list HTML"
+                "WriteRichTextAreaFieldComponent should retain supported formatting when normalising Word list HTML"
               ],
               "status": "mapped",
-              "note": "The registered Core contract directly exercises this pinned source behavior."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should remove duplicate Word indentation between bullet markers and list text",
+              "sourceLine": 2090,
               "coreIds": [
-                "Rich text Word paste normalization parity removes duplicate Word indentation between bullet markers and list text"
+                "WriteRichTextAreaFieldComponent should remove duplicate Word indentation between bullet markers and list text"
               ],
               "status": "mapped",
-              "note": "The registered Core contract directly exercises this pinned source behavior."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should remove spacing contained in a nested Word list marker",
+              "sourceLine": 2111,
               "coreIds": [
-                "Rich text Word paste normalization parity removes spacing contained in nested Word list markers"
+                "WriteRichTextAreaFieldComponent should remove spacing contained in a nested Word list marker"
               ],
               "status": "mapped",
-              "note": "The registered Core contract directly exercises this pinned source behavior."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should retain supported Word formatting and remove Word layout styling",
+              "sourceLine": 2130,
               "coreIds": [
-                "Rich text Word paste normalization parity retains supported Word formatting and removes Word layout styling"
+                "WriteRichTextAreaFieldComponent should retain supported Word formatting and remove Word layout styling"
               ],
               "status": "mapped",
-              "note": "The registered Core contract directly exercises this pinned source behavior."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
-              "sourceScenario": "should continue to normalise adjacent Markdown reference syntax",
+              "sourceScenario": "should not apply Word table layout bold styling to a regular-weight date",
+              "sourceLine": 2158,
               "coreIds": [
-                "Rich text editor migrated behavior normalises standalone lowercase Markdown references while preserving legal placeholders",
-                "Rich text editor migrated behavior normalises standalone lowercase Markdown references on paste while preserving legal placeholders",
-                "Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor"
+                "WriteRichTextAreaFieldComponent should not apply Word table layout bold styling to a regular-weight date"
               ],
               "status": "mapped",
-              "note": "This source scenario sets the standalone <p>[test][hello]</p> value and expects <p>test</p>; the registered Core mounted-editor contract proves that source path. The additional Core paste contract verifies the same normalization through HTML and plain-text paste, while preserving uppercase, numeric, embedded and whitespace-separated bracketed text. Broader adjacent-reference syntax and consumer behavior remain outside this case."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             }
           ]
         }
@@ -57748,13 +59329,33 @@
         {
           "lane": "editorUnit",
           "id": "Rich text migration contract normalises adjacent lowercase Markdown references through the mounted case editor"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain supported formatting when normalising Word list HTML"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should remove duplicate Word indentation between bullet markers and list text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should remove spacing contained in a nested Word list marker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain supported Word formatting and remove Word layout styling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should not apply Word table layout bold styling to a regular-weight date"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case verifies computed rendered bold and italic styles. The pinned adjacent lowercase reference example has mounted-editor form-value proof, and the same standalone form is normalized through HTML and plain-text paste while neighboring legal placeholder cases remain unchanged.",
+      "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case verifies computed rendered bold and italic styles. The pinned adjacent lowercase reference example has mounted-editor form-value proof, and the same standalone form is normalized through HTML and plain-text paste while neighboring legal placeholder cases remain unchanged. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
@@ -57767,7 +59368,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining active source cases outside these five selected Word and reference scenarios need individual reconciliation under the partial 140-case file inventory; broader adjacent-reference syntax remains outside the exact mapped fixture.",
+        "The full 140-case source inventory is mapped across the seven RichText writer groups; broader adjacent-reference syntax remains outside this exact Word-normalisation slice.",
         "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
       ]
     },
@@ -57788,6 +59389,7 @@
             "should retain Word title and section-heading semantics",
             "should convert a Word heading style without exposing implicit heading bold as an explicit mark",
             "should convert a Word clipboard heading while retaining its explicit bold formatting",
+            "should retain underline without exposing implicit heading bold as an explicit mark",
             "should retain a Word heading identified by its outline level",
             "should infer a Word title from its large font size",
             "should convert an empty bordered Word paragraph into a section divider"
@@ -57795,54 +59397,66 @@
           "caseMappings": [
             {
               "sourceScenario": "should retain Word title and section-heading semantics",
+              "sourceLine": 2186,
               "coreIds": [
-                "Rich text Word heading parity converts an Objective paragraph with a bottom border into a bold section label and divider"
+                "WriteRichTextAreaFieldComponent should retain Word title and section-heading semantics"
               ],
               "status": "mapped",
-              "note": "The registered Core contract directly exercises this pinned source behavior."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should convert a Word heading style without exposing implicit heading bold as an explicit mark",
+              "sourceLine": 2204,
               "coreIds": [
-                "Rich text Word heading parity converts implicit Word heading styles without bold and exposes heading toolbar state"
+                "WriteRichTextAreaFieldComponent should convert a Word heading style without exposing implicit heading bold as an explicit mark"
               ],
               "status": "mapped",
-              "note": "The registered Core contract directly exercises this pinned source behavior."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should convert a Word clipboard heading while retaining its explicit bold formatting",
+              "sourceLine": 2237,
               "coreIds": [
-                "Rich text Word heading parity retains explicit bold formatting on CSS-styled Word headings"
+                "WriteRichTextAreaFieldComponent should convert a Word clipboard heading while retaining its explicit bold formatting"
               ],
               "status": "mapped",
-              "note": "The registered Core contract directly exercises this pinned source behavior."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should retain underline without exposing implicit heading bold as an explicit mark",
+              "sourceLine": 2261,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should retain underline without exposing implicit heading bold as an explicit mark"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should retain a Word heading identified by its outline level",
               "sourceLine": 2302,
               "coreIds": [
-                "Rich text editor migrated behavior maps Word stylesheet headings and list styles while ignoring invalid selectors"
+                "WriteRichTextAreaFieldComponent should retain a Word heading identified by its outline level"
               ],
               "status": "mapped",
-              "note": "The required Core contract now includes the pinned source's h2 outline-level fixture and verifies both the rendered heading and following paragraph."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should infer a Word title from its large font size",
               "sourceLine": 2328,
               "coreIds": [
-                "Rich text editor migrated behavior normalises Word title, large-font and unsupported heading levels to supported headings"
+                "WriteRichTextAreaFieldComponent should infer a Word title from its large font size"
               ],
               "status": "mapped",
-              "note": "The required Core contract now includes the exact pinned 26pt title input and verifies it is normalized as an h1."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             },
             {
               "sourceScenario": "should convert an empty bordered Word paragraph into a section divider",
               "sourceLine": 2334,
               "coreIds": [
-                "Rich text Word heading parity converts an empty bordered Word paragraph into a section divider"
+                "WriteRichTextAreaFieldComponent should convert an empty bordered Word paragraph into a section divider"
               ],
               "status": "mapped",
-              "note": "The required Core component contract runs the exact pinned OBJECTIVE, 1pt bottom-border and nbsp fixture through normalisePastedHtml, retaining one divider and no empty paragraph."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             }
           ]
         }
@@ -57871,13 +59485,41 @@
         {
           "lane": "editorUnit",
           "id": "Rich text Word heading parity converts an empty bordered Word paragraph into a section divider"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain Word title and section-heading semantics"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should convert a Word heading style without exposing implicit heading bold as an explicit mark"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should convert a Word clipboard heading while retaining its explicit bold formatting"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain underline without exposing implicit heading bold as an explicit mark"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should retain a Word heading identified by its outline level"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should infer a Word title from its large font size"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should convert an empty bordered Word paragraph into a section divider"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core uses the real Toolkit-derived editor normalization and form contracts while preserving the pinned source scenarios as the behavior authority.",
+      "rationale": "Core uses the real Toolkit-derived editor normalization and form contracts while preserving the pinned source scenarios as the behavior authority. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
@@ -57890,7 +59532,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The rest of the 140 active rich-text source scenarios remain outside this selected heading/divider slice.",
+        "The other active source cases are mapped in their behavior-specific RichText groups and remain outside this heading/divider slice.",
         "Cross-browser clipboard behavior and consuming-application document rendering remain separate acceptance evidence."
       ]
     },
@@ -57908,25 +59550,57 @@
             "skipped": 0
           },
           "scenarios": [
+            "should normalise empty rich-text structures to an empty string",
+            "should emit non-breaking spaces for blank paragraphs so Docmosis retains carriage returns",
             "should keep an empty rich-text paragraph editable",
-            "should preserve repeated empty Word paragraphs"
+            "should preserve repeated empty Word paragraphs",
+            "should preserve repeated empty paragraphs entered in the editor"
           ],
           "caseMappings": [
             {
+              "sourceScenario": "should normalise empty rich-text structures to an empty string",
+              "sourceLine": 202,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should normalise empty rich-text structures to an empty string"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should emit non-breaking spaces for blank paragraphs so Docmosis retains carriage returns",
+              "sourceLine": 209,
+              "coreIds": [
+                "Rich text migration contract preserves intentional blank paragraphs in the saved form value"
+              ],
+              "status": "mapped",
+              "note": "The Core contract uses the source four-paragraph fixture and asserts the exact two serialized non-breaking-space paragraphs."
+            },
+            {
               "sourceScenario": "should keep an empty rich-text paragraph editable",
+              "sourceLine": 218,
               "coreIds": [
                 "Rich text empty paragraph parity keeps an empty rich-text paragraph editable"
               ],
               "status": "mapped",
-              "note": "The registered Core contract directly exercises this pinned source behavior."
+              "note": "The Core contract inserts text into an initially empty editable paragraph and verifies the saved control value."
             },
             {
               "sourceScenario": "should preserve repeated empty Word paragraphs",
+              "sourceLine": 2347,
               "coreIds": [
-                "Rich text Word empty paragraph parity preserves repeated empty paragraphs from pasted Word content"
+                "WriteRichTextAreaFieldComponent should preserve repeated empty Word paragraphs"
               ],
               "status": "mapped",
-              "note": "Core normalizes the pinned Word-style nbsp/zero-width paragraph sequence and asserts three blank paragraphs remain in order between surrounding text."
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
+            },
+            {
+              "sourceScenario": "should preserve repeated empty paragraphs entered in the editor",
+              "sourceLine": 2363,
+              "coreIds": [
+                "WriteRichTextAreaFieldComponent should preserve repeated empty paragraphs entered in the editor"
+              ],
+              "status": "mapped",
+              "note": "The exact-title Core required contract preserves this source case as a Core/Vitest-adapted observable behavior test."
             }
           ]
         }
@@ -57939,13 +59613,29 @@
         {
           "lane": "editorUnit",
           "id": "Rich text Word empty paragraph parity preserves repeated empty paragraphs from pasted Word content"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should normalise empty rich-text structures to an empty string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract preserves intentional blank paragraphs in the saved form value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should preserve repeated empty Word paragraphs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WriteRichTextAreaFieldComponent should preserve repeated empty paragraphs entered in the editor"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core uses the real Toolkit-derived editor normalization and form contracts while preserving the pinned source scenarios as the behavior authority.",
+      "rationale": "Core uses the real Toolkit-derived editor normalization and form contracts while preserving the pinned source scenarios as the behavior authority. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
@@ -57958,7 +59648,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "This maps two of 140 active pinned RichText source cases; the remaining source scenarios require individual reconciliation."
+        "This group maps five of 140 active pinned RichText source cases; the other cases are mapped in their behavior-specific RichText groups."
       ]
     },
     {
@@ -62278,6 +63968,62 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Only the two current special-tab source cases are mapped here; the remaining source cases keep their existing dispositions. Consumer integration and human acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-full-access-host-control-visibility",
+      "family": "toolkit",
+      "contract": "The full-access viewer hides both Print and the event selector when the host disables those controls.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+          "runner": "Toolkit master Jasmine/Karma at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45",
+          "caseInventory": {
+            "active": 83,
+            "skipped": 9
+          },
+          "scenarios": [
+            "should not display print and event selector if disabled via inputs"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should not display print and event selector if disabled via inputs",
+              "sourceLine": 3468,
+              "coreIds": [
+                "Full-access case viewer rendered contracts hides print and event controls when the host disables both inputs"
+              ],
+              "status": "mapped",
+              "note": "The pinned source sets both host inputs false and verifies neither child control renders. The mounted Core contract supplies both false inputs and asserts the same rendered absence; re-enable transitions are not claimed."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts hides print and event controls when the host disables both inputs"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The shared Core viewer contract directly mounts CaseFullAccessViewComponent and proves both host disable inputs suppress their rendered controls.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts#L3468-L3481",
+        "tests/editor/full-access-view.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit case-viewer capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps one active source scenario; the entire 83-case source spec remains only partially crosswalked. Consumer integration and human acceptance remain separate."
       ]
     },
     {
