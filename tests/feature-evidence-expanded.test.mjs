@@ -2628,6 +2628,27 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   assert.deepEqual([...referencedTestFiles].sort(), expectedFiles);
 });
 
+test('Translation null Yes/No source input maps to the Core source TypeError contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts';
+  const sourceHash = 'eb4c748ba033a236f4816e2f8a0f4d53693228eb210dc3d93960dddb509043b4';
+  const sourceScenario = 'rejects null outside the string-only Yes/No input contract';
+  const coreId = 'RpxTranslationService Null/Undefined handling rejects null Yes/No input with the source TypeError contract';
+  const group = ledger.groups.find(item => item.id === 'translation-service-source-case-crosswalk');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  const sourceCase = source?.caseMappings.find(item => item.sourceScenario === sourceScenario);
+  const inventoryRecord = ledger.sources.translation.testFiles.find(item => item.path === sourcePath);
+  const translationFeature = mapping.features.find(item => item.feature === 'Translation');
+
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(inventoryRecord?.caseInventory, { active: 26, skipped: 0 });
+  assert.deepEqual([sourceCase?.sourceLine, sourceCase?.coreId, sourceCase?.status], [230, coreId, 'mapped']);
+  assert.equal(inventory.i18nUnit.required.filter(item => item === coreId).length, 1);
+  assert.equal(translationFeature?.contracts.i18nUnit.filter(item => item === coreId).length, 1);
+  assert.match(inventoryRecord?.rationale ?? '', /all 26 pinned Translation service cases map.*including the source TypeError behavior/i);
+  assert.doesNotMatch(inventoryRecord?.rationale ?? '', /null Yes\/No input remains owner-gated/i);
+});
+
 test('Translation helper and request crosswalks keep late-subscriber evidence separate', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const helperPath = 'projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts';
