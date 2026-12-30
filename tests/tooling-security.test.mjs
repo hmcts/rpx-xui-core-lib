@@ -26,6 +26,12 @@ const reviewedToolingVersions = Object.freeze({
   minimatch: new Map([
     ['11.0.30', '11.0.30'],
   ]),
+  glob: new Map([
+    ['15.0.5', '15.0.5'],
+  ]),
+  'js-yaml': new Map([
+    ['npm:js-yaml@3.15.3', '3.15.3'],
+  ]),
 });
 
 function reviewedToolingVersion(name, resolution) {
@@ -44,11 +50,15 @@ test('only explicitly reviewed exact versions are accepted for tooling overrides
   assert.equal(reviewedToolingVersion('tar', 'npm:tar@8.2.2'), '8.2.2');
   assert.equal(reviewedToolingVersion('tar', 'npm:tar@8.2.3'), '8.2.3');
   assert.equal(reviewedToolingVersion('minimatch', '11.0.30'), '11.0.30');
+  assert.equal(reviewedToolingVersion('glob', '15.0.5'), '15.0.5');
+  assert.equal(reviewedToolingVersion('js-yaml', 'npm:js-yaml@3.15.3'), '3.15.3');
   assert.throws(() => reviewedToolingVersion('tar', 'npm:tar@8.2.0'), /Only reviewed exact tar resolutions/);
   assert.throws(() => reviewedToolingVersion('minimatch', '11.0.22'), /Only reviewed exact minimatch resolutions/);
   assert.throws(() => reviewedToolingVersion('tar', 'npm:tar@8.2.4'), /Only reviewed exact tar resolutions/);
   assert.throws(() => reviewedToolingVersion('minimatch', '11.0.28'), /Only reviewed exact minimatch resolutions/);
   assert.throws(() => reviewedToolingVersion('minimatch', '11.0.29'), /Only reviewed exact minimatch resolutions/);
+  assert.throws(() => reviewedToolingVersion('glob', '14.0.9'), /Only reviewed exact glob resolutions/);
+  assert.throws(() => reviewedToolingVersion('js-yaml', 'npm:js-yaml@3.15.2'), /Only reviewed exact js-yaml resolutions/);
   assert.throws(() => reviewedToolingVersion('minimatch', '11.0'), /Only reviewed exact minimatch resolutions/);
 });
 
@@ -58,6 +68,10 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   const minimatchVersion = reviewedToolingVersion(
     'minimatch',
     manifest.resolutions['eslint@npm:10.17.0/minimatch'],
+  );
+  const jsYamlVersion = reviewedToolingVersion(
+    'js-yaml',
+    manifest.resolutions['@istanbuljs/load-nyc-config@npm:1.1.0/js-yaml'],
   );
   assert.equal(manifest.devDependencies.eslint, '10.17.0');
   assert.equal(manifest.devDependencies['typescript-eslint'], '8.77.0');
@@ -77,14 +91,15 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     '@typescript-eslint/typescript-estree@npm:8.77.0/minimatch': minimatchVersion,
     'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.2',
     '@hmcts/media-viewer@npm:4.2.50-upgrade-angular-22.0': 'patch:@hmcts/media-viewer@npm%3A4.2.50-upgrade-angular-22.0#~/.yarn/patches/hmcts-media-viewer-4.2.50-angular22-pdf-worker.patch',
-    'glob@npm:^7.1.3': '14.0.9',
-    'glob@npm:^7.1.4': '14.0.9',
-    'glob@npm:^7.2.3': '14.0.9',
-    'glob@npm:14.0.9/minimatch': minimatchVersion,
-    '@jest/reporters@npm:30.5.2/glob': '14.0.9',
-    'jest-config@npm:30.5.2/glob': '14.0.9',
-    'jest-runtime@npm:30.5.2/glob': '14.0.9',
-    'test-exclude@npm:7.0.2/glob': '14.0.9',
+    '@istanbuljs/load-nyc-config@npm:1.1.0/js-yaml': 'npm:js-yaml@3.15.3',
+    'glob@npm:^7.1.3': '15.0.5',
+    'glob@npm:^7.1.4': '15.0.5',
+    'glob@npm:^7.2.3': '15.0.5',
+    'glob@npm:15.0.5/minimatch': minimatchVersion,
+    '@jest/reporters@npm:30.5.2/glob': '15.0.5',
+    'jest-config@npm:30.5.2/glob': '15.0.5',
+    'jest-runtime@npm:30.5.2/glob': '15.0.5',
+    'test-exclude@npm:7.0.2/glob': '15.0.5',
     'test-exclude@npm:7.0.2/minimatch': minimatchVersion,
     'jest-config@npm:30.5.2/deepmerge': 'npm:@shivammathur/deepmerge@4.3.2',
     'exceljs@npm:4.4.0/uuid': '11.1.1',
@@ -142,9 +157,13 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.equal(require('katex/package.json').version, '0.19.4');
   assert.equal(manifest.devDependencies['marked-katex-extension'], '5.1.13');
   assert.equal(require('tar/package.json').version, tarVersion);
-  assert.equal(createRequire(nodeWorkspace.resolve('jest-config'))('glob/package.json').version, '14.0.9');
+  assert.equal(
+    createRequire(nodeWorkspace.resolve('@istanbuljs/load-nyc-config/package.json'))('js-yaml/package.json').version,
+    jsYamlVersion,
+  );
+  assert.equal(createRequire(nodeWorkspace.resolve('jest-config'))('glob/package.json').version, '15.0.5');
   for (const parent of ['@jest/reporters', 'jest-config', 'jest-runtime', 'test-exclude']) {
-    assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '14.0.9');
+    assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '15.0.5');
   }
   assert.equal(createRequire(nodeWorkspace.resolve('test-exclude'))('minimatch/package.json').version, minimatchVersion);
   const patchedMerge = createRequire(nodeWorkspace.resolve('jest-config'))('deepmerge/package.json');
@@ -155,7 +174,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     createRequire(createRequire(require.resolve('zip-stream/package.json')).resolve('archiver-utils/package.json')),
   ];
   for (const parent of legacyGlobConsumers) {
-    assert.equal(parent('glob/package.json').version, '14.0.9');
+    assert.equal(parent('glob/package.json').version, '15.0.5');
     assert.equal(parent('minimatch/package.json').version, minimatchVersion);
   }
 });
