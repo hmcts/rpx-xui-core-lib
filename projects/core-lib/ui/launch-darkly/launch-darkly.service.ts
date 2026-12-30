@@ -64,7 +64,10 @@ export class LaunchDarklyService implements FeatureToggleService, OnDestroy {
     this.identityActive = false;
     this.identityInFlight = false;
     this.resetFeatureValues();
-    if (this.client) this.closeClient(this.client);
+    const previousClient = this.client;
+    this.client = undefined;
+    this.clientId = undefined;
+    if (previousClient) this.closeClient(previousClient);
 
     const client = this.createClient(clientId, context, { useReport: true });
     this.client = client;
