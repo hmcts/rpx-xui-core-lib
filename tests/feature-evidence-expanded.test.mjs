@@ -63,6 +63,29 @@ test('unknown contract fails closed', () => { const m = copy(mapping); Object.va
 test('a newly required contract fails closed until reviewed', () => { const value = copy(inventory); value.unit.required.push('new contract'); assert.throws(() => validateMapping(value, mapping), /Missing/); });
 test('unavailable evidence makes no passing or coverage claim', () => { const html = renderMatrix('unavailable', mapping, {}, inventory); assert.match(html, /not coverage or a complete feature inventory/); assert.match(html, /unclassified/); assert.match(html, /unavailable|incomplete/i); assert.doesNotMatch(html, /required cases passed/); });
 
+test('CommonLib demo shell and Lighthouse suites remain supporting evidence outside Core parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const common = ledger.sources.common.testFiles;
+  const shell = common.find(item => item.path === 'e2e/accessibility/accessibility-shell.spec.ts');
+  const lighthouse = common.find(item => item.path === 'e2e/accessibility/lighthouse.spec.ts');
+  const groupedPaths = new Set(ledger.groups.flatMap(group => (group.legacy ?? []).map(item => item.path)));
+
+  assert.deepEqual([shell?.disposition, shell?.sourceSpecSha256, shell?.caseInventory], [
+    'supporting',
+    '809f22cc93f6a4ea2c8ac6ae9f38f4bfe977d519bc1952e6844dfd0e1d234aa6',
+    { active: 37, skipped: 0 }
+  ]);
+  assert.deepEqual([lighthouse?.disposition, lighthouse?.sourceSpecSha256, lighthouse?.caseInventory], [
+    'supporting',
+    'ef85dbba9d86b5fb2b34366b0c9f70c44a3ba820381233eb1d57c5b24c01cd11',
+    { active: 2, skipped: 0 }
+  ]);
+  assert.match(shell?.rationale ?? '', /consumer demo shell.*excluded from Core parity counts/);
+  assert.match(lighthouse?.rationale ?? '', /accessibility assurance owners.*excluded from Core library parity counts/);
+  assert.equal(groupedPaths.has(shell.path), false);
+  assert.equal(groupedPaths.has(lighthouse.path), false);
+});
+
 test('Toolkit current-master caseworker source maps all ten active scenarios', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service.spec.ts';
@@ -7116,7 +7139,7 @@ test('Toolkit FullAccessView keeps its historical inventory separate from two cu
       JSON.stringify([typeof id === 'string' ? 'editorUnit' : 'editorDrivers', id]))).sort());
 });
 
-test('Toolkit FullAccess host-control visibility maps the exact current source case', () => {
+test('Toolkit FullAccess host-control visibility records skipped source and additive Core coverage', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts';
   const source = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc')
@@ -7130,8 +7153,11 @@ test('Toolkit FullAccess host-control visibility maps the exact current source c
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition],
     ['9694a63ae74f64c24f81df7c50f131d96a67f90181dc34eb1cd7926bf52ffc45', { active: 83, skipped: 9 }, 'partial']);
   assert.deepEqual(mapped?.caseMappings.map(({ sourceScenario, sourceLine, status, coreIds }) => [sourceScenario, sourceLine, status, coreIds]), [
-    ['should not display print and event selector if disabled via inputs', 3468, 'mapped', [contractId]]
+    ['should not display print and event selector if disabled via inputs', 3468, 'skipped', []]
   ]);
+  assert.match(mapped?.caseMappings[0]?.note ?? '', /inside xdescribe and excluded from active parity counts/);
+  assert.match(group?.rationale ?? '', /additive Core coverage.*inside xdescribe.*not claimed as active-source parity/);
+  assert.match(group?.gaps?.[0] ?? '', /source scenario is skipped.*Core host-control assertion is additive coverage/);
   assert.deepEqual(group?.core, [{ lane: 'editorUnit', id: contractId }]);
   assert.ok(contracts.editorUnit.required.includes(contractId));
   assert.ok(required.includes(contractId));

@@ -22,13 +22,13 @@
       "testFiles": [
         {
           "path": "e2e/accessibility/accessibility-shell.spec.ts",
-          "disposition": "unassessed",
+          "disposition": "supporting",
           "sourceSpecSha256": "809f22cc93f6a4ea2c8ac6ae9f38f4bfe977d519bc1952e6844dfd0e1d234aa6",
           "caseInventory": {
             "active": 37,
             "skipped": 0
           },
-          "rationale": "One parameterized declaration exercises 37 CommonLib demo route and query variants. The demo AppShellComponent owns the skip link and the route templates own the focusable main target. Each scenario asserts route readiness, native Tab and Enter focus, and full-page Axe plus WAVE-like and screen-reader-like heuristics. Core has no equivalent demo shell focus contract or matching route audit. Consuming app shell and accessibility owners retain acceptance."
+          "rationale": "This parameterized suite exercises 37 CommonLib demo route and query variants. The demo AppShellComponent owns the skip link and route templates own the focusable main target; it also uses demo-only accessibility heuristics. These are consumer demo shell and route contracts, not reusable Core library behavior, so the cases are supporting evidence and excluded from Core parity counts."
         },
         {
           "path": "e2e/accessibility/demo.spec.ts",
@@ -47,13 +47,13 @@
         },
         {
           "path": "e2e/accessibility/lighthouse.spec.ts",
-          "disposition": "unassessed",
+          "disposition": "supporting",
           "sourceSpecSha256": "ef85dbba9d86b5fb2b34366b0c9f70c44a3ba820381233eb1d57c5b24c01cd11",
           "caseInventory": {
             "active": 2,
             "skipped": 0
           },
-          "rationale": "One parameterized declaration audits the CommonLib demo home and filter pages using the separate Lighthouse CDP runner. It requires route-specific readiness, an accessibility score of at least 90, no failed non-manual audit and native reporting evidence. Core gallery Axe tests cover a different engine and scope. Lighthouse replay and any consuming-app thresholds remain with the accessibility assurance owner."
+          "rationale": "This parameterized declaration audits the CommonLib demo home and filter pages using a separate Lighthouse CDP runner and demo threshold. Core gallery Axe tests cover a different engine and scope. Lighthouse replay and consuming-app thresholds belong to accessibility assurance owners; these cases are supporting evidence and excluded from Core library parity counts."
         },
         {
           "path": "e2e/accessibility/remaining-states.spec.ts",
@@ -63990,11 +63990,9 @@
             {
               "sourceScenario": "should not display print and event selector if disabled via inputs",
               "sourceLine": 3468,
-              "coreIds": [
-                "Full-access case viewer rendered contracts hides print and event controls when the host disables both inputs"
-              ],
-              "status": "mapped",
-              "note": "The pinned source sets both host inputs false and verifies neither child control renders. The mounted Core contract supplies both false inputs and asserts the same rendered absence; re-enable transitions are not claimed."
+              "coreIds": [],
+              "status": "skipped",
+              "note": "This exact Toolkit source scenario is inside xdescribe and excluded from active parity counts. The Core contract is additive coverage, not mapped active-source parity."
             }
           ]
         }
@@ -64009,7 +64007,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The shared Core viewer contract directly mounts CaseFullAccessViewComponent and proves both host disable inputs suppress their rendered controls.",
+      "rationale": "The shared Core viewer contract directly mounts CaseFullAccessViewComponent and proves both host disable inputs suppress their rendered controls as additive Core coverage. The pinned Toolkit scenario is inside xdescribe, so it is skipped source evidence and is not claimed as active-source parity; reuse describes the reusable Core viewer surface.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts#L3468-L3481",
         "tests/editor/full-access-view.spec.ts",
@@ -64023,7 +64021,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "This maps one active source scenario; the entire 83-case source spec remains only partially crosswalked. Consumer integration and human acceptance remain separate."
+        "The pinned Toolkit source scenario is skipped inside xdescribe and is excluded from active parity counts. The Core host-control assertion is additive coverage; the rest of the 83-active-case source spec remains governed by its existing crosswalk. Consumer integration and human acceptance remain separate."
       ]
     },
     {
