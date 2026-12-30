@@ -283,7 +283,7 @@ describe('Search result table accessibility', () => {
   it('names case selection and disables ineligible rows', async () => {
     const [fixture] = await createTables();
     const table = page.elementLocator(fixture.nativeElement);
-    expect(table.getByRole('checkbox', { name: 'Select all cases in this list', exact: true }).elements()).toHaveLength(1);
+    expect(table.getByRole('checkbox', { name: 'Select all cases', exact: true }).elements()).toHaveLength(1);
     expect(table.getByRole('checkbox', { name: 'Select case ' + shareable }).elements()).toHaveLength(1);
     expect((table.getByRole('checkbox', { name: 'Select case ' + locked }).element() as HTMLInputElement).disabled).toBe(true);
   });

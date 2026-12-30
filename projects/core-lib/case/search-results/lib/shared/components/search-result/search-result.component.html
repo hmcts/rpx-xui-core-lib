@@ -28,7 +28,7 @@
     <tr scope="row">
       <td *ngIf="selectionEnabled" class="govuk-table__checkbox">
         <div class="govuk-checkboxes__item">
-          <input class="govuk-checkboxes__input" [id]="tableId + '-select-all'" [attr.aria-label]="'Select all cases in this list' | rpxTranslate" name="select-all" type="checkbox" (change)="selectAll()" [checked]="allOnPageSelected()" [disabled]="!canAnyBeShared()" />
+          <input class="govuk-checkboxes__input" [id]="tableId + '-select-all'" [attr.aria-label]="'Select all cases' | rpxTranslate" name="select-all" type="checkbox" (change)="selectAll()" [checked]="allOnPageSelected()" [disabled]="!canAnyBeShared()" />
           <label class="govuk-label govuk-checkboxes__label" [for]="tableId + '-select-all'">
           </label>
         </div>
