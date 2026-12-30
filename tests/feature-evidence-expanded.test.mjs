@@ -2653,6 +2653,10 @@ test('Translation helper and request crosswalks keep late-subscriber evidence se
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const helperPath = 'projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts';
   const requestPath = 'projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts';
+  const requestContractPath = new URL('./i18n/lib/rpx-translation.requests.spec.ts', import.meta.url);
+  const overlapContractPath = new URL('./i18n/lib/rpx-translation.overlap.spec.ts', import.meta.url);
+  const requestContractSource = readFileSync(requestContractPath, 'utf8');
+  const overlapContractSource = readFileSync(overlapContractPath, 'utf8');
   const helperInventory = ledger.groups.find(group => group.id === 'translation-placeholder-repeated-and-unknown');
   const helperSource = helperInventory?.legacy.find(source => source.path === helperPath);
   const aggregate = ledger.groups.find(group => group.id === 'translation-native-and-browser-source-crosswalk');
@@ -2697,7 +2701,19 @@ test('Translation helper and request crosswalks keep late-subscriber evidence se
   assert.equal(late?.legacy.some(source => source.path === helperPath), false, 'helper assertions have a single source crosswalk');
   assert.deepEqual(late?.core.map(contract => contract.id), expectedRequestContracts);
   assert.equal(late?.disposition, 'redesign');
-  assert.ok(late?.gaps.some(gap => /alias-specific pending text remains unverified/.test(gap)));
+  assert.deepEqual(late?.gaps, [], 'direct overlap assertions cover the normalized alias pending value');
+  assert.ok(requestContractSource.includes("it('shares an already-dispatched request with a late exact-phrase subscriber'"),
+    'the late exact-phrase subscriber contract remains direct and source-mapped');
+  assert.ok(overlapContractSource.includes("expect(alias.at(-1)).toBe('Notice  of charge [Translation in progress]');"),
+    'the in-flight normalized alias emits the source-compatible pending text');
+  assert.ok(overlapContractSource.includes("expect(alias.at(-1)).toBe(outcome === 'success' ? welshNotice : notice);"),
+    'the in-flight normalized alias receives the translated result or source fallback');
+  assert.ok(overlapContractSource.includes('it(`keeps a queued second batch after an in-flight ${outcome}`, async () => {'),
+    'the normalized alias is covered by the mapped queued-batch success and failure cases');
+  assert.ok(overlapContractSource.includes('expect(requests[1].body).toEqual({ phrases: [hearing] });'),
+    'the distinct queued phrase remains isolated from the shared in-flight request');
+  assert.ok(overlapContractSource.includes('expect(requests.length).toBe(2);'),
+    'the normalized alias shares the original request while the distinct phrase stays queued');
   const requestScenarios = ledger.groups.flatMap(group => group.legacy
     .filter(source => source.path === requestPath)
     .flatMap(source => source.scenarios));
