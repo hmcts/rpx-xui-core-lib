@@ -8719,6 +8719,7 @@
           "DynamicMultiSelect read-field parity omits empty selection",
           "DynamicMultiSelect read-field parity restores formatted list items when list_items is null",
           "DynamicMultiSelect read-field parity restores formatted value when case value is null",
+          "DynamicMultiSelect read-field parity applies an empty formatted fallback and renders no choices when case value is null",
           "DynamicRadioListPipe read parity returns matching list item labels",
           "DynamicRadioListPipe read parity returns empty for unknown code",
           "DynamicRadioListPipe read parity returns empty for undefined",
