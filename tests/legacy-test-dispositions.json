@@ -1374,7 +1374,7 @@
             "active": 26,
             "skipped": 0
           },
-          "rationale": "All 26 pinned source cases have explicit required-Core contract links in translation-service-source-case-crosswalk; 25 behaviorally match and null Yes/No input remains owner-gated."
+          "rationale": "All 26 pinned Translation service cases map to required Core contracts, including the source TypeError behavior for null Yes/No input. The broader Translation package still has separate pending owner and consumer acceptance gates."
         }
       ],
       "sourceOverlays": [
@@ -10993,6 +10993,7 @@
             },
             {
               "sourceScenario": "rejects null outside the string-only Yes/No input contract",
+              "sourceLine": 230,
               "coreId": "RpxTranslationService Null/Undefined handling rejects null Yes/No input with the source TypeError contract",
               "status": "mapped"
             },
