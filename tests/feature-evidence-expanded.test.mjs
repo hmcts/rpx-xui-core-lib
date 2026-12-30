@@ -1592,6 +1592,15 @@ test('Toolkit case viewer access crosswalk pins source inventories and keeps par
       }
     }
   }
+  const specificAccessFailure = group?.legacy.find(item => item.path === expected[1][0])
+    ?.caseMappings.find(item => item.sourceScenario === 'should return error when API call fails');
+  const specificAccessCrosswalk = group?.sourceCaseCrosswalk.find(item =>
+    item.sourceSpec === expected[1][0] && item.sourceScenario === 'should return error when API call fails');
+  assert.equal(specificAccessFailure?.status, 'partial');
+  assert.match(specificAccessFailure?.note ?? '', /500-shaped value through of/);
+  assert.equal(specificAccessCrosswalk?.status, 'partial');
+  assert.match(specificAccessCrosswalk?.note ?? '', /not an exact response-body mapping/);
+  assert.ok(group?.gaps.some(gap => /500-shaped value through of/.test(gap)));
   assert.ok(group.gaps.some(gap => /generic safe alert phrase/.test(gap)));
   assert.ok(group.gaps.some(gap => /active flag stays false/.test(gap)));
   assert.ok(group.gaps.some(gap => /Consumer integration, package adoption, release approval and human acceptance remain open/.test(gap)));
@@ -3167,7 +3176,7 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';
   const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
   const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-writer-unit-parity');
-  assert.equal(record?.disposition, 'mapped');
+  assert.equal(record?.disposition, 'partial');
   assert.equal(group?.legacy[0]?.path, sourcePath);
   assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 66, skipped: 1 });
   assert.equal(group?.core.length, 74);
@@ -3231,7 +3240,7 @@ test('Toolkit current case-flag writer maps the collection update and internal W
   const source = group?.legacy.find(item => item.path === path);
   const records = overlay?.testFiles.filter(item => item.path === path);
   const writer = 'Case flag writer collection contracts ';
-  /** @type {Array<[string, number, 'mapped' | 'partial', ...string[]]>} */
+  /** @type {Array<[string, number, 'mapped' | 'partial' | 'owner-gated-divergence', ...string[]]>} */
   const expected = [
     ['should update flag in collection when updating a case flag', 753, 'mapped',
       writer + 'persists both status reasons from the translation form',
@@ -3239,7 +3248,9 @@ test('Toolkit current case-flag writer maps the collection update and internal W
     ['should set only flagUpdateComment_cy when language is Welsh and only one update is made', 813, 'mapped',
       writer + 'persists a Welsh-only status reason from the update form without replacing English'],
     ['should set flagUpdateComment_cy to null when Welsh reason is blank and language is not Welsh', 847, 'mapped',
-      writer + 'stores a blank Welsh status reason as null when the translation form explicitly clears it']
+      writer + 'stores a blank Welsh status reason as null when the translation form explicitly clears it'],
+    ['should set only flagComment_cy when language is Welsh and only one update is made', 830, 'mapped',
+      writer + 'updates Welsh comments in the chosen nested flag and restores a previous draft edit']
   ];
   const coreOnly = [
     writer + 'never populates the external Welsh status reason with saved internal text',
@@ -3252,6 +3263,9 @@ test('Toolkit current case-flag writer maps the collection update and internal W
     'Flag update dynamic display text switches status reason languages in the open form and validates both ordinary drafts on Next'
   ];
   const inventoryCounts = { active: 69, skipped: 1 };
+  const currentRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  assert.deepEqual([currentRecord?.disposition, currentRecord?.sourceSpecSha256, currentRecord?.caseInventory],
+    ['partial', hash, inventoryCounts]);
   assert.deepEqual(records?.map(item => [item.disposition, item.sourceSpecSha256, item.caseInventory]),
     [['partial', hash, inventoryCounts]]);
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [hash, inventoryCounts]);
@@ -3271,6 +3285,26 @@ test('Toolkit current case-flag writer maps the collection update and internal W
     assert.ok(required.includes(id), id);
     assert.ok(feature?.contracts.editorUnit.includes(id), id);
   }
+});
+
+test('Toolkit current update-flag source records the Welsh status-reason deselection divergence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts';
+  const hash = '188dd8339c93751435fefffe56623f41758d2f26b3eaa28172c08f63b4cbd8f3';
+  const source = ledger.groups.find(item => item.id === 'toolkit-case-flag-update')?.legacy.find(item => item.path === path);
+  const currentRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const coreId = 'Case flag update contracts removes stale Welsh translation fields when translation is no longer requested';
+
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, revision);
+  assert.deepEqual([currentRecord?.disposition, currentRecord?.sourceSpecSha256, currentRecord?.caseInventory],
+    ['partial', hash, { active: 41, skipped: 0 }]);
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
+    ['partial', hash, { active: 41, skipped: 0 }]);
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, ...item.coreIds]), [
+    ['should remove the Welsh status reason when translation is deselected', 568, 'owner-gated-divergence', coreId]
+  ]);
+  assert.ok(inventory.editorUnit.required.includes(coreId));
 });
 
 

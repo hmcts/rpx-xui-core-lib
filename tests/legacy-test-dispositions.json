@@ -3213,7 +3213,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
-          "disposition": "mapped"
+          "disposition": "partial",
+          "rationale": "Current Toolkit master b7d0904 keeps this source spec unchanged from the recorded aa05ad3 overlay. The selected Welsh status-reason deselection case is owner-gated against Core's current preservation behavior; the remaining source cases are not individually enumerated here.",
+          "sourceSpecSha256": "188dd8339c93751435fefffe56623f41758d2f26b3eaa28172c08f63b4cbd8f3",
+          "caseInventory": {
+            "active": 41,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts",
@@ -3280,7 +3286,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
-          "disposition": "mapped"
+          "disposition": "partial",
+          "rationale": "Current Toolkit master b7d0904 matches the recorded source hash. Four selected case-level mappings are enumerated in toolkit-case-flag-current-welsh-status-reason; the remaining active source cases are not individually reconciled and whole-file parity is not claimed.",
+          "sourceSpecSha256": "e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05",
+          "caseInventory": {
+            "active": 69,
+            "skipped": 1
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-link/read-case-link-field.component.spec.ts",
@@ -12460,6 +12472,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
+          "disposition": "partial",
           "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
           "scenarios": [
             "uses the original persisted flag status to determine allowed progressions",
@@ -12468,6 +12481,22 @@
             "requires a reason when changing a Requested flag to Not approved and enforces the 200-character reason limit",
             "forces external updates to Inactive and requires an external status reason",
             "removes translation fields when translation is no longer requested"
+          ],
+          "sourceSpecSha256": "188dd8339c93751435fefffe56623f41758d2f26b3eaa28172c08f63b4cbd8f3",
+          "caseInventory": {
+            "active": 41,
+            "skipped": 0
+          },
+          "caseMappings": [
+            {
+              "sourceScenario": "should remove the Welsh status reason when translation is deselected",
+              "sourceLine": 568,
+              "status": "owner-gated-divergence",
+              "coreIds": [
+                "Case flag update contracts removes stale Welsh translation fields when translation is no longer requested"
+              ],
+              "note": "Toolkit clears the selected flag's persisted flagUpdateComment_cy and removes the Welsh control after deselection. Core's return-from-translation journey preserves the Welsh reason; the related clearing contract does not assert this status-reason behavior. Product-owner decision is required before changing the existing Core preservation behavior."
+            }
           ]
         }
       ],
@@ -12533,7 +12562,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core exercises update validation and parent persistence with real native forms. It intentionally corrects formatted/raw aliasing and English-description loss, preserving status/reason rules, unrelated raw root keys and current Welsh checkbox clearing behavior.",
+      "rationale": "Core exercises update validation and parent persistence with real native forms. It intentionally corrects formatted/raw aliasing and English-description loss. The Toolkit behavior that clears a saved Welsh status reason on deselection differs from Core's preservation behavior and remains owner-gated.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
         "tests/editor/flag-update-contract.spec.ts",
@@ -12550,6 +12579,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Current Welsh checkbox clearing behavior is retained; whether pre-existing Welsh translations should be deleted remains a product-policy question.",
+        "Toolkit clears a persisted Welsh status reason when translation is deselected; Core preserves it in a return-from-translation journey pending product-owner decision.",
         "Native production-sequence tests do not establish real consumer integration or recover historical baselines already overwritten."
       ]
     },
@@ -26550,7 +26580,7 @@
     {
       "id": "toolkit-case-flag-current-welsh-status-reason",
       "family": "toolkit",
-      "contract": "The internal v2.1 case-flag writer persists Welsh and English status reasons from the update and translation forms.",
+      "contract": "The internal v2.1 case-flag writer persists Welsh comments and status reasons without replacing their English values.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
@@ -26563,7 +26593,8 @@
           "scenarios": [
             "should update flag in collection when updating a case flag",
             "should set only flagUpdateComment_cy when language is Welsh and only one update is made",
-            "should set flagUpdateComment_cy to null when Welsh reason is blank and language is not Welsh"
+            "should set flagUpdateComment_cy to null when Welsh reason is blank and language is not Welsh",
+            "should set only flagComment_cy when language is Welsh and only one update is made"
           ],
           "skippedScenarios": [
             "should move the Case Flag field to the next state, and update the validity if it is at the final state (FLAG_SUMMARY)"
@@ -26596,6 +26627,15 @@
                 "Case flag writer collection contracts stores a blank Welsh status reason as null when the translation form explicitly clears it"
               ],
               "note": "An explicitly present blank Welsh translation reason is saved as null while the supplied English reason remains, corresponding to source lines 860–861."
+            },
+            {
+              "sourceScenario": "should set only flagComment_cy when language is Welsh and only one update is made",
+              "sourceLine": 830,
+              "status": "mapped",
+              "coreIds": [
+                "Case flag writer collection contracts updates Welsh comments in the chosen nested flag and restores a previous draft edit"
+              ],
+              "note": "The source preserves the existing English comment and stores the new Welsh comment. Core directly asserts both values while updating the chosen nested flag."
             }
           ]
         }
@@ -26615,6 +26655,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag writer collection contracts updates Welsh comments in the chosen nested flag and restores a previous draft edit"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag writer collection contracts updates the selected Other flag and restores untouched details across both collections"
         }
       ],
@@ -26622,7 +26666,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The source update scenario is mapped across focused Core writer contracts for status-reason persistence and the full collection mutation, restoration and isolation behavior. Other source writer cases remain outside this scenario mapping.",
+      "rationale": "The selected Toolkit cases map to focused Core writer contracts for Welsh comment and status-reason persistence, plus collection mutation, restoration and isolation behavior. Other source writer cases remain outside these scenario mappings.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
         "tests/editor/case-flag-component-coverage-slice.spec.ts",
@@ -26635,7 +26679,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Other current writer source scenarios remain outside the three enumerated case mappings; aggregate file counts are not treated as one-to-one parity.",
+        "Other current writer source scenarios remain outside the four enumerated case mappings; aggregate file counts are not treated as one-to-one parity.",
         "Case-flag reader behavior, real consumer review and capability-owner acceptance remain open."
       ]
     },
@@ -35129,8 +35173,8 @@
               "coreIds": [
                 "Case viewer access request source parity Specific access request keeps the valid reason and renders safe feedback when the API errors"
               ],
-              "status": "mapped",
-              "note": "The Core contract preserves the valid reason and renders sanitized error feedback after the request fails."
+              "status": "partial",
+              "note": "The source emits a 500-shaped value through of(...) and only asserts that an error-summary element exists; it does not exercise an RxJS transport error. Core proves safe rendered feedback for a thrown request error, not this exact response-body path."
             },
             {
               "sourceScenario": "should go back to the page before previous one when the \"Cancel\" link is clicked",
@@ -35380,7 +35424,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The specific-access Toolkit API-failure assertion has no exact Core component-level equivalent; CasesService transport error contracts do not prove component presentation.",
+        "The specific-access Toolkit API-failure fixture emits a 500-shaped value through of(...) rather than an RxJS transport error and only checks that an error-summary element exists. Core proves rendered safe feedback for a thrown request error, so the exact source response-body path remains partial.",
         "Toolkit CaseView error assertions surface raw error text. Core uses a generic safe alert phrase; only no-announcement safety behavior maps.",
         "Toolkit CaseViewer feature-toggle titles use a fixture whose active flag stays false; those assertions do not prove the enabled-flag branch.",
         "Consumer integration, package adoption, release approval and human acceptance remain open."
@@ -35390,7 +35434,8 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-request/case-specific-access-request.component.spec.ts",
           "sourceScenario": "should return error when API call fails",
           "coreId": "Case viewer access request source parity Specific access request keeps the valid reason and renders safe feedback when the API errors",
-          "status": "mapped"
+          "status": "partial",
+          "note": "The source emits a 500-shaped value through of(...) and only asserts error-summary presence; Core's thrown-request safe-feedback contract is related evidence, not an exact response-body mapping."
         }
       ]
     },
