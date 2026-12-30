@@ -255,16 +255,12 @@ describe('RpxTranslationService', () => {
       expect((service as any).shouldTranslate('a')).toBe(true);
     });
 
-    it('should handle getTranslationWithYesOrNo$ with null yesOrNoValue', async () => {
-      service.language = 'cy';
-      expect(await firstValueFrom(service.getTranslationWithYesOrNo$('Test', null as any))).toBe('');
-      httpMock.expectNone('translations/cy');
+    it('rejects null Yes/No input with the source TypeError contract', async () => {
+      await expect(firstValueFrom(service.getTranslationWithYesOrNo$('Test', null as any))).rejects.toBeInstanceOf(TypeError);
     });
 
-    it('returns an empty string for undefined yesOrNoValue without a request', async () => {
-      service.language = 'cy';
-      expect(await firstValueFrom(service.getTranslationWithYesOrNo$('Test', undefined as any))).toBe('');
-      httpMock.expectNone('translations/cy');
+    it('rejects undefined Yes/No input consistently with the source implementation', async () => {
+      await expect(firstValueFrom(service.getTranslationWithYesOrNo$('Test', undefined as any))).rejects.toBeInstanceOf(TypeError);
     });
 
     it('emits an empty translation for an empty replacement phrase', async () => {

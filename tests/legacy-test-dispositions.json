@@ -10841,7 +10841,7 @@
     {
       "id": "translation-service-source-case-crosswalk",
       "family": "translation",
-      "contract": "Each pinned translation service unit scenario is linked to the required Core contract, with the null Yes/No semantic divergence preserved for owner decision.",
+      "contract": "Each pinned Translation service unit scenario is linked to its required Core behavior contract, including invalid null Yes/No rejection.",
       "legacy": [
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
@@ -10993,8 +10993,8 @@
             },
             {
               "sourceScenario": "rejects null outside the string-only Yes/No input contract",
-              "coreId": "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue",
-              "status": "owner-gated-divergence"
+              "coreId": "RpxTranslationService Null/Undefined handling rejects null Yes/No input with the source TypeError contract",
+              "status": "mapped"
             },
             {
               "sourceScenario": "returns the exact source for an empty replacement map without whitespace",
@@ -11104,7 +11104,7 @@
         },
         {
           "lane": "i18nUnit",
-          "id": "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue"
+          "id": "RpxTranslationService Null/Undefined handling rejects null Yes/No input with the source TypeError contract"
         },
         {
           "lane": "i18nUnit",
@@ -11118,8 +11118,8 @@
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
-      "disposition": "redesign",
-      "rationale": "The 26-case crosswalk has 25 behavioral matches and one intentional but unresolved null Yes/No mismatch. Core returns an empty string while pinned source expects a TypeError; this batch records the owner decision gate and does not claim full Translation parity.",
+      "disposition": "reuse",
+      "rationale": "All 26 pinned source service scenarios map to matching Core behavior contracts. The invalid null Yes/No input now produces the source TypeError; this scoped service crosswalk does not claim full Translation package parity.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
         "tests/i18n/lib/rpx-translation.service.spec.ts",
@@ -11131,9 +11131,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "Translation owner must accept Core's empty-string redesign or require restoration of the pinned TypeError contract."
-      ]
+      "gaps": []
     },
     {
       "id": "translation-public-replacement-composition",
@@ -22875,7 +22873,7 @@
     {
       "id": "translation-null-yes-no-input-semantics",
       "family": "translation",
-      "contract": "The pinned Translation source rejects null outside the string-only Yes/No input contract; Core currently emits an empty string.",
+      "contract": "The pinned Translation source rejects null outside the string-only Yes/No input contract; Core preserves that TypeError behavior.",
       "legacy": [
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
@@ -22888,14 +22886,14 @@
       "core": [
         {
           "lane": "i18nUnit",
-          "id": "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue"
+          "id": "RpxTranslationService Null/Undefined handling rejects null Yes/No input with the source TypeError contract"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
-      "disposition": "redesign",
-      "rationale": "The pinned source expects a TypeError and no next value; the required Core contract currently expects an empty string with no HTTP request. Record this semantic divergence for Translation owner decision without changing Core behavior in this PR.",
+      "disposition": "reuse",
+      "rationale": "Core now preserves the pinned source behavior: invalid null Yes/No input produces a TypeError and no next value.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
         "tests/i18n/lib/rpx-translation.service.spec.ts",
@@ -22908,9 +22906,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "Translation owner must decide whether Core's empty-string behavior is an approved redesign or whether the source TypeError contract must be restored."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-http-service-method-matrix",

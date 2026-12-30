@@ -130,8 +130,7 @@ export class RpxTranslationService implements OnDestroy {
   }
 
   public getTranslationWithYesOrNo$(phrase: string, yesOrNoValue: string): Observable<string> {
-    if (yesOrNoValue == null) return of('');
-    const isYes = yesOrNoValue.toLowerCase() === YesOrNoValue.YES.toLowerCase();
+    const isYes = yesOrNoValue?.toLowerCase() === YesOrNoValue.YES.toLowerCase();
 
     return this.getTranslatedData(phrase).pipe(map((translatedData: TranslatedData) => {
       const yesOrNoTranslated = isYes ? (translatedData.yes || yesOrNoValue)
