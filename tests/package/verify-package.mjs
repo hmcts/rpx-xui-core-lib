@@ -422,6 +422,11 @@ try {
     await run('node-public-consumer-auth-session-smoke', ['node-public-consumer-smoke.cjs'], nodeOnlyConsumer, 0, 30_000);
   });
 
+  await check('package.node-oidc-callback-refresh-smoke', async () => {
+    await cp(join(root, 'tests/package/node-oidc-callback-refresh-consumer.cjs'), join(nodeOnlyConsumer, 'node-oidc-callback-refresh-consumer.cjs'));
+    await run('node-oidc-callback-refresh-smoke', ['node-oidc-callback-refresh-consumer.cjs'], nodeOnlyConsumer, 0, 30_000);
+  });
+
   await check('package.node-redis-protocol-session-smoke', async () => {
     await cp(join(root, 'tests/package/redis-protocol-fixture.cjs'), join(nodeOnlyConsumer, 'redis-protocol-fixture.cjs'));
     await cp(join(root, 'tests/package/node-redis-protocol-consumer.cjs'), join(nodeOnlyConsumer, 'node-redis-protocol-consumer.cjs'));
