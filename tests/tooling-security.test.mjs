@@ -25,6 +25,7 @@ const reviewedToolingVersions = Object.freeze({
   ]),
   minimatch: new Map([
     ['11.0.28', '11.0.28'],
+    ['11.0.30', '11.0.30'],
   ]),
 });
 
@@ -44,6 +45,7 @@ test('only explicitly reviewed exact versions are accepted for tooling overrides
   assert.equal(reviewedToolingVersion('tar', 'npm:tar@8.2.2'), '8.2.2');
   assert.equal(reviewedToolingVersion('tar', 'npm:tar@8.2.3'), '8.2.3');
   assert.equal(reviewedToolingVersion('minimatch', '11.0.28'), '11.0.28');
+  assert.equal(reviewedToolingVersion('minimatch', '11.0.30'), '11.0.30');
   assert.throws(() => reviewedToolingVersion('tar', 'npm:tar@8.2.0'), /Only reviewed exact tar resolutions/);
   assert.throws(() => reviewedToolingVersion('minimatch', '11.0.22'), /Only reviewed exact minimatch resolutions/);
   assert.throws(() => reviewedToolingVersion('tar', 'npm:tar@8.2.4'), /Only reviewed exact tar resolutions/);
@@ -109,7 +111,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.equal(require('@angular/cli/package.json').version, '22.3.2');
   assert.equal(require('ng-packagr/package.json').version, '22.3.0');
   assert.equal(require('ngx-markdown/package.json').version, '22.1.1');
-  assert.equal(require('marked/package.json').version, '18.4.4');
+  assert.equal(require('marked/package.json').version, '18.4.5');
   for (const parent of [angularBuild, cli]) assert.equal(parent('semver/package.json').version, '7.8.6');
   for (const parent of [eslint, configArray, estree]) assert.equal(parent('minimatch/package.json').version, minimatchVersion);
   const htmlParser = createRequire(require.resolve('node-html-parser'));
