@@ -8,59 +8,177 @@ import { RouterModule } from '@angular/router';
 import { NgxPaginationModule, PaginatePipe } from 'ngx-pagination';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { windowProvider, windowToken } from '@hmcts/rpx-xui-core-lib/browser/window';
-import { AccessibilityModule } from '@hmcts/rpx-xui-core-lib/ui/accessibility';
-import { CheckboxListModule } from '@hmcts/rpx-xui-core-lib/ui/checkbox-list';
-import { ContactDetailsModule } from '@hmcts/rpx-xui-core-lib/ui/contact-details';
-import { CookieBannerModule } from '@hmcts/rpx-xui-core-lib/ui/cookie-banner';
-import { DueDateModule } from '@hmcts/rpx-xui-core-lib/ui/due-date';
-import { PageWrapperModule } from '@hmcts/rpx-xui-core-lib/ui/page-wrapper';
-import { FeatureToggleModule } from '@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive';
-import { LetModule } from '@hmcts/rpx-xui-core-lib/ui/let';
-import { SessionDialogModule } from '@hmcts/rpx-xui-core-lib/ui/session-dialog';
-import { UserListModule } from '@hmcts/rpx-xui-core-lib/ui/user-list';
-import { UserDetailsModule } from '@hmcts/rpx-xui-core-lib/ui/user-details';
-import { InvitationModule } from '@hmcts/rpx-xui-core-lib/ui/invitation';
-import { ShareCaseModule } from '@hmcts/rpx-xui-core-lib/case/share-case';
-import { SelectedCaseModule } from '@hmcts/rpx-xui-core-lib/case/selected-case';
-import { TabsModule } from '@hmcts/rpx-xui-core-lib/ui/tabs';
+import { AccessibilityComponent, AccessibilityModule } from '@hmcts/rpx-xui-core-lib/ui/accessibility';
+import { CheckboxListComponent, CheckboxListModule } from '@hmcts/rpx-xui-core-lib/ui/checkbox-list';
+import { ContactDetailsComponent, ContactDetailsModule } from '@hmcts/rpx-xui-core-lib/ui/contact-details';
+import { CookieBannerComponent, CookieBannerModule } from '@hmcts/rpx-xui-core-lib/ui/cookie-banner';
+import { DueDateComponent, DueDateModule } from '@hmcts/rpx-xui-core-lib/ui/due-date';
+import { ExuiPageWrapperComponent, PageWrapperModule } from '@hmcts/rpx-xui-core-lib/ui/page-wrapper';
+import { FeatureToggleDirective, FeatureToggleModule } from '@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive';
+import { LetDirective, LetModule } from '@hmcts/rpx-xui-core-lib/ui/let';
+import { SafeHtmlDirective, SafeHtmlModule } from '@hmcts/rpx-xui-core-lib/ui/safe-html';
+import { HmctsSessionDialogComponent, SessionDialogModule } from '@hmcts/rpx-xui-core-lib/ui/session-dialog';
+import { UserListComponent, UserListModule } from '@hmcts/rpx-xui-core-lib/ui/user-list';
+import { UserDetailsComponent, UserDetailsModule } from '@hmcts/rpx-xui-core-lib/ui/user-details';
+import {
+  InviteUserFormComponent,
+  InviteUserPermissionComponent,
+  InvitationModule
+} from '@hmcts/rpx-xui-core-lib/ui/invitation';
+import {
+  ShareCaseComponent,
+  ShareCaseConfirmComponent,
+  ShareCaseModule,
+  UserSelectComponent
+} from '@hmcts/rpx-xui-core-lib/case/share-case';
+import {
+  SelectedCaseComponent,
+  SelectedCaseConfirmComponent,
+  SelectedCaseListComponent,
+  SelectedCaseModule
+} from '@hmcts/rpx-xui-core-lib/case/selected-case';
+import { TabComponent, TabsModule } from '@hmcts/rpx-xui-core-lib/ui/tabs';
 import { CapitalizeModule } from '@hmcts/rpx-xui-core-lib/ui/capitalize';
-import { ServiceMessagesModule } from '@hmcts/rpx-xui-core-lib/ui/service-messages';
-import { LoadingSpinnerModule } from '@hmcts/rpx-xui-core-lib/ui/loading-spinner';
-import { GenericFilterModule } from '@hmcts/rpx-xui-core-lib/ui/generic-filter';
-import { FindPersonModule } from '@hmcts/rpx-xui-core-lib/ui/find-person';
-import { SearchJudicialsModule } from '@hmcts/rpx-xui-core-lib/ui/search-judicials';
-import { FindLocationModule } from '@hmcts/rpx-xui-core-lib/ui/find-location';
-import { FindTaskNameModule } from '@hmcts/rpx-xui-core-lib/ui/find-task-name';
-import { SearchLocationModule } from '@hmcts/rpx-xui-core-lib/ui/search-location';
-import { FindServiceModule } from '@hmcts/rpx-xui-core-lib/ui/find-service';
-import { SearchServiceModule } from '@hmcts/rpx-xui-core-lib/ui/search-service';
-import { FindWorkTypeModule } from '@hmcts/rpx-xui-core-lib/ui/find-work-type';
-import { SearchWorkTypeModule } from '@hmcts/rpx-xui-core-lib/ui/search-work-type';
-import { SearchVenueModule } from '@hmcts/rpx-xui-core-lib/ui/search-venue';
-import { PaginationModule } from '@hmcts/rpx-xui-core-lib/ui/pagination';
-import { WriteAddressModule } from '@hmcts/rpx-xui-core-lib/ui/address';
-import { GovInputModule } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
-import { GovCheckboxModule } from '@hmcts/rpx-xui-core-lib/ui/gov-checkbox';
-import { FormGroupModule } from '@hmcts/rpx-xui-core-lib/ui/form-group';
-import { GovCheckboxesModule } from '@hmcts/rpx-xui-core-lib/ui/gov-checkboxes';
-import { GovDateModule } from '@hmcts/rpx-xui-core-lib/ui/gov-date';
-import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload';
+import {
+  ServiceMessageComponent,
+  ServiceMessagesComponent,
+  ServiceMessagesModule
+} from '@hmcts/rpx-xui-core-lib/ui/service-messages';
+import { LoadingSpinnerComponent, LoadingSpinnerModule } from '@hmcts/rpx-xui-core-lib/ui/loading-spinner';
+import { GenericFilterComponent, GenericFilterModule } from '@hmcts/rpx-xui-core-lib/ui/generic-filter';
+import { FindPersonComponent, FindPersonModule } from '@hmcts/rpx-xui-core-lib/ui/find-person';
+import { SearchJudicialsComponent, SearchJudicialsModule } from '@hmcts/rpx-xui-core-lib/ui/search-judicials';
+import { FindLocationComponent, FindLocationModule } from '@hmcts/rpx-xui-core-lib/ui/find-location';
+import { FindTaskNameComponent, FindTaskNameModule } from '@hmcts/rpx-xui-core-lib/ui/find-task-name';
+import { SearchLocationComponent, SearchLocationModule } from '@hmcts/rpx-xui-core-lib/ui/search-location';
+import { FindServiceComponent, FindServiceModule } from '@hmcts/rpx-xui-core-lib/ui/find-service';
+import { SearchServiceComponent, SearchServiceModule } from '@hmcts/rpx-xui-core-lib/ui/search-service';
+import { FindWorkTypeComponent, FindWorkTypeModule } from '@hmcts/rpx-xui-core-lib/ui/find-work-type';
+import { SearchWorkTypeComponent, SearchWorkTypeModule } from '@hmcts/rpx-xui-core-lib/ui/search-work-type';
+import { SearchVenueComponent, SearchVenueModule } from '@hmcts/rpx-xui-core-lib/ui/search-venue';
+import { PaginationComponent, PaginationModule } from '@hmcts/rpx-xui-core-lib/ui/pagination';
+import {
+  WriteAddressFieldComponent,
+  WriteAddressInputsComponent,
+  WriteAddressModule
+} from '@hmcts/rpx-xui-core-lib/ui/address';
+import {
+  GovInputModule,
+  GovUkErrorMessageComponent,
+  GovUkInputComponent,
+  GovUkLabelComponent
+} from '@hmcts/rpx-xui-core-lib/ui/gov-input';
+import { GovCheckboxModule, GovUkCheckboxComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-checkbox';
+import {
+  FormGroupModule,
+  GovUkFieldsetComponent,
+  GovUkFormGroupWrapperComponent,
+  RemoveHostDirective
+} from '@hmcts/rpx-xui-core-lib/ui/form-group';
+import { GovCheckboxesModule, GovUkCheckboxesComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-checkboxes';
+import { GovDateModule, GovUkDateComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-date';
+import { GovFileUploadModule, GovUkFileUploadComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload';
 import { FormLabelModule } from '@hmcts/rpx-xui-core-lib/ui/form-label';
-import { GovRadioModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radio';
-import { GovRadiosModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radios';
-import { GovSelectModule } from '@hmcts/rpx-xui-core-lib/ui/gov-select';
-import { GovukTableModule } from '@hmcts/rpx-xui-core-lib/ui/gov-uk-table';
-import { GovTextareaModule } from '@hmcts/rpx-xui-core-lib/ui/gov-textarea';
-import { BannerModule } from '@hmcts/rpx-xui-core-lib/ui/banner';
-import { HmctsErrorSummaryModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-error-summary';
-import { HmctsIdentityBarModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-identity-bar';
-import { HmctsMainWrapperModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-main-wrapper';
-import { HmctsPaginationModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-pagination';
-import { HmctsPrimaryNavigationModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation';
-import { HmctsSubNavigationModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-sub-navigation';
-import { SafeHtmlModule } from '@hmcts/rpx-xui-core-lib/ui/safe-html';
-import { TermsConfirmationModule } from '@hmcts/rpx-xui-core-lib/terms/confirmation';
-import { TermsDisplayModule } from '@hmcts/rpx-xui-core-lib/terms/display';
+import { GovRadioModule, GovUkRadioComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-radio';
+import { GovRadiosModule, GovUkRadiosComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-radios';
+import { GovSelectModule, GovUkSelectComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-select';
+import { GovukTableComponent, GovukTableModule } from '@hmcts/rpx-xui-core-lib/ui/gov-uk-table';
+import { GovTextareaModule, GovUkTextareaComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-textarea';
+import { BannerModule, HmctsBannerComponent } from '@hmcts/rpx-xui-core-lib/ui/banner';
+import { HmctsErrorSummaryComponent, HmctsErrorSummaryModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-error-summary';
+import { HmctsIdentityBarComponent, HmctsIdentityBarModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-identity-bar';
+import { HmctsMainWrapperComponent, HmctsMainWrapperModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-main-wrapper';
+import { HmctsPaginationComponent, HmctsPaginationModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-pagination';
+import {
+  HmctsPrimaryNavigationComponent,
+  HmctsPrimaryNavigationModule
+} from '@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation';
+import { HmctsSubNavigationComponent, HmctsSubNavigationModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-sub-navigation';
+import { TermsConfirmationModule, TcConfirmComponent } from '@hmcts/rpx-xui-core-lib/terms/confirmation';
+import {
+  TcDisplayHtmlComponent,
+  TcDisplayPlainComponent,
+  TermsAndConditionsComponent,
+  TermsDisplayModule
+} from '@hmcts/rpx-xui-core-lib/terms/display';
+
+/**
+ * Legacy component-list export for CommonLib compatibility. Use ExuiCommonLibModule or leaf modules for app setup;
+ * do not redeclare classes already owned by those modules. This list is not the complete module surface.
+ */
+export const COMMON_COMPONENTS = [
+  ExuiPageWrapperComponent,
+  TermsAndConditionsComponent,
+  TcDisplayHtmlComponent,
+  TcDisplayPlainComponent,
+  TcConfirmComponent,
+  ContactDetailsComponent,
+  FeatureToggleDirective,
+  LetDirective,
+  SafeHtmlDirective,
+  HmctsSessionDialogComponent,
+  UserListComponent,
+  UserDetailsComponent,
+  InviteUserPermissionComponent,
+  InviteUserFormComponent,
+  ShareCaseComponent,
+  ShareCaseConfirmComponent,
+  SelectedCaseListComponent,
+  SelectedCaseComponent,
+  SelectedCaseConfirmComponent,
+  UserSelectComponent,
+  TabComponent,
+  AccessibilityComponent,
+  DueDateComponent,
+  CheckboxListComponent,
+  ServiceMessageComponent,
+  ServiceMessagesComponent,
+  LoadingSpinnerComponent,
+  GenericFilterComponent,
+  CookieBannerComponent,
+  FindPersonComponent,
+  SearchJudicialsComponent,
+  FindLocationComponent,
+  FindTaskNameComponent,
+  SearchLocationComponent,
+  FindServiceComponent,
+  SearchServiceComponent,
+  FindWorkTypeComponent,
+  SearchWorkTypeComponent,
+  SearchVenueComponent,
+  PaginationComponent,
+  WriteAddressFieldComponent,
+  WriteAddressInputsComponent
+];
+
+/**
+ * Legacy component-list export for CommonLib compatibility. Use ExuiCommonLibModule or leaf modules for app setup;
+ * do not redeclare classes already owned by those modules. This list is not the complete module surface.
+ */
+export const GOV_UI_COMPONENTS = [
+  HmctsIdentityBarComponent,
+  HmctsPaginationComponent,
+  HmctsSubNavigationComponent,
+  HmctsPrimaryNavigationComponent,
+  HmctsErrorSummaryComponent,
+  HmctsMainWrapperComponent,
+  HmctsBannerComponent,
+  GovukTableComponent,
+  GovUkInputComponent,
+  GovUkCheckboxComponent,
+  GovUkFormGroupWrapperComponent,
+  GovUkLabelComponent,
+  GovUkErrorMessageComponent,
+  GovUkFieldsetComponent,
+  GovUkDateComponent,
+  GovUkCheckboxesComponent,
+  GovUkRadioComponent,
+  GovUkRadiosComponent,
+  GovUkSelectComponent,
+  GovUkTextareaComponent,
+  GovUkFileUploadComponent,
+  RemoveHostDirective
+];
 
 const COMMONLIB_MODULES = [
   AccessibilityModule,

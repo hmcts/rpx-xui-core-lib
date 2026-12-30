@@ -5907,7 +5907,8 @@
       "contracts": {
         "package": [
           "package.commonlib-aggregate-entry",
-          "package.strict-commonlib-compat-types"
+          "package.strict-commonlib-compat-types",
+          "package.runtime-commonlib-compat-arrays"
         ]
       }
     },

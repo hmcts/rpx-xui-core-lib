@@ -1008,7 +1008,7 @@ const shellBrowserJourneys = [
 ];
 addedBrowserJourneys.push(...shellBrowserJourneys);
 packageIds.push('package.commonlib-shell-selective-entries', 'package.strict-commonlib-shell-types');
-packageIds.push('package.commonlib-aggregate-entry', 'package.strict-commonlib-compat-types');
+packageIds.push('package.commonlib-aggregate-entry', 'package.strict-commonlib-compat-types', 'package.runtime-commonlib-compat-arrays');
 const checkboxBrowserJourneys = [
   'single permission checkbox updates the reactive FormGroup like Manage Org expects',
   'preselected role checkbox follows its FormGroup and preserves the configured focus target',
