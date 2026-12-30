@@ -1,7 +1,7 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { AddressService } from '@hmcts/rpx-xui-core-lib/ui/address';
+import { AddressService, WriteAddressModule } from '@hmcts/rpx-xui-core-lib/ui/address';
 import { lastValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -10,7 +10,8 @@ export const registered = true;
 describe('CommonLib AddressService postcode transport', () => {
   it('preserves the 503 response for a postcode lookup caller', () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), AddressService],
+      imports: [WriteAddressModule],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     const http = TestBed.inject(HttpTestingController);
     const service = TestBed.inject(AddressService);
@@ -37,7 +38,8 @@ describe('CommonLib AddressService postcode transport', () => {
 
   it('returns all 20 postcode lookup records in response order', async () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), AddressService],
+      imports: [WriteAddressModule],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     const http = TestBed.inject(HttpTestingController);
     const service = TestBed.inject(AddressService);
