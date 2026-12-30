@@ -19479,7 +19479,7 @@
     {
       "id": "translation-replacement-and-late-request-composition",
       "family": "translation",
-      "contract": "A late subscriber shares an in-flight phrase request while a normalized alias joins the same response.",
+      "contract": "A late subscriber and normalized phrase alias share an in-flight request, receive the pending text, then receive the translated result or source fallback.",
       "legacy": [
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
@@ -19512,7 +19512,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "This row owns the source's in-flight late-subscriber case. The exact-subscriber contract proves the pending marker and one-request result; the overlapping-batch contracts exercise the normalized alias through success/failure and keep the queued phrase isolated. Public replacement-composition contracts are supplemental here; helper source cases map separately in translation-placeholder-repeated-and-unknown.",
+      "rationale": "The source's in-flight late-subscriber and normalized-alias assertions map across the exact-subscriber contract and overlapping-batch contracts. The overlap cases assert the alias pending text before resolution and its translated result or source fallback afterward, while retaining the separate queued phrase. Public replacement-composition contracts are supplemental here; helper source cases map separately in translation-placeholder-repeated-and-unknown. The same Core specs execute in Translation and Editor lanes, which are separate lane outcomes rather than additional source scenarios.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/759c6264a9f39229ae442a2d6f45f21d3f69f6d7/projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
         "tests/i18n/lib/rpx-translation.requests.spec.ts",
@@ -19524,10 +19524,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "The source also asserts the normalized alias's in-flight placeholder text. Core's exact-subscriber test covers the same-phrase pending marker, while the overlap tests assert alias success/fallback after response; the alias-specific pending text remains unverified.",
-        "The same Core specs execute in Translation and Editor lanes. Those lane outcomes are separate evidence, not additional distinct source scenarios."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-case-service-history-and-profile-contracts",
