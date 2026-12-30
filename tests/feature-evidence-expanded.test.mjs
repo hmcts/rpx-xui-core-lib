@@ -2740,9 +2740,9 @@ test('pinned Translation pipe and service cases link explicitly to required Core
   const service = ledger.groups.find(group => group.id === 'translation-service-source-case-crosswalk');
   const serviceSource = service.legacy[0];
   const divergences = serviceSource.caseMappings.filter(mapping => mapping.status === 'owner-gated-divergence');
-  assert.deepEqual(divergences.map(mapping => mapping.sourceScenario), ['rejects null outside the string-only Yes/No input contract']);
-  assert.equal(service.disposition, 'redesign');
-  assert.ok(service.gaps.some(gap => gap.includes('Translation owner')));
+  assert.deepEqual(divergences, []);
+  assert.equal(service.disposition, 'reuse');
+  assert.deepEqual(service.gaps, []);
 });
 
 test('Toolkit Activity polling source cases map to required public Core contracts with redesign gaps explicit', () => {
