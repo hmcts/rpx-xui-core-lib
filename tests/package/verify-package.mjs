@@ -672,6 +672,8 @@ try {
     const options = [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--noEmit'];
     await run('commonlib-compat-types-bundler', [...options, '--module', 'ES2022', '--moduleResolution', 'bundler', 'commonlib-compat-types.ts'], consumer);
   });
+  await cp(join(root, 'tests/package/commonlib-compat-runtime.mjs'), join(consumer, 'commonlib-compat-runtime.mjs'));
+  await check('package.runtime-commonlib-compat-arrays', () => run('commonlib-compat-runtime', ['commonlib-compat-runtime.mjs'], consumer));
   await cp(join(root, 'tests/fixtures/package/commonlib-checkbox-types.ts'), join(consumer, 'commonlib-checkbox-types.ts'));
   await check('package.strict-commonlib-checkbox-types', async () => {
     const options = [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--noEmit'];
