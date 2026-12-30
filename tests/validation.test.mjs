@@ -43,6 +43,21 @@ test('checkbox threshold becomes invalid when checked true is replaced by a stri
   assert.equal(form.errors, null);
 });
 
+test('configured checkbox minimum remains invalid after an initial truthy string value', () => {
+  const form = new FormGroup({
+    first: new FormControl(/** @type {boolean | string} */ (false)),
+    second: new FormControl(false),
+    third: new FormControl(false),
+  }, checkboxesBeCheckedValidator(2));
+  const thresholdError = { requireOneCheckboxToBeChecked: true };
+
+  assert.equal(form.status, 'INVALID');
+  assert.deepEqual(form.errors, thresholdError);
+  form.controls.first.setValue('true');
+  assert.equal(form.status, 'INVALID');
+  assert.deepEqual(form.errors, thresholdError);
+});
+
 test('rejects use on a non-group control with a clear error', () => {
   assert.throws(() => checkboxesBeCheckedValidator()(new FormControl(false)), /checkboxesBeCheckedValidator requires a FormGroup/);
 });

@@ -6958,7 +6958,7 @@
     {
       "id": "common-checkbox-required",
       "family": "common",
-      "contract": "At least one checked control satisfies the public checkbox validator. With a minimum of two, replacing a checked boolean with a string makes the form invalid until the boolean is restored.",
+      "contract": "The public checkbox validator requires genuine checked booleans and enforces a configured minimum. A truthy string is rejected before the threshold is met; replacing a checked boolean with a string makes the form invalid until a boolean is restored.",
       "legacy": [
         {
           "path": "e2e/src/validator-contracts.spec.ts",
@@ -6983,10 +6983,11 @@
               "sourceScenario": "validator edge states cover calendar, empty and disabled groups, and non-boolean values",
               "sourceLine": 175,
               "coreIds": [
+                "configured checkbox minimum remains invalid after an initial truthy string value",
                 "checkbox threshold becomes invalid when checked true is replaced by a string and recovers"
               ],
               "status": "partial-subscenario",
-              "note": "Core exercises the public checkbox validator on a real Angular FormGroup. It checks the initial invalid form and the transition at source lines 197–202: two checked booleans make it valid, replacing one with a string makes it invalid with the exact legacy key, and restoring the boolean clears the error. Native positive and restored validation each passed 26 tests against the verified public artifact. Counting truthy values in the compiled artifact fails at the string replacement. The initial below-threshold string injection at lines 195–196, rendered control and status output, and calendar and radio assertions remain outside this contract."
+              "note": "At current CommonLib pin 6451c0abbc0bfc692dc95cd07c1e4b95877c3033, this file has SHA-256 d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369. Core directly checks lines 195–196 on the public validator: with a configured minimum of two, a truthy string value and two false values leave the real FormGroup invalid with the exact legacy key. The existing transition contract covers lines 197–202: two checked booleans make it valid, replacing one with a string makes it invalid, and restoring the boolean clears the error. The rendered control/status output and adjacent calendar/radio assertions remain outside these direct contracts, so the mixed source scenario stays partial."
             }
           ]
         }
@@ -7014,6 +7015,10 @@
         {
           "lane": "unit",
           "id": "checkbox threshold becomes invalid when checked true is replaced by a string and recovers"
+        },
+        {
+          "lane": "unit",
+          "id": "configured checkbox minimum remains invalid after an initial truthy string value"
         }
       ],
       "entryPoints": [
@@ -7024,6 +7029,7 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/validator-contracts.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L194-L202",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/remaining-coverage.spec.ts#L194-L202",
         "tests/validation.test.mjs",
         "tests/browser/validation/validation.spec.mjs",
         "tests/feature-evidence-map.json"
