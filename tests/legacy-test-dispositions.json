@@ -18266,6 +18266,10 @@
           "lane": "editorUnit",
           "id": "LaunchDarklyService closes the old client when the client ID changes and ignores its late events"
         },
+    {
+      "lane": "editorUnit",
+      "id": "LaunchDarklyService does not reactivate the previous identity when replacement client creation throws"
+    },
         {
           "lane": "editorUnit",
           "id": "LaunchDarklyService returns the safe default when re-identification fails instead of exposing old-context flags"

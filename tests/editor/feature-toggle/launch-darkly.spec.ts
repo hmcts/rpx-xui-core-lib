@@ -168,6 +168,35 @@ describe('LaunchDarklyService', () => {
     expect(createClient).toHaveBeenCalledTimes(2);
   });
 
+  it('does not reactivate the previous identity when replacement client creation throws', () => {
+    const first = client();
+    first.set('enabled', true);
+    const createClient = vi.fn()
+      .mockReturnValueOnce(first as unknown as LDClient)
+      .mockImplementationOnce(() => { throw new Error('client creation failed'); });
+    const service = new LaunchDarklyService(createClient as unknown as InitializeClient);
+    const values: boolean[] = [];
+    service.isEnabled('enabled').subscribe(value => values.push(value));
+
+    try {
+      service.initialize(loggedIn('user-1'), 'first-client');
+      first.emit('ready');
+      expect(service.getValueSync('enabled', false)).toBe(true);
+
+      expect(() => service.initialize(loggedIn('user-2'), 'second-client')).toThrow('client creation failed');
+      expect(first.close).toHaveBeenCalledOnce();
+
+      first.emit('ready');
+
+      expect(service.getValueSync('enabled', false)).toBe(false);
+      expect(values.at(-1)).toBe(false);
+    } finally {
+      service.ngOnDestroy();
+    }
+
+    expect(first.close).toHaveBeenCalledOnce();
+  });
+
   it('returns the safe default when re-identification fails instead of exposing old-context flags', async () => {
     const sdk = client();
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);

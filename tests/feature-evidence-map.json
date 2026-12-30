@@ -1150,6 +1150,7 @@
           "LaunchDarklyService re-identifies one SDK client and ignores completion from an older identity request",
           "LaunchDarklyService getValueOnce completes after its first ready value",
           "LaunchDarklyService closes the old client when the client ID changes and ignores its late events",
+          "LaunchDarklyService does not reactivate the previous identity when replacement client creation throws",
           "LaunchDarklyService returns the safe default when re-identification fails instead of exposing old-context flags",
           "LaunchDarklyService accepts the current successful identify after an unrelated SDK error",
           "LaunchDarklyService closes its client and ignores pending identify work when destroyed",
