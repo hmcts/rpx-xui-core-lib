@@ -34,6 +34,18 @@ describe('SearchLocation rendered input contract', () => {
     fixture.detectChanges();
 
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const legacyDigit = new KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+    Object.defineProperty(legacyDigit, 'key', { value: undefined });
+    Object.defineProperty(legacyDigit, 'keyCode', { value: 49 });
+    input.dispatchEvent(legacyDigit);
+    expect(legacyDigit.defaultPrevented).toBe(true);
+
+    const legacyLetter = new KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+    Object.defineProperty(legacyLetter, 'key', { value: undefined });
+    Object.defineProperty(legacyLetter, 'keyCode', { value: 65 });
+    input.dispatchEvent(legacyLetter);
+    expect(legacyLetter.defaultPrevented).toBe(false);
+
     input.value = 'MARCUS';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();

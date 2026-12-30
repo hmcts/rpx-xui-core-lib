@@ -487,6 +487,12 @@ describe('Full-access case viewer rendered contracts', () => {
     expect(root.querySelector('#case-viewer-control-print')).toBeNull();
   });
 
+  it('hides print and event controls when the host disables both inputs', async () => {
+    const { root } = await mount(details(), { print: false, selector: false });
+    expect(root.querySelector('#case-viewer-control-print')).toBeNull();
+    expect(root.querySelector('ccd-event-trigger')).toBeNull();
+  });
+
   it('filters hidden events and disables the real Go button for callback errors until the selection changes', async () => {
     const { root, errors, view } = await mount();
     const select = root.querySelector<HTMLSelectElement>('ccd-event-trigger select')!;

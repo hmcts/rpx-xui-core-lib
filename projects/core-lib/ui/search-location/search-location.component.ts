@@ -19,6 +19,7 @@ export class SearchLocationComponent implements OnInit {
   private static readonly allLocationAPI = `api/locations/getLocations`;
   @Input() public inputId = 'inputLocationSearch';
   @Input() public accessibleLabel: string | null = null;
+  @Input() public allowExtendedInput: boolean = false;
   @Input() public form: FormGroup;
   @Input() public field: FilterFieldConfig;
   private disabledValue: boolean | null = null;
@@ -128,16 +129,35 @@ export class SearchLocationComponent implements OnInit {
   }
 
   public onKeyDown(event: KeyboardEvent): void {
-    // Keep Core's current-key behavior (including numeric searches) while
-    // preserving CommonLib's keyCode fallback for older browser events.
+    if (this.allowExtendedInput) return;
+    this.removeInvalidString(event);
+  }
+
+  public removeInvalidString(event: KeyboardEvent): void {
+    if (!this.isCharacterValid(event)) event.preventDefault();
+  }
+
+  public isCharacterValid(event: KeyboardEvent): boolean {
+    let pressed: string | undefined;
     if (event.key !== undefined) {
-      return;
+      pressed = event.key;
+      if (pressed.length > 1) {
+        switch (pressed) {
+          case 'Tab':
+          case 'ArrowRight':
+          case 'ArrowLeft':
+          case 'Backspace':
+          case 'Enter':
+            return true;
+          default:
+            return false;
+        }
+      }
+    } else if (event.keyCode !== undefined) {
+      pressed = String.fromCharCode(event.keyCode);
     }
 
-    const legacyKey = event.keyCode === undefined ? undefined : String.fromCharCode(event.keyCode);
-    if (!legacyKey || !/[a-zA-Z\s'-]/.test(legacyKey)) {
-      event.preventDefault();
-    }
+    return Boolean(pressed && /[a-zA-Z\s'-]/.test(pressed));
   }
 
   public getLocations(term: string): Observable<LocationByEPIMMSModel[]> {

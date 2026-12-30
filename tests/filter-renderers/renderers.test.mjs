@@ -74,7 +74,7 @@ test('disabling a location search changes native control state without emitting 
   assert.deepEqual(statuses, ['VALID']);
 });
 
-test('Core SearchLocation permits modern numeric and Delete keys while retaining its legacy keyCode filter', () => {
+test('Core SearchLocation extended input permits modern numeric and Delete keys while the legacy default filters keyCodes', () => {
   const component = new SearchLocationComponent(null, null, null);
   const prevented = new Set();
   const keyEvent = (id, key, keyCode) => /** @type {KeyboardEvent} */ ({
@@ -87,10 +87,11 @@ test('Core SearchLocation permits modern numeric and Delete keys while retaining
   const legacyDigit = keyEvent('legacy-digit', undefined, 49);
   const legacyLetter = keyEvent('legacy-letter', undefined, 65);
 
-  component.onKeyDown(modernDigit);
-  component.onKeyDown(modernDelete);
   component.onKeyDown(legacyDigit);
   component.onKeyDown(legacyLetter);
+  component.allowExtendedInput = true;
+  component.onKeyDown(modernDigit);
+  component.onKeyDown(modernDelete);
 
   assert.equal(prevented.has('modern-digit'), false);
   assert.equal(prevented.has('modern-delete'), false);

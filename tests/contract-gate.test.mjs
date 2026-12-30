@@ -115,6 +115,7 @@ const unitNames = [
   'rejects fewer than the configured minimum',
   'accepts the exact configured minimum',
   'checkbox threshold becomes invalid when checked true is replaced by a string and recovers',
+  'configured checkbox minimum remains invalid after an initial truthy string value',
   'accepts zero when zero is explicitly required',
   'rejects use on a non-group control with a clear error',
   'date validator accepts an ordinary valid calendar date',
@@ -712,7 +713,7 @@ addedBrowserJourneys.push(
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page renders default content", "session error page renders provided input values", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through the shared SafeHtml directive");
 
-unitNames.push('search requires three characters and cancels previous in-flight request', 'SearchLocation falls back to keyCode only when the keyboard event has no key', 'Core SearchLocation permits modern numeric and Delete keys while retaining its legacy keyCode filter', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
+unitNames.push('search requires three characters and cancels previous in-flight request', 'SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in', 'Core SearchLocation extended input permits modern numeric and Delete keys while the legacy default filters keyCodes', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
 unitNames.push('constructor uses the supplied location and session instances without copying', 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup');
 unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', );
 addedBrowserJourneys.push(
@@ -721,7 +722,7 @@ addedBrowserJourneys.push(
   'a caller supplied label gives the location search an accessible name'
 );
 addedBrowserJourneys.push('location empty results recover to a new keyboard selection', 'location server failure clears stale results', 'location cached lookup deduplicates matching site names and reuses one service request');
-addedBrowserJourneys.push('Core SearchLocation keeps numeric location-ID input and Delete editing usable');
+addedBrowserJourneys.push('Core SearchLocation blocks legacy-incompatible keydown input unless the host opts in');
 addedBrowserJourneys.push('address lookup recovers after an unavailable service and a later successful lookup');
 addedBrowserJourneys.push('unlabelled booking-style host exposes the existing accessible-name gap');
 addedBrowserJourneys.push('explicit labels preserve caller context and distinct input identifiers', 'changing, clearing and removing a supplied label updates the input name', 'synthetic Welsh responses update explicit names without replacing an external label');

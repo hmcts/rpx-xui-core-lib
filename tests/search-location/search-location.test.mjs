@@ -74,19 +74,49 @@ test('input change emits both source events with the entered term', async () => 
   assert.deepEqual(terms, ['court']); assert.equal(changes, 1); subscription.unsubscribe();
 });
 
-test('SearchLocation falls back to keyCode only when the keyboard event has no key', () => {
+test('SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in', () => {
   const component = create({});
-  let letterPrevented = false;
-  let numberPrevented = false;
-  let modernNumberPrevented = false;
+  const keyEvent = (key, keyCode) => {
+    let prevented = false;
+    const event = /** @type {KeyboardEvent} */ (/** @type {unknown} */ ({
+      key,
+      keyCode,
+      preventDefault: () => { prevented = true; },
+    }));
+    return { event, wasPrevented: () => prevented };
+  };
 
-  component.onKeyDown(/** @type {KeyboardEvent} */ (/** @type {unknown} */ ({key: undefined, keyCode: 65, preventDefault: () => { letterPrevented = true; }})));
-  component.onKeyDown(/** @type {KeyboardEvent} */ (/** @type {unknown} */ ({key: undefined, keyCode: 49, preventDefault: () => { numberPrevented = true; }})));
-  component.onKeyDown(/** @type {KeyboardEvent} */ (/** @type {unknown} */ ({key: '1', keyCode: 49, preventDefault: () => { modernNumberPrevented = true; }})));
+  for (const key of ['A', 'z', ' ', "'", '-', 'Tab', 'ArrowLeft', 'ArrowRight', 'Backspace', 'Enter']) {
+    const input = keyEvent(key);
+    assert.equal(component.isCharacterValid(input.event), true, `${key} is valid`);
+    component.removeInvalidString(input.event);
+    assert.equal(input.wasPrevented(), false, `${key} remains actionable`);
+  }
 
-  assert.equal(letterPrevented, false);
-  assert.equal(numberPrevented, true);
-  assert.equal(modernNumberPrevented, false);
+  for (const key of ['1', '@', 'Escape', 'Delete']) {
+    const input = keyEvent(key);
+    assert.equal(component.isCharacterValid(input.event), false, `${key} is invalid`);
+    component.removeInvalidString(input.event);
+    assert.equal(input.wasPrevented(), true, `${key} is prevented`);
+  }
+
+  assert.equal(component.isCharacterValid(keyEvent(undefined, 65).event), true, 'legacy letter keyCode is allowed by default');
+  assert.equal(component.isCharacterValid(keyEvent(undefined, 49).event), false, 'legacy digit keyCode is filtered by default');
+
+  const defaultDigit = keyEvent('1', 49);
+  component.onKeyDown(defaultDigit.event);
+  assert.equal(defaultDigit.wasPrevented(), true, 'modern digit input is filtered by default');
+  const defaultDelete = keyEvent('Delete', 46);
+  component.onKeyDown(defaultDelete.event);
+  assert.equal(defaultDelete.wasPrevented(), true, 'Delete is filtered by default');
+
+  component.allowExtendedInput = true;
+  const extendedDigit = keyEvent('1', 49);
+  component.onKeyDown(extendedDigit.event);
+  assert.equal(extendedDigit.wasPrevented(), false, 'modern digit key is allowed after explicit opt-in');
+  const extendedDelete = keyEvent('Delete', 46);
+  component.onKeyDown(extendedDelete.event);
+  assert.equal(extendedDelete.wasPrevented(), false, 'Delete is allowed after explicit opt-in');
 });
 
 test('lookup uses configured arguments and excludes previously selected locations', async () => {
