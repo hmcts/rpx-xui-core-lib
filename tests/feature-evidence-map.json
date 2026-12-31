@@ -5021,7 +5021,8 @@
           "CommonLib service-message child parity retains the complete CommonLib SafeHtml tag allowlist",
           "CommonLib service-message child parity sanitizes with a server document when the global Node constructor is unavailable",
           "CommonLib service-message error rendering parity renders configuration error messages as literal text instead of parsing markup",
-          "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning"
+          "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning",
+          "CommonLib service-message date-window parity Core service-message lifecycle refilters current messages when roles change without a flag update"
         ]
       }
     },
@@ -5597,7 +5598,8 @@
           "Case viewer access request source parity Specific access request source parity clears required feedback after the reason is entered and submitted",
           "Case viewer access request source parity Specific access request keeps the valid reason and renders safe feedback when the API errors",
           "Full-access case viewer rendered contracts preserves CCD special-tab positions and prepends only missing special tabs",
-          "Full-access case viewer rendered contracts renders CCD special tabs in CCD order without fallback duplicates"
+          "Full-access case viewer rendered contracts renders CCD special tabs in CCD order without fallback duplicates",
+          "Full-access case viewer rendered contracts omits the tablist when a hidden CCD tab suppresses its configured duplicate"
         ],
         "editorDrivers": [
           {
@@ -6266,7 +6268,8 @@
           "V22 Workbasket Filters bridge preserves multi-state query selection and events while rendering the paired Core V22 pickers",
           "Workbasket Filters component contracts normalizes selected date bounds before applying Workbasket filters",
           "Workbasket Filters component contracts emits invalid range errors and applies without persisting the filters",
-          "Workbasket Filters component contracts preserves date controls while clearing case-type-specific filters"
+          "Workbasket Filters component contracts preserves date controls while clearing case-type-specific filters",
+          "DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error"
         ],
         "browser": [
           {
@@ -6653,6 +6656,7 @@
           "Query check-your-answers contracts maps attachments only when present and identifies callback errors",
           "Query check-your-answers contracts routes authorization failures away and returns callback errors to the caller",
           "Query check-your-answers contracts ignores duplicate submits and emits the successful create-event response",
+          "Query check-your-answers contracts submits a new query under the resolved field with or without existing messages",
           "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists",
           "Query check-your-answers contracts loads the response trigger, filters matching tasks and emits back navigation",
           "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors",

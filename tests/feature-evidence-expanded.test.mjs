@@ -656,9 +656,41 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 16);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 3);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 19);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
+  const identityBack = mappings.find(item => item.sourceScenario === 'toggles identity visibility and emits the main-wrapper back event');
+  const identityBackId = {
+    projectName: 'chromium',
+    title: 'event-only back and configured wrapper action count each pointer activation once',
+    feature: 'hmcts-main-wrapper',
+    file: 'tests/browser/hmcts-main-wrapper/hmcts-main-wrapper.spec.mjs',
+  };
+  assert.deepEqual([identityBack?.sourceLine, identityBack?.status, identityBack?.coreIds], [95, 'mapped', [identityBackId.title]]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === identityBackId.title), [{ lane: 'browser', id: identityBackId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === identityBackId.title), [identityBackId]);
+  assert.ok(group.evidence.includes('https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/primitives.spec.ts#L95-L104'));
+  const pagination = mappings.find(item => item.sourceScenario === 'supports next, previous, last, bounds correction, and display toggling');
+  const paginationId = {
+    projectName: 'chromium',
+    title: 'HMCTS pagination keeps its page when displays toggle and corrects it after the list shrinks',
+    feature: 'pagination',
+    file: 'tests/browser/pagination/pagination.spec.mjs',
+  };
+  assert.deepEqual([pagination?.sourceLine, pagination?.status, pagination?.coreIds], [118, 'mapped', [paginationId.title]]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === paginationId.title), [{ lane: 'browser', id: paginationId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === paginationId.title), [paginationId]);
+  assert.ok(group.evidence.includes('https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/primitives.spec.ts#L118-L151'));
+  const directWorkType = mappings.find(item => item.sourceScenario === 'exercises SearchWorkType directly rather than only through FindWorkType');
+  const directWorkTypeId = {
+    projectName: 'chromium',
+    title: 'work-type search cancels a stale request and keeps the latest result',
+    feature: 'commonlib-task-contracts',
+    file: 'tests/browser/common-task-contracts/common-task-contracts.spec.mjs',
+  };
+  assert.deepEqual([directWorkType?.sourceLine, directWorkType?.status, directWorkType?.coreIds], [36, 'mapped', [directWorkTypeId.title]]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === directWorkTypeId.title), [{ lane: 'browser', id: directWorkTypeId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === directWorkTypeId.title), [directWorkTypeId]);
+  assert.ok(group.evidence.includes('https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/remaining-component-contracts.spec.ts#L36-L46'));
   const combinedForm = mappings.find(item => item.sourceScenario === 'binds parent form values, preserves edits, and selects checkbox and radio options');
   const combinedFormId = 'combined notes checkbox and radio edits preserve the full parent form value';
   assert.deepEqual([combinedForm?.sourceLine, combinedForm?.status, combinedForm?.coreIds], [10, 'mapped', [combinedFormId]]);
@@ -667,7 +699,7 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
     .find(item => item.revision === '6451c0abbc0bfc692dc95cd07c1e4b95877c3033')
     ?.testFiles.find(item => item.path === 'e2e/src/primitives.spec.ts');
   assert.deepEqual([currentPrimitives?.sourceSpecSha256, currentPrimitives?.caseInventory, currentPrimitives?.disposition], [
-    '487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124', { active: 10, skipped: 0 }, 'partial'
+    '487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124', { active: 10, skipped: 0 }, 'mapped'
   ]);
   const replacement = mappings.find(item => item.sourceScenario === 'replacing a radio selection updates the parent control without changing other values');
   assert.equal(replacement?.status, 'mapped');
@@ -1187,13 +1219,13 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'mapped']],
-    ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts', ['39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'mapped']],
+    ['projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts', ['39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts', ['50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5', { active: 3, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts', ['e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5', { active: 1, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts', ['cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7', { active: 2, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts', ['099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9', { active: 23, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts', ['d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82', { active: 3, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts', ['d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82', { active: 3, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts', ['5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846', { active: 2, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts', ['941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904', { active: 2, skipped: 0 }, 'partial']],
     ['e2e/accessibility/evidence-integrity.test.cjs', [undefined, undefined, 'supporting']],
@@ -1322,7 +1354,7 @@ test('CommonLib SafeHtml source cases map directly to the Core public directive'
   assert.deepEqual(feature?.contracts.editorUnit.slice(0, 2), expected.map(([, id]) => id));
 });
 
-test('CommonLib SearchLocation adds the booking request branch without promoting the source case', () => {
+test('CommonLib SearchLocation maps the booking source branches without claiming consumer acceptance', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts';
   const sourceHash = 'b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39';
@@ -1332,21 +1364,40 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   const booking = source?.caseMappings.find(item => item.sourceLine === 466 && item.occurrence === 2);
   const keyCode = source?.caseMappings.find(item => item.sourceScenario === 'should use keyCode when the keyboard event has no key');
   const keyCodeTitle = 'SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in';
+  const noCheck = 'lookup uses configured arguments and excludes previously selected locations';
   const fallback = 'reset and booking session inputs retain source behavior';
+  const baseUnit = 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup';
   const browserTitle = 'keyboard search presents and selects a location';
   const baseBookingTitle = 'Gallery booking-and-base search sends stored base locations instead of bookable locations';
 
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 22, skipped: 0 }]);
   assert.deepEqual([sourceFile?.sourceSpecSha256, sourceFile?.caseInventory, sourceFile?.disposition],
-    [sourceHash, { active: 22, skipped: 0 }, 'partial']);
+    [sourceHash, { active: 22, skipped: 0 }, 'mapped']);
+  assert.equal(source.caseMappings.length, 22);
+  assert.equal(source.caseMappings.filter(item => item.status === 'mapped').length, 21);
+  assert.equal(source.caseMappings.filter(item => item.status === 'split-evidence').length, 1);
+  assert.equal(source.caseMappings.filter(item => item.status === 'partial').length, 0);
   assert.equal(booking?.sourceScenario, 'should call get locations with the correct parameters');
-  assert.equal(booking.status, 'partial');
-  assert.deepEqual(booking.coreIds, [fallback, browserTitle, baseBookingTitle]);
+  assert.equal(booking.status, 'split-evidence');
+  assert.deepEqual(booking.coreIds, [noCheck, baseUnit, baseBookingTitle, fallback, browserTitle]);
+  const bookingCrosswalk = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === sourcePath
+    && item.sourceScenario === 'should call get locations with the correct parameters'
+    && item.sourceLine === 466 && item.occurrence === 2);
+  assert.deepEqual(new Set(bookingCrosswalk.map(item => item.coreId)),
+    new Set([noCheck, baseUnit, baseBookingTitle, fallback, browserTitle]));
+  assert.ok(bookingCrosswalk.every(item => item.status === 'mapped'));
+  const sourceCrosswalk = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === sourcePath);
+  assert.ok(sourceCrosswalk.every(item => item.status === 'mapped'));
   assert.deepEqual([keyCode?.status, keyCode?.coreIds], ['mapped', [keyCodeTitle]]);
   assert.match(keyCode?.note, /defaults to the pinned SearchLocation keydown allowlist/);
+  assert.ok(!group.gaps.some(gap => /source scenarios remain partial|Core intentionally accepts digits/.test(gap)));
+  assert.ok(group.gaps.some(gap => /allowExtendedInput.*default behavior matches/i.test(gap)));
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === keyCodeTitle)
     && inventory.unit.required.includes(keyCodeTitle));
-  assert.ok(group.core.some(item => item.lane === 'unit' && item.id === fallback) && inventory.unit.required.includes(fallback));
+  for (const title of [noCheck, fallback, baseUnit]) {
+    assert.ok(group.core.some(item => item.lane === 'unit' && item.id === title)
+      && inventory.unit.required.includes(title));
+  }
   for (const title of [browserTitle, baseBookingTitle]) {
     assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === title)
       && inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === title
@@ -1431,7 +1482,9 @@ test('source inventories record the latest fetched masters without overwriting t
     item.id === 'DatePickerRange rendered parity v20 exposes paired DateTime pickers with both field labels'));
   assert.ok(dateRange?.core.some(item => item.lane === 'editorUnit' &&
     item.id === 'DatePickerRange rendered parity v22 exposes paired Core-owned DateTime pickers with both field labels'));
-  assert.ok(dateRange?.gaps.some(gap => /do not exercise picker selection or render picker-originated parse\/min\/max errors/i.test(gap)));
+  assert.ok(dateRange?.core.some(item => item.lane === 'editorUnit' &&
+    item.id === 'DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error'));
+  assert.ok(dateRange?.gaps.some(gap => /do not exercise picker selection or render picker-originated min\/max errors/i.test(gap)));
   const currentTemplates = ledger.groups.find(item => item.id === 'common-current-template-deltas');
   assert.equal(currentTemplates?.core.filter(item => item.lane === 'editorUnit').length, 4);
   assert.ok(currentTemplates?.core.some(item => item.lane === 'browser' &&
@@ -2626,6 +2679,20 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   const references = ledger.groups.filter(group => group.family === 'translation').flatMap(group => group.legacy);
   const referencedTestFiles = new Set(references.filter(source => !source.sourceFileSha256).map(source => source.path));
   assert.deepEqual([...referencedTestFiles].sort(), expectedFiles);
+
+  const browserCrosswalk = ledger.groups.find(group => group.id === 'translation-native-and-browser-source-crosswalk');
+  const expectedBrowserDispositions = [
+    ['playwright_tests/smoke/translation-language.spec.ts', 'mapped'],
+    ['playwright_tests/accessibility/translation-demo.a11y.spec.ts', 'partial']
+  ];
+  for (const [path, disposition] of expectedBrowserDispositions) {
+    const record = records.find(item => item.path === path);
+    const crosswalk = browserCrosswalk.legacy.find(item => item.path === path);
+    assert.equal(record.sourceSpecSha256, crosswalk.sourceSpecSha256);
+    assert.deepEqual(record.caseInventory, crosswalk.caseInventory);
+    assert.equal(record.disposition, disposition, path);
+    assert.deepEqual(crosswalk.scenarioMappings.map(item => item.status), [disposition, disposition], path);
+  }
 });
 
 test('Translation null Yes/No source input maps to the Core source TypeError contract', () => {
@@ -4853,7 +4920,26 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   }
 
   const locationKey = group.legacy[0].caseMappings.find(mapping => mapping.sourceScenario.startsWith('location — native digit keys'));
-  assert.equal(locationKey.status, 'owner-gated-divergence');
+  assert.equal(locationKey.status, 'split-evidence');
+  assert.deepEqual(locationKey.coreIds, [
+    'location search accepts punctuation, digits and Welsh characters and supports editing keys',
+    'keyboard search presents and selects a location',
+    'FindLocation parent clears unmatched draft on submit while retaining committed selection',
+    'Work Allocation lookup uses scalar and positional codes with booking context, then clears every location'
+  ]);
+  assert.equal(locationKey.sourceLine, 166);
+  const committedLocationTitle = 'FindLocation parent clears unmatched draft on submit while retaining committed selection';
+  const committedLocationContract = group.core.find(contract => contract.lane === 'browser'
+    && contract.id.title === committedLocationTitle);
+  assert.deepEqual(committedLocationContract?.id, {
+    projectName: 'chromium',
+    title: committedLocationTitle,
+    feature: 'filter-renderers',
+    file: 'tests/browser/filter-renderers/filter-renderers.spec.mjs'
+  });
+  assert.ok(inventory.browser.required.some(testCase => testCase.projectName === 'chromium'
+    && testCase.title === committedLocationTitle
+    && testCase.file === 'tests/browser/filter-renderers/filter-renderers.spec.mjs'));
   const locationRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'location empty results recover to a new keyboard selection');
   const locationFailure = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'location HTTP 500 clears stale results without exposing stale options');
   assert.equal(locationRecovery.status, 'mapped');
@@ -4863,6 +4949,13 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   const workTypeEmptyRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'work type empty results recover to a new keyboard selection');
   assert.equal(workTypeEmptyRecovery.status, 'mapped');
   assert.ok(workTypeEmptyRecovery.coreIds.includes('work-type empty results recover to a new keyboard selection'));
+  const venueRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'venue filters selected, duplicate and nameless records, then recovers from empty results');
+  assert.equal(venueRecovery.status, 'mapped');
+  const venueBrowserTitle = 'venue filters selected, duplicate and nameless results, then recovers after empty results';
+  assert.ok(venueRecovery.coreIds.includes(venueBrowserTitle));
+  assert.ok(group.core.some(contract => contract.lane === 'browser' && contract.id.title === venueBrowserTitle));
+  assert.ok(inventory.browser.required.some(testCase => testCase.projectName === 'chromium' && testCase.title === venueBrowserTitle
+    && testCase.file === 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs'));
   const taskCache = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'task name reuses the session cache without a second request');
   assert.equal(taskCache.status, 'mapped');
   assert.ok(taskCache.coreIds.includes('task name reuses the session cache after reload without another request'));
@@ -4870,8 +4963,9 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   assert.ok(mapping.features.some(feature => feature.contracts.browser?.some(testCase => testCase.title === 'task name reuses the session cache after reload without another request' && testCase.feature === 'task-lookups')));
   assert.ok(gate.includes('task name reuses the session cache after reload without another request'));
   assert.ok(reporter.includes('task-lookups|task name reuses the session cache after reload without another request'));
-  assert.ok(group.gaps.some(gap => /Core accepts numeric SearchLocation input/.test(gap)));
-  assert.ok(group.gaps.some(gap => /Rendered UI coverage remains incomplete/.test(gap)));
+  assert.ok(!group.gaps.some(gap => /Core accepts numeric SearchLocation input/.test(gap)));
+  assert.ok(group.gaps.some(gap => /allowExtendedInput.*default behavior matches the pinned CommonLib key guard/i.test(gap)));
+  assert.ok(!group.gaps.some(gap => /Rendered UI coverage remains incomplete for venue nameless-result and empty-result recovery/i.test(gap)));
   assert.ok(group.gaps.every(gap => !/location empty-to-success|location HTTP 500 stale-result clearing/.test(gap)));
 
   const newBrowserTitles = [
@@ -6677,12 +6771,15 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   const followupId = 'QueryCheckYourAnswers rendered migration contracts renders the FOLLOWUP heading and query-detail and attachment rows';
   const validityId = 'QueryCheckYourAnswers rendered migration contracts keeps an empty query form invalid and accepts the required name and body when filled';
   const newQueryId = 'QueryCheckYourAnswers rendered migration contracts renders the NEW_QUERY caption, heading and five summary columns';
+  const submitId = 'Query check-your-answers contracts submits a new query under the resolved field with or without existing messages';
   const expected = [
     ['should display correct columns for raise a query', newQueryId],
     ['should display correct columns for respond to a query', respondId],
     ['should display correct columns for following up a query', followupId],
     ['should be invalid when form controls are empty', validityId],
-    ['should be valid when form controls are filled', validityId]
+    ['should be valid when form controls are filled', validityId],
+    ['should initialize newQueryData correctly when fieldId is set', submitId],
+    ['should create a new query data structure when no existing collection matches', submitId]
   ];
 
   assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
@@ -6729,8 +6826,13 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
     assert.ok(feature?.contracts.editorUnit.includes(id), `${id}: feature attribution`);
     assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${id}: crosswalk Core contract`);
   }
-  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 28);
-  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial').length, 3);
+  assert.deepEqual(legacy?.caseMappings.filter(item => item.coreIds.includes(submitId))
+    .map(item => [item.sourceLine, item.sourceCommit, item.sourceSpecSha256]), [
+    [756, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc', 'a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97'],
+    [769, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc', 'a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97']
+  ]);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 30);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial').length, 1);
   assert.equal((renderedSpec.match(/root\.querySelector\('\.govuk-caption-l'\)\)\.toBeNull\(\)/g) ?? []).length, 2,
     'RESPOND and FOLLOWUP contracts both assert the source caption absence');
   assert.ok(group?.gaps.some(gap => /Some field-resolution cases map through/.test(gap)));
@@ -7517,7 +7619,86 @@ test('Toolkit dynamic read-field inventory maps all 22 pinned pipe and renderer 
 });
 
 
-test('CommonLib RefData streams, FindService FormArray transitions and Toolkit Email registration map to required contracts', () => {
+test('all pinned CommonLib FindService occurrences map to required public outcomes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'common-find-service-selection-and-form-state');
+  const [source] = group.legacy;
+  const overlay = ledger.sources.common.sourceOverlays
+    .find(item => item.revision === '1594ec65f6262368fb7e013c773961dd59aecf81')
+    .testFiles.find(item => item.path === source.path);
+  const expectedOccurrences = [
+    [70, "should create"],
+    [75, "should sort options alphabetically"],
+    [81, "should all the default option if it exists"],
+    [93, "addService method should add new row in the selected services"],
+    [105, "should call removeAllSelectedValues,addSelectedServiceToForm, and emit serviceFieldChanged event when enableAddButton is false and maxSelected is 1"],
+    [123, "should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1"],
+    [142, "should clear the form array"],
+    [154, "should add a FormControl to the form array"],
+    [164, "should remove the selected option from the form array and emit serviceFieldChanged event"],
+    [180, "should not remove any options if the selected option is not in the form array"],
+    [195, "should remove all formArrays and make isSelectedAll = true"],
+    [212, "should select all options and emit serviceFieldChanged event when the option has a selectAll property"],
+    [234, "should add a single option and emit serviceFieldChanged event when the option does not have a selectAll property"],
+    [250, "should remove all the selectedValues add then add a single option and emit serviceFieldChanged event when the option does not have a selectAll property and isSelectAll = true"],
+    [279, "should reset the search term on each formSubmissionEvent$"],
+    [285, "should unsubscribe on ngOnDestroy"],
+  ];
+
+  assert.equal(source.path, 'projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts');
+  assert.equal(source.sourceSpecSha256, '8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177');
+  assert.deepEqual(source.caseInventory, { active: 16, skipped: 0 });
+  assert.deepEqual(source.caseMappings.map(item => [item.sourceLine, item.sourceScenario]), expectedOccurrences);
+  assert.deepEqual(source.scenarios, expectedOccurrences.map(([, title]) => title));
+  assert.equal(overlay.sourceSpecSha256, source.sourceSpecSha256);
+  assert.deepEqual(overlay.caseInventory, source.caseInventory);
+  assert.equal(overlay.disposition, 'mapped');
+
+  const serviceControls = 'FindService exposes the service label, native disabling, Add and the Select All display tag';
+  const orderedOptions = 'FindService renders supplied service options in alphabetical order';
+  const defaultTransition = 'default service selection clears and repopulates the FormArray through public transitions';
+  const pointerAdd = 'service selection adds a pointer-selected service and clears the search';
+  const singleCommit = 'single service selection commits immediately and keeps its text on submission';
+  const singleReplacement = 'single selection replaces the previous value without an Add button';
+  const stagedSelection = 'FindService stages an option without changing or emitting the populated form before Add';
+  const removeAll = 'removing select all empties the form and restores suggestions';
+  const removeAllEvent = 'removing Select All clears the service form and emits exactly once after the form and tags update';
+  const removeSelected = 'service selection excludes selected options and restores a removed option';
+  const removeAbsent = 'FindService leaves the selected services unchanged when the removed option is absent';
+  const replaceAll = 'select all writes concrete unique service keys and a concrete choice replaces all';
+  const submissionLifecycle = 'service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy';
+  const expectedDestinations = new Map([
+    [70, [serviceControls]],
+    [75, [orderedOptions]],
+    [81, [defaultTransition]],
+    [93, [defaultTransition, pointerAdd]],
+    [105, [singleCommit, singleReplacement]],
+    [123, [stagedSelection]],
+    [142, [removeAll, removeAllEvent]],
+    [154, [stagedSelection, defaultTransition]],
+    [164, [removeSelected, serviceControls]],
+    [180, [removeAbsent]],
+    [195, [removeAll, removeAllEvent]],
+    [212, [replaceAll, serviceControls]],
+    [234, [pointerAdd]],
+    [250, [replaceAll, serviceControls]],
+    [279, [submissionLifecycle]],
+    [285, [submissionLifecycle]],
+  ]);
+  const sameId = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+  for (const occurrence of source.caseMappings) {
+    assert.equal(occurrence.status, 'mapped', occurrence.sourceScenario);
+    assert.deepEqual(occurrence.coreIds.map(id => typeof id === 'string' ? id : id.title),
+      expectedDestinations.get(occurrence.sourceLine), occurrence.sourceScenario);
+    for (const id of occurrence.coreIds) {
+      const ref = group.core.find(item => sameId(item.id, id));
+      assert.ok(ref, occurrence.sourceScenario);
+      assert.ok(inventory[ref.lane].required.some(requiredId => sameId(requiredId, id)), occurrence.sourceScenario);
+    }
+  }
+});
+
+test('CommonLib RefData streams and Toolkit Email registration map to required contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -7534,52 +7715,35 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
     ['should return an observable of RefDataHMCTSService[]', "CommonLib RefData services stream forwards the supplied service records"],
   ];
   for (const [sourceScenario, id] of refData) requireMapped('common-ref-data-service-streams', sourceScenario, id, 'refDataUnit');
-  for (const sourceScenario of ['applies a default option', 'adds a selected service to the form', 'clears and repopulates the FormArray']) {
-    requireMapped('common-find-service-selection-and-form-state', sourceScenario, "default service selection clears and repopulates the FormArray through public transitions", 'unit');
-  }
-  for (const sourceScenario of ['should reset the search term on each formSubmissionEvent$', 'should unsubscribe on ngOnDestroy']) {
-    requireMapped('common-find-service-selection-and-form-state', sourceScenario,
-      'service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy', 'unit');
-  }
-  const stagedServiceContract = 'FindService stages an option without changing or emitting the populated form before Add';
-  requireMapped('common-find-service-selection-and-form-state', 'should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1', stagedServiceContract, 'unit');
-  const findServiceGroup = ledger.groups.find(item => item.id === 'common-find-service-selection-and-form-state');
-  const singleScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || [])
-    .find(item => item.sourceScenario === 'honours single versus add-button selection rules');
-  const replacementId = {
-    projectName: 'chromium', title: 'single selection replaces the previous value without an Add button',
-    feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs'
-  };
-  assert.equal(singleScenario?.status, 'mapped');
-  assert.ok(singleScenario.coreIds.some(id => typeof id === 'object' && JSON.stringify(id) === JSON.stringify(replacementId)));
-  assert.ok(findServiceGroup.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(replacementId)));
-  assert.ok(required.browser.required.some(id => JSON.stringify(id) === JSON.stringify(replacementId)));
-  const clearScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || []).find(item => item.sourceScenario === 'clears and repopulates the FormArray');
-  const wrapperId = { projectName: 'chromium', title: 'FindService exposes the service label, native disabling, Add and the Select All display tag' };
-  assert.ok(clearScenario.coreIds.some(coreId => typeof coreId === 'object' && JSON.stringify(coreId) === JSON.stringify(wrapperId)));
-  assert.ok(findServiceGroup.core.some(core => core.lane === 'browser' && JSON.stringify(core.id) === JSON.stringify(wrapperId)));
-  assert.ok(required.browser.required.some(id => id.projectName === wrapperId.projectName &&
-    id.title === wrapperId.title && id.feature === 'filter-renderers' &&
-    id.file === 'tests/browser/filter-renderers/filter-renderers.spec.mjs'));
-  const multiValueBrowserContracts = [
-    { projectName: 'chromium', title: 'select all writes concrete unique service keys and a concrete choice replaces all', feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' },
-    { projectName: 'chromium', title: 'removing select all empties the form and restores suggestions', feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' },
-  ];
-  for (const id of multiValueBrowserContracts) {
-    assert.ok(clearScenario.coreIds.some(coreId => typeof coreId === 'object' && JSON.stringify(coreId) === JSON.stringify(id)), id.title);
-    assert.ok(findServiceGroup.core.some(core => core.lane === 'browser' && JSON.stringify(core.id) === JSON.stringify(id)), id.title);
-    assert.ok(required.browser.required.some(requiredId => JSON.stringify(requiredId) === JSON.stringify(id)), id.title);
-  }
   requireMapped('toolkit-email-readonly-renderer-parity', 'should register readonly case field value with form group', "Email read-only field migration contracts registers readonly case field value with form group", 'editorUnit');
   for (const [featureName, lane, idsToFind] of [
     ['Reference data requests and cache', 'refDataUnit', ["CommonLib RefData regions stream forwards the supplied region records", "CommonLib RefData services stream forwards the supplied service records"]],
-    ['Filter renderers', 'unit', ["default service selection clears and repopulates the FormArray through public transitions", stagedServiceContract]],
     ['Case editor: fields and forms', 'editorUnit', ["Email read-only field migration contracts registers readonly case field value with form group"]],
   ]) {
     const feature = featureMap.features.find(item => item.feature === featureName);
     const contracts = Reflect.get(feature?.contracts ?? {}, String(lane));
     for (const id of idsToFind) assert.ok(Array.isArray(contracts) && contracts.includes(id), featureName + ':' + id);
   }
+});
+
+test('the current Toolkit case-viewer inventory matches the required source cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts';
+  const overlay = ledger.sources.toolkit.sourceOverlays.find(item => item.revision === '1323f52f622aa8ca2f3af9adef120edf8124d089');
+  const file = overlay?.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-current-case-viewer-input');
+  const pinned = group?.legacy.find(item => item.path === path);
+
+  assert.equal(file?.disposition, 'mapped');
+  assert.equal(file?.sourceSpecSha256, pinned?.sourceSpecSha256);
+  assert.deepEqual(file?.caseInventory, { active: 10, skipped: 0 });
+  assert.deepEqual(pinned?.caseInventory, file.caseInventory);
+  assert.deepEqual(pinned?.caseMappings.map(item => item.sourceScenario), pinned?.scenarios);
+  assert.equal(new Set(pinned.caseMappings.map(item => item.sourceScenario)).size, file.caseInventory.active);
+  const editorIds = new Set(required.editorUnit.required);
+  assert.ok(pinned.caseMappings.every(item =>
+    item.status === 'mapped' && item.coreIds.length > 0 && item.coreIds.every(id => editorIds.has(id))));
 });
 
 test('CommonLib ServiceMessages and Toolkit FieldTypeSanitiser map their pinned scenarios', () => {

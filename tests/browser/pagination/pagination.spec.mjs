@@ -335,29 +335,63 @@ test('HMCTS contract display flags preserve multi-page navigation independently'
 });
 
 test('HMCTS pagination keeps its page when displays toggle and corrects it after the list shrinks', async ({ page }) => {
-  await page.goto('/pagination?hmctsContract=true');
+  await page.goto('/pagination?hmctsContract=primitives');
   const section = page.getByRole('region', { name: 'HMCTS contract list paging' });
   const navigation = section.getByRole('navigation', { name: 'HMCTS contract list pagination' });
-  const currentPage = page.getByTestId('hmcts-contract-page');
+  const currentPage = section.getByTestId('hmcts-contract-page');
+  const boundsPage = section.getByTestId('hmcts-contract-bounds-page');
+  const records = section.locator(':scope > p');
+  const next = navigation.getByRole('button', { name: /next/i });
+  const previous = navigation.getByRole('button', { name: /previous/i });
+  const pageTwo = navigation.getByRole('button', { name: /page 2/i });
+  const pageThree = navigation.getByRole('button', { name: /page 3/i });
+  const numberedPages = navigation.getByRole('button', { name: /^page [0-9]+$/i });
+  const activePage = navigation.locator('[aria-current="page"]');
+  const results = navigation.locator('.hmcts-pagination__results');
+  const toggleDisplays = section.getByRole('button', { name: 'Toggle pagination displays', exact: true });
 
-  await navigation.getByRole('button', { name: /next/i }).click();
-  await expect(currentPage).toHaveText('2');
-  await section.getByRole('button', { name: 'Hide page numbers' }).click();
-  await section.getByRole('button', { name: 'Hide result count' }).click();
-  await expect(navigation.getByRole('button', { name: /page 3/i })).toHaveCount(0);
-  await expect(navigation.locator('.hmcts-pagination__results')).toHaveCount(0);
-
-  await navigation.getByRole('button', { name: /next/i }).click();
-  await expect(currentPage).toHaveText('3');
-  await section.getByRole('button', { name: 'Show page numbers' }).click();
-  await section.getByRole('button', { name: 'Show result count' }).click();
-  await expect(navigation.locator('[aria-current="page"]')).toHaveText('3');
-  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 21 to 25 of 25 results');
-
-  await section.getByRole('button', { name: 'Show one HMCTS contract page' }).click();
   await expect(currentPage).toHaveText('1');
-  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 1 to 5 of 5 results');
-  await expect(navigation.getByRole('button', { name: /previous|next/i })).toHaveCount(0);
+  await expect(records).toHaveText(['Record 1', 'Record 2']);
+  await expect(previous).toHaveCount(0);
+  await next.click();
+  await expect(currentPage).toHaveText('2');
+  await expect(records).toHaveText(['Record 3', 'Record 4']);
+  await pageThree.click();
+  await expect(currentPage).toHaveText('3');
+  await expect(records).toHaveText(['Record 5']);
+  await expect(next).toHaveCount(0);
+  await previous.click();
+  await expect(currentPage).toHaveText('2');
+  await expect(records).toHaveText(['Record 3', 'Record 4']);
+  await expect(results).toBeVisible();
+  await expect(pageThree).toBeVisible();
+
+  await toggleDisplays.click();
+  await expect(currentPage).toHaveText('2');
+  await expect(records).toHaveText(['Record 3', 'Record 4']);
+  await expect(numberedPages).toHaveCount(0);
+  await expect(activePage).toHaveCount(0);
+  await expect(results).toHaveCount(0);
+  await next.click();
+  await expect(currentPage).toHaveText('3');
+  await expect(records).toHaveText(['Record 5']);
+  await expect(numberedPages).toHaveCount(0);
+  await expect(activePage).toHaveCount(0);
+  await expect(results).toHaveCount(0);
+  await expect(next).toHaveCount(0);
+
+  await toggleDisplays.click();
+  await expect(pageTwo).toBeVisible();
+  await expect(activePage).toHaveText('3');
+  await expect(results).toHaveText('Showing 5 to 5 of 5 results');
+  await expect(boundsPage).toHaveText('0');
+  await section.getByRole('button', { name: 'Reduce records', exact: true }).click();
+  await expect(currentPage).toHaveText('1');
+  await expect(records).toHaveText(['Record 1', 'Record 2']);
+  await expect(results).toHaveText('Showing 1 to 2 of 2 results');
+  await expect(next).toHaveCount(0);
+  await expect(previous).toHaveCount(0);
+  await expect(boundsPage).toHaveText('1');
 });
 
 test('HMCTS contract pagination reports the corrected page after its list shrinks', async ({ page }) => {

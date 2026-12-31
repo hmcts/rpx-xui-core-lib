@@ -358,6 +358,9 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
   }
 
   public hasTabsPresent(): boolean {
+    if (this.viewerTabs) {
+      return this.viewerTabs.length > 0;
+    }
     return (this.sortedTabs?.length ?? 0) > 0
       || (this.prependedTabs?.length ?? 0) > 0
       || (this.appendedTabs?.length ?? 0) > 0;

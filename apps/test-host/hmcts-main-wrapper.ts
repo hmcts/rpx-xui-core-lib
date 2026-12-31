@@ -2,6 +2,7 @@ import { Component, importProvidersFrom } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { HmctsIdentityBarModule } from '@hmcts/rpx-xui-core-lib/ui/hmcts-identity-bar';
 import {
   HmctsMainWrapperModule,
   type HmctsMainWrapperActionButton,
@@ -11,13 +12,15 @@ import {
 
 @Component({
   selector: 'core-hmcts-main-wrapper-host',
-  imports: [HmctsMainWrapperModule, RouterOutlet],
+  imports: [HmctsIdentityBarModule, HmctsMainWrapperModule, RouterOutlet],
   template: `<div id="core-hmcts-main-wrapper-host">
     <button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
     <button type="button" (click)="backLink = undefined">Use event back action</button>
     <button type="button" (click)="showErrors()">Show errors</button>
     <button type="button" (click)="showWarningMessage = true">Show warning</button>
     <button type="button" (click)="clearOptionalContent()">Clear optional content</button>
+    <xuilib-hmcts-identity-bar [content]="identityContent" />
+    <button type="button" (click)="toggleIdentity()">Toggle identity</button>
     <xuilib-hmcts-main-wrapper
       [backLink]="backLink"
       [title]="title"
@@ -36,6 +39,7 @@ import {
 class HmctsMainWrapperGallery {
   backLink: string | undefined = '/cases';
   title = 'Case list';
+  identityContent = { name: 'Alex Taylor' };
   summaryErrors: HmctsMainWrapperSummaryErrors = { header: 'There is a problem', isFromValid: true, items: [{ id: 'missing', message: 'Check your answers' }] };
   banner: HmctsBannerInfo | undefined = { type: 'information', title: 'Information', message: 'Updates saved' };
   actionButtons: HmctsMainWrapperActionButton[] = [{ name: 'Refresh', class: 'custom-action', action: () => this.actionCount++ }];
@@ -47,6 +51,10 @@ class HmctsMainWrapperGallery {
 
   showErrors(): void {
     this.summaryErrors = { ...this.summaryErrors, isFromValid: false };
+  }
+
+  toggleIdentity(): void {
+    this.identityContent = { name: this.identityContent.name ? '' : 'Alex Taylor' };
   }
 
   onBack(): void {

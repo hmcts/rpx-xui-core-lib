@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from "@angular/core";
 import { Subscription } from "rxjs";
 import { FeatureToggleService } from "@hmcts/rpx-xui-core-lib/ui/feature-toggle";
 import { ServiceMessages } from "./service-message.model";
@@ -8,8 +8,10 @@ import { ServiceMessages } from "./service-message.model";
   templateUrl: "./service-messages.component.html",
   standalone: false,
 })
-export class ServiceMessagesComponent implements OnInit, OnDestroy {
+export class ServiceMessagesComponent implements OnChanges, OnInit, OnDestroy {
   private subscription?: Subscription;
+  private readonly messageTrackKeys = new WeakMap<ServiceMessages, number>();
+  private nextMessageTrackKey = 0;
   public hiddenBanners: string[];
   public filteredMessages: ServiceMessages[] = [];
   public isBannerError: boolean;
@@ -27,6 +29,22 @@ export class ServiceMessagesComponent implements OnInit, OnDestroy {
 
   public ngOnInit() {
     this.getServiceMessages();
+  }
+
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (changes["userRoles"] && this.originalMessages.length > 0) {
+      this.createFilteredMessages(this.originalMessages);
+    }
+  }
+
+  /** Returns a stable, component-local key without relying on remote message indexes. */
+  public trackMessage(message: ServiceMessages): number {
+    const existingKey = this.messageTrackKeys.get(message);
+    if (existingKey !== undefined) return existingKey;
+
+    const trackKey = this.nextMessageTrackKey++;
+    this.messageTrackKeys.set(message, trackKey);
+    return trackKey;
   }
 
   public getServiceMessages(): void {

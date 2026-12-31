@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CaseFlagStatus, FlagDetail, FlagsWithFormGroupPath } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseFlagTableComponent, FlagsReadModule, PVP_DISPLAY_TEXT, PVP_FLAG_CODE } from '@hmcts/rpx-xui-core-lib/case/flags-read';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, map, of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 
 export const registered = true;
@@ -28,7 +28,10 @@ async function prepareTestBed() {
   await TestBed.configureTestingModule({
     imports: [FlagsReadModule],
     providers: [{ provide: RpxTranslationService, useValue: {
-      language$, getTranslation$: (value: string) => of(value)
+      language$,
+      getTranslation$: (value: string) => value === 'Update Reason'
+        ? language$.pipe(map(language => language === 'cy' ? 'Rheswm dros ddiweddaru' : value))
+        : of(value)
     } }]
   }).compileComponents();
 
@@ -148,21 +151,30 @@ describe('Case flag table rendered contracts', () => {
   });
 
   it('shows update reasons to internal users for Inactive and Not approved flags but hides them externally', async () => {
-    await render([
-      flag({ id: 'inactive', status: CaseFlagStatus.INACTIVE, flagUpdateComment: 'Inactive reason' }),
+    const details = [
+      flag({ id: 'inactive', status: CaseFlagStatus.INACTIVE,
+        flagUpdateComment: 'Inactive reason', flagUpdateComment_cy: 'Rheswm Cymraeg' }),
       flag({ id: 'not-approved', status: CaseFlagStatus.NOT_APPROVED, flagUpdateComment: 'Approval reason' })
-    ]);
+    ];
+    await render(details);
     const root = fixture!.nativeElement as HTMLElement;
 
     expect(root.textContent).toContain('Update Reason: Inactive reason');
     expect(root.textContent).toContain('Update Reason: Approval reason');
+
+    language$.next('cy');
+    fixture!.detectChanges();
+    expect(root.textContent).toContain('Rheswm dros ddiweddaru: Rheswm Cymraeg');
+    expect(root.textContent).toContain('Rheswm dros ddiweddaru: Approval reason');
+    expect(root.textContent).not.toContain('Inactive reason');
+
     fixture!.destroy();
-    fixture = createFixture([
-      flag({ id: 'inactive', status: CaseFlagStatus.INACTIVE, flagUpdateComment: 'Inactive reason' }),
-      flag({ id: 'not-approved', status: CaseFlagStatus.NOT_APPROVED, flagUpdateComment: 'Approval reason' })
-    ], true);
-    expect((fixture!.nativeElement as HTMLElement).textContent).not.toContain('Update Reason: Inactive reason');
-    expect((fixture!.nativeElement as HTMLElement).textContent).not.toContain('Update Reason: Approval reason');
+    fixture = createFixture(details, true);
+    const externalText = (fixture.nativeElement as HTMLElement).textContent;
+    expect(externalText).not.toContain('Rheswm dros ddiweddaru');
+    expect(externalText).not.toContain('Rheswm Cymraeg');
+    expect(externalText).not.toContain('Inactive reason');
+    expect(externalText).not.toContain('Approval reason');
   });
 
   it('omits empty update reasons for Inactive and Not approved flags', async () => {

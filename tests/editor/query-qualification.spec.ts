@@ -431,6 +431,48 @@ describe('Query check-your-answers contracts', () => {
     expect(current.isSubmitting).toBe(false);
   });
 
+  it('submits a new query under the resolved field with or without existing messages', () => {
+    const existingMessage = { id: 'existing-row', value: { id: 'messageId1' } };
+    const formGroup = new FormGroup({
+      subject: new FormControl('New query subject'),
+      body: new FormControl('New query details'),
+      attachments: new FormControl([]),
+      isHearingRelated: new FormControl(false),
+      hearingDate: new FormControl(null)
+    });
+    for (const hasExisting of [true, false]) {
+      const service = new QueryManagementService({ navigate: vi.fn() } as never, {
+        getItem: () => JSON.stringify({ name: 'Applicant Ada', id: 'applicant-1', roles: ['pui-case-manager'] })
+      } as never);
+      service.fieldId = 'someFieldId';
+      service.caseQueriesCollections = hasExisting
+        ? [{ partyName: 'Existing party', roleOnCase: '', caseMessages: [existingMessage] }] as never
+        : [];
+      const data = service.generateCaseQueriesCollectionData(formGroup, QueryCreateContext.NEW_QUERY, {} as never);
+      const createEvent = vi.fn(() => of({ data }));
+      const current = component({ formGroup, casesService: { createEvent }, qmCaseQueriesCollectionData: data });
+
+      current.submit();
+
+      const collection = data.someFieldId;
+      expect(Object.keys(data)).toEqual(['someFieldId']);
+      expect(collection.partyName).toBe(hasExisting ? 'Existing party' : 'Applicant Ada');
+      expect(collection.caseMessages).toHaveLength(hasExisting ? 2 : 1);
+      expect(collection.caseMessages[0]).toMatchObject({
+        id: null,
+        value: { subject: 'New query subject', body: 'New query details' }
+      });
+      expect(collection.caseMessages.slice(1)).toEqual(hasExisting ? [existingMessage] : []);
+      expect(createEvent).toHaveBeenCalledExactlyOnceWith({ case_id: 'case-1' }, {
+        data,
+        event: { id: 'raise-query', summary: '', description: 'Synthetic trigger' },
+        event_token: 'token',
+        ignore_warning: false
+      });
+      expect(current.createEventResponse.emit).toHaveBeenCalledExactlyOnceWith(collection);
+    }
+  });
+
   it('rejects a response without a matching task and completes the task when one exists', () => {
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const current = component({ queryCreateContext: QueryCreateContext.RESPOND, filteredTasks: [] });

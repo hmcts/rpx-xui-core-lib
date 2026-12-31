@@ -47,7 +47,16 @@ test('event-only back and configured wrapper action count each pointer activatio
   await page.goto('/hmcts-main-wrapper');
   const wrapper = page.locator('xuilib-hmcts-main-wrapper');
   await page.getByRole('button', { name: 'Use event back action' }).click();
-  const back = wrapper.getByRole('button', { name: 'Back' });
+  const identity = page.locator('xuilib-hmcts-identity-bar .hmcts-identity-bar');
+  const toggleIdentity = page.getByRole('button', { name: 'Toggle identity', exact: true });
+  await expect(identity).toHaveText('Alex Taylor');
+  await toggleIdentity.click();
+  await expect(identity).toHaveCount(0);
+  await toggleIdentity.click();
+  await expect(identity).toHaveText('Alex Taylor');
+
+  const back = wrapper.getByRole('button', { name: 'Back', exact: true });
+  await expect(page.getByTestId('back-count')).toHaveText('0');
   await back.click();
   await expect(page.getByTestId('back-count')).toHaveText('1');
   const action = wrapper.getByRole('button', { name: 'Refresh' });
