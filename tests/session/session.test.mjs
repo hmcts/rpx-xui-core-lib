@@ -91,6 +91,39 @@ test('Manage Session emits existing modal, signout and keepalive state values', 
     { type: 'keepalive' },
     { type: 'modal', countdown: undefined, isVisible: false }
   ]);
+
+  // MO warns for the last ten minutes of each 50-minute session.
+  const next = idleContext();
+  const manager = createServices(next).manager;
+  const modals = [];
+  manager.appStateChanges().subscribe(event => modals.push(event));
+  manager.init({ timeout: 600, idleMilliseconds: 50 * 60_000, keepAliveInSeconds: 5 * 60 * 60 });
+  const visible = { type: 'modal', countdown: '10 minutes', isVisible: true };
+  const hidden = { type: 'modal', countdown: undefined, isVisible: false };
+  next.idle.onTimeoutWarning.next(600);
+  next.idle.onTimeoutWarning.next(599);
+  next.idle.onIdleEnd.next();
+  testContext.mock.timers.tick(250);
+  next.idle.onTimeoutWarning.next(600);
+  next.idle.onTimeoutWarning.next(599);
+  assert.deepEqual(modals, [visible, hidden, visible], 'Each idle cycle starts with its full warning');
+
+  next.idle.onIdleEnd.next();
+  testContext.mock.timers.tick(249);
+  next.idle.onTimeoutWarning.next(600);
+  testContext.mock.timers.tick(1);
+  assert.deepEqual(modals, [visible, hidden, visible, visible], 'A pending hide cannot dismiss a newer warning');
+
+  const withoutWarning = idleContext();
+  const silentManager = createServices(withoutWarning).manager;
+  const hides = [];
+  silentManager.appStateChanges().subscribe(event => hides.push(event));
+  silentManager.init({ timeout: 0, idleMilliseconds: 120_000, keepAliveInSeconds: 600 });
+  withoutWarning.idle.onIdleEnd.next();
+  testContext.mock.timers.tick(250);
+  withoutWarning.idle.onIdleEnd.next();
+  testContext.mock.timers.tick(250);
+  assert.deepEqual(hides, [hidden, hidden], 'Each warning-free idle cycle emits its own hide');
 });
 
 test('Manage Session preserves countdown boundaries and interleaved event order', () => {

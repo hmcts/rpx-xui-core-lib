@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DocumentInterruptSource, Idle } from '@ng-idle/core';
 import { Keepalive } from '@ng-idle/keepalive';
-import { delay, distinctUntilChanged, map, Observable, Subject } from 'rxjs';
+import { delay, distinctUntilChanged, map, merge, Observable, of, Subject, switchMap } from 'rxjs';
 
 export interface IdleConfigModel {
   timeout: number;
@@ -32,17 +32,18 @@ export class ManageSessionServices {
       new DocumentInterruptSource('mousedown keydown DOMMouseScroll mousewheel touchstart touchmove scroll')
     ]);
 
-    this.idle.onIdleEnd.pipe(delay(250)).subscribe(() => {
-      this.appStateEmitter.next({ type: 'modal', countdown: undefined, isVisible: false });
-    });
     this.idle.onTimeout.subscribe(() => {
       this.appStateEmitter.next({ type: 'signout' });
     });
-    this.idle.onTimeoutWarning.pipe(
-      map(seconds => seconds > 60 ? `${Math.ceil(seconds / 60)} minutes` : `${seconds} seconds`),
-      distinctUntilChanged()
+    const warnings = this.idle.onTimeoutWarning.pipe(
+      map(seconds => seconds > 60 ? `${Math.ceil(seconds / 60)} minutes` : `${seconds} seconds`)
+    );
+    // Reset duplicate suppression immediately on resume. A new warning cancels any delayed hide.
+    merge(warnings, this.idle.onIdleEnd.pipe(map((): undefined => undefined))).pipe(
+      distinctUntilChanged((previous, current) => typeof current === 'string' && previous === current),
+      switchMap(countdown => countdown === undefined ? of(undefined).pipe(delay(250)) : of(countdown))
     ).subscribe(countdown => {
-      this.appStateEmitter.next({ type: 'modal', countdown, isVisible: true });
+      this.appStateEmitter.next({ type: 'modal', countdown, isVisible: countdown !== undefined });
     });
 
     this.keepalive.interval(idleConfig.keepAliveInSeconds);
