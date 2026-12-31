@@ -24,7 +24,7 @@ describe('CommonLib service-message date-window parity', () => {
     TestBed.resetTestingModule();
   });
 
-  async function renderMessages() {
+  async function renderMessages(userRoles: string[] = ['caseworker']) {
     const messages = new Subject<ServiceMessages[]>();
     const featureToggle = { getValue: () => messages };
 
@@ -35,13 +35,45 @@ describe('CommonLib service-message date-window parity', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ServiceMessagesComponent);
-    fixture.componentInstance.userRoles = ['caseworker'];
+    fixture.componentRef.setInput('userRoles', userRoles);
     fixture.componentInstance.featureToggleKey = 'service-message-parity';
     fixture.componentInstance.serviceMessageCookie = 'core-commonlib-parity-hidden';
     fixture.detectChanges();
 
     return { messages, fixture };
   }
+
+  it('Core service-message lifecycle refilters current messages when roles change without a flag update', async () => {
+    const { messages, fixture: rendered } = await renderMessages([]);
+    const headings = () => Array.from(
+      rendered.nativeElement.querySelectorAll('xuilib-service-message h2') as NodeListOf<HTMLElement>,
+      heading => heading.textContent?.trim()
+    );
+
+    const sourceMessages: ServiceMessages[] = [
+      { index: 1, roles: '^caseworker$', message_en: 'Caseworker notice', message_cy: '' },
+      { index: 2, roles: '^manager$', message_en: 'Manager notice', message_cy: '' }
+    ];
+    const firstTrackKey = rendered.componentInstance.trackMessage(sourceMessages[0]);
+    expect(rendered.componentInstance.trackMessage(sourceMessages[0])).toBe(firstTrackKey);
+    expect(rendered.componentInstance.trackMessage(sourceMessages[1])).not.toBe(firstTrackKey);
+    messages.next(sourceMessages);
+    await rendered.whenStable();
+    rendered.detectChanges();
+    expect(headings()).toEqual([]);
+
+    rendered.componentRef.setInput('userRoles', ['caseworker']);
+    rendered.detectChanges();
+    expect(headings()).toEqual(['Caseworker notice']);
+
+    rendered.componentRef.setInput('userRoles', ['manager']);
+    rendered.detectChanges();
+    expect(headings()).toEqual(['Manager notice']);
+
+    rendered.componentRef.setInput('userRoles', []);
+    rendered.detectChanges();
+    expect(headings()).toEqual([]);
+  });
 
   it('does not render a message when its start is later than its end and exposes the warning', async () => {
     const { messages, fixture: rendered } = await renderMessages();
