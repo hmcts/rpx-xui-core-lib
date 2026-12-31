@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, OnDestroy, OnInit, Optional, Output } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import moment from 'moment';
 import { finalize, Subscription, take, takeUntil } from 'rxjs';
@@ -48,7 +48,8 @@ export class LinkCasesComponent extends AbstractJourneyComponent implements OnIn
     private readonly fb: FormBuilder,
     private readonly validatorsUtils: ValidatorsUtils,
     private readonly linkedCasesService: LinkedCasesService,
-    multipageComponentStateService: MultipageComponentStateService
+    multipageComponentStateService: MultipageComponentStateService,
+    @Optional() private readonly changeDetector?: ChangeDetectorRef
   ) {
     super(multipageComponentStateService);
   }
@@ -58,6 +59,20 @@ export class LinkCasesComponent extends AbstractJourneyComponent implements OnIn
     this.caseName = this.linkedCasesService.caseName;
     this.linkCaseReasons = this.linkedCasesService.linkCaseReasons;
     this.initForm();
+    this.requests.add(this.linkedCasesService.linkCaseReasonsChanges?.subscribe(reasons => {
+      const previousReasons: Pick<LovRefDataModel, 'key' | 'selected'>[] = [...this.linkCaseForm.value.reasonType];
+      for (const reason of reasons) {
+        const previousIndex = previousReasons.findIndex(previous => previous.key === reason.key);
+        if (previousIndex >= 0) {
+          const [previous] = previousReasons.splice(previousIndex, 1);
+          reason.selected = previous.selected;
+        }
+      }
+      this.linkCaseReasons = reasons;
+      this.showComments = !!reasons.find(reason => reason.value_en === 'Other')?.selected;
+      this.linkCaseForm.setControl('reasonType', this.getReasonTypeFormArray);
+      this.changeDetector?.markForCheck();
+    }));
     if (!this.linkedCasesService.hasNavigatedInJourney) {
       this.linkedCasesService.linkedCases = [];
     }

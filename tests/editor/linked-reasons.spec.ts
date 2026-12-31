@@ -7,6 +7,8 @@ import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } f
 import { of, Subject, throwError } from 'rxjs';
 import { LinkCasesComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/link-cases/link-cases.component';
 import { CasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/cases.service';
+import type { LovRefDataByServiceModel, LovRefDataModel } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { WriteLinkedCasesFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/write-linked-cases-field.component';
 import { LinkedCasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/services/linked-cases.service';
 import { ValidatorsUtils } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/utils/validators.utils';
 import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services/journey/multipage-component-state.service';
@@ -73,6 +75,59 @@ describe('Linked case reasons migration contract', () => {
     expect(root.querySelectorAll('#caseNumber').length).toBe(1);
     fixture.destroy();
   });
+  it('renders late linking reasons without losing entered details or a selected reason', async () => {
+    const reason = (key: string, label: string): LovRefDataModel => ({
+      category_key: 'CaseLinkingReasonCode', key, value_en: label, value_cy: label, hint_text_en: '',
+      hint_text_cy: '', lov_order: 0, parent_category: '', parent_key: '', active_flag: 'Y'
+    });
+    const service = new LinkedCasesService({ getJurisdictions: () => of([]) } as never, {} as never);
+    service.linkCaseReasons = [reason('OTHER', 'Other')];
+    const response = new Subject<LovRefDataByServiceModel>();
+    const journey = new MultipageComponentStateService();
+    const writer = new WriteLinkedCasesFieldComponent(
+      { getRDCommonDataApiUrl: () => '/refdata' } as never,
+      { getRefData: () => response } as never,
+      {} as never, service, {} as never, {} as never, journey
+    );
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule],
+      declarations: [LinkCasesComponent, CaseReferenceStub, LinkReasonStub],
+      providers: [FormBuilder, ValidatorsUtils, { provide: CasesService, useValue: {} },
+        { provide: LinkedCasesService, useValue: service },
+        { provide: MultipageComponentStateService, useValue: journey }]
+    }).compileComponents();
+    writer.getLinkedCaseReasons('service');
+    const fixture = TestBed.createComponent(LinkCasesComponent);
+    try {
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const reference = root.querySelector<HTMLInputElement>('#width-20');
+      await userEvent.fill(reference, '1234-5678-1234-5678');
+      await userEvent.click(root.querySelector<HTMLInputElement>('#OTHER'));
+      await fixture.whenStable();
+      await userEvent.fill(root.querySelector<HTMLTextAreaElement>('#otherDescription'), 'Related proceedings');
+      expect(root.querySelector('#JOIN')).toBeNull();
+
+      response.next({ list_of_values: [reason('OTHER', 'Other'), reason('JOIN', 'Progressed')] });
+      await fixture.whenStable();
+
+      const checkboxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+      expect(checkboxes.map(({ id, checked }) => ({ id, checked }))).toEqual([
+        { id: 'JOIN', checked: false }, { id: 'OTHER', checked: true }
+      ]);
+      expect(root.querySelector('#width-20')).toBe(reference);
+      expect(reference.value).toBe('1234-5678-1234-5678');
+      expect(root.querySelector<HTMLTextAreaElement>('#otherDescription').value).toBe('Related proceedings');
+      await userEvent.click(checkboxes[0]);
+      expect(fixture.componentInstance.getSelectedCaseReasons()).toEqual([
+        { Reason: 'JOIN', OtherDescription: '' }, { Reason: 'OTHER', OtherDescription: 'Related proceedings' }
+      ]);
+    } finally {
+      fixture.destroy();
+      writer.ngOnDestroy();
+    }
+  });
+
   it('retains distinct display and CCD collection shapes for selected reasons', () => {
     const component = Object.create(LinkCasesComponent.prototype);
     component.linkCaseForm = new FormGroup({ reasonType: new FormControl([{ key: 'OTHER', value_en: 'Other', selected: true }, { key: 'IGNORED', selected: false }]), otherDescription: new FormControl('Details') });
