@@ -1226,8 +1226,8 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     ['projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts', ['cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7', { active: 2, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts', ['099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9', { active: 23, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts', ['d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82', { active: 3, skipped: 0 }, 'mapped']],
-    ['projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts', ['5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846', { active: 2, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts', ['941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904', { active: 2, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts', ['5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846', { active: 2, skipped: 0 }, 'mapped']],
+    ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts', ['941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904', { active: 2, skipped: 0 }, 'mapped']],
     ['e2e/accessibility/evidence-integrity.test.cjs', [undefined, undefined, 'supporting']],
     ['e2e/accessibility/report.test.cjs', [undefined, undefined, 'supporting']],
     ['projects/exui-common-lib/tsconfig.spec.json', [undefined, undefined, 'supporting']],
@@ -2233,7 +2233,7 @@ test('legacy behavior dispositions reference real Core contracts and retain pend
   assert.deepEqual([...families].sort(), Object.keys(ledger.sources).sort());
 });
 
-test('CommonLib GOV.UK shell source specs have exact partial mappings without claiming duplicate cases as new behavior', () => {
+test('CommonLib GOV.UK shell records pinned source inventories and avoids duplicate banner behavior claims', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = new Map([
     ['commonlib-main-wrapper-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-main-wrapper/hmcts-main-wrapper.component.spec.ts', '5c15b3e1c4b5b92c997809be0ed8aee99deb557964da8682a6324334c2d6735d', 4]],
@@ -2254,6 +2254,60 @@ test('CommonLib GOV.UK shell source specs have exact partial mappings without cl
   const banner = groups.get('commonlib-banner-shell');
   assert.match(banner.rationale, /count assertion overlaps/i);
   assert.match(banner.rationale, /do not establish two distinct count behaviors/i);
+});
+
+test('CommonLib UserList and primary-navigation occurrences use existing required contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const currentPin = '6451c0abbc0bfc692dc95cd07c1e4b95877c3033';
+  const overlay = ledger.sources.common.sourceOverlays.find(item => item.revision === '1594ec65f6262368fb7e013c773961dd59aecf81');
+  const userKeys = 'users without a route can be selected with the keyboard';
+  const userClick = 'user list pages through users and emits the chosen user';
+  const userIdentity = 'user list retains the legacy 50-item page and emits the selected user';
+  const navigation = 'primary navigation is login-gated, labelled, translated and route-aware';
+  const groups = [
+    {
+      id: 'common-user-list-selection-parity',
+      path: 'projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts',
+      renderContract: 'CommonLib current-template parity renders the GOV.UK table-head class on the user-list header',
+      occurrences: [
+        [44, 'should create', 'mapped', [userKeys]],
+        [48, 'should call onUserClick when the link clicked', 'mapped', [userClick, userKeys, userIdentity]]
+      ]
+    },
+    {
+      id: 'commonlib-primary-navigation-shell',
+      path: 'projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts',
+      renderContract: 'CommonLib current-template parity renders markup-like primary-navigation labels as literal text',
+      occurrences: [
+        [40, 'should create', 'mapped', [navigation]],
+        [44, 'should have the hmcts-primary-navigation element', 'mapped', [navigation]]
+      ]
+    }
+  ];
+  const templateDeltas = ledger.groups.find(item => item.id === 'common-current-template-deltas');
+  for (const { id, path, renderContract, occurrences } of groups) {
+    const group = ledger.groups.find(item => item.id === id);
+    const source = group.legacy.find(item => item.path === path);
+    const overlaySource = overlay.testFiles.find(item => item.path === path);
+    assert.ok(group.evidence.includes(`${ledger.sources.common.repository}/blob/${currentPin}/${path}`), id);
+    assert.equal(source.sourceSpecSha256, overlaySource.sourceSpecSha256, id);
+    assert.deepEqual(source.caseInventory, { active: 2, skipped: 0 }, id);
+    assert.deepEqual(source.scenarios, occurrences.map(([, title]) => title), id);
+    assert.deepEqual(source.caseMappings.map(item => [
+      item.sourceLine, item.sourceScenario, item.status,
+      item.coreIds.map(coreId => typeof coreId === 'string' ? coreId : coreId.title)
+    ]), occurrences, id);
+    for (const mapping of source.caseMappings) {
+      for (const coreId of mapping.coreIds) {
+        const sameId = other => JSON.stringify(other) === JSON.stringify(coreId);
+        const ref = group.core.find(item => sameId(item.id));
+        assert.ok(ref, mapping.sourceScenario);
+        assert.ok(inventory[ref.lane].required.some(sameId), mapping.sourceScenario);
+      }
+    }
+    assert.ok(templateDeltas.core.some(item => item.lane === 'editorUnit' && item.id === renderContract), id);
+    assert.ok(inventory.editorUnit.required.includes(renderContract), id);
+  }
 });
 
 test('CommonLib GOV date and field controls map every pinned source case to required Core evidence', () => {
@@ -3074,7 +3128,7 @@ test('Toolkit SearchResult maps multi-state paging at the reviewed source revisi
   const mappedId = 'Search result pagination summary preserves selected case states when paging and treats an empty selection as unfiltered';
   const additiveId = 'Search result pagination summary preserves legacy scalar query values and skips unusable array entries';
   assert.equal(record?.sourceSpecSha256, '287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c');
-  assert.deepEqual(record?.caseInventory, { active: 43, skipped: 0 });
+  assert.deepEqual(record?.caseInventory, { active: 49, skipped: 0 });
   assert.equal(record?.disposition, 'partial');
   assert.equal(source?.sourceSpecSha256, record.sourceSpecSha256);
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.coreIds, item.status]),
@@ -3085,6 +3139,18 @@ test('Toolkit SearchResult maps multi-state paging at the reviewed source revisi
     assert.ok(inventory.editorUnit.required.includes(id), id);
     assert.ok(feature?.contracts.editorUnit.includes(id), id);
   }
+
+  const sharingGroup = ledger.groups.find(item => item.id === 'toolkit-search-result-sharing-selection');
+  const sharingSource = sharingGroup?.legacy.find(item => item.path === path);
+  const sharingId = 'Search result component contracts changes a single shareable row by case ID and clears the remaining selection on reset';
+  assert.equal(sharingSource?.sourceSpecSha256, record?.sourceSpecSha256);
+  assert.deepEqual(sharingSource?.caseInventory, record?.caseInventory);
+  assert.deepEqual(sharingSource?.caseMappings.map(item => item.sourceLine), [464, 469, 489, 519, 538, 675, 698]);
+  assert.deepEqual(sharingSource?.scenarios, sharingSource?.caseMappings.map(item => item.sourceScenario));
+  assert.ok(sharingSource?.caseMappings.every(item => item.status === 'mapped' && item.coreIds.length === 1 && item.coreIds[0] === sharingId));
+  assert.deepEqual(sharingGroup?.core, [{ lane: 'editorUnit', id: sharingId }]);
+  assert.ok(inventory.editorUnit.required.includes(sharingId));
+  assert.ok(feature?.contracts.editorUnit.includes(sharingId));
 });
 
 test('Toolkit fixed and dynamic multiselect writer cases retain exact source and Editor links', () => {
@@ -7171,11 +7237,11 @@ test('Toolkit DocumentUrlPipe maps four unique behaviors and records its duplica
   assert.equal(source?.sourceSpecSha256, sourceSpecSha256);
   assert.equal(legacy?.sourceSpecSha256, sourceSpecSha256);
   assert.equal(legacy?.path, path);
-  assert.equal(source?.disposition, 'partial');
+  assert.equal(source?.disposition, 'mapped');
   assert.deepEqual(source?.caseInventory, { active: 5, skipped: 0 });
   assert.deepEqual(legacy?.caseInventory, source?.caseInventory);
   assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.status, item.coreIds[0]]), [
-    [29, 'mapped', ids[0]], [36, 'mapped', ids[1]], [43, 'partial', ids[0]],
+    [29, 'mapped', ids[0]], [36, 'mapped', ids[1]], [43, 'mapped', ids[0]],
     [50, 'mapped', ids[2]], [57, 'mapped', ids[3]],
   ]);
   assert.deepEqual(legacy?.caseMappings.filter(item => item.sourceScenario === 'should be replaced with a relative HRS URL')

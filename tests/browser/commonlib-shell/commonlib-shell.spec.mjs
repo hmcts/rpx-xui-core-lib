@@ -11,6 +11,7 @@ test('primary navigation is login-gated, labelled, translated and route-aware', 
 
   let navigation = page.getByRole('navigation', { name: 'Primary navigation' });
   await expect(navigation).toBeVisible();
+  await expect(navigation).toHaveClass(/(?:^|\s)hmcts-primary-navigation(?:\s|$)/);
   await expect(navigation.locator('.govuk-header__logo')).toHaveCount(1);
   await expect(navigation.getByRole('link', { name: 'Open applications' })).toHaveAttribute('aria-current', 'page');
   await expect(navigation.getByRole('link', { name: 'Closed applications' })).not.toHaveAttribute('aria-current');

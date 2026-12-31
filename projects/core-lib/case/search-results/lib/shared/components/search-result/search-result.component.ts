@@ -223,7 +223,8 @@ export class SearchResultComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   public canBeShared(caseView: SearchResultViewItem): boolean {
-    return caseView.supplementary_data && caseView.supplementary_data.hasOwnProperty('orgs_assigned_users');
+    const supplementaryData = caseView.supplementary_data;
+    return !!supplementaryData && Object.hasOwn(supplementaryData, 'orgs_assigned_users');
   }
 
   public canAnyBeShared(): boolean {

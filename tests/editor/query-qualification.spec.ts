@@ -294,6 +294,14 @@ describe('Query qualification', () => {
     expect(answers.injector.get(QualifyingQuestionService)).toBe(selection);
 
     const answerComponent = answers.componentInstance as QueryCheckYourAnswersComponent;
+    const navigationButtons = Array.from(
+      root(fixture).querySelectorAll<HTMLButtonElement>('ccd-query-check-your-answers button')
+    ).filter(button => ['Previous', 'Change'].includes(button.textContent?.trim() ?? ''));
+    expect(navigationButtons.map(button => button.textContent?.trim())).toEqual(
+      expect.arrayContaining(['Previous', 'Change'])
+    );
+    expect(navigationButtons.every(button => !button.disabled)).toBe(true);
+
     answerComponent.errorMessages = [{ title: 'Error', description: 'No task to complete was found', fieldId: 'field-id' }];
     await renderChanges(fixture);
     const validationSummary = root(fixture).querySelector<HTMLElement>('.govuk-error-summary');
@@ -315,6 +323,7 @@ describe('Query qualification', () => {
     expect(taskCompletionSummary?.textContent).toContain('The response was saved, but the task could not be completed.');
     expect(document.activeElement).toBe(taskCompletionSummary);
     expect(root(fixture).querySelector('button[type="submit"]')?.textContent).toContain('Retry task completion');
+    expect(navigationButtons.every(button => button.disabled)).toBe(true);
     Reflect.set(answerComponent, 'pendingTaskCompletion', null);
     Reflect.set(answerComponent, 'taskCompletionError', null);
     await renderChanges(fixture);
@@ -322,6 +331,8 @@ describe('Query qualification', () => {
     const submit = root(fixture).querySelector<HTMLButtonElement>('ccd-query-check-your-answers button[type="submit"]');
     selection.setQualifyingQuestionSelection(bilingual);
     submit.click();
+    await renderChanges(fixture);
+    expect(navigationButtons.every(button => button.disabled)).toBe(true);
     expect(selection.getQualifyingQuestionSelection()).toBe(bilingual);
     expect(createEvent).toHaveBeenCalledExactlyOnceWith(caseView, {
       data: fixture.componentInstance.data,
@@ -335,6 +346,7 @@ describe('Query qualification', () => {
     expect(errorLog).toHaveBeenCalledExactlyOnceWith('Error in query management API calls.', { error });
     expect(scroll).toHaveBeenCalledOnce();
     expect(root(fixture).textContent).toContain(error.message);
+    expect(navigationButtons.every(button => !button.disabled)).toBe(true);
     expect(fixture.componentInstance.submitted).toEqual([]);
     expect(selection.getQualifyingQuestionSelection()).toBe(bilingual);
 
@@ -517,6 +529,8 @@ describe('Query check-your-answers contracts', () => {
     expect(current.isSubmitting).toBe(false);
     expect(current.error).toBeNull();
     expect((current as unknown as { taskCompletionError?: { message?: string } }).taskCompletionError).toEqual(failure);
+    current.goBack();
+    expect(current.backClicked.emit).not.toHaveBeenCalled();
 
     current.submit();
     expect(createEvent).toHaveBeenCalledOnce();

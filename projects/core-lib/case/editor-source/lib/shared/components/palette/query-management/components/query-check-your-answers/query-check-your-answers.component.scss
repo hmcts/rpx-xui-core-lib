@@ -3,3 +3,9 @@
 .govuk-summary-list__value--documentAttached {
   vertical-align: middle;
 }
+
+.govuk-js-link:disabled {
+  color: $secondary-text-colour;
+  cursor: default;
+  text-decoration: none;
+}
