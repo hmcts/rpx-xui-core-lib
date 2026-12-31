@@ -45,19 +45,14 @@ describe('CommonLib service-message date-window parity', () => {
 
   it('Core service-message lifecycle refilters current messages when roles change without a flag update', async () => {
     const { messages, fixture: rendered } = await renderMessages([]);
-    const headings = () => Array.from(
-      rendered.nativeElement.querySelectorAll('xuilib-service-message h2') as NodeListOf<HTMLElement>,
-      heading => heading.textContent?.trim()
-    );
+    const host = rendered.nativeElement as HTMLElement;
+    const banners = () => Array.from(host.querySelectorAll('xuilib-service-message'));
+    const headings = () => banners().map(banner => banner.querySelector('h2')?.textContent?.trim());
 
-    const sourceMessages: ServiceMessages[] = [
+    messages.next([
       { index: 1, roles: '^caseworker$', message_en: 'Caseworker notice', message_cy: '' },
-      { index: 2, roles: '^manager$', message_en: 'Manager notice', message_cy: '' }
-    ];
-    const firstTrackKey = rendered.componentInstance.trackMessage(sourceMessages[0]);
-    expect(rendered.componentInstance.trackMessage(sourceMessages[0])).toBe(firstTrackKey);
-    expect(rendered.componentInstance.trackMessage(sourceMessages[1])).not.toBe(firstTrackKey);
-    messages.next(sourceMessages);
+      { index: 1, roles: '^manager$', message_en: 'Manager notice', message_cy: '' }
+    ]);
     await rendered.whenStable();
     rendered.detectChanges();
     expect(headings()).toEqual([]);
@@ -66,9 +61,15 @@ describe('CommonLib service-message date-window parity', () => {
     rendered.detectChanges();
     expect(headings()).toEqual(['Caseworker notice']);
 
+    rendered.componentRef.setInput('userRoles', ['caseworker', 'manager']);
+    rendered.detectChanges();
+    expect(headings()).toEqual(['Caseworker notice', 'Manager notice']);
+    const managerBanner = banners()[1];
+
     rendered.componentRef.setInput('userRoles', ['manager']);
     rendered.detectChanges();
     expect(headings()).toEqual(['Manager notice']);
+    expect(banners()[0]).toBe(managerBanner);
 
     rendered.componentRef.setInput('userRoles', []);
     rendered.detectChanges();
