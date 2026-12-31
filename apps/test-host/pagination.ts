@@ -193,13 +193,19 @@ class CcdPaginationParityGallery {
         (pageChange)="hmctsContractPage = $event" (pageBoundsCorrection)="correctHmctsContractPage($event)" />
       <output data-testid="hmcts-contract-page">{{ hmctsContractPage }}</output>
       <output data-testid="hmcts-contract-bounds-page">{{ hmctsContractBoundsPage }}</output>
-      <button type="button" (click)="hmctsContractShowPageNumbers = !hmctsContractShowPageNumbers">
-        {{ hmctsContractShowPageNumbers ? 'Hide page numbers' : 'Show page numbers' }}
+      @if (hmctsPrimitivesMode) {
+        <button type="button" (click)="toggleHmctsContractDisplays()">Toggle pagination displays</button>
+      } @else {
+        <button type="button" (click)="hmctsContractShowPageNumbers = !hmctsContractShowPageNumbers">
+          {{ hmctsContractShowPageNumbers ? 'Hide page numbers' : 'Show page numbers' }}
+        </button>
+        <button type="button" (click)="hmctsContractShowResultCount = !hmctsContractShowResultCount">
+          {{ hmctsContractShowResultCount ? 'Hide result count' : 'Show result count' }}
+        </button>
+      }
+      <button type="button" (click)="showOneHmctsContractPage()">
+        {{ hmctsPrimitivesMode ? 'Reduce records' : 'Show one HMCTS contract page' }}
       </button>
-      <button type="button" (click)="hmctsContractShowResultCount = !hmctsContractShowResultCount">
-        {{ hmctsContractShowResultCount ? 'Hide result count' : 'Show result count' }}
-      </button>
-      <button type="button" (click)="showOneHmctsContractPage()">Show one HMCTS contract page</button>
     </section>
   </main>`,
 })
@@ -207,9 +213,12 @@ class PaginationGallery {
   readonly toolkitPaginationMode = new URL(window.location.href).searchParams.get('toolkitSource') === 'true';
   readonly hmctsContractMode = ['hmctsContract', 'hmctsWindow'].some((key) => new URL(window.location.href).searchParams.has(key));
   readonly hmctsWindowMode = new URL(window.location.href).searchParams.get('hmctsWindow') === 'true';
+  readonly hmctsPrimitivesMode = new URL(window.location.href).searchParams.get('hmctsContract') === 'primitives';
   readonly items = Array.from({ length: 25 }, (_, index) => `Synthetic item ${index + 1}`);
   ccdItems = Array.from({ length: 25 }, (_, index) => `CCD item ${index + 1}`);
-  hmctsContractItems = Array.from({ length: this.hmctsWindowMode ? 95 : 25 }, (_, index) => `HMCTS contract item ${index + 1}`);
+  hmctsContractItems = this.hmctsPrimitivesMode
+    ? ['Record 1', 'Record 2', 'Record 3', 'Record 4', 'Record 5']
+    : Array.from({ length: this.hmctsWindowMode ? 95 : 25 }, (_, index) => `HMCTS contract item ${index + 1}`);
   readonly singleItem = ['Single synthetic item'];
   emptyItems = ['Synthetic result'];
   ccdPage = 1;
@@ -222,7 +231,7 @@ class PaginationGallery {
   hmctsContractPage = 1;
   hmctsContractBoundsPage = 0;
   readonly hmctsContractId = 'hmcts-contract-list';
-  readonly hmctsContractPageSize = 10;
+  readonly hmctsContractPageSize = this.hmctsPrimitivesMode ? 2 : 10;
   readonly hmctsContractMaxSize = this.hmctsWindowMode ? 3 : 7;
   hmctsContractShowPageNumbers = true;
   hmctsContractShowResultCount = true;
@@ -250,8 +259,13 @@ class PaginationGallery {
     this.hmctsContractPage = page;
   }
 
+  toggleHmctsContractDisplays(): void {
+    this.hmctsContractShowPageNumbers = !this.hmctsContractShowPageNumbers;
+    this.hmctsContractShowResultCount = !this.hmctsContractShowResultCount;
+  }
+
   showOneHmctsContractPage(): void {
-    this.hmctsContractItems = this.hmctsContractItems.slice(0, 5);
+    this.hmctsContractItems = this.hmctsContractItems.slice(0, this.hmctsPrimitivesMode ? 2 : 5);
   }
 }
 

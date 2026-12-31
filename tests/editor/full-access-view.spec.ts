@@ -242,6 +242,17 @@ describe('Full-access case viewer rendered contracts', () => {
     expect(root.querySelector('ccd-read-text-field')!.textContent).toContain('Second tab value');
   });
 
+  it('omits the tablist when a hidden CCD tab suppresses its configured duplicate', async () => {
+    const caseDetails = details();
+    caseDetails.tabs = caseDetails.tabs.filter(tab => tab.id === 'secret');
+    const duplicate = Object.assign(new CaseTab(), { id: 'secret', label: 'Configured duplicate', fields: [] });
+
+    const { view, root } = await mount(caseDetails, { prependedTabs: [duplicate] });
+
+    expect(view.viewerTabs).toEqual([]);
+    expect(root.querySelector('[role="tablist"]')).toBeNull();
+  });
+
   it('preserves CCD special-tab positions and prepends only missing special tabs', async () => {
     const caseDetails = details();
     caseDetails.tabs = [

@@ -8182,6 +8182,7 @@
       "Read field filtering migration contract Core read field pipe evaluates combined parent and nested conditions without mutating the parent value",
       "Full-access case viewer rendered contracts preserves CCD special-tab positions and prepends only missing special tabs",
       "Full-access case viewer rendered contracts renders CCD special tabs in CCD order without fallback duplicates",
+      "Full-access case viewer rendered contracts omits the tablist when a hidden CCD tab suppresses its configured duplicate",
       "DateTimePicker rendered migration contracts opens the overlay through the picker API without using the toggle",
       "DateTimePicker rendered migration contracts applies the current date format when the input receives focus",
       "DateTimePicker rendered migration contracts applies the current date format when the picker opens",
@@ -8211,6 +8212,7 @@
       "AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin",
       "Email read-only field migration contracts registers readonly case field value with form group",
       "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning",
+      "CommonLib service-message date-window parity Core service-message lifecycle refilters current messages when roles change without a flag update",
       "FieldTypeSanitiser pinned Toolkit parity preserves empty nested DynamicMultiSelectList options from the parent case value",
       "FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList",
       "FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options",
@@ -8306,7 +8308,8 @@
       "Collection writer Toolkit source contracts creates the source-shaped child CaseField when adding a simple collection row",
       "Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention",
       "Address lookup migration contract Address lookup additive contract returns an empty list for a valid zero-result response",
-      "Rich text Word heading parity converts an empty bordered Word paragraph into a section divider"
+      "Rich text Word heading parity converts an empty bordered Word paragraph into a section divider",
+      "DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error"
     ]
   },
   "cookieBannerUnit": {

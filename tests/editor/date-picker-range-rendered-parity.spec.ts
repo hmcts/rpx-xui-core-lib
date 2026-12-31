@@ -128,4 +128,48 @@ describe('DatePickerRange rendered parity', () => {
     expect(form.get('dateTo')?.value).toBeNull();
     fixture.destroy();
   });
+
+  it('v22 forwards a child parse error and exposes it accessibly without an inverse-range error', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DatetimePickerRangeModuleV22],
+      declarations: [DatePickerRangeV22Host],
+      providers: [{ provide: RpxTranslationService, useValue: translationService }]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(DatePickerRangeV22Host);
+    fixture.detectChanges();
+
+    const range = fixture.nativeElement.querySelector('rpx-date-picker-range-v22') as HTMLElement;
+    const dateFrom = range.querySelector<HTMLInputElement>('#dateFrom')!;
+    const dateTo = range.querySelector<HTMLInputElement>('#dateTo')!;
+    const form = fixture.componentInstance.formGroup;
+    const enter = (input: HTMLInputElement, value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+
+    enter(dateFrom, '02/02/24');
+    enter(dateTo, '01/02/24');
+    expect(form.hasError('dateRange')).toBe(true);
+
+    enter(dateTo, 'not a date');
+    expect(form.controls.dateTo.getError('matDatetimePickerParse')).toEqual({ text: 'not a date' });
+    dateTo.dispatchEvent(new FocusEvent('focusout'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.validationErrors).toEqual([{
+      id: 'dateTo', message: 'Date To is not valid. Please provide a valid date'
+    }]);
+    expect(form.hasError('dateRange')).toBe(false);
+    expect(range.querySelector('#dateTo-error')?.textContent).toContain('Date To is not valid. Please provide a valid date');
+    expect(dateTo.getAttribute('aria-invalid')).toBe('true');
+    expect(dateTo.getAttribute('aria-describedby')?.split(' ')).toContain('dateTo-error');
+
+    enter(dateTo, '03/02/24');
+    fixture.detectChanges();
+    expect(form.valid).toBe(true);
+    expect(fixture.componentInstance.validationErrors).toEqual([]);
+    expect(range.querySelector('#dateTo-error')).toBeNull();
+    fixture.destroy();
+  });
 });
