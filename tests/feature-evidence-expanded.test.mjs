@@ -926,7 +926,8 @@ test('CommonLib Advanced Filter source cases map to exact required browser IDs w
   const session = mappings.find(item => item.legacy === 'session settings reload while another session or key inherits nothing');
   assert.ok(!session?.coverage?.includes('partial'));
   assert.ok(!group?.gaps.some(gap => /alternate key and independent context/.test(gap)));
-  assert.ok(group?.gaps.some(gap => /text\/email.*empty submission.*corrects the name while email remains invalid/.test(gap)));
+  assert.match(group?.rationale ?? '', /text\/email contract also checks an empty submission, correction of the name while the email remains invalid, blocked persistence and both values restored after reload/);
+  assert.ok(!group?.gaps.some(gap => /text\/email/.test(gap)));
   for (const mapping of mappings) {
     assert.ok(inventory.browser.required.some(item => item.title === mapping.core.id), mapping.legacy);
   }
