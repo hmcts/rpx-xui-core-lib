@@ -6698,23 +6698,36 @@ test('Toolkit Query confirmation visible variants map to rendered Core contracts
   }
 });
 
-test('Toolkit QueryListItem deeply nested closure maps to the public Core contract', () => {
+test('Toolkit QueryListItem closure and mixed-child date cases map to required public Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts';
   const sourceSha = '77dc81493ceb3695d012a1105381302491c64f14527f225f8dbfa29f03c0ce28';
-  const sourceScenario = 'should return CLOSED if deeply nested child is closed';
-  const coreId = 'Query list item migration contract propagates a deeply nested closed child and clears that state when reopened';
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
   const group = ledger.groups.find(item => item.id === 'toolkit-query-management-native-state-crosswalk');
   const legacy = group?.legacy.find(item => item.path === sourcePath);
-  const matches = group?.sourceCaseCrosswalk.filter(item => item.sourceSpec === sourcePath && item.sourceScenario === sourceScenario);
+  const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const features = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const feature = features.features.find(item => item.feature === 'Case editor: documents and queries');
+  const cases = [
+    ['should return CLOSED if deeply nested child is closed', 'propagates a deeply nested closed child and clears that state when reopened'],
+    ['should return lastChild.createdOn when last is FOLLOWUP and a RESPOND exists', 'uses the final follow-up date when an earlier child is a response'],
+    ['should return last FOLLOWUP when types are mixed but no RESPOND', 'uses the follow-up date among other typed children without a response'],
+    ['should return the last FOLLOWUP when RESPOND and FOLLOWUP are mixed and last is FOLLOWUP', 'uses the latest follow-up date and ignores a later response when a follow-up exists'],
+    ['should fallback to lastSubmittedMessage when RESPOND exists but no FOLLOWUP', 'falls back to the latest submission date in a response-only thread'],
+  ];
 
   assert.equal(source?.sourceSpecSha256, sourceSha);
   assert.deepEqual(source?.caseInventory, { active: 32, skipped: 0 });
   assert.equal(legacy?.sourceSpecSha256, sourceSha);
-  assert.deepEqual(matches, [{ sourceSpec: sourcePath, sourceScenario, coreId, status: 'mapped' }]);
-  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
-  assert.ok(inventory.editorUnit.required.includes(coreId));
+  for (const [sourceScenario, title] of cases) {
+    const coreId = `Query list item migration contract ${title}`;
+    const matches = group?.sourceCaseCrosswalk.filter(item => item.sourceSpec === sourcePath && item.sourceScenario === sourceScenario);
+    assert.deepEqual(matches, [{ sourceSpec: sourcePath, sourceScenario, coreId, status: 'mapped' }]);
+    assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+    assert.ok(inventory.editorUnit.required.includes(coreId));
+    assert.ok(required.includes(coreId));
+    assert.ok(feature?.contracts.editorUnit.includes(coreId));
+  }
 });
 
 test('Toolkit QueryManagementUtils source cases map to required Core contracts with the disabled case retained', () => {
