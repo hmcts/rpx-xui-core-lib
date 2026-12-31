@@ -3128,7 +3128,7 @@ test('Toolkit SearchResult maps multi-state paging at the reviewed source revisi
   const mappedId = 'Search result pagination summary preserves selected case states when paging and treats an empty selection as unfiltered';
   const additiveId = 'Search result pagination summary preserves legacy scalar query values and skips unusable array entries';
   assert.equal(record?.sourceSpecSha256, '287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c');
-  assert.deepEqual(record?.caseInventory, { active: 43, skipped: 0 });
+  assert.deepEqual(record?.caseInventory, { active: 49, skipped: 0 });
   assert.equal(record?.disposition, 'partial');
   assert.equal(source?.sourceSpecSha256, record.sourceSpecSha256);
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.coreIds, item.status]),
@@ -3139,6 +3139,18 @@ test('Toolkit SearchResult maps multi-state paging at the reviewed source revisi
     assert.ok(inventory.editorUnit.required.includes(id), id);
     assert.ok(feature?.contracts.editorUnit.includes(id), id);
   }
+
+  const sharingGroup = ledger.groups.find(item => item.id === 'toolkit-search-result-sharing-selection');
+  const sharingSource = sharingGroup?.legacy.find(item => item.path === path);
+  const sharingId = 'Search result component contracts changes a single shareable row by case ID and clears the remaining selection on reset';
+  assert.equal(sharingSource?.sourceSpecSha256, record?.sourceSpecSha256);
+  assert.deepEqual(sharingSource?.caseInventory, record?.caseInventory);
+  assert.deepEqual(sharingSource?.caseMappings.map(item => item.sourceLine), [464, 469, 489, 519, 538, 675, 698]);
+  assert.deepEqual(sharingSource?.scenarios, sharingSource?.caseMappings.map(item => item.sourceScenario));
+  assert.ok(sharingSource?.caseMappings.every(item => item.status === 'mapped' && item.coreIds.length === 1 && item.coreIds[0] === sharingId));
+  assert.deepEqual(sharingGroup?.core, [{ lane: 'editorUnit', id: sharingId }]);
+  assert.ok(inventory.editorUnit.required.includes(sharingId));
+  assert.ok(feature?.contracts.editorUnit.includes(sharingId));
 });
 
 test('Toolkit fixed and dynamic multiselect writer cases retain exact source and Editor links', () => {
@@ -7225,11 +7237,11 @@ test('Toolkit DocumentUrlPipe maps four unique behaviors and records its duplica
   assert.equal(source?.sourceSpecSha256, sourceSpecSha256);
   assert.equal(legacy?.sourceSpecSha256, sourceSpecSha256);
   assert.equal(legacy?.path, path);
-  assert.equal(source?.disposition, 'partial');
+  assert.equal(source?.disposition, 'mapped');
   assert.deepEqual(source?.caseInventory, { active: 5, skipped: 0 });
   assert.deepEqual(legacy?.caseInventory, source?.caseInventory);
   assert.deepEqual(legacy?.caseMappings.map(item => [item.sourceLine, item.status, item.coreIds[0]]), [
-    [29, 'mapped', ids[0]], [36, 'mapped', ids[1]], [43, 'partial', ids[0]],
+    [29, 'mapped', ids[0]], [36, 'mapped', ids[1]], [43, 'mapped', ids[0]],
     [50, 'mapped', ids[2]], [57, 'mapped', ids[3]],
   ]);
   assert.deepEqual(legacy?.caseMappings.filter(item => item.sourceScenario === 'should be replaced with a relative HRS URL')

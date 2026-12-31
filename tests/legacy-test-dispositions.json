@@ -3454,8 +3454,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts",
-          "disposition": "partial",
-          "rationale": "Four unique source behaviors map to existing required Core formatting contracts; the second identical HRS rewrite case is explicitly recorded as duplicate. No additional runtime contract is needed.",
+          "disposition": "mapped",
+          "rationale": "All five source occurrences map to four required Core formatting contracts. The two identical HRS rewrite assertions share one contract.",
           "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a0",
           "caseInventory": {
             "active": 5,
@@ -6010,11 +6010,11 @@
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
               "sourceSpecSha256": "287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c",
               "caseInventory": {
-                "active": 43,
+                "active": 49,
                 "skipped": 0
               },
               "disposition": "partial",
-              "rationale": "One current multi-state pagination case maps to the real Core paginator; the current full source file has not been assessed in this slice."
+              "rationale": "The 43 test declarations register 49 active cases because the heading test runs for seven field types. Pagination, activity and sharing mappings cover distinct scenarios. Some rendering and lifecycle assertions remain only partially mapped."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-access-utils/index.spec.ts",
@@ -11978,7 +11978,7 @@
                 "Readonly collection table public composition renders source-shaped two-column rows and expanded values through public readers"
               ],
               "status": "mapped",
-              "note": "Core checks the source-shaped fixture, exact header and expanded-row header order, both initial sort indicators, all four expanded public-reader values, and AddressPostcode vertical metadata and value. The source’s unrelated null-versus-undefined reader and case-link formatting differences remain partial on their own scenarios.",
+              "note": "Core checks the source-shaped fixture, exact header and expanded-row header order, both initial sort indicators, all four expanded public-reader values, and AddressPostcode vertical metadata and value. The separate case-link text assertion remains partial because the source replaces the case-link reader with a stub that displays the raw reference.",
               "sourceLine": 148
             },
             {
@@ -12087,7 +12087,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Open evidence includes the source exact header count, expanded-row headers/reader order, vertical metadata, and raw reference text.",
+        "The Toolkit case-link text assertion replaces the real reader with a stub that displays the raw reference. Core tests the formatted label and the raw reference in the href through its real reader.",
         "Live consumer navigation, keyboard focus and accessibility are separate acceptance gates."
       ]
     },
@@ -12193,7 +12193,7 @@
           "runner": "Pinned Toolkit Jasmine source at 1323f52f622aa8ca2f3af9adef120edf8124d089",
           "sourceSpecSha256": "287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c",
           "caseInventory": {
-            "active": 43,
+            "active": 49,
             "skipped": 0
           },
           "scenarios": [
@@ -58265,8 +58265,8 @@
               "coreIds": [
                 "Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint"
               ],
-              "status": "partial",
-              "note": "Duplicate HRS rewrite assertion repeats the same input and expected output; counted in the five active cases but adds no unique behavior."
+              "status": "mapped",
+              "note": "Duplicate HRS rewrite assertion repeats the same setup, input and expected output, so both source occurrences are covered by the same required Core contract."
             },
             {
               "sourceScenario": "should be left unchanged",
@@ -68143,6 +68143,122 @@
       ]
     },
     {
+      "id": "toolkit-search-result-sharing-selection",
+      "family": "toolkit",
+      "contract": "SearchResult returns a boolean sharing decision and selects, deselects and resets cases by ID.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine source at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "sourceSpecSha256": "287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c",
+          "caseInventory": {
+            "active": 49,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should de select the cases",
+            "can be shared",
+            "can not be shared",
+            "check if case is selected",
+            "check if case is not selected",
+            "should be able to select a case",
+            "should be able to unselect a case"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should de select the cases",
+              "sourceLine": 464,
+              "coreIds": [
+                "Search result component contracts changes a single shareable row by case ID and clears the remaining selection on reset"
+              ],
+              "status": "mapped",
+              "note": "Core resets a populated selection and emits the empty list."
+            },
+            {
+              "sourceScenario": "can be shared",
+              "sourceLine": 469,
+              "coreIds": [
+                "Search result component contracts changes a single shareable row by case ID and clears the remaining selection on reset"
+              ],
+              "status": "mapped",
+              "note": "Core checks that supplementary data with its own organisation-user key yields true."
+            },
+            {
+              "sourceScenario": "can not be shared",
+              "sourceLine": 489,
+              "coreIds": [
+                "Search result component contracts changes a single shareable row by case ID and clears the remaining selection on reset"
+              ],
+              "status": "mapped",
+              "note": "Core asserts false for null supplementary data and for data without the organisation-user key."
+            },
+            {
+              "sourceScenario": "check if case is selected",
+              "sourceLine": 519,
+              "coreIds": [
+                "Search result component contracts changes a single shareable row by case ID and clears the remaining selection on reset"
+              ],
+              "status": "mapped",
+              "note": "Core queries a different object with the same selected case ID and checks that it is selected."
+            },
+            {
+              "sourceScenario": "check if case is not selected",
+              "sourceLine": 538,
+              "coreIds": [
+                "Search result component contracts changes a single shareable row by case ID and clears the remaining selection on reset"
+              ],
+              "status": "mapped",
+              "note": "Core checks that an unselected case ID is excluded."
+            },
+            {
+              "sourceScenario": "should be able to select a case",
+              "sourceLine": 675,
+              "coreIds": [
+                "Search result component contracts changes a single shareable row by case ID and clears the remaining selection on reset"
+              ],
+              "status": "mapped",
+              "note": "Core calls changeSelection on a shareable row and checks the selected case ID."
+            },
+            {
+              "sourceScenario": "should be able to unselect a case",
+              "sourceLine": 698,
+              "coreIds": [
+                "Search result component contracts changes a single shareable row by case ID and clears the remaining selection on reset"
+              ],
+              "status": "mapped",
+              "note": "Core calls changeSelection on a different object with the selected case ID and checks the remaining selection."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search result component contracts changes a single shareable row by case ID and clears the remaining selection on reset"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/search-results"
+      ],
+      "disposition": "reuse",
+      "rationale": "One focused public component contract checks the source sharing predicate and case ID transitions.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
+        "tests/editor/search-result-branch-slice.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit search-result capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer application payloads and authenticated case selection remain separate acceptance checks."
+      ]
+    },
+    {
       "id": "toolkit-search-result-cap-and-activity-header",
       "family": "toolkit",
       "contract": "Search result pagination summary clamps result totals at 10,000 and shows the pagination limit warning only when reached",
@@ -68151,7 +68267,7 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
           "runner": "Pinned Toolkit Jasmine source at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "caseInventory": {
-            "active": 43,
+            "active": 49,
             "skipped": 0
           },
           "sourceSpecSha256": "287b41f0dc8f45d5e9b957f413031fb4198b09c46b032a05ee3c9b54dbc5343c",
@@ -68182,7 +68298,7 @@
             },
             {
               "sourceScenario": "should render an case activity column with header",
-              "sourceLine": 354,
+              "sourceLine": 372,
               "coreIds": [
                 "Search result field rendering renders activity for the matching result after the host authorizes and returns batched case activity"
               ],
@@ -68191,7 +68307,7 @@
             },
             {
               "sourceScenario": "should not render an case activity column when activity is disabled",
-              "sourceLine": 359,
+              "sourceLine": 377,
               "coreIds": [
                 "Search result field rendering renders activity for the matching result after the host authorizes and returns batched case activity"
               ],

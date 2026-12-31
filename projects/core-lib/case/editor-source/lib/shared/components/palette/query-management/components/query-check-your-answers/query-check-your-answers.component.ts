@@ -161,8 +161,14 @@ export class QueryCheckYourAnswersComponent implements OnInit, OnDestroy {
     this.callbackErrorsSubject?.unsubscribe();
   }
 
+  public get isBackNavigationDisabled(): boolean {
+    return this.isSubmitting || Boolean(this.pendingTaskCompletion);
+  }
+
   public goBack(): void {
-    this.backClicked.emit(true);
+    if (!this.isBackNavigationDisabled) {
+      this.backClicked.emit(true);
+    }
   }
 
   public submit(): void {

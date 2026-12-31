@@ -73,12 +73,17 @@ describe('Search result component contracts', () => {
     const first = { case_id: '1111222233334444', case_fields: {}, supplementary_data: { orgs_assigned_users: [] as string[] } };
     const second = { ...first, case_id: '5555666677778888' };
     const ineligible = { case_id: '9999000011112222', case_fields: {}, supplementary_data: {} };
+    const missingSharingData: SearchResultViewItem = { ...ineligible, supplementary_data: null };
+    expect(component.canBeShared(first)).toBe(true);
+    expect(component.canBeShared(missingSharingData)).toBe(false);
+    expect(component.canBeShared(ineligible)).toBe(false);
     const selectionHistory: string[][] = [];
     component.selection.subscribe(selected => selectionHistory.push(selected.map(row => row.case_id)));
 
     component.changeSelection(first);
     component.changeSelection(second);
     component.changeSelection(ineligible);
+    expect(component.isSelected({ ...first })).toBe(true);
     expect(component.isSelected(ineligible)).toBe(false);
     component.changeSelection({ ...second });
     expect(component.selectedCases).toEqual([first]);
