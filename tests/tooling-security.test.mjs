@@ -185,11 +185,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
 test('the package age gate stays enabled with only the approved exact temporary exceptions', () => {
   const config = require('js-yaml').load(fs.readFileSync(new URL('../.yarnrc.yml', import.meta.url), 'utf8'));
   assert.equal(config.npmMinimalAgeGate, '1d');
-  assert.deepEqual(config.npmPreapprovedPackages, [
-    '@angular/cdk@22.3.5',
-    '@angular/material@22.3.5',
-    '@angular/material-moment-adapter@22.3.5',
-  ]);
+  assert.equal(Object.hasOwn(config, 'npmPreapprovedPackages'), false);
 });
 
 test('glob absolute ignores remain effective when paths contain braces', async t => {
