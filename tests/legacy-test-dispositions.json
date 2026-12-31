@@ -1090,13 +1090,13 @@
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
-              "disposition": "partial",
+              "disposition": "mapped",
               "sourceSpecSha256": "39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581",
               "caseInventory": {
                 "active": 14,
                 "skipped": 0
               },
-              "rationale": "The current-source date-window crosswalk maps malformed start plus future and expired finite windows. Other cases in the 14-case source file remain outside this crosswalk."
+              "rationale": "All 14 active source occurrences map across the date-window, role-filtering, dismissal and role-fallback groups. This does not establish application wiring or owner acceptance."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
@@ -1170,13 +1170,13 @@
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
-              "disposition": "partial",
+              "disposition": "mapped",
               "sourceSpecSha256": "d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82",
               "caseInventory": {
                 "active": 3,
                 "skipped": 0
               },
-              "rationale": "The changed source-template behavior has a supplemental Core contract, but this source spec does not directly assert the delta: The current source template adds the hidden caption “Pending case access changes”; its source spec does not assert that caption."
+              "rationale": "All three active source cases map to component construction and the visible and hidden pending-change states. The accessible caption has separate Core evidence. The full case-sharing journey and consumer acceptance remain open."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
@@ -6093,8 +6093,8 @@
                 "active": 10,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "Current source cases are mapped in toolkit-current-case-viewer-input."
+              "disposition": "mapped",
+              "rationale": "All ten current source cases map to required Core viewer contracts for case loading, input precedence, tab labels and access decisions. Late metadata changes and application acceptance remain separate."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/label/label-field.component.spec.ts",
