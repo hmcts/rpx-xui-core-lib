@@ -17,7 +17,7 @@
         "specPathManifestSha256": "ac21a9b2c12c8b40428feab141f94da7bc625aaa286ef09a6151f0ac7c568da7",
         "testPathCount": 124,
         "testPathManifestSha256": "ee8aee229f254a318fc78a8b35fb314973689a088f839917c02036c6faa3b2d7",
-        "reviewStatus": "Current test path inventory refreshed at 6451c0ab. Latest accessibility and contact-details templates add Welsh translation bindings; Core content parity is incomplete and remains a follow-on gap."
+        "reviewStatus": "Current test path inventory refreshed at 6451c0ab. Core matches the contact-details template byte for byte and the accessibility template apart from paragraph closing-tag formatting. The Welsh renderer contracts exercise controlled catalog entries. Live catalog verification, content approval and consumer acceptance remain incomplete."
       },
       "testFiles": [
         {
@@ -24555,7 +24555,7 @@
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "This crosswalk maps the Toolkit browser workflow and both pinned read-field/table unit specs to the required Core unit and browser contracts. Every active source case has an assertion-level disposition; one disabled source case remains recorded as skipped. Unproven source behavior and consumer acceptance stay explicit.",
+      "rationale": "This crosswalk maps the Toolkit browser workflow and both pinned read-field/table unit specs to the required Core unit and browser contracts. Every active source case has an assertion-level disposition; one disabled source case remains recorded as skipped. The current Toolkit table template localizes the internal update-reason label and value. Core verifies both with Welsh values and English fallback, while preserving the existing external visibility restriction. The source template check adds no source test case. Unproven source behavior and consumer acceptance stay explicit.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-flags-workflow.spec.ts",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
@@ -24564,7 +24564,8 @@
         "tests/editor/case-flags-read-host.ts",
         "tests/editor/runner.spec.mjs",
         "tests/contracts.json",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts"
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.html#L35-L37"
       ],
       "owner": {
         "role": "Toolkit case-flags maintainer and SDET",
@@ -45655,14 +45656,14 @@
             },
             {
               "sourceScenario": "does not replace English with a stale failed-request fallback",
-              "status": "redesign",
+              "status": "mapped",
               "core": [
                 {
                   "lane": "i18nUnit",
                   "id": "RpxTranslationService language changes does not replace English with a stale failed-request fallback"
                 }
               ],
-              "boundary": "Both avoid replacing English with a late failed response. The source writes the Welsh fallback to IndexedDB and Core intentionally keeps failed fallbacks out of persistent storage. Carry the existing owner decision."
+              "boundary": "With its default configuration, Core matches the source by preserving the selected English value and emission count after the delayed Welsh request fails, and by writing the Welsh source fallback to the cache. A separate explicit opt-out contract verifies that the fallback remains uncached when caching is disabled."
             },
             {
               "sourceScenario": "returns English for phrases matching inherited Object property names",
