@@ -1125,8 +1125,8 @@
                 "active": 16,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "The current 16-case source file now has direct Core evidence for default-option, staged selection before Add, and FormArray clear/repopulate transitions. Other source cases remain covered only by grouped rendered/unit contracts or remain partial; this source file is not declared fully mapped."
+              "disposition": "mapped",
+              "rationale": "All 16 active occurrences in the exact pinned FindService spec map to required Core outcomes. The rendered and public form tests cover private helper and lifecycle assertions through observable effects. Consumer service options, endpoint wiring and owner acceptance remain open."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
@@ -20902,13 +20902,20 @@
           "path": "projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
           "runner": "Pinned CommonLib Jasmine/Karma source at current master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "scenarios": [
-            "creates and alphabetically sorts options",
-            "applies a default option",
-            "adds a selected service to the form",
-            "honours single versus add-button selection rules",
+            "should create",
+            "should sort options alphabetically",
+            "should all the default option if it exists",
+            "addService method should add new row in the selected services",
+            "should call removeAllSelectedValues,addSelectedServiceToForm, and emit serviceFieldChanged event when enableAddButton is false and maxSelected is 1",
             "should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1",
-            "clears and repopulates the FormArray",
-            "does not remove any options if the selected option is not in the form array",
+            "should clear the form array",
+            "should add a FormControl to the form array",
+            "should remove the selected option from the form array and emit serviceFieldChanged event",
+            "should not remove any options if the selected option is not in the form array",
+            "should remove all formArrays and make isSelectedAll = true",
+            "should select all options and emit serviceFieldChanged event when the option has a selectAll property",
+            "should add a single option and emit serviceFieldChanged event when the option does not have a selectAll property",
+            "should remove all the selectedValues add then add a single option and emit serviceFieldChanged event when the option does not have a selectAll property and isSelectAll = true",
             "should reset the search term on each formSubmissionEvent$",
             "should unsubscribe on ngOnDestroy"
           ],
@@ -20919,39 +20926,66 @@
           },
           "caseMappings": [
             {
-              "sourceScenario": "creates and alphabetically sorts options",
+              "sourceScenario": "should create",
+              "sourceLine": 70,
               "coreIds": [
-                "FindService renders supplied service options in alphabetical order"
+                {
+                  "projectName": "chromium",
+                  "title": "FindService exposes the service label, native disabling, Add and the Select All display tag",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+                }
               ],
               "status": "mapped",
-              "note": "Core browser contract checks the visible alphabetic order for supplied unsorted options; it does not claim the input array itself is mutated."
+              "note": "The public component mounts and its labelled lookup and Add control render."
             },
             {
-              "sourceScenario": "applies a default option",
+              "sourceScenario": "should sort options alphabetically",
+              "sourceLine": 75,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "FindService renders supplied service options in alphabetical order",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The rendered options appear in case-insensitive alphabetical order. The check observes visible results rather than array mutation."
+            },
+            {
+              "sourceScenario": "should all the default option if it exists",
+              "sourceLine": 81,
               "coreIds": [
                 "default service selection clears and repopulates the FormArray through public transitions"
               ],
               "status": "mapped",
-              "note": "The Core unit contract applies the configured default on the component’s first lifecycle initialization and verifies both selectedServices and the actual FormArray value."
+              "note": "First initialization applies the configured default and exposes it through selectedServices and the actual FormArray."
             },
             {
-              "sourceScenario": "adds a selected service to the form",
+              "sourceScenario": "addService method should add new row in the selected services",
+              "sourceLine": 93,
               "coreIds": [
-                "default service selection clears and repopulates the FormArray through public transitions"
+                "default service selection clears and repopulates the FormArray through public transitions",
+                {
+                  "projectName": "chromium",
+                  "title": "service selection adds a pointer-selected service and clears the search",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
+                }
               ],
               "status": "mapped",
-              "note": "The Core unit contract stages a replacement through the public selection method, adds it through the public Add method, and verifies the actual FormArray value."
+              "note": "A concrete Add changes an empty selection to one committed form value, with the browser also showing the selected tag."
             },
             {
-              "sourceScenario": "honours single versus add-button selection rules",
+              "sourceScenario": "should call removeAllSelectedValues,addSelectedServiceToForm, and emit serviceFieldChanged event when enableAddButton is false and maxSelected is 1",
+              "sourceLine": 105,
               "coreIds": [
                 {
                   "projectName": "chromium",
-                  "title": "FindService exposes the service label, native disabling, Add and the Select All display tag"
-                },
-                {
-                  "projectName": "chromium",
-                  "title": "single service selection commits immediately and keeps its text on submission"
+                  "title": "single service selection commits immediately and keeps its text on submission",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
                 },
                 {
                   "projectName": "chromium",
@@ -20961,50 +20995,20 @@
                 }
               ],
               "status": "mapped",
-              "note": "For enableAddButton=false and maxSelected=1, Core browser contracts prove an immediate FormArray commit, one change per selection, and replacement of the prior option. The separately mapped Add-button scenario proves selection stays staged until Add. These are public behavior checks; they do not claim the source's private method-spy assertions."
+              "note": "The public single-selection flow replaces the previous value immediately without Add and emits once per selection. This verifies the outcome of the private clear/append spies."
             },
             {
               "sourceScenario": "should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1",
+              "sourceLine": 123,
               "coreIds": [
                 "FindService stages an option without changing or emitting the populated form before Add"
               ],
               "status": "mapped",
-              "note": "The source enables both Add and multiple picks. Core uses the same setup and observes an existing FormArray control, both change streams, and the committed value after Add."
+              "note": "A populated form keeps its original control, emits no changes while the next selection is staged, and appends the exact value on Add. This replaces the private mutator spies."
             },
             {
-              "sourceScenario": "clears and repopulates the FormArray",
-              "coreIds": [
-                "default service selection clears and repopulates the FormArray through public transitions",
-                {
-                  "projectName": "chromium",
-                  "title": "FindService exposes the service label, native disabling, Add and the Select All display tag"
-                },
-                {
-                  "projectName": "chromium",
-                  "title": "select all writes concrete unique service keys and a concrete choice replaces all",
-                  "feature": "filter-renderers",
-                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
-                },
-                {
-                  "projectName": "chromium",
-                  "title": "removing select all empties the form and restores suggestions",
-                  "feature": "filter-renderers",
-                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
-                }
-              ],
-              "status": "mapped",
-              "note": "The Core unit contract verifies public remove/add transitions against the FormArray. The rendered FindService wrapper selects a concrete service while All is still active, then proves only that service remains, the All tag is gone, the search term resets and one change event was emitted. Separate component browser contracts cover multi-value All selection."
-            },
-            {
-              "sourceScenario": "does not remove any options if the selected option is not in the form array",
-              "coreIds": [
-                "FindService leaves the selected services unchanged when the removed option is absent"
-              ],
-              "status": "mapped",
-              "note": "Core unit contract verifies no mutation when the target is absent."
-            },
-            {
-              "sourceScenario": "should remove all formArrays and make isSelectedAll = true",
+              "sourceScenario": "should clear the form array",
+              "sourceLine": 142,
               "coreIds": [
                 {
                   "projectName": "chromium",
@@ -21015,48 +21019,176 @@
                 "removing Select All clears the service form and emits exactly once after the form and tags update"
               ],
               "status": "mapped",
-              "note": "The source title is inverted: the body starts with isSelectedAll=true, removes Select All, then asserts the FormArray is empty and the private flag is false. Core's rendered contract verifies the empty form and restored suggestions; its unit contract also checks form/tag update and one emitted change. The source does not assert change-event count."
+              "note": "Removing All clears a populated FormArray and restores suggestions. This observes the public consequence of the private clear helper."
+            },
+            {
+              "sourceScenario": "should add a FormControl to the form array",
+              "sourceLine": 154,
+              "coreIds": [
+                "FindService stages an option without changing or emitting the populated form before Add",
+                "default service selection clears and repopulates the FormArray through public transitions"
+              ],
+              "status": "mapped",
+              "note": "The selected value is appended to the real FormArray on Add, and the existing value remains. This verifies the outcome of the private append call."
+            },
+            {
+              "sourceScenario": "should remove the selected option from the form array and emit serviceFieldChanged event",
+              "sourceLine": 164,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "service selection excludes selected options and restores a removed option",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
+                },
+                {
+                  "projectName": "chromium",
+                  "title": "FindService exposes the service label, native disabling, Add and the Select All display tag",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The browser journey retains the other selected value and restores the removed suggestion. The wrapper checks the change count increments immediately after removal, alongside the empty form and removed tag."
+            },
+            {
+              "sourceScenario": "should not remove any options if the selected option is not in the form array",
+              "sourceLine": 180,
+              "coreIds": [
+                "FindService leaves the selected services unchanged when the removed option is absent"
+              ],
+              "status": "mapped",
+              "note": "Removing an absent option leaves both selected values unchanged. The source and Core assertions do not inspect emissions."
+            },
+            {
+              "sourceScenario": "should remove all formArrays and make isSelectedAll = true",
+              "sourceLine": 195,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "removing select all empties the form and restores suggestions",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
+                },
+                "removing Select All clears the service form and emits exactly once after the form and tags update"
+              ],
+              "status": "mapped",
+              "note": "The source title says true, but its assertion expects false after removal. Core verifies the All tag and values are cleared, suggestions return, and the change emits after the public state update."
+            },
+            {
+              "sourceScenario": "should select all options and emit serviceFieldChanged event when the option has a selectAll property",
+              "sourceLine": 212,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "select all writes concrete unique service keys and a concrete choice replaces all",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
+                },
+                {
+                  "projectName": "chromium",
+                  "title": "FindService exposes the service label, native disabling, Add and the Select All display tag",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Adding All commits each concrete option, displays the All tag, emits once and clears the input. These observations replace spies on the private clear/append helpers and search reset."
+            },
+            {
+              "sourceScenario": "should add a single option and emit serviceFieldChanged event when the option does not have a selectAll property",
+              "sourceLine": 234,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "service selection adds a pointer-selected service and clears the search",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "One concrete Add commits its exact option, renders its tag, clears the search and emits once."
+            },
+            {
+              "sourceScenario": "should remove all the selectedValues add then add a single option and emit serviceFieldChanged event when the option does not have a selectAll property and isSelectAll = true",
+              "sourceLine": 250,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "select all writes concrete unique service keys and a concrete choice replaces all",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/service-selection/service-selection.spec.mjs"
+                },
+                {
+                  "projectName": "chromium",
+                  "title": "FindService exposes the service label, native disabling, Add and the Select All display tag",
+                  "feature": "filter-renderers",
+                  "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Adding a concrete option while All is active replaces the full selection, drops the All tag, clears the input and emits one change. These are the observable outcomes of the private spies."
             },
             {
               "sourceScenario": "should reset the search term on each formSubmissionEvent$",
+              "sourceLine": 279,
               "coreIds": [
                 "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy"
               ],
               "status": "mapped",
-              "note": "The required Core unit contract emits through the supplied submission Subject and observes the search term clear."
+              "note": "Emitting through the public submission Subject clears the draft search term."
             },
             {
               "sourceScenario": "should unsubscribe on ngOnDestroy",
+              "sourceLine": 285,
               "coreIds": [
                 "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy"
               ],
               "status": "mapped",
-              "note": "The same unit contract destroys the component, emits again and verifies that the later draft term is unchanged."
+              "note": "After destruction a later submission cannot reset the new draft. This observes the behavior of the private unsubscribe spy."
             }
           ]
         }
       ],
       "core": [
         {
-          "lane": "unit",
-          "id": "FindService leaves the selected services unchanged when the removed option is absent"
-        },
-        {
-          "lane": "unit",
-          "id": "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy"
-        },
-        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "FindService exposes the service label, native disabling, Add and the Select All display tag"
+            "title": "FindService exposes the service label, native disabling, Add and the Select All display tag",
+            "feature": "filter-renderers",
+            "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
           }
         },
         {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "single service selection commits immediately and keeps its text on submission"
+            "title": "FindService renders supplied service options in alphabetical order",
+            "feature": "filter-renderers",
+            "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "default service selection clears and repopulates the FormArray through public transitions"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "service selection adds a pointer-selected service and clears the search",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single service selection commits immediately and keeps its text on submission",
+            "feature": "filter-renderers",
+            "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
           }
         },
         {
@@ -21069,20 +21201,34 @@
           }
         },
         {
+          "lane": "unit",
+          "id": "FindService stages an option without changing or emitting the populated form before Add"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "FindService renders supplied service options in alphabetical order",
-            "feature": "filter-renderers"
+            "title": "removing select all empties the form and restores suggestions",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
           }
         },
         {
           "lane": "unit",
-          "id": "default service selection clears and repopulates the FormArray through public transitions"
+          "id": "removing Select All clears the service form and emits exactly once after the form and tags update"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "service selection excludes selected options and restores a removed option",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
         },
         {
           "lane": "unit",
-          "id": "FindService stages an option without changing or emitting the populated form before Add"
+          "id": "FindService leaves the selected services unchanged when the removed option is absent"
         },
         {
           "lane": "browser",
@@ -21094,24 +21240,20 @@
           }
         },
         {
-          "lane": "browser",
-          "id": {
-            "projectName": "chromium",
-            "title": "removing select all empties the form and restores suggestions",
-            "feature": "filter-renderers",
-            "file": "tests/browser/service-selection/service-selection.spec.mjs"
-          }
+          "lane": "unit",
+          "id": "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/find-service"
       ],
       "disposition": "redesign",
-      "rationale": "Core covers default selection and FormArray transitions through public component calls; rendered FindService now proves replacing active All with one concrete service, while separate component browser contracts cover multi-value All selection, visible option ordering, Add controls and single/multi-selection behavior. Remaining source assertions and consumer-specific endpoint/options stay explicitly scoped.",
+      "rationale": "All 16 active occurrences in the exact pinned FindService spec map to required Core outcomes. The rendered and public form tests cover private helper and lifecycle assertions through observable effects. Consumer service options, endpoint wiring and owner acceptance remain open.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
+        "tests/filter-renderers/renderers.test.mjs",
         "tests/browser/filter-renderers/filter-renderers.spec.mjs",
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts"
+        "tests/browser/service-selection/service-selection.spec.mjs"
       ],
       "owner": {
         "role": "CommonLib find-service maintainer and SDET",

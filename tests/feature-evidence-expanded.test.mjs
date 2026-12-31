@@ -1219,7 +1219,7 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     ['projects/exui-common-lib/src/lib/models/person.model.spec.ts', ['4c7290865d36e86c860b16058b335f527c7a539123b2c8404642deed4cfb6322', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts', ['6af8b181e5f1d52bd55464ca1b710f9f0445ec0be2151adeb4817d7478a699d2', { active: 10, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts', ['2890e660fd99d50d16191afb2f705f0db54a6a1b42c6762754dac3f28f23ddb1', { active: 16, skipped: 0 }, 'mapped']],
-    ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts', ['8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177', { active: 16, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts', ['39449d1c9a749d928100e5ee42908274d53d9df842a099fd6857c2b88ef99581', { active: 14, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts', ['50b7dd0ea7f99f8507778cbd50b28430ec161af5c4d81334120940d8c21820d5', { active: 3, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts', ['e24667ad17813a00efb58a6cee42993cacca57e5382ca7574a6b05a47fc3d0d5', { active: 1, skipped: 0 }, 'mapped']],
@@ -7619,7 +7619,86 @@ test('Toolkit dynamic read-field inventory maps all 22 pinned pipe and renderer 
 });
 
 
-test('CommonLib RefData streams, FindService FormArray transitions and Toolkit Email registration map to required contracts', () => {
+test('all pinned CommonLib FindService occurrences map to required public outcomes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'common-find-service-selection-and-form-state');
+  const [source] = group.legacy;
+  const overlay = ledger.sources.common.sourceOverlays
+    .find(item => item.revision === '1594ec65f6262368fb7e013c773961dd59aecf81')
+    .testFiles.find(item => item.path === source.path);
+  const expectedOccurrences = [
+    [70, "should create"],
+    [75, "should sort options alphabetically"],
+    [81, "should all the default option if it exists"],
+    [93, "addService method should add new row in the selected services"],
+    [105, "should call removeAllSelectedValues,addSelectedServiceToForm, and emit serviceFieldChanged event when enableAddButton is false and maxSelected is 1"],
+    [123, "should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1"],
+    [142, "should clear the form array"],
+    [154, "should add a FormControl to the form array"],
+    [164, "should remove the selected option from the form array and emit serviceFieldChanged event"],
+    [180, "should not remove any options if the selected option is not in the form array"],
+    [195, "should remove all formArrays and make isSelectedAll = true"],
+    [212, "should select all options and emit serviceFieldChanged event when the option has a selectAll property"],
+    [234, "should add a single option and emit serviceFieldChanged event when the option does not have a selectAll property"],
+    [250, "should remove all the selectedValues add then add a single option and emit serviceFieldChanged event when the option does not have a selectAll property and isSelectAll = true"],
+    [279, "should reset the search term on each formSubmissionEvent$"],
+    [285, "should unsubscribe on ngOnDestroy"],
+  ];
+
+  assert.equal(source.path, 'projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts');
+  assert.equal(source.sourceSpecSha256, '8a665146925fd109e5971f2eafb0ebd4e52d6e82d09b5a00d792dbd8f17f6177');
+  assert.deepEqual(source.caseInventory, { active: 16, skipped: 0 });
+  assert.deepEqual(source.caseMappings.map(item => [item.sourceLine, item.sourceScenario]), expectedOccurrences);
+  assert.deepEqual(source.scenarios, expectedOccurrences.map(([, title]) => title));
+  assert.equal(overlay.sourceSpecSha256, source.sourceSpecSha256);
+  assert.deepEqual(overlay.caseInventory, source.caseInventory);
+  assert.equal(overlay.disposition, 'mapped');
+
+  const serviceControls = 'FindService exposes the service label, native disabling, Add and the Select All display tag';
+  const orderedOptions = 'FindService renders supplied service options in alphabetical order';
+  const defaultTransition = 'default service selection clears and repopulates the FormArray through public transitions';
+  const pointerAdd = 'service selection adds a pointer-selected service and clears the search';
+  const singleCommit = 'single service selection commits immediately and keeps its text on submission';
+  const singleReplacement = 'single selection replaces the previous value without an Add button';
+  const stagedSelection = 'FindService stages an option without changing or emitting the populated form before Add';
+  const removeAll = 'removing select all empties the form and restores suggestions';
+  const removeAllEvent = 'removing Select All clears the service form and emits exactly once after the form and tags update';
+  const removeSelected = 'service selection excludes selected options and restores a removed option';
+  const removeAbsent = 'FindService leaves the selected services unchanged when the removed option is absent';
+  const replaceAll = 'select all writes concrete unique service keys and a concrete choice replaces all';
+  const submissionLifecycle = 'service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy';
+  const expectedDestinations = new Map([
+    [70, [serviceControls]],
+    [75, [orderedOptions]],
+    [81, [defaultTransition]],
+    [93, [defaultTransition, pointerAdd]],
+    [105, [singleCommit, singleReplacement]],
+    [123, [stagedSelection]],
+    [142, [removeAll, removeAllEvent]],
+    [154, [stagedSelection, defaultTransition]],
+    [164, [removeSelected, serviceControls]],
+    [180, [removeAbsent]],
+    [195, [removeAll, removeAllEvent]],
+    [212, [replaceAll, serviceControls]],
+    [234, [pointerAdd]],
+    [250, [replaceAll, serviceControls]],
+    [279, [submissionLifecycle]],
+    [285, [submissionLifecycle]],
+  ]);
+  const sameId = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+  for (const occurrence of source.caseMappings) {
+    assert.equal(occurrence.status, 'mapped', occurrence.sourceScenario);
+    assert.deepEqual(occurrence.coreIds.map(id => typeof id === 'string' ? id : id.title),
+      expectedDestinations.get(occurrence.sourceLine), occurrence.sourceScenario);
+    for (const id of occurrence.coreIds) {
+      const ref = group.core.find(item => sameId(item.id, id));
+      assert.ok(ref, occurrence.sourceScenario);
+      assert.ok(inventory[ref.lane].required.some(requiredId => sameId(requiredId, id)), occurrence.sourceScenario);
+    }
+  }
+});
+
+test('CommonLib RefData streams and Toolkit Email registration map to required contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
@@ -7636,46 +7715,9 @@ test('CommonLib RefData streams, FindService FormArray transitions and Toolkit E
     ['should return an observable of RefDataHMCTSService[]', "CommonLib RefData services stream forwards the supplied service records"],
   ];
   for (const [sourceScenario, id] of refData) requireMapped('common-ref-data-service-streams', sourceScenario, id, 'refDataUnit');
-  for (const sourceScenario of ['applies a default option', 'adds a selected service to the form', 'clears and repopulates the FormArray']) {
-    requireMapped('common-find-service-selection-and-form-state', sourceScenario, "default service selection clears and repopulates the FormArray through public transitions", 'unit');
-  }
-  for (const sourceScenario of ['should reset the search term on each formSubmissionEvent$', 'should unsubscribe on ngOnDestroy']) {
-    requireMapped('common-find-service-selection-and-form-state', sourceScenario,
-      'service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy', 'unit');
-  }
-  const stagedServiceContract = 'FindService stages an option without changing or emitting the populated form before Add';
-  requireMapped('common-find-service-selection-and-form-state', 'should set tempSelectedService when enableAddButton is true or maxSelected is greater than 1', stagedServiceContract, 'unit');
-  const findServiceGroup = ledger.groups.find(item => item.id === 'common-find-service-selection-and-form-state');
-  const singleScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || [])
-    .find(item => item.sourceScenario === 'honours single versus add-button selection rules');
-  const replacementId = {
-    projectName: 'chromium', title: 'single selection replaces the previous value without an Add button',
-    feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs'
-  };
-  assert.equal(singleScenario?.status, 'mapped');
-  assert.ok(singleScenario.coreIds.some(id => typeof id === 'object' && JSON.stringify(id) === JSON.stringify(replacementId)));
-  assert.ok(findServiceGroup.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(replacementId)));
-  assert.ok(required.browser.required.some(id => JSON.stringify(id) === JSON.stringify(replacementId)));
-  const clearScenario = findServiceGroup.legacy.flatMap(source => source.caseMappings || []).find(item => item.sourceScenario === 'clears and repopulates the FormArray');
-  const wrapperId = { projectName: 'chromium', title: 'FindService exposes the service label, native disabling, Add and the Select All display tag' };
-  assert.ok(clearScenario.coreIds.some(coreId => typeof coreId === 'object' && JSON.stringify(coreId) === JSON.stringify(wrapperId)));
-  assert.ok(findServiceGroup.core.some(core => core.lane === 'browser' && JSON.stringify(core.id) === JSON.stringify(wrapperId)));
-  assert.ok(required.browser.required.some(id => id.projectName === wrapperId.projectName &&
-    id.title === wrapperId.title && id.feature === 'filter-renderers' &&
-    id.file === 'tests/browser/filter-renderers/filter-renderers.spec.mjs'));
-  const multiValueBrowserContracts = [
-    { projectName: 'chromium', title: 'select all writes concrete unique service keys and a concrete choice replaces all', feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' },
-    { projectName: 'chromium', title: 'removing select all empties the form and restores suggestions', feature: 'filter-renderers', file: 'tests/browser/service-selection/service-selection.spec.mjs' },
-  ];
-  for (const id of multiValueBrowserContracts) {
-    assert.ok(clearScenario.coreIds.some(coreId => typeof coreId === 'object' && JSON.stringify(coreId) === JSON.stringify(id)), id.title);
-    assert.ok(findServiceGroup.core.some(core => core.lane === 'browser' && JSON.stringify(core.id) === JSON.stringify(id)), id.title);
-    assert.ok(required.browser.required.some(requiredId => JSON.stringify(requiredId) === JSON.stringify(id)), id.title);
-  }
   requireMapped('toolkit-email-readonly-renderer-parity', 'should register readonly case field value with form group', "Email read-only field migration contracts registers readonly case field value with form group", 'editorUnit');
   for (const [featureName, lane, idsToFind] of [
     ['Reference data requests and cache', 'refDataUnit', ["CommonLib RefData regions stream forwards the supplied region records", "CommonLib RefData services stream forwards the supplied service records"]],
-    ['Filter renderers', 'unit', ["default service selection clears and repopulates the FormArray through public transitions", stagedServiceContract]],
     ['Case editor: fields and forms', 'editorUnit', ["Email read-only field migration contracts registers readonly case field value with form group"]],
   ]) {
     const feature = featureMap.features.find(item => item.feature === featureName);
