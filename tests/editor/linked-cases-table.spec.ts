@@ -151,6 +151,36 @@ describe('Linked cases table migration contract', () => {
     expect(component.linkedCasesFromResponse.map(link => link.caseName)).toEqual(['first case', 'second case']);
   });
 
+  it('keeps newer outgoing linked cases and cancels an unfinished case lookup on destroy', () => {
+    const { component, linkedCasesService, casesService } = makeTable({
+      id: 'caseLinks', value: [{ id: 'child', value: { CaseReference: 'child' } }]
+    });
+    const older = new Subject<unknown>();
+    const newer = new Subject<unknown>();
+    const unopened = new Subject<unknown>();
+    casesService.getCaseViewV2.mockReturnValueOnce(older).mockReturnValueOnce(newer).mockReturnValueOnce(unopened);
+    const caseView = (name: string) => ({
+      case_id: 'child', case_type: { name, jurisdiction: { description: 'Civil' } },
+      state: { name: 'Open' }
+    });
+
+    component.ngOnInit();
+    linkedCasesService.refreshRequests.next();
+    newer.next(caseView('Newest case'));
+    newer.complete();
+    older.next(caseView('Obsolete case'));
+    older.complete();
+
+    expect(component.linkedCasesFromResponse[0].caseName).toBe('Newest case');
+    expect(linkedCasesService.linkedCases).toEqual([expect.objectContaining({ caseName: 'Newest case' })]);
+    linkedCasesService.refreshRequests.next();
+    component.ngOnDestroy();
+    expect(unopened.observed).toBe(false);
+    unopened.next(caseView('Closed case'));
+    unopened.complete();
+    expect(component.linkedCasesFromResponse[0].caseName).toBe('Newest case');
+  });
+
   it('signals a failed linked-case request and skips empty or unrelated case fields', () => {
     const { component, casesService } = makeTable({
       id: 'caseLinks', value: [{ id: 'child', value: { CaseReference: 'child' } }]
@@ -257,6 +287,32 @@ describe('Linked cases from read table migration contract', () => {
     component.ngOnDestroy();
   });
 
+  it('keeps newer incoming linked cases and cancels an unfinished list request on destroy', () => {
+    const older = new Subject<unknown>();
+    const newer = new Subject<unknown>();
+    const unopened = new Subject<unknown>();
+    const { component, casesService, linkedCasesService } = makeReadTable(older);
+    casesService.getLinkedCases.mockReturnValueOnce(older).mockReturnValueOnce(newer).mockReturnValueOnce(unopened);
+    const failure = vi.fn();
+    component.notifyAPIFailure.subscribe(failure);
+
+    component.ngOnInit();
+    linkedCasesService.refreshRequests.next();
+    newer.next({ linkedCases: [{ caseReference: 'new', caseNameHmctsInternal: 'Newest case' }] });
+    newer.complete();
+    older.error(new Error('Obsolete request failed'));
+
+    expect(component.getLinkedCasesResponse[0].caseReference).toBe('new');
+    expect(component.isServerError).toBe(false);
+    expect(failure).not.toHaveBeenCalled();
+    linkedCasesService.refreshRequests.next();
+    component.ngOnDestroy();
+    expect(unopened.observed).toBe(false);
+    unopened.next({ linkedCases: [] });
+    unopened.complete();
+    expect(component.getLinkedCasesResponse[0].caseReference).toBe('new');
+  });
+
   it('exposes the short case reference, lead reasons, and show-hide toggle', () => {
     const { component } = makeReadTable(of({ linkedCases: [] }));
     component.caseId = '123456789012';
@@ -306,6 +362,36 @@ describe('Linked cases from read table migration contract', () => {
     expect(component.isServerError).toBe(false);
     expect(component.linkedCasesFromResponse[0].caseName).toBe('Recovered case');
     component.ngOnDestroy();
+  });
+
+  it('keeps newer read reason labels and cancels an unfinished label request on destroy', () => {
+    const caseDetails = { case_id: 'case-2', tabs: [] as unknown[] };
+    const service = new CoreLinkedCasesService({ getJurisdictions: () => of([]) } as never, {} as never);
+    const older = new Subject<unknown>();
+    const newer = new Subject<unknown>();
+    const unopened = new Subject<unknown>();
+    const getRefData = vi.fn().mockReturnValueOnce(older).mockReturnValueOnce(newer).mockReturnValueOnce(unopened);
+    const component = new CoreReadLinkedCasesFieldComponent(
+      { snapshot: { data: { case: caseDetails } } } as never,
+      service,
+      { getRDCommonDataApiUrl: () => '/refdata' } as AbstractAppConfig,
+      { getRefData } as never
+    );
+
+    component.ngOnInit();
+    component.reloadCurrentRoute();
+    newer.next({ list_of_values: [{ key: 'REASON', value_en: 'Newest reason' }] });
+    newer.complete();
+    older.next({ list_of_values: [{ key: 'REASON', value_en: 'Obsolete reason' }] });
+    older.complete();
+
+    expect(service.linkCaseReasons.map(reason => reason.value_en)).toEqual(['Newest reason']);
+    component.reloadCurrentRoute();
+    component.ngOnDestroy();
+    expect(unopened.observed).toBe(false);
+    unopened.next({ list_of_values: [] });
+    unopened.complete();
+    expect(service.linkCaseReasons.map(reason => reason.value_en)).toEqual(['Newest reason']);
   });
 
   it('retries linked-case and reason-code requests without navigating to the same URL', () => {

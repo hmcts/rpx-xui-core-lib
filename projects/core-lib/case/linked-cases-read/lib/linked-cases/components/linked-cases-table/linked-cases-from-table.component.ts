@@ -34,6 +34,7 @@ export class LinkedCasesFromTableComponent implements OnInit, OnDestroy {
   public isServerError = false;
   public isServerReasonCodeError = false;
   private refreshSubscription: Subscription;
+  private caseLookup: Subscription;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -57,12 +58,14 @@ export class LinkedCasesFromTableComponent implements OnInit, OnDestroy {
 
   public ngOnDestroy(): void {
     this.refreshSubscription?.unsubscribe();
+    this.caseLookup?.unsubscribe();
   }
 
   public fetchPageData() {
+    this.caseLookup?.unsubscribe();
     this.caseId = this.route.snapshot.data.case.case_id;
     this.isServerError = false;
-    this.getLinkedCases().subscribe({
+    this.caseLookup = this.getLinkedCases().subscribe({
       next: response => {
         this.isServerError = false;
         this.getLinkedCasesResponse = response.linkedCases && response.linkedCases.map(item => {
