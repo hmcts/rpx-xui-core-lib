@@ -281,6 +281,7 @@ describe('Workbasket Filters component contracts', () => {
 
   it('emits invalid range errors and applies without persisting the filters', () => {
     const { component, memory, applied } = setup();
+    component.ngOnInit();
     const dateRange = new DatePickerRangeComponent();
     dateRange.formGroup = component.formGroup;
     component.datePickerRange = dateRange;
@@ -299,6 +300,19 @@ describe('Workbasket Filters component contracts', () => {
     expect(applied).toHaveBeenCalledOnce();
     expect(memory.has(formKey)).toBe(false);
     expect(memory.has(queryKey)).toBe(false);
+
+    window.sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: 'owner-b' }));
+    const nextForm = ownedValue({ dateFrom: '2026-12-01' }, 'owner-b');
+    memory.set(formKey, nextForm);
+    component.apply(true);
+
+    expect(component.formGroup.getRawValue()).toEqual({ dateFrom: null, dateTo: null });
+    expect(dateRange.dateRangeErrors).toEqual([]);
+    expect(emitted.at(-1)).toEqual([]);
+    expect(applied).toHaveBeenCalledOnce();
+    expect(memory.get(formKey)).toBe(nextForm);
+    expect(memory.has(queryKey)).toBe(false);
+    component.ngOnDestroy();
   });
 
   it('preserves date controls while clearing case-type-specific filters', () => {
@@ -347,6 +361,86 @@ describe('Workbasket Filters component contracts', () => {
     expect(component.selected.formGroup).toBeNull();
     expect(memory.has(queryKey)).toBe(false);
     expect(memory.has(formKey)).toBe(false);
+  });
+
+  it('rejects a whitespace-only owner even when the stored hash matches it', () => {
+    const { component, queryParams, memory, applied } = setup();
+    const blankOwner = '  ';
+    window.sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: blankOwner }));
+    memory.set(queryKey, ownedValue({ jurisdiction: 'CIVIL', 'case-type': 'Claim' }, blankOwner));
+    memory.set(formKey, ownedValue({ 'party.surname': 'Morgan' }, blankOwner));
+
+    component.ngOnInit();
+    queryParams.next({});
+
+    expect(applied.mock.lastCall?.[0].queryParams).toEqual({});
+    expect(component.selected.formGroup).toBeNull();
+    component.apply(true);
+    expect(memory.has(queryKey)).toBe(false);
+    expect(memory.has(formKey)).toBe(false);
+  });
+
+  it('rejects malformed saved criteria for the current owner without discarding a valid query', () => {
+    const savedQuery = { jurisdiction: 'CIVIL', 'case-type': 'Claim' };
+    for (const invalidForm of [['stale'], 'stale']) {
+      const { component, queryParams, memory, applied } = setup();
+      memory.set(queryKey, ownedValue(savedQuery));
+      memory.set(formKey, ownedValue(invalidForm));
+
+      component.ngOnInit();
+      queryParams.next({});
+
+      expect(applied.mock.lastCall?.[0].queryParams).toEqual(savedQuery);
+      expect(component.selected.formGroup).toBeNull();
+      component.ngOnDestroy();
+    }
+  });
+
+  it('clears mounted criteria when the session owner changes without overwriting the new owner', () => {
+    const { component, queryParams, snapshot, memory, applied } = setup();
+    memory.set(queryKey, ownedValue({ jurisdiction: 'CIVIL', 'case-type': 'Claim' }));
+    memory.set(formKey, ownedValue({ dateFrom: '2026-01-22' }));
+    component.ngOnInit();
+    queryParams.next({});
+    expect(component.formGroup.get('dateFrom')?.value).toBe('2026-01-22');
+    expect(snapshot.queryParams).toEqual({});
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const reset = vi.fn();
+      component.onReset.subscribe(reset);
+      component.reset();
+      window.sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: 'owner-b' }));
+      const nextForm = ownedValue({ dateFrom: '2026-03-05' }, 'owner-b');
+      memory.set(formKey, nextForm);
+      component.apply(true);
+      vi.advanceTimersByTime(500);
+
+      expect(applied).toHaveBeenCalledOnce();
+      expect(reset).not.toHaveBeenCalled();
+      expect(memory.get(formKey)).toBe(nextForm);
+      expect(component.formGroup.getRawValue()).toEqual({ dateFrom: null, dateTo: null });
+      expect(component.selected.jurisdiction).toBeNull();
+      expect(component.selected.formGroup).toBeNull();
+
+      // The timer itself can be the first observer of the changed session.
+      component.reset();
+      window.sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: 'owner-c' }));
+      const nextQuery = ownedValue({ jurisdiction: 'CIVIL', 'case-type': 'Appeal' }, 'owner-c');
+      memory.set(queryKey, nextQuery);
+      vi.advanceTimersByTime(500);
+      expect(memory.get(queryKey)).toBe(nextQuery);
+      expect(applied).toHaveBeenCalledOnce();
+      expect(reset).not.toHaveBeenCalled();
+
+      component.reset();
+      component.ngOnDestroy();
+      vi.advanceTimersByTime(500);
+      expect(applied).toHaveBeenCalledOnce();
+      expect(reset).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('discards unowned legacy values and skips persistence when the owner is unknown', () => {

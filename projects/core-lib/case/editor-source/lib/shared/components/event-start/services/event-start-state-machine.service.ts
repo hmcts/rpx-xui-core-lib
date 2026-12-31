@@ -4,6 +4,7 @@ import { State, StateMachine } from '@edium/fsm';
 import { CurrentUserService } from '@hmcts/rpx-xui-core-lib/case/current-user';
 import { AbstractAppConfig } from '../../../../app.config';
 import { isTaskAssignedToUser } from '../models/is-task-assigned-to-user';
+import { readEventLanguage } from '../models/read-event-language';
 import { EventStartStateMachineContext, EventStartStates } from '../models';
 import { TaskEventCompletionInfo } from '../../../domain/work-allocation/Task';
 import { CaseEditComponent } from '../../case-editor';
@@ -172,7 +173,7 @@ export class EventStartStateMachineService {
     const task = context.selectedTask;
     this.abstractConfig?.logMessage?.(`entryActionForStateOneTaskAssignedToUser: task_state ${task?.task_state} for task id ${task?.id}`);
     // Store task to session
-    const currentLanguage = context.cookieService.getCookie('exui-preferred-language') || 'en';
+    const currentLanguage = readEventLanguage(context.cookieService);
     const clientContext = {
       client_context: {
         user_task: {

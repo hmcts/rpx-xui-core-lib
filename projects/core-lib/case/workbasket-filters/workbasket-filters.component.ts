@@ -50,6 +50,8 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   public fieldRenderer?: TemplateRef<WorkbasketFilterRendererContext>;
 
   private inputRequestId = 0;
+  private filterOwner: string | undefined | null = null;
+  private resetTimer?: ReturnType<typeof setTimeout>;
   private routeQuerySubscription?: Subscription;
   private workbasketInputSubscription?: Subscription;
   public readonly applyFromRenderer = (init: boolean | null): void => this.apply(init);
@@ -123,6 +125,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   }
 
   public ngOnInit(): void {
+    this.filterOwner = this.getFilterOwnerHash();
     this.selected = {
       jurisdiction: null,
       caseType: null,
@@ -149,12 +152,33 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   }
 
   public ngOnDestroy(): void {
+    this.cancelPendingReset();
     this.routeQuerySubscription?.unsubscribe();
     this.workbasketInputSubscription?.unsubscribe();
     this.inputRequestId += 1;
   }
 
+  private discardChangedOwnerFilters(): boolean {
+    const owner = this.getFilterOwnerHash();
+    if (this.filterOwner === null || this.filterOwner === owner) return false;
+
+    // A mounted filter must never submit one user's criteria under another user's session.
+    this.cancelPendingReset();
+    this.filterOwner = owner;
+    this.clearWorkbasketInputs();
+    this.formGroup.reset();
+    this.selected = { jurisdiction: null, caseType: null, caseState: [], formGroup: null, metadataFields: [], page: 1 };
+    this.selectedJurisdictionCaseTypes = null;
+    this.selectedCaseTypeStates = null;
+    this.workbasketDefaults = false;
+    // Resetting the controls alone leaves the picker's and host's validation messages stale.
+    this.activeDatePickerRange?.validateDateRange();
+    this.jurisdictionService.announceSelectedJurisdiction(null);
+    return true;
+  }
+
   public apply(init: boolean | null): void {
+    if (this.discardChangedOwnerFilters()) return;
     const datePickerRange = this.activeDatePickerRange;
     datePickerRange?.normaliseDateRange();
     const dateRangeErrors = datePickerRange?.validateDateRange() ?? [];
@@ -187,8 +211,10 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
           [DatePickerRangeComponent.DATE_FROM]: storedValues[DatePickerRangeComponent.DATE_FROM] ?? null,
           [DatePickerRangeComponent.DATE_TO]: storedValues[DatePickerRangeComponent.DATE_TO] ?? null
         });
+        this.selected.formGroup = Object.keys(storedFormGroup).length > 0 ? storedFormGroup as FormGroup : null;
+      } else {
+        this.selected.formGroup = null;
       }
-      this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup as object).length > 0 ? storedFormGroup as FormGroup : null;
     } else {
       // Update form group filters
       this.updateFormGroupFilters();
@@ -221,11 +247,22 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     this.setFocusToTop();
   }
 
+  private cancelPendingReset(): void {
+    if (this.resetTimer !== undefined) {
+      clearTimeout(this.resetTimer);
+      this.resetTimer = undefined;
+    }
+  }
+
   public reset(): void {
+    if (this.discardChangedOwnerFilters()) return;
+    this.cancelPendingReset();
     this.windowService.removeLocalStorage(FORM_GROUP_VAL_LOC_STORAGE);
     this.windowService.removeLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE);
     this.activeDatePickerRange?.reset();
-    setTimeout(() => {
+    this.resetTimer = setTimeout(() => {
+      this.resetTimer = undefined;
+      if (this.discardChangedOwnerFilters()) return;
       this.resetFieldsWhenNoDefaults();
       this.onReset.emit(true);
     }, 500);
@@ -274,7 +311,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
         return undefined;
       }
       const ownerHash = (userDetails as Record<string, unknown>).filterOwnerHash;
-      return typeof ownerHash === 'string' && ownerHash.length > 0 ? ownerHash : undefined;
+      return typeof ownerHash === 'string' && ownerHash.trim().length > 0 ? ownerHash : undefined;
     } catch {
       return undefined;
     }
@@ -289,6 +326,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   }
 
   public onJurisdictionIdChange() {
+    if (this.discardChangedOwnerFilters()) return;
     this.clearStoredWorkbasketFilterValues();
     if (this.selected.jurisdiction) {
       this.jurisdictionService.announceSelectedJurisdiction(this.selected.jurisdiction);
@@ -315,6 +353,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   }
 
   public onCaseTypeIdChange(clearStoredValues = true): void {
+    if (this.discardChangedOwnerFilters()) return;
     if (clearStoredValues) {
       this.clearStoredWorkbasketFilterValues();
     }
@@ -327,7 +366,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
         this.workbasketInputSubscription = this.workbasketInputFilterService.getWorkbasketInputs(this.selected.jurisdiction.id, this.selected.caseType.id).pipe(
           take(1)
         ).subscribe(workbasketInputs => {
-          if (requestId !== this.inputRequestId) return;
+          if (requestId !== this.inputRequestId || this.discardChangedOwnerFilters()) return;
           this.workbasketInputsReady = true;
           this.workbasketInputs = [...workbasketInputs].sort(compareOrder);
           const formValue = this.getOwnedLocalStorage(FORM_GROUP_VAL_LOC_STORAGE);
@@ -419,11 +458,13 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
    * Query parameters, when available, take precedence over workbasket defaults.
    */
   private initFilters(init: boolean, clearCaseState = false) {
+    if (this.discardChangedOwnerFilters()) return;
     const savedQueryParams = safeJsonParse<unknown>(this.getOwnedLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE));
-    const routeSnapshot: ActivatedRouteSnapshot = this.route.snapshot;
-    if (savedQueryParams && typeof savedQueryParams === 'object' && !Array.isArray(savedQueryParams)) {
-      routeSnapshot.queryParams = savedQueryParams as Record<string, string>;
-    }
+    const routeSnapshot = {
+      queryParams: savedQueryParams && typeof savedQueryParams === 'object' && !Array.isArray(savedQueryParams)
+        ? savedQueryParams as Record<string, string>
+        : this.route.snapshot.queryParams
+    };
     const selectedJurisdictionId = routeSnapshot.queryParams[WorkbasketFiltersComponent.PARAM_JURISDICTION] ||
       (this.defaults && this.defaults.jurisdiction_id);
     if (selectedJurisdictionId) {
@@ -446,14 +487,14 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     this.apply(init);
   }
 
-  private selectCaseStates(caseType: WorkbasketCaseType, routeSnapshot: ActivatedRouteSnapshot): WorkbasketCaseState[] {
+  private selectCaseStates(caseType: WorkbasketCaseType, routeSnapshot: Pick<ActivatedRouteSnapshot, 'queryParams'>): WorkbasketCaseState[] {
     if (!caseType) return [];
     const selectedCaseStateIds = this.selectCaseStateIdsFromQueryOrDefaults(routeSnapshot, this.defaults?.state_id);
     return (this.selectedCaseTypeStates || caseType.states || [])
       .filter(caseState => selectedCaseStateIds.includes(caseState.id));
   }
 
-  private selectCaseStateIdsFromQueryOrDefaults(routeSnapshot: ActivatedRouteSnapshot, defaultCaseStateId?: string | null): string[] {
+  private selectCaseStateIdsFromQueryOrDefaults(routeSnapshot: Pick<ActivatedRouteSnapshot, 'queryParams'>, defaultCaseStateId?: string | null): string[] {
     const queryState = routeSnapshot.queryParams[WorkbasketFiltersComponent.PARAM_CASE_STATE] as string | string[] | undefined;
     const stateValue = queryState || defaultCaseStateId;
     if (!stateValue) return [];
@@ -461,7 +502,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     return stateIds.map(stateId => String(stateId).trim()).filter(Boolean);
   }
 
-  private selectCaseType(selected: { jurisdiction?: WorkbasketJurisdiction | null }, caseTypes: WorkbasketCaseType[], routeSnapshot: ActivatedRouteSnapshot): WorkbasketCaseType | null {
+  private selectCaseType(selected: { jurisdiction?: WorkbasketJurisdiction | null }, caseTypes: WorkbasketCaseType[], routeSnapshot: Pick<ActivatedRouteSnapshot, 'queryParams'>): WorkbasketCaseType | null {
     let caseType;
     if (selected.jurisdiction) {
       const selectedCaseTypeId = this.selectCaseTypeIdFromQueryOrDefaults(routeSnapshot, (this.defaults && this.defaults.case_type_id));
@@ -470,7 +511,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     return caseType ? caseType : caseTypes[0];
   }
 
-  private selectCaseTypeIdFromQueryOrDefaults(routeSnapshot: ActivatedRouteSnapshot, defaultCaseTypeId?: string): string {
+  private selectCaseTypeIdFromQueryOrDefaults(routeSnapshot: Pick<ActivatedRouteSnapshot, 'queryParams'>, defaultCaseTypeId?: string): string {
     return routeSnapshot.queryParams[WorkbasketFiltersComponent.PARAM_CASE_TYPE] || defaultCaseTypeId;
   }
 
