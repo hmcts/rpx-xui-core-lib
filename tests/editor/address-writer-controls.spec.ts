@@ -354,6 +354,31 @@ describe('Address writer real form contracts', () => {
       // assertion does not prove that a postcode embedded in arbitrary error
       // details is redacted.
       expect(JSON.stringify(errorLog.mock.calls[0][0])).not.toContain('SW1A1AA');
+      const element = fixture.nativeElement as HTMLElement;
+      expect(element.querySelector('[role="alert"]')?.textContent).toContain('Try again');
+      writer.postcode.setValue('SW1A 2AA');
+      render(fixture);
+      expect(element.querySelector('[role="alert"]')).toBeNull();
+      lookup(fixture, 'SW1A 2AA');
+      writer.postcode.setValue('SW1A 3AA');
+      render(fixture);
+      expect(element.querySelector<HTMLButtonElement>('.postcodeLookup button')!.disabled).toBe(false);
+      expect(requests[1].response.observed).toBe(false);
+      requests[1].response.error({ status: 503 });
+      expect(writer.lookupFailed).toBe(false);
+      expect(writer.loadingAddresses).toBe(false);
+      lookup(fixture, 'SW1A 3AA');
+      requests[2].response.next([address('Retry Road')]);
+      requests[2].response.complete();
+      render(fixture);
+      expect(element.querySelector('select.addressList')?.textContent).toContain('Retry Road');
+      lookup(fixture, 'SW1A 4AA');
+      writer.blankAddress();
+      expect(requests[3].response.observed).toBe(false);
+      requests[3].response.error({ status: 503 });
+      expect(writer.lookupFailed).toBe(false);
+      expect(writer.loadingAddresses).toBe(false);
+      expect(errorLog).toHaveBeenCalledOnce();
     } finally {
       errorLog.mockRestore();
       normalLog.mockRestore();

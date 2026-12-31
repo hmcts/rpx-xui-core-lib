@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { EMPTY, Subject, of } from 'rxjs';
 import { catchError, switchMap, takeUntil } from 'rxjs/operators';
@@ -40,13 +40,14 @@ export class WriteAddressFieldComponent implements OnInit, OnChanges, OnDestroy 
   public addressFormGroup!: FormGroup;
   public addressOptions?: AddressOption[];
   public missingPostcode = false;
+  public lookupFailed = false;
   public optionErrorMessage = AddressMessageEnum.NO_OPTION_SELECTED;
   public postcodeErrorMessage = AddressMessageEnum.NO_POSTCODE_SELECTED;
   public selectErrorMessage = AddressMessageEnum.SELECT_ADDRESS;
   private readonly lookupRequest$ = new Subject<string | null>();
   private readonly destroyed$ = new Subject<void>();
 
-  constructor(private readonly addressesService: AddressService) {}
+  constructor(private readonly addressesService: AddressService, private readonly changeDetectorRef?: ChangeDetectorRef) {}
 
   public ngOnInit(): void {
     if (!this.formGroup.get('address')) this.formGroup.addControl('address', new FormControl({}));
@@ -57,17 +58,20 @@ export class WriteAddressFieldComponent implements OnInit, OnChanges, OnDestroy 
     });
     const postcode = this.formGroup.get('address.postCode')?.value;
     this.addressFormGroup.get('postcode')?.patchValue(this.isInternational === undefined ? postcode ?? '' : '');
+    this.addressFormGroup.get('postcode')?.valueChanges.pipe(takeUntil(this.destroyed$)).subscribe(() => this.clearLookup());
     this.lookupRequest$.pipe(
       switchMap(postcode => postcode === null
         ? EMPTY
         : this.addressesService.getAddressesForPostcode(postcode).pipe(
-          catchError(error => {
-            console.error(`An error occurred retrieving addresses for postcode ${postcode}.`, error);
+          catchError(() => {
+            console.error('An error occurred retrieving addresses for postcode.');
             return of(null);
           }),
         )),
       takeUntil(this.destroyed$),
     ).subscribe(result => {
+      this.changeDetectorRef?.markForCheck();
+      this.lookupFailed = result === null;
       if (result === null) {
         this.addressOptions = [new AddressOption(undefined, this.defaultLabel(0))];
         return;
@@ -84,6 +88,7 @@ export class WriteAddressFieldComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   public findAddress(): void {
+    this.lookupFailed = false;
     this.resetSubmission.emit();
     const value = this.addressFormGroup.get('postcode')?.value;
     if (!value) {
@@ -100,7 +105,18 @@ export class WriteAddressFieldComponent implements OnInit, OnChanges, OnDestroy 
     this.addressFormGroup.get('addressList')?.setValue(undefined);
   }
 
+  private clearLookup(): void {
+    this.lookupRequest$.next(null);
+    this.lookupFailed = false;
+    this.addressOptions = undefined;
+    if (this.addressSelectable) {
+      this.addressSelectable = false;
+      this.canSelectAddress.emit(false);
+    }
+  }
+
   public blankAddress(): void {
+    this.clearLookup();
     this.setFormValue();
     this.resetSubmission.emit();
     if (this.internationalMode) this.internationalModeStart.emit();

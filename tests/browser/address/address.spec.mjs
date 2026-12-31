@@ -120,6 +120,7 @@ test('address lookup presents the empty state after an unsuccessful request', as
   });
   await findAddress.click();
   expect((await failure).status()).toBe(500);
+  await expect(page.getByRole('alert')).toHaveText('We could not look up the address. Try again or enter the address manually.');
   await expect(options).toHaveText(['No address found']);
   await expect(page.getByTestId('address-selectable')).toHaveText('false');
   await expect(page.getByTestId('selected-count')).toHaveText('0');
@@ -139,12 +140,14 @@ test('address lookup recovers after an unavailable service and a later successfu
   await page.goto('/address');
   await page.getByLabel('Enter a UK postcode').fill('SW1A 3AA');
   await page.getByRole('button', { name: 'Find address' }).click();
+  await expect(page.getByRole('alert')).toHaveText('We could not look up the address. Try again or enter the address manually.');
   await expect(page.getByLabel('Select an address')).toHaveText('No address found');
   await expect(page.getByRole('button', { name: 'Find address' })).toBeEnabled();
 
   await page.getByLabel('Enter a UK postcode').fill('SW1A 1AA');
   await page.getByRole('button', { name: 'Find address' }).click();
   await page.getByLabel('Select an address').selectOption({ label: '1 Test Street, London' });
+  await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByTestId('address-value')).toContainText('1 Test Street');
   await expect(page.getByTestId('address-value')).toContainText('SW1A 1AA');
   await expect(page.getByTestId('selected-count')).toHaveText('1');
@@ -156,6 +159,7 @@ test('an empty lookup is not selectable and emits no address selection', async (
   await page.getByLabel('Enter a UK postcode').fill('ZZ1 1ZZ');
   await page.getByRole('button', { name: 'Find address' }).click();
   await expect(page.getByLabel('Select an address', { exact: true }).locator('option')).toHaveText(['No address found']);
+  await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByTestId('address-selectable')).toHaveText('false');
   await expect(page.getByTestId('selected-count')).toHaveText('0');
   expect(JSON.parse(await page.getByTestId('address-value').innerText())).toEqual({

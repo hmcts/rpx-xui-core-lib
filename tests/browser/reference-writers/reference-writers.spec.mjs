@@ -61,6 +61,7 @@ test('CaseField address lookup routes a postcode 503 through the Core service an
   expect(response.status()).toBe(503);
   const addressSelect = address.getByRole('combobox', { name: 'Select an address', exact: true });
   await expect(addressSelect).toBeVisible();
+  await expect(address.getByRole('alert')).toHaveText('We could not look up the address. Try again or enter the address manually.');
   await expect(addressSelect).toHaveText('No address found');
   await expect(page.getByTestId('reference-writer-home-value')).toHaveText('null');
 });

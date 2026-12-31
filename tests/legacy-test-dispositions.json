@@ -25013,8 +25013,8 @@
                 "CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller",
                 "CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model"
               ],
-              "status": "partial-subscenario",
-              "note": "The Core service contract preserves the exact 503 response. The rendered Core CaseField contract additionally verifies the real HTTP request, visible No address found option and null field value; Core represents this as a no-address option rather than the source's explicit error state, so state parity remains partial."
+              "status": "mapped",
+              "note": "The service preserves the 503 status and body. The rendered CaseField contract verifies the 503 response, a visible retry alert alongside the no-address option and a null model."
             }
           ]
         }
@@ -25038,9 +25038,10 @@
         "@hmcts/rpx-xui-core-lib/ui/address"
       ],
       "disposition": "redesign",
-      "rationale": "The pinned browser scenario calls the postcode service and renders an explicit error state and null address. Core exercises the public service through Angular DI and its HTTP testing backend, and now tests the actual CaseField palette through HTTP 503 to the visible No address found option and null field. Because Core's visible state differs, the mapping stays partial.",
+      "rationale": "The source browser demo reports an explicit failure and a null value. The public Core service preserves the 503 response and the CaseField writer displays the retry alert with a null model. The empty selector remains for compatibility.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L36-L46",
+        "tests/browser/reference-writers/reference-writers.spec.mjs",
         "tests/editor/common-address-service-transport.spec.ts"
       ],
       "owner": {
@@ -25050,8 +25051,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core's visible No address found state does not expose the source's explicit error state; exact state parity remains open.",
-        "Synthetic provider responses do not establish live provider response or consuming-application wiring."
+        "The synthetic test does not exercise a live postcode provider or an authenticated consumer journey."
       ]
     },
     {
