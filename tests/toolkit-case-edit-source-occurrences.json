@@ -1,0 +1,611 @@
+{
+  "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+  "revision": "befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+  "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+  "active": 63,
+  "skipped": 0,
+  "cases": [
+    {
+      "sourceLine": 373,
+      "group": "toolkit-case-edit-basic-navigation",
+      "status": "mapped",
+      "sourceScenario": "should return true for hasPrevious",
+      "coreIds": [
+        "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+      ],
+      "note": "The existing Core navigation contract asserts the source outcome."
+    },
+    {
+      "sourceLine": 381,
+      "group": "toolkit-case-edit-basic-navigation",
+      "status": "mapped",
+      "sourceScenario": "should navigate to first page when first is called",
+      "coreIds": [
+        "Case edit navigation and completion contract uses the wizard first page or submit fallback for direct entry"
+      ],
+      "note": "The existing Core navigation contract asserts the source outcome."
+    },
+    {
+      "sourceLine": 392,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should navigate to next page when next is called and do not clear READONLY hidden field value",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 415,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should navigate to next page when next is called and do not clear visible field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 438,
+      "group": "toolkit-case-edit-readonly-field-navigation",
+      "status": "mapped",
+      "sourceScenario": "should navigate to next page when next is called and not clear hidden simple form field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+      ]
+    },
+    {
+      "sourceLine": 461,
+      "group": "toolkit-case-edit-readonly-field-navigation",
+      "status": "mapped",
+      "sourceScenario": "should navigate to next page when next is called and not clear hidden complex form field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+      ]
+    },
+    {
+      "sourceLine": 484,
+      "group": "toolkit-case-edit-readonly-field-navigation",
+      "status": "mapped",
+      "sourceScenario": "should navigate to next page when next is called and not clear hidden collection form field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+      ]
+    },
+    {
+      "sourceLine": 509,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should navigate to previous page when previous is called and do not clear READONLY hidden field value",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 532,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should navigate to previous page when previous is called and do not clear visible field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 555,
+      "group": "toolkit-case-edit-readonly-field-navigation",
+      "status": "mapped",
+      "sourceScenario": "should navigate to previous page when previous is called and not clear hidden simple form field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+      ]
+    },
+    {
+      "sourceLine": 578,
+      "group": "toolkit-case-edit-readonly-field-navigation",
+      "status": "mapped",
+      "sourceScenario": "should navigate to previous page when previous is called and not clear hidden complex form field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+      ]
+    },
+    {
+      "sourceLine": 601,
+      "group": "toolkit-case-edit-readonly-field-navigation",
+      "status": "mapped",
+      "sourceScenario": "should navigate to previous page when previous is called and not clear hidden collection form field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+      ]
+    },
+    {
+      "sourceLine": 628,
+      "group": "toolkit-case-edit-visible-conditional-page-navigation",
+      "status": "mapped",
+      "sourceScenario": "should navigate to next page when next is called and do not clear visible field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves values on both sides when the next page condition is met"
+      ],
+      "note": "The real next-page predicate accepts the destination and the form retains the original controls and values."
+    },
+    {
+      "sourceLine": 658,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should navigate to next page when next is called and retain hidden simple form fields with retain_hidden_value = true",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging purges hidden simple fields and retains the flagged value on Next"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 689,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should navigate to next page when next is called and clear hidden complex form field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging clears hidden Complex descendants while keeping the flagged parent on Next"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 725,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should navigate to next page when next is called and clear hidden collection form field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Next"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 767,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Next"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 796,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Next"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 851,
+      "group": "toolkit-case-edit-terminal-review-routing",
+      "status": "mapped",
+      "sourceScenario": "should call submit form if next page is undefined, show event note is false, show summary is false",
+      "coreIds": [
+        "Case edit navigation and completion contract submits on a terminal page when summary and event notes are both disabled"
+      ]
+    },
+    {
+      "sourceLine": 862,
+      "group": "toolkit-case-edit-terminal-review-routing",
+      "status": "mapped",
+      "sourceScenario": "should call submit form if next page is undefined, show event note is true, show summary is true",
+      "coreIds": [
+        "Case edit navigation and completion contract routes to the terminal submit page without direct submission when event notes are enabled"
+      ]
+    },
+    {
+      "sourceLine": 873,
+      "group": "toolkit-case-edit-terminal-review-routing",
+      "status": "mapped",
+      "sourceScenario": "should call submit form if next page is something, show event note is null, show summary is null",
+      "coreIds": [
+        "Case edit navigation and completion contract submits on a terminal page when event notes are null and summary is disabled"
+      ]
+    },
+    {
+      "sourceLine": 885,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "should check page is not refreshed",
+      "coreIds": [
+        "Case edit navigation and completion contract keeps an ordinary event page in place when there is no saved refresh"
+      ]
+    },
+    {
+      "sourceLine": 893,
+      "group": "toolkit-case-edit-basic-navigation",
+      "status": "mapped",
+      "sourceScenario": "should redirect to first wizard page when user navigates directly to submit without initialUrl",
+      "coreIds": [
+        "Case edit navigation and completion contract redirects direct submit entry to the earliest ordered wizard page"
+      ],
+      "note": "The existing Core navigation contract asserts the source outcome."
+    },
+    {
+      "sourceLine": 913,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "should check page is refreshed",
+      "coreIds": [
+        "Case edit navigation and completion contract restores the full saved event URL after a refresh and displays the redirect notice"
+      ]
+    },
+    {
+      "sourceLine": 923,
+      "group": "toolkit-case-edit-visible-conditional-page-navigation",
+      "status": "mapped",
+      "sourceScenario": "should navigate to previous page when previous is called and do not clear visible field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging preserves values on both sides when the previous page condition is met"
+      ],
+      "note": "The real previous-page predicate accepts the destination and the form retains the original controls and values."
+    },
+    {
+      "sourceLine": 953,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should navigate to previous page when previous is called and retain hidden simple form fields with retain_hidden_value = true",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging purges hidden simple fields and retains the flagged value on Back"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 984,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should navigate to previous page when previous is called and clear hidden complex form field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging clears hidden Complex descendants while keeping the flagged parent on Back"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 1020,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should navigate to previous page when previous is called and clear hidden collection form field",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Back"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 1062,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Back"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 1091,
+      "group": "toolkit-case-edit-hidden-navigation-purge",
+      "status": "mapped",
+      "sourceScenario": "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined",
+      "coreIds": [
+        "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Back"
+      ],
+      "note": "The real Core wizard and purger assert this value-preservation or removal outcome in the matching direction."
+    },
+    {
+      "sourceLine": 1124,
+      "group": "toolkit-case-edit-basic-navigation",
+      "status": "mapped",
+      "sourceScenario": "should navigate to the page when navigateToPage is called",
+      "coreIds": [
+        "Case edit navigation and completion contract gets pages using the current visibility predicate and falls back to submit for unknown routes"
+      ],
+      "note": "The existing Core navigation contract asserts the source outcome."
+    },
+    {
+      "sourceLine": 1133,
+      "group": "toolkit-case-edit-basic-navigation",
+      "status": "mapped",
+      "sourceScenario": "should emit cancel event when cancel is called",
+      "coreIds": [
+        "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+      ],
+      "note": "The existing Core navigation contract asserts the source outcome."
+    },
+    {
+      "sourceLine": 1139,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "should get callback_response_status as callback has failed",
+      "coreIds": [
+        "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status"
+      ]
+    },
+    {
+      "sourceLine": 1150,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "should get callback_response_status",
+      "coreIds": [
+        "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status"
+      ]
+    },
+    {
+      "sourceLine": 1163,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "should emit submitted",
+      "coreIds": [
+        "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+      ]
+    },
+    {
+      "sourceLine": 1178,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "should call routers navigate",
+      "coreIds": [
+        "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+      ]
+    },
+    {
+      "sourceLine": 1187,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "should return case id",
+      "coreIds": [
+        "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+      ]
+    },
+    {
+      "sourceLine": 1198,
+      "group": "toolkit-case-edit-successful-submission-preparation",
+      "status": "mapped",
+      "sourceScenario": "should submit case",
+      "coreIds": [
+        "Case editor submission data contract sanitises a successful ordinary submission and clears its cached case and task context"
+      ]
+    },
+    {
+      "sourceLine": 1233,
+      "group": "toolkit-case-edit-dynamic-list-submission",
+      "status": "mapped",
+      "sourceScenario": "should submit dynamic list fields with full dynamic list data",
+      "coreIds": [
+        "Case editor submission data contract submits a dynamic-list selection with its full option and available options"
+      ],
+      "note": "The current Core contract reaches the corresponding public submission or callback outcome."
+    },
+    {
+      "sourceLine": 1328,
+      "group": "toolkit-case-edit-successful-submission-preparation",
+      "status": "mapped",
+      "sourceScenario": "should submit the case",
+      "coreIds": [
+        "Case editor submission data contract sanitises an accepted ordinary event and clears its cached case and task context"
+      ]
+    },
+    {
+      "sourceLine": 1371,
+      "group": "toolkit-case-edit-successful-submission-preparation",
+      "status": "mapped",
+      "sourceScenario": "should submit the case for a Case Flags submission",
+      "coreIds": [
+        "Case editor submission data contract clears persisted case data after confirmation and leaves flag submission fields available"
+      ]
+    },
+    {
+      "sourceLine": 1412,
+      "group": "toolkit-case-edit-case-flags-task-completion",
+      "status": "mapped",
+      "sourceScenario": "should submit the case and assign and complete task for an event submission",
+      "coreIds": [
+        "Case edit task completion delivery contract assigns and completes a matching task when submitting Case Flags"
+      ]
+    },
+    {
+      "sourceLine": 1450,
+      "group": "toolkit-case-edit-case-flags-task-completion",
+      "status": "mapped",
+      "sourceScenario": "should submit the case and complete task for an event submission",
+      "coreIds": [
+        "Case edit task completion delivery contract completes a matching task directly when submitting Case Flags"
+      ]
+    },
+    {
+      "sourceLine": 1488,
+      "group": "toolkit-case-edit-cross-case-task-completion-protection",
+      "status": "mapped",
+      "sourceScenario": "should submit the case and clear client context without completing task when case ids do not match",
+      "coreIds": [
+        "Case edit task completion delivery contract skips completion and clears context when the session task belongs to a different case"
+      ]
+    },
+    {
+      "sourceLine": 1530,
+      "group": "toolkit-case-edit-case-flags-task-completion",
+      "status": "mapped",
+      "sourceScenario": "should submit the case and not complete task for an event submission when service makes this clear",
+      "coreIds": [
+        "Case edit task completion delivery contract leaves an opted-out task untouched when submitting Case Flags"
+      ]
+    },
+    {
+      "sourceLine": 1567,
+      "group": "toolkit-case-edit-successful-submission-preparation",
+      "status": "mapped",
+      "sourceScenario": "should submit the case for a Case Flags submission",
+      "coreIds": [
+        "Case editor submission data contract clears persisted case data after confirmation and leaves flag submission fields available"
+      ]
+    },
+    {
+      "sourceLine": 1607,
+      "group": "toolkit-case-edit-event-submission-error",
+      "status": "mapped",
+      "sourceScenario": "should NOT submit the case due to error",
+      "coreIds": [
+        "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry"
+      ],
+      "note": "The current Core contract reaches the corresponding public submission or callback outcome."
+    },
+    {
+      "sourceLine": 1632,
+      "group": "toolkit-case-edit-completion-rejected",
+      "status": "mapped",
+      "sourceScenario": "should NOT submit the case and should navigate to tasks tab",
+      "coreIds": [
+        "Case edit navigation and completion contract navigates to the case tasks tab when completion checks reject the event"
+      ],
+      "note": "The current Core contract reaches the corresponding public submission or callback outcome."
+    },
+    {
+      "sourceLine": 1683,
+      "group": "toolkit-case-edit-no-callback-confirmation",
+      "status": "mapped",
+      "sourceScenario": "should emit submit as after_submit_callback_response is NOT present in response",
+      "coreIds": [
+        "Case event lifecycle CaseEdit Toolkit migration parity emits submission when callback confirmation is absent"
+      ],
+      "note": "The current Core contract reaches the corresponding public submission or callback outcome."
+    },
+    {
+      "sourceLine": 1712,
+      "group": "toolkit-case-edit-task-matching",
+      "status": "mapped",
+      "sourceScenario": "should return false when there is no task present",
+      "coreIds": [
+        "Case edit task completion boundary contracts does not match when no task is present"
+      ],
+      "note": "The Core fixture varies the corresponding task, case, event, user or age input and checks the same matching result."
+    },
+    {
+      "sourceLine": 1716,
+      "group": "toolkit-case-edit-task-matching",
+      "status": "mapped",
+      "sourceScenario": "should return false when there is a task present that does not match the current case",
+      "coreIds": [
+        "Case edit task completion boundary contracts does not match a task from another case"
+      ],
+      "note": "The Core fixture varies the corresponding task, case, event, user or age input and checks the same matching result."
+    },
+    {
+      "sourceLine": 1721,
+      "group": "toolkit-case-edit-task-matching",
+      "status": "mapped",
+      "sourceScenario": "should return true when there is a task present that matches the current case when there is no event in session storage",
+      "coreIds": [
+        "Case edit navigation and completion contract matches a task for the same event when no prior completion record exists"
+      ],
+      "note": "The Core fixture varies the corresponding task, case, event, user or age input and checks the same matching result."
+    },
+    {
+      "sourceLine": 1726,
+      "group": "toolkit-case-edit-task-matching",
+      "status": "mapped",
+      "sourceScenario": "should return true when there is a task present that matches the current case and current event",
+      "coreIds": [
+        "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user"
+      ],
+      "note": "The Core fixture varies the corresponding task, case, event, user or age input and checks the same matching result."
+    },
+    {
+      "sourceLine": 1732,
+      "group": "toolkit-case-edit-task-matching",
+      "status": "mapped",
+      "sourceScenario": "should return false when there is a task present that matches the current case but does not match the event",
+      "coreIds": [
+        "Case edit task completion boundary contracts clears completion metadata from a different event while preserving client language"
+      ],
+      "note": "The Core fixture varies the corresponding task, case, event, user or age input and checks the same matching result."
+    },
+    {
+      "sourceLine": 1738,
+      "group": "toolkit-case-edit-task-matching",
+      "status": "mapped",
+      "sourceScenario": "should return true when there is a task present that matches the current case, does not match the event but does not match the task associated with the event in session storage",
+      "coreIds": [
+        "Case edit task completion boundary contracts retains the current task when different-event metadata belongs to another task id"
+      ],
+      "note": "The Core fixture varies the corresponding task, case, event, user or age input and checks the same matching result."
+    },
+    {
+      "sourceLine": 1745,
+      "group": "toolkit-case-edit-task-matching",
+      "status": "mapped",
+      "sourceScenario": "should return true when there is a task present that matches the current case, matches the event and does not match the task associated with the event in session storage",
+      "coreIds": [
+        "Case edit task completion boundary contracts retains a matching task when completion metadata refers to another task id"
+      ],
+      "note": "The Core fixture varies the corresponding task, case, event, user or age input and checks the same matching result."
+    },
+    {
+      "sourceLine": 1751,
+      "group": "toolkit-case-edit-task-matching",
+      "status": "mapped",
+      "sourceScenario": "should return false when there is a task present that matches the current case, matches the event but does not match the user",
+      "coreIds": [
+        "Case edit task completion boundary contracts clears completion metadata owned by a different user while preserving client language"
+      ],
+      "note": "The Core fixture varies the corresponding task, case, event, user or age input and checks the same matching result."
+    },
+    {
+      "sourceLine": 1757,
+      "group": "toolkit-case-edit-task-matching",
+      "status": "mapped",
+      "sourceScenario": "should return false when there is a task present that matches the current case, matches the event but the timestamp is older than day ago",
+      "coreIds": [
+        "Case edit task completion boundary contracts clears task and completion context when the completion record is older than one day"
+      ],
+      "note": "The Core fixture varies the corresponding task, case, event, user or age input and checks the same matching result."
+    },
+    {
+      "sourceLine": 1764,
+      "group": "toolkit-case-edit-task-matching",
+      "status": "mapped",
+      "sourceScenario": "should return true when there is a task present that matches the current case, matches the event but the timestamp is less than day ago",
+      "coreIds": [
+        "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago"
+      ],
+      "note": "The Core fixture varies the corresponding task, case, event, user or age input and checks the same matching result."
+    },
+    {
+      "sourceLine": 1817,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "renders modal when visible",
+      "coreIds": [
+        "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+      ]
+    },
+    {
+      "sourceLine": 1825,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "hides modal when not visible",
+      "coreIds": [
+        "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+      ]
+    },
+    {
+      "sourceLine": 1833,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "closes modal on OK click",
+      "coreIds": [
+        "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+      ]
+    },
+    {
+      "sourceLine": 1848,
+      "group": "toolkit-case-edit-refresh-and-confirmation",
+      "status": "mapped",
+      "sourceScenario": "closes modal on Escape key (direct call to handler)",
+      "coreIds": [
+        "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+      ]
+    }
+  ]
+}

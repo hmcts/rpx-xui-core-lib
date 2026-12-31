@@ -1,6 +1,7 @@
 import { FormControl, FormGroup } from '@angular/forms';
+import { of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { CaseEventTrigger, CaseField, CaseView } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseEventTrigger, CaseField, CaseView, HttpError } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseEditPageComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-page/case-edit-page.component';
 import { CaseEditSubmitComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component';
 
@@ -94,6 +95,33 @@ describe('CaseEditSubmitComponent public behavior', () => {
     expect(validators.addMarkDownValidators).toHaveBeenCalledTimes(2);
     component.ngOnDestroy();
     expect(profileSubscription.unsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it('marks the submit view for message-only failures and stops on destroy', () => {
+    const { component, caseEdit } = createComponent();
+    const callbackErrorsSubject = new Subject<HttpError>();
+    const markForCheck = vi.fn();
+    Object.assign(caseEdit, { callbackErrorsSubject, caseDetails: null });
+    Object.assign(component, {
+      changeDetectorRef: { markForCheck },
+      PLACEHOLDER_PATTERN: /\$\{[^}]+\}/,
+      profileNotifier: { profile: of(null) },
+      orderService: { sort: (fields: CaseField[]) => fields },
+      formValidatorsService: { addMarkDownValidators: () => ({ valid: true }) }
+    });
+    const rejection = Object.assign(new HttpError(), { message: 'A case cannot be linked to itself' });
+
+    component.ngOnInit();
+    try {
+      expect(markForCheck).not.toHaveBeenCalled();
+      callbackErrorsSubject.next(rejection);
+      expect(markForCheck).toHaveBeenCalledOnce();
+    } finally {
+      component.ngOnDestroy();
+    }
+
+    callbackErrorsSubject.next(rejection);
+    expect(markForCheck).toHaveBeenCalledOnce();
   });
 
   it('passes merged current form and metadata values to the placeholder service', () => {

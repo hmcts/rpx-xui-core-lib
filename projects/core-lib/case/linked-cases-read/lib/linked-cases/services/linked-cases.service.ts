@@ -17,7 +17,18 @@ export class LinkedCasesService {
   public caseDetails: CaseView;
   public caseId: string;
   public caseName: string;
-  public linkCaseReasons: LovRefDataModel[] = [];
+  private readonly linkCaseReasonsSubject = new Subject<LovRefDataModel[]>();
+  public readonly linkCaseReasonsChanges = this.linkCaseReasonsSubject.asObservable();
+  private currentLinkCaseReasons: LovRefDataModel[] = [];
+
+  public get linkCaseReasons(): LovRefDataModel[] {
+    return this.currentLinkCaseReasons;
+  }
+
+  public set linkCaseReasons(reasons: LovRefDataModel[]) {
+    this.currentLinkCaseReasons = reasons;
+    this.linkCaseReasonsSubject.next(reasons);
+  }
   public linkedCases: CaseLink[] = [];
   public initialCaseLinks: CaseLink[] = [];
   public editMode = false;

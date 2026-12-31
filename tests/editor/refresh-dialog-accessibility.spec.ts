@@ -4,7 +4,7 @@ import { ErrorHandler, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { provideRouter, RouterModule } from '@angular/router';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AbstractAppConfig } from '../../projects/core-lib/case/editor-source/lib/app.config';
 import { CaseEditComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit/case-edit.component';
@@ -41,14 +41,22 @@ describe('Editor refresh dialog accessibility', () => {
     document.body.appendChild(opener);
     const fixture = TestBed.createComponent(CaseEditComponent);
     document.body.appendChild(fixture.nativeElement);
-    fixture.detectChanges();
-    opener.focus();
-    fixture.componentInstance.isRefreshModalVisible = true;
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    await fixture.whenStable();
     try {
-      const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+      const root = fixture.nativeElement as HTMLElement;
+      fixture.detectChanges();
+      expect(fixture.componentInstance.isRefreshModalVisible).toBe(false);
+      expect(root.querySelector('.refresh-modal-backdrop')).toBeNull();
+      expect(root.querySelector('.refresh-modal')).toBeNull();
+
+      opener.focus();
+      fixture.componentInstance.isRefreshModalVisible = true;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const backdrop = root.querySelector('.refresh-modal-backdrop');
+      expect(backdrop).not.toBeNull();
+      const dialog = backdrop!.querySelector<HTMLElement>('.refresh-modal[role="dialog"]')!;
       expect(dialog).not.toBeNull();
       await expect.element(dialog).toHaveAccessibleName('Translated: Page refreshed');
       expect(dialog.getAttribute('aria-modal')).toBe('true');
@@ -57,11 +65,11 @@ describe('Editor refresh dialog accessibility', () => {
       await expect.element(button).toHaveFocus();
       await userEvent.keyboard('{Tab}');
       await expect.element(button).toHaveFocus();
-      button.click();
-      fixture.changeDetectorRef.markForCheck();
-      fixture.detectChanges();
+      await page.getByRole('button', { name: 'Translated: Ok' }).click();
       await fixture.whenStable();
-      expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+      expect(fixture.componentInstance.isRefreshModalVisible).toBe(false);
+      expect(root.querySelector('.refresh-modal-backdrop')).toBeNull();
+      expect(root.querySelector('.refresh-modal')).toBeNull();
       await expect.element(opener).toHaveFocus();
     } finally {
       fixture.destroy();

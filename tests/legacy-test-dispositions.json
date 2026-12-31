@@ -1395,7 +1395,7 @@
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
       "revision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
       "upstreamSnapshot": {
-        "currentMaster": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+        "currentMaster": "befe384f55ac08123c3f81fe30cbdabc784fe0f0",
         "comparedWithRevision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "testPathCount": 368,
         "testPathManifestSha256": "a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f",
@@ -1411,7 +1411,7 @@
           "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts"
         ],
         "inventoryMethod": "Git-tracked paths containing .spec. or .test., sorted bytewise and SHA-256 hashed as newline-joined paths with a trailing newline; active declarations count direct it/test declarations, not expanded parameterized executions.",
-        "reviewStatus": "Current source inventory includes Case List accessibility assertions and the Query CYA and Details fixture updates. Per-case reconciliation and consumer acceptance remain in progress."
+        "reviewStatus": "Current source inventory includes Case List accessibility assertions and the Query CYA and Details fixture updates. The latest Toolkit master changes only the audit baseline relative to the previous inventory. Per-case reconciliation and consumer acceptance remain in progress."
       },
       "testFiles": [
         {
@@ -2241,7 +2241,7 @@
             "active": 63,
             "skipped": 0
           },
-          "rationale": "Twenty-six active scenarios across task matching, submission outcomes, dynamic-list submission, navigation and hidden-field purging are cross-referenced to Core tests. The remaining 37 active cases are unassessed; this file-level status means partial reference, not complete suite parity."
+          "rationale": "The occurrence cross-reference accounts for all 63 active source declarations, with consumer and owner acceptance recorded separately. See the CaseEdit behavior groups and toolkit-case-edit-source-occurrences.json for exact line-to-contract links."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -26897,6 +26897,10 @@
         {
           "lane": "editorUnit",
           "id": "Case edit navigation and completion contract gets pages using the current visibility predicate and falls back to submit for unknown routes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract redirects direct submit entry to the earliest ordered wizard page"
         }
       ],
       "entryPoints": [
@@ -26972,25 +26976,350 @@
       ]
     },
     {
-      "id": "toolkit-case-edit-terminal-review-routing",
+      "id": "toolkit-case-edit-refresh-and-confirmation",
       "family": "toolkit",
-      "contract": "On a terminal wizard page, enabled event notes route to the submit review page without calling submitForm directly, while a null notes flag with summary disabled submits directly.",
+      "contract": "CaseEdit exposes refresh notice, callback-status selection, submitted identity and confirmation navigation behavior.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
           "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
           "caseInventory": {
             "active": 63,
             "skipped": 0
           },
           "scenarios": [
-            "should call submit form if next page is undefined, show event note is true, show summary is true",
-            "should call submit form if next page is something, show event note is null, show summary is null"
+            "should check page is not refreshed",
+            "should check page is refreshed",
+            "should get callback_response_status as callback has failed",
+            "should get callback_response_status",
+            "should emit submitted",
+            "should call routers navigate",
+            "should return case id",
+            "renders modal when visible",
+            "hides modal when not visible",
+            "closes modal on OK click",
+            "closes modal on Escape key (direct call to handler)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should check page is not refreshed",
+              "sourceLine": 885,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract keeps an ordinary event page in place when there is no saved refresh"
+              ],
+              "note": "The ordinary route returns false with no stored event URL or refresh flag. Core also checks that it leaves the route, storage and refresh notice alone."
+            },
+            {
+              "sourceScenario": "should check page is refreshed",
+              "sourceLine": 913,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract restores the full saved event URL after a refresh and displays the redirect notice"
+              ],
+              "note": "The same true refresh result is asserted, along with restoration of the saved URL."
+            },
+            {
+              "sourceScenario": "should get callback_response_status as callback has failed",
+              "sourceLine": 1139,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status"
+              ],
+              "note": "Core selects callback response status when callback processing fails."
+            },
+            {
+              "sourceScenario": "should get callback_response_status",
+              "sourceLine": 1150,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status"
+              ],
+              "note": "Core selects draft deletion status when callback processing completes."
+            },
+            {
+              "sourceScenario": "should emit submitted",
+              "sourceLine": 1163,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+              ],
+              "note": "Core requires one submitted event with the case identity and callback status."
+            },
+            {
+              "sourceScenario": "should call routers navigate",
+              "sourceLine": 1178,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+              ],
+              "note": "Core stores the confirmation and asserts the exact relative confirm route."
+            },
+            {
+              "sourceScenario": "should return case id",
+              "sourceLine": 1187,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+              ],
+              "note": "Core asserts that getCaseId returns the supplied case_id."
+            },
+            {
+              "sourceScenario": "renders modal when visible",
+              "sourceLine": 1817,
+              "status": "mapped",
+              "coreIds": [
+                "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+              ],
+              "note": "Core checks that the rendered backdrop contains the visible dialog."
+            },
+            {
+              "sourceScenario": "hides modal when not visible",
+              "sourceLine": 1825,
+              "status": "mapped",
+              "coreIds": [
+                "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+              ],
+              "note": "Core starts with the flag false and requires both modal and backdrop to be absent."
+            },
+            {
+              "sourceScenario": "closes modal on OK click",
+              "sourceLine": 1833,
+              "status": "mapped",
+              "coreIds": [
+                "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+              ],
+              "note": "Core clicks the accessible OK button and verifies the false flag and removal of both modal and backdrop."
+            },
+            {
+              "sourceScenario": "closes modal on Escape key (direct call to handler)",
+              "sourceLine": 1848,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+              ],
+              "note": "The Toolkit test invokes onRefreshModalOk directly. The same method and flag transition are asserted in Core. Escape handling is outside this mapping."
+            }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract keeps an ordinary event page in place when there is no saved refresh"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract restores the full saved event URL after a refresh and displays the redirect notice"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Eleven exact source assertions map to registered Core behavioral assertions, including normal entry, the refresh redirect, modal and backdrop visibility, and the OK dismissal. The source Escape-named case calls the handler directly.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L885",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L913",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1139-L1195",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1817-L1857",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/editor/refresh-dialog-accessibility.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The recorded Escape-named case invokes the handler directly. Consumer application, release and human acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-readonly-field-navigation",
+      "family": "toolkit",
+      "contract": "Next and Back preserve hidden READONLY scalar, group and array form controls when a field-level condition hides the field.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "caseInventory": {
+            "active": 63,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should navigate to next page when next is called and not clear hidden simple form field",
+            "should navigate to next page when next is called and not clear hidden complex form field",
+            "should navigate to next page when next is called and not clear hidden collection form field",
+            "should navigate to previous page when previous is called and not clear hidden simple form field",
+            "should navigate to previous page when previous is called and not clear hidden complex form field",
+            "should navigate to previous page when previous is called and not clear hidden collection form field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should navigate to next page when next is called and not clear hidden simple form field",
+              "sourceLine": 438,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a scalar Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            },
+            {
+              "sourceScenario": "should navigate to next page when next is called and not clear hidden complex form field",
+              "sourceLine": 461,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a group Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            },
+            {
+              "sourceScenario": "should navigate to next page when next is called and not clear hidden collection form field",
+              "sourceLine": 484,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a array Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            },
+            {
+              "sourceScenario": "should navigate to previous page when previous is called and not clear hidden simple form field",
+              "sourceLine": 555,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a scalar Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            },
+            {
+              "sourceScenario": "should navigate to previous page when previous is called and not clear hidden complex form field",
+              "sourceLine": 578,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a group Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            },
+            {
+              "sourceScenario": "should navigate to previous page when previous is called and not clear hidden collection form field",
+              "sourceLine": 601,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a array Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The six source occurrences exercise the READONLY exception to field-level purging using three form control shapes in each direction. Core checks retained control identity and raw values in addition to the actual navigation call.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L438-L506",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L555-L623",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps field-level visibility for the six pinned form control shapes. The separate visible-page fixtures and consumer application acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-terminal-review-routing",
+      "family": "toolkit",
+      "contract": "On a terminal wizard page with summary disabled, enabled event notes route to the submit review page and false or null notes submit directly.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "caseInventory": {
+            "active": 63,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should call submit form if next page is undefined, show event note is false, show summary is false",
+            "should call submit form if next page is undefined, show event note is true, show summary is true",
+            "should call submit form if next page is something, show event note is null, show summary is null"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should call submit form if next page is undefined, show event note is false, show summary is false",
+              "sourceLine": 851,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract submits on a terminal page when summary and event notes are both disabled"
+              ],
+              "note": "Both fixtures use a terminal page and disable summary and event notes. Core verifies direct submission and the absence of navigation."
+            },
+            {
+              "sourceScenario": "should call submit form if next page is undefined, show event note is true, show summary is true",
+              "sourceLine": 862,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract routes to the terminal submit page without direct submission when event notes are enabled"
+              ],
+              "note": "The Toolkit fixture disables summary and enables notes. Its assertion is that submitForm is not called. Core also checks the submit route."
+            },
+            {
+              "sourceScenario": "should call submit form if next page is something, show event note is null, show summary is null",
+              "sourceLine": 873,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract submits on a terminal page when event notes are null and summary is disabled"
+              ],
+              "note": "The Toolkit shared next-page stub is undefined and shared summary flag is false. Both cases use a null notes flag and assert that submitForm runs."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract submits on a terminal page when summary and event notes are both disabled"
+        },
         {
           "lane": "editorUnit",
           "id": "Case edit navigation and completion contract routes to the terminal submit page without direct submission when event notes are enabled"
@@ -27004,8 +27333,9 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Cross-references only the two added terminal-page assertions. The pinned source's case names conflict with their expectations and duplicate the event-notes assignment; the null case title also says next page is something although shared setup stubs it as undefined. Core follows observed execution: the shared fixture sets show_summary=false, event notes true withholds direct submission and navigates to submit, while notes null calls submitForm. The existing disabled/disabled case remains separately covered. This does not claim consumer adoption, full CaseEdit spec parity or human acceptance.",
+      "rationale": "Maps all three terminal-page occurrences using their executed setup and assertions. The source duplicates its event-notes assignment and the titles of the enabled and null cases differ from the shared setup. Each case keeps the shared disabled summary and resolves no next page. Core checks the direct submission or review route with the matching notes value.",
       "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L851-L884",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
         "tests/editor/case-edit-navigation.spec.ts",
         "tests/contracts.json",
@@ -27106,6 +27436,171 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This group cross-references 10 of the 63 active cases; it does not claim coverage of the other scenarios."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-successful-submission-preparation",
+      "family": "toolkit",
+      "contract": "Submit an ordinary or Case Flags event, apply the corresponding form preparation and complete the confirmation and cleanup steps.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "scenarios": [
+            "should submit case",
+            "should submit the case",
+            "should submit the case for a Case Flags submission",
+            "should submit the case for a Case Flags submission"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should submit case",
+              "sourceLine": 1198,
+              "status": "mapped",
+              "coreIds": [
+                "Case editor submission data contract sanitises a successful ordinary submission and clears its cached case and task context"
+              ],
+              "note": "Exercises public submitForm, checks sanitising and verifies the submitting flag clears and the cached case is invalidated."
+            },
+            {
+              "sourceScenario": "should submit the case",
+              "sourceLine": 1328,
+              "status": "mapped",
+              "coreIds": [
+                "Case editor submission data contract sanitises an accepted ordinary event and clears its cached case and task context"
+              ],
+              "note": "Exercises accepted event completion and verifies confirmation, form preparation, normal unnecessary-field cleanup and both session key removals."
+            },
+            {
+              "sourceScenario": "should submit the case for a Case Flags submission",
+              "sourceLine": 1371,
+              "status": "mapped",
+              "coreIds": [
+                "Case editor submission data contract clears persisted case data after confirmation and leaves flag submission fields available"
+              ],
+              "note": "Exercises Case Flags event completion and checks the confirmation, form preparation and both page-field calls while preserving flag fields."
+            },
+            {
+              "sourceScenario": "should submit the case for a Case Flags submission",
+              "sourceLine": 1567,
+              "status": "mapped",
+              "coreIds": [
+                "Case editor submission data contract clears persisted case data after confirmation and leaves flag submission fields available"
+              ],
+              "note": "This second occurrence repeats the principal Case Flags expectations. The same Core test proves the shared behavior."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract sanitises a successful ordinary submission and clears its cached case and task context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract sanitises an accepted ordinary event and clears its cached case and task context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract clears persisted case data after confirmation and leaves flag submission fields available"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The two successful ordinary entry points share the same form and cleanup fixture. Both Case Flags source occurrences have the same expected form and confirmation behavior and reuse one Core assertion set.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1198-L1231",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1328-L1410",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1567-L1605",
+        "tests/editor/case-submit-data.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Form-service calls and the public CaseEdit submission and confirmation handoff are exercised using local collaborators. This does not prove live application or callback acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-case-flags-task-completion",
+      "family": "toolkit",
+      "contract": "After a Case Flags event is submitted, a matching task is assigned and completed, completed directly, or left untouched according to the stored task settings.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "scenarios": [
+            "should submit the case and assign and complete task for an event submission",
+            "should submit the case and complete task for an event submission",
+            "should submit the case and not complete task for an event submission when service makes this clear"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should submit the case and assign and complete task for an event submission",
+              "sourceLine": 1412,
+              "status": "mapped",
+              "coreIds": ["Case edit task completion delivery contract assigns and completes a matching task when submitting Case Flags"],
+              "note": "Both cases enable the Case Flags path and require assignment with the exact task ID and event name. Core checks the assignment diagnostic and that direct completion does not run."
+            },
+            {
+              "sourceScenario": "should submit the case and complete task for an event submission",
+              "sourceLine": 1450,
+              "status": "mapped",
+              "coreIds": ["Case edit task completion delivery contract completes a matching task directly when submitting Case Flags"],
+              "note": "Both cases enable the Case Flags path and require direct task completion with the task ID and event name. Core confirms that assignment does not run."
+            },
+            {
+              "sourceScenario": "should submit the case and not complete task for an event submission when service makes this clear",
+              "sourceLine": 1530,
+              "status": "mapped",
+              "coreIds": ["Case edit task completion delivery contract leaves an opted-out task untouched when submitting Case Flags"],
+              "note": "Toolkit asserts that direct completion does not run. Core supplies a matching task so that the explicit opt-out, rather than a mismatched-case guard, prevents both completion methods."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion delivery contract assigns and completes a matching task when submitting Case Flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion delivery contract completes a matching task directly when submitting Case Flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion delivery contract leaves an opted-out task untouched when submitting Case Flags"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "reuse",
+      "rationale": "The existing non-flag task tests exercise the same methods. The Case Flags cases additionally check that the flag snapshot is reset and the confirmation callback runs after a successful submission.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1412-L1487",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1530-L1566",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The task delivery and Case Flags state are exercised through the component. Actual work-allocation service behavior, release and human acceptance remain open."
       ]
     },
     {
@@ -29083,6 +29578,73 @@
           "sourceLine": 466,
           "occurrence": 2
         }
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-visible-conditional-page-navigation",
+      "family": "toolkit",
+      "contract": "On Next and Back, navigate to a visible conditional page without clearing controls or values on either side.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "scenarios": [
+            "should navigate to next page when next is called and do not clear visible field",
+            "should navigate to previous page when previous is called and do not clear visible field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should navigate to next page when next is called and do not clear visible field",
+              "sourceLine": 628,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves values on both sides when the next page condition is met"
+              ],
+              "note": "The real next-page predicate accepts the destination and the form retains the original controls and values."
+            },
+            {
+              "sourceScenario": "should navigate to previous page when previous is called and do not clear visible field",
+              "sourceLine": 923,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves values on both sides when the previous page condition is met"
+              ],
+              "note": "The real previous-page predicate accepts the destination and the form retains the original controls and values."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves values on both sides when the next page condition is met"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves values on both sides when the previous page condition is met"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The field-level occurrences have similarly named assertions. These two cases evaluate the destination page condition and preserve all three controls with the real wizard and purger.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L628-L655",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L923-L950",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Navigation and the form state are tested with synthetic values. No deployed consumer or owner acceptance is asserted."
       ]
     },
     {
@@ -45579,7 +46141,7 @@
         "@hmcts/rpx-xui-core-lib/ui/filter-state"
       ],
       "disposition": "reuse",
-      "rationale": "All 12 active pinned source scenarios reference required Core browser contracts. Direct assertions cover conditional default, invalid and recovery persistence, maximum-selection recovery, post-persistence text/email reload, grouped option order, and same-owner persistence with stale-owner eviction. The remaining text/email assertion gap is recorded below.",
+      "rationale": "All 12 active pinned source scenarios reference required Core browser contracts. Direct assertions cover conditional default, invalid and recovery persistence, maximum-selection recovery, post-persistence text/email reload, grouped option order, and same-owner persistence with stale-owner eviction. The text/email contract also checks an empty submission, correction of the name while the email remains invalid, blocked persistence and both values restored after reload.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/advanced-filter.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/advanced-filter.spec.ts",
@@ -45594,7 +46156,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The text/email source journey starts with an empty submission and corrects the name while email remains invalid; Core verifies malformed input, valid submission, and post-reload values but not those intermediate states.",
         "This covers local gallery rendering only; CommonLib/Core token identity, MC query parameter wiring and application acceptance remain separate gates."
       ]
     },
@@ -60764,7 +61325,7 @@
     {
       "id": "toolkit-addresses-service-parity",
       "family": "toolkit",
-      "contract": "Core AddressesService preserves postcode lookup result order and count, formats each DPA result, shifts lines when earlier source fields are null or empty, and returns an empty list for a valid zero-result response (additive Core proof, not source parity).",
+      "contract": "Core AddressesService preserves postcode lookup result order and count, formats DPA results, shifts populated lines upward, and errors for a malformed array response. The valid empty results envelope returns an empty list.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
@@ -60838,9 +61399,12 @@
             },
             {
               "sourceScenario": "should return subscriber error when postcode service returns zero",
-              "coreIds": [],
-              "status": "unassessed",
-              "note": "The source mock is [] rather than an HTTP response envelope with results: []; the error callback does not specify valid zero-result behavior. The separate Core empty-result test is additive and is not a source parity mapping."
+              "sourceLine": 76,
+              "coreIds": [
+                "Address lookup migration contract reports a subscriber error for a malformed array lookup response"
+              ],
+              "status": "mapped",
+              "note": "The Toolkit mock supplies a bare array despite the title. Core's public service rejects the same malformed payload. The separate valid empty results envelope has its own Core contract."
             },
             {
               "sourceScenario": "should shift address lines above when there is no address line 1",
@@ -60900,13 +61464,17 @@
         {
           "lane": "editorUnit",
           "id": "Address lookup migration contract Address lookup additive contract returns an empty list for a valid zero-result response"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract reports a subscriber error for a malformed array lookup response"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Source-level behavior is crosswalked case by case; the Core tests exercise a deterministic local service response and do not validate the live Toolkit endpoint. The source zero-result assertion is malformed, capitalization helper is broken, and literal fixture count 21 is not claimed. The current Core service test also exercises the Welsh response path, while the RD06 parser test remains supplementary.",
+      "rationale": "Source-level behavior is crosswalked case by case; the Core tests exercise a deterministic local service response and do not validate the live Toolkit endpoint. The source error case uses a malformed array; Core directly proves the same subscriber error. The capitalization helper is broken, and literal fixture count 21 is not claimed. The current Core service test also exercises the Welsh response path, while the RD06 parser test remains supplementary.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
         "tests/editor/address-service.spec.ts",
@@ -60920,8 +61488,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source zero-result case remains unassessed: its mock is an empty array rather than the service API envelope with a results property, so the error callback does not prove a valid zero-result contract.",
-        "The new well-formed {results: []} public-service test is additive Core evidence and is not mapped to that Toolkit source case.",
+        "The valid {results: []} public-service outcome is additive Core evidence. The mapped Toolkit error uses a bare array.",
         "Live postcode endpoint configuration and consuming-application wiring are not exercised.",
         "The source capitalization helper returns true unconditionally; no parity claim is based on it.",
         "The Core candidate uses three controlled records and does not prove the fixture-specific 21-result count."

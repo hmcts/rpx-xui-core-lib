@@ -30,13 +30,16 @@ describe('Case edit navigation and completion contract', () => {
 
   it('uses the wizard first page or submit fallback for direct entry', async () => {
     const navigate = vi.fn().mockResolvedValue(true);
+    const firstPage = vi.fn(() => ({ id: 'start' }));
     const component = Object.assign(Object.create(CaseEditComponent.prototype), {
-      wizard: { firstPage: vi.fn(() => ({ id: 'start' })) },
+      wizard: { firstPage },
       fieldsUtils: { buildCanShowPredicate: vi.fn(() => 'visible') },
       eventTrigger: {}, form: new FormGroup({}), router: { navigate }, route: {}
     }) as CaseEditComponent;
 
     await component.first();
+
+    expect(firstPage).toHaveBeenCalledExactlyOnceWith('visible');
     component.wizard.firstPage = vi.fn(() => null);
     await component.first();
 
@@ -68,13 +71,15 @@ describe('Case edit navigation and completion contract', () => {
   it('reports previous-page availability, cancels, and confirms through existing outputs', async () => {
     const navigate = vi.fn().mockResolvedValue(true);
     const emit = vi.fn();
+    const hasPreviousPage = vi.fn(() => true);
     const component = Object.assign(Object.create(CaseEditComponent.prototype), {
-      wizard: { hasPreviousPage: vi.fn(() => true) }, eventTrigger: {}, form: new FormGroup({}),
+      wizard: { hasPreviousPage }, eventTrigger: {}, form: new FormGroup({}),
       fieldsUtils: { buildCanShowPredicate: vi.fn(() => 'visible') },
       cancelled: { emit }, router: { navigate }, route: {}
     }) as CaseEditComponent;
 
     expect(component.hasPrevious('current')).toBe(true);
+    expect(hasPreviousPage).toHaveBeenCalledExactlyOnceWith('current', 'visible');
     component.cancel();
     await component.confirm({ title: 'Confirm' } as never);
 
@@ -186,6 +191,25 @@ describe('Case edit navigation and completion contract', () => {
 
     expect(component.getStatus({ callback_response_status: 'CALLBACK_COMPLETED', delete_draft_response_status: 'Deleted' })).toBe('Deleted');
     expect(component.getStatus({ callback_response_status: 'CALLBACK_ERROR', delete_draft_response_status: 'Deleted' })).toBe('CALLBACK_ERROR');
+  });
+
+  it('keeps an ordinary event page in place when there is no saved refresh', () => {
+    const navigate = vi.fn();
+    const navigateByUrl = vi.fn();
+    const removeItem = vi.fn();
+    const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+      isPageRefreshed: false,
+      initialUrl: null,
+      isRefreshModalVisible: false,
+      router: { url: '/cases/CASE-8/event/edit/description', navigate, navigateByUrl },
+      sessionStorageService: { removeItem }
+    }) as CaseEditComponent;
+
+    expect(component.checkPageRefresh()).toBe(false);
+    expect(component.isRefreshModalVisible).toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(navigateByUrl).not.toHaveBeenCalled();
+    expect(removeItem).not.toHaveBeenCalled();
   });
 
   it('restores the full saved event URL after a refresh and displays the redirect notice', () => {
@@ -341,8 +365,10 @@ describe('Case edit navigation and completion contract', () => {
   it('navigates to the case tasks tab when completion checks reject the event', () => {
     const navigate = vi.fn();
     const submit = vi.fn();
+    const confirm = vi.fn();
     const component = Object.assign(Object.create(CaseEditComponent.prototype), {
-      router: { navigate }, caseDetails: { case_type: { jurisdiction: { id: 'J' }, id: 'T' } }
+      router: { navigate }, caseDetails: { case_type: { jurisdiction: { id: 'J' }, id: 'T' } },
+      isCaseFlagSubmission: true, isLinkedCasesSubmission: true, confirm
     }) as CaseEditComponent;
 
     component.onEventCanBeCompleted({
@@ -352,11 +378,17 @@ describe('Case edit navigation and completion contract', () => {
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['/cases/case-details/J/T/case-2'], { fragment: 'Tasks' });
     expect(submit).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
   });
 });
 
 describe('Case edit task completion delivery contract', () => {
-  function submitEvent(task: { id: string; case_id: string } | null, completeTask: boolean, assignNeeded: string) {
+  function submitEvent(
+    task: { id: string; case_id: string } | null,
+    completeTask: boolean,
+    assignNeeded: string,
+    isCaseFlagSubmission = false
+  ) {
     const taskContext = task ? { client_context: { user_task: { task_data: task, complete_task: completeTask } } } : null;
     const sessionStorageService = {
       getItem: vi.fn((key: string) => key === CaseEditComponent.CLIENT_CONTEXT
@@ -371,9 +403,17 @@ describe('Case edit task completion delivery contract', () => {
     };
     const caseDetails = { case_id: 'case-1' };
     const eventTrigger = { name: 'Edit' };
-    const response = { id: 'case-1', jurisdiction: 'J', case_type: 'T', callback_response_status: 'CALLBACK_COMPLETED' };
+    const response = {
+      id: 'case-1',
+      jurisdiction: 'J',
+      case_type: 'T',
+      callback_response_status: 'CALLBACK_COMPLETED',
+      after_submit_callback_response: isCaseFlagSubmission ? { confirmation_header: 'Flag saved' } : undefined
+    };
     const submitted = vi.fn();
     const abstractConfig = { logMessage: vi.fn() };
+    const confirm = vi.fn().mockResolvedValue(true);
+    const caseFlagStateService = { resetInitialCaseFlags: vi.fn() };
     const component = Object.assign(Object.create(CaseEditComponent.prototype), {
       sessionStorageService,
       workAllocationService,
@@ -384,14 +424,16 @@ describe('Case edit task completion delivery contract', () => {
       generateCaseEventData: vi.fn(() => ({ data: {}, event: { id: 'edit' } })),
       caseNotifier: { removeCachedCase: vi.fn() },
       submitted: { emit: submitted },
-      isCaseFlagSubmission: false
+      isCaseFlagSubmission,
+      caseFlagStateService,
+      confirm
     }) as CaseEditComponent;
     const form = new FormGroup({ event: new FormGroup({ id: new FormControl('edit') }) });
     const submit = vi.fn(() => of(response));
 
     component.onEventCanBeCompleted({ eventTrigger, eventCanBeCompleted: true, caseDetails, form, submit } as never);
 
-    return { component, sessionStorageService, workAllocationService, submitted, abstractConfig, submit };
+    return { component, sessionStorageService, workAllocationService, submitted, abstractConfig, submit, caseFlagStateService, confirm };
   }
 
   it('skips completion and clears context when the session task belongs to a different case', () => {
@@ -434,6 +476,55 @@ describe('Case edit task completion delivery contract', () => {
     expect(submitted).toHaveBeenCalledOnce();
   });
 
+  const caseFlagTaskOutcomes: {
+    outcome: string;
+    assignNeeded: 'true' | 'false';
+    complete: boolean;
+    assignCalls: [taskId: string, eventName: string][];
+    completeCalls: [taskId: string, eventName: string][];
+    diagnostic: string;
+  }[] = [
+    {
+      outcome: 'assigns and completes a matching task',
+      assignNeeded: 'true',
+      complete: true,
+      assignCalls: [['task-1', 'Edit']],
+      completeCalls: [],
+      diagnostic: 'postCompleteTaskIfRequired with assignNeeded: taskId task-1 and event name Edit'
+    },
+    {
+      outcome: 'completes a matching task directly',
+      assignNeeded: 'false',
+      complete: true,
+      assignCalls: [],
+      completeCalls: [['task-1', 'Edit']],
+      diagnostic: 'postCompleteTaskIfRequired: taskId task-1 and event name Edit'
+    },
+    {
+      outcome: 'leaves an opted-out task untouched',
+      assignNeeded: 'false',
+      complete: false,
+      assignCalls: [],
+      completeCalls: [],
+      diagnostic: 'postCompleteTaskIfRequired: no task to complete for event name Edit and caseId case-1'
+    }
+  ];
+
+  for (const { outcome, assignNeeded, complete, assignCalls, completeCalls, diagnostic } of caseFlagTaskOutcomes) {
+    it(`${outcome} when submitting Case Flags`, () => {
+      const { workAllocationService, submit, caseFlagStateService, confirm, abstractConfig } = submitEvent(
+        { id: 'task-1', case_id: 'case-1' }, complete, assignNeeded, true
+      );
+
+      expect(submit).toHaveBeenCalledOnce();
+      expect(workAllocationService.assignAndCompleteTask.mock.calls).toEqual(assignCalls);
+      expect(workAllocationService.completeTask.mock.calls).toEqual(completeCalls);
+      expect(caseFlagStateService.resetInitialCaseFlags).toHaveBeenCalledOnce();
+      expect(confirm).toHaveBeenCalledOnce();
+      expect(abstractConfig.logMessage).toHaveBeenCalledWith(diagnostic);
+    });
+  }
+
   it('maps a rejected event submission to field errors and keeps task context for retry', () => {
     const failure = { details: { field_errors: [{ id: 'answer', message: 'Invalid answer' }] } };
     const form = new FormGroup({ data: new FormGroup({ answer: new FormControl('bad') }), event: new FormGroup({ id: new FormControl('Edit') }) });
@@ -447,14 +538,16 @@ describe('Case edit task completion delivery contract', () => {
     };
     const mapFieldErrors = vi.fn();
     const callbackErrors = { next: vi.fn() };
+    const caseFlagStateService = { resetInitialCaseFlags: vi.fn() };
+    const confirm = vi.fn();
     const component = Object.assign(Object.create(CaseEditComponent.prototype), {
-      isSubmitting: true, isCaseFlagSubmission: false, validPageList: [], ignoreWarning: false,
+      isSubmitting: true, isCaseFlagSubmission: true, isLinkedCasesSubmission: true, validPageList: [], ignoreWarning: false,
       eventTrigger: { case_fields: [], event_token: 'event-token', name: 'Edit' },
       caseDetails: { case_id: 'case-1', case_type: { id: 'T', jurisdiction: { id: 'J' } } },
       sessionStorageService, loadingService, formValueService,
       validPageListCaseFieldsService: { deleteNonValidatedFields: vi.fn(), validPageListCaseFields: vi.fn(() => []) },
       abstractConfig: { logMessage: vi.fn() }, callbackErrorsSubject: callbackErrors,
-      formErrorService: { mapFieldErrors }, workAllocationService: { completeTask: vi.fn() },
+      formErrorService: { mapFieldErrors }, workAllocationService: { completeTask: vi.fn() }, caseFlagStateService, confirm,
       caseNotifier: { removeCachedCase: vi.fn() }
     }) as CaseEditComponent;
     const submit = vi.fn(() => throwError(() => failure));
@@ -470,6 +563,8 @@ describe('Case edit task completion delivery contract', () => {
     expect(component.error).toBe(failure);
     expect(mapFieldErrors).toHaveBeenCalledExactlyOnceWith(failure.details.field_errors, form.controls.data, 'validation');
     expect(callbackErrors.next).toHaveBeenCalledExactlyOnceWith(failure);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(caseFlagStateService.resetInitialCaseFlags).not.toHaveBeenCalled();
     expect(component.isSubmitting).toBe(false);
     expect(loadingService.unregister).toHaveBeenCalledExactlyOnceWith('submission');
     expect(sessionStorageService.removeItem).not.toHaveBeenCalledWith(CaseEditComponent.CLIENT_CONTEXT);
@@ -624,6 +719,14 @@ describe('CaseEdit navigation with real hidden-field purging', () => {
     await navigateWithReadonlyHiddenField('previous');
   });
 
+  it('preserves values on both sides when the next page condition is met', async () => {
+    await navigateWithVisibleConditionalPage('next');
+  });
+
+  it('preserves values on both sides when the previous page condition is met', async () => {
+    await navigateWithVisibleConditionalPage('previous');
+  });
+
   it('keeps retained Complex data when its parent FormGroup cannot be resolved on Next', async () => {
     await navigateWithMissingRetainedParent('complex', 'next');
   });
@@ -641,20 +744,21 @@ describe('CaseEdit navigation with real hidden-field purging', () => {
   });
 });
 
-async function navigateWithReadonlyHiddenField(direction: NavigationDirection): Promise<void> {
-  const choice = caseField('Choice');
-  const hiddenReadonly = caseField('HiddenReadonly');
-  hiddenReadonly.display_context = 'READONLY';
-  hiddenReadonly.show_condition = 'Choice="Yes"';
-  const visible = caseField('Visible');
-  const fields = [choice, hiddenReadonly, visible];
-  const current = wizardPage('current', direction === 'next' ? 1 : 3, fields);
-  const adjacent = wizardPage(direction === 'next' ? 'next' : 'previous', direction === 'next' ? 3 : 1);
-  const wizard = new Wizard(direction === 'next' ? [current, adjacent] : [adjacent, current]);
+async function navigateWithVisibleConditionalPage(direction: NavigationDirection): Promise<void> {
+  const choice = caseField('PersonFirstName');
+  const lastName = caseField('PersonLastName');
+  const address = caseField('Address');
+  const fields = [choice, lastName, address];
+  const current = wizardPage('current', direction === 'next' ? 1 : 2, [choice]);
+  const adjacent = wizardPage('conditional', direction === 'next' ? 2 : 1, [lastName, address], 'PersonFirstName="John"');
+  const wizard = new Wizard([current, adjacent]);
   const eventTrigger = Object.assign(new CaseEventTrigger(), { case_fields: fields, show_summary: true });
-  const form = new FormGroup({ data: new FormGroup({
-    Choice: new FormControl('No'), HiddenReadonly: new FormControl('server value'), Visible: new FormControl('visible value')
-  }) });
+  const data = new FormGroup({
+    PersonFirstName: new FormControl('John'), PersonLastName: new FormControl('Smith'), Address: new FormControl('Some street')
+  });
+  const form = new FormGroup({ data });
+  const expected = form.getRawValue();
+  const controls = { ...data.controls };
   const route = {};
   const navigate = vi.fn().mockResolvedValue(true);
   const fieldsUtils = new FieldsUtils();
@@ -666,7 +770,52 @@ async function navigateWithReadonlyHiddenField(direction: NavigationDirection): 
 
   await component[direction]('current');
 
-  expect(form.getRawValue()).toEqual({ data: { Choice: 'No', HiddenReadonly: 'server value', Visible: 'visible value' } });
+  expect(navigate).toHaveBeenCalledExactlyOnceWith(['conditional'], { queryParams: { origin: 'worklist' }, relativeTo: route });
+  expect(form.getRawValue()).toEqual(expected);
+  expect(data.controls.PersonFirstName).toBe(controls.PersonFirstName);
+  expect(data.controls.PersonLastName).toBe(controls.PersonLastName);
+  expect(data.controls.Address).toBe(controls.Address);
+}
+
+async function navigateWithReadonlyHiddenField(direction: NavigationDirection): Promise<void> {
+  const suppliedValues = [
+    new FormControl('server value'),
+    new FormGroup({ PersonMiddleName: new FormControl('John') }),
+    new FormArray([new FormGroup({ PersonMiddleName: new FormControl('John') })])
+  ];
+  for (const value of suppliedValues) {
+    await navigateWithReadonlyFieldValue(direction, value);
+  }
+}
+
+async function navigateWithReadonlyFieldValue(direction: NavigationDirection, retainedValue: AbstractControl): Promise<void> {
+  const choice = caseField('Choice');
+  const hiddenReadonly = caseField('HiddenReadonly');
+  hiddenReadonly.display_context = 'READONLY';
+  hiddenReadonly.show_condition = 'Choice="Yes"';
+  const visible = caseField('Visible');
+  const fields = [choice, hiddenReadonly, visible];
+  const current = wizardPage('current', direction === 'next' ? 1 : 3, fields);
+  const adjacent = wizardPage(direction === 'next' ? 'next' : 'previous', direction === 'next' ? 3 : 1);
+  const wizard = new Wizard(direction === 'next' ? [current, adjacent] : [adjacent, current]);
+  const eventTrigger = Object.assign(new CaseEventTrigger(), { case_fields: fields, show_summary: true });
+  const form = new FormGroup({ data: new FormGroup({
+    Choice: new FormControl('No'), HiddenReadonly: retainedValue, Visible: new FormControl('visible value')
+  }) });
+  const expectedValue: unknown = structuredClone(retainedValue.getRawValue());
+  const route = {};
+  const navigate = vi.fn().mockResolvedValue(true);
+  const fieldsUtils = new FieldsUtils();
+  const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+    wizard, eventTrigger, form, fieldsUtils, fieldsPurger: new FieldsPurger(fieldsUtils),
+    registrarService: { reset: vi.fn() }, router: { url: '/cases/CASE-8/event/Update', navigate },
+    route, navigationOrigin: 'worklist', sessionStorageService: { getItem: vi.fn(() => 'saved-url'), setItem: vi.fn() }
+  }) as CaseEditComponent;
+
+  await component[direction]('current');
+
+  expect(form.controls.data.get('HiddenReadonly')).toBe(retainedValue);
+  expect(form.getRawValue()).toEqual({ data: { Choice: 'No', HiddenReadonly: expectedValue, Visible: 'visible value' } });
   expect(navigate).toHaveBeenCalledExactlyOnceWith(
     [direction === 'next' ? 'next' : 'previous'], { queryParams: { origin: 'worklist' }, relativeTo: route }
   );

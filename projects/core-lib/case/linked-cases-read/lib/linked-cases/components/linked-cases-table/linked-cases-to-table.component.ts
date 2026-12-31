@@ -40,6 +40,7 @@ export class LinkedCasesToTableComponent implements OnInit, OnDestroy {
   public isServerReasonCodeError = false;
   public jurisdictionsResponse: Jurisdiction[] = [];
   private refreshSubscription: Subscription;
+  private caseLookup: Subscription;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -62,6 +63,7 @@ export class LinkedCasesToTableComponent implements OnInit, OnDestroy {
 
   public ngOnDestroy(): void {
     this.refreshSubscription?.unsubscribe();
+    this.caseLookup?.unsubscribe();
   }
 
   public getCaseRefereneLink(caseRef: string): string {
@@ -94,6 +96,7 @@ export class LinkedCasesToTableComponent implements OnInit, OnDestroy {
   }
 
   public getAllLinkedCaseInformation(): void {
+    this.caseLookup?.unsubscribe();
     this.isServerError = false;
     const searchCasesResponse: unknown[] = [];
     const caseFieldValue = this.caseField && this.caseField.id === 'caseLinks' ? this.caseField.value : [];
@@ -104,7 +107,7 @@ export class LinkedCasesToTableComponent implements OnInit, OnDestroy {
       }
     });
     if (searchCasesResponse.length) {
-      this.searchCasesByCaseIds(searchCasesResponse).subscribe((searchCases: unknown[]) => {
+      this.caseLookup = this.searchCasesByCaseIds(searchCasesResponse).subscribe((searchCases: unknown[]) => {
         let casesResponse: LinkedCasesResponse[] = [];
         searchCases.forEach((response: unknown) => {
           casesResponse.push(this.mapResponse(response));

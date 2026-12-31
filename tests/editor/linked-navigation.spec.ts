@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { WriteLinkedCasesFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/write-linked-cases-field.component';
 import { BeforeYouStartComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/before-you-start/before-you-start.component';
 import { LinkedCasesPages } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/enums';
+import { MultipageComponentStateService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 
 export const registered = true;
 
@@ -132,18 +133,25 @@ describe('Linked cases navigation migration contract', () => {
   });
 
   it('orders refdata reasons and appends Other after the selectable reasons', () => {
-    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
     const getRefData = vi.fn(() => of({ list_of_values: [
       { value_en: 'Other' }, { value_en: 'Zulu' }, { value_en: 'Alpha' }
     ] }));
-    component.appConfig = { getRDCommonDataApiUrl: () => 'https://refdata.test' };
-    component.commonDataService = { getRefData };
-    component.linkedCasesService = { linkCaseReasons: [] };
+    const linkedCasesService = { linkCaseReasons: [] as { value_en: string }[] };
+    const component = new WriteLinkedCasesFieldComponent(
+      { getRDCommonDataApiUrl: () => 'https://refdata.test' } as never,
+      { getRefData } as never,
+      {} as never,
+      linkedCasesService as never,
+      {} as never,
+      {} as never,
+      new MultipageComponentStateService()
+    );
 
     component.getLinkedCaseReasons('service');
 
     expect(getRefData).toHaveBeenCalledWith('https://refdata.test/lov/categories/CaseLinkingReasonCode?serviceId=service');
-    expect(component.linkedCasesService.linkCaseReasons.map((reason: { value_en: string }) => reason.value_en)).toEqual(['Alpha', 'Zulu', 'Other']);
+    expect(linkedCasesService.linkCaseReasons.map(reason => reason.value_en)).toEqual(['Alpha', 'Zulu', 'Other']);
+    component.ngOnDestroy();
   });
 
   it('keeps server values and shows the empty state when the case view has no links after a server lookup error', () => {

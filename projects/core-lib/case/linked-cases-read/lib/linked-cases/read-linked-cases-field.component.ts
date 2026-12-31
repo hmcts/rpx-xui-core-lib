@@ -1,5 +1,6 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AbstractAppConfig, CaseField, CaseTab } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CommonDataService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { LinkedCasesService } from './services/linked-cases.service';
@@ -10,7 +11,7 @@ import { LinkedCasesService } from './services/linked-cases.service';
   styleUrls: ['./read-linked-cases-field.component.scss'],
   standalone: false
 })
-export class ReadLinkedCasesFieldComponent implements OnInit, AfterViewInit {
+export class ReadLinkedCasesFieldComponent implements OnInit, AfterViewInit, OnDestroy {
   public caseField: CaseField;
   public reasonListLoaded = false;
   public reload = false;
@@ -20,6 +21,7 @@ export class ReadLinkedCasesFieldComponent implements OnInit, AfterViewInit {
   public isServerJurisdictionError = false;
   public isServerLinkedFromError = false;
   public isServerLinkedToError = false;
+  private reasonCodeLookup: Subscription;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -48,6 +50,10 @@ export class ReadLinkedCasesFieldComponent implements OnInit, AfterViewInit {
     this.linkedCasesService.caseFieldValue = this.caseField?.value ?? [];
   }
 
+  public ngOnDestroy(): void {
+    this.reasonCodeLookup?.unsubscribe();
+  }
+
   public reloadCurrentRoute(): void {
     this.isServerLinkedFromError = false;
     this.isServerLinkedToError = false;
@@ -62,8 +68,9 @@ export class ReadLinkedCasesFieldComponent implements OnInit, AfterViewInit {
   }
 
   private loadReasonCodes(): void {
+    this.reasonCodeLookup?.unsubscribe();
     const reasonCodeAPIurl = `${this.appConfig.getRDCommonDataApiUrl()}/lov/categories/CaseLinkingReasonCode`;
-    this.commonDataService.getRefData(reasonCodeAPIurl).subscribe({
+    this.reasonCodeLookup = this.commonDataService.getRefData(reasonCodeAPIurl).subscribe({
       next: reasons => {
         this.reasonListLoaded = true;
         this.isServerReasonCodeError = false;

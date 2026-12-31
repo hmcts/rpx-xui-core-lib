@@ -1,4 +1,4 @@
-import { Component, ErrorHandler, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ErrorHandler, OnDestroy, OnInit, Optional } from '@angular/core';
 import { AbstractControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -38,6 +38,7 @@ export class CaseEditSubmitComponent implements OnInit, OnDestroy {
   public showSummaryFields: CaseField[];
   public paletteContext: PaletteContext = PaletteContext.CHECK_YOUR_ANSWER;
   public profileSubscription: Subscription;
+  private submissionErrorSubscription?: Subscription;
   public contextFields: CaseField[];
   public task: Task;
   public pageTitle: string;
@@ -86,11 +87,13 @@ export class CaseEditSubmitComponent implements OnInit, OnDestroy {
     private readonly linkedCasesService: LinkedCasesService,
     private readonly placeholderService: PlaceholderService,
     private readonly errorHandler: ErrorHandler = new ErrorHandler(),
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef,
   ) {
   }
 
   public ngOnInit(): void {
     this.profileSubscription = this.profileNotifier.profile.subscribe((_) => this.profile = _);
+    this.submissionErrorSubscription = this.caseEdit.callbackErrorsSubject?.subscribe(() => this.changeDetectorRef?.markForCheck());
     this.eventTrigger = this.caseEdit.eventTrigger;
     this.editForm = this.caseEdit.form;
     this.wizard = this.caseEdit.wizard;
@@ -119,6 +122,7 @@ export class CaseEditSubmitComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
+    this.submissionErrorSubscription?.unsubscribe();
     /* istanbul ignore else */
     if (this.profileSubscription) {
       this.profileSubscription.unsubscribe();
