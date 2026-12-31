@@ -8212,6 +8212,7 @@
       "AuthService login redirect migration contract builds the IDAM login URL with an encoded redirect URI from the current origin",
       "Email read-only field migration contracts registers readonly case field value with form group",
       "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning",
+      "CommonLib service-message date-window parity refilters the current messages when user roles change without a flag update",
       "FieldTypeSanitiser pinned Toolkit parity preserves empty nested DynamicMultiSelectList options from the parent case value",
       "FieldTypeSanitiser pinned Toolkit parity leaves a complex field unchanged when it contains no DynamicMultiSelectList",
       "FieldTypeSanitiser pinned Toolkit parity does not hydrate hidden nested DynamicMultiSelectList options",

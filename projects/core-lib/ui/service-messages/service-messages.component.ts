@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from "@angular/core";
 import { Subscription } from "rxjs";
 import { FeatureToggleService } from "@hmcts/rpx-xui-core-lib/ui/feature-toggle";
 import { ServiceMessages } from "./service-message.model";
@@ -8,7 +8,7 @@ import { ServiceMessages } from "./service-message.model";
   templateUrl: "./service-messages.component.html",
   standalone: false,
 })
-export class ServiceMessagesComponent implements OnInit, OnDestroy {
+export class ServiceMessagesComponent implements OnChanges, OnInit, OnDestroy {
   private subscription?: Subscription;
   public hiddenBanners: string[];
   public filteredMessages: ServiceMessages[] = [];
@@ -27,6 +27,12 @@ export class ServiceMessagesComponent implements OnInit, OnDestroy {
 
   public ngOnInit() {
     this.getServiceMessages();
+  }
+
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (changes["userRoles"] && this.originalMessages.length > 0) {
+      this.createFilteredMessages(this.originalMessages);
+    }
   }
 
   public getServiceMessages(): void {

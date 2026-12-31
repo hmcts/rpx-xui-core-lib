@@ -5021,7 +5021,8 @@
           "CommonLib service-message child parity retains the complete CommonLib SafeHtml tag allowlist",
           "CommonLib service-message child parity sanitizes with a server document when the global Node constructor is unavailable",
           "CommonLib service-message error rendering parity renders configuration error messages as literal text instead of parsing markup",
-          "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning"
+          "CommonLib service-message date-window parity does not render a message with a malformed start date and exposes the warning",
+          "CommonLib service-message date-window parity refilters the current messages when user roles change without a flag update"
         ]
       }
     },
