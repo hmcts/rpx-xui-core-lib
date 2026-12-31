@@ -14,7 +14,7 @@ import {
 import type { WorkbasketApplyEvent, WorkbasketFilterValidationError } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { READ_ACCESS } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-view/access-types.model';
 
@@ -100,6 +100,16 @@ describe('Case list filters compatibility contract', () => {
       // Replace only the unrelated dynamic field writers. The workbasket still imports its real date range.
       add: { imports: [UnusedDynamicWorkbasketField] }
     }).compileComponents();
+    const previousUserDetails = sessionStorage.getItem('userDetails');
+    const ownerHash = 'case-list-date-validation-fixture';
+    sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: ownerHash }));
+    onTestFinished(() => {
+      if (previousUserDetails === null) {
+        sessionStorage.removeItem('userDetails');
+      } else {
+        sessionStorage.setItem('userDetails', previousUserDetails);
+      }
+    });
     const fixture = TestBed.createComponent(CaseListFiltersComponent);
     const filterPanel = fixture.nativeElement as HTMLElement;
     filterPanel.style.display = 'block';
@@ -133,9 +143,6 @@ describe('Case list filters compatibility contract', () => {
     const apply = view.getByRole('button', { name: 'Apply filter', exact: true });
     const error = { id: 'dateTo', message: 'Date To must be the same as or later than Date From' };
 
-    const previousUserDetails = sessionStorage.getItem('userDetails');
-    const ownerHash = 'case-list-date-validation-fixture';
-    sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: ownerHash }));
     try {
       expect(datePickers).toHaveLength(2);
       // Each picker formats on init and again in its deferred initializer.
@@ -240,11 +247,6 @@ describe('Case list filters compatibility contract', () => {
       await vi.waitFor(() => expect(reset).toHaveBeenCalledExactlyOnceWith(true));
       expect(workbasket.formGroup.getRawValue()).toEqual({ dateFrom: null, dateTo: null });
     } finally {
-      if (previousUserDetails === null) {
-        sessionStorage.removeItem('userDetails');
-      } else {
-        sessionStorage.setItem('userDetails', previousUserDetails);
-      }
       initialiseFormat.mockRestore();
       dateChangeSubscription.unsubscribe();
       fixture.destroy();
