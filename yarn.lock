@@ -6742,13 +6742,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:15.0.5":
-  version: 15.0.5
-  resolution: "glob@npm:15.0.5"
+"glob@npm:15.0.20":
+  version: 15.0.20
+  resolution: "glob@npm:15.0.20"
   dependencies:
-    minimatch: "npm:^11.0.13"
-    path-scurry: "npm:^4.1.2"
-  checksum: 10c0/c9be7e7a5e4eaacd4aad4f7758978b2301e73e0470d6e8a5454cc4b7c9118f7174a7b671aa457d305bf298f9eb91f356b60bbce1ed00efce62bb74e506e9a888
+    minimatch: "npm:^11.0.31"
+    path-scurry: "npm:^4.1.8"
+  checksum: 10c0/4991d7f2508db48658e54fe4786d2e500c1106698fc421856660e2fa71157f8548d7b1166d1c50324e657b9c88773960bd4c19290e1b47d3f8ba64fba0c8c97c
   languageName: node
   linkType: hard
 
@@ -8450,6 +8450,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"minimatch@npm:^11.0.31":
+  version: 11.0.31
+  resolution: "minimatch@npm:11.0.31"
+  dependencies:
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.14"
+    brace-expansion: "npm:^5.1.6"
+  checksum: 10c0/9117250396cee1f71bb6e191f76193fe0ed802e955913ca6dfe0f4dc7b0858a340f729abb34ca235043edb805e59126a120830d60d3cbbd5a9dfa7ed34dc4a34
+  languageName: node
+  linkType: hard
+
 "minimatch@npm:^5.1.0":
   version: 5.1.9
   resolution: "minimatch@npm:5.1.9"
@@ -9288,7 +9298,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"path-scurry@npm:^4.1.2":
+"path-scurry@npm:^4.1.8":
   version: 4.1.8
   resolution: "path-scurry@npm:4.1.8"
   checksum: 10c0/58e32b961de73e458a6800828a868f3378c39908e2c697e92c5580b9d55c44b62946e838ba10e48b0aeab2f413ca43cadd5a4f70c7ac9489dc8bf2b7e72a9493
