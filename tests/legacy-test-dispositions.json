@@ -2241,7 +2241,7 @@
             "active": 63,
             "skipped": 0
           },
-          "rationale": "Twenty-six active scenarios across task matching, submission outcomes, dynamic-list submission, navigation and hidden-field purging are cross-referenced to Core tests. The remaining 37 active cases are unassessed; this file-level status means partial reference, not complete suite parity."
+          "rationale": "The ledger cross-references task matching, submission outcomes, dynamic-list submission, navigation, hidden-field purging, refresh and confirmation. See toolkit-case-edit-refresh-and-confirmation for exact source lines and partial modal evidence. This file-level status records an incomplete cross-reference."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -26969,6 +26969,171 @@
           },
           "status": "mapped"
         }
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-refresh-and-confirmation",
+      "family": "toolkit",
+      "contract": "CaseEdit exposes refresh notice, callback-status selection, submitted identity and confirmation navigation behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "caseInventory": {
+            "active": 63,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should check page is refreshed",
+            "should get callback_response_status as callback has failed",
+            "should get callback_response_status",
+            "should emit submitted",
+            "should call routers navigate",
+            "should return case id",
+            "renders modal when visible",
+            "hides modal when not visible",
+            "closes modal on OK click",
+            "closes modal on Escape key (direct call to handler)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should check page is refreshed",
+              "sourceLine": 913,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract restores the full saved event URL after a refresh and displays the redirect notice"
+              ],
+              "note": "The same true refresh result is asserted, along with restoration of the saved URL."
+            },
+            {
+              "sourceScenario": "should get callback_response_status as callback has failed",
+              "sourceLine": 1139,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status"
+              ],
+              "note": "Core selects callback response status when callback processing fails."
+            },
+            {
+              "sourceScenario": "should get callback_response_status",
+              "sourceLine": 1150,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status"
+              ],
+              "note": "Core selects draft deletion status when callback processing completes."
+            },
+            {
+              "sourceScenario": "should emit submitted",
+              "sourceLine": 1163,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+              ],
+              "note": "Core requires one submitted event with the case identity and callback status."
+            },
+            {
+              "sourceScenario": "should call routers navigate",
+              "sourceLine": 1178,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+              ],
+              "note": "Core stores the confirmation and asserts the exact relative confirm route."
+            },
+            {
+              "sourceScenario": "should return case id",
+              "sourceLine": 1187,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+              ],
+              "note": "Core asserts that getCaseId returns the supplied case_id."
+            },
+            {
+              "sourceScenario": "renders modal when visible",
+              "sourceLine": 1817,
+              "status": "partial",
+              "coreIds": [
+                "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+              ],
+              "note": "Core asserts that the dialog renders and is accessible. The separate backdrop selector is not asserted."
+            },
+            {
+              "sourceScenario": "hides modal when not visible",
+              "sourceLine": 1825,
+              "status": "partial",
+              "coreIds": [
+                "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+              ],
+              "note": "Core checks that the dialog is absent after dismissal. Initial false-state backdrop and dialog selectors are not asserted."
+            },
+            {
+              "sourceScenario": "closes modal on OK click",
+              "sourceLine": 1833,
+              "status": "partial",
+              "coreIds": [
+                "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+              ],
+              "note": "Core clicks the real dialog button and checks removal and focus return. This rendered test does not separately assert the flag or backdrop."
+            },
+            {
+              "sourceScenario": "closes modal on Escape key (direct call to handler)",
+              "sourceLine": 1848,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+              ],
+              "note": "The Toolkit test invokes onRefreshModalOk directly. The same method and flag transition are asserted in Core. Escape handling is outside this mapping."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract restores the full saved event URL after a refresh and displays the redirect notice"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract clears the refresh notice and emits submitted case identity with callback status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Seven exact source assertions reuse registered Core behavioral assertions. The three rendered Toolkit modal cases have partial Core evidence because the registered Core test does not check every Toolkit selector or flag assertion. The source Escape-named case calls the handler directly.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L913",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1139-L1195",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1817-L1857",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/editor/refresh-dialog-accessibility.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The legacy modal selectors and the initial hidden-state render lack the exact registered assertions. No source keyboard event was executed. Consumer application, release and human acceptance remain open."
       ]
     },
     {

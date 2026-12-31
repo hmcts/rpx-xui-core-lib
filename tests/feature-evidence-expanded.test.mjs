@@ -5596,6 +5596,26 @@ test('Toolkit CaseEdit maps hidden-field navigation and unresolved parent cases 
   assert.ok(group?.gaps.includes('The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open.'));
 });
 
+test('Toolkit CaseEdit refresh and confirmation retain exact source occurrences and partial modal evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-refresh-and-confirmation');
+  const source = group?.legacy[0];
+
+  assert.equal(source?.sourceSpecSha256, 'b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763');
+  assert.deepEqual(source?.caseInventory, { active: 63, skipped: 0 });
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.status]), [
+    [913, 'mapped'], [1139, 'mapped'], [1150, 'mapped'], [1163, 'mapped'], [1178, 'mapped'], [1187, 'mapped'],
+    [1817, 'partial'], [1825, 'partial'], [1833, 'partial'], [1848, 'mapped']
+  ]);
+  assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
+  assert.deepEqual(group?.core.map(contract => contract.id), [...new Set(source?.caseMappings.flatMap(item => item.coreIds))]);
+  assert.ok(group?.core.every(contract => contract.lane === 'editorUnit' && inventory.editorUnit.required.includes(contract.id)));
+  assert.equal(source?.caseMappings.at(-1).sourceScenario, 'closes modal on Escape key (direct call to handler)');
+  assert.match(source?.caseMappings.at(-1).note, /invokes onRefreshModalOk directly/);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit CaseEdit direct-submit and cross-case task guards map to required Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
