@@ -1226,8 +1226,8 @@ test('CommonLib current-source overlay records verified wave-five and template-d
     ['projects/exui-common-lib/src/lib/directives/safe-html/safe-html.directive.spec.ts', ['cba5ca04ca82efb6eb817f877e42707991b3d0ff017cb3f6bec7931901f59ef7', { active: 2, skipped: 0 }, 'mapped']],
     ['projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts', ['099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9', { active: 23, skipped: 0 }, 'partial']],
     ['projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts', ['d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82', { active: 3, skipped: 0 }, 'mapped']],
-    ['projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts', ['5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846', { active: 2, skipped: 0 }, 'partial']],
-    ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts', ['941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904', { active: 2, skipped: 0 }, 'partial']],
+    ['projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts', ['5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846', { active: 2, skipped: 0 }, 'mapped']],
+    ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts', ['941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904', { active: 2, skipped: 0 }, 'mapped']],
     ['e2e/accessibility/evidence-integrity.test.cjs', [undefined, undefined, 'supporting']],
     ['e2e/accessibility/report.test.cjs', [undefined, undefined, 'supporting']],
     ['projects/exui-common-lib/tsconfig.spec.json', [undefined, undefined, 'supporting']],
@@ -2233,7 +2233,7 @@ test('legacy behavior dispositions reference real Core contracts and retain pend
   assert.deepEqual([...families].sort(), Object.keys(ledger.sources).sort());
 });
 
-test('CommonLib GOV.UK shell source specs have exact partial mappings without claiming duplicate cases as new behavior', () => {
+test('CommonLib GOV.UK shell records pinned source inventories and avoids duplicate banner behavior claims', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = new Map([
     ['commonlib-main-wrapper-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-main-wrapper/hmcts-main-wrapper.component.spec.ts', '5c15b3e1c4b5b92c997809be0ed8aee99deb557964da8682a6324334c2d6735d', 4]],
@@ -2254,6 +2254,60 @@ test('CommonLib GOV.UK shell source specs have exact partial mappings without cl
   const banner = groups.get('commonlib-banner-shell');
   assert.match(banner.rationale, /count assertion overlaps/i);
   assert.match(banner.rationale, /do not establish two distinct count behaviors/i);
+});
+
+test('CommonLib UserList and primary-navigation occurrences use existing required contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const currentPin = '6451c0abbc0bfc692dc95cd07c1e4b95877c3033';
+  const overlay = ledger.sources.common.sourceOverlays.find(item => item.revision === '1594ec65f6262368fb7e013c773961dd59aecf81');
+  const userKeys = 'users without a route can be selected with the keyboard';
+  const userClick = 'user list pages through users and emits the chosen user';
+  const userIdentity = 'user list retains the legacy 50-item page and emits the selected user';
+  const navigation = 'primary navigation is login-gated, labelled, translated and route-aware';
+  const groups = [
+    {
+      id: 'common-user-list-selection-parity',
+      path: 'projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts',
+      renderContract: 'CommonLib current-template parity renders the GOV.UK table-head class on the user-list header',
+      occurrences: [
+        [44, 'should create', 'mapped', [userKeys]],
+        [48, 'should call onUserClick when the link clicked', 'mapped', [userClick, userKeys, userIdentity]]
+      ]
+    },
+    {
+      id: 'commonlib-primary-navigation-shell',
+      path: 'projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts',
+      renderContract: 'CommonLib current-template parity renders markup-like primary-navigation labels as literal text',
+      occurrences: [
+        [40, 'should create', 'mapped', [navigation]],
+        [44, 'should have the hmcts-primary-navigation element', 'mapped', [navigation]]
+      ]
+    }
+  ];
+  const templateDeltas = ledger.groups.find(item => item.id === 'common-current-template-deltas');
+  for (const { id, path, renderContract, occurrences } of groups) {
+    const group = ledger.groups.find(item => item.id === id);
+    const source = group.legacy.find(item => item.path === path);
+    const overlaySource = overlay.testFiles.find(item => item.path === path);
+    assert.ok(group.evidence.includes(`${ledger.sources.common.repository}/blob/${currentPin}/${path}`), id);
+    assert.equal(source.sourceSpecSha256, overlaySource.sourceSpecSha256, id);
+    assert.deepEqual(source.caseInventory, { active: 2, skipped: 0 }, id);
+    assert.deepEqual(source.scenarios, occurrences.map(([, title]) => title), id);
+    assert.deepEqual(source.caseMappings.map(item => [
+      item.sourceLine, item.sourceScenario, item.status,
+      item.coreIds.map(coreId => typeof coreId === 'string' ? coreId : coreId.title)
+    ]), occurrences, id);
+    for (const mapping of source.caseMappings) {
+      for (const coreId of mapping.coreIds) {
+        const sameId = other => JSON.stringify(other) === JSON.stringify(coreId);
+        const ref = group.core.find(item => sameId(item.id));
+        assert.ok(ref, mapping.sourceScenario);
+        assert.ok(inventory[ref.lane].required.some(sameId), mapping.sourceScenario);
+      }
+    }
+    assert.ok(templateDeltas.core.some(item => item.lane === 'editorUnit' && item.id === renderContract), id);
+    assert.ok(inventory.editorUnit.required.includes(renderContract), id);
+  }
 });
 
 test('CommonLib GOV date and field controls map every pinned source case to required Core evidence', () => {
