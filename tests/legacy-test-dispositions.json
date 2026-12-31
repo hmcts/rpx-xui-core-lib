@@ -6312,7 +6312,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
               "disposition": "partial",
-              "rationale": "The attachment fixture URLs are relative at this revision. Declarations, assertions and source line positions are unchanged. The existing 27 mapped and four partial cases retain their dispositions in toolkit-query-check-your-answers-parity.",
+              "rationale": "The attachment fixture URLs are relative at this revision. Declarations, assertions and source line positions are unchanged. The assertion mappings are maintained in toolkit-query-check-your-answers-parity.",
               "sourceSpecSha256": "a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97",
               "caseInventory": {
                 "active": 31,
@@ -54671,20 +54671,25 @@
             },
             {
               "sourceScenario": "should initialize newQueryData correctly when fieldId is set",
-              "status": "partial",
+              "sourceLine": 756,
+              "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+              "sourceSpecSha256": "a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97",
+              "status": "mapped",
               "coreIds": [
-                "Query-management service boundary coverage uses the supplied author name when creating a collection without existing messages"
+                "Query check-your-answers contracts submits a new query under the resolved field with or without existing messages"
               ],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "note": "Toolkit asserts createEvent is called for the set field and existing message. Core checks the equivalent service-to-submit handoff and verifies the exact request, including the new message and retained existing message."
             },
             {
               "sourceScenario": "should create a new query data structure when no existing collection matches",
-              "status": "partial",
+              "sourceLine": 769,
+              "sourceCommit": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+              "sourceSpecSha256": "a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97",
+              "status": "mapped",
               "coreIds": [
-                "Query-management service boundary coverage extracts the selected collection and its existing message data",
-                "Query-management service boundary coverage uses the forename and surname when a new user has no display name"
+                "Query check-your-answers contracts submits a new query under the resolved field with or without existing messages"
               ],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "note": "Toolkit asserts createEvent is called with no existing collections. Core generates a fresh collection under the resolved field and verifies that the create-event request contains just the new message."
             },
             {
               "sourceScenario": "should filter tasks by tid and complete task when query is submitted",
@@ -54803,6 +54808,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Query check-your-answers contracts submits a new query under the resolved field with or without existing messages"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists"
         },
         {
@@ -54891,7 +54900,7 @@
         "@hmcts/rpx-xui-core-lib/case/query-read"
       ],
       "disposition": "redesign",
-      "rationale": "The Core suite now covers the pinned RESPOND/FOLLOWUP rendered summary rows and empty/filled query-form validity states. The new-query summary remains partial, and several field-resolution behaviors are exercised through the adjacent QueryManagementService boundary.",
+      "rationale": "Core covers the rendered NEW_QUERY, RESPOND and FOLLOWUP summary rows, form validity and the create-event request with and without existing messages. Thirty source cases map to Core. One field-resolution case remains partial because Core clears to an empty field ID where Toolkit expects undefined.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
         "tests/editor/query-qualification.spec.ts",
