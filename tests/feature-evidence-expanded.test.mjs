@@ -1322,7 +1322,7 @@ test('CommonLib SafeHtml source cases map directly to the Core public directive'
   assert.deepEqual(feature?.contracts.editorUnit.slice(0, 2), expected.map(([, id]) => id));
 });
 
-test('CommonLib SearchLocation adds the booking request branch without promoting the source case', () => {
+test('CommonLib SearchLocation maps the booking source branches without claiming consumer acceptance', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts';
   const sourceHash = 'b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39';
@@ -1332,21 +1332,40 @@ test('CommonLib SearchLocation adds the booking request branch without promoting
   const booking = source?.caseMappings.find(item => item.sourceLine === 466 && item.occurrence === 2);
   const keyCode = source?.caseMappings.find(item => item.sourceScenario === 'should use keyCode when the keyboard event has no key');
   const keyCodeTitle = 'SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in';
+  const noCheck = 'lookup uses configured arguments and excludes previously selected locations';
   const fallback = 'reset and booking session inputs retain source behavior';
+  const baseUnit = 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup';
   const browserTitle = 'keyboard search presents and selects a location';
   const baseBookingTitle = 'Gallery booking-and-base search sends stored base locations instead of bookable locations';
 
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory], [sourceHash, { active: 22, skipped: 0 }]);
   assert.deepEqual([sourceFile?.sourceSpecSha256, sourceFile?.caseInventory, sourceFile?.disposition],
-    [sourceHash, { active: 22, skipped: 0 }, 'partial']);
+    [sourceHash, { active: 22, skipped: 0 }, 'mapped']);
+  assert.equal(source.caseMappings.length, 22);
+  assert.equal(source.caseMappings.filter(item => item.status === 'mapped').length, 21);
+  assert.equal(source.caseMappings.filter(item => item.status === 'split-evidence').length, 1);
+  assert.equal(source.caseMappings.filter(item => item.status === 'partial').length, 0);
   assert.equal(booking?.sourceScenario, 'should call get locations with the correct parameters');
-  assert.equal(booking.status, 'partial');
-  assert.deepEqual(booking.coreIds, [fallback, browserTitle, baseBookingTitle]);
+  assert.equal(booking.status, 'split-evidence');
+  assert.deepEqual(booking.coreIds, [noCheck, baseUnit, baseBookingTitle, fallback, browserTitle]);
+  const bookingCrosswalk = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === sourcePath
+    && item.sourceScenario === 'should call get locations with the correct parameters'
+    && item.sourceLine === 466 && item.occurrence === 2);
+  assert.deepEqual(new Set(bookingCrosswalk.map(item => item.coreId)),
+    new Set([noCheck, baseUnit, baseBookingTitle, fallback, browserTitle]));
+  assert.ok(bookingCrosswalk.every(item => item.status === 'mapped'));
+  const sourceCrosswalk = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === sourcePath);
+  assert.ok(sourceCrosswalk.every(item => item.status === 'mapped'));
   assert.deepEqual([keyCode?.status, keyCode?.coreIds], ['mapped', [keyCodeTitle]]);
   assert.match(keyCode?.note, /defaults to the pinned SearchLocation keydown allowlist/);
+  assert.ok(!group.gaps.some(gap => /source scenarios remain partial|Core intentionally accepts digits/.test(gap)));
+  assert.ok(group.gaps.some(gap => /allowExtendedInput.*default behavior matches/i.test(gap)));
   assert.ok(group.core.some(item => item.lane === 'unit' && item.id === keyCodeTitle)
     && inventory.unit.required.includes(keyCodeTitle));
-  assert.ok(group.core.some(item => item.lane === 'unit' && item.id === fallback) && inventory.unit.required.includes(fallback));
+  for (const title of [noCheck, fallback, baseUnit]) {
+    assert.ok(group.core.some(item => item.lane === 'unit' && item.id === title)
+      && inventory.unit.required.includes(title));
+  }
   for (const title of [browserTitle, baseBookingTitle]) {
     assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === title)
       && inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === title
@@ -4853,7 +4872,26 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   }
 
   const locationKey = group.legacy[0].caseMappings.find(mapping => mapping.sourceScenario.startsWith('location — native digit keys'));
-  assert.equal(locationKey.status, 'owner-gated-divergence');
+  assert.equal(locationKey.status, 'split-evidence');
+  assert.deepEqual(locationKey.coreIds, [
+    'location search accepts punctuation, digits and Welsh characters and supports editing keys',
+    'keyboard search presents and selects a location',
+    'FindLocation parent clears unmatched draft on submit while retaining committed selection',
+    'Work Allocation lookup uses scalar and positional codes with booking context, then clears every location'
+  ]);
+  assert.equal(locationKey.sourceLine, 166);
+  const committedLocationTitle = 'FindLocation parent clears unmatched draft on submit while retaining committed selection';
+  const committedLocationContract = group.core.find(contract => contract.lane === 'browser'
+    && contract.id.title === committedLocationTitle);
+  assert.deepEqual(committedLocationContract?.id, {
+    projectName: 'chromium',
+    title: committedLocationTitle,
+    feature: 'filter-renderers',
+    file: 'tests/browser/filter-renderers/filter-renderers.spec.mjs'
+  });
+  assert.ok(inventory.browser.required.some(testCase => testCase.projectName === 'chromium'
+    && testCase.title === committedLocationTitle
+    && testCase.file === 'tests/browser/filter-renderers/filter-renderers.spec.mjs'));
   const locationRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'location empty results recover to a new keyboard selection');
   const locationFailure = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'location HTTP 500 clears stale results without exposing stale options');
   assert.equal(locationRecovery.status, 'mapped');
@@ -4863,6 +4901,13 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   const workTypeEmptyRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'work type empty results recover to a new keyboard selection');
   assert.equal(workTypeEmptyRecovery.status, 'mapped');
   assert.ok(workTypeEmptyRecovery.coreIds.includes('work-type empty results recover to a new keyboard selection'));
+  const venueRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'venue filters selected, duplicate and nameless records, then recovers from empty results');
+  assert.equal(venueRecovery.status, 'mapped');
+  const venueBrowserTitle = 'venue filters selected, duplicate and nameless results, then recovers after empty results';
+  assert.ok(venueRecovery.coreIds.includes(venueBrowserTitle));
+  assert.ok(group.core.some(contract => contract.lane === 'browser' && contract.id.title === venueBrowserTitle));
+  assert.ok(inventory.browser.required.some(testCase => testCase.projectName === 'chromium' && testCase.title === venueBrowserTitle
+    && testCase.file === 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs'));
   const taskCache = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'task name reuses the session cache without a second request');
   assert.equal(taskCache.status, 'mapped');
   assert.ok(taskCache.coreIds.includes('task name reuses the session cache after reload without another request'));
@@ -4870,8 +4915,9 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   assert.ok(mapping.features.some(feature => feature.contracts.browser?.some(testCase => testCase.title === 'task name reuses the session cache after reload without another request' && testCase.feature === 'task-lookups')));
   assert.ok(gate.includes('task name reuses the session cache after reload without another request'));
   assert.ok(reporter.includes('task-lookups|task name reuses the session cache after reload without another request'));
-  assert.ok(group.gaps.some(gap => /Core accepts numeric SearchLocation input/.test(gap)));
-  assert.ok(group.gaps.some(gap => /Rendered UI coverage remains incomplete/.test(gap)));
+  assert.ok(!group.gaps.some(gap => /Core accepts numeric SearchLocation input/.test(gap)));
+  assert.ok(group.gaps.some(gap => /allowExtendedInput.*default behavior matches the pinned CommonLib key guard/i.test(gap)));
+  assert.ok(!group.gaps.some(gap => /Rendered UI coverage remains incomplete for venue nameless-result and empty-result recovery/i.test(gap)));
   assert.ok(group.gaps.every(gap => !/location empty-to-success|location HTTP 500 stale-result clearing/.test(gap)));
 
   const newBrowserTitles = [

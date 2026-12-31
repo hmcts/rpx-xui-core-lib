@@ -432,8 +432,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "The 22 pinned source cases are explicitly crosswalked in common-search-location-scenario-parity: 21 mapped and one partial. Core preserves the source keyboard helper methods and defaults to the pinned keydown allowlist; hosts can opt into broader keydown behavior. One booking-location parameter combination remains partial. Paste and IME input are outside this keydown contract.",
+          "disposition": "mapped",
+          "rationale": "All 22 pinned source cases are crosswalked in common-search-location-scenario-parity and covered by registered Core contracts. The default keydown allowlist matches CommonLib; Core’s allowExtendedInput is an explicit additive option. Consumer wiring and acceptance remain separate.",
           "sourceSpecSha256": "b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39",
           "caseInventory": {
             "active": 22,
@@ -18266,10 +18266,10 @@
           "lane": "editorUnit",
           "id": "LaunchDarklyService closes the old client when the client ID changes and ignores its late events"
         },
-    {
-      "lane": "editorUnit",
-      "id": "LaunchDarklyService does not reactivate the previous identity when replacement client creation throws"
-    },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService does not reactivate the previous identity when replacement client creation throws"
+        },
         {
           "lane": "editorUnit",
           "id": "LaunchDarklyService returns the safe default when re-identification fails instead of exposing old-context flags"
@@ -28530,12 +28530,14 @@
             {
               "sourceScenario": "should call get locations with the correct parameters",
               "coreIds": [
+                "lookup uses configured arguments and excludes previously selected locations",
+                "BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup",
+                "Gallery booking-and-base search sends stored base locations instead of bookable locations",
                 "reset and booking session inputs retain source behavior",
-                "keyboard search presents and selects a location",
-                "Gallery booking-and-base search sends stored base locations instead of bookable locations"
+                "keyboard search presents and selects a location"
               ],
-              "status": "partial",
-              "note": "For the POSSIBLE_BOOKINGS branch at source lines 478–483, the Core gallery checks that the browser sends explicit service codes instead of stored fallback codes and forwards both booking-location groups in a local POST. For the BOOKINGS_AND_BASE branch at source lines 471–477, Core uses real browser session storage and verifies the exact POST sends the stored empty IA base group despite contrasting bookable locations. The native test still verifies the fallback when no explicit codes are supplied. Other combinations and live consumer wiring remain outside the rendered tests.",
+              "status": "split-evidence",
+              "note": "The pinned source test directly exercises NO_CHECK, BOOKINGS_AND_BASE, and POSSIBLE_BOOKINGS across registered Core unit and browser contracts. Core covers argument pass-through, stored base locations, explicit bookable services and locations, and the stored-service fallback across registered unit and browser contracts. Real consumer wiring remains a separate acceptance gate.",
               "sourceLine": 466,
               "occurrence": 2
             },
@@ -28686,7 +28688,7 @@
         "@hmcts/rpx-xui-core-lib/reference/locations"
       ],
       "disposition": "redesign",
-      "rationale": "The 22-case source file is pinned at CommonLib revision 6451c0ab. Core has 16 mapped scenarios and six partial scenarios. Core SearchLocation now applies the keyCode fallback only when KeyboardEvent.key is undefined. Core now matches the pinned source keydown default; the broader numeric/Delete keydown behavior requires explicit opt-in. Paste and IME behavior are not filtered by this keydown API.",
+      "rationale": "All 22 active source cases are mapped to registered Core unit, editor, or browser contracts. The default keydown allowlist matches the pinned CommonLib behavior; allowExtendedInput is an explicit additive Core option. Paste and IME behavior are outside the source keydown contract.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts#L478-L483",
@@ -28702,8 +28704,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Six source scenarios remain partial. Do not claim full source-file parity.",
-        "Core intentionally accepts digits and uses Delete for editing while pinned CommonLib rejects digits and Delete; CommonLib owner acceptance is pending.",
+        "Core adds an explicit allowExtendedInput option for broader keydown behavior; the default behavior matches the pinned CommonLib allowlist. Consumer use of the opt-in needs application-level validation.",
         "Tests use synthetic Core providers and do not prove real consumer endpoint, route wiring or human accessibility acceptance."
       ],
       "caseMappings": [
@@ -28786,7 +28787,7 @@
           "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
           "sourceScenario": "should call get locations with the correct parameters",
           "coreId": "BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup",
-          "status": "partial",
+          "status": "mapped",
           "sourceLine": 466,
           "occurrence": 2
         },
@@ -28829,32 +28830,32 @@
         {
           "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
           "sourceScenario": "should call RemoveInvalidString on change input",
-          "coreId": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
-          "status": "partial"
+          "coreId": "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in",
+          "status": "mapped"
         },
         {
           "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
           "sourceScenario": "check for valid regex values",
-          "coreId": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
-          "status": "partial"
+          "coreId": "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in",
+          "status": "mapped"
         },
         {
           "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
           "sourceScenario": "should accept letters, spaces, punctuation and navigation keys",
-          "coreId": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
-          "status": "partial"
+          "coreId": "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in",
+          "status": "mapped"
         },
         {
           "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
           "sourceScenario": "should reject digits, symbols and unsupported navigation keys",
-          "coreId": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
-          "status": "partial"
+          "coreId": "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in",
+          "status": "mapped"
         },
         {
           "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
           "sourceScenario": "should prevent invalid input but leave valid input actionable",
-          "coreId": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
-          "status": "partial"
+          "coreId": "SearchLocation filters legacy keyCode input and allows modern extended keys only after opt-in",
+          "status": "mapped"
         },
         {
           "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
@@ -28873,6 +28874,38 @@
           "sourceScenario": "should emit when the location input changes",
           "coreId": "input change emits both source events with the entered term",
           "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should call get locations with the correct parameters",
+          "coreId": "lookup uses configured arguments and excludes previously selected locations",
+          "status": "mapped",
+          "sourceLine": 466,
+          "occurrence": 2
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should call get locations with the correct parameters",
+          "coreId": "reset and booking session inputs retain source behavior",
+          "status": "mapped",
+          "sourceLine": 466,
+          "occurrence": 2
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should call get locations with the correct parameters",
+          "coreId": "keyboard search presents and selects a location",
+          "status": "mapped",
+          "sourceLine": 466,
+          "occurrence": 2
+        },
+        {
+          "sourceSpec": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "sourceScenario": "should call get locations with the correct parameters",
+          "coreId": "Gallery booking-and-base search sends stored base locations instead of bookable locations",
+          "status": "mapped",
+          "sourceLine": 466,
+          "occurrence": 2
         }
       ]
     },
@@ -44470,10 +44503,14 @@
             {
               "sourceScenario": "location — native digit keys are rejected while letters and Enter select the exact location",
               "coreIds": [
-                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+                "location search accepts punctuation, digits and Welsh characters and supports editing keys",
+                "keyboard search presents and selects a location",
+                "FindLocation parent clears unmatched draft on submit while retaining committed selection",
+                "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location"
               ],
-              "status": "owner-gated-divergence",
-              "note": "Core intentionally accepts numeric location text for postcode searches, unlike the pinned source key guard. This is a behavior difference, not parity; CommonLib owner acceptance remains pending."
+              "status": "split-evidence",
+              "note": "Pinned source e2e/src/lookups.spec.ts SHA-256 c5bf625185cdfa5d3d4ca7b39e699d27d1966ce9142932d42b57d6837e8ef3de, lines 166–176, rejects native digits before letters and Enter select the exact location. Core splits the proof across default-keydown rejection, standalone keyboard selection, a parent journey that asserts the exact committed location after Add, and a Work Allocation journey that checks rendered tags and reset state. allowExtendedInput is an explicit Core-only opt-in.",
+              "sourceLine": 166
             },
             {
               "sourceScenario": "work type — native digit keys are rejected while letters and Enter select the exact work type",
@@ -44873,8 +44910,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core accepts numeric SearchLocation input for postcode searches, unlike the pinned CommonLib key guard; owner acceptance for this intentional behavior difference is pending.",
-        "Rendered UI coverage remains incomplete for venue nameless-result and empty-result recovery.",
+        "Core exposes an explicit allowExtendedInput option for broader keydown behavior; the default behavior matches the pinned CommonLib key guard. Consumer use of the opt-in needs application-level validation.",
         "Other rendered lookup journeys still use synthetic providers. The task-name reload runs the real TaskService with mocked HTTP, which leaves live endpoints and consuming applications separate.",
         "Consumer imports, application route/form integration, backend behavior and human accessibility acceptance remain separate gates."
       ]
