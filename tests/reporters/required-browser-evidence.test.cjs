@@ -87,6 +87,7 @@ service-messages|L1 invalid-start configuration excludes the banner and shows it
 service-messages|L1 invalid-end configuration excludes the banner and shows its exact warning
 service-messages|L1 inverted configuration excludes the banner and shows its exact warning
 validation|keyboard checkbox toggles update real FormGroup validity and submitted errors
+validation|CommonLib validator edge states render calendar radio and checkbox transitions
 validation|validation keyboard traversal toggles roles and submits with Enter and Space
 validation|validation initial exposes accessible roles and passes axe
 validation|validation invalid-submit exposes accessible roles and passes axe
@@ -131,6 +132,7 @@ session-dialog|session dialog remains visible when a long page is scrolled
 session-dialog|session dialog keeps tall content reachable
 session-dialog|session dialog with a large top offset remains usable in a short viewport
 session-dialog|session dialog preserves the legacy viewport layout while using native modality
+service-transitions|CommonLib cookie, loading and case sharing preserve transitions on one page
 cookie|cookie service writes a strict cookie with the current default path and expiry
 cookie|cookie deletion requires the matching real browser path and domain
 cookie|cookie reads and prefix deletion preserve the legacy boundaries in a browser
@@ -293,6 +295,7 @@ pagination|CCD pagination places custom labels and screen-reader names in Toolki
 pagination|generic pagination preserves null events and exposes keyboard-operable page actions
 pagination|HMCTS paginator is independently usable and keeps separate list state
 pagination|pagination entries have no automated accessibility violations
+address|CommonLib postcode service exposes the ready state and formats the successful response
 address|address lookup uses the external endpoint and writes the selected public model
 address|address lookup presents the empty state after an unsuccessful request
 address|address lookup recovers after an unavailable service and a later successful lookup

@@ -2,6 +2,7 @@ import { mountFlagWriterHost } from './flag-writer-host';
 import { mountFlagWriterStepsHost } from './flag-writer-steps-host';
 import { mountPaymentReadHost, paymentReadResponseApplied, refreshPaymentReadHost } from './payment-read-host';
 import { createCaseFlagsReadHost } from './case-flags-read-host';
+import { createLauncherHistoryHost } from './launcher-history-host';
 import { createCaseEditFormValidationHost, detectCaseEditFormChanges, readConditionalFieldHidden, readEditorFormValue } from './case-edit-form-validation-host';
 import '@angular/compiler';
 import { NgModule, provideZonelessChangeDetection } from '@angular/core';
@@ -56,6 +57,7 @@ Object.assign(globalThis, {
   refreshPaymentReadHost,
   paymentReadResponseApplied,
   createCaseFlagsReadHost,
+  createLauncherHistoryHost,
   createCaseEditFormValidationHost,
   detectCaseEditFormChanges,
   readConditionalFieldHidden,

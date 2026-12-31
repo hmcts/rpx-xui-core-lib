@@ -222,6 +222,17 @@ test('renders the service error page when case-file categories cannot be loaded'
   await expect(page.getByRole('heading', { name: 'Sorry, there is a problem with the service' })).toBeVisible();
   await expect(page.getByText('Try again later.')).toBeVisible();
   expect(pageErrors).toEqual([]);
+
+  await page.goto('/?file-view-read&case-file=delayed-unavailable');
+  const search = page.getByRole('searchbox', { name: 'Search by document name' });
+  await expect(search).toBeVisible();
+  const requests = await page.evaluate(() => Reflect.get(window, '__coreFailCategoryRequest')());
+
+  expect.soft(requests).toBe(1);
+  await expect(page.getByRole('heading', { name: 'Sorry, there is a problem with the service' })).toBeVisible();
+  await expect(page.getByText('Try again later.')).toBeVisible();
+  await expect(search).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
 });
 
 test('renders an empty case-file shell when no categories or documents are returned', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Optional, Output } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, Subject, Subscription } from 'rxjs';
@@ -95,6 +95,7 @@ export class QueryCheckYourAnswersComponent implements OnInit, OnDestroy {
     private queryManagementService: QueryManagementService,
     private readonly errorNotifierService: ErrorNotifierService,
     private readonly alertService: AlertService,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef,
   ) {}
 
   public ngOnInit(): void {
@@ -128,6 +129,7 @@ export class QueryCheckYourAnswersComponent implements OnInit, OnDestroy {
             if (this.tid) {
               this.filteredTasks = response.tasks?.filter((task: Task) => task.id === this.tid) ?? [];
               this.readyToSubmit = true;
+              this.changeDetectorRef?.markForCheck();
             }
           },
           error: (error: HttpError) => {
@@ -272,6 +274,7 @@ export class QueryCheckYourAnswersComponent implements OnInit, OnDestroy {
     this.taskCompletionError = error;
     this.error = null;
     this.isSubmitting = false;
+    this.changeDetectorRef?.markForCheck();
     window.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
   }
 
@@ -306,6 +309,7 @@ export class QueryCheckYourAnswersComponent implements OnInit, OnDestroy {
     } else {
       if (error && error.status !== 401 && error.status !== 403) {
         this.error = error;
+        this.changeDetectorRef?.markForCheck();
       } else {
         this.router.navigate(['/', 'service-down']);
       }

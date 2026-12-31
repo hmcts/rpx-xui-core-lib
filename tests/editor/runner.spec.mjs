@@ -982,6 +982,31 @@ test('Toolkit case flag read workflow renders grouped internal party flags and c
   expect(errors).toEqual([]);
 });
 
+test('Toolkit launcher displays flags, opens query details and selects case history on one page', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLauncherHistoryHost());
+
+  const launcher = page.getByTestId('launcher-mini-app-controls');
+  await expect(launcher.getByRole('heading', { name: 'Case flags' })).toBeVisible();
+  await expect(launcher.getByText('Reasonable adjustment')).toBeVisible();
+  await launcher.getByRole('button', { name: 'Evidence request', exact: true }).click();
+  const queryDetails = launcher.locator('table[aria-describedby="Details of the query"]');
+  await expect(queryDetails).toBeVisible();
+  await expect(queryDetails.getByText('Please provide evidence')).toBeVisible();
+
+  const historyDetails = launcher.locator('.EventLog-DetailsPanel');
+  await expect(historyDetails).toContainText('Owner changed');
+  const createdRow = launcher.getByRole('row', { name: /you are on event Case created row/ });
+  await createdRow.getByRole('cell', { name: /press enter key for event Case created details/ }).click();
+  await expect(historyDetails).toContainText('Case created');
+  await expect(historyDetails).not.toContainText('Owner changed');
+  await expect(queryDetails).toBeVisible();
+  await expect(launcher.getByText('Reasonable adjustment')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('Toolkit case flag read workflow renders external support without case-level flags or change controls', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -1224,6 +1249,16 @@ test('full-access viewer updates its event button label when callback errors are
   await page.evaluate(() => globalThis.notifyCaseViewerCallbackErrors());
   await expect(page.getByText('Synthetic event warning', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ignore Warning and Go', exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseViewerFullAccessHost('delayed-trigger-failure'));
+  await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeVisible();
+  const summary = page.getByRole('group', { name: 'The callback data failed validation', exact: true });
+  await expect(summary).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, '__coreRejectViewerTrigger')())).toBe(true);
+  await expect(summary).toBeVisible();
+  await expect(summary.getByText('Unable to start Edit case', { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -2217,7 +2217,7 @@ describe('WriteRichTextAreaFieldComponent', () => {
     expectTextToHaveAncestorTags(normalisedHtml, 'Parental responsibility', ['h2']);
     expectTextToHaveAncestorTags(normalisedHtml, 'Other recitals', ['h2']);
     expect(normalisedDocument.querySelector('h2 strong, h2 b')).toBeNull();
-    expect(regularParagraph.querySelector('b')).toBeNull();
+    expect(regularParagraph.querySelector('strong, b')).toBeNull();
 
     component.editor.setContent(normalisedHtml);
     selectEditorText('Parental responsibility');
@@ -2366,8 +2366,8 @@ describe('WriteRichTextAreaFieldComponent', () => {
     const paragraphs = normalisedDocument.querySelectorAll('p');
 
     expect(paragraphs.length).toBe(4);
-    expect(paragraphs[1].textContent).toBe('\u00a0');
-    expect(paragraphs[2].textContent).toBe('\u00a0');
+    expect(paragraphs[1].innerHTML).toBe('&nbsp;');
+    expect(paragraphs[2].innerHTML).toBe('&nbsp;');
   });
 
   it('should retain Word paragraph indentation from shorthand margin styles', () => {

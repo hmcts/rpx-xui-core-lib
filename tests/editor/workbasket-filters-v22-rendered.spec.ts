@@ -40,12 +40,11 @@ function jurisdictions(): WorkbasketJurisdiction[] {
   }];
 }
 
-function testProviders(queryParams: Record<string, string | string[]> = {}) {
-  const storage: WorkbasketFilterStorage = {
-    getLocalStorage: () => null,
-    setLocalStorage: () => undefined,
-    removeLocalStorage: () => undefined
-  };
+function testProviders(queryParams: Record<string, string | string[]> = {}, storage: WorkbasketFilterStorage = {
+  getLocalStorage: () => null,
+  setLocalStorage: () => undefined,
+  removeLocalStorage: () => undefined
+}) {
   const alerts: WorkbasketFilterAlerts = {
     isPreserveAlerts: () => false,
     setPreserveAlerts: () => undefined
@@ -184,5 +183,79 @@ describe('V22 Workbasket Filters bridge', () => {
     await vi.waitFor(() => expect(fixture.componentInstance.resets).toEqual([true]), { timeout: 1500 });
     expect(fixture.componentInstance.errors).toEqual([]);
     fixture.destroy();
+  });
+
+  it('keeps saved filters intact until the projected V22 date range is corrected', async () => {
+    const previousUserDetails = sessionStorage.getItem('userDetails');
+    sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: 'synthetic-owner' }));
+    const savedQuery = JSON.stringify({ ownerHash: 'synthetic-owner',
+      value: JSON.stringify({ jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open' }) });
+    const stored = new Map([['savedQueryParams', savedQuery]]);
+    const storage = {
+      getLocalStorage: (key: string) => stored.get(key) ?? null,
+      setLocalStorage: vi.fn((key: string, value: string) => { stored.set(key, value); }),
+      removeLocalStorage: vi.fn((key: string) => { stored.delete(key); })
+    };
+    try {
+      await TestBed.configureTestingModule({
+        imports: [
+          WorkbasketFiltersV22Host,
+          RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })
+        ],
+        providers: testProviders({}, storage)
+      }).compileComponents();
+      const fixture = TestBed.createComponent(WorkbasketFiltersV22Host);
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const host = fixture.componentInstance;
+      const from = root.querySelector<HTMLInputElement>('#dateFrom')!;
+      const to = root.querySelector<HTMLInputElement>('#dateTo')!;
+      const apply = root.querySelector<HTMLButtonElement>('.workbasket-filters-apply')!;
+      const inputDate = (input: HTMLInputElement, value: string) => {
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+      };
+      const initialApplies = host.applied.length;
+      storage.setLocalStorage.mockClear();
+      storage.removeLocalStorage.mockClear();
+
+      inputDate(from, '16/11/26');
+      inputDate(to, '01/11/26');
+      apply.click();
+      fixture.detectChanges();
+
+      const message = 'Date To must be the same as or later than Date From';
+      expect(host.errors).toEqual([{ id: 'dateTo', message }]);
+      expect(root.querySelector('#dateTo-error')?.textContent).toContain(message);
+      expect(host.applied).toHaveLength(initialApplies + 1);
+      expect(storage.setLocalStorage).not.toHaveBeenCalled();
+      expect(storage.removeLocalStorage).not.toHaveBeenCalled();
+      expect(stored.get('savedQueryParams')).toBe(savedQuery);
+      expect(stored.has('workbasket-filter-form-group-value')).toBe(false);
+
+      inputDate(to, '16/11/26');
+      apply.click();
+      fixture.detectChanges();
+
+      expect(host.errors).toEqual([]);
+      expect(root.querySelector('#dateTo-error')).toBeNull();
+      expect(host.applied).toHaveLength(initialApplies + 2);
+      expect(host.applied.at(-1)?.selected.formGroup?.getRawValue()).toMatchObject({
+        dateFrom: '2026-11-16T00:00:00.000', dateTo: '2026-11-16T23:59:59.999'
+      });
+      expect(storage.setLocalStorage.mock.calls.map(([key]) => key)).toEqual([
+        'savedQueryParams', 'workbasket-filter-form-group-value'
+      ]);
+      const savedForm = JSON.parse(stored.get('workbasket-filter-form-group-value') ?? '{}');
+      expect(savedForm.ownerHash).toBe('synthetic-owner');
+      expect(JSON.parse(savedForm.value)).toMatchObject({
+        dateFrom: '2026-11-16T00:00:00.000', dateTo: '2026-11-16T23:59:59.999'
+      });
+      fixture.destroy();
+    } finally {
+      if (previousUserDetails === null) sessionStorage.removeItem('userDetails');
+      else sessionStorage.setItem('userDetails', previousUserDetails);
+    }
   });
 });

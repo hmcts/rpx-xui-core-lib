@@ -99,7 +99,8 @@ export class LinkedCasesToTableComponent implements OnInit, OnDestroy {
     this.caseLookup?.unsubscribe();
     this.isServerError = false;
     const searchCasesResponse: unknown[] = [];
-    const caseFieldValue = this.caseField && this.caseField.id === 'caseLinks' ? this.caseField.value : [];
+    const isCaseLinksField = this.caseField?.id === 'caseLinks';
+    const caseFieldValue = isCaseLinksField ? (this.caseField.value ?? []) : [];
     // Generate the list of observables
     caseFieldValue.forEach((fieldValue: { id: string }) => {
       if (fieldValue && fieldValue.id) {
@@ -138,6 +139,14 @@ export class LinkedCasesToTableComponent implements OnInit, OnDestroy {
           this.notifyAPIFailure.emit(true);
         }
       );
+    } else {
+      this.linkedCasesFromResponse = [];
+      this.isLoaded = true;
+      if (isCaseLinksField && caseFieldValue.length === 0) {
+        this.linkedCasesService.caseFieldValue = caseFieldValue;
+        this.linkedCasesService.initialCaseLinks = [];
+        this.linkedCasesService.linkedCases = [];
+      }
     }
   }
 

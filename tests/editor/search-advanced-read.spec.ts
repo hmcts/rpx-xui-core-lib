@@ -152,24 +152,21 @@ describe('Advanced search readers', () => {
       const connections = connectFixtureViewer(store);
       expect(connections).toHaveLength(1);
       const first = TestBed.createComponent(FileViewHost);
-      const second = TestBed.createComponent(FileViewHost);
       const http = TestBed.inject(HttpTestingController);
       const hostClient = TestBed.inject(HttpClient);
       const hostFileService = TestBed.inject(CaseFileViewService);
-      const capture = (expected: number) => {
-        const requests = http.match('/fixture/categories/fixture-case');
-        expect(requests).toHaveLength(expected);
-        for (const request of requests) {
-          expect(request.request.method).toBe('GET');
-          expect(request.request.headers.get('X-Read-Host')).toBe('original');
-        }
-        return requests;
+      const capture = () => {
+        const request = http.expectOne('/fixture/categories/fixture-case');
+        expect(request.request.method).toBe('GET');
+        expect(request.request.headers.get('X-Read-Host')).toBe('original');
+        return request;
       };
 
       const firstReader = await startReader(first);
+      const firstRequest = capture();
+      const second = TestBed.createComponent(FileViewHost);
       const secondReader = await startReader(second);
-      // Each original file view subscribes once itself and once through its tree.
-      const initialRequests = capture(4);
+      const secondRequest = capture();
       for (const reader of [firstReader, secondReader]) {
         expect(reader.injector.get(HttpClient)).toBe(hostClient);
         expect(reader.injector.get(CaseFileViewService)).toBe(hostFileService);
@@ -177,8 +174,10 @@ describe('Advanced search readers', () => {
         expect(reader.nativeElement.textContent).toContain('Case file');
       }
 
+      expect(firstRequest.cancelled).toBe(false);
       first.destroy();
-      expect(initialRequests.filter(request => request.cancelled)).toHaveLength(2);
+      expect(firstRequest.cancelled).toBe(true);
+      expect(secondRequest.cancelled).toBe(false);
       expect(reducers.value).toBe(hostReducer);
       const previous = secondReader.componentInstance;
       second.componentRef.setInput('field', fileViewField());
@@ -186,14 +185,15 @@ describe('Advanced search readers', () => {
       await expect.poll(() => second.debugElement.query(By.directive(CaseFileViewFieldComponent))?.componentInstance)
         .not.toBe(previous);
       const reloaded = await startReader(second);
-      expect(initialRequests.every(request => request.cancelled)).toBe(true);
-      const replacementRequests = capture(2);
+      expect(secondRequest.cancelled).toBe(true);
+      const replacementRequest = capture();
       expect(reloaded.injector.get(HttpClient)).toBe(hostClient);
       expect(reloaded.injector.get(CaseFileViewService)).toBe(hostFileService);
       expect(reducers.value).toBe(hostReducer);
       expect(connections).toHaveLength(1);
+      expect(replacementRequest.cancelled).toBe(false);
       second.destroy();
-      expect(replacementRequests.every(request => request.cancelled)).toBe(true);
+      expect(replacementRequest.cancelled).toBe(true);
       http.verify();
     } finally {
       try {

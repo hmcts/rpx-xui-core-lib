@@ -31,7 +31,7 @@
     <div class="document-tree-container">
       <ccd-case-file-view-folder 
           class="document-tree-container__tree"
-          [categoriesAndDocuments]="categoriesAndDocuments$"
+          [categoriesAndDocuments]="folderCategoriesAndDocuments$"
           (clickedDocument)="setMediaViewerFile($event); resetErrorMessages()" 
           (moveDocument)="moveDocument($event)"
           [allowMoving]="allowMoving">

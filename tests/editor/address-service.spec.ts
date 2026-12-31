@@ -48,22 +48,29 @@ describe('Address lookup migration contract', () => {
   });
 
   it('preserves every postcode result in service order while normalizing each record', async () => {
+    const additionalBuildings = Array.from({ length: 18 }, (_, index) => String(index + 2));
     const http = { get: vi.fn().mockReturnValue(of({ results: [
       { DPA: { ORGANISATION_NAME: 'FIRST OFFICE', BUILDING_NUMBER: '1', THOROUGHFARE_NAME: 'MAIN ROAD', POST_TOWN: 'LEEDS', POSTCODE: 'LS1 1AA' } },
       { DPA: { SUB_BUILDING_NAME: 'FLAT 2', BUILDING_NUMBER: '8', THOROUGHFARE_NAME: 'HIGH STREET', POST_TOWN: 'CARDIFF', POSTCODE: 'CF1 2BB' } },
       { DPA: { BUILDING_NAME: 'OLD HALL', THOROUGHFARE_NAME: 'CHURCH LANE', POST_TOWN: 'YORK', POSTCODE: 'YO1 3CC' } },
+      ...additionalBuildings.map(BUILDING_NUMBER => ({
+        DPA: { BUILDING_NUMBER, THOROUGHFARE_NAME: 'MAIN ROAD', POST_TOWN: 'LEEDS', POSTCODE: 'LS1 1AA' }
+      }))
     ] })) };
-    type Dependencies = ConstructorParameters<typeof AddressesService>;
+    type Dependencies = ConstructorParameters<typeof PublicAddressesService>;
     const config = { getPostcodeLookupUrl: () => '/lookup/${postcode}' };
-    const service = new AddressesService(http as unknown as Dependencies[0], config as unknown as Dependencies[1]);
+    const service = new PublicAddressesService(http as unknown as Dependencies[0], config as unknown as Dependencies[1]);
 
     const result = await firstValueFrom(service.getAddressesForPostcode('LS1 1AA'));
 
-    expect(http.get).toHaveBeenCalledWith('/lookup/LS1 1AA', undefined, false);
-    expect(result).toHaveLength(3);
-    expect(result.map(address => address.AddressLine1)).toEqual(['First Office', 'Flat 2 8 High Street', 'Old Hall']);
-    expect(result.map(address => address.AddressLine2)).toEqual(['1 Main Road', '', 'Church Lane']);
-    expect(result.map(address => address.PostCode)).toEqual(['LS1 1AA', 'CF1 2BB', 'YO1 3CC']);
+    expect(http.get).toHaveBeenCalledExactlyOnceWith('/lookup/LS1 1AA', undefined, false);
+    expect(result).toHaveLength(21);
+    expect(result.map(({ AddressLine1, AddressLine2, PostCode }) => [AddressLine1, AddressLine2, PostCode])).toEqual([
+      ['First Office', '1 Main Road', 'LS1 1AA'],
+      ['Flat 2 8 High Street', '', 'CF1 2BB'],
+      ['Old Hall', 'Church Lane', 'YO1 3CC'],
+      ...additionalBuildings.map(number => [`${number} Main Road`, '', 'LS1 1AA'])
+    ]);
   });
 
   it('shifts remaining lines upward and removes null or empty source fields', async () => {

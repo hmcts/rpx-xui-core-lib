@@ -229,8 +229,14 @@ test('Timeout Notifications emits a countdown again after its displayed value ch
   const service = createServices(context).notifications;
   const events = [];
   service.notificationOnChange().subscribe(value => events.push(value));
-  service.initialise({ idleModalDisplayTime: 60_000, totalIdleTime: 900_000 });
+  service.initialise({ idleModalDisplayTime: 600_000, totalIdleTime: 900_000 });
 
+  context.idle.onTimeoutWarning.next(600);
+  context.idle.onTimeoutWarning.next(599);
+  service.reset();
+  context.idle.onIdleEnd.next();
+  context.idle.onTimeoutWarning.next(600);
+  context.idle.onTimeoutWarning.next(599);
   context.idle.onTimeoutWarning.next(62);
   context.idle.onTimeoutWarning.next(61);
   context.idle.onTimeoutWarning.next(60);
@@ -238,6 +244,8 @@ test('Timeout Notifications emits a countdown again after its displayed value ch
   context.idle.onTimeoutWarning.next(61);
 
   assert.deepEqual(events, [
+    { eventType: 'countdown', readableCountdown: '10 minutes' },
+    { eventType: 'countdown', readableCountdown: '10 minutes' },
     { eventType: 'countdown', readableCountdown: '2 minutes' },
     { eventType: 'countdown', readableCountdown: '60 seconds' },
     { eventType: 'countdown', readableCountdown: '2 minutes' }

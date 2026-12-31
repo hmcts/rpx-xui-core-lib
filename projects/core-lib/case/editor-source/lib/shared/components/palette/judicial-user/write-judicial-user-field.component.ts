@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { MatAutocompleteSelectedEvent, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { Observable, Subscription, of } from 'rxjs';
-import { catchError, debounceTime, filter, map, switchMap, take, tap } from 'rxjs/operators';
+import { catchError, debounceTime, filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { Constants } from '../../../commons/constants';
 import { JudicialUserModel } from '../../../domain/jurisdiction';
 import { CaseFlagRefdataService, FieldsUtils, FormValidatorsService, JurisdictionService, SessionStorageService } from '../../../services';
@@ -34,6 +34,7 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
   public judicialUserSelected = false;
   public jurisdictionSubscription: Subscription;
   private notifierSubscription: Subscription;
+  private hydrationSubscription?: Subscription;
 
   constructor(private readonly jurisdictionService: JurisdictionService,
               _sessionStorageService: SessionStorageService,
@@ -149,9 +150,14 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
 
   public loadJudicialUser(personalCode: string): void {
     if (personalCode) {
-      this.jurisdictionService.searchJudicialUsersByPersonalCodes([personalCode]).pipe(take(1)).subscribe(judicialUsers => {
-        this.judicialUserControl.setValue(judicialUsers[0]);
-      });
+      this.hydrationSubscription?.unsubscribe();
+      const control = this.judicialUserControl;
+      const initialValue = control.value;
+      const edit = control.valueChanges.pipe(filter(value => value !== initialValue));
+      this.hydrationSubscription = this.jurisdictionService.searchJudicialUsersByPersonalCodes([personalCode]).pipe(
+        take(1),
+        takeUntil(edit)
+      ).subscribe(judicialUsers => control.setValue(judicialUsers[0]));
     }
   }
 
@@ -162,6 +168,7 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
   }
 
   public onSelectionChange(event: MatAutocompleteSelectedEvent): void {
+    this.hydrationSubscription?.unsubscribe();
     // The selected option value is a JudicialUserModel object instance; use this to update both the caseField
     // value and the values of the two FormControls for the idamId and personalCode properties of the JudicialUser
     // complex field type (these values will appear in the data payload for validation and submission)
@@ -220,6 +227,7 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
   }
 
   public ngOnDestroy(): void {
+    this.hydrationSubscription?.unsubscribe();
     this.jurisdictionSubscription?.unsubscribe();
     this.notifierSubscription?.unsubscribe();
   }

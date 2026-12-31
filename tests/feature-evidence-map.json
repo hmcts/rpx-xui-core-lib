@@ -830,6 +830,12 @@
           },
           {
             "projectName": "chromium",
+            "title": "CommonLib validator edge states render calendar radio and checkbox transitions",
+            "feature": "validation",
+            "file": "tests/browser/validation/validation.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
             "title": "validation keyboard traversal toggles roles and submits with Enter and Space",
             "feature": "validation"
           },
@@ -1239,6 +1245,25 @@
         "package": [
           "package.feature-toggle-guard-graph",
           "package.feature-toggle-guard-behavior"
+        ]
+      }
+    },
+    {
+      "feature": "CommonLib composed service transitions",
+      "source": {
+        "repository": "hmcts/rpx-xui-common-lib",
+        "revision": "6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
+        "path": "e2e/src/remaining-coverage.spec.ts",
+        "sha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369"
+      },
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "CommonLib cookie, loading and case sharing preserve transitions on one page",
+            "feature": "service-transitions",
+            "file": "tests/browser/service-transitions/service-transitions.spec.mjs"
+          }
         ]
       }
     },
@@ -4747,6 +4772,12 @@
         "browser": [
           {
             "projectName": "chromium",
+            "title": "CommonLib postcode service exposes the ready state and formats the successful response",
+            "feature": "address",
+            "file": "tests/browser/address/address.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
             "title": "address lookup uses the external endpoint and writes the selected public model",
             "feature": "address"
           },
@@ -6283,6 +6314,7 @@
           "DatePickerRange rendered parity v20 exposes paired DateTime pickers with both field labels",
           "DatePickerRange rendered parity v22 exposes paired Core-owned DateTime pickers with both field labels",
           "V22 Workbasket Filters bridge preserves multi-state query selection and events while rendering the paired Core V22 pickers",
+          "V22 Workbasket Filters bridge keeps saved filters intact until the projected V22 date range is corrected",
           "Workbasket Filters component contracts normalizes selected date bounds before applying Workbasket filters",
           "Workbasket Filters component contracts emits invalid range errors and applies without persisting the filters",
           "Workbasket Filters component contracts preserves date controls while clearing case-type-specific filters",
@@ -8022,6 +8054,24 @@
           {
             "projectName": "chromium",
             "title": "Toolkit case flag read workflow isolates flags for each launcher on distinct case tabs",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit launcher and history composition",
+      "source": {
+        "repository": "hmcts/ccd-case-ui-toolkit",
+        "revision": "befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+        "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
+        "sha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e"
+      },
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "Toolkit launcher displays flags, opens query details and selects case history on one page",
             "file": "tests/editor/runner.spec.mjs"
           }
         ]

@@ -134,11 +134,15 @@ describe('Staff-user writer ownership and reference journeys', () => {
 
   it('uses the real Material choice to replace the submitted identity while preserving sibling values', async () => {
     const refs = references();
+    const saved = new Subject<{ idamId: string; firstName: string; lastName: string }>();
+    refs.staff.getUserByIdamId.mockReturnValue(saved);
     refs.staff.searchStaffUsers.mockReturnValue(of([
       { idamId: 'first-id', displayName: 'First person' }, { idamId: 'second-id', displayName: 'Second person' }
     ]));
-    const { fixture, component, form, field } = await mount(definition('AssignedStaff', '#ARGUMENT(CATEGORY-ADMIN)'), refs);
+    const { fixture, component, form, field } = await mount(definition('AssignedStaff', '#ARGUMENT(CATEGORY-ADMIN)', { idamId: 'saved-id' }), refs);
+    expect(saved.observed).toBe(true);
     await type(fixture, 'person');
+    expect(saved.observed).toBe(false);
     const option = Array.from(document.querySelectorAll<HTMLElement>('mat-option')).find(item => item.textContent.includes('First person'))!;
     expect(option).toBeDefined();
     option.click();
@@ -156,6 +160,7 @@ describe('Staff-user writer ownership and reference journeys', () => {
     const second = Array.from(document.querySelectorAll<HTMLElement>('mat-option')).find(item => item.textContent.includes('Second person'))!;
     expect(second).toBeDefined();
     second.click();
+    saved.next({ idamId: 'saved-id', firstName: 'Saved', lastName: 'person' });
     fixture.detectChanges();
     expect(component.staffUserControl.value.idamId).toBe('second-id');
     expect((fixture.nativeElement as HTMLElement).querySelector('input')?.value).toBe('Second person');
@@ -186,8 +191,15 @@ describe('Staff-user writer ownership and reference journeys', () => {
   });
 
   it('retains the legacy direct selection event and ignores a later deselection notification', async () => {
-    const { component, form, field } = await mount();
+    const refs = references();
+    const fallback = new Subject<{ idamId: string; knownAs: string }>();
+    refs.judicial.getJudicialUserByIdamId.mockReturnValue(fallback);
+    const { component, form, field } = await mount(
+      definition('AssignedStaff', '#ARGUMENT(CATEGORY-JUDICIAL)', { idamId: 'saved-id' }), refs);
+    component.onSelectionChange({ source: { selected: false, value: { idamId: 'deselected-id' } } });
+    expect(fallback.observed).toBe(true);
     component.onSelectionChange({ source: { value: { idamId: 'legacy-id' } } });
+    expect(fallback.observed).toBe(false);
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'legacy-id' }, Sibling: 'preserve sibling' });
     component.onSelectionChange({ source: { selected: false, value: { idamId: 'deselected-id' } } });
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'legacy-id' }, Sibling: 'preserve sibling' });

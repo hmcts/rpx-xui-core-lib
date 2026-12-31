@@ -4,6 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { CaseTab } from '../../../domain/case-view/case-tab.model';
 import { CaseView } from '../../../domain/case-view/case-view.model';
+import type { CaseField } from '../../../domain/definition/case-field.model';
 import { CasesService } from './cases.service';
 
 @Injectable()
@@ -37,15 +38,18 @@ export class CaseNotifier {
     }
 
     public setBasicFields(tabs: CaseTab[]): void {
-      tabs.forEach((t) => {
-        const caseName = t.fields.find(f => f.id === CaseNotifier.CASE_NAME);
-        const caseLocation = t.fields.find(f => f.id === CaseNotifier.CASE_LOCATION);
-        if (caseName || caseLocation) {
-          this.cachedCaseView.basicFields = {
-            caseNameHmctsInternal : caseName ? caseName.value : null,
-            caseManagementLocation : caseLocation ? caseLocation.value : null
-          };
-        }
-      });
+      let caseName: CaseField | undefined;
+      let caseLocation: CaseField | undefined;
+      for (const tab of tabs) {
+        // A later tab overrides only the fields it contains, including an explicit null value.
+        caseName = tab.fields.find(field => field.id === CaseNotifier.CASE_NAME) ?? caseName;
+        caseLocation = tab.fields.find(field => field.id === CaseNotifier.CASE_LOCATION) ?? caseLocation;
+      }
+      if (caseName || caseLocation) {
+        this.cachedCaseView.basicFields = {
+          caseNameHmctsInternal: caseName ? caseName.value : null,
+          caseManagementLocation: caseLocation ? caseLocation.value : null
+        };
+      }
     }
 }

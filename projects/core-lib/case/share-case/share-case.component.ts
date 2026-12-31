@@ -90,10 +90,12 @@ export class ShareCaseComponent implements OnInit, OnDestroy {
     } else {
       this.unselect.emit(c);
       this.stateService.removeCase(c.caseId);
+      this.getAssignedUsers(this.stateService.getCases());
     }
   }
 
   public onSynchronizeStore(event: SharedCase[]): void {
+    this.getAssignedUsers(event);
     this.synchronizeStore.emit(event);
   }
 
@@ -113,6 +115,8 @@ export class ShareCaseComponent implements OnInit, OnDestroy {
   public removeUser() {
     if (this.selectedUserToRemove) {
       const newSharedCases = this.stateService.requestUnshare(this.selectedUserToRemove);
+      this.selectedUserToRemove = null;
+      this.getAssignedUsers(newSharedCases);
       this.synchronizeStore.emit(newSharedCases);
     }
   }
@@ -205,6 +209,9 @@ export class ShareCaseComponent implements OnInit, OnDestroy {
       }
     });
     this.assignedUsers = users;
+    if (this.selectedUserToRemove) {
+      this.selectUserToRemoveById(this.selectedUserToRemove.idamId);
+    }
   }
 
   /**
@@ -221,11 +228,13 @@ export class ShareCaseComponent implements OnInit, OnDestroy {
     });
   }
 
-  // TEST-TODO
-  // Another place where ngModel use is removed for Angular best practice
-  // May cause issues but based on understanding should work
-  // TODO: Confirm this works correctly after Angular 18 upgrade
+  protected selectUserToRemoveById(id: string): void {
+    this.selectedUserToRemove = id ? this.assignedUsers.find(user => user.idamId === id) ?? null : null;
+  }
+
+  // Preserve direct callers that pass the display label, but do not guess between identical labels.
   public onSelectedUserToRemoveChanged(value: string): void {
-    this.selectedUserToRemove = this.assignedUsers.find(user => `${user.firstName} ${user.lastName} - ${user.email}` === value) || null;
+    const matches = this.assignedUsers.filter(user => `${user.firstName} ${user.lastName} - ${user.email}` === value);
+    this.selectedUserToRemove = matches.length === 1 && matches[0].idamId ? matches[0] : null;
   }
 }

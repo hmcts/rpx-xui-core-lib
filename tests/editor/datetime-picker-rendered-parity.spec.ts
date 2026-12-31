@@ -202,6 +202,17 @@ describe('DateTimePicker rendered migration contracts', () => {
     expect(host.dateControl.value).toBe('2022-11-23T12:34:56.000');
     expect(host.formGroup.get('eventDate')?.value).toBe(host.dateControl.value);
     expect(changes).toEqual(['2022-11-23T12:34:56.000']);
+
+    // Toolkit also sets the input directly before focus-out. ISO text is outside the entry format.
+    const rawIso = '2022-11-23T12:34:56.789';
+    input.value = rawIso;
+    input.dispatchEvent(new Event('focusout'));
+    current.detectChanges();
+    expect(input.value).toBe(rawIso);
+    expect(host.dateControl.value).toBe(rawIso);
+    expect(host.formGroup.get('eventDate')?.value).toBe(rawIso);
+    expect(host.dateControl.getError('matDatetimePickerParse')).toEqual({ text: rawIso });
+    expect(changes).toEqual(['2022-11-23T12:34:56.000', rawIso]);
   });
 
   it('preserves single-digit date and time parts that fail the strict entry format', async () => {

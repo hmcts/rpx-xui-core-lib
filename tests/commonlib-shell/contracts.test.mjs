@@ -92,10 +92,29 @@ test('CommonLib component arrays remain exported in source order with Core compo
     ],
   };
 
+  // The published unions omit structural subtypes. Pin the remaining constructors in source order
+  // because TypeScript inference can otherwise reorder them between independent builds.
+  const structuralSubtypes = {
+    COMMON_COMPONENTS: [
+      'ExuiPageWrapperComponent', 'TcDisplayPlainComponent', 'TcConfirmComponent', 'ContactDetailsComponent',
+      'HmctsSessionDialogComponent', 'UserListComponent', 'UserDetailsComponent', 'InviteUserPermissionComponent',
+      'InviteUserFormComponent', 'UserSelectComponent', 'TabComponent', 'AccessibilityComponent',
+      'FindLocationComponent', 'FindServiceComponent', 'FindWorkTypeComponent', 'PaginationComponent',
+      'WriteAddressInputsComponent',
+    ],
+    GOV_UI_COMPONENTS: [
+      'GovUkInputComponent', 'GovUkFieldsetComponent', 'GovUkDateComponent',
+      'GovUkSelectComponent', 'GovUkTextareaComponent', 'GovUkFileUploadComponent',
+    ],
+  };
+
   for (const [name, values] of Object.entries(expected)) {
-    const match = implementation.match(new RegExp(`export const ${name} = \\[([\\s\\S]*?)\\n\\];`));
+    const match = implementation.match(new RegExp(`export const ${name}: \\(([^)]+)\\)\\[\\] = \\[([\\s\\S]*?)\\n\\];`));
     assert.ok(match, `${name} must be exported from the Core CommonLib compatibility module`);
-    const actual = [...match[1].matchAll(/^\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*,?\s*$/gm)].map((item) => item[1]);
+    const constructors = match[1].split('|').map(member => member.trim());
+    const inSourceOrder = values.filter(value => !structuralSubtypes[name].includes(value)).map(value => `typeof ${value}`);
+    assert.deepEqual(constructors, inSourceOrder, `${name} must declare its constructor union in source order`);
+    const actual = [...match[2].matchAll(/^\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*,?\s*$/gm)].map((item) => item[1]);
     assert.deepEqual(actual, values, `${name} must preserve source order and component class identity`);
     for (const component of values) {
       const entryPath = importedSymbols.get(component);

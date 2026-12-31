@@ -21,9 +21,21 @@
     <h2 id="date-validator-heading">Date validator</h2>
     <p data-testid="date-validator-status">{{ accessibilityDate.valid ? 'valid' : 'invalid' }}</p>
     <button type="button" (click)="setValidDate()">Set valid date</button>
+    <button type="button" (click)="setMalformedDate()">Set malformed date</button>
+    <button type="button" (click)="setCalendarInvalidDate()">Set calendar-invalid date</button>
   </section>
   <section aria-labelledby="radio-validator-heading">
     <h2 id="radio-validator-heading">Radio-group validator</h2>
     <p data-testid="radio-validator-status">{{ accessibilityRadio.valid ? 'valid' : 'invalid' }}</p>
+    <output aria-label="Empty radio group status">{{ emptyRadio.status.toLowerCase() }}</output>
+    <output aria-label="Required radio group state">{{ disabledRadio.status.toLowerCase() }}</output>
+    <output aria-label="Required radio group error">{{ disabledRadio.hasError('isRadioGroupInvalid') ? 'isRadioGroupInvalid' : '' }}</output>
+    <button type="button" (click)="disableRadioControls()">Disable radio controls</button>
+  </section>
+  <section aria-labelledby="checkbox-minimum-heading">
+    <h2 id="checkbox-minimum-heading">Two-checkbox minimum</h2>
+    <output aria-label="Checkbox minimum status">{{ minimumCheckboxes.status.toLowerCase() }}</output>
+    <button type="button" (click)="minimumCheckboxes.patchValue({ first: true, second: true })">Check two checkboxes</button>
+    <button type="button" (click)="minimumCheckboxes.controls.first.setValue('true')">Set non-boolean checkbox value</button>
   </section>
 </main>

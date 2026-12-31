@@ -35,7 +35,9 @@ class FollowUpDestination {
   readonly queryId = this.route.snapshot.paramMap.get('queryId');
 }
 
-function message(id: string, parentId: string | undefined, messageType: string, name: string): QueryMessage {
+function message(
+  id: string, parentId: string | undefined, messageType: string | undefined, name: string, subject = 'Evidence required'
+): QueryMessage {
   return {
     id,
     value: {
@@ -43,7 +45,7 @@ function message(id: string, parentId: string | undefined, messageType: string, 
       parentId,
       messageType,
       name,
-      subject: 'Evidence required',
+      subject,
       body: 'Please provide the requested evidence.',
       attachments: [] as QueryMessage['value']['attachments'],
       isHearingRelated: 'No',
@@ -71,7 +73,9 @@ describe('Query Management external follow-up route transition', () => {
         roleOnCase: 'Claimant',
         caseMessages: [
           message('id-007', undefined, QueryCreateContext.FOLLOWUP, 'Applicant Ada'),
-          message('response-007', 'id-007', QueryCreateContext.RESPOND, 'Caseworker Rowan')
+          message('response-007', 'id-007', QueryCreateContext.RESPOND, 'Caseworker Rowan'),
+          message('id-008', undefined, undefined, 'Applicant Ada', 'Legacy evidence request'),
+          message('response-008', 'id-008', undefined, 'Caseworker Rowan', 'Legacy evidence request')
         ]
       }
     });
@@ -106,25 +110,34 @@ describe('Query Management external follow-up route transition', () => {
     }).compileComponents();
     const harness = await RouterTestingHarness.create();
 
-    await harness.navigateByUrl('/query-management-wrapper/case-123', QueryManagementRouteHost);
-    harness.detectChanges();
-    await harness.fixture.whenStable();
-    harness.detectChanges();
+    const cases = [
+      { subject: 'Evidence required', buttonId: 'ask-follow-up-question-external', queryId: 'id-007' },
+      { subject: 'Legacy evidence request', buttonId: 'ask-follow-up-question', queryId: 'id-008' }
+    ];
+    for (const { subject, buttonId, queryId } of cases) {
+      await harness.navigateByUrl('/query-management-wrapper/case-123', QueryManagementRouteHost);
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
 
-    const querySubject = harness.routeNativeElement?.querySelector('button.govuk-js-link') as HTMLButtonElement;
-    expect(querySubject?.textContent).toContain('Evidence required');
-    await userEvent.click(querySubject);
-    harness.detectChanges();
+      const wrapper = harness.routeNativeElement;
+      if (!wrapper) throw new Error('Query management wrapper did not render');
+      const subjects = wrapper.querySelectorAll<HTMLButtonElement>('button.govuk-js-link');
+      const querySubject = Array.from(subjects).find(button => button.textContent?.trim() === subject);
+      if (!querySubject) throw new Error(`Query button missing for ${subject}`);
+      await userEvent.click(querySubject);
+      harness.detectChanges();
 
-    const followUp = harness.routeNativeElement?.querySelector('#ask-follow-up-question-external') as HTMLButtonElement;
-    expect(followUp).not.toBeNull();
-    await userEvent.click(followUp);
-    harness.detectChanges();
-    await harness.fixture.whenStable();
-    harness.detectChanges();
+      const followUp = wrapper.querySelector<HTMLButtonElement>(`#${buttonId}`);
+      if (!followUp) throw new Error(`Follow-up button missing for ${subject}`);
+      await userEvent.click(followUp);
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
 
-    expect(harness.routeNativeElement?.querySelector('[data-testid="follow-up-destination"]')?.textContent?.trim())
-      .toBe('case-123/4/id-007');
-    expect(TestBed.inject(Router).url).toBe('/query-management/query/case-123/4/id-007');
+      expect(harness.routeNativeElement?.querySelector('[data-testid="follow-up-destination"]')?.textContent?.trim())
+        .toBe(`case-123/4/${queryId}`);
+      expect(TestBed.inject(Router).url).toBe(`/query-management/query/case-123/4/${queryId}`);
+    }
   });
 });
