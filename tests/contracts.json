@@ -6818,6 +6818,7 @@
       "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category",
       "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection",
       "ReadQueryManagementFieldComponent migrated contracts loads the case query collection for the matching launcher and enables configured multi-followups",
+      "ReadQueryManagementFieldComponent migrated contracts renders a query table when the case collection arrives after the field mounts",
       "ReadQueryManagementFieldComponent migrated contracts does not fetch outside the default context and treats missing jurisdiction configuration as disabled",
       "ReadQueryManagementFieldComponent migrated contracts leaves collection data unset when the route has no case tabs and ignores notifier updates after destroy",
       "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list",

@@ -43248,6 +43248,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts renders a query table when the case collection arrives after the field mounts"
+        },
+        {
+          "lane": "editorUnit",
           "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
         },
         {

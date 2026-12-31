@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   CaseTab,
@@ -42,7 +42,8 @@ export class ReadQueryManagementFieldComponent extends AbstractFieldReadComponen
   constructor(private readonly route: ActivatedRoute,
     private sessionStorageService: SessionStorageService,
     private readonly caseNotifier: CaseNotifier,
-    private readonly abstractConfig: AbstractAppConfig
+    private readonly abstractConfig: AbstractAppConfig,
+    private readonly changeDetectorRef?: ChangeDetectorRef
   ) {
     super();
   }
@@ -80,6 +81,7 @@ export class ReadQueryManagementFieldComponent extends AbstractFieldReadComponen
                   }
                   return acc;
                 }, []);
+              this.changeDetectorRef?.markForCheck();
             }
           }
         });
