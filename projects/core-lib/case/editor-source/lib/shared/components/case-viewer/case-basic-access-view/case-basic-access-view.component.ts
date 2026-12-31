@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, Optional } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CaseView } from '../../../domain/case-view/case-view.model';
@@ -24,7 +24,8 @@ export class CaseBasicAccessViewComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly casesService: CasesService,
-    private readonly router: Router) {}
+    private readonly router: Router,
+    @Optional() private readonly changeDetectorRef?: ChangeDetectorRef) {}
 
   public ngOnInit(): void {
     const locationId = this.caseDetails &&
@@ -39,8 +40,12 @@ export class CaseBasicAccessViewComponent implements OnInit, OnDestroy {
         this.courtOrHearingCentre = courtOrHearingCentre[0] && courtOrHearingCentre[0].court_name ?
         courtOrHearingCentre[0].court_name : null;
         this.showSpinner = false;
+        this.changeDetectorRef?.markForCheck();
       },
-      () => this.showSpinner = false);
+      () => {
+        this.showSpinner = false;
+        this.changeDetectorRef?.markForCheck();
+      });
     }
   }
 
