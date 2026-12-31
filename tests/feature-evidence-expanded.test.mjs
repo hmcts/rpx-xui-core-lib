@@ -5715,6 +5715,37 @@ test('Toolkit successful CaseEdit submissions map ordinary and Case Flags source
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit CaseEdit reconciles every source occurrence without merging repeated titles', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const source = JSON.parse(readFileSync(new URL('./toolkit-case-edit-source-occurrences.json', import.meta.url), 'utf8'));
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === source.sourcePath);
+  const groups = new Map(ledger.groups.map(group => [group.id, group]));
+  const lines = source.cases.map(item => item.sourceLine);
+  const required = new Set(inventory.editorUnit.required);
+
+  assert.equal(source.revision, 'befe384f55ac08123c3f81fe30cbdabc784fe0f0');
+  assert.equal(source.sourceSpecSha256, record?.sourceSpecSha256);
+  assert.deepEqual({ active: source.active, skipped: source.skipped }, record?.caseInventory);
+  assert.equal(source.cases.length, source.active);
+  assert.deepEqual(lines, [...new Set(lines)].sort((first, second) => first - second));
+
+  for (const item of source.cases) {
+    const group = groups.get(item.group);
+    const sourceRecord = group?.legacy.find(entry => entry.path === source.sourcePath);
+    const groupedContracts = new Set(group?.core.map(contract => contract.id));
+    assert.ok(sourceRecord?.scenarios.includes(item.sourceScenario), item.sourceLine);
+    assert.equal(item.status, 'mapped', item.sourceLine);
+    assert.ok(item.coreIds.length > 0 && item.coreIds.every(id => groupedContracts.has(id) && required.has(id)), item.sourceLine);
+  }
+
+  for (const [fieldLine, pageLine] of [[415, 628], [532, 923]]) {
+    const field = source.cases.find(item => item.sourceLine === fieldLine);
+    const page = source.cases.find(item => item.sourceLine === pageLine);
+    assert.equal(field?.sourceScenario, page?.sourceScenario);
+    assert.notDeepEqual(field?.coreIds, page?.coreIds);
+  }
+});
+
 test('Toolkit case creation pins all active source scenarios to the rendered Core lifecycle boundary', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-create/case-create.component.spec.ts';

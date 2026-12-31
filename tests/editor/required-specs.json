@@ -1069,6 +1069,8 @@
   "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Back",
   "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next",
   "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back",
+  "CaseEdit navigation with real hidden-field purging preserves values on both sides when the next page condition is met",
+  "CaseEdit navigation with real hidden-field purging preserves values on both sides when the previous page condition is met",
   "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Next",
   "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Next",
   "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Back",

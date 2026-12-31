@@ -2241,7 +2241,7 @@
             "active": 63,
             "skipped": 0
           },
-          "rationale": "The ledger cross-references task matching, submission outcomes, dynamic-list submission, navigation, hidden-field purging, refresh and confirmation. See toolkit-case-edit-refresh-and-confirmation for exact source lines and rendered modal evidence. This file-level status records an incomplete cross-reference."
+          "rationale": "The occurrence cross-reference accounts for all 63 active source declarations, with consumer and owner acceptance recorded separately. See the CaseEdit behavior groups and toolkit-case-edit-source-occurrences.json for exact line-to-contract links."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -26897,6 +26897,10 @@
         {
           "lane": "editorUnit",
           "id": "Case edit navigation and completion contract gets pages using the current visibility predicate and falls back to submit for unknown routes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract redirects direct submit entry to the earliest ordered wizard page"
         }
       ],
       "entryPoints": [
@@ -29574,6 +29578,73 @@
           "sourceLine": 466,
           "occurrence": 2
         }
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-visible-conditional-page-navigation",
+      "family": "toolkit",
+      "contract": "On Next and Back, navigate to a visible conditional page without clearing controls or values on either side.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "scenarios": [
+            "should navigate to next page when next is called and do not clear visible field",
+            "should navigate to previous page when previous is called and do not clear visible field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should navigate to next page when next is called and do not clear visible field",
+              "sourceLine": 628,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves values on both sides when the next page condition is met"
+              ],
+              "note": "The real next-page predicate accepts the destination and the form retains the original controls and values."
+            },
+            {
+              "sourceScenario": "should navigate to previous page when previous is called and do not clear visible field",
+              "sourceLine": 923,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves values on both sides when the previous page condition is met"
+              ],
+              "note": "The real previous-page predicate accepts the destination and the form retains the original controls and values."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves values on both sides when the next page condition is met"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves values on both sides when the previous page condition is met"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The field-level occurrences have similarly named assertions. These two cases evaluate the destination page condition and preserve all three controls with the real wizard and purger.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L628-L655",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L923-L950",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Navigation and the form state are tested with synthetic values. No deployed consumer or owner acceptance is asserted."
       ]
     },
     {
