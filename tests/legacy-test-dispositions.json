@@ -61326,7 +61326,7 @@
     {
       "id": "toolkit-addresses-service-parity",
       "family": "toolkit",
-      "contract": "Core AddressesService preserves postcode lookup result order and count, formats each DPA result, shifts lines when earlier source fields are null or empty, and returns an empty list for a valid zero-result response (additive Core proof, not source parity).",
+      "contract": "Core AddressesService preserves postcode lookup result order and count, formats DPA results, shifts populated lines upward, and errors for a malformed array response. The valid empty results envelope returns an empty list.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
@@ -61400,9 +61400,12 @@
             },
             {
               "sourceScenario": "should return subscriber error when postcode service returns zero",
-              "coreIds": [],
-              "status": "unassessed",
-              "note": "The source mock is [] rather than an HTTP response envelope with results: []; the error callback does not specify valid zero-result behavior. The separate Core empty-result test is additive and is not a source parity mapping."
+              "sourceLine": 76,
+              "coreIds": [
+                "Address lookup migration contract reports a subscriber error for a malformed array lookup response"
+              ],
+              "status": "mapped",
+              "note": "The Toolkit mock supplies a bare array despite the title. Core's public service rejects the same malformed payload. The separate valid empty results envelope has its own Core contract."
             },
             {
               "sourceScenario": "should shift address lines above when there is no address line 1",
@@ -61462,13 +61465,17 @@
         {
           "lane": "editorUnit",
           "id": "Address lookup migration contract Address lookup additive contract returns an empty list for a valid zero-result response"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address lookup migration contract reports a subscriber error for a malformed array lookup response"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Source-level behavior is crosswalked case by case; the Core tests exercise a deterministic local service response and do not validate the live Toolkit endpoint. The source zero-result assertion is malformed, capitalization helper is broken, and literal fixture count 21 is not claimed. The current Core service test also exercises the Welsh response path, while the RD06 parser test remains supplementary.",
+      "rationale": "Source-level behavior is crosswalked case by case; the Core tests exercise a deterministic local service response and do not validate the live Toolkit endpoint. The source error case uses a malformed array; Core directly proves the same subscriber error. The capitalization helper is broken, and literal fixture count 21 is not claimed. The current Core service test also exercises the Welsh response path, while the RD06 parser test remains supplementary.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
         "tests/editor/address-service.spec.ts",
@@ -61482,8 +61489,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source zero-result case remains unassessed: its mock is an empty array rather than the service API envelope with a results property, so the error callback does not prove a valid zero-result contract.",
-        "The new well-formed {results: []} public-service test is additive Core evidence and is not mapped to that Toolkit source case.",
+        "The valid {results: []} public-service outcome is additive Core evidence. The mapped Toolkit error uses a bare array.",
         "Live postcode endpoint configuration and consuming-application wiring are not exercised.",
         "The source capitalization helper returns true unconditionally; no parity claim is based on it.",
         "The Core candidate uses three controlled records and does not prove the fixture-specific 21-result count."

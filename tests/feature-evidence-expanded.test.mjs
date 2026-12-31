@@ -8332,12 +8332,13 @@ test('Toolkit external query follow-up maps selected identity to a real Core rou
   assert.match(group?.rationale ?? '', /public-wrapper router harness/);
 });
 
-test('AddressesService valid empty-result contract is registered as additive Core evidence, not Toolkit parity', () => {
+test('AddressesService maps the malformed Toolkit response and registers valid empty results separately', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const required = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   const id = 'Address lookup migration contract Address lookup additive contract returns an empty list for a valid zero-result response';
+  const malformedId = 'Address lookup migration contract reports a subscriber error for a malformed array lookup response';
   const group = ledger.groups.find(item => item.id === 'toolkit-addresses-service-parity');
   const source = group?.legacy.find(item => item.path.endsWith('/services/addresses/addresses.service.spec.ts'));
   const sourceCase = source?.caseMappings.find(item => item.sourceScenario === 'should return subscriber error when postcode service returns zero');
@@ -8348,6 +8349,10 @@ test('AddressesService valid empty-result contract is registered as additive Cor
   assert.deepEqual(additive, [{ feature: 'Address lookup empty result behavior (additive Core contract)', contracts: { editorUnit: [id] } }]);
   assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === id));
   assert.equal(source?.runner, 'Karma/Jasmine at Toolkit master b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
-  assert.deepEqual([sourceCase?.status, sourceCase?.coreIds], ['unassessed', []]);
-  assert.match(sourceCase?.note ?? '', /not a source parity mapping/);
+  assert.equal(source?.sourceSpecSha256, 'fb7390b9b7db4f7b0bd482be791b52a7c78ab58958f00b423c7f9bc57823417d');
+  assert.deepEqual([sourceCase?.sourceLine, sourceCase?.status, sourceCase?.coreIds], [76, 'mapped', [malformedId]]);
+  assert.match(sourceCase?.note ?? '', /bare array/);
+  assert.ok(contracts.editorUnit.required.includes(malformedId) && required.includes(malformedId));
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === malformedId));
+  assert.ok(featureMap.features.some(item => item.contracts.editorUnit?.includes(malformedId)));
 });

@@ -3232,6 +3232,7 @@
   "Collection writer Toolkit source contracts creates the source-shaped child CaseField when adding a simple collection row",
   "Collection writer Toolkit source contracts scrolls a top-added row to its rendered ID with smooth behavior under Core’s documented row-ID convention",
   "Address lookup migration contract Address lookup additive contract returns an empty list for a valid zero-result response",
+  "Address lookup migration contract reports a subscriber error for a malformed array lookup response",
   "Rich text Word heading parity converts an empty bordered Word paragraph into a section divider",
   "DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error"
 ]

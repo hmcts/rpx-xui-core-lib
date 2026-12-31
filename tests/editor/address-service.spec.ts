@@ -96,6 +96,18 @@ describe('Address lookup migration contract', () => {
     expect(JSON.stringify(address)).not.toMatch(/null|undefined/);
   });
 
+  it('reports a subscriber error for a malformed array lookup response', async () => {
+    const http = { get: vi.fn().mockReturnValue(of([])) };
+    type Dependencies = ConstructorParameters<typeof PublicAddressesService>;
+    const config = { getPostcodeLookupUrl: () => '/lookup/${postcode}' };
+    const service = new PublicAddressesService(
+      http as unknown as Dependencies[0], config as unknown as Dependencies[1]
+    );
+
+    await expect(firstValueFrom(service.getAddressesForPostcode('LS1 1AA'))).rejects.toBeInstanceOf(Error);
+    expect(http.get).toHaveBeenCalledExactlyOnceWith('/lookup/LS1 1AA', undefined, false);
+  });
+
   it('Address lookup additive contract returns an empty list for a valid zero-result response', async () => {
     const http = { get: vi.fn().mockReturnValue(of({ results: [] })) };
     type Dependencies = ConstructorParameters<typeof PublicAddressesService>;
