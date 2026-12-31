@@ -77,9 +77,9 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   );
   const globVersion = reviewedToolingVersion('glob', manifest.resolutions['glob@npm:^7.1.3']);
   assert.equal(manifest.devDependencies.eslint, '10.17.0');
-  assert.equal(manifest.devDependencies['typescript-eslint'], '8.77.0');
-  assert.equal(require('typescript-eslint/package.json').version, '8.77.0');
-  assert.equal(typescriptEslint('@typescript-eslint/typescript-estree/package.json').version, '8.77.0');
+  assert.equal(manifest.devDependencies['typescript-eslint'], '8.79.0');
+  assert.equal(require('typescript-eslint/package.json').version, '8.79.0');
+  assert.equal(typescriptEslint('@typescript-eslint/typescript-estree/package.json').version, '8.79.0');
   assert.deepEqual(manifest.resolutions, {
     'prosemirror-history': '1.5.3',
     'prosemirror-model': '1.26.0',
@@ -91,7 +91,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     '@vitest/browser@npm:4.1.12/ws': '8.23.4',
     'eslint@npm:10.17.0/minimatch': minimatchVersion,
     '@eslint/config-array@npm:0.23.7/minimatch': minimatchVersion,
-    '@typescript-eslint/typescript-estree@npm:8.77.0/minimatch': minimatchVersion,
+    '@typescript-eslint/typescript-estree@npm:8.79.0/minimatch': minimatchVersion,
     'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.2',
     '@hmcts/media-viewer@npm:4.2.50-upgrade-angular-22.0': 'patch:@hmcts/media-viewer@npm%3A4.2.50-upgrade-angular-22.0#~/.yarn/patches/hmcts-media-viewer-4.2.50-angular22-pdf-worker.patch',
     '@istanbuljs/load-nyc-config@npm:1.1.0/js-yaml': 'npm:js-yaml@3.15.3',
@@ -131,7 +131,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   for (const parent of [angularBuild, cli]) assert.equal(parent('semver/package.json').version, '7.8.6');
   for (const parent of [eslint, configArray, estree]) assert.equal(parent('minimatch/package.json').version, minimatchVersion);
   const htmlParser = createRequire(require.resolve('node-html-parser'));
-  assert.equal(require('../node_modules/node-html-parser/package.json').version, '9.0.23');
+  assert.equal(require('../node_modules/node-html-parser/package.json').version, '9.1.0');
   assert.equal(require('../node_modules/domutils/package.json').version, '4.1.2');
   assert.equal(htmlParser('css-what/package.json').version, '8.1.0');
   const beasties = createRequire(angularBuild.resolve('beasties'));
