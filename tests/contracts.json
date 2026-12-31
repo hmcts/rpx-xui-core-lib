@@ -117,7 +117,7 @@
       "find-person snapshots an assigned-user array before a judicial response",
       "find-person forwards options and excludes only exact assigned judicial IDs",
       "find-person snapshots role, search term, current user and assigned array for each delayed response",
-      "find-person retains prior user ID if session details are absent",
+      "find-person grants the caseworker role exception only for the current request session",
       "find-person asynchronous mapping dispatches through public overrides",
       "find-person nested response restores outer context and retains public mutations",
       "find-person exception unwinds request context before a direct mapping call",
