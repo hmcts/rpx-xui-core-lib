@@ -93,7 +93,7 @@
           <div class="govuk-checkboxes__item">
             <input class="govuk-checkboxes__input" [id]="tableId + '-select-' + result.case_id"
               [attr.aria-label]="('Select case' | rpxTranslate) + ' ' + result.case_id" name="select-{{ result.case_id }}"
-              type="checkbox" (change)="changeSelection(result)" [checked]="isSelected(result)" [disabled]="!canBeShared(result)" (keyup)="onKeyUp($event, result)" />
+              type="checkbox" (change)="changeSelection(result)" [checked]="isSelected(result)" [disabled]="!canBeShared(result)" />
             <label class="govuk-label govuk-checkboxes__label" [for]="tableId + '-select-' + result.case_id">
             </label>
           </div>

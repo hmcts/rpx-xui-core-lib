@@ -318,15 +318,30 @@ describe('Search result table accessibility', () => {
   }, fullSuiteHeavyTestTimeoutMs);
 
   it('recognises the standardized space key in the legacy browser selection fallback', async () => {
-    const [fixture] = await createTables();
-    const component = fixture.componentInstance as SearchResultComponent;
+    let host!: ComponentFixture<ResultsHost>;
+    const [result] = await createTables({
+      pages: [{ page: 1, delegated: false, metadata: { totalPagesCount: 1, totalResultsCount: 2 } }],
+      captureFixture: fixture => { host = fixture; }
+    });
+    const component = result.componentInstance as SearchResultComponent;
     Object.defineProperty(component, 'browserService', {
       value: { isFirefox: () => true, isSafari: () => false, isIEOrEdge: () => false }
     });
+    const checkbox = page.elementLocator(result.nativeElement as HTMLElement).getByRole('checkbox', {
+      name: `Select case ${shareable}`, exact: true
+    });
+    const input = checkbox.element() as HTMLInputElement;
+    expect(component.consumerSortingEnabled).toBe(false);
+    expect(input.checked).toBe(false);
+    input.focus();
+    const initialSelectionEvents = host.componentInstance.selectionEvents.length;
+    await userEvent.keyboard('[Space]');
+
+    expect(host.componentInstance.selectionEvents.slice(initialSelectionEvents)).toEqual([[shareable]]);
+    expect(input.checked).toBe(true);
+
     const select = vi.spyOn(component, 'changeSelection');
-
     component.onKeyUp(new KeyboardEvent('keyup', { key: ' ' }), component.resultView.results[0]);
-
     expect(select).toHaveBeenCalledExactlyOnceWith(component.resultView.results[0]);
   });
 

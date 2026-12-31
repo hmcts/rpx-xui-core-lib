@@ -65,8 +65,10 @@ describe('Flag update dynamic display text', () => {
     const language = 'Klingon <img src=x onerror=alert(1)>';
     const fixture = await renderFlag({ name: 'Language interpreter', subTypeValue: language, status: CaseFlagStatus.ACTIVE });
     const title = fixture.nativeElement.querySelector('.govuk-label-wrapper label') as HTMLLabelElement;
+    const statusHeading = (fixture.nativeElement as HTMLElement).querySelector('fieldset > legend #update-flag-status-heading');
 
     expect(title.textContent).toContain(language);
+    expect(statusHeading?.textContent?.trim()).toBe(`Update flag "Language interpreter, ${language}" status`);
     expect(fixture.nativeElement.querySelector('img')).toBeNull();
     expect(translatedInputs.some(value => typeof value === 'string' && value.includes(language))).toBe(false);
     fixture.destroy();
@@ -140,8 +142,10 @@ describe('Flag update dynamic display text', () => {
     const description = 'Private support note <img src=x onerror=alert(1)>';
     const fixture = await renderFlag({ name: 'Other', otherDescription: description, status: CaseFlagStatus.ACTIVE });
     const title = fixture.nativeElement.querySelector('.govuk-label-wrapper label') as HTMLLabelElement;
+    const statusHeading = (fixture.nativeElement as HTMLElement).querySelector('fieldset > legend #update-flag-status-heading');
 
     expect(title.textContent).toContain(description);
+    expect(statusHeading?.textContent?.trim()).toBe(`Update flag "Other, ${description}" status`);
     expect(fixture.nativeElement.querySelector('img')).toBeNull();
     expect(translatedInputs.some(value => typeof value === 'string' && value.includes(description))).toBe(false);
     fixture.destroy();
