@@ -17,7 +17,7 @@
 }
 @if (filteredMessages?.length > 0) {
   <div class="govuk-width-container govuk-!-margin-top-6">
-    @for (message of filteredMessages; track message.index) {
+    @for (message of filteredMessages; track trackMessage(message)) {
       <xuilib-service-message [key]="message"
         [message_en]="message?.message_en | rpxTranslate"
         [message_cy]="message?.message_cy | rpxTranslate"
