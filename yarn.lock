@@ -1524,7 +1524,7 @@ __metadata:
     ngx-editor: "npm:19.1.1"
     ngx-markdown: "npm:22.1.1"
     ngx-pagination: "npm:6.0.3"
-    node-html-parser: "npm:9.0.23"
+    node-html-parser: "npm:9.1.0"
     odhin-reports-playwright: "file:.yarn/patches/odhin-reports-playwright-1.1.8-core.tgz"
     peggy: "npm:5.1.1"
     playwright: "npm:1.66.1"
@@ -8818,13 +8818,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"node-html-parser@npm:9.0.23":
-  version: 9.0.23
-  resolution: "node-html-parser@npm:9.0.23"
+"node-html-parser@npm:9.1.0":
+  version: 9.1.0
+  resolution: "node-html-parser@npm:9.1.0"
   dependencies:
     css-select: "npm:^7.0.0"
     entities: "npm:^8.0.0"
-  checksum: 10c0/0b1ba5d6e114c9ce2f4dd0f80a3fed94df1523a97251580b0e321e6e4ccc4e53f4d51955d92034fc5bfe02207800a0726b0b68aa22b022f2e9fc096d1c81c930
+  checksum: 10c0/e0a7852b5cdb9fb65f1a5fea7904b37b7aef4397373d5a3cc3b423752f696eb59ff80ca5acbf476753975a62acabd70129d1c0d343d91d4f6c784ddf105da6e2
   languageName: node
   linkType: hard
 
