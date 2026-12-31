@@ -49,10 +49,14 @@ describe('CommonLib service-message date-window parity', () => {
     const banners = () => Array.from(host.querySelectorAll('xuilib-service-message'));
     const headings = () => banners().map(banner => banner.querySelector('h2')?.textContent?.trim());
 
-    messages.next([
+    const sourceMessages: ServiceMessages[] = [
       { index: 1, roles: '^caseworker$', message_en: 'Caseworker notice', message_cy: '' },
       { index: 1, roles: '^manager$', message_en: 'Manager notice', message_cy: '' }
-    ]);
+    ];
+    const firstTrackKey = rendered.componentInstance.trackMessage(sourceMessages[0]);
+    expect(rendered.componentInstance.trackMessage(sourceMessages[0])).toBe(firstTrackKey);
+    expect(rendered.componentInstance.trackMessage(sourceMessages[1])).not.toBe(firstTrackKey);
+    messages.next(sourceMessages);
     await rendered.whenStable();
     rendered.detectChanges();
     expect(headings()).toEqual([]);
