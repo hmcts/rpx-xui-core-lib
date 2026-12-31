@@ -642,6 +642,17 @@ describe('CaseEdit navigation with real hidden-field purging', () => {
 });
 
 async function navigateWithReadonlyHiddenField(direction: NavigationDirection): Promise<void> {
+  const suppliedValues = [
+    new FormControl('server value'),
+    new FormGroup({ PersonMiddleName: new FormControl('John') }),
+    new FormArray([new FormGroup({ PersonMiddleName: new FormControl('John') })])
+  ];
+  for (const value of suppliedValues) {
+    await navigateWithReadonlyFieldValue(direction, value);
+  }
+}
+
+async function navigateWithReadonlyFieldValue(direction: NavigationDirection, retainedValue: AbstractControl): Promise<void> {
   const choice = caseField('Choice');
   const hiddenReadonly = caseField('HiddenReadonly');
   hiddenReadonly.display_context = 'READONLY';
@@ -653,8 +664,9 @@ async function navigateWithReadonlyHiddenField(direction: NavigationDirection): 
   const wizard = new Wizard(direction === 'next' ? [current, adjacent] : [adjacent, current]);
   const eventTrigger = Object.assign(new CaseEventTrigger(), { case_fields: fields, show_summary: true });
   const form = new FormGroup({ data: new FormGroup({
-    Choice: new FormControl('No'), HiddenReadonly: new FormControl('server value'), Visible: new FormControl('visible value')
+    Choice: new FormControl('No'), HiddenReadonly: retainedValue, Visible: new FormControl('visible value')
   }) });
+  const expectedValue: unknown = structuredClone(retainedValue.getRawValue());
   const route = {};
   const navigate = vi.fn().mockResolvedValue(true);
   const fieldsUtils = new FieldsUtils();
@@ -666,7 +678,8 @@ async function navigateWithReadonlyHiddenField(direction: NavigationDirection): 
 
   await component[direction]('current');
 
-  expect(form.getRawValue()).toEqual({ data: { Choice: 'No', HiddenReadonly: 'server value', Visible: 'visible value' } });
+  expect(form.controls.data.get('HiddenReadonly')).toBe(retainedValue);
+  expect(form.getRawValue()).toEqual({ data: { Choice: 'No', HiddenReadonly: expectedValue, Visible: 'visible value' } });
   expect(navigate).toHaveBeenCalledExactlyOnceWith(
     [direction === 'next' ? 'next' : 'previous'], { queryParams: { origin: 'worklist' }, relativeTo: route }
   );

@@ -1395,7 +1395,7 @@
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
       "revision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
       "upstreamSnapshot": {
-        "currentMaster": "b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+        "currentMaster": "befe384f55ac08123c3f81fe30cbdabc784fe0f0",
         "comparedWithRevision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
         "testPathCount": 368,
         "testPathManifestSha256": "a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f",
@@ -1411,7 +1411,7 @@
           "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/current-user.service.spec.ts"
         ],
         "inventoryMethod": "Git-tracked paths containing .spec. or .test., sorted bytewise and SHA-256 hashed as newline-joined paths with a trailing newline; active declarations count direct it/test declarations, not expanded parameterized executions.",
-        "reviewStatus": "Current source inventory includes Case List accessibility assertions and the Query CYA and Details fixture updates. Per-case reconciliation and consumer acceptance remain in progress."
+        "reviewStatus": "Current source inventory includes Case List accessibility assertions and the Query CYA and Details fixture updates. The latest Toolkit master changes only the audit baseline relative to the previous inventory. Per-case reconciliation and consumer acceptance remain in progress."
       },
       "testFiles": [
         {
@@ -27134,6 +27134,117 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The recorded Escape-named case invokes the handler directly. Consumer application, release and human acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-readonly-field-navigation",
+      "family": "toolkit",
+      "contract": "Next and Back preserve hidden READONLY scalar, group and array form controls when a field-level condition hides the field.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "caseInventory": {
+            "active": 63,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should navigate to next page when next is called and not clear hidden simple form field",
+            "should navigate to next page when next is called and not clear hidden complex form field",
+            "should navigate to next page when next is called and not clear hidden collection form field",
+            "should navigate to previous page when previous is called and not clear hidden simple form field",
+            "should navigate to previous page when previous is called and not clear hidden complex form field",
+            "should navigate to previous page when previous is called and not clear hidden collection form field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should navigate to next page when next is called and not clear hidden simple form field",
+              "sourceLine": 438,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a scalar Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            },
+            {
+              "sourceScenario": "should navigate to next page when next is called and not clear hidden complex form field",
+              "sourceLine": 461,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a group Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            },
+            {
+              "sourceScenario": "should navigate to next page when next is called and not clear hidden collection form field",
+              "sourceLine": 484,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a array Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            },
+            {
+              "sourceScenario": "should navigate to previous page when previous is called and not clear hidden simple form field",
+              "sourceLine": 555,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a scalar Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            },
+            {
+              "sourceScenario": "should navigate to previous page when previous is called and not clear hidden complex form field",
+              "sourceLine": 578,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a group Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            },
+            {
+              "sourceScenario": "should navigate to previous page when previous is called and not clear hidden collection form field",
+              "sourceLine": 601,
+              "status": "mapped",
+              "coreIds": [
+                "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+              ],
+              "note": "Toolkit uses READONLY Text field metadata with a array Angular form control. Core retains that control and its value when the field-level show condition is false, then verifies actual navigation."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The six source occurrences exercise the READONLY exception to field-level purging using three form control shapes in each direction. Core checks retained control identity and raw values in addition to the actual navigation call.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L438-L506",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L555-L623",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps field-level visibility for the six pinned form control shapes. The separate visible-page fixtures and consumer application acceptance remain open."
       ]
     },
     {

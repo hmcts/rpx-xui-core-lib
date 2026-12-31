@@ -1410,7 +1410,7 @@ test('source inventories record the latest fetched masters without overwriting t
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {
     common: ['6451c0abbc0bfc692dc95cd07c1e4b95877c3033', 124, 'ee8aee229f254a318fc78a8b35fb314973689a088f839917c02036c6faa3b2d7'],
-    toolkit: ['b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc', 368, 'a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f'],
+    toolkit: ['befe384f55ac08123c3f81fe30cbdabc784fe0f0', 368, 'a2a15076a99d43dae02c4fa7d1cb3288a77280e9569288b9207fb2daf61c4c8f'],
     translation: ['759c6264a9f39229ae442a2d6f45f21d3f69f6d7', 11, '03c7e3b6736e5015b626c0c2c163667736a9f14fa20d28d7de5af419ac47d6ac'],
     node: ['15e12928c0c838aa4d830427bdca53e918725e65', 17, 'e4c0b6f34ef4063e40fc734fe7510d6afb030098c2b0e5e99314dfe2f84e7c48']
   };
@@ -3389,7 +3389,7 @@ test('Toolkit current FlagWriter source scenarios reuse the six rendered Core co
   ];
   const expectedCoreTitles = expected.flatMap(item => item.mappings.map(([, , coreId]) => coreId));
 
-  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, revision);
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'befe384f55ac08123c3f81fe30cbdabc784fe0f0');
   for (const source of expected) {
     const record = ledger.sources.toolkit.testFiles.find(item => item.path === source.path);
     const evidence = group?.legacy.find(item => item.path === source.path);
@@ -3466,14 +3466,13 @@ test('Toolkit current case-flag writer maps the collection update and internal W
 
 test('Toolkit current update-flag source records the Welsh status-reason deselection divergence', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
-  const revision = 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc';
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts';
   const hash = '188dd8339c93751435fefffe56623f41758d2f26b3eaa28172c08f63b4cbd8f3';
   const source = ledger.groups.find(item => item.id === 'toolkit-case-flag-update')?.legacy.find(item => item.path === path);
   const currentRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const coreId = 'Case flag update contracts removes stale Welsh translation fields when translation is no longer requested';
 
-  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, revision);
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'befe384f55ac08123c3f81fe30cbdabc784fe0f0');
   assert.deepEqual([currentRecord?.disposition, currentRecord?.sourceSpecSha256, currentRecord?.caseInventory],
     ['partial', hash, { active: 41, skipped: 0 }]);
   assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
@@ -5616,6 +5615,24 @@ test('Toolkit CaseEdit refresh and confirmation map exact source assertions to r
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit CaseEdit maps all six field-level hidden READONLY control shapes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-readonly-field-navigation');
+  const source = group?.legacy[0];
+  const next = 'CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next';
+  const back = 'CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back';
+
+  assert.equal(source?.sourceSpecSha256, 'b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763');
+  assert.deepEqual(source?.caseMappings.map(row => [row.sourceLine, row.status, row.coreIds]), [
+    [438, 'mapped', [next]], [461, 'mapped', [next]], [484, 'mapped', [next]],
+    [555, 'mapped', [back]], [578, 'mapped', [back]], [601, 'mapped', [back]]
+  ]);
+  assert.deepEqual(source?.scenarios, source?.caseMappings.map(row => row.sourceScenario));
+  assert.ok(group?.core.every(item => item.lane === 'editorUnit' && inventory.editorUnit.required.includes(item.id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit CaseEdit direct-submit and cross-case task guards map to required Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
@@ -6882,7 +6899,7 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   ];
 
   assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
-  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'befe384f55ac08123c3f81fe30cbdabc784fe0f0');
   assert.equal(source?.disposition, 'partial');
   assert.equal(source?.sourceSpecSha256, '0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621');
   assert.deepEqual(source?.caseInventory, { active: 31, skipped: 0 });
@@ -7604,7 +7621,7 @@ test('Toolkit RichText writer maps all pinned source cases once across the exist
   assert.deepEqual([sourceFile?.sourceSpecSha256, sourceFile?.caseInventory, sourceFile?.disposition], [
     sourceHash, { active: 140, skipped: 0 }, 'mapped'
   ]);
-  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc');
+  assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'befe384f55ac08123c3f81fe30cbdabc784fe0f0');
   assert.equal(allMappings.length, 140);
   assert.equal(new Set(allMappings.map(({ mapping }) => mapping.sourceLine)).size, 140, 'source lines are unique across groups');
   assert.equal(new Set(allMappings.map(({ mapping }) => mapping.sourceScenario)).size, 140, 'source titles are unique across groups');
