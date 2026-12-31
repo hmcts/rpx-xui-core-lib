@@ -7284,6 +7284,7 @@
       "BannersService migrated HTTP contracts retains repeated jurisdiction ids and CCD media headers and unwraps the returned banners",
       "BannersService migrated HTTP contracts supports an empty jurisdiction selection and an empty banner result",
       "BannersService migrated HTTP contracts preserves transport failures for the caller rather than reporting a successful empty list",
+      "Case edit navigation and completion contract keeps an ordinary event page in place when there is no saved refresh",
       "Case edit navigation and completion contract restores the full saved event URL after a refresh and displays the redirect notice",
       "Case edit page migrated flow keeps the submit state set when the validated final-page transition starts event submission",
       "Case edit page additional coverage contracts serializes draft saves and updates the latest data after the first draft id is returned",

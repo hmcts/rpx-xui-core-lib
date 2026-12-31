@@ -7609,6 +7609,7 @@
           "Case edit previous-page state contracts only moves the wizard state when no active page number exists",
           "Case edit previous-page state contracts only moves the wizard state when an active page number exists",
           "Case edit task completion boundary contracts routes a final page to the submit screen when the summary is enabled",
+          "Case edit navigation and completion contract keeps an ordinary event page in place when there is no saved refresh",
           "Case edit navigation and completion contract restores the full saved event URL after a refresh and displays the redirect notice",
           "Case edit page migrated flow keeps the submit state set when the validated final-page transition starts event submission",
           "Case edit page additional coverage contracts serializes draft saves and updates the latest data after the first draft id is returned",

@@ -26985,6 +26985,7 @@
             "skipped": 0
           },
           "scenarios": [
+            "should check page is not refreshed",
             "should check page is refreshed",
             "should get callback_response_status as callback has failed",
             "should get callback_response_status",
@@ -26997,6 +26998,15 @@
             "closes modal on Escape key (direct call to handler)"
           ],
           "caseMappings": [
+            {
+              "sourceScenario": "should check page is not refreshed",
+              "sourceLine": 885,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract keeps an ordinary event page in place when there is no saved refresh"
+              ],
+              "note": "The ordinary route returns false with no stored event URL or refresh flag. Core also checks that it leaves the route, storage and refresh notice alone."
+            },
             {
               "sourceScenario": "should check page is refreshed",
               "sourceLine": 913,
@@ -27093,6 +27103,10 @@
       "core": [
         {
           "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract keeps an ordinary event page in place when there is no saved refresh"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case edit navigation and completion contract restores the full saved event URL after a refresh and displays the redirect notice"
         },
         {
@@ -27116,8 +27130,9 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Ten exact source assertions map to registered Core behavioral assertions, including modal and backdrop visibility and the OK dismissal. The source Escape-named case calls the handler directly.",
+      "rationale": "Eleven exact source assertions map to registered Core behavioral assertions, including normal entry, the refresh redirect, modal and backdrop visibility, and the OK dismissal. The source Escape-named case calls the handler directly.",
       "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L885",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L913",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1139-L1195",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1817-L1857",

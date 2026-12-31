@@ -188,6 +188,25 @@ describe('Case edit navigation and completion contract', () => {
     expect(component.getStatus({ callback_response_status: 'CALLBACK_ERROR', delete_draft_response_status: 'Deleted' })).toBe('CALLBACK_ERROR');
   });
 
+  it('keeps an ordinary event page in place when there is no saved refresh', () => {
+    const navigate = vi.fn();
+    const navigateByUrl = vi.fn();
+    const removeItem = vi.fn();
+    const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+      isPageRefreshed: false,
+      initialUrl: null,
+      isRefreshModalVisible: false,
+      router: { url: '/cases/CASE-8/event/edit/description', navigate, navigateByUrl },
+      sessionStorageService: { removeItem }
+    }) as CaseEditComponent;
+
+    expect(component.checkPageRefresh()).toBe(false);
+    expect(component.isRefreshModalVisible).toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(navigateByUrl).not.toHaveBeenCalled();
+    expect(removeItem).not.toHaveBeenCalled();
+  });
+
   it('restores the full saved event URL after a refresh and displays the redirect notice', () => {
     const removeItem = vi.fn();
     const navigate = vi.fn();
