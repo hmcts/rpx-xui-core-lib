@@ -5,7 +5,7 @@ import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
-import { TaskService, type TaskNameModel } from '@hmcts/rpx-xui-core-lib/ui/task-data';
+import { TaskService, type TaskNameModel, type WorkType } from '@hmcts/rpx-xui-core-lib/ui/task-data';
 import { SearchWorkTypeModule } from '@hmcts/rpx-xui-core-lib/ui/search-work-type';
 
 @Component({
@@ -18,13 +18,16 @@ import { SearchWorkTypeModule } from '@hmcts/rpx-xui-core-lib/ui/search-work-typ
     <output data-testid="task-names-state">{{ taskNamesState }}</output>
     <output data-testid="task-names-error-status">{{ taskNamesErrorStatus }}</output>
     <output data-testid="task-names">{{ taskNames }}</output>
-    <exui-search-work-type [form]="workForm" [field]="workField" [singleMode]="true"></exui-search-work-type>
+    <exui-search-work-type [form]="workForm" [field]="workField" [singleMode]="true"
+      (workTypeSelected)="selectedWorkType = $event"></exui-search-work-type>
+    <output data-testid="direct-work-type-selection">{{ selectedWorkType | json }}</output>
   </main>`,
 })
 class CommonTaskContractsGallery {
   taskNamesState = 'idle';
   taskNamesErrorStatus = '';
   taskNames = '';
+  selectedWorkType: WorkType | undefined;
   readonly workForm = new FormGroup({ workTypes: new FormArray([]) });
   readonly workField = { name: 'workTypes', options: [], minSelected: 0, maxSelected: 2, type: 'find-work-type' as const };
 
