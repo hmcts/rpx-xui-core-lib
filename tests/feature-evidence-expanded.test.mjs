@@ -1305,20 +1305,20 @@ test('CommonLib current-source overlay records verified wave-five and template-d
   assert.equal(addressGroup.consumerAcceptance, 'pending');
 });
 
-test('CommonLib 503 address source keeps the Core CaseField UI difference explicit', () => {
+test('CommonLib 503 address source maps the service failure and rendered retry alert', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'common-address-postcode-503-transport');
   const source = group?.legacy.find(item => item.path === 'e2e/src/remaining-coverage.spec.ts');
   const browserId = 'CaseField address lookup routes a postcode 503 through the Core service and renders the no-address option with a null model';
   assert.equal(source?.sourceSpecSha256, 'd8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369');
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status]), [
-    ['address service exposes a controlled 5xx failure', 36, 'partial-subscenario']
+    ['address service exposes a controlled 5xx failure', 36, 'mapped']
   ]);
   assert.deepEqual(source?.caseMappings[0]?.coreIds, [
     'CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller',
     browserId
   ]);
-  assert.match(source?.caseMappings[0]?.note ?? '', /no-address option.*explicit error state/i);
+  assert.match(source?.caseMappings[0]?.note ?? '', /503 response.*retry alert.*no-address option.*null model/i);
   assert.ok(group?.core.some(item => item.lane === 'editorUnit'
     && item.id === 'CommonLib AddressService postcode transport preserves the 503 response for a postcode lookup caller'));
   assert.ok(group?.core.some(item => item.lane === 'browser' && item.id.title === browserId

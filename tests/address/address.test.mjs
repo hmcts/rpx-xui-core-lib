@@ -70,10 +70,29 @@ test('address service returns an empty list without a request for an empty postc
   assert.deepEqual(await firstValueFrom(createService(http).getAddressesForPostcode('')), []);
 });
 
-test('address service propagates postcode lookup failures', async () => {
+test('address service propagates postcode lookup failures', async context => {
   const failure = new Error('postcode lookup failed');
   const service = createService({ get: () => throwError(() => failure) });
   await assert.rejects(firstValueFrom(service.getAddressesForPostcode('SW1A2AA')), failure);
+
+  const log = context.mock.method(console, 'error', () => {});
+  let available = false;
+  const component = new WriteAddressFieldComponent(createService({
+    get: () => available ? of({ results: [] }) : throwError(() => ({ status: 503, url: '/external/addresses?postcode=SW1A2AA' })),
+  }));
+  component.formGroup = new FormGroup({ address: new FormControl({}) });
+  component.ngOnInit();
+  component.addressFormGroup.get('postcode').setValue('SW1A 2AA');
+  component.findAddress();
+  assert.equal(component.lookupFailed, true);
+  assert.equal(component.addressSelectable, false);
+  assert.deepEqual(log.mock.calls[0].arguments, ['An error occurred retrieving addresses for postcode.']);
+
+  available = true;
+  component.findAddress();
+  assert.equal(component.lookupFailed, false);
+  assert.equal(component.addressOptions[0].description, 'No address found');
+  component.ngOnDestroy();
 });
 
 test('address service drops results without a DPA record and handles a missing result list', async () => {
@@ -153,6 +172,18 @@ test('address component ignores a stale postcode response after a newer lookup s
   requests[1].response.next([Object.assign(new AddressModel(), { addressLine1: 'New postcode' })]);
   requests[0].response.next([Object.assign(new AddressModel(), { addressLine1: 'Old postcode' })]);
   assert.equal(component.addressOptions[1].value.addressLine1, 'New postcode');
+  component.findAddress();
+  component.addressFormGroup.get('postcode').setValue('SW1A3AA');
+  assert.equal(requests[2].response.observed, false);
+  requests[2].response.error({ status: 503 });
+  assert.equal(component.lookupFailed, false);
+  assert.equal(component.addressOptions, undefined);
+  component.findAddress();
+  component.blankAddress();
+  assert.equal(requests[3].response.observed, false);
+  requests[3].response.error({ status: 503 });
+  assert.equal(component.lookupFailed, false);
+  assert.equal(component.addressOptions, undefined);
   component.ngOnDestroy();
 });
 

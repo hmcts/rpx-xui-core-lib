@@ -11,6 +11,9 @@
         @if (missingPostcode || postcodeErrorPresent(true)) {
           <p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span>{{ postcodeErrorMessage }}</p>
         }
+        @if (lookupFailed) {
+          <p class="govuk-error-message" role="alert">We could not look up the address. Try again or enter the address manually.</p>
+        }
         <div class="govuk-body">
           <input type="text" [class.govuk-input--error]="missingPostcode" id="postcodeInput" name="postcode" class="govuk-input govuk-!-width-one-third postcodeinput inline-block" formControlName="postcode">
           <button type="button" class="govuk-button find-address" (click)="findAddress()">Find address</button>

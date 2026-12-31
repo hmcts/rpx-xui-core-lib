@@ -20,6 +20,7 @@ import { AddressOption } from './address-option.model';
 export class WriteAddressFieldComponent extends AbstractFieldWriteComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private readonly logger = new StructuredLoggerService();
   private readonly subscriptions = new Subscription();
+  private lookup?: Subscription;
 
   @ViewChild('writeComplexFieldComponent', { static: false })
   public writeComplexFieldComponent: WriteComplexFieldComponent;
@@ -43,6 +44,7 @@ export class WriteAddressFieldComponent extends AbstractFieldWriteComponent impl
   public missingPostcode = false;
   public noAddressSelected = false;
   public loadingAddresses = false;
+  public lookupFailed = false;
 
   // Keep the Toolkit constructor dependency for Angular injection and existing callers.
   constructor(addressesService: AddressesService, _isCompoundPipe: IsCompoundPipe,
@@ -55,6 +57,7 @@ export class WriteAddressFieldComponent extends AbstractFieldWriteComponent impl
     if (!this.isComplexWithHiddenFields()) {
       this.postcode = new FormControl('', [Validators.required]);
       this.addressFormGroup.addControl('postcode', this.postcode);
+      this.subscriptions.add(this.postcode.valueChanges.subscribe(() => this.clearLookup()));
       this.addressList = new FormControl('');
       this.addressFormGroup.addControl('address', this.addressList);
     }
@@ -73,7 +76,17 @@ export class WriteAddressFieldComponent extends AbstractFieldWriteComponent impl
     this.subscriptions.unsubscribe();
   }
 
+  private clearLookup(): void {
+    this.lookup?.unsubscribe();
+    this.lookupFailed = false;
+    this.loadingAddresses = false;
+    this.addressOptions = undefined;
+    this.noAddressSelected = false;
+  }
+
   public findAddress() {
+    this.lookup?.unsubscribe();
+    this.lookupFailed = false;
     this.noAddressSelected = false;
     if (!this.postcode.value) {
       this.errorMessage = WriteAddressFieldComponent.REQUIRED_ERROR_MESSAGE;
@@ -87,18 +100,22 @@ export class WriteAddressFieldComponent extends AbstractFieldWriteComponent impl
       const postcode = this.postcode.value;
       this.caseField.value = null;
       this.addressOptions = [];
-      this.subscriptions.add(this.addressesService.getAddressesForPostcode(postcode.replace(/\s/g, '').toUpperCase()).subscribe(
+      this.lookup = this.addressesService.getAddressesForPostcode(postcode.replace(/\s/g, '').toUpperCase()).subscribe(
         (result) => {
           this.loadingAddresses = false;
+          this.changeDetectorRef?.markForCheck();
           result.forEach(
             (address) => {
               this.addressOptions.push(new AddressOption(address, null));
             }
           );
-        }, (error) => {
+        }, () => {
+          this.lookupFailed = true;
           this.loadingAddresses = false;
-          this.logger.error('An error occurred retrieving addresses for postcode.', { error });
-        }));
+          this.changeDetectorRef?.markForCheck();
+          this.logger.error('An error occurred retrieving addresses for postcode.');
+        });
+      this.subscriptions.add(this.lookup);
       this.addressList.setValue(undefined);
       this.refocusElement();
     }
@@ -111,6 +128,7 @@ export class WriteAddressFieldComponent extends AbstractFieldWriteComponent impl
   }
 
   public blankAddress() {
+    this.clearLookup();
     this.caseField.value = new AddressModel();
     this.setFormValue();
     this.missingPostcode = false;

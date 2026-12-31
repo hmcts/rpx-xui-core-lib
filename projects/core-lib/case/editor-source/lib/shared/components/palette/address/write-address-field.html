@@ -10,6 +10,7 @@
         <span class="form-label">{{'Enter a UK postcode' | rpxTranslate}}</span>
       </label>
       <span class="error-message" *ngIf="missingPostcode">{{errorMessage | rpxTranslate}}</span>
+      <p class="govuk-error-message" role="alert" *ngIf="lookupFailed">{{'We could not look up the address. Try again or enter the address manually.' | rpxTranslate}}</p>
       <input type="text" [ngClass]="{'govuk-input--error': missingPostcode}"
       [id]="createElementId('postcodeInput')" name="postcode" class="form-control postcodeinput inline-block" [formControl]="postcode">
       <button type="button" class="button button-30" (click)="findAddress()" [disabled]="loadingAddresses">
