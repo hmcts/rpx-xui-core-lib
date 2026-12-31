@@ -8458,16 +8458,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^11.0.1":
-  version: 11.0.31
-  resolution: "minimatch@npm:11.0.31"
-  dependencies:
-    "@isaacs/nonrecursive-glob-match": "npm:^1.1.14"
-    brace-expansion: "npm:^5.1.6"
-  checksum: 10c0/9117250396cee1f71bb6e191f76193fe0ed802e955913ca6dfe0f4dc7b0858a340f729abb34ca235043edb805e59126a120830d60d3cbbd5a9dfa7ed34dc4a34
-  languageName: node
-  linkType: hard
-
 "minimatch@npm:^5.1.0":
   version: 5.1.9
   resolution: "minimatch@npm:5.1.9"
