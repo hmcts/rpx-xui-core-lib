@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import moment from 'moment';
-import { Subscription } from 'rxjs';
+import { finalize, Subscription, take, takeUntil } from 'rxjs';
 import { CaseView, ErrorMessage, Journey } from '../../../../../domain';
 import { LovRefDataModel } from '../../../../../services/common-data-service/common-data-service';
 import { CasesService } from '../../../../case-editor/services/cases.service';
@@ -231,9 +231,14 @@ export class LinkCasesComponent extends AbstractJourneyComponent implements OnIn
     const caseNumberData = this.linkCaseForm.value.caseNumber.replace(/[- ]/g, '').trim();
     this.requests.add(this.casesService
       .getCaseViewV2(caseNumberData)
+      .pipe(
+        // The response only belongs to the reference and reasons submitted together.
+        takeUntil(this.linkCaseForm.valueChanges),
+        take(1),
+        finalize(() => { this.isLookingUpCase = false; })
+      )
       .subscribe(
         (caseView: CaseView) => {
-          this.isLookingUpCase = false;
           this.linkedCasesService.caseDetails = caseView;
           const caseLink: CaseLink = {
             caseReference: caseView.case_id,
@@ -259,7 +264,6 @@ export class LinkCasesComponent extends AbstractJourneyComponent implements OnIn
           this.emitLinkedCasesState(false);
         },
         () => {
-          this.isLookingUpCase = false;
           this.caseNumberError = LinkedCasesErrorMessages.CaseCheckAgainError;
           this.errorMessages.push({
             title: 'dummy-case-number',

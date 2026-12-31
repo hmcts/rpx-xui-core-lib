@@ -7,6 +7,7 @@ import { CurrentUserService } from '@hmcts/rpx-xui-core-lib/case/current-user';
 import { AbstractAppConfig } from '../../../../app.config';
 import { Task, TaskEventCompletionInfo } from '../../../domain/work-allocation/Task';
 import { isTaskAssignedToUser } from '../models/is-task-assigned-to-user';
+import { readEventLanguage } from '../models/read-event-language';
 import { TaskPayload } from '../../../domain/work-allocation/TaskPayload';
 import { ReadCookieService, SessionStorageService } from '../../../services';
 import { CaseEditComponent, CaseNotifier, WorkAllocationService } from '../../case-editor';
@@ -50,8 +51,7 @@ export class EventStartGuard implements CanActivate {
       ) : of(true);
 
     const userId = CurrentUserService.readUserId(this.sessionStorageService);
-    const languageCookie = this.cookieService.getCookie('exui-preferred-language');
-    const currentLanguage = !!languageCookie && languageCookie !== '' ? languageCookie : 'en';
+    const currentLanguage = readEventLanguage(this.cookieService);
     const preClientContext = this.sessionStorageService.getItem(CaseEditComponent.CLIENT_CONTEXT);
     if (!preClientContext) {
       // creates client context for language if not already existing
@@ -164,7 +164,7 @@ export class EventStartGuard implements CanActivate {
       taskId: task.id,
       createdTimestamp: Date.now()
     };
-    const currentLanguage = this.cookieService.getCookie('exui-preferred-language') || 'en';
+    const currentLanguage = readEventLanguage(this.cookieService);
     const storeClientContext = {
       client_context: {
         user_task: {

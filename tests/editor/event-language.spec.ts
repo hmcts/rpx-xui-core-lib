@@ -23,17 +23,26 @@ describe('Event language cookie and task context', () => {
     expect(new ReadCookieService({ cookie: '' }).getCookie('exui-preferred-language')).toBe('');
   });
 
-  it('keeps the raw value after the first equals sign and matches the exact cookie name', () => {
+  it('keeps the raw value after the first equals sign and matches the exact cookie name', async () => {
     const cookie = new ReadCookieService({ cookie: 'preference-old=cy; preference=value=a==;other=x' });
     expect(cookie.getCookie('preference')).toBe('value=a==');
     expect(cookie.getCookie('other')).toBe('x');
+
+    const key = 'exui-preferred-language';
+    await assertTaskLanguage(key + '=cy=invalid', 'en');
+    await assertTaskLanguage(key + '=fr; ' + key + '=cy', 'en');
+    await assertTaskLanguage(key + '=cy; ' + key + '=en', 'cy');
+    await assertTaskLanguage(key + '= cy ', 'cy');
   });
 
   it.each([
     { label: 'an absent preference', cookie: 'other=cy', language: 'en' },
     { label: 'an empty preference', cookie: 'exui-preferred-language=', language: 'en' },
     { label: 'an explicit Welsh preference', cookie: 'exui-preferred-language=cy', language: 'cy' },
-  ])('retains the assigned task and language in both event-start paths with $label', async ({ cookie, language }) => {
+  ])('retains the assigned task and language in both event-start paths with $label', ({ cookie, language }) =>
+    assertTaskLanguage(cookie, language));
+
+  async function assertTaskLanguage(cookie: string, language: string) {
     const cookies = new ReadCookieService({ cookie });
     const guardStorage = storage();
     const fsmStorage = storage();
@@ -44,7 +53,9 @@ describe('Event language cookie and task context', () => {
       router, guardStorage, config, cookies, { caseView: of(caseDetails) },
     ] as unknown as ConstructorParameters<typeof EventStartGuard>);
     const route = { params: { cid: '101', eid: 'edit' }, queryParams: { tid: task.id } };
-    await expect(firstValueFrom(guard.canActivate(route as unknown as ActivatedRouteSnapshot))).resolves.toBe(true);
+    const activation = guard.canActivate(route as unknown as ActivatedRouteSnapshot);
+    expect(JSON.parse(guardStorage.getItem('clientContext')).client_context.user_language).toEqual({ language });
+    await expect(firstValueFrom(activation)).resolves.toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
 
     const fsm = new EventStartStateMachineService(config as unknown as ConstructorParameters<typeof EventStartStateMachineService>[0]);
@@ -67,5 +78,5 @@ describe('Event language cookie and task context', () => {
         caseId: '101', eventId: 'edit', userId: 'user', taskId: task.id, createdTimestamp: expect.any(Number),
       });
     }
-  });
+  }
 });

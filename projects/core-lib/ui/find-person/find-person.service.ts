@@ -19,7 +19,6 @@ import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-s
 })
 export class FindAPersonService {
   public static caseworkersKey: string = 'caseworkers';
-  // userId set as empty string as there is no exists check and was type warning
   public userId: string = '';
   public assignedUser: string | string[] = [];
   private readonly requestContexts: { assignedUser: string | string[]; userId: string }[] = [];
@@ -27,12 +26,20 @@ export class FindAPersonService {
   constructor(private readonly http: HttpClient, private readonly sessionStorageService: SessionStorageService) {
   }
 
-  public find(searchOptions: SearchOptions): Observable<Person[]> {
-    const userInfoStr = this.sessionStorageService.getItem('userDetails');
-    if (userInfoStr && !searchOptions.userIncluded) {
-      const userInfo = JSON.parse(userInfoStr);
-      this.userId = userInfo.id ? userInfo.id : userInfo.uid;
+  private sessionUserId(): string {
+    try {
+      const stored = this.sessionStorageService.getItem('userDetails');
+      const user = stored ? JSON.parse(stored) as { id?: unknown; uid?: unknown } : null;
+      const id = user?.id ?? user?.uid;
+      return typeof id === 'string' && id.trim() ? id : '';
+    } catch {
+      // Unreadable session details must not prevent search or preserve a prior identity.
+      return '';
     }
+  }
+
+  public find(searchOptions: SearchOptions): Observable<Person[]> {
+    this.userId = searchOptions.userIncluded ? '' : this.sessionUserId();
     this.assignedUser = searchOptions.assignedUser ? searchOptions.assignedUser : [];
     let assignedUserToCompare = Array.isArray(this.assignedUser) ? [...this.assignedUser] : this.assignedUser;
     if (typeof(this.assignedUser) === 'string') {
@@ -44,14 +51,11 @@ export class FindAPersonService {
   }
 
   public findCaseworkers(searchOptions: SearchOptions): Observable<Person[]> {
-    const userInfoStr = this.sessionStorageService.getItem('userDetails');
-    if (userInfoStr) {
-      const userInfo = JSON.parse(userInfoStr);
-      this.userId = userInfo.id ? userInfo.id : userInfo.uid;
-    }
+    // A previous session must never grant the current-user role exception.
+    const requestUserId = this.sessionUserId();
+    this.userId = requestUserId;
     this.assignedUser = searchOptions.assignedUser ? searchOptions.assignedUser : [];
     const fullServices = searchOptions.services;
-    const requestUserId = this.userId;
     const assignedUser = Array.isArray(this.assignedUser) ? [...this.assignedUser] : this.assignedUser;
     const requestOptions = { ...searchOptions };
     return this.http.post<Caseworker[]>('/workallocation/caseworker/getUsersByServiceName', { services: fullServices, term: searchOptions.searchTerm }).pipe(
@@ -80,7 +84,8 @@ export class FindAPersonService {
         domain: getPersonRole(caseworker.roleCategories)
         // knownAs can be added if required
       };
-      if (caseworker.roleCategories.includes(roleCategory) || roleCategory === RoleCategory.ALL || caseworker.idamId === userId) {
+      const isCurrentUser = Boolean(userId) && caseworker.idamId === userId;
+      if (caseworker.roleCategories.includes(roleCategory) || roleCategory === RoleCategory.ALL || isCurrentUser) {
         people.push(thisPerson);
       }
     });

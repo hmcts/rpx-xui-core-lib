@@ -253,6 +253,23 @@ test('find-person forwards options and excludes only exact assigned judicial IDs
     assert.deepEqual(result, expected);
   }
 
+  let session = JSON.stringify({ id: 'a' });
+  const judicial = new FindAPersonService(asHttp({ post: () => of(judges) }), storage(() => session));
+  const lookup = () => {
+    let ids;
+    judicial.findByPersonRole('ale', PersonRole.JUDICIAL, [], 'SYNTHETIC', false, '124')
+      .subscribe(matches => ids = matches.map(person => person.id));
+    assert.deepEqual(ids, ['12', '125']);
+  };
+  lookup();
+  assert.equal(judicial.userId, 'a');
+  session = '{';
+  lookup();
+  assert.equal(judicial.userId, '');
+  session = JSON.stringify({ uid: 'b' });
+  lookup();
+  assert.equal(judicial.userId, 'b');
+
   const { service, calls } = fixture();
   const allDomainOptions = {
     searchTerm: 'Alex',
@@ -283,10 +300,41 @@ test('find-person snapshots role, search term, current user and assigned array f
   assert.equal(service.userId, 'b');
 });
 
-test('find-person retains prior user ID if session details are absent', () => {
-  const { service, calls } = fixture(); service.userId = 'a'; let result;
-  service.findCaseworkers({ ...options([]), userRole: PersonRole.ADMIN }).subscribe(value => result = value.map(person => person.id));
-  calls[0].response.next(people); assert.deepEqual(result, ['a']);
+test('find-person grants the caseworker role exception only for the current request session', () => {
+  let session = JSON.stringify({ id: 'a' });
+  const workers = [
+    people[0],
+    { ...people[1], firstName: 'Alex' },
+    { ...people[0], idamId: 'admin', roleCategories: [RoleCategory.ADMIN] },
+    { ...people[0], idamId: '' },
+  ];
+  const service = new FindAPersonService(asHttp({ post: () => of(workers) }), storage(() => session));
+  const results = [];
+  const search = () => service.findByPersonRole('ale', PersonRole.ADMIN, [], 'SYNTHETIC')
+    .subscribe(matches => results.push(matches.map(person => person.id)));
+
+  search();
+  session = null;
+  search();
+  assert.deepEqual(results, [['a', 'admin'], ['admin']]);
+  assert.equal(service.userId, '');
+
+  session = JSON.stringify({ uid: 'a' });
+  search();
+  session = JSON.stringify({ id: 'b', uid: 'a' });
+  search();
+  assert.deepEqual(results.slice(2), [['a', 'admin'], ['b', 'admin']]);
+  assert.equal(service.userId, 'b');
+
+  for (session of ['{', 'null', '{"id":"  "}', '{"id":42}', '{"uid":false}']) {
+    search();
+    assert.deepEqual(results.at(-1), ['admin']);
+    assert.equal(service.userId, '');
+  }
+  session = JSON.stringify({ id: 'b' });
+  search();
+  assert.deepEqual(results.at(-1), ['b', 'admin']);
+  assert.equal(service.userId, 'b');
 });
 
 test('find-person asynchronous mapping dispatches through public overrides', () => {

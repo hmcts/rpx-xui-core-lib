@@ -235,15 +235,33 @@ describe('Linked case reasons migration contract', () => {
   it('does not add the same proposed case twice when Propose is activated while lookup is pending', () => {
     const lookup = new Subject<typeof caseView>();
     const { component, service, casesService, caseView } = createLinkCases();
-    casesService.getCaseViewV2.mockReturnValue(lookup as never);
+    const retry = new Subject<typeof caseView>();
+    casesService.getCaseViewV2.mockReturnValueOnce(lookup as never).mockReturnValueOnce(retry as never);
     component.linkCaseForm.controls.caseNumber.setValue('1234567812345678');
 
     component.submitCaseInfo();
     component.submitCaseInfo();
 
     expect(casesService.getCaseViewV2).toHaveBeenCalledOnce();
+    const editedReference = '2222333344445555';
+    component.linkCaseForm.controls.caseNumber.setValue(editedReference);
+    expect(component.isLookingUpCase).toBe(false);
+    component.submitCaseInfo();
+    component.submitCaseInfo();
+    expect(casesService.getCaseViewV2).toHaveBeenCalledTimes(2);
+    expect(casesService.getCaseViewV2).toHaveBeenLastCalledWith(editedReference);
+    expect(component.isLookingUpCase).toBe(true);
+
     lookup.next(caseView);
     lookup.complete();
+    expect(component.selectedCases).toEqual([]);
+    expect(service.caseFieldValue).toEqual([]);
+    expect(component.linkCaseForm.controls.caseNumber.value).toBe(editedReference);
+    expect(component.isLookingUpCase).toBe(true);
+
+    retry.next({ ...caseView, case_id: editedReference });
+    expect(component.isLookingUpCase).toBe(false);
+    expect(service.caseFieldValue[0]).toMatchObject({ value: { CaseReference: editedReference } });
     expect(component.selectedCases).toHaveLength(1);
     expect(service.caseFieldValue).toHaveLength(1);
   });

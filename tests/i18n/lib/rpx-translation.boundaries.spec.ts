@@ -74,6 +74,27 @@ describe('translation boundary validation', () => {
     persisted.language = 'cy';
     expect(document.cookie).toContain('exui-preferred-language=cy');
     persisted.ngOnDestroy();
+
+    const key = 'exui-preferred-language';
+    const cookie = vi.spyOn(document, 'cookie', 'get');
+    try {
+      for (const [raw, expected] of [
+        [key + '=cy=invalid', 'en'],
+        [key + '=fr; ' + key + '=cy', 'en'],
+        [key + '=cy; ' + key + '=en', 'cy'],
+        [key + '= cy ', 'cy'],
+      ]) {
+        cookie.mockReturnValue(raw);
+        const restored = new RpxTranslationService(config, TestBed.inject(HttpClient));
+        try {
+          expect(restored.language).toBe(expected);
+        } finally {
+          restored.ngOnDestroy();
+        }
+      }
+    } finally {
+      cookie.mockRestore();
+    }
   });
 
   it('falls back for malformed response values without caching them and retains valid siblings', async () => {

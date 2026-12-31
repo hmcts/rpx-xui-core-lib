@@ -2120,7 +2120,7 @@
         "unit": [
           "selection during pending debounce cancels search and emits only the selected person",
           "selection during an active lookup closes options and cancels its response",
-          "find-person retains prior user ID if session details are absent",
+          "find-person grants the caseworker role exception only for the current request session",
           "find-person shared parent group uses one control with duplicate subscriptions"
         ],
         "browser": [
@@ -6249,6 +6249,9 @@
           "Workbasket Filters component contracts retains active controls when the region is unchanged or the form has no region control",
           "Workbasket Filters component contracts keeps an existing alert when the renderer applies filters",
           "Workbasket Filters component contracts does not restore or retain workbasket criteria owned by another user",
+          "Workbasket Filters component contracts rejects a whitespace-only owner even when the stored hash matches it",
+          "Workbasket Filters component contracts rejects malformed saved criteria for the current owner without discarding a valid query",
+          "Workbasket Filters component contracts clears mounted criteria when the session owner changes without overwriting the new owner",
           "Workbasket Filters component contracts discards unowned legacy values and skips persistence when the owner is unknown",
           "WorkbasketInputFilterService Toolkit parity requests the selected case type using the legacy URL and media type",
           "WorkbasketInputFilterService Toolkit parity maps response labels and optional display context onto the field values",

@@ -344,7 +344,11 @@ export class RpxTranslationService implements OnDestroy {
   }
 
   private getPersistedLanguage(): RpxLanguage | undefined {
-    const value = document.cookie.split(';').find((cookie) => cookie.trim().startsWith(this.languageKey + '='))?.split('=')[1].trim();
+    const prefix = this.languageKey + '=';
+    const value = document.cookie.split(';')
+      .map(cookie => cookie.trimStart())
+      .find(cookie => cookie.startsWith(prefix))
+      ?.slice(prefix.length).trim();
     return value === 'en' || value === 'cy' ? value : undefined;
   }
 }
