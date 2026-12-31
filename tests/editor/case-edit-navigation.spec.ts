@@ -375,7 +375,12 @@ describe('Case edit navigation and completion contract', () => {
 });
 
 describe('Case edit task completion delivery contract', () => {
-  function submitEvent(task: { id: string; case_id: string } | null, completeTask: boolean, assignNeeded: string) {
+  function submitEvent(
+    task: { id: string; case_id: string } | null,
+    completeTask: boolean,
+    assignNeeded: string,
+    isCaseFlagSubmission = false
+  ) {
     const taskContext = task ? { client_context: { user_task: { task_data: task, complete_task: completeTask } } } : null;
     const sessionStorageService = {
       getItem: vi.fn((key: string) => key === CaseEditComponent.CLIENT_CONTEXT
@@ -390,9 +395,17 @@ describe('Case edit task completion delivery contract', () => {
     };
     const caseDetails = { case_id: 'case-1' };
     const eventTrigger = { name: 'Edit' };
-    const response = { id: 'case-1', jurisdiction: 'J', case_type: 'T', callback_response_status: 'CALLBACK_COMPLETED' };
+    const response = {
+      id: 'case-1',
+      jurisdiction: 'J',
+      case_type: 'T',
+      callback_response_status: 'CALLBACK_COMPLETED',
+      after_submit_callback_response: isCaseFlagSubmission ? { confirmation_header: 'Flag saved' } : undefined
+    };
     const submitted = vi.fn();
     const abstractConfig = { logMessage: vi.fn() };
+    const confirm = vi.fn().mockResolvedValue(true);
+    const caseFlagStateService = { resetInitialCaseFlags: vi.fn() };
     const component = Object.assign(Object.create(CaseEditComponent.prototype), {
       sessionStorageService,
       workAllocationService,
@@ -403,14 +416,16 @@ describe('Case edit task completion delivery contract', () => {
       generateCaseEventData: vi.fn(() => ({ data: {}, event: { id: 'edit' } })),
       caseNotifier: { removeCachedCase: vi.fn() },
       submitted: { emit: submitted },
-      isCaseFlagSubmission: false
+      isCaseFlagSubmission,
+      caseFlagStateService,
+      confirm
     }) as CaseEditComponent;
     const form = new FormGroup({ event: new FormGroup({ id: new FormControl('edit') }) });
     const submit = vi.fn(() => of(response));
 
     component.onEventCanBeCompleted({ eventTrigger, eventCanBeCompleted: true, caseDetails, form, submit } as never);
 
-    return { component, sessionStorageService, workAllocationService, submitted, abstractConfig, submit };
+    return { component, sessionStorageService, workAllocationService, submitted, abstractConfig, submit, caseFlagStateService, confirm };
   }
 
   it('skips completion and clears context when the session task belongs to a different case', () => {
@@ -451,6 +466,44 @@ describe('Case edit task completion delivery contract', () => {
     expect(workAllocationService.completeTask).not.toHaveBeenCalled();
     expect(abstractConfig.logMessage).toHaveBeenCalledWith(expect.stringContaining('no task to complete'));
     expect(submitted).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    {
+      outcome: 'assigns and completes a matching task',
+      assignNeeded: 'true',
+      complete: true,
+      assignCalls: [['task-1', 'Edit']],
+      completeCalls: [],
+      diagnostic: 'postCompleteTaskIfRequired with assignNeeded: taskId task-1 and event name Edit'
+    },
+    {
+      outcome: 'completes a matching task directly',
+      assignNeeded: 'false',
+      complete: true,
+      assignCalls: [],
+      completeCalls: [['task-1', 'Edit']],
+      diagnostic: 'postCompleteTaskIfRequired: taskId task-1 and event name Edit'
+    },
+    {
+      outcome: 'leaves an opted-out task untouched',
+      assignNeeded: 'false',
+      complete: false,
+      assignCalls: [],
+      completeCalls: [],
+      diagnostic: 'postCompleteTaskIfRequired: no task to complete for event name Edit and caseId case-1'
+    }
+  ])('$outcome when submitting Case Flags', ({ assignNeeded, complete, assignCalls, completeCalls, diagnostic }) => {
+    const { workAllocationService, submit, caseFlagStateService, confirm, abstractConfig } = submitEvent(
+      { id: 'task-1', case_id: 'case-1' }, complete, assignNeeded, true
+    );
+
+    expect(submit).toHaveBeenCalledOnce();
+    expect(workAllocationService.assignAndCompleteTask.mock.calls).toEqual(assignCalls);
+    expect(workAllocationService.completeTask.mock.calls).toEqual(completeCalls);
+    expect(caseFlagStateService.resetInitialCaseFlags).toHaveBeenCalledOnce();
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(abstractConfig.logMessage).toHaveBeenCalledWith(diagnostic);
   });
 
   it('maps a rejected event submission to field errors and keeps task context for retry', () => {

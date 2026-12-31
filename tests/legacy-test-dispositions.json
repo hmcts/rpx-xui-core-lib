@@ -27435,6 +27435,79 @@
       ]
     },
     {
+      "id": "toolkit-case-edit-case-flags-task-completion",
+      "family": "toolkit",
+      "contract": "After a Case Flags event is submitted, a matching task is assigned and completed, completed directly, or left untouched according to the stored task settings.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "scenarios": [
+            "should submit the case and assign and complete task for an event submission",
+            "should submit the case and complete task for an event submission",
+            "should submit the case and not complete task for an event submission when service makes this clear"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should submit the case and assign and complete task for an event submission",
+              "sourceLine": 1412,
+              "status": "mapped",
+              "coreIds": ["Case edit task completion delivery contract assigns and completes a matching task when submitting Case Flags"],
+              "note": "Both cases enable the Case Flags path and require assignment with the exact task ID and event name. Core checks the assignment diagnostic and that direct completion does not run."
+            },
+            {
+              "sourceScenario": "should submit the case and complete task for an event submission",
+              "sourceLine": 1450,
+              "status": "mapped",
+              "coreIds": ["Case edit task completion delivery contract completes a matching task directly when submitting Case Flags"],
+              "note": "Both cases enable the Case Flags path and require direct task completion with the task ID and event name. Core confirms that assignment does not run."
+            },
+            {
+              "sourceScenario": "should submit the case and not complete task for an event submission when service makes this clear",
+              "sourceLine": 1530,
+              "status": "mapped",
+              "coreIds": ["Case edit task completion delivery contract leaves an opted-out task untouched when submitting Case Flags"],
+              "note": "Toolkit asserts that direct completion does not run. Core supplies a matching task so that the explicit opt-out, rather than a mismatched-case guard, prevents both completion methods."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion delivery contract assigns and completes a matching task when submitting Case Flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion delivery contract completes a matching task directly when submitting Case Flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion delivery contract leaves an opted-out task untouched when submitting Case Flags"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "reuse",
+      "rationale": "The existing non-flag task tests exercise the same methods. The Case Flags cases additionally check that the flag snapshot is reset and the confirmation callback runs after a successful submission.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1412-L1487",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1530-L1566",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The task delivery and Case Flags state are exercised through the component. Actual work-allocation service behavior, release and human acceptance remain open."
+      ]
+    },
+    {
       "id": "toolkit-case-edit-cross-case-task-completion-protection",
       "family": "toolkit",
       "contract": "A case event may submit even when stale session task context belongs to a different case, but that unrelated task is never completed and its client context is cleared.",

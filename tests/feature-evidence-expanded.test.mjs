@@ -5679,6 +5679,21 @@ test('Toolkit CaseEdit direct-submit and cross-case task guards map to required 
   assert.ok(crossCase?.gaps.some(gap => /other active CaseEdit assertions and consumer integration remain open/.test(gap)));
 });
 
+test('Toolkit Case Flags task delivery maps exact source outcomes to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-case-flags-task-completion');
+  const source = group?.legacy[0];
+  assert.equal(source?.sourceSpecSha256, 'b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763');
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.status]), [
+    [1412, 'mapped'], [1450, 'mapped'], [1530, 'mapped']
+  ]);
+  assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
+  assert.deepEqual(group?.core.map(contract => contract.id), source?.caseMappings.flatMap(item => item.coreIds));
+  assert.ok(group?.core.every(contract => contract.lane === 'editorUnit' && inventory.editorUnit.required.includes(contract.id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit case creation pins all active source scenarios to the rendered Core lifecycle boundary', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-create/case-create.component.spec.ts';
