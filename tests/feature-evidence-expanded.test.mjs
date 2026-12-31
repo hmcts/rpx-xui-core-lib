@@ -656,8 +656,7 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 18);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 1);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 19);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
   const identityBack = mappings.find(item => item.sourceScenario === 'toggles identity visibility and emits the main-wrapper back event');
   const identityBackId = {
@@ -670,6 +669,17 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
   assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === identityBackId.title), [{ lane: 'browser', id: identityBackId }]);
   assert.deepEqual(inventory.browser.required.filter(item => item.title === identityBackId.title), [identityBackId]);
   assert.ok(group.evidence.includes('https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/primitives.spec.ts#L95-L104'));
+  const pagination = mappings.find(item => item.sourceScenario === 'supports next, previous, last, bounds correction, and display toggling');
+  const paginationId = {
+    projectName: 'chromium',
+    title: 'HMCTS pagination keeps its page when displays toggle and corrects it after the list shrinks',
+    feature: 'pagination',
+    file: 'tests/browser/pagination/pagination.spec.mjs',
+  };
+  assert.deepEqual([pagination?.sourceLine, pagination?.status, pagination?.coreIds], [118, 'mapped', [paginationId.title]]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === paginationId.title), [{ lane: 'browser', id: paginationId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === paginationId.title), [paginationId]);
+  assert.ok(group.evidence.includes('https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/primitives.spec.ts#L118-L151'));
   const directWorkType = mappings.find(item => item.sourceScenario === 'exercises SearchWorkType directly rather than only through FindWorkType');
   const directWorkTypeId = {
     projectName: 'chromium',
@@ -689,7 +699,7 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
     .find(item => item.revision === '6451c0abbc0bfc692dc95cd07c1e4b95877c3033')
     ?.testFiles.find(item => item.path === 'e2e/src/primitives.spec.ts');
   assert.deepEqual([currentPrimitives?.sourceSpecSha256, currentPrimitives?.caseInventory, currentPrimitives?.disposition], [
-    '487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124', { active: 10, skipped: 0 }, 'partial'
+    '487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124', { active: 10, skipped: 0 }, 'mapped'
   ]);
   const replacement = mappings.find(item => item.sourceScenario === 'replacing a radio selection updates the parent control without changing other values');
   assert.equal(replacement?.status, 'mapped');

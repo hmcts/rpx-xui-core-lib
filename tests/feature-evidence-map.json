@@ -5597,7 +5597,8 @@
           "Case viewer access request source parity Specific access request source parity clears required feedback after the reason is entered and submitted",
           "Case viewer access request source parity Specific access request keeps the valid reason and renders safe feedback when the API errors",
           "Full-access case viewer rendered contracts preserves CCD special-tab positions and prepends only missing special tabs",
-          "Full-access case viewer rendered contracts renders CCD special tabs in CCD order without fallback duplicates"
+          "Full-access case viewer rendered contracts renders CCD special tabs in CCD order without fallback duplicates",
+          "Full-access case viewer rendered contracts omits the tablist when a hidden CCD tab suppresses its configured duplicate"
         ],
         "editorDrivers": [
           {

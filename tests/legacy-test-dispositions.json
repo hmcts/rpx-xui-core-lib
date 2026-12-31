@@ -190,7 +190,7 @@
         {
           "path": "e2e/src/primitives.spec.ts",
           "disposition": "mapped",
-          "rationale": "All active scenarios are enumerated in commonlib-primitives-rendered-parity. The crosswalk distinguishes directly asserted behavior from partial sequences and public-API gaps; synthetic-host and consumer gates remain separate.",
+          "rationale": "All ten active scenarios map to Core browser contracts in commonlib-primitives-rendered-parity. The mappings describe the asserted behavior and synthetic fixture boundaries. Consumer acceptance remains pending.",
           "sourceSpecSha256": "487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124",
           "caseInventory": {
             "active": 10,
@@ -1241,8 +1241,8 @@
                 "active": 10,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "Current CommonLib master retains this spec unchanged. The combined parent-form sequence at line 10 now has direct rendered Core evidence; the remaining partial scenarios and aggregate inventory remain classified individually by the pinned case mappings."
+              "disposition": "mapped",
+              "rationale": "Current CommonLib master retains this spec unchanged. All ten active scenarios map to rendered Core contracts, including the combined parent-form, identity and Back, and pagination sequences. Synthetic fixture boundaries and consumer acceptance remain separate."
             }
           ]
         }
@@ -56020,14 +56020,12 @@
             },
             {
               "sourceScenario": "supports next, previous, last, bounds correction, and display toggling",
+              "sourceLine": 118,
               "coreIds": [
-                "HMCTS contract pagination exposes first, middle and final ranges",
-                "HMCTS contract display flags preserve multi-page navigation independently",
-                "HMCTS contract pagination reports the corrected page after its list shrinks",
                 "HMCTS pagination keeps its page when displays toggle and corrects it after the list shrinks"
               ],
-              "status": "partial",
-              "note": "The new Core browser contract follows display toggles, last-page navigation, restoration and list-shrink correction in one sequence. The CommonLib fixture and component differ, so exact source parity remains partial."
+              "status": "mapped",
+              "note": "A five-record Core fixture with a page size of two follows next, last and previous navigation and verifies each visible row slice and the absent boundary arrows. It toggles page numbers and result count together, advances with both hidden, restores the final range, then reduces the list to two records and verifies the corrected page and emitted bound. The Core controls remain native buttons in a synthetic gallery; live consumer behavior and source anchor markup remain unverified."
             },
             {
               "sourceScenario": "renders the records belonging to the selected page",
@@ -56303,33 +56301,6 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "HMCTS contract pagination exposes first, middle and final ranges",
-            "feature": "pagination",
-            "file": "tests/browser/pagination/pagination.spec.mjs"
-          }
-        },
-        {
-          "lane": "browser",
-          "id": {
-            "projectName": "chromium",
-            "title": "HMCTS contract display flags preserve multi-page navigation independently",
-            "feature": "pagination",
-            "file": "tests/browser/pagination/pagination.spec.mjs"
-          }
-        },
-        {
-          "lane": "browser",
-          "id": {
-            "projectName": "chromium",
-            "title": "HMCTS contract pagination reports the corrected page after its list shrinks",
-            "feature": "pagination",
-            "file": "tests/browser/pagination/pagination.spec.mjs"
-          }
-        },
-        {
-          "lane": "browser",
-          "id": {
-            "projectName": "chromium",
             "title": "HMCTS contract pagination renders the records for the selected page",
             "feature": "pagination",
             "file": "tests/browser/pagination/pagination.spec.mjs"
@@ -56498,10 +56469,11 @@
         "@hmcts/rpx-xui-core-lib/terms/display"
       ],
       "disposition": "reuse",
-      "rationale": "Eighteen of the 19 pinned scenarios map directly to Core browser contracts. The primitives spec maps nine of ten, extended-coverage maps all five, and remaining-component-contracts maps all four. The pagination scenario retains its individual sequence and fixture limitations. The synthetic gallery covers the stated component behavior. Consumer wiring, adoption, release and human acceptance remain pending.",
+      "rationale": "All 19 pinned scenarios map to Core browser contracts. The primitives spec maps all ten, extended-coverage maps all five, and remaining-component-contracts maps all four. The synthetic gallery covers the stated component behavior. Consumer wiring, adoption, release and human acceptance remain pending.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/e2e/src/primitives.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/primitives.spec.ts#L95-L104",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/primitives.spec.ts#L118-L151",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/extended-coverage.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/extended-coverage.spec.ts#L82-L99",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/remaining-component-contracts.spec.ts",
@@ -56526,7 +56498,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The Core gallery uses a single terms display route with variant switching. Source route isolation and real consumer terms wiring remain unverified.",
-        "The pagination scenario remains partial because of source sequence and fixture differences.",
         "The gallery is synthetic. Real consumer wiring, compatibility, adoption, release, owner review and human acceptance remain pending."
       ]
     },
