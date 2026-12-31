@@ -1482,7 +1482,9 @@ test('source inventories record the latest fetched masters without overwriting t
     item.id === 'DatePickerRange rendered parity v20 exposes paired DateTime pickers with both field labels'));
   assert.ok(dateRange?.core.some(item => item.lane === 'editorUnit' &&
     item.id === 'DatePickerRange rendered parity v22 exposes paired Core-owned DateTime pickers with both field labels'));
-  assert.ok(dateRange?.gaps.some(gap => /do not exercise picker selection or render picker-originated parse\/min\/max errors/i.test(gap)));
+  assert.ok(dateRange?.core.some(item => item.lane === 'editorUnit' &&
+    item.id === 'DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error'));
+  assert.ok(dateRange?.gaps.some(gap => /do not exercise picker selection or render picker-originated min\/max errors/i.test(gap)));
   const currentTemplates = ledger.groups.find(item => item.id === 'common-current-template-deltas');
   assert.equal(currentTemplates?.core.filter(item => item.lane === 'editorUnit').length, 4);
   assert.ok(currentTemplates?.core.some(item => item.lane === 'browser' &&
@@ -2677,6 +2679,20 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   const references = ledger.groups.filter(group => group.family === 'translation').flatMap(group => group.legacy);
   const referencedTestFiles = new Set(references.filter(source => !source.sourceFileSha256).map(source => source.path));
   assert.deepEqual([...referencedTestFiles].sort(), expectedFiles);
+
+  const browserCrosswalk = ledger.groups.find(group => group.id === 'translation-native-and-browser-source-crosswalk');
+  const expectedBrowserDispositions = [
+    ['playwright_tests/smoke/translation-language.spec.ts', 'mapped'],
+    ['playwright_tests/accessibility/translation-demo.a11y.spec.ts', 'partial']
+  ];
+  for (const [path, disposition] of expectedBrowserDispositions) {
+    const record = records.find(item => item.path === path);
+    const crosswalk = browserCrosswalk.legacy.find(item => item.path === path);
+    assert.equal(record.sourceSpecSha256, crosswalk.sourceSpecSha256);
+    assert.deepEqual(record.caseInventory, crosswalk.caseInventory);
+    assert.equal(record.disposition, disposition, path);
+    assert.deepEqual(crosswalk.scenarioMappings.map(item => item.status), [disposition, disposition], path);
+  }
 });
 
 test('Translation null Yes/No source input maps to the Core source TypeError contract', () => {

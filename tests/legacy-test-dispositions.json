@@ -1285,12 +1285,13 @@
       "testFiles": [
         {
           "path": "playwright_tests/accessibility/translation-demo.a11y.spec.ts",
-          "disposition": "mapped",
+          "disposition": "partial",
           "sourceSpecSha256": "ee3e1b27d29350faa6c42ee67729ea1776c37413e6fe5006b8a55a70595af638",
           "caseInventory": {
             "active": 2,
             "skipped": 0
-          }
+          },
+          "rationale": "Core runs Axe on the controlled English and Welsh states. The source scans its own demo, and application document language and assistive-technology acceptance remain open."
         },
         {
           "path": "playwright_tests/smoke/translation-demo.spec.ts",
@@ -1303,13 +1304,13 @@
         },
         {
           "path": "playwright_tests/smoke/translation-language.spec.ts",
-          "disposition": "partial",
+          "disposition": "mapped",
           "sourceSpecSha256": "11ea635acfbf62212868e246988481b360052330aef48b7e0254e95e82ad65c8",
           "caseInventory": {
             "active": 2,
             "skipped": 0
           },
-          "rationale": "Core maps the delayed 200 and opt-in delayed 500 behavior in its browser gallery. Default Core behavior retries without persisting failed translations. Facade wiring and capability-owner acceptance remain unresolved."
+          "rationale": "Both delayed response scenarios map to required Core browser tests. The default Core configuration caches and reuses the failed Welsh source fallback. An explicit opt-out separately covers an uncached retry. Facade wiring and capability-owner acceptance remain unresolved."
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/helpers/match-case/match-case.helper.spec.ts",
@@ -63942,6 +63943,10 @@
             "title": "Workbasket date range reports an inverted range and does not persist invalid filters",
             "file": "tests/browser/workbasket-filters/date-picker-range.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error"
         }
       ],
       "entryPoints": [
@@ -63962,7 +63967,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The source cases only translate min/max errors supplied by the date picker; configured date-bound enforcement is not claimed.",
-        "The rendered contracts prove paired pickers and accessible field labels, but do not exercise picker selection or render picker-originated parse/min/max errors.",
+        "The rendered contracts prove child parse-error forwarding and accessible field-specific reporting, but do not exercise picker selection or render picker-originated min/max errors.",
         "Configured date-bound enforcement is not claimed, and the wrappers are not yet adopted by AO, MO, or MC; consumer query serialization and released-package compatibility remain unproven."
       ]
     },
