@@ -43,13 +43,39 @@ describe('Query list item migration contract', () => {
 
   it('uses the latest follow-up date and ignores a later response when a follow-up exists', () => {
     const root = message('Root', '2026-01-01T00:00:00Z', { children: [
-      message('First follow-up', '2026-01-02T00:00:00Z', { messageType: QueryCreateContext.FOLLOWUP }),
-      message('Response', '2026-01-03T00:00:00Z', { messageType: QueryCreateContext.RESPOND }),
-      message('Second follow-up', '2026-01-04T00:00:00Z', { messageType: QueryCreateContext.FOLLOWUP })
+      message('First response', '2026-01-02T00:00:00Z', { messageType: QueryCreateContext.RESPOND }),
+      message('First follow-up', '2026-01-03T00:00:00Z', { messageType: QueryCreateContext.FOLLOWUP }),
+      message('Second follow-up', '2026-01-04T00:00:00Z', { messageType: QueryCreateContext.FOLLOWUP }),
+      message('Later response', '2026-01-05T00:00:00Z', { messageType: QueryCreateContext.RESPOND })
     ] });
 
     expect(root.lastSubmittedDate.toISOString()).toBe('2026-01-04T00:00:00.000Z');
     expect(root.lastResponseDate?.toISOString()).toBe('2026-01-04T00:00:00.000Z');
+  });
+
+  it('uses the final follow-up date when an earlier child is a response', () => {
+    const response = message('Response', '2026-01-02T00:00:00Z', { messageType: QueryCreateContext.RESPOND });
+    const followUp = message('Follow-up', '2026-01-03T00:00:00Z', { messageType: QueryCreateContext.FOLLOWUP });
+    const root = message('Root', '2026-01-01T00:00:00Z', { children: [response, followUp] });
+
+    expect(root.lastSubmittedDate).toEqual(followUp.createdOn);
+  });
+
+  it('uses the follow-up date among other typed children without a response', () => {
+    const followUp = message('Follow-up', '2026-01-02T00:00:00Z', { messageType: QueryCreateContext.FOLLOWUP });
+    const other1 = message('First other message', '2026-01-03T00:00:00Z', { messageType: 'OTHER' });
+    const other2 = message('Second other message', '2026-01-04T00:00:00Z', { messageType: 'OTHER' });
+    const root = message('Root', '2026-01-01T00:00:00Z', { children: [followUp, other1, other2] });
+
+    expect(root.lastSubmittedDate).toEqual(followUp.createdOn);
+  });
+
+  it('falls back to the latest submission date in a response-only thread', () => {
+    const first = message('First response', '2026-01-02T00:00:00Z', { messageType: QueryCreateContext.RESPOND });
+    const latest = message('Latest response', '2026-01-03T00:00:00Z', { messageType: QueryCreateContext.RESPOND });
+    const root = message('Root', '2026-01-01T00:00:00Z', { children: [first, latest] });
+
+    expect(root.lastSubmittedDate).toEqual(latest.createdOn);
   });
 
   it('uses the final child date when all children are follow-ups', () => {

@@ -1,8 +1,10 @@
-import { ActivatedRoute } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { CaseNotifier, CaseField, SessionStorageService, AbstractAppConfig } from '@hmcts/rpx-xui-core-lib/case/notifier';
-import { ReadQueryManagementFieldComponent, QueryListItem, QueryCreateContext } from '@hmcts/rpx-xui-core-lib/case/query-read';
+import { ReadQueryManagementFieldComponent, QueryListItem, QueryCreateContext, QueryReadModule } from '@hmcts/rpx-xui-core-lib/case/query-read';
 import { PaletteContext } from '@hmcts/rpx-xui-core-lib/case/read-fields';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
+import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { describe, expect, it, vi } from 'vitest';
 
 type CaseDetails = {
@@ -49,6 +51,57 @@ function setup(options: SetupOptions = {}) {
 }
 
 describe('ReadQueryManagementFieldComponent migrated contracts', () => {
+  it('renders a query table when the case collection arrives after the field mounts', async () => {
+    const launcher = caseField('QueryManagement', 'ComponentLauncher');
+    const response = new Subject<CaseDetails>();
+    const collection = {
+      partyName: 'Applicant',
+      roleOnCase: 'Claimant',
+      caseMessages: [{
+        id: 'query-1',
+        value: {
+          id: 'query-1', subject: 'Delayed query', name: 'Applicant', body: 'Question',
+          isHearingRelated: 'No', createdOn: new Date('2026-01-07T10:00:00.000Z'), createdBy: 'user-1'
+        }
+      }]
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [QueryReadModule],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { params: { cid: 'case-123' }, data: { case: { tabs: [] } } } } },
+        { provide: SessionStorageService, useValue: { getItem: (): null => null } },
+        { provide: AbstractAppConfig, useValue: { getEnableServiceSpecificMultiFollowups: (): string[] => [] } },
+        { provide: CaseNotifier, useValue: { caseView: of({}), fetchAndRefresh: () => response } },
+        { provide: RpxTranslationService, useValue: {
+          language: 'en', language$: new BehaviorSubject('en'),
+          getTranslation$: (value: string) => of(value),
+          getTranslationWithReplacements$: (value: string) => of(value)
+        } }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ReadQueryManagementFieldComponent);
+    try {
+      fixture.componentRef.setInput('caseField', launcher);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('table')).toBeNull();
+
+      response.next({ tabs: [{ fields: [launcher, caseField('CaseQueriesCollection', 'Complex', collection)] }] });
+      await fixture.whenStable();
+
+      const table = root.querySelector('table');
+      expect(table?.caption?.textContent?.trim()).toBe('Applicant');
+      expect(table?.tBodies[0]?.rows[0]?.cells[0]?.textContent?.trim()).toBe('Delayed query');
+    } finally {
+      fixture.destroy();
+      response.complete();
+      TestBed.resetTestingModule();
+    }
+  });
+
   it('loads the case query collection for the matching launcher and enables configured multi-followups', () => {
     const launcher = caseField('QueryManagement', 'ComponentLauncher');
     const collection = {
