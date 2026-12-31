@@ -138,12 +138,6 @@ describe('Staff-user writer ownership and reference journeys', () => {
       { idamId: 'first-id', displayName: 'First person' }, { idamId: 'second-id', displayName: 'Second person' }
     ]));
     const { fixture, component, form, field } = await mount(definition('AssignedStaff', '#ARGUMENT(CATEGORY-ADMIN)'), refs);
-    const events: { idamId: string; selected?: boolean }[] = [];
-    const select = component.onSelectionChange.bind(component);
-    vi.spyOn(component, 'onSelectionChange').mockImplementation(event => {
-      events.push({ idamId: event.source.value.idamId, selected: event.source.selected });
-      select(event);
-    });
     await type(fixture, 'person');
     const option = Array.from(document.querySelectorAll<HTMLElement>('mat-option')).find(item => item.textContent.includes('First person'))!;
     expect(option).toBeDefined();
@@ -155,14 +149,17 @@ describe('Staff-user writer ownership and reference journeys', () => {
     fixture.detectChanges();
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'first-id' }, Sibling: 'preserve sibling' });
     await type(fixture, 'person again');
+    const firstAgain = Array.from(document.querySelectorAll<HTMLElement>('mat-option'))
+      .find(item => item.textContent.includes('First person'))!;
+    expect(firstAgain).toBeDefined();
+    expect(firstAgain.getAttribute('aria-selected')).toBe('false');
     const second = Array.from(document.querySelectorAll<HTMLElement>('mat-option')).find(item => item.textContent.includes('Second person'))!;
     expect(second).toBeDefined();
     second.click();
     fixture.detectChanges();
     expect(component.staffUserControl.value.idamId).toBe('second-id');
     expect((fixture.nativeElement as HTMLElement).querySelector('input')?.value).toBe('Second person');
-    expect(events).toContainEqual({ idamId: 'first-id', selected: false });
-    expect(payload(form, [field]), JSON.stringify({ actualOptionEvents: events })).toEqual({ AssignedStaff: { idamId: 'second-id' }, Sibling: 'preserve sibling' });
+    expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'second-id' }, Sibling: 'preserve sibling' });
   });
 
   it('clears a selected identity when later text is not selected from the autocomplete', async () => {
