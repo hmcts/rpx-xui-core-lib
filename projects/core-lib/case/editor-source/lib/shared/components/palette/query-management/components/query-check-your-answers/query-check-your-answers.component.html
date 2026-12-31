@@ -63,7 +63,7 @@
         </dd>
         <dd class="govuk-summary-list__actions">
           <button type="button"  *ngIf="queryCreateContext === queryCreateContextEnum.NEW_QUERY" 
-            class="govuk-js-link" (click)="goBack()">
+            class="govuk-js-link" [disabled]="isBackNavigationDisabled" (click)="goBack()">
             {{ 'Change' | rpxTranslate }}
         </button>
         </dd>
@@ -79,7 +79,7 @@
           {{ formGroup.get('body')?.value }}
         </dd>
         <dd class="govuk-summary-list__actions">
-          <button type="button" class="govuk-js-link" (click)="goBack()">
+          <button type="button" class="govuk-js-link" [disabled]="isBackNavigationDisabled" (click)="goBack()">
             {{ 'Change' | rpxTranslate }}
           </button>
         </dd>
@@ -100,7 +100,7 @@
           </ng-template>
         </dd>
         <dd class="govuk-summary-list__actions">
-          <button type="button" class="govuk-js-link" (click)="goBack()">
+          <button type="button" class="govuk-js-link" [disabled]="isBackNavigationDisabled" (click)="goBack()">
             {{ 'Change' | rpxTranslate }}
           </button>
         </dd>
@@ -116,7 +116,7 @@
           {{ formGroup.get('hearingDate')?.value | date: 'dd MMM yyyy' }}
         </dd>
         <dd class="govuk-summary-list__actions">
-          <button type="button" class="govuk-js-link" (click)="goBack()">
+          <button type="button" class="govuk-js-link" [disabled]="isBackNavigationDisabled" (click)="goBack()">
             {{ 'Change' | rpxTranslate }}
           </button>
         </dd>
@@ -135,7 +135,7 @@
           </ccd-query-attachments-read>
         </dd>
         <dd class="govuk-summary-list__actions">
-          <button type="button" class="govuk-js-link" (click)="goBack()">
+          <button type="button" class="govuk-js-link" [disabled]="isBackNavigationDisabled" (click)="goBack()">
             {{ 'Change' | rpxTranslate }}
           </button>
         </dd>
@@ -151,7 +151,7 @@
           {{ formGroup.get('closeQuery')?.value ? 'I want to close this query' : 'No answer' | rpxTranslate }}
         </dd>
         <dd class="govuk-summary-list__actions">
-          <button type="button" class="govuk-js-link" (click)="goBack()">
+          <button type="button" class="govuk-js-link" [disabled]="isBackNavigationDisabled" (click)="goBack()">
             {{ 'Change' | rpxTranslate }}
           </button>
         </dd>
@@ -162,7 +162,7 @@
 
     <div>
       <button class="govuk-button govuk-button--secondary govuk-!-margin-right-3" data-module="govuk-button"
-        (click)="goBack()">
+        [disabled]="isBackNavigationDisabled" (click)="goBack()">
         {{ 'Previous' | rpxTranslate }}
       </button>
       <button class="govuk-button" data-module="govuk-button" type="submit" (click)="submit()">
