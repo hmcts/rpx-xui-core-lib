@@ -7484,6 +7484,7 @@ test('Toolkit dynamic read-field inventory maps all 22 pinned pipe and renderer 
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/read-dynamic-radio-list-field.component.spec.ts', 'b5d5332d1c9629c66dab0cfccae0d2eec6d20e112ef1762e0aadf3f366b7127e', 5]
   ]);
   const ids = group?.core.map(item => item.id) ?? [];
+  const emptyFormattedSelectionId = 'DynamicMultiSelect read-field parity applies an empty formatted fallback and renders no choices when case value is null';
   const feature = featureEvidence.features.find(item => item.feature === 'Toolkit dynamic read fields');
   let activeCases = 0;
   assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
@@ -7500,11 +7501,17 @@ test('Toolkit dynamic read-field inventory maps all 22 pinned pipe and renderer 
     activeCases += active;
   }
   assert.equal(activeCases, 22);
-  assert.equal(new Set(ids).size, 22);
+  assert.equal(new Set(ids).size, 23);
+  assert.ok(ids.includes(emptyFormattedSelectionId), 'empty formatted-array behavior is tracked as additive Core evidence');
+  assert.ok(group?.legacy.flatMap(source => source.caseMappings).every(mapping => !mapping.coreIds.includes(emptyFormattedSelectionId)),
+    'the additive empty-array contract is not counted as a Toolkit source scenario');
   assert.ok(ids.every(id => contracts.editorUnit.required.includes(id)));
   assert.deepEqual(feature?.contracts.editorUnit, ids);
+  assert.ok(group?.evidence.includes('https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/read-dynamic-multi-select-list-field.component.ts'));
+  assert.match(group?.rationale ?? '', /derived from the pinned component implementation \(SHA-256 f74a725394b98867e3046a6c92787f7663a4cedee5246ddd085911adcfb56ada\)/);
+  assert.match(group?.rationale ?? '', /shared CaseField setter canonicalizes the empty dynamic selection to null/);
   assert.match(group?.gaps.join(' '), /overwrite.*caseField\.value.*`F` before the assertion/i);
-  assert.match(group?.gaps.join(' '), /truthy formatted value/i);
+  assert.match(group?.gaps.join(' '), /pinned Toolkit spec asserts a non-empty formatted-value fallback but not an empty array/i);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

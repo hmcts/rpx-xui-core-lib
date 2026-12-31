@@ -58703,7 +58703,7 @@
     {
       "id": "toolkit-dynamic-choice-read-parity",
       "family": "toolkit",
-      "contract": "Core DynamicList, DynamicMultiSelectList and DynamicRadioList read fields resolve configured labels, render nullish and empty values safely, and restore the pinned formatted/list-item fallbacks.",
+      "contract": "Core DynamicList, DynamicMultiSelectList and DynamicRadioList read fields map the pinned Toolkit cases and add an implementation-derived empty formatted-array assignment assertion.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/dynamic-list.pipe.spec.ts",
@@ -59009,6 +59009,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "DynamicMultiSelect read-field parity applies an empty formatted fallback and renders no choices when case value is null"
+        },
+        {
+          "lane": "editorUnit",
           "id": "DynamicRadioListPipe read parity returns matching list item labels"
         },
         {
@@ -59048,13 +59052,14 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "Core already implements these public read components and pipes. The new TestBed specs exercise the five pinned Toolkit component and pipe specs directly; no production behavior change is indicated.",
+      "rationale": "Core already implements these public read components and pipes. The TestBed specs exercise the five pinned Toolkit component and pipe specs; the empty formatted-array contract is additional evidence derived from the pinned component implementation (SHA-256 f74a725394b98867e3046a6c92787f7663a4cedee5246ddd085911adcfb56ada), not a sixth source test scenario. The component attempts the source truthy-fallback assignment, then the shared CaseField setter canonicalizes the empty dynamic selection to null; the test locks down that assignment and the empty rendered output.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/dynamic-list.pipe.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/read-dynamic-list-field.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/read-dynamic-multi-select-list-field.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/dynamic-radio-list.pipe.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/read-dynamic-radio-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/read-dynamic-multi-select-list-field.component.ts",
         "tests/editor/dynamic-choice-read-pipes-parity.spec.ts",
         "tests/editor/dynamic-choice-read-renderers-parity.spec.ts",
         "tests/contracts.json",
@@ -59068,7 +59073,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The two Radio source fixtures wrap `formatted_value.code` or `value.code` in an object, then overwrite `caseField.value` with `F` before the assertion. This mapping proves list_items restoration only; it does not claim support for those wrapped code values.",
-        "MultiSelect formatted fallback is exercised only with a truthy formatted value; an empty formatted array fallback is not established.",
+        "The pinned Toolkit spec asserts a non-empty formatted-value fallback but not an empty array. The additional Core contract locks down the source implementation's empty-array assignment and the shared CaseField setter's final null value without adding a source scenario.",
         "Consumer readonly field rendering, package release and human acceptance remain separate gates."
       ]
     },

@@ -9,7 +9,7 @@ import {
   provideCoreMarkdown
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { BehaviorSubject, of } from 'rxjs';
 
 export const registered = true;
@@ -139,6 +139,20 @@ it('DynamicMultiSelect read-field parity restores formatted value when case valu
   field.formatted_value = { value: [FORMATTED_ITEMS[0]] };
   await render(ReadDynamicMultiSelectListFieldComponent, field);
   expect(field.value).toEqual([FORMATTED_ITEMS[0]]);
+});
+
+it('DynamicMultiSelect read-field parity applies an empty formatted fallback and renders no choices when case value is null', async () => {
+  const field = dynamicField('DynamicMultiSelectList', null);
+  field.formatted_value = { value: [] };
+  const valueSetter = vi.spyOn(CaseField.prototype, 'value', 'set');
+  try {
+    const fixture = await render(ReadDynamicMultiSelectListFieldComponent, field);
+    expect(valueSetter).toHaveBeenCalledWith([]);
+    expect(field.value).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('ccd-markdown')).toHaveLength(0);
+  } finally {
+    valueSetter.mockRestore();
+  }
 });
 
 it('DynamicRadioList read-field parity resolves raw code to its label', async () => {
