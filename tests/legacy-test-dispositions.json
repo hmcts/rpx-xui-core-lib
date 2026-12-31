@@ -1180,23 +1180,23 @@
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
-              "disposition": "partial",
+              "disposition": "mapped",
               "sourceSpecSha256": "5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846",
               "caseInventory": {
                 "active": 2,
                 "skipped": 0
               },
-              "rationale": "The changed source-template behavior has a supplemental Core contract, but this source spec does not directly assert the delta: The current source template corrects the table head class; its source spec does not assert the class."
+              "rationale": "Both active UserList cases map to rendered construction and public selection output in common-user-list-selection-parity. The GOV.UK table-head class has separate template evidence. The route-less button redesign and consumer acceptance remain open."
             },
             {
               "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
-              "disposition": "partial",
+              "disposition": "mapped",
               "sourceSpecSha256": "941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904",
               "caseInventory": {
                 "active": 2,
                 "skipped": 0
               },
-              "rationale": "The changed source-template behavior has a supplemental Core contract, but this source spec does not directly assert the delta: The current source template uses text interpolation for the label; its source spec does not assert markup-like labels."
+              "rationale": "Both active primary-navigation cases map to logged-in construction and rendering in commonlib-primary-navigation-shell. Literal rendering of markup-like labels has separate template evidence. Owner and consumer acceptance remain open."
             }
           ]
         },
@@ -4430,8 +4430,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "The public wrapper renders configured titles and falls back to the formatted case reference for an empty title. The create-only source scenario adds no distinct behavior.",
+          "disposition": "mapped",
+          "rationale": "The required public wrapper contracts cover all three active Toolkit cases, including component creation as part of rendering the configured title. Construction adds no separate behavior claim.",
           "sourceSpecSha256": "263e5d5c36c12fd3ae934436fce71ae824543549246bb0e4b16ecf4d3cd630b5",
           "caseInventory": {
             "active": 3,
@@ -20265,7 +20265,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
-          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Karma/Jasmine at CommonLib master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904",
           "caseInventory": {
             "active": 2,
@@ -20274,6 +20274,36 @@
           "scenarios": [
             "should create",
             "should have the hmcts-primary-navigation element"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "sourceLine": 40,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "primary navigation is login-gated, labelled, translated and route-aware",
+                  "feature": "commonlib-shell",
+                  "file": "tests/browser/commonlib-shell/commonlib-shell.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The real public component mounts and renders its navigation landmark after the gallery signs in. Both source occurrences share this observable proof."
+            },
+            {
+              "sourceScenario": "should have the hmcts-primary-navigation element",
+              "sourceLine": 44,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "primary navigation is login-gated, labelled, translated and route-aware",
+                  "feature": "commonlib-shell",
+                  "file": "tests/browser/commonlib-shell/commonlib-shell.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The logged-in browser contract checks that the visible navigation landmark has the exact hmcts-primary-navigation class token."
+            }
           ]
         }
       ],
@@ -20282,7 +20312,9 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "primary navigation is login-gated, labelled, translated and route-aware"
+            "title": "primary navigation is login-gated, labelled, translated and route-aware",
+            "feature": "commonlib-shell",
+            "file": "tests/browser/commonlib-shell/commonlib-shell.spec.mjs"
           }
         },
         {
@@ -20294,9 +20326,9 @@
         "@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation"
       ],
       "disposition": "reuse",
-      "rationale": "Core browser coverage exercises the primary-navigation element, login visibility, route links and translation; component creation is not claimed as a separate behavior.",
+      "rationale": "Both source cases map to the logged-in render of the public primary-navigation component. The required Core browser contract also exercises labels, links and translation. Literal rendering of markup-like labels has separate current-template evidence; owner and consumer acceptance remain open.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
         "tests/browser/commonlib-shell/commonlib-shell.spec.mjs",
         "tests/contracts.json"
       ],
@@ -30929,7 +30961,7 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
-          "runner": "Karma/Jasmine via Angular CLI at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 2 active and 0 skipped source cases",
+          "runner": "Karma/Jasmine at CommonLib master 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846",
           "caseInventory": {
             "active": 2,
@@ -30938,6 +30970,43 @@
           "scenarios": [
             "should create",
             "should call onUserClick when the link clicked"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "sourceLine": 44,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "users without a route can be selected with the keyboard",
+                  "feature": "user-list",
+                  "file": "tests/browser/user-list/user-list.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The public component mounts and renders a visible route-less user control."
+            },
+            {
+              "sourceScenario": "should call onUserClick when the link clicked",
+              "sourceLine": 48,
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "user list pages through users and emits the chosen user",
+                  "feature": "user-list",
+                  "file": "tests/browser/user-list/user-list.spec.mjs"
+                },
+                {
+                  "projectName": "chromium",
+                  "title": "users without a route can be selected with the keyboard",
+                  "feature": "user-list",
+                  "file": "tests/browser/user-list/user-list.spec.mjs"
+                },
+                "user list retains the legacy 50-item page and emits the selected user"
+              ],
+              "status": "mapped",
+              "note": "The source clicks a user with an empty routerLink and spies on its handler. Core verifies the public selection output from a pointer click and keyboard activation of route-less users, with a unit assertion for the exact emitted object identity."
+            }
           ]
         }
       ],
@@ -30951,6 +31020,7 @@
           "id": {
             "projectName": "chromium",
             "title": "users with a route retain a navigable link and emit selection",
+            "feature": "user-list",
             "file": "tests/browser/user-list/user-list.spec.mjs"
           }
         },
@@ -30959,6 +31029,16 @@
           "id": {
             "projectName": "chromium",
             "title": "users without a route can be selected with the keyboard",
+            "feature": "user-list",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "user list pages through users and emits the chosen user",
+            "feature": "user-list",
             "file": "tests/browser/user-list/user-list.spec.mjs"
           }
         }
@@ -30967,9 +31047,9 @@
         "@hmcts/rpx-xui-core-lib/ui/user-list"
       ],
       "disposition": "redesign",
-      "rationale": "The source component renders an anchor for all rows, including an empty routerLink. Core renders an anchor for routed users and a button for route-less users, preserving selected-user output while giving route-less actions a keyboard-operable control. The source click test spies on handler invocation; Core now directly proves routed click output and keyboard selection, while unit tests assert exact output. Page navigation and 50-item bounds are Core coverage beyond assertions in this source spec.",
+      "rationale": "Core renders an anchor for routed users and a native button for route-less users. The route-less source click maps to the public pointer and keyboard selection outputs, and the unit contract checks identity. Routed navigation, pagination and the GOV.UK table-head class have separate Core evidence. The markup redesign and real consumer acceptance remain open.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
         "projects/core-lib/ui/user-list/user-list.component.ts",
         "projects/core-lib/ui/user-list/user-list.component.html",
         "tests/organisation/user-list.test.mjs",
@@ -64834,7 +64914,7 @@
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
-          "runner": "Toolkit unit spec at 1323f52f622aa8ca2f3af9adef120edf8124d089",
+          "runner": "Toolkit unit spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
           "sourceSpecSha256": "263e5d5c36c12fd3ae934436fce71ae824543549246bb0e4b16ecf4d3cd630b5",
           "caseInventory": {
             "active": 3,
@@ -64848,9 +64928,12 @@
           "caseMappings": [
             {
               "sourceScenario": "should create",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No distinct behavior beyond component instantiation is asserted."
+              "sourceLine": 73,
+              "coreIds": [
+                "QueryCaseDetailsHeader standalone rendering parity renders the configured title through the public wrapper"
+              ],
+              "status": "mapped",
+              "note": "The Toolkit assertion checks that the constructed component instance exists. Core mounts the actual public component and renders its configured title in the existing wrapper contract."
             },
             {
               "sourceScenario": "should render a header with case reference when title display is empty",
@@ -64887,9 +64970,9 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "The mounted public QueryCaseDetailsHeader proves the non-empty title and the formatted-reference fallback. The source create-only scenario remains uncredited.",
+      "rationale": "The public wrapper renders the configured title and formatted-reference fallback. The configured-title contract also proves component construction for the source create-only case.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/1323f52f622aa8ca2f3af9adef120edf8124d089/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-case-details-header/query-case-details-header.component.spec.ts",
         "tests/editor/case-header-parity.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -64901,7 +64984,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Source component create-only scenario remains uncredited. Consumer acceptance remains pending."
+        "Owner and real consumer acceptance remain pending."
       ]
     },
     {
