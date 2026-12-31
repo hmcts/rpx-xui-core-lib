@@ -2241,7 +2241,7 @@
             "active": 63,
             "skipped": 0
           },
-          "rationale": "The ledger cross-references task matching, submission outcomes, dynamic-list submission, navigation, hidden-field purging, refresh and confirmation. See toolkit-case-edit-refresh-and-confirmation for exact source lines and partial modal evidence. This file-level status records an incomplete cross-reference."
+          "rationale": "The ledger cross-references task matching, submission outcomes, dynamic-list submission, navigation, hidden-field purging, refresh and confirmation. See toolkit-case-edit-refresh-and-confirmation for exact source lines and rendered modal evidence. This file-level status records an incomplete cross-reference."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -27054,29 +27054,29 @@
             {
               "sourceScenario": "renders modal when visible",
               "sourceLine": 1817,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
               ],
-              "note": "Core asserts that the dialog renders and is accessible. The separate backdrop selector is not asserted."
+              "note": "Core checks that the rendered backdrop contains the visible dialog."
             },
             {
               "sourceScenario": "hides modal when not visible",
               "sourceLine": 1825,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
               ],
-              "note": "Core checks that the dialog is absent after dismissal. Initial false-state backdrop and dialog selectors are not asserted."
+              "note": "Core starts with the flag false and requires both modal and backdrop to be absent."
             },
             {
               "sourceScenario": "closes modal on OK click",
               "sourceLine": 1833,
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal"
               ],
-              "note": "Core clicks the real dialog button and checks removal and focus return. This rendered test does not separately assert the flag or backdrop."
+              "note": "Core clicks the accessible OK button and verifies the false flag and removal of both modal and backdrop."
             },
             {
               "sourceScenario": "closes modal on Escape key (direct call to handler)",
@@ -27116,7 +27116,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Seven exact source assertions reuse registered Core behavioral assertions. The three rendered Toolkit modal cases have partial Core evidence because the registered Core test does not check every Toolkit selector or flag assertion. The source Escape-named case calls the handler directly.",
+      "rationale": "Ten exact source assertions map to registered Core behavioral assertions, including modal and backdrop visibility and the OK dismissal. The source Escape-named case calls the handler directly.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L913",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1139-L1195",
@@ -27133,7 +27133,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The legacy modal selectors and the initial hidden-state render lack the exact registered assertions. No source keyboard event was executed. Consumer application, release and human acceptance remain open."
+        "The recorded Escape-named case invokes the handler directly. Consumer application, release and human acceptance remain open."
       ]
     },
     {

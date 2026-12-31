@@ -5596,7 +5596,7 @@ test('Toolkit CaseEdit maps hidden-field navigation and unresolved parent cases 
   assert.ok(group?.gaps.includes('The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open.'));
 });
 
-test('Toolkit CaseEdit refresh and confirmation retain exact source occurrences and partial modal evidence', () => {
+test('Toolkit CaseEdit refresh and confirmation map exact source assertions to registered Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-refresh-and-confirmation');
   const source = group?.legacy[0];
@@ -5605,7 +5605,7 @@ test('Toolkit CaseEdit refresh and confirmation retain exact source occurrences 
   assert.deepEqual(source?.caseInventory, { active: 63, skipped: 0 });
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.status]), [
     [913, 'mapped'], [1139, 'mapped'], [1150, 'mapped'], [1163, 'mapped'], [1178, 'mapped'], [1187, 'mapped'],
-    [1817, 'partial'], [1825, 'partial'], [1833, 'partial'], [1848, 'mapped']
+    [1817, 'mapped'], [1825, 'mapped'], [1833, 'mapped'], [1848, 'mapped']
   ]);
   assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
   assert.deepEqual(group?.core.map(contract => contract.id), [...new Set(source?.caseMappings.flatMap(item => item.coreIds))]);
