@@ -87,7 +87,11 @@
         <fieldset class="govuk-fieldset" aria-describedby="update-flag-status-heading">
           <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
             <h1 id="update-flag-status-heading" class="govuk-fieldset__heading">
-              {{updateFlagTitle | rpxTranslate}} {{'status' | rpxTranslate}}
+              {{
+                (updateFlagTitle | rpxTranslate)
+                  + (updateFlagDescription ? ' ' + updateFlagDescription : '')
+                  + ' ' + ('status' | rpxTranslate)
+              }}
             </h1>
           </legend>
           <div class="govuk-radios govuk-radios--conditional govuk-!-margin-bottom-4" data-module="govuk-radios" [id]="caseFlagFormFields.STATUS">
