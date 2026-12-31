@@ -3383,6 +3383,7 @@
           "Case event task reassignment uses the other-user fallback when the judicial lookup has no response",
           "Case event task reassignment uses the safe other-user fallback and cannot continue without a task",
           "CaseEditSubmitComponent public behavior initializes summary metadata, flag submission state and unresolved button placeholders",
+          "CaseEditSubmitComponent public behavior marks the submit view for message-only failures and stops on destroy",
           "CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service",
           "Editor low-coverage behavior contracts builds an order-summary form with payment values and fee rows",
           "FieldsUtils remaining behavior contracts converts plain fields, retains model instances and builds nested value maps",

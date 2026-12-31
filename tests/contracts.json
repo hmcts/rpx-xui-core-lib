@@ -6346,6 +6346,7 @@
       "CaseEditSubmitComponent public behavior does not submit when the 'summary' control is invalid",
       "CaseEditSubmitComponent public behavior emits a plain cancel event when draft saving is disabled",
       "CaseEditSubmitComponent public behavior initializes summary metadata, flag submission state and unresolved button placeholders",
+      "CaseEditSubmitComponent public behavior marks the submit view for message-only failures and stops on destroy",
       "CaseEditSubmitComponent public behavior passes merged current form and metadata values to the placeholder service",
       "CaseEditSubmitComponent public behavior navigates back to the last visible wizard page and records the active journey state",
       "CaseEditSubmitComponent public behavior reports read-only summary fields and delegates label and editability checks",
