@@ -3,6 +3,8 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { Observable, of, Subject } from 'rxjs';
 import { CaseEditSubmitComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component';
 import { CaseEditComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit/case-edit.component';
+import type { Confirmation } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/confirmation.model';
+import type { CaseEditonEventCanBeCompleted } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-edit/case-edit.model';
 import { CaseFlagStateService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/case-flag-state.service';
 import { CaseField } from '../../projects/core-lib/case/notifier/lib/shared/domain/definition/case-field.model';
 import { FieldTypeSanitiser, FormValueService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
@@ -142,28 +144,58 @@ describe('Case editor submission data contract', () => {
   });
 
   it('clears persisted case data after confirmation and leaves flag submission fields available', () => {
-    const form = new FormGroup({ data: new FormGroup({ answer: new FormControl('yes') }), event: new FormGroup({ id: new FormControl('update') }) });
-    const data: Record<string, unknown> = { answer: 'yes' };
-    const removeUnnecessaryFields = vi.fn();
-    const formValueService = {
-      sanitiseDynamicLists: vi.fn(), sanitise: vi.fn(() => data), clearNonCaseFields: vi.fn(),
-      removeNullLabels: vi.fn(), removeEmptyDocuments: vi.fn(), removeEmptyCollectionsWithMinValidation: vi.fn(),
-      repopulateFormDataFromCaseFieldValues: vi.fn(), populateLinkedCasesDetailsFromCaseFields: vi.fn(),
-      removeCaseFieldsOfType: vi.fn(), removeUnnecessaryFields
-    };
-    const editor = Object.assign(Object.create(CaseEditComponent.prototype), {
-      formValueService, validPageListCaseFieldsService: { deleteNonValidatedFields: vi.fn(), validPageListCaseFields: vi.fn(() => []) },
-      validPageList: [], isCaseFlagSubmission: true, ignoreWarning: false, confirmation: { title: 'Confirm' }
-    }) as CaseEditComponent;
-    const generateCaseEventData = (editor as unknown as { generateCaseEventData: (input: never) => object }).generateCaseEventData.bind(editor);
+    const { editor, form, eventTrigger, data, formValueService, validPageListCaseFieldsService, sessionStorageService,
+      caseFlagStateService, caseNotifier, confirm, submit } = createConfirmedSubmission(true);
 
-    const result = generateCaseEventData({ eventTrigger: { case_fields: [] as unknown[], event_token: 'token-2' }, form } as never) as { data: object; event_token: string };
+    editor.onEventCanBeCompleted({ eventTrigger, eventCanBeCompleted: true, caseDetails: null, form, submit });
 
-    expect(result.data).toEqual({});
-    expect(result.event_token).toBe('token-2');
-    expect(formValueService.repopulateFormDataFromCaseFieldValues).toHaveBeenCalledOnce();
-    expect(removeUnnecessaryFields).not.toHaveBeenCalled();
+    expect(submit).toHaveBeenCalledExactlyOnceWith({ data: {}, event: { id: 'update' }, event_token: 'token-2', ignore_warning: false });
+    expect(formValueService.sanitise).toHaveBeenCalledExactlyOnceWith(data, true);
+    expect(formValueService.repopulateFormDataFromCaseFieldValues).toHaveBeenCalledExactlyOnceWith(data, eventTrigger.case_fields);
+    expect(formValueService.populateLinkedCasesDetailsFromCaseFields).toHaveBeenCalledExactlyOnceWith(data, eventTrigger.case_fields);
+    expect(formValueService.removeCaseFieldsOfType).toHaveBeenCalledExactlyOnceWith(data, eventTrigger.case_fields, ['FlagLauncher', 'ComponentLauncher']);
+    expect(validPageListCaseFieldsService.deleteNonValidatedFields).toHaveBeenCalledExactlyOnceWith([], data, eventTrigger.case_fields, false, form.controls.data.value);
+    expect(validPageListCaseFieldsService.validPageListCaseFields).toHaveBeenCalledExactlyOnceWith([], eventTrigger.case_fields, form.controls.data.value);
+    expect(formValueService.removeUnnecessaryFields).not.toHaveBeenCalled();
+    expect(caseFlagStateService.resetInitialCaseFlags).toHaveBeenCalledOnce();
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(confirm.mock.calls[0][0].getHeader()).toBe('Saved');
+    expect(caseNotifier.removeCachedCase).toHaveBeenCalledOnce();
+    expect(sessionStorageService.removeItem).toHaveBeenCalledWith(CaseEditComponent.CLIENT_CONTEXT);
+    expect(sessionStorageService.removeItem).toHaveBeenCalledWith(CaseEditComponent.TASK_EVENT_COMPLETION_INFO);
+    expect(editor.isSubmitting).toBe(false);
   });
+
+  const ordinarySubmissionPaths = [
+    ['sanitises a successful ordinary submission and clears its cached case and task context', 'submitForm'],
+    ['sanitises an accepted ordinary event and clears its cached case and task context', 'onEventCanBeCompleted']
+  ] as const;
+
+  for (const [title, submitVia] of ordinarySubmissionPaths) {
+    it(title, () => {
+      const { editor, form, eventTrigger, data, formValueService, validPageListCaseFieldsService, sessionStorageService,
+        caseFlagStateService, caseNotifier, confirm, submit } = createConfirmedSubmission(false);
+      const submission: CaseEditonEventCanBeCompleted = { eventTrigger, caseDetails: null, form, submit, eventCanBeCompleted: true };
+
+      editor[submitVia](submission);
+
+      expect(submit).toHaveBeenCalledExactlyOnceWith({ data: {}, event: { id: 'update' }, event_token: 'token-2', ignore_warning: false });
+      expect(formValueService.sanitise).toHaveBeenCalledExactlyOnceWith(data, false);
+      expect(formValueService.repopulateFormDataFromCaseFieldValues).toHaveBeenCalledExactlyOnceWith(data, eventTrigger.case_fields);
+      expect(formValueService.populateLinkedCasesDetailsFromCaseFields).toHaveBeenCalledExactlyOnceWith(data, eventTrigger.case_fields);
+      expect(formValueService.removeCaseFieldsOfType).toHaveBeenCalledExactlyOnceWith(data, eventTrigger.case_fields, ['FlagLauncher', 'ComponentLauncher']);
+      expect(validPageListCaseFieldsService.deleteNonValidatedFields).toHaveBeenCalledExactlyOnceWith([], data, eventTrigger.case_fields, false, form.controls.data.value);
+      expect(validPageListCaseFieldsService.validPageListCaseFields).toHaveBeenCalledExactlyOnceWith([], eventTrigger.case_fields, form.controls.data.value);
+      expect(formValueService.removeUnnecessaryFields).toHaveBeenCalledExactlyOnceWith(data, eventTrigger.case_fields, true, true);
+      expect(caseFlagStateService.resetInitialCaseFlags).not.toHaveBeenCalled();
+      expect(confirm).toHaveBeenCalledOnce();
+      expect(confirm.mock.calls[0][0].getHeader()).toBe('Saved');
+      expect(caseNotifier.removeCachedCase).toHaveBeenCalledOnce();
+      expect(sessionStorageService.removeItem).toHaveBeenCalledWith(CaseEditComponent.CLIENT_CONTEXT);
+      expect(sessionStorageService.removeItem).toHaveBeenCalledWith(CaseEditComponent.TASK_EVENT_COMPLETION_INFO);
+      expect(editor.isSubmitting).toBe(false);
+    });
+  }
 
   it('selects callback or draft status according to callback outcome', () => {
     const editor = Object.create(CaseEditComponent.prototype);
@@ -375,3 +407,40 @@ describe('Case editor submission data contract', () => {
   });
 
 });
+
+function createConfirmedSubmission(isCaseFlagSubmission: boolean) {
+  const form = new FormGroup({
+    data: new FormGroup({ answer: new FormControl('yes') }),
+    event: new FormGroup({ id: new FormControl('update') })
+  });
+  const data = form.controls.data.getRawValue();
+  const answerField = Object.assign(new CaseField(), { id: 'answer' });
+  const eventTrigger = {
+    case_fields: [answerField], event_token: 'token-2'
+  } as CaseEditComponent['eventTrigger'];
+  const formValueService = {
+    sanitiseDynamicLists: vi.fn(), sanitise: vi.fn(() => data), clearNonCaseFields: vi.fn(),
+    removeNullLabels: vi.fn(), removeEmptyDocuments: vi.fn(), removeEmptyCollectionsWithMinValidation: vi.fn(),
+    repopulateFormDataFromCaseFieldValues: vi.fn(), populateLinkedCasesDetailsFromCaseFields: vi.fn(),
+    removeCaseFieldsOfType: vi.fn(), removeUnnecessaryFields: vi.fn()
+  };
+  const validPageListCaseFieldsService = {
+    deleteNonValidatedFields: vi.fn(), validPageListCaseFields: vi.fn(() => eventTrigger.case_fields)
+  };
+  const sessionStorageService = { getItem: vi.fn(() => null), setItem: vi.fn(), removeItem: vi.fn() };
+  const caseFlagStateService = { resetInitialCaseFlags: vi.fn() };
+  const caseNotifier = { removeCachedCase: vi.fn() };
+  const confirm = vi.fn<(confirmation: Confirmation) => Promise<boolean>>().mockResolvedValue(true);
+  const submit = vi.fn(() => of({
+    id: 'case-1', callback_response_status: 'CALLBACK_HASNOT_COMPLETED',
+    after_submit_callback_response: { confirmation_header: 'Saved', confirmation_body: 'Case saved' }
+  }));
+  const editor = Object.assign(Object.create(CaseEditComponent.prototype), {
+    formValueService, validPageListCaseFieldsService, validPageList: [], isCaseFlagSubmission, ignoreWarning: false,
+    confirmation: { title: 'Confirm' }, isSubmitting: true, sessionStorageService, caseFlagStateService, caseNotifier, confirm,
+    loadingService: { register: vi.fn(() => 'spinner'), unregister: vi.fn() }, abstractConfig: { logMessage: vi.fn() }
+  }) as CaseEditComponent;
+
+  return { editor, form, eventTrigger, data, formValueService, validPageListCaseFieldsService, sessionStorageService,
+    caseFlagStateService, caseNotifier, confirm, submit };
+}

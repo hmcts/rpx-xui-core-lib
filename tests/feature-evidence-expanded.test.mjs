@@ -5694,6 +5694,27 @@ test('Toolkit Case Flags task delivery maps exact source outcomes to required Co
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit successful CaseEdit submissions map ordinary and Case Flags source occurrences', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-successful-submission-preparation');
+  const source = group?.legacy[0];
+  const prefix = 'Case editor submission data contract ';
+  const direct = `${prefix}sanitises a successful ordinary submission and clears its cached case and task context`;
+  const accepted = `${prefix}sanitises an accepted ordinary event and clears its cached case and task context`;
+  const flags = `${prefix}clears persisted case data after confirmation and leaves flag submission fields available`;
+
+  assert.equal(source?.sourceSpecSha256, 'b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763');
+  assert.deepEqual(source?.caseMappings.map(item => [item.sourceLine, item.status, item.coreIds]), [
+    [1198, 'mapped', [direct]], [1328, 'mapped', [accepted]], [1371, 'mapped', [flags]], [1567, 'mapped', [flags]]
+  ]);
+  assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario));
+  assert.deepEqual(group?.core, [direct, accepted, flags].map(id => ({ lane: 'editorUnit', id })));
+  const formsFeature = mapping.features.find(item => item.feature === 'Case editor: fields and forms');
+  assert.ok(group.core.every(({ id }) => inventory.editorUnit.required.includes(id) && formsFeature?.contracts.editorUnit.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit case creation pins all active source scenarios to the rendered Core lifecycle boundary', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-create/case-create.component.spec.ts';

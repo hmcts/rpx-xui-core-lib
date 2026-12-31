@@ -27435,6 +27435,98 @@
       ]
     },
     {
+      "id": "toolkit-case-edit-successful-submission-preparation",
+      "family": "toolkit",
+      "contract": "Submit an ordinary or Case Flags event, apply the corresponding form preparation and complete the confirmation and cleanup steps.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "scenarios": [
+            "should submit case",
+            "should submit the case",
+            "should submit the case for a Case Flags submission",
+            "should submit the case for a Case Flags submission"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should submit case",
+              "sourceLine": 1198,
+              "status": "mapped",
+              "coreIds": [
+                "Case editor submission data contract sanitises a successful ordinary submission and clears its cached case and task context"
+              ],
+              "note": "Exercises public submitForm, checks sanitising and verifies the submitting flag clears and the cached case is invalidated."
+            },
+            {
+              "sourceScenario": "should submit the case",
+              "sourceLine": 1328,
+              "status": "mapped",
+              "coreIds": [
+                "Case editor submission data contract sanitises an accepted ordinary event and clears its cached case and task context"
+              ],
+              "note": "Exercises accepted event completion and verifies confirmation, form preparation, normal unnecessary-field cleanup and both session key removals."
+            },
+            {
+              "sourceScenario": "should submit the case for a Case Flags submission",
+              "sourceLine": 1371,
+              "status": "mapped",
+              "coreIds": [
+                "Case editor submission data contract clears persisted case data after confirmation and leaves flag submission fields available"
+              ],
+              "note": "Exercises Case Flags event completion and checks the confirmation, form preparation and both page-field calls while preserving flag fields."
+            },
+            {
+              "sourceScenario": "should submit the case for a Case Flags submission",
+              "sourceLine": 1567,
+              "status": "mapped",
+              "coreIds": [
+                "Case editor submission data contract clears persisted case data after confirmation and leaves flag submission fields available"
+              ],
+              "note": "This second occurrence repeats the principal Case Flags expectations. The same Core test proves the shared behavior."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract sanitises a successful ordinary submission and clears its cached case and task context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract sanitises an accepted ordinary event and clears its cached case and task context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract clears persisted case data after confirmation and leaves flag submission fields available"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The two successful ordinary entry points share the same form and cleanup fixture. Both Case Flags source occurrences have the same expected form and confirmation behavior and reuse one Core assertion set.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1198-L1231",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1328-L1410",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L1567-L1605",
+        "tests/editor/case-submit-data.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Form-service calls and the public CaseEdit submission and confirmation handoff are exercised using local collaborators. This does not prove live application or callback acceptance."
+      ]
+    },
+    {
       "id": "toolkit-case-edit-case-flags-task-completion",
       "family": "toolkit",
       "contract": "After a Case Flags event is submitted, a matching task is assigned and completed, completed directly, or left untouched according to the stored task settings.",
