@@ -6723,12 +6723,15 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
   const followupId = 'QueryCheckYourAnswers rendered migration contracts renders the FOLLOWUP heading and query-detail and attachment rows';
   const validityId = 'QueryCheckYourAnswers rendered migration contracts keeps an empty query form invalid and accepts the required name and body when filled';
   const newQueryId = 'QueryCheckYourAnswers rendered migration contracts renders the NEW_QUERY caption, heading and five summary columns';
+  const submitId = 'Query check-your-answers contracts submits a new query under the resolved field with or without existing messages';
   const expected = [
     ['should display correct columns for raise a query', newQueryId],
     ['should display correct columns for respond to a query', respondId],
     ['should display correct columns for following up a query', followupId],
     ['should be invalid when form controls are empty', validityId],
-    ['should be valid when form controls are filled', validityId]
+    ['should be valid when form controls are filled', validityId],
+    ['should initialize newQueryData correctly when fieldId is set', submitId],
+    ['should create a new query data structure when no existing collection matches', submitId]
   ];
 
   assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
@@ -6775,8 +6778,13 @@ test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core
     assert.ok(feature?.contracts.editorUnit.includes(id), `${id}: feature attribution`);
     assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${id}: crosswalk Core contract`);
   }
-  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 28);
-  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial').length, 3);
+  assert.deepEqual(legacy?.caseMappings.filter(item => item.coreIds.includes(submitId))
+    .map(item => [item.sourceLine, item.sourceCommit, item.sourceSpecSha256]), [
+    [756, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc', 'a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97'],
+    [769, 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc', 'a6242ac3466d32117df0eb5292e941a67afeed8435e1f19f531f426c404fdf97']
+  ]);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 30);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial').length, 1);
   assert.equal((renderedSpec.match(/root\.querySelector\('\.govuk-caption-l'\)\)\.toBeNull\(\)/g) ?? []).length, 2,
     'RESPOND and FOLLOWUP contracts both assert the source caption absence');
   assert.ok(group?.gaps.some(gap => /Some field-resolution cases map through/.test(gap)));
