@@ -656,9 +656,31 @@ test('CommonLib primitive component source scenarios retain pinned per-case Core
 
   const mappings = group.legacy.flatMap(source => source.caseMappings);
   assert.equal(mappings.length, 19);
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 16);
-  assert.equal(mappings.filter(item => item.status === 'partial').length, 3);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 18);
+  assert.equal(mappings.filter(item => item.status === 'partial').length, 1);
   assert.ok(mappings.every(item => item.coreIds.length > 0));
+  const identityBack = mappings.find(item => item.sourceScenario === 'toggles identity visibility and emits the main-wrapper back event');
+  const identityBackId = {
+    projectName: 'chromium',
+    title: 'event-only back and configured wrapper action count each pointer activation once',
+    feature: 'hmcts-main-wrapper',
+    file: 'tests/browser/hmcts-main-wrapper/hmcts-main-wrapper.spec.mjs',
+  };
+  assert.deepEqual([identityBack?.sourceLine, identityBack?.status, identityBack?.coreIds], [95, 'mapped', [identityBackId.title]]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === identityBackId.title), [{ lane: 'browser', id: identityBackId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === identityBackId.title), [identityBackId]);
+  assert.ok(group.evidence.includes('https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/primitives.spec.ts#L95-L104'));
+  const directWorkType = mappings.find(item => item.sourceScenario === 'exercises SearchWorkType directly rather than only through FindWorkType');
+  const directWorkTypeId = {
+    projectName: 'chromium',
+    title: 'work-type search cancels a stale request and keeps the latest result',
+    feature: 'commonlib-task-contracts',
+    file: 'tests/browser/common-task-contracts/common-task-contracts.spec.mjs',
+  };
+  assert.deepEqual([directWorkType?.sourceLine, directWorkType?.status, directWorkType?.coreIds], [36, 'mapped', [directWorkTypeId.title]]);
+  assert.deepEqual(group.core.filter(ref => ref.lane === 'browser' && ref.id.title === directWorkTypeId.title), [{ lane: 'browser', id: directWorkTypeId }]);
+  assert.deepEqual(inventory.browser.required.filter(item => item.title === directWorkTypeId.title), [directWorkTypeId]);
+  assert.ok(group.evidence.includes('https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/remaining-component-contracts.spec.ts#L36-L46'));
   const combinedForm = mappings.find(item => item.sourceScenario === 'binds parent form values, preserves edits, and selects checkbox and radio options');
   const combinedFormId = 'combined notes checkbox and radio edits preserve the full parent form value';
   assert.deepEqual([combinedForm?.sourceLine, combinedForm?.status, combinedForm?.coreIds], [10, 'mapped', [combinedFormId]]);

@@ -56,7 +56,7 @@ test('work-type search cancels a stale request and keeps the latest result', asy
       oldRouteState.current = route;
       return;
     }
-    await route.fulfill({ status: 200, json: workTypes });
+    await route.fulfill({ status: 200, json: term === 'new' || term === 'Review' ? workTypes : [] });
   });
 
   await page.goto('/common-task-contracts');
@@ -68,8 +68,9 @@ test('work-type search cancels a stale request and keeps the latest result', asy
   await input.fill('old');
   await oldRequestPromise;
 
-  const latestResponsePromise = page.waitForResponse(response =>
-    new URL(response.url()).pathname === '/workallocation/task/search-types-of-work' && response.request().postDataJSON()?.searchTerm === 'new');
+  const searchResponseFor = (term) => page.waitForResponse(response =>
+    new URL(response.url()).pathname === '/workallocation/task/search-types-of-work' && response.request().postDataJSON()?.searchTerm === term);
+  const latestResponsePromise = searchResponseFor('new');
   await input.fill('new');
   const latestResponse = await latestResponsePromise;
   expect(latestResponse.status()).toBe(200);
@@ -90,4 +91,23 @@ test('work-type search cancels a stale request and keeps the latest result', asy
   expect(oldResponseAttempted).toBe(true);
   await expect(page.getByRole('option')).toHaveText(['Review case']);
   await expect(page.getByRole('option', { name: 'Old result', exact: true })).toHaveCount(0);
+
+  const reviewOption = page.getByRole('option', { name: 'Review case', exact: true });
+  await input.clear();
+  await expect(reviewOption).toHaveCount(0);
+  const reviewResponsePromise = searchResponseFor('Review');
+  await input.fill('Review');
+  const reviewResponse = await reviewResponsePromise;
+  expect(reviewResponse.status()).toBe(200);
+  expect(await reviewResponse.json()).toEqual(workTypes);
+  await expect(reviewOption).toBeVisible();
+  await reviewOption.click();
+  await expect(page.getByTestId('direct-work-type-selection')).toHaveText(JSON.stringify(workTypes[0], null, 2));
+
+  const emptyResponsePromise = searchResponseFor('@@@');
+  await input.fill('@@@');
+  const emptyResponse = await emptyResponsePromise;
+  expect(emptyResponse.status()).toBe(200);
+  expect(await emptyResponse.json()).toEqual([]);
+  await expect(page.getByRole('option', { name: 'No results found', exact: true })).toBeVisible();
 });
