@@ -1511,7 +1511,7 @@ __metadata:
     istanbul-lib-report: "npm:3.0.1"
     istanbul-reports: "npm:3.2.0"
     js-yaml: "npm:4.3.3"
-    katex: "npm:0.19.4"
+    katex: "npm:0.19.5"
     launchdarkly-js-client-sdk: "npm:3.9.7"
     lodash: "npm:4.18.1"
     luxon: "npm:2.5.2"
@@ -7782,14 +7782,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"katex@npm:0.19.4":
-  version: 0.19.4
-  resolution: "katex@npm:0.19.4"
+"katex@npm:0.19.5":
+  version: 0.19.5
+  resolution: "katex@npm:0.19.5"
   dependencies:
     commander: "npm:^15.0.0"
   bin:
     katex: cli.js
-  checksum: 10c0/f6c63874ad7063725347999b2a67cb6a982c3cbb6b6d4a9c929aaea133c299a935ffeb534927fce030cc5eb01ccfaf15f3a6e6818897b0014e42f927d29856ee
+  checksum: 10c0/9986b50a04b8385348c13a4f8730b114cd23c3e4c2e9e3acad92f30925b1d7ec8336ee8f0965552e5198af230ce1947da8d84440cd3652b222d584f8fe24d79b
   languageName: node
   linkType: hard
 
