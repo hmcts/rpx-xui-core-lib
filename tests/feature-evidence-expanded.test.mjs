@@ -5613,6 +5613,16 @@ test('Toolkit CaseEdit refresh and confirmation map exact source assertions to r
   assert.match(source?.caseMappings.at(-1).note, /invokes onRefreshModalOk directly/);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+
+  const terminal = ledger.groups.find(item => item.id === 'toolkit-case-edit-terminal-review-routing');
+  const terminalSource = terminal?.legacy[0];
+  assert.equal(terminalSource?.sourceSpecSha256, source?.sourceSpecSha256);
+  assert.deepEqual(terminalSource?.caseMappings.map(item => [item.sourceLine, item.status]), [
+    [851, 'mapped'], [862, 'mapped'], [873, 'mapped']
+  ]);
+  assert.deepEqual(terminalSource?.scenarios, terminalSource?.caseMappings.map(item => item.sourceScenario));
+  assert.deepEqual(terminal?.core.map(contract => contract.id), terminalSource?.caseMappings.flatMap(item => item.coreIds));
+  assert.ok(terminal?.core.every(contract => contract.lane === 'editorUnit' && inventory.editorUnit.required.includes(contract.id)));
 });
 
 test('Toolkit CaseEdit maps all six field-level hidden READONLY control shapes', () => {

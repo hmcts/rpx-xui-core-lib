@@ -27265,23 +27265,57 @@
     {
       "id": "toolkit-case-edit-terminal-review-routing",
       "family": "toolkit",
-      "contract": "On a terminal wizard page, enabled event notes route to the submit review page without calling submitForm directly, while a null notes flag with summary disabled submits directly.",
+      "contract": "On a terminal wizard page with summary disabled, enabled event notes route to the submit review page and false or null notes submit directly.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision befe384f55ac08123c3f81fe30cbdabc784fe0f0",
           "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
           "caseInventory": {
             "active": 63,
             "skipped": 0
           },
           "scenarios": [
+            "should call submit form if next page is undefined, show event note is false, show summary is false",
             "should call submit form if next page is undefined, show event note is true, show summary is true",
             "should call submit form if next page is something, show event note is null, show summary is null"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should call submit form if next page is undefined, show event note is false, show summary is false",
+              "sourceLine": 851,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract submits on a terminal page when summary and event notes are both disabled"
+              ],
+              "note": "Both fixtures use a terminal page and disable summary and event notes. Core verifies direct submission and the absence of navigation."
+            },
+            {
+              "sourceScenario": "should call submit form if next page is undefined, show event note is true, show summary is true",
+              "sourceLine": 862,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract routes to the terminal submit page without direct submission when event notes are enabled"
+              ],
+              "note": "The Toolkit fixture disables summary and enables notes. Its assertion is that submitForm is not called. Core also checks the submit route."
+            },
+            {
+              "sourceScenario": "should call submit form if next page is something, show event note is null, show summary is null",
+              "sourceLine": 873,
+              "status": "mapped",
+              "coreIds": [
+                "Case edit navigation and completion contract submits on a terminal page when event notes are null and summary is disabled"
+              ],
+              "note": "The Toolkit shared next-page stub is undefined and shared summary flag is false. Both cases use a null notes flag and assert that submitForm runs."
+            }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract submits on a terminal page when summary and event notes are both disabled"
+        },
         {
           "lane": "editorUnit",
           "id": "Case edit navigation and completion contract routes to the terminal submit page without direct submission when event notes are enabled"
@@ -27295,8 +27329,9 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Cross-references only the two added terminal-page assertions. The pinned source's case names conflict with their expectations and duplicate the event-notes assignment; the null case title also says next page is something although shared setup stubs it as undefined. Core follows observed execution: the shared fixture sets show_summary=false, event notes true withholds direct submission and navigates to submit, while notes null calls submitForm. The existing disabled/disabled case remains separately covered. This does not claim consumer adoption, full CaseEdit spec parity or human acceptance.",
+      "rationale": "Maps all three terminal-page occurrences using their executed setup and assertions. The source duplicates its event-notes assignment and the titles of the enabled and null cases differ from the shared setup. Each case keeps the shared disabled summary and resolves no next page. Core checks the direct submission or review route with the matching notes value.",
       "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts#L851-L884",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
         "tests/editor/case-edit-navigation.spec.ts",
         "tests/contracts.json",
