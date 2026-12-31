@@ -468,7 +468,14 @@ describe('Case edit task completion delivery contract', () => {
     expect(submitted).toHaveBeenCalledOnce();
   });
 
-  it.each([
+  const caseFlagTaskOutcomes: {
+    outcome: string;
+    assignNeeded: 'true' | 'false';
+    complete: boolean;
+    assignCalls: [taskId: string, eventName: string][];
+    completeCalls: [taskId: string, eventName: string][];
+    diagnostic: string;
+  }[] = [
     {
       outcome: 'assigns and completes a matching task',
       assignNeeded: 'true',
@@ -493,18 +500,22 @@ describe('Case edit task completion delivery contract', () => {
       completeCalls: [],
       diagnostic: 'postCompleteTaskIfRequired: no task to complete for event name Edit and caseId case-1'
     }
-  ])('$outcome when submitting Case Flags', ({ assignNeeded, complete, assignCalls, completeCalls, diagnostic }) => {
-    const { workAllocationService, submit, caseFlagStateService, confirm, abstractConfig } = submitEvent(
-      { id: 'task-1', case_id: 'case-1' }, complete, assignNeeded, true
-    );
+  ];
 
-    expect(submit).toHaveBeenCalledOnce();
-    expect(workAllocationService.assignAndCompleteTask.mock.calls).toEqual(assignCalls);
-    expect(workAllocationService.completeTask.mock.calls).toEqual(completeCalls);
-    expect(caseFlagStateService.resetInitialCaseFlags).toHaveBeenCalledOnce();
-    expect(confirm).toHaveBeenCalledOnce();
-    expect(abstractConfig.logMessage).toHaveBeenCalledWith(diagnostic);
-  });
+  for (const { outcome, assignNeeded, complete, assignCalls, completeCalls, diagnostic } of caseFlagTaskOutcomes) {
+    it(`${outcome} when submitting Case Flags`, () => {
+      const { workAllocationService, submit, caseFlagStateService, confirm, abstractConfig } = submitEvent(
+        { id: 'task-1', case_id: 'case-1' }, complete, assignNeeded, true
+      );
+
+      expect(submit).toHaveBeenCalledOnce();
+      expect(workAllocationService.assignAndCompleteTask.mock.calls).toEqual(assignCalls);
+      expect(workAllocationService.completeTask.mock.calls).toEqual(completeCalls);
+      expect(caseFlagStateService.resetInitialCaseFlags).toHaveBeenCalledOnce();
+      expect(confirm).toHaveBeenCalledOnce();
+      expect(abstractConfig.logMessage).toHaveBeenCalledWith(diagnostic);
+    });
+  }
 
   it('maps a rejected event submission to field errors and keeps task context for retry', () => {
     const failure = { details: { field_errors: [{ id: 'answer', message: 'Invalid answer' }] } };
