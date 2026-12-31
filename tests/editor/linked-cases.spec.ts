@@ -321,6 +321,7 @@ describe('Linked cases writer migration contract', () => {
     linkedCasesService.caseFieldValue = links;
     const getRefData = vi.fn(() => of({ list_of_values: [{ value_en: 'Other' }] }));
     Object.assign(component, {
+      caseDetails: { case_type: { id: 'DIV' } },
       appConfig: { getRDCommonDataApiUrl: () => 'https://reference-data' },
       commonDataService: {
         getServiceOrgData: () => of([{ service_code: 'DIV' }, { service_code: 'FAM' }]), getRefData

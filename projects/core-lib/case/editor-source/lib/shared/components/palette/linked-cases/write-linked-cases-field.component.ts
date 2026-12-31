@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { filter, Subscription, take } from 'rxjs';
 import { AbstractAppConfig } from '../../../../app.config';
 import { CaseEditDataService } from '../../../commons/case-edit-data';
 import { CaseView } from '../../../domain/case-view';
@@ -57,7 +57,10 @@ export class WriteLinkedCasesFieldComponent extends AbstractFieldWriteJourneyCom
           this.initialiseCaseDetails(caseDetails);
         }
       }));
-    this.getOrgService();
+    this.subscriptions.add(this.caseEditDataService.caseDetails$.pipe(
+      filter(caseDetails => !!caseDetails?.case_type?.id),
+      take(1)
+    ).subscribe(() => this.getOrgService()));
     this.subscriptions.add(this.caseEditDataService.caseEventTriggerName$.subscribe({
       next: (name) => this.linkedCasesService.isLinkedCasesEventTrigger = (name === LinkedCasesEventTriggers.LINK_CASES)
     }));
@@ -131,7 +134,7 @@ export class WriteLinkedCasesFieldComponent extends AbstractFieldWriteJourneyCom
 
   public getLinkedCaseReasons(serviceId: string): void {
     const reasonCodeAPIurl = `${this.appConfig.getRDCommonDataApiUrl()}/lov/categories/CaseLinkingReasonCode?serviceId=${serviceId}`;
-    this.commonDataService.getRefData(reasonCodeAPIurl).subscribe({
+    this.subscriptions.add(this.commonDataService.getRefData(reasonCodeAPIurl).subscribe({
       next: (reasons) => {
         // Sort in ascending order
         const linkCaseReasons = reasons.list_of_values.sort((a, b) => (a.value_en > b.value_en) ? 1 : -1);
@@ -143,16 +146,20 @@ export class WriteLinkedCasesFieldComponent extends AbstractFieldWriteJourneyCom
           this.linkedCasesService.linkCaseReasons.push(linkCaseReasons?.find((reason) => reason.value_en === 'Other'));
         }
       }
-    });
+    }));
   }
 
   getOrgService(): void {
-    const servicesApiUrl = `refdata/location/orgServices?ccdCaseType=${this.caseDetails?.case_type?.id}`;
-    this.commonDataService.getServiceOrgData(servicesApiUrl).subscribe((result) => {
+    const caseTypeId = this.caseDetails?.case_type?.id;
+    if (!caseTypeId) {
+      return;
+    }
+    const servicesApiUrl = `refdata/location/orgServices?ccdCaseType=${encodeURIComponent(caseTypeId)}`;
+    this.subscriptions.add(this.commonDataService.getServiceOrgData(servicesApiUrl).subscribe((result) => {
       result.forEach((ids) => {
         this.getLinkedCaseReasons(ids.service_code);
       });
-    });
+    }));
   }
 
   public proceedToNextPage(): void {

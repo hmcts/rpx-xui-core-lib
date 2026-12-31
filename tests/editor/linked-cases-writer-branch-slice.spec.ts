@@ -5,8 +5,8 @@ import {
 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { LinkedCasesService } from '@hmcts/rpx-xui-core-lib/case/linked-cases-read';
 import type { AbstractAppConfig, CasesService, CaseView } from '@hmcts/rpx-xui-core-lib/case/notifier';
-import type { CommonDataService, JurisdictionService, LovRefDataModel } from '@hmcts/rpx-xui-core-lib/case/read-fields';
-import { of } from 'rxjs';
+import type { CommonDataService, JurisdictionService, LovRefDataModel, ServiceOrg } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 function setup(trigger = LinkedCasesEventTriggers.MANAGE_CASE_LINKS) {
@@ -15,11 +15,12 @@ function setup(trigger = LinkedCasesEventTriggers.MANAGE_CASE_LINKS) {
   const caseView = { case_id: 'CASE-A', case_type: { id: 'CIVIL' }, tabs: [] } as CaseView;
   const getCaseViewV2 = vi.fn<CasesService['getCaseViewV2']>(() => of(caseView));
   const getRefData = vi.fn<CommonDataService['getRefData']>(() => of({ list_of_values: [] }));
+  const getServiceOrgData = vi.fn<CommonDataService['getServiceOrgData']>(() => of([]));
   const linked = new LinkedCasesService({ getJurisdictions: () => of([]) } as JurisdictionService, null);
   const navigate = vi.fn<Router['navigate']>().mockResolvedValue(true);
   const writer = new WriteLinkedCasesFieldComponent(
     { getRDCommonDataApiUrl: () => '/reference-data' } as AbstractAppConfig,
-    { getRefData, getServiceOrgData: () => of([]) } as unknown as CommonDataService,
+    { getRefData, getServiceOrgData } as unknown as CommonDataService,
     { getCaseViewV2 } as unknown as CasesService,
     linked,
     editData,
@@ -32,7 +33,7 @@ function setup(trigger = LinkedCasesEventTriggers.MANAGE_CASE_LINKS) {
   editData.setCaseEditForm(editForm);
   // Prevent this fixture from changing the browser runner's navigation history.
   vi.spyOn(writer, 'addState').mockImplementation(() => {});
-  return { writer, editData, editForm, journey, linked, getCaseViewV2, getRefData, caseView, navigate };
+  return { writer, editData, editForm, journey, linked, getCaseViewV2, getRefData, getServiceOrgData, caseView, navigate };
 }
 
 describe('Linked cases writer recovery contracts', () => {
@@ -54,6 +55,55 @@ describe('Linked cases writer recovery contracts', () => {
     expect(getCaseViewV2).toHaveBeenCalledExactlyOnceWith('CASE-A');
     expect(linked.caseDetails).toBe(caseView);
     expect(writer.linkedCasesPage).toBe(LinkedCasesPages.NO_LINKED_CASES);
+  });
+
+  it('loads the organisation and linking reasons after the case type arrives', () => {
+    const { writer, editData, getServiceOrgData, getRefData, linked, caseView } = setup();
+    getServiceOrgData.mockReturnValue(of([{ service_code: 'CIVIL-SVC' } as ServiceOrg]));
+    const appeal = { key: 'CLRC001', value_en: 'Appeal', value_cy: 'Apêl' } as LovRefDataModel;
+    getRefData.mockReturnValue(of({ list_of_values: [appeal] }));
+    mounted = writer;
+
+    writer.ngOnInit();
+    expect(getServiceOrgData).not.toHaveBeenCalled();
+    expect(getRefData).not.toHaveBeenCalled();
+
+    editData.setCaseDetails(caseView);
+
+    expect(getServiceOrgData).toHaveBeenCalledExactlyOnceWith('refdata/location/orgServices?ccdCaseType=CIVIL');
+    expect(getRefData).toHaveBeenCalledExactlyOnceWith('/reference-data/lov/categories/CaseLinkingReasonCode?serviceId=CIVIL-SVC');
+    expect(linked.linkCaseReasons).toEqual([appeal]);
+
+    editData.setCaseDetails({ ...caseView });
+    expect(getServiceOrgData).toHaveBeenCalledOnce();
+  });
+
+  it('looks up the already loaded case type and cancels its pending response when destroyed', () => {
+    const { writer, editData, getServiceOrgData, getRefData, caseView } = setup();
+    const ongoing = new Subject<ServiceOrg[]>();
+    getServiceOrgData.mockReturnValue(ongoing);
+    editData.setCaseDetails(caseView);
+    mounted = writer;
+
+    writer.ngOnInit();
+    expect(getServiceOrgData).toHaveBeenCalledExactlyOnceWith('refdata/location/orgServices?ccdCaseType=CIVIL');
+
+    writer.ngOnDestroy();
+    mounted = undefined;
+    ongoing.next([{ service_code: 'CIVIL-SVC' } as ServiceOrg]);
+    expect(getRefData).not.toHaveBeenCalled();
+  });
+
+  it('does not start reference data when the case details arrive after destruction', () => {
+    const { writer, editData, getServiceOrgData, caseView } = setup();
+    mounted = writer;
+    writer.ngOnInit();
+
+    writer.ngOnDestroy();
+    mounted = undefined;
+    editData.setCaseDetails(caseView);
+
+    expect(getServiceOrgData).not.toHaveBeenCalled();
   });
 
   it('resumes check answers with the selected unlink applied and the original links still available', () => {
