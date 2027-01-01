@@ -628,7 +628,7 @@
       "classification": "dependency",
       "selection": "3.0.2",
       "corePackageSelection": "5.0.0",
-      "decision": "Prospective Core candidates may record a distinct FSM version explicitly; Toolkit source remains on 3.0.2. This selection is planning metadata, not proof of packed or runtime compatibility."
+      "decision": "Core selects FSM 5.0.0 while Toolkit source remains on 3.0.2; constructor context and state-transition parity still require packed consumer proof."
     },
     {
       "name": "@golevelup/ts-jest",

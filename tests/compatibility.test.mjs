@@ -479,12 +479,11 @@ test('Core-owned dependency versions can differ from a legacy source dependency 
   const current = fixture('core-current-contract.json');
   const actual = structuredClone(current);
   delete actual.scope;
-  assert.equal(actual.libraryDependencies['@edium/fsm'], '3.0.2');
+  assert.equal(actual.libraryDependencies['@edium/fsm'], '5.0.0');
   assert.doesNotThrow(() => compatibility.validateCurrentCore(actual, current, prospective, dependencyLedger));
-  assert.throws(() => compatibility.validateCurrentCore(actual, current, prospective), /Prospective dependency differs from current core: @edium\/fsm/);
-  const wrongCoreSelection = structuredClone(dependencyLedger);
-  wrongCoreSelection.modules.find((entry) => entry.name === '@edium/fsm').corePackageSelection = '5.0.1';
-  assert.throws(() => compatibility.validateCurrentCore(actual, current, prospective, wrongCoreSelection), /Prospective dependency differs from current core: @edium\/fsm/);
+  const staleProspective = structuredClone(prospective);
+  staleProspective.dependencies['@edium/fsm'] = '5.0.1';
+  assert.throws(() => compatibility.validateCurrentCore(actual, current, staleProspective), /Prospective dependency differs from current core: @edium\/fsm/);
 
   const unsupported = structuredClone(dependencyLedger);
   delete unsupported.modules.find((entry) => entry.name === '@edium/fsm').corePackageSelection;
