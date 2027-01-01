@@ -136,6 +136,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
       if (x && x.status !== 401 && x.status !== 403) {
         this.error = x;
         this.isEventButtonClicked = false;
+        this.crf?.markForCheck?.();
         return true;
       }
       return false;
