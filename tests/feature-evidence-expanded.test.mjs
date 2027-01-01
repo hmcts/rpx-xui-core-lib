@@ -3541,6 +3541,10 @@ test('Toolkit current update-flag source maps Welsh status-reason cleanup when t
   const currentRecord = ledger.sources.toolkit.sourceOverlays
     .find(item => item.revision === 'b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc')?.testFiles.find(item => item.path === path);
   const coreId = 'Case flag update contracts removes stale Welsh translation fields when translation is no longer requested';
+  const v21Id = 'UpdateFlag rendered parity shows V2.1 controls and hides V1 controls for internal users';
+  const v1Id = 'UpdateFlag rendered parity shows V1 controls and hides V2.1 controls for internal users';
+  const externalId = 'UpdateFlag rendered parity shows only the status reason field for external Manage Support';
+  const navigationId = 'UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error';
 
   assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'befe384f55ac08123c3f81fe30cbdabc784fe0f0');
   assert.deepEqual([currentRecord?.disposition, currentRecord?.sourceSpecSha256, currentRecord?.caseInventory],
@@ -3548,9 +3552,21 @@ test('Toolkit current update-flag source maps Welsh status-reason cleanup when t
   assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
     ['partial', hash, { active: 41, skipped: 0 }]);
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, ...item.coreIds]), [
-    ['should remove the Welsh status reason when translation is deselected', 568, 'mapped', coreId]
+    ['should display only the status reason textarea for Manage Support', 555, 'mapped', externalId],
+    ['should remove the Welsh status reason when translation is deselected', 568, 'mapped', coreId],
+    ['should show the v2.1 flag status section and translation checkbox if user is internal and Case Flags v2.1 is enabled', 687, 'mapped', v21Id],
+    ['should not show the v2.1 flag status section and translation checkbox if user is internal and Case Flags v2.1 is not enabled', 696, 'mapped', v1Id],
+    ['should not show the v2.1 flag status section and translation checkbox if user is external', 705, 'mapped', externalId],
+    ['should not show the v1 flag status section if user is internal and Case Flags v2.1 is enabled', 714, 'mapped', v21Id],
+    ['should show the v1 flag status section if user is internal and Case Flags v2.1 is not enabled', 721, 'mapped', v1Id],
+    ['should not show the v1 flag status section if user is external', 728, 'mapped', externalId],
+    ['should call onNext method when next is called', 783, 'mapped', navigationId],
+    ['should call super next method when errorMessages length is 0', 789, 'mapped', navigationId],
+    ['should not call super next method when errorMessages length is not 0', 798, 'mapped', navigationId]
   ]);
-  assert.ok(inventory.editorUnit.required.includes(coreId));
+  for (const id of [coreId, v21Id, v1Id, externalId, navigationId]) {
+    assert.ok(inventory.editorUnit.required.includes(id), id);
+  }
 });
 
 

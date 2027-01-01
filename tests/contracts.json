@@ -8357,7 +8357,11 @@
       "Address lookup migration contract Address lookup additive contract returns an empty list for a valid zero-result response",
       "Address lookup migration contract reports a subscriber error for a malformed array lookup response",
       "Rich text Word heading parity converts an empty bordered Word paragraph into a section divider",
-      "DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error"
+      "DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error",
+      "UpdateFlag rendered parity shows V2.1 controls and hides V1 controls for internal users",
+      "UpdateFlag rendered parity shows V1 controls and hides V2.1 controls for internal users",
+      "UpdateFlag rendered parity shows only the status reason field for external Manage Support",
+      "UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error"
     ]
   },
   "cookieBannerUnit": {
