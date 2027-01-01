@@ -8,7 +8,7 @@ import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services';
 import { UpdateFlagComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component';
-import { CaseFlagDisplayContextParameter, CaseFlagFormFields, CaseFlagStatus } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
+import { CaseFlagDisplayContextParameter, CaseFlagFormFields, CaseFlagStatus, UpdateFlagStep } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
 import { FlagDetailDisplayWithFormGroupPath } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/domain';
 
 export const registered = true;
@@ -23,12 +23,15 @@ class UpdateFlagTitleDisplayStub implements PipeTransform {
   transform(value: unknown): unknown { return value; }
 }
 
-async function renderUpdateFlag(displayContextParameter: string): Promise<{
+async function renderUpdateFlag(
+  displayContextParameter: string,
+  flagOptions: { status?: CaseFlagStatus; originalStatus?: CaseFlagStatus; visibility?: string } = {}
+): Promise<{
   fixture: ComponentFixture<UpdateFlagComponent>;
   component: UpdateFlagComponent;
   formGroup: FormGroup;
 }> {
-  const visibility = displayContextParameter === CaseFlagDisplayContextParameter.UPDATE_EXTERNAL ? 'External' : 'Internal';
+  const visibility = flagOptions.visibility ?? (displayContextParameter === CaseFlagDisplayContextParameter.UPDATE_EXTERNAL ? 'External' : 'Internal');
   const selectedFlag: FlagDetailDisplayWithFormGroupPath = {
     flagDetailDisplay: {
       partyName: '',
@@ -38,7 +41,7 @@ async function renderUpdateFlag(displayContextParameter: string): Promise<{
         id: 'flag-1',
         name: 'Support',
         flagCode: 'SUPPORT',
-        status: CaseFlagStatus.ACTIVE,
+        status: flagOptions.status ?? CaseFlagStatus.ACTIVE,
         flagComment: 'Existing comment',
         flagComment_cy: null,
         flagUpdateComment: 'Existing status reason',
@@ -51,6 +54,7 @@ async function renderUpdateFlag(displayContextParameter: string): Promise<{
     pathToFlagsFormGroup: 'flags',
     caseField: new CaseField()
   };
+  if (flagOptions.originalStatus) selectedFlag.originalStatus = flagOptions.originalStatus;
   const formGroup = new FormGroup({ selectedManageCaseLocation: new FormControl(selectedFlag) });
   const fixture = TestBed.createComponent(UpdateFlagComponent);
   fixture.componentRef.setInput('formGroup', formGroup);
@@ -110,6 +114,86 @@ describe('UpdateFlag rendered parity', () => {
       expect(root.querySelector('#flag-status-container-v1')).toBeNull();
       expect(root.querySelector('#flag-status-container-v2_1')).toBeNull();
       expect(root.querySelector('#translation-checkbox-container')).toBeNull();
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('renders every supported status radio for a Requested flag', async () => {
+    const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, { status: CaseFlagStatus.REQUESTED });
+    try {
+      const root = fixture.nativeElement as HTMLElement;
+      const values = [...root.querySelectorAll<HTMLLabelElement>(`#${CaseFlagFormFields.STATUS} label`)]
+        .map(label => label.textContent?.trim() ?? '');
+      expect(values).toEqual(Object.values(CaseFlagStatus));
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('renders only Active and Inactive status radios for an Active flag', async () => {
+    const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, { status: CaseFlagStatus.ACTIVE });
+    try {
+      const root = fixture.nativeElement as HTMLElement;
+      const values = [...root.querySelectorAll<HTMLLabelElement>(`#${CaseFlagFormFields.STATUS} label`)]
+        .map(label => label.textContent?.trim() ?? '');
+      expect(values).toEqual([CaseFlagStatus.ACTIVE, CaseFlagStatus.INACTIVE]);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it.each([CaseFlagStatus.INACTIVE, CaseFlagStatus.NOT_APPROVED])('renders no status radios for terminal status %s', async status => {
+    const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, { status });
+    try {
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelectorAll(`#${CaseFlagFormFields.STATUS} label`)).toHaveLength(0);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('uses the persisted original status when rendering available progressions', async () => {
+    const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, {
+      status: CaseFlagStatus.INACTIVE,
+      originalStatus: CaseFlagStatus.REQUESTED
+    });
+    try {
+      const root = fixture.nativeElement as HTMLElement;
+      const values = [...root.querySelectorAll<HTMLLabelElement>(`#${CaseFlagFormFields.STATUS} label`)]
+        .map(label => label.textContent?.trim() ?? '');
+      expect(values).toEqual(Object.values(CaseFlagStatus));
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('shows the V2.1 warning for an externally visible flag and hides it for an internal flag', async () => {
+    const externalFlag = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, { visibility: 'External' });
+    const internalFlag = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, { visibility: 'Internal' });
+    try {
+      expect((externalFlag.fixture.nativeElement as HTMLElement).querySelector('.govuk-warning-text')?.textContent)
+        .toContain(UpdateFlagStep.WARNING_TEXT);
+      expect((internalFlag.fixture.nativeElement as HTMLElement).querySelector('.govuk-warning-text')).toBeNull();
+    } finally {
+      externalFlag.fixture.destroy();
+      internalFlag.fixture.destroy();
+    }
+  });
+
+  it('hides the V2.1 warning for the legacy Update context', async () => {
+    const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE, { visibility: 'External' });
+    try {
+      expect((fixture.nativeElement as HTMLElement).querySelector('.govuk-warning-text')).toBeNull();
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('hides the V2.1 warning for the external UpdateExternal context', async () => {
+    const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE_EXTERNAL, { visibility: 'External' });
+    try {
+      expect((fixture.nativeElement as HTMLElement).querySelector('.govuk-warning-text')).toBeNull();
     } finally {
       fixture.destroy();
     }

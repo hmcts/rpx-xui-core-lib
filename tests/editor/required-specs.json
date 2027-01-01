@@ -3247,5 +3247,13 @@
   "UpdateFlag rendered parity shows V2.1 controls and hides V1 controls for internal users",
   "UpdateFlag rendered parity shows V1 controls and hides V2.1 controls for internal users",
   "UpdateFlag rendered parity shows only the status reason field for external Manage Support",
-  "UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error"
+  "UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error",
+  "UpdateFlag rendered parity renders every supported status radio for a Requested flag",
+  "UpdateFlag rendered parity renders only Active and Inactive status radios for an Active flag",
+  "UpdateFlag rendered parity renders no status radios for terminal status Inactive",
+  "UpdateFlag rendered parity renders no status radios for terminal status Not approved",
+  "UpdateFlag rendered parity uses the persisted original status when rendering available progressions",
+  "UpdateFlag rendered parity shows the V2.1 warning for an externally visible flag and hides it for an internal flag",
+  "UpdateFlag rendered parity hides the V2.1 warning for the legacy Update context",
+  "UpdateFlag rendered parity hides the V2.1 warning for the external UpdateExternal context"
 ]
