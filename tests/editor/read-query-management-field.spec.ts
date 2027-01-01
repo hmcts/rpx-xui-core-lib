@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { CaseNotifier, CaseField, SessionStorageService, AbstractAppConfig } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseNotifier, CaseField, CasesService, CaseView, SessionStorageService, AbstractAppConfig } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { ReadQueryManagementFieldComponent, QueryListItem, QueryCreateContext, QueryReadModule } from '@hmcts/rpx-xui-core-lib/case/query-read';
 import { PaletteContext } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -14,6 +14,7 @@ type CaseDetails = {
 
 type SetupOptions = {
   context?: PaletteContext;
+  notifier?: CaseNotifier;
   routeTabs?: Array<{ fields: CaseField[] }>;
   caseDetails?: CaseDetails;
   enabledJurisdictions?: string[] | null;
@@ -44,7 +45,7 @@ function setup(options: SetupOptions = {}) {
   const config = {
     getEnableServiceSpecificMultiFollowups: () => options.enabledJurisdictions
   } as unknown as AbstractAppConfig;
-  const component = new ReadQueryManagementFieldComponent(route, sessionStorage, notifier, config);
+  const component = new ReadQueryManagementFieldComponent(route, sessionStorage, options.notifier ?? notifier, config);
   component.caseField = caseField('QueryManagement', 'ComponentLauncher');
   component.context = options.context ?? PaletteContext.DEFAULT;
   return { component, caseView, fetchAndRefresh, getItem };
@@ -125,6 +126,16 @@ describe('ReadQueryManagementFieldComponent migrated contracts', () => {
     expect(component.currentJurisdictionId).toBe('CIVIL');
     expect(component.isMultipleFollowUpEnabled).toBe(true);
     component.ngOnDestroy();
+
+    const otherLauncher = caseField('OtherLauncher', 'ComponentLauncher');
+    const queries = caseField('CaseQueriesCollection', 'Complex', collection);
+    const results = [[], [{ fields: [otherLauncher, queries] }]].map(tabs => {
+      const refreshed = setup({ routeTabs: [{ fields: [launcher] }], caseDetails: { tabs } });
+      refreshed.component.ngOnInit();
+      refreshed.component.ngOnDestroy();
+      return refreshed.component.caseQueriesCollections;
+    });
+    expect(results).toEqual([[], []]);
   });
 
   it('does not fetch outside the default context and treats missing jurisdiction configuration as disabled', () => {
@@ -156,6 +167,29 @@ describe('ReadQueryManagementFieldComponent migrated contracts', () => {
     component.ngOnDestroy();
     caseView.next({ case_type: { jurisdiction: { id: 'FAMILY' } } });
     expect(component.currentJurisdictionId).toBe('CIVIL');
+
+    const pending = new Subject<CaseView>();
+    const current = new Subject<CaseView>();
+    const loader = { getCaseViewV2: (id: string) => id === 'case-123' ? pending : current };
+    const notifier = new CaseNotifier(loader as unknown as CasesService);
+    const tabs = [{ id: 'queries', label: 'Queries', fields: [caseField('QueryManagement', 'ComponentLauncher')] }];
+    const oldReader = setup({ notifier, routeTabs: tabs }).component;
+    oldReader.ngOnInit();
+    expect(pending.observed).toBe(true);
+    oldReader.ngOnDestroy();
+
+    const announced: string[] = [];
+    const subscription = notifier.caseView.subscribe(view => {
+      if (view.case_id) announced.push(view.case_id);
+    });
+    notifier.fetchAndRefresh('case-456').subscribe();
+    current.next(Object.assign(new CaseView(), { case_id: 'case-456', tabs }));
+    current.complete();
+    pending.next(Object.assign(new CaseView(), { case_id: 'case-123', tabs }));
+    pending.complete();
+    subscription.unsubscribe();
+    expect(announced).toEqual(['case-456']);
+    expect(notifier.cachedCaseView.case_id).toBe('case-456');
   });
 
   it('resolves the final child message type, toggles the selected query view and returns to its list', () => {
