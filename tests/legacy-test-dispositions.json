@@ -12560,7 +12560,8 @@
             "requires replacement comments when existing comments are cleared and accepts exactly 200 characters",
             "requires a reason when changing a Requested flag to Not approved and enforces the 200-character reason limit",
             "forces external updates to Inactive and requires an external status reason",
-            "removes translation fields when translation is no longer requested"
+            "removes translation fields when translation is no longer requested",
+            "should update the flag comments and status, for Case Flags v1"
           ],
           "sourceSpecSha256": "188dd8339c93751435fefffe56623f41758d2f26b3eaa28172c08f63b4cbd8f3",
           "caseInventory": {
@@ -12783,6 +12784,15 @@
                 "UpdateFlag rendered parity shows only the status reason field for external Manage Support"
               ],
               "note": "The rendered Core external Manage Support contract asserts the V1 status section is absent for the external context."
+            },
+            {
+              "sourceScenario": "should update the flag comments and status, for Case Flags v1",
+              "sourceLine": 735,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity updates the V1 flag comment and status through Make inactive"
+              ],
+              "note": "Core edits the rendered comment, invokes Make inactive through the real button, advances the update, and verifies emitted state, Inactive status and button removal."
             },
             {
               "sourceScenario": "should use the original persisted flag status instead of the UI value, to determine the actual flag status",

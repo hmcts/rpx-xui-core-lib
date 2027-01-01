@@ -3921,6 +3921,7 @@
           "Case flag summary migration contract selects the exact Flags fields for the active launcher on one shared CaseView",
           "UpdateFlag rendered parity shows V2.1 controls and hides V1 controls for internal users",
           "UpdateFlag rendered parity shows V1 controls and hides V2.1 controls for internal users",
+          "UpdateFlag rendered parity updates the V1 flag comment and status through Make inactive",
           "UpdateFlag rendered parity shows only the status reason field for external Manage Support",
           "UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error",
           "UpdateFlag rendered parity renders every supported status radio for a Requested flag",

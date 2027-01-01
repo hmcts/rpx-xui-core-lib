@@ -125,6 +125,45 @@ describe('UpdateFlag rendered parity', () => {
     }
   });
 
+  it('updates the V1 flag comment and status through Make inactive', async () => {
+    const { fixture, component, formGroup } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE);
+    component.internalUserUpdate = true;
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const onMakeInactive = vi.spyOn(component, 'onMakeInactive');
+    const onNext = vi.spyOn(component, 'onNext');
+    const emit = vi.spyOn(component.caseFlagStateEmitter, 'emit');
+    const textarea = root.querySelector<HTMLTextAreaElement>(`#${CaseFlagFormFields.COMMENTS}`);
+    const makeInactiveButton = [...root.querySelectorAll<HTMLButtonElement>('button')]
+      .find(button => button.textContent?.trim() === 'Make inactive');
+
+    try {
+      expect(textarea).not.toBeNull();
+      expect(makeInactiveButton).toBeDefined();
+      textarea!.value = 'Edited comment';
+      textarea!.dispatchEvent(new Event('input'));
+      makeInactiveButton!.click();
+      component.onNext();
+      fixture.detectChanges();
+
+      expect(onMakeInactive).toHaveBeenCalledOnce();
+      expect(onNext).toHaveBeenCalledOnce();
+      expect(emit).toHaveBeenCalledWith({
+        currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE,
+        errorMessages: component.errorMessages,
+        selectedFlag: component.selectedFlag
+      });
+      expect(formGroup.get(CaseFlagFormFields.COMMENTS)?.value).toBe('Edited comment');
+      expect(component.selectedFlag.flagDetailDisplay.flagDetail.status).toBe(CaseFlagStatus.INACTIVE);
+      expect(formGroup.get(CaseFlagFormFields.STATUS)?.value).toBe(Object.keys(CaseFlagStatus)[2]);
+      expect([...root.querySelectorAll<HTMLButtonElement>('button')]
+        .some(button => button.textContent?.trim() === 'Make inactive')).toBe(false);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
   it('shows only the status reason field for external Manage Support', async () => {
     const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE_EXTERNAL);
     try {
