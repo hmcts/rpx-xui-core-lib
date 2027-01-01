@@ -60,8 +60,9 @@ interface ToolkitCaseRow {
     <ccd-case-list [caption]="'Toolkit date formats'" [cases]="formatCases" [tableConfig]="formatTableConfig"></ccd-case-list>
     <ccd-case-list [caption]="'Toolkit source cases'" [cases]="toolkitCases" [tableConfig]="toolkitTableConfig"
       [selectionEnabled]="true" [selectedCases]="toolkitSelected" idValue="toolkit-source"
-      (selection)="toolkitSelected = $event"></ccd-case-list>
+      (selection)="recordToolkitSelection($event)"></ccd-case-list>
     <output data-testid="toolkit-selected-count">{{toolkitSelected.length}}</output>
+    <output data-testid="toolkit-selection-events">{{toolkitSelectionEvidence}}</output>
     <ccd-case-list [caption]="'Toolkit source cases without selection'" [cases]="toolkitCases"
       [tableConfig]="toolkitTableConfig"></ccd-case-list>
     <ccd-case-list [caption]="'Empty cases'" [cases]="emptyCases" [tableConfig]="tableConfig"
@@ -172,9 +173,19 @@ class CaseListGallery {
   secondarySelected: CaseRow[] = [];
   collisionSelected: CaseRow[] = [];
   toolkitSelected: ToolkitCaseRow[] = [this.toolkitCases[0]];
+  readonly toolkitSelectionEvents: ReadonlyArray<ToolkitCaseRow>[] = [];
   emptySelected: CaseRow[] = [];
   emptySelectionEvents = 0;
   undefinedSelected: CaseRow[] = [];
+
+  recordToolkitSelection(selection: ToolkitCaseRow[]): void {
+    this.toolkitSelected = selection;
+    this.toolkitSelectionEvents.push([...selection]);
+  }
+
+  get toolkitSelectionEvidence(): string {
+    return JSON.stringify(this.toolkitSelectionEvents);
+  }
 }
 
 @Component({

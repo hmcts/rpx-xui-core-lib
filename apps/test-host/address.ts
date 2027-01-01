@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, importProvidersFrom } from '@angular/core';
+import { Component, importProvidersFrom, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideHttpClient } from '@angular/common/http';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
-import { AddressMessageEnum, AddressService, WriteAddressModule } from '@hmcts/rpx-xui-core-lib/ui/address';
+import { AddressMessageEnum, type AddressModel, AddressService, WriteAddressModule } from '@hmcts/rpx-xui-core-lib/ui/address';
 import { HmctsErrorSummaryModule, type HmctsErrorMessage } from '@hmcts/rpx-xui-core-lib/ui/hmcts-error-summary';
 
 @Component({
@@ -82,7 +82,39 @@ class AddressInputsGallery {
   international = false;
 }
 
+@Component({
+  selector: 'core-test-host',
+  imports: [CommonModule],
+  template: `<main><h1>Postcode service</h1>
+    <button type="button" (click)="lookupAddress()">Lookup address</button>
+    <output data-testid="postcode-service-state">{{ state() }}</output>
+    <output data-testid="postcode-service-value">{{ addresses() | json }}</output>
+  </main>`,
+})
+class PostcodeServiceGallery {
+  readonly state = signal<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  readonly addresses = signal<AddressModel[] | null>(null);
+  private readonly addressService = inject(AddressService);
+
+  lookupAddress(): void {
+    this.state.set('loading');
+    this.addressService.getAddressesForPostcode('AB12CD').subscribe({
+      next: addresses => {
+        this.addresses.set(addresses);
+        this.state.set('ready');
+      },
+      error: () => {
+        this.addresses.set(null);
+        this.state.set('error');
+      },
+    });
+  }
+}
+
 export function startAddressGallery() {
+  if (new URLSearchParams(window.location.search).get('service') === '1') {
+    return bootstrapApplication(PostcodeServiceGallery, { providers: [provideHttpClient(), AddressService] });
+  }
   if (new URLSearchParams(window.location.search).get('inputs') === '1') {
     return bootstrapApplication(AddressInputsGallery);
   }

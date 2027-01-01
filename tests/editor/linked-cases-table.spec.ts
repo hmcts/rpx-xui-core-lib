@@ -20,7 +20,7 @@ describe('Linked cases table migration contract', () => {
     };
     const linkedCasesService = {
       caseDetails: undefined as typeof caseDetails | undefined, isServerReasonCodeError: false,
-      initialCaseLinks: [] as unknown[], linkedCases: [] as unknown[],
+      caseFieldValue: caseField.value, initialCaseLinks: [] as unknown[], linkedCases: [] as unknown[],
       getCaseName: vi.fn((view: { case_type?: { name?: string } }) => view.case_type?.name ?? 'Case name missing'),
       refreshRequests: new Subject<void>()
     };
@@ -198,6 +198,36 @@ describe('Linked cases table migration contract', () => {
     const unrelated = makeTable({ id: 'otherField', value: [{ id: 'child' }] });
     unrelated.component.getAllLinkedCaseInformation();
     expect(unrelated.casesService.getCaseViewV2).not.toHaveBeenCalled();
+    expect(unrelated.linkedCasesService.caseFieldValue).toEqual([{ id: 'child' }]);
+    const draft = makeTable({ id: 'caseLinks', value: [{ value: { CaseReference: 'draft' } }] });
+    draft.component.getAllLinkedCaseInformation();
+    expect(draft.casesService.getCaseViewV2).not.toHaveBeenCalled();
+    expect(draft.linkedCasesService.caseFieldValue).toEqual([{ value: { CaseReference: 'draft' } }]);
+
+    const emptyValues: (unknown[] | null)[] = [[], null];
+    for (const emptyValue of emptyValues) {
+      const previouslyLinked = makeTable({ id: 'caseLinks', value: [{ id: 'child', value: { CaseReference: 'child' } }] });
+      const pendingRefresh = new Subject<unknown>();
+      previouslyLinked.casesService.getCaseViewV2.mockReturnValueOnce(of({
+        case_id: 'child', case_type: { name: 'Civil', jurisdiction: { description: 'Civil' } },
+        state: { name: 'Open' }
+      })).mockReturnValueOnce(pendingRefresh);
+      previouslyLinked.component.ngOnInit();
+      expect(previouslyLinked.component.linkedCasesFromResponse).toHaveLength(1);
+      previouslyLinked.linkedCasesService.refreshRequests.next();
+      expect(pendingRefresh.observed).toBe(true);
+      previouslyLinked.component.caseField.value = emptyValue;
+      previouslyLinked.linkedCasesService.refreshRequests.next();
+
+      expect(pendingRefresh.observed).toBe(false);
+      expect(previouslyLinked.casesService.getCaseViewV2).toHaveBeenCalledTimes(2);
+      expect(previouslyLinked.component.linkedCasesFromResponse).toEqual([]);
+      expect(previouslyLinked.component.isLoaded).toBe(true);
+      expect(previouslyLinked.linkedCasesService.caseFieldValue).toEqual([]);
+      expect(previouslyLinked.linkedCasesService.initialCaseLinks).toEqual([]);
+      expect(previouslyLinked.linkedCasesService.linkedCases).toEqual([]);
+      previouslyLinked.component.ngOnDestroy();
+    }
   });
 
   it('initializes the case identity, reason-code error and case details from the route', () => {

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DocumentInterruptSource, Idle, WindowInterruptSource } from '@ng-idle/core';
 import { Keepalive } from '@ng-idle/keepalive';
-import { distinctUntilChanged, map, Observable, Subject, Subscription } from 'rxjs';
+import { distinctUntilChanged, filter, map, merge, Observable, Subject, Subscription } from 'rxjs';
 
 export interface TimeoutNotificationConfig {
   idleModalDisplayTime: number;
@@ -40,13 +40,17 @@ export class TimeoutNotificationsService {
       new WindowInterruptSource(documentInterrupts)
     ]);
 
+    const warnings = this.idle.onTimeoutWarning.pipe(
+      map(seconds => seconds > 60 ? `${Math.ceil(seconds / 60)} minutes` : `${seconds} seconds`)
+    );
     this.subs.push(
       this.idle.onTimeout.subscribe(() => {
         this.eventEmitter.next({ eventType: 'sign-out' });
       }),
-      this.idle.onTimeoutWarning.pipe(
-        map(seconds => seconds > 60 ? `${Math.ceil(seconds / 60)} minutes` : `${seconds} seconds`),
-        distinctUntilChanged()
+      // Resume resets the previous countdown without emitting a notification.
+      merge(warnings, this.idle.onIdleEnd.pipe(map((): undefined => undefined))).pipe(
+        distinctUntilChanged(),
+        filter(value => value !== undefined)
       ).subscribe(readableCountdown => {
         this.eventEmitter.next({ eventType: 'countdown', readableCountdown });
       }),

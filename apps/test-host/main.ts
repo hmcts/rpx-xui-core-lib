@@ -18,6 +18,16 @@ class ValidationGallery {
   readonly accessibilityRadio = new FormGroup({
     selected: new FormControl('', Validators.required),
   }, radioGroupValidator());
+  readonly emptyRadio = new FormGroup({}, radioGroupValidator());
+  readonly disabledRadio = new FormGroup({
+    first: new FormControl(false, Validators.requiredTrue),
+    second: new FormControl(false, Validators.requiredTrue),
+  }, radioGroupValidator());
+  readonly minimumCheckboxes = new FormGroup({
+    first: new FormControl<boolean | string>(false),
+    second: new FormControl(false),
+    third: new FormControl(false),
+  }, checkboxesBeCheckedValidator(2));
   readonly form = new FormGroup({
     firstName: new FormControl('Alex', Validators.required),
     lastName: new FormControl('Example', Validators.required),
@@ -33,6 +43,19 @@ class ValidationGallery {
 
   setValidDate(): void {
     this.accessibilityDate.setValue({ day: '1', month: '1', year: '2026' });
+  }
+
+  disableRadioControls(): void {
+    this.disabledRadio.controls.first.disable();
+    this.disabledRadio.controls.second.disable();
+  }
+
+  setMalformedDate(): void {
+    this.accessibilityDate.setValue({ day: 'not-a-day', month: '1', year: '2026' });
+  }
+
+  setCalendarInvalidDate(): void {
+    this.accessibilityDate.setValue({ day: '31', month: '2', year: '2026' });
   }
 }
 
@@ -105,6 +128,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/due-date', start: () => import('./due-date').then(({ startDueDateGallery }) => startDueDateGallery()) },
   { matches: path => path === '/case-reference', start: () => import('./case-reference').then(({ startCaseReferenceGallery }) => startCaseReferenceGallery()) },
   { matches: path => path === '/contact', start: () => import('./contact').then(({ startContactGallery }) => startContactGallery()) },
+  { matches: path => path === '/service-transitions', start: () => import('./service-transitions').then(({ startServiceTransitionsGallery }) => startServiceTransitionsGallery()) },
   { matches: path => path === '/spinner', start: () => import('./spinner').then(({ startSpinnerGallery }) => startSpinnerGallery()) },
   { matches: path => path === '/translation', start: () => import('./translation').then(({ startTranslationGallery }) => startTranslationGallery()) },
 ];

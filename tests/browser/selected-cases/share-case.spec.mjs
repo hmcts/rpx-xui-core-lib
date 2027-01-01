@@ -153,8 +153,12 @@ test('sharing shows an empty access list and emits only the deselected case', as
 
 test('sharing can remove one assignee when another remains assigned', async ({ page }) => {
   await page.goto('/share-case?multipleAssignees=1');
-  await page.locator('#remove-user-input').selectOption({ label: 'Alex Example - alex@example.invalid' });
+  const person = page.locator('#remove-user-input');
+  await person.selectOption({ label: 'Alex Example - alex@example.invalid' });
+  await expect(person).toHaveValue('one');
+  await expect(person.locator('option:checked')).toHaveText('Alex Example - alex@example.invalid');
   await page.getByRole('button', { name: /Remove user/ }).click();
+  await expect(person.locator('option:checked')).toHaveText('Select a person');
 
   const caseSection = page.locator('#govuk-accordion__section-case-one');
   const accordion = caseSection.locator('button.govuk-accordion__section-button');
@@ -190,7 +194,10 @@ test('sharing cancellation preserves a pending addition on another case', async 
   await expect(firstCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toContainText('To be added');
   await expect(secondCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toContainText('To be added');
 
+  const person = page.locator('#remove-user-input');
+  await person.selectOption({ label: 'Sam Example - sam@example.invalid' });
   await firstCase.getByRole('link', { name: 'Cancel adding Sam Example to case' }).click();
+  await expect(person).toHaveValue('two');
   await expect(firstCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toHaveCount(0);
   await expect(secondCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toContainText('To be added');
   await page.getByRole('button', { name: 'Continue' }).click();

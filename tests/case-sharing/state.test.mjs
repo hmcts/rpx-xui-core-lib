@@ -97,6 +97,9 @@ test('case sharing pending additions and access use email while unshare uses use
   service.setCases([base('one',{sharedWith:[person]})]);
   assert.equal(service.userHasAccess(service.getCases()[0],differentEmail),false);
   assert.deepEqual(service.requestUnshare(differentEmail,'one')[0].pendingUnshares,[differentEmail]);
+  assert.deepEqual(service.requestUnshare(differentEmail)[0].pendingUnshares, [person]);
+  service.requestCancel('one', person);
+  assert.deepEqual(service.getCases()[0].pendingUnshares, []);
 });
 
 
@@ -129,6 +132,27 @@ test('case sharing requests unshare from every case when case id is omitted', ()
   assert.deepEqual(result.map(item => item.pendingUnshares), [[person], [person]]);
   assert.deepEqual(result.map(item => item.caseId), ['one', 'two']);
   assert.equal(service.getCases(), result);
+
+  const first = { ...person, caseRoles: 'first-role' };
+  const second = { ...person, email: 'updated@example.invalid', caseRoles: 'second-role' };
+  const other = { ...person, idamId: 'other', email: 'other@example.invalid' };
+  service.setCases([base('one', { sharedWith: [first] }), base('two', { sharedWith: [other, second] })]);
+
+  const removals = service.requestUnshare(first);
+  assert.deepEqual(removals.map(item => item.pendingUnshares), [[first], [second]]);
+  assert.deepEqual(service.requestUnshare(first).map(item => item.pendingUnshares), [[first], [second]]);
+  service.requestCancel('two', second);
+  assert.deepEqual(service.getCases().map(item => item.pendingUnshares), [[first], []]);
+
+  service.setCases([base('two', { sharedWith: [second, other], pendingUnshares: [first, other, second] })]);
+  assert.deepEqual(service.requestUnshare(first)[0].pendingUnshares, [second, other]);
+  service.requestCancel('two', second);
+  assert.deepEqual(service.getCases()[0].pendingUnshares, [other]);
+
+  const missingId = { ...first, idamId: ' ' };
+  const otherMissingId = { ...second, idamId: ' ' };
+  service.setCases([base('one', { sharedWith: [otherMissingId] })]);
+  assert.deepEqual(service.requestUnshare(missingId)[0].pendingUnshares, [missingId]);
 });
 
 test('case sharing undoes a pending share across every case without changing unrelated user decisions', () => {

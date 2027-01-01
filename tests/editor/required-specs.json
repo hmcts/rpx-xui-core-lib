@@ -3094,6 +3094,7 @@
   "DatePickerRange rendered parity v20 exposes paired DateTime pickers with both field labels",
   "DatePickerRange rendered parity v22 exposes paired Core-owned DateTime pickers with both field labels",
   "V22 Workbasket Filters bridge preserves multi-state query selection and events while rendering the paired Core V22 pickers",
+  "V22 Workbasket Filters bridge keeps saved filters intact until the projected V22 date range is corrected",
   "Workbasket Filters component contracts normalizes selected date bounds before applying Workbasket filters",
   "Workbasket Filters component contracts emits invalid range errors and applies without persisting the filters",
   "Workbasket Filters component contracts preserves date controls while clearing case-type-specific filters",

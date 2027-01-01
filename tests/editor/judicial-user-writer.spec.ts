@@ -346,18 +346,51 @@ describe('Judicial writer real control lifecycle', () => {
     await expect.element(input).toHaveValue('');
     expect(h.writer().judicialUserControl.value).toBeNull();
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
+
+    const bobby = user('Bobby');
+    (await h.request('Bobby')).response.next([bobby]);
+    render(h.fixture);
+    await page.getByRole('option', { name: 'Bobby (bobby@example.test)', exact: true }).click();
+    render(h.fixture);
+    await expect.element(input).toHaveValue('Bobby (bobby@example.test)');
+    expect(h.payload().Judge).toEqual({ idamId: bobby.idamId, personalCode: bobby.personalCode });
+
+    const replacement = await h.request('Ada');
+    expect(replacement.term).toBe('Ada');
+    replacement.response.next([ada]);
+    render(h.fixture);
+    await expect.element(page.getByRole('option', { name: 'Ada (ada@example.test)', exact: true })).toBeVisible();
+    await expect.element(input).toHaveValue('Ada');
+    expect(h.fixture.componentInstance.form.invalid).toBe(true);
+
+    await userEvent.keyboard('[Tab]');
+    await expect.element(page.getByRole('button', { name: 'Next case field', exact: true })).toHaveFocus();
+    await expect.element(input).toHaveAttribute('aria-expanded', 'false');
+    await expect.element(input).toHaveValue('');
+    expect(h.writer().judicialUserControl.hasError('required')).toBe(true);
+    expect(h.fixture.componentInstance.field.value).toBeNull();
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
   });
 
   it('replaces both serialized identities when a second real autocomplete option is selected', async () => {
-    const h = await mount();
+    const saved = user('Saved');
+    const h = await mount({ saved });
+    expect(h.hydration.observed).toBe(true);
     const ada = user('Ada');
-    (await h.request('Ada')).response.next([ada]);
+    const firstSearch = await h.request('Ada');
+    expect(h.hydration.observed).toBe(false);
+    firstSearch.response.next([ada]);
     render(h.fixture);
     await h.select(ada);
     const bobby = user('Bobby');
     (await h.request('Bobby')).response.next([bobby]);
     render(h.fixture);
     await h.select(bobby);
+    h.hydration.next([saved]);
+    render(h.fixture);
+    await expect.element(page.getByRole('combobox', { name: 'Judicial person', exact: true }))
+      .toHaveValue('Bobby (bobby@example.test)');
+    expect(h.hydration.observed).toBe(false);
     expect(h.writer().judicialUserControl.value).toEqual(bobby);
     expect(h.fixture.componentInstance.field.value).toEqual({ idamId: bobby.idamId, personalCode: bobby.personalCode });
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: bobby.idamId, personalCode: bobby.personalCode } });

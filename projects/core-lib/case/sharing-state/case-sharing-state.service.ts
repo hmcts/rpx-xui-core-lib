@@ -70,7 +70,7 @@ export class CaseSharingStateService {
     for (const sharedCase of this.caseState) {
       // If no caseId, then request unshare from all shared cases
       if (caseId === undefined || sharedCase.caseId === caseId) {
-        const newPendingUnshares = sharedCase.pendingUnshares?.slice() ?? [];
+        let newPendingUnshares = sharedCase.pendingUnshares?.slice() ?? [];
         // If the user is pending shared access, just remove them from pendingShares
         let newPendingShares;
         let indexOfPreviouslyAddedUser = -1;
@@ -81,12 +81,19 @@ export class CaseSharingStateService {
             newPendingShares.splice(indexOfPreviouslyAddedUser, 1);
           }
         }
-        // If the user does not exist in pendingShares, and already has shared access (i.e. exists in sharedWith),
-        // request removal of shared access
-        if (indexOfPreviouslyAddedUser === -1 && sharedCase.sharedWith && sharedCase.sharedWith.findIndex(
-          u => u.idamId === user.idamId) > -1) {
-          if (!newPendingUnshares.some(u => u.email === user.email)) {
-            newPendingUnshares.push(user);
+        const assigned = sharedCase.sharedWith?.find(u => u.idamId === user.idamId);
+        if (indexOfPreviouslyAddedUser === -1 && assigned) {
+          // The bulk selector has one record per person, but roles and contact details belong to each case.
+          const useCaseAssignment = caseId === undefined && typeof assigned.idamId === 'string' && assigned.idamId.trim().length > 0;
+          const removal = useCaseAssignment ? assigned : user;
+          const pendingIndex = useCaseAssignment
+            ? newPendingUnshares.findIndex(u => u.idamId === assigned.idamId)
+            : -1;
+          if (pendingIndex !== -1) {
+            newPendingUnshares[pendingIndex] = assigned;
+            newPendingUnshares = newPendingUnshares.filter((u, index) => index === pendingIndex || u.idamId !== assigned.idamId);
+          } else if (!newPendingUnshares.some(u => u.email === removal.email)) {
+            newPendingUnshares.push(removal);
           }
         }
         const newSharedCase = {

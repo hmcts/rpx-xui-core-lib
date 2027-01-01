@@ -566,19 +566,32 @@ describe('Read field filtering migration contract', () => {
     const status = Object.assign(field('status', 'Text', 'visible'), {
       show_condition: 'Complex1.status="Open"'
     });
-    const complex = field('Complex1', 'Complex', { status: 'Open' });
+    const values = { status: 'Open', nested: { code: 'Ready' }, OtherComplex1: { code: 'Yes' } };
+    const complex = field('Complex1', 'Complex', values);
     complex.field_type.complex_fields = [status];
     const row = field('row', 'Complex', { Complex1: complex.value });
     const collection = field('rows', 'Collection', []);
     complex.parent = row;
     row.parent = collection;
 
-    const result = new CoreReadFieldsFilterPipe().transform(
+    const pipe = new CoreReadFieldsFilterPipe();
+    const readRow = () => pipe.transform(
       complex, false, undefined, true, {} as never, 'parent_value', ''
     );
 
+    const result = readRow();
     expect(result).toHaveLength(1);
     expect(result[0].hidden).toBe(false);
+
+    status.show_condition = 'status="Complex1.Open"';
+    expect(readRow()[0].hidden).toBe(true);
+    values.status = 'Complex1.Open';
+    expect(readRow()[0].hidden).toBe(false);
+
+    status.show_condition = 'Complex1.status="Complex1.Open" AND (OtherComplex1.code="Yes" OR Complex1.nested.code="Closed")';
+    expect(readRow()[0].hidden).toBe(false);
+    status.show_condition = 'Complex1.status!="Complex1.Open"ORComplex1.nested.code="Ready"';
+    expect(readRow()[0].hidden).toBe(false);
   });
 
   it('keeps embedded false and zero while discarding empty field values', () => {

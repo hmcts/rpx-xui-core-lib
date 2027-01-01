@@ -219,7 +219,7 @@
             "active": 11,
             "skipped": 0
           },
-          "rationale": "The direct composed-components browser scenario is mapped to a Core TestBed host that imports the same public TermsDisplayModule and ShareCaseModule together and asserts both terms displays and the share confirmation in one render. Five other source scenarios are already mapped; the successful address journey remains partial and four other scenarios remain partial."
+          "rationale": "The direct composed-components browser scenario is mapped to a Core TestBed host that imports the same public TermsDisplayModule and ShareCaseModule together and asserts both terms displays and the share confirmation in one render. Ten source scenarios have mapped outcomes, including the successful postcode lookup and the combined cookie, loading and sharing scenario. The validator edges retain partial subscenario evidence."
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -495,7 +495,7 @@
             "active": 23,
             "skipped": 0
           },
-          "rationale": "Core selected-case unit, rendered browser and case-sharing contracts cover selected-case removal/cancellation state, confirmation visibility, accessible accordion behavior, sorted shared/pending user rows and their distinct generated IDs. This remains a partial scenario cross-reference: per-user eligibility, every access-summary branch, remaining source template assertions and direct action details are not fully mapped."
+          "rationale": "All 23 declarations are reconciled through common-selected-case-scenario-parity. The rendered checks cover case and user details, actions and messages. The current template also has a separate accessible-caption contract because the source spec does not assert that caption. Consumer and human acceptance remain pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
@@ -1160,13 +1160,13 @@
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
-              "disposition": "partial",
+              "disposition": "mapped",
               "sourceSpecSha256": "099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9",
               "caseInventory": {
                 "active": 23,
                 "skipped": 0
               },
-              "rationale": "The changed source-template behavior has a supplemental Core contract, but this source spec does not directly assert the delta: The current source template adds the hidden caption “Users with access to this case”; its source spec does not assert that caption."
+              "rationale": "All 23 declarations are reconciled through common-selected-case-scenario-parity. The rendered checks cover case and user details, actions and messages. The current template also has a separate accessible-caption contract because the source spec does not assert that caption. Consumer and human acceptance remain pending."
             },
             {
               "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
@@ -1657,23 +1657,23 @@
         },
         {
           "path": "playwright_tests/tests/flag-writer.negative.spec.ts",
-          "disposition": "partial",
-          "sourceSpecSha256": "43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6",
+          "disposition": "unassessed",
+          "sourceSpecSha256": "b6c7e479ba1a9162b03d6bc1cae249ba35a4e7a15395fac516c816731f03b1db",
           "caseInventory": {
             "active": 4,
             "skipped": 0
           },
-          "rationale": "All four active source assertions map to Core rendered contracts in toolkit-flag-writer-rendered-workflows. Keep partial because the real Toolkit leaf controls and host progression differ from Core's public wizard."
+          "rationale": "The current behavior mapping is pinned to different source bytes. See the b7d0904 overlay for the reviewed cases."
         },
         {
           "path": "playwright_tests/tests/flag-writer.positive.spec.ts",
-          "disposition": "partial",
-          "sourceSpecSha256": "1abb337e45302b066e8d4f07150025fffc170a59e07166cd38754a7638b3d9b5",
+          "disposition": "unassessed",
+          "sourceSpecSha256": "c4d119c31b1eb29956eaaab9d606e0abab9ca9dd3769fcc08117c02362c3091c",
           "caseInventory": {
             "active": 2,
             "skipped": 0
           },
-          "rationale": "Both active source assertions map to Core rendered contracts in toolkit-flag-writer-rendered-workflows. Keep partial because Toolkit's leaf form and submit boundary differ; Core tests the wizard's case-model update without transporting a service payload."
+          "rationale": "The current behavior mapping is pinned to different source bytes. See the b7d0904 overlay for the reviewed cases."
         },
         {
           "path": "playwright_tests/tests/identity-controls.positive.spec.ts",
@@ -2226,8 +2226,8 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit.spec.ts",
           "disposition": "supporting",
-          "rationale": "Current Toolkit source has no test cases in this file; it exports the aWizardPage fixture used by case-edit-submit. The current-source overlay records it as supporting, with no Core behavior mapping needed.",
-          "sourceSpecSha256": "eb766457fa43b0581a65dfc688cc487ffc5385964e5d780c1f8b36744aeca311",
+          "rationale": "This historical file exports the wizard page fixture without test declarations.",
+          "sourceSpecSha256": "8f66318f97827a8236c060a0110b0f8b5ab404be61d185702dc91bd41169f930",
           "caseInventory": {
             "active": 0,
             "skipped": 0
@@ -3214,11 +3214,11 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
-          "disposition": "partial",
-          "rationale": "Current Toolkit master b7d0904 keeps this source spec unchanged from the recorded aa05ad3 overlay. The selected Welsh status-reason deselection case is owner-gated against Core's current preservation behavior; the remaining source cases are not individually enumerated here.",
-          "sourceSpecSha256": "188dd8339c93751435fefffe56623f41758d2f26b3eaa28172c08f63b4cbd8f3",
+          "disposition": "unassessed",
+          "rationale": "The current behavior mapping is pinned to different source bytes. See the b7d0904 overlay for the reviewed cases.",
+          "sourceSpecSha256": "e1f7da6d11a2678d08d6bb948c1ca2197c1b89b2314d1a190294da768e2ec966",
           "caseInventory": {
-            "active": 41,
+            "active": 40,
             "skipped": 0
           }
         },
@@ -3288,10 +3288,10 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
           "disposition": "partial",
-          "rationale": "Current Toolkit master b7d0904 matches the recorded source hash. Four selected case-level mappings are enumerated in toolkit-case-flag-current-welsh-status-reason; the remaining active source cases are not individually reconciled and whole-file parity is not claimed.",
-          "sourceSpecSha256": "e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05",
+          "rationale": "The historical writer group covers selected cases from this revision. The b9ef152 overlay tracks the newer Welsh status reason scenarios.",
+          "sourceSpecSha256": "07fce3efc82306e5e303c173423ba946330b6a76048a202110218405053504e3",
           "caseInventory": {
-            "active": 69,
+            "active": 66,
             "skipped": 1
           }
         },
@@ -4560,13 +4560,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
-          "disposition": "mapped",
+          "disposition": "partial",
           "sourceSpecSha256": "5d4deedc93856a0a071337a51882804d9c6a36466b864e5c740a9a870b3d4505",
           "caseInventory": {
             "active": 18,
             "skipped": 0
           },
-          "rationale": "The read wrapper tests cover selected collection lookup, query list/detail navigation, judge and case-manager access, message-type derivation, notifier configuration and close state. Cross-reference is partial; see toolkit-query-management-native-state-crosswalk."
+          "rationale": "Historical 18-declaration Toolkit source. See the current exact-source 19-declaration query-read case crosswalk for outcomes and the remaining sequential role-fixture limitation."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/services/qualifying-question.service.spec.ts",
@@ -4602,13 +4602,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "disposition": "mapped",
-          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
+          "disposition": "unassessed",
+          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
           "caseInventory": {
             "active": 140,
             "skipped": 0
           },
-          "rationale": "All 140 active source cases are individually mapped once across the seven RichText writer groups at the pinned Toolkit revision. Core runner and DOM harness adaptations do not claim identical implementation; consumer application, cross-browser clipboard, assistive-technology and generated-document acceptance remain separate."
+          "rationale": "The current behavior mapping is pinned to different source bytes. See the b7d0904 overlay for the reviewed cases."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/read-staff-user-field.component.spec.ts",
@@ -5020,12 +5020,12 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts",
           "disposition": "supporting",
-          "sourceSpecSha256": "884e27a2c06b5134442b60a287562e443071250239a1cbd1f66e7c20a7afe7a4",
+          "sourceSpecSha256": "da826a7ce2c9101ef509a2f02e79c162640c52712466b99d16657bcfbb49cb05",
           "caseInventory": {
             "active": 1,
             "skipped": 0
           },
-          "rationale": "The current Toolkit case constructs type-checked StaffUser and role-category literals and asserts those fixture values; it exercises no parser or writer behavior. Core's packed package.toolkit-public-contracts compilation exports the matching public types. This is supporting API-shape evidence, not executed behavior parity."
+          "rationale": "The historical test constructs typed StaffUser fixtures and checks their literal values."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-reference/case-reference.pipe.spec.ts",
@@ -5164,7 +5164,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
           "disposition": "partial",
-          "rationale": "Two new registered service contracts map result preservation and null/empty-field line shifting. Source zero-result and capitalization assertions are unreliable; fixture count 21 is not copied as a Core requirement.",
+          "rationale": "Registered Core service contracts cover 21 postcode results in order, null and empty field shifting, and the source malformed-array error. The source capitalization helper cannot establish its claimed behavior. The isolated construction assertion remains partial.",
           "sourceSpecSha256": "fb7390b9b7db4f7b0bd482be791b52a7c78ab58958f00b423c7f9bc57823417d",
           "caseInventory": {
             "active": 11,
@@ -5767,8 +5767,8 @@
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
-              "disposition": "partial",
-              "rationale": "The current crosswalk records 19 active cases: valid focusOut and picker event are mapped; the duplicate weak focusOut and CaseField-derived format remain partial; constructor-only and malformed-format remain gaps; two skipped source cases stay skipped.",
+              "disposition": "mapped",
+              "rationale": "Seventeen source assertions map to Core. Two weak assertions are retired and two source tests remain skipped. The source-shaped CaseField format and rendered focusOut each have direct evidence.",
               "sourceSpecSha256": "833496446c581936e7625c204d2455dd9acfb9585ac21915a181f6bddde71d23",
               "caseInventory": {
                 "active": 19,
@@ -5953,8 +5953,8 @@
                 "active": 140,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "The current source test helper parses output HTML before checking tag ancestry. Equivalent quote escaping also changed. Previous scenario mappings still apply where the assertions are equivalent, and the full 140-case inventory remains partial. The separate Core required-document-body contract covers supplied input and validation."
+              "disposition": "mapped",
+              "rationale": "All 140 active source cases are individually mapped across the seven RichText writer groups. The two pinned Toolkit revisions have identical source bytes. The Core tests cover the written value and browser interactions. Cross-browser clipboard, assistive-technology, generated-document and consumer acceptance remain separate."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts",
@@ -5973,8 +5973,8 @@
                 "active": 10,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "All ten current source cases are accounted for in toolkit-case-flag-current-translation-form. The Other flag discriminator and child navigation are mapped. Update-reason form and persistence behavior remains partial."
+              "disposition": "mapped",
+              "rationale": "All ten source assertions map to the registered Core form cases, including both status fields. Parent-journey persistence and external flag disclosure policy remain separate acceptance gates."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component.spec.ts",
@@ -6003,8 +6003,8 @@
                 "active": 40,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "The current 40 cases are reconciled in toolkit-case-flag-summary-presentation. The internal v2.1 saved bilingual rows, empty Welsh row omission and five-link status action for a saved English reason are mapped. Composition, localization, external saved-reason and other action gaps remain partial."
+              "disposition": "mapped",
+              "rationale": "All 40 source assertions map to Core presentation and action tests. Create v2.1 still emits a different handler for the English reason link, and Welsh Create and edit behavior remain owner-gated."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
@@ -6103,8 +6103,8 @@
                 "active": 3,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "The new disabled helper case is partly covered by real Core label rendering across language changes. Core keeps interpolated markup literal. Existing plain-label and context-substitution mappings retain their earlier scope."
+              "disposition": "mapped",
+              "rationale": "All three source assertions map to Core. The validated existing-application document link survives language changes, and other interpolated markup remains escaped. Deployed PCS behavior and human acceptance remain separate."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts",
@@ -6194,7 +6194,7 @@
                 "skipped": 0
               },
               "disposition": "partial",
-              "rationale": "The current exact read-wrapper spec includes the external follow-up button and URL. This slice confirms the external button ID for a typed response and the sequential fallback ID. The consumer route is still unverified."
+              "rationale": "The case-level query-read crosswalk accounts for all 19 declarations. The sequential follow-up route uses eligible professional roles in Core. Toolkit shares mutable roles across examples, so the original alternate role setup remains partial."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
@@ -6261,8 +6261,8 @@
                 "active": 29,
                 "skipped": 0
               },
-              "disposition": "partial",
-              "rationale": "The current source declarations are reconciled in toolkit-current-shared-utils. Related role evidence and unresolved work allocation and enforcement outcomes retain their distinct dispositions."
+              "disposition": "mapped",
+              "rationale": "All 29 source assertions map to Core. The enforcement-role test title disagrees with its truthy assertion. Work-allocation routing and enforcement authorization remain owner-gated."
             },
             {
               "path": "playwright_tests/tests/structured-fields.negative.spec.ts",
@@ -6413,8 +6413,8 @@
                 "active": 19,
                 "skipped": 0
               },
-              "disposition": "mapped",
-              "rationale": "At the current Toolkit pin, the route-transition case is exercised through the public Core wrapper and a real router harness."
+              "disposition": "partial",
+              "rationale": "The case-level query-read crosswalk accounts for all 19 declarations. The sequential follow-up route uses eligible professional roles in Core. Toolkit shares mutable roles across examples, so the original alternate role setup remains partial."
             },
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
@@ -6465,6 +6465,56 @@
                 "active": 83,
                 "skipped": 9
               }
+            },
+            {
+              "path": "playwright_tests/tests/flag-writer.negative.spec.ts",
+              "disposition": "partial",
+              "sourceSpecSha256": "43ae9b6e69c4645e5a8ee23c05b9717f20378ba08828144a8308dc8ff6a8ddd6",
+              "caseInventory": {
+                "active": 4,
+                "skipped": 0
+              },
+              "rationale": "All four active source assertions map to Core rendered contracts in toolkit-flag-writer-rendered-workflows. Keep partial because the real Toolkit leaf controls and host progression differ from Core's public wizard."
+            },
+            {
+              "path": "playwright_tests/tests/flag-writer.positive.spec.ts",
+              "disposition": "partial",
+              "sourceSpecSha256": "1abb337e45302b066e8d4f07150025fffc170a59e07166cd38754a7638b3d9b5",
+              "caseInventory": {
+                "active": 2,
+                "skipped": 0
+              },
+              "rationale": "Both active source assertions map to Core rendered contracts in toolkit-flag-writer-rendered-workflows. Keep partial because Toolkit's leaf form and submit boundary differ; Core tests the wizard's case-model update without transporting a service payload."
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Toolkit revision b7d0904 keeps this source spec unchanged from the recorded aa05ad3 overlay. The selected Welsh status-reason deselection case is owner-gated against Core's current preservation behavior; the remaining source cases are not individually enumerated here.",
+              "sourceSpecSha256": "188dd8339c93751435fefffe56623f41758d2f26b3eaa28172c08f63b4cbd8f3",
+              "caseInventory": {
+                "active": 41,
+                "skipped": 0
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+              "disposition": "partial",
+              "rationale": "Toolkit revision b7d0904 matches the recorded source hash. Four selected case-level mappings are enumerated in toolkit-case-flag-current-welsh-status-reason; the remaining active source cases are not individually reconciled and whole-file parity is not claimed.",
+              "sourceSpecSha256": "e0197ce5c11b8ee7fb5dcdf7c284a7fc851fa00195244df805dea6f6f4f6cd05",
+              "caseInventory": {
+                "active": 69,
+                "skipped": 1
+              }
+            },
+            {
+              "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+              "disposition": "mapped",
+              "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
+              "caseInventory": {
+                "active": 140,
+                "skipped": 0
+              },
+              "rationale": "All 140 active source cases are individually mapped across the seven RichText writer groups. The two pinned Toolkit revisions have identical source bytes. The Core tests cover the written value and browser interactions. Cross-browser clipboard, assistive-technology, generated-document and consumer acceptance remain separate."
             }
           ]
         }
@@ -6482,9 +6532,9 @@
         {
           "path": "src/auth/models/strategy.class.spec.ts",
           "disposition": "mapped",
-          "sourceSpecSha256": "6c28e5058e13322624dcbc05db6e3a37396eee94d59a381feb0220915768e110",
+          "sourceSpecSha256": "5c81b584e171fece7788a87bb941c40f4d326a1a48d80c66231fe9133d749cd4",
           "caseInventory": {
-            "active": 6,
+            "active": 4,
             "skipped": 0
           }
         },
@@ -6985,10 +7035,11 @@
               "sourceLine": 175,
               "coreIds": [
                 "configured checkbox minimum remains invalid after an initial truthy string value",
-                "checkbox threshold becomes invalid when checked true is replaced by a string and recovers"
+                "checkbox threshold becomes invalid when checked true is replaced by a string and recovers",
+                "CommonLib validator edge states render calendar radio and checkbox transitions"
               ],
               "status": "partial-subscenario",
-              "note": "At current CommonLib pin 6451c0abbc0bfc692dc95cd07c1e4b95877c3033, this file has SHA-256 d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369. Core directly checks lines 195–196 on the public validator: with a configured minimum of two, a truthy string value and two false values leave the real FormGroup invalid with the exact legacy key. The existing transition contract covers lines 197–202: two checked booleans make it valid, replacing one with a string makes it invalid, and restoring the boolean clears the error. The rendered control/status output and adjacent calendar/radio assertions remain outside these direct contracts, so the mixed source scenario stays partial."
+              "note": "The Angular 22 browser contract covers the rendered checkbox threshold transitions, empty and disabled radio groups with the legacy error key, and blank, valid and malformed date statuses. Core rejects the impossible calendar date that CommonLib accepted at line 187, so the mixed source scenario remains partial. The two direct unit tests also check the exact threshold error."
             }
           ]
         }
@@ -7020,13 +7071,22 @@
         {
           "lane": "unit",
           "id": "configured checkbox minimum remains invalid after an initial truthy string value"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib validator edge states render calendar radio and checkbox transitions",
+            "feature": "validation",
+            "file": "tests/browser/validation/validation.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/forms/validation"
       ],
       "disposition": "redesign",
-      "rationale": "Legacy demo buttons mutate real FormGroup state. Core directly tests the public validator and keeps genuine keyboard/feedback interaction in a browser; no need to recopy demo-button orchestration. The separate configured-minimum FormGroup test provides native evidence for the strict boolean transition in the remaining-coverage scenario.",
+      "rationale": "Core checks the public validators with native FormGroup tests. The validation gallery reproduces the combined rendered form statuses and preserves the separate keyboard test for checkbox feedback.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/validator-contracts.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/e2e/src/remaining-coverage.spec.ts#L194-L202",
@@ -7042,7 +7102,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining-coverage scenario stays partial. The initial below-threshold string injection, rendered control and status output, and adjacent calendar and radio assertions remain unverified by this mapping."
+        "The remaining-coverage scenario stays partial because CommonLib accepted 31 February while Core rejects it. Owner acceptance of the difference and deployed application validation remain pending."
       ]
     },
     {
@@ -9363,11 +9423,11 @@
     {
       "id": "common-cookie-case-sharing-state-transitions",
       "family": "common",
-      "contract": "The pinned combined CommonLib state journey can write and remove its cookie, deduplicate repeated pending case-share requests, and mark existing case access for unshare through public Core services.",
+      "contract": "The pinned combined CommonLib state journey writes and deletes its cookie, retains loading until both registrations are unregistered, deduplicates repeated pending case shares, and marks existing access for unshare.",
       "legacy": [
         {
           "path": "e2e/src/remaining-coverage.spec.ts",
-          "runner": "Pinned CommonLib Playwright browser suite at eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+          "runner": "Pinned CommonLib Playwright browser suite at 6451c0abbc0bfc692dc95cd07c1e4b95877c3033",
           "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
           "caseInventory": {
             "active": 11,
@@ -9382,10 +9442,12 @@
               "coreIds": [
                 "cookie service writes a strict cookie with the current default path and expiry",
                 "cookie deletion requires the matching real browser path and domain",
-                "case sharing deduplicates repeated pending recipients and requests removal for existing access"
+                "case sharing deduplicates repeated pending recipients and requests removal for existing access",
+                "CommonLib cookie, loading and case sharing preserve transitions on one page"
               ],
-              "status": "partial-subscenario",
-              "note": "Separate Core browser contracts verify cookie write and deletion in a real browser, while the Core CaseSharingStateService contract verifies one pending recipient after duplicate requests and an unshare request for existing access. Loading remains mapped separately, and this evidence does not claim the combined consumer page or its rendered state-output wiring."
+              "status": "mapped",
+              "note": "The composed Angular 22 gallery exercises all three public Core services in the same browser page. It proves cookie presence and deletion, two loading leases reaching zero in order, recipient deduplication and the exact pending-unshare recipient.",
+              "sourceLine": 115
             }
           ]
         }
@@ -9412,19 +9474,31 @@
         {
           "lane": "unit",
           "id": "case sharing deduplicates repeated pending recipients and requests removal for existing access"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib cookie, loading and case sharing preserve transitions on one page",
+            "feature": "service-transitions",
+            "file": "tests/browser/service-transitions/service-transitions.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/cookie",
+        "@hmcts/rpx-xui-core-lib/ui/loading-state",
         "@hmcts/rpx-xui-core-lib/case/sharing-state"
       ],
       "disposition": "redesign",
-      "rationale": "Reuse the public cookie browser checks and add a focused public case-sharing state contract. Keep the combined source case partial because its whole consumer page is not reproduced by a single Core journey.",
+      "rationale": "Separate capability tests remain in place. The composed browser journey maps the complete source scenario through the public Core services.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-common-lib/blob/eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e/e2e/src/remaining-coverage.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/remaining-coverage.spec.ts#L115-L141",
         "tests/browser/cookie/cookie.spec.mjs",
         "tests/case-sharing/state.test.mjs",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "apps/test-host/service-transitions.ts",
+        "tests/browser/service-transitions/service-transitions.spec.mjs"
       ],
       "owner": {
         "role": "CommonLib capability maintainer and SDET",
@@ -9433,7 +9507,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source test combines cookie, loading and case-sharing behavior in one rendered CommonLib component; Core maps the selected service subscenarios across separate direct contracts."
+        "The synthetic gallery does not establish deployed application wiring or owner acceptance."
       ]
     },
     {
@@ -24777,13 +24851,13 @@
               "coreIds": [
                 {
                   "projectName": "chromium",
-                  "title": "address lookup uses the external endpoint and writes the selected public model",
+                  "title": "CommonLib postcode service exposes the ready state and formats the successful response",
                   "feature": "address",
                   "file": "tests/browser/address/address.spec.mjs"
                 }
               ],
-              "status": "partial",
-              "note": "Core directly proves a normalized postcode GET, successful synthetic response, visible address options and selected public model. The source uses a different postcode fixture and demo wrapper, and its exact ready-state text is not asserted here."
+              "status": "mapped",
+              "note": "The public Core service runs against the exact CommonLib two-address response. The browser checks the AB12CD GET, HTTP 200, visible ready state and normalized street and town values."
             }
           ]
         },
@@ -24963,6 +25037,15 @@
         {
           "lane": "editorUnit",
           "id": "CommonLib AddressService postcode transport returns all 20 postcode lookup records in response order"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib postcode service exposes the ready state and formats the successful response",
+            "feature": "address",
+            "file": "tests/browser/address/address.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -24970,12 +25053,13 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. The current CommonLib successful-postcode browser case has a partial behavior mapping to Core's distinct address fixture and wrapper. For the pinned CommonLib AddressService suite, Core's direct service tests cover multiple ordered results, normalized address lines and postcodes, null/empty cleanup, and line shifting. The injected public AddressService also preserves all 20 synthetic postcode results. The separate Core parser check for Welsh country output is supplementary. The source capitalization helper is defective. The pinned CommonLib component helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
+      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. The current CommonLib successful-postcode browser case maps to a direct public Core service host with the exact source fixture and visible ready state. For the pinned CommonLib AddressService suite, Core's direct service tests cover multiple ordered results, normalized address lines and postcodes, null/empty cleanup, and line shifting. The injected public AddressService also preserves all 20 synthetic postcode results. The separate Core parser check for Welsh country output is supplementary. The source capitalization helper is defective. The pinned CommonLib component helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/6451c0abbc0bfc692dc95cd07c1e4b95877c3033/e2e/src/remaining-coverage.spec.ts#L20-L34",
         "tests/browser/address/address.spec.mjs",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/1594ec65f6262368fb7e013c773961dd59aecf81/projects/exui-common-lib/src/lib/services/address/address.service.spec.ts#L31-L43",
-        "tests/editor/common-address-service-transport.spec.ts"
+        "tests/editor/common-address-service-transport.spec.ts",
+        "tests/browser/address/fixtures/commonlib-postcode-response.json"
       ],
       "owner": {
         "role": "CommonLib address capability maintainer and SDET",
@@ -28798,7 +28882,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing"
       ],
       "disposition": "redesign",
-      "rationale": "Core splits selected-case state, eligibility, rendering and confirmation across registered unit and rendered Editor contracts. All 23 active assertions from the pinned CommonLib component spec now have an explicit Core mapping. The rendered host verifies removal-toggle visibility, pending-share and pending-unshare actions and labels, access summaries, and user identity in row tracking; unit contracts cover eligibility and access-state branches. The source case 'case cannot be removed' sets removeUserFromCaseToggleOn=false and expects canRemove=false for a pending-unshare user; it maps to the rendered disabled-toggle contract, while the separate enabled-toggle pending-unshare guard proves a different rejection condition. This synthetic coverage does not establish consumer provider wiring, backend persistence, deployed behavior or human acceptance.",
+      "rationale": "Core splits selected-case state, eligibility, rendering and confirmation across registered unit and rendered Editor contracts. All 23 active declarations map to the same pinned source bytes in the base, overlay and current CommonLib master. The rendered host verifies page contents, removal-toggle eligibility, pending changes, row actions and sorted IDs, alongside the native access-state contracts. This synthetic coverage does not establish consumer provider wiring, backend persistence, deployed behavior or human acceptance.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -28835,7 +28919,8 @@
             "lane": "editorUnit",
             "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
           },
-          "status": "mapped"
+          "status": "mapped",
+          "note": "Primary Core evidence verifies the title, case ID, access summary, user name/email and headers; the separate rendered deselection contract verifies the Deselect case button while multiple cases are selected."
         },
         {
           "legacy": "should track by user id",
@@ -28875,7 +28960,7 @@
             "lane": "editorUnit",
             "id": "case sharing rendered components respects the removal toggle for an assigned user while preserving access details"
           },
-          "note": "The pinned source sets removeUserFromCaseToggleOn=false and expects canRemove=false for a pending-unshare user. The rendered Core contract proves that the disabled removal toggle suppresses removal for an assigned user while preserving access details; the enabled-toggle pending-unshare guard is a separate condition.",
+          "note": "The rendered Core contract directly checks the disabled removal toggle and canRemove=false for a pending-only unshare identity.",
           "status": "mapped"
         },
         {
@@ -28897,7 +28982,7 @@
             "id": "selected case canCancel allows cancelling a pending unshare"
           },
           "status": "mapped",
-          "note": "The pinned test title says cannot be cancelled, but its assertion expects true for a pending unshare; map the executable assertion, not the misleading title."
+          "note": "The pinned test title says cannot be cancelled, but its assertion expects true for a pending unshare. The rendered case also verifies that this remains true with an unrelated pending share in the same case."
         },
         {
           "legacy": "case can be cancelled",
@@ -28907,7 +28992,8 @@
             "lane": "unit",
             "id": "selected case canCancel allows cancelling a pending share"
           },
-          "status": "mapped"
+          "status": "mapped",
+          "note": "The rendered case additionally verifies that a pending share can be cancelled with an unrelated pending unshare in the same case."
         },
         {
           "legacy": "checking for isToBeRemoved",
@@ -28915,9 +29001,10 @@
           "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "editorUnit",
-            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+            "id": "case sharing rendered components respects the removal toggle for an assigned user while preserving access details"
           },
-          "status": "mapped"
+          "status": "mapped",
+          "note": "Core tests the pending-only identity through the actual selected-case component."
         },
         {
           "legacy": "should display Remove link to already shared user",
@@ -28925,9 +29012,10 @@
           "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "editorUnit",
-            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+            "id": "case sharing rendered components respects the removal toggle for an assigned user while preserving access details"
           },
-          "status": "mapped"
+          "status": "mapped",
+          "note": "Core checks there is exactly one Remove link for the assigned user alongside a different pending unshare."
         },
         {
           "legacy": "should display Cancel link to pending unshare user",
@@ -29014,10 +29102,11 @@
           "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
           "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
-            "lane": "unit",
-            "id": "selected case shows no-user access information but keeps the table when all users are pending unshare"
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
           },
-          "status": "mapped"
+          "status": "mapped",
+          "note": "The rendered row and status remain while the access summary changes; the registered native contract also checks all three public visibility predicates."
         },
         {
           "legacy": "should return a combined and sorted array",
@@ -36795,11 +36884,12 @@
               "sourceScenario": "should associate the select all checkbox with its label",
               "sourceLine": 105,
               "coreIds": [
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection",
                 "case list preserves legacy checkbox selectors and namespaces IDs across instances",
                 "case identifiers stay local when translating accessible selection labels"
               ],
               "status": "mapped",
-              "note": "Core verifies the native label association and translated accessible name “Select all cases”, matching the pinned Toolkit source label."
+              "note": "The pinned two-row Core browser fixture verifies one native associated label with the exact DOM text “Select all cases”. Translation and unique IDs are covered by the other contracts."
             },
             {
               "sourceScenario": "should associate each case checkbox with a label containing its configured ID",
@@ -36843,19 +36933,21 @@
               "sourceScenario": "should toggle only the case whose associated label is clicked and emit its selection",
               "sourceLine": 164,
               "coreIds": [
-                "case selection emits the exact row arrays once per change"
+                "case selection emits the exact row arrays once per change",
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
               "status": "mapped",
-              "note": "The Core unit contract asserts the exact row array and empty array after the two selection changes, with one event per action. It does not claim label association behavior from this unit test."
+              "note": "The two-row browser fixture activates the actual associated label twice and checks that only its row toggles and emits once per action. The unit test also checks the full row payload."
             },
             {
               "sourceScenario": "should select and deselect all supplied cases through the associated select all label",
               "sourceLine": 189,
               "coreIds": [
-                "select all emits the ordered selected arrays once per toggle"
+                "select all emits the ordered selected arrays once per toggle",
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
               "status": "mapped",
-              "note": "The Core unit contract asserts the ordered selected-case array and empty array, with one event per toggle. It does not claim associated-label interaction from this unit test."
+              "note": "The two-row browser fixture clicks the associated select-all label and verifies ordered case references and one emission per toggle. The unit test also checks the full row payload."
             },
             {
               "sourceScenario": "should disable the \"select all\" checkbox when there are no shareable Cases",
@@ -36998,7 +37090,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open.",
-        "The current source accessibility delta is mapped at the rendered boundary. Literal select-all wording, the programmatic disabled-label click and deployed consumer evidence remain partial.",
+        "The gallery verifies the literal select-all text and real label activation on the pinned fixture. The source programmatic click on a disabled label and deployed consumer evidence remain partial.",
         "Toolkit's source spec has no direct assertion for the legacy Space-key fallback. Core tests the browser-flag and key-value branches directly; actual Firefox, Safari and IE/Edge rendered behavior remains unverified by the Chromium-only browser lane."
       ]
     },
@@ -61363,15 +61455,16 @@
                 "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
               ],
               "status": "mapped",
-              "note": "Three controlled results prove that valid postcode lookup returns more than one address."
+              "note": "The public Core service returns all 21 results in the source-sized synthetic response."
             },
             {
               "sourceScenario": "should return all addresses from a given postcode location",
+              "sourceLine": 43,
               "coreIds": [
                 "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
               ],
-              "status": "partial",
-              "note": "The Core contract preserves its supplied result count and order, but does not validate the Toolkit fixture literal 21-result count."
+              "status": "mapped",
+              "note": "The source expects 21 results from valid-postcode-results.json. Core uses a synthetic DPA envelope of the same size and checks the result count, exact input order and normalized values."
             },
             {
               "sourceScenario": "should return addresses with either addressLine1 or addressLine2 populated",
@@ -61379,7 +61472,7 @@
                 "Address lookup migration contract preserves every postcode result in service order while normalizing each record"
               ],
               "status": "mapped",
-              "note": "The three records each retain a populated first or second address line."
+              "note": "All 21 results retain a populated first address line, with exact first and second lines asserted."
             },
             {
               "sourceScenario": "should return addresses without null or undefined values",
@@ -61474,7 +61567,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Source-level behavior is crosswalked case by case; the Core tests exercise a deterministic local service response and do not validate the live Toolkit endpoint. The source error case uses a malformed array; Core directly proves the same subscriber error. The capitalization helper is broken, and literal fixture count 21 is not claimed. The current Core service test also exercises the Welsh response path, while the RD06 parser test remains supplementary.",
+      "rationale": "Source-level behavior is crosswalked case by case. Core verifies the source count of 21 using synthetic records and also verifies result order and normalization. The source error case uses a malformed array and Core directly proves the same subscriber error. The source capitalization helper always returns true. The Core service also verifies the Welsh response path. Live endpoint and consumer acceptance remain separate.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
         "tests/editor/address-service.spec.ts",
@@ -66448,8 +66541,69 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "One other launcher case remains unassessed in this source file: the combined launcher and history scenario.",
+        "The combined launcher and history scenario has a separate composed browser contract.",
         "Installed consumer authorization, live payment provider behavior and application adoption remain open."
+      ]
+    },
+    {
+      "id": "toolkit-combined-launcher-and-history",
+      "family": "toolkit",
+      "contract": "Case flags render, a query opens its details and selecting a case-history row displays its event details.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/launcher-mini-apps.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at befe384f55ac08123c3f81fe30cbdabc784fe0f0",
+          "sourceSpecSha256": "4b9608766657a23fd28c4f689881f5e3f0a8f98948077d904b59f7c11e4fc27e",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders launcher data and supports history interaction"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "renders launcher data and supports history interaction",
+              "sourceLine": 70,
+              "coreIds": [
+                "Toolkit launcher displays flags, opens query details and selects case history on one page"
+              ],
+              "status": "mapped",
+              "note": "The Core browser fixture renders all three public components on one page, opens the Evidence request details with the exact body, and selects Case created from a different selected event while the query and flag remain visible."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit launcher displays flags, opens query details and selects case history on one page",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/flags-read",
+        "@hmcts/rpx-xui-core-lib/case/query-read",
+        "@hmcts/rpx-xui-core-lib/case/history-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core browser contract preserves the Toolkit scenario outcomes on a synthetic page using the three public Core entries.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/playwright_tests/tests/launcher-mini-apps.spec.ts",
+        "tests/editor/launcher-history-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit launcher and Manage Cases capability owners",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The shared synthetic host does not establish deployed consumer wiring or owner acceptance."
       ]
     },
     {
@@ -67079,20 +67233,108 @@
     {
       "id": "toolkit-current-query-external-followup-button",
       "family": "toolkit",
-      "contract": "The public query wrapper preserves typed and legacy follow-up button identity and routes the selected external query to its detail destination with case, sequence and query identity.",
+      "contract": "The public query wrapper preserves selection and return state, role handling, message type fallbacks, closure transitions, follow-up visibility and navigation identity.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
-          "runner": "Pinned Toolkit Jasmine spec at b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc",
+          "runner": "Current Toolkit master befe384f55ac08123c3f81fe30cbdabc784fe0f0; identical source bytes at b7d0904",
           "sourceSpecSha256": "cec541b061d63747c3f02aee7e1f6ac3584f47c03d72606748006c3a07acb46a",
           "caseInventory": {
             "active": 19,
             "skipped": 0
           },
           "scenarios": [
-            "should display and navigate to query details page on click 2"
+            "should create component",
+            "should hide query list and show query details",
+            "should show query list page when back link is clicked",
+            "should not display if query has no children",
+            "should display and navigate to query details page on click",
+            "should display and navigate to query details page on click 2",
+            "should return true if the user doesnt have pui-case-manager",
+            "should return true if the user doesnt have pui-case-manager",
+            "should return true if the user has a judge role",
+            "should return false if the user does not have a judge role",
+            "should return messageType of the last child if children exist",
+            "should return messageType from query if children is empty",
+            "should return messageType from query if children is undefined",
+            "should return undefined if query is null, undefined or malformed",
+            "should return undefined if last child has no messageType",
+            "should set currentJurisdictionId and isMultipleFollowUpEnabled correctly from notifier",
+            "should set isQueryClosed to true if any child query is closed",
+            "should set isQueryClosed to false if no children are closed",
+            "should set isQueryClosed to false if query has no children"
           ],
           "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts renders a query table when the case collection arrives after the field mounts"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 215
+            },
+            {
+              "sourceScenario": "should hide query list and show query details",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 219
+            },
+            {
+              "sourceScenario": "should show query list page when back link is clicked",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 225
+            },
+            {
+              "sourceScenario": "should not display if query has no children",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "query management withholds follow-up while a hearing query awaits its first response",
+                    "feature": "query-details",
+                    "file": "tests/browser/query-details/query-details.spec.mjs"
+                  }
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 238
+            },
+            {
+              "sourceScenario": "should display and navigate to query details page on click",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "query management keeps follow-up available to professional users and withholds responder identity",
+                    "feature": "query-details",
+                    "file": "tests/browser/query-details/query-details.spec.mjs"
+                  }
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers"
+                }
+              ],
+              "status": "partial",
+              "sourceLine": 247,
+              "note": "Core directly exercises the legacy untyped button and exact route for an eligible professional user. The Toolkit source shares a mutable role fixture across examples, so this does not certify its ambiguous caseworker setup."
+            },
             {
               "sourceScenario": "should display and navigate to query details page on click 2",
               "core": [
@@ -67112,11 +67354,176 @@
               ],
               "status": "mapped",
               "sourceLine": 257
+            },
+            {
+              "sourceScenario": "should return true if the user doesnt have pui-case-manager",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 280,
+              "note": "Despite the source title, the assertion checks false when pui-case-manager is supplied."
+            },
+            {
+              "sourceScenario": "should return true if the user doesnt have pui-case-manager",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 288,
+              "note": "Despite the duplicate source title, the assertion checks false for Civil-Judge."
+            },
+            {
+              "sourceScenario": "should return true if the user has a judge role",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 297
+            },
+            {
+              "sourceScenario": "should return false if the user does not have a judge role",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 305
+            },
+            {
+              "sourceScenario": "should return messageType of the last child if children exist",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 314
+            },
+            {
+              "sourceScenario": "should return messageType from query if children is empty",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 326
+            },
+            {
+              "sourceScenario": "should return messageType from query if children is undefined",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 335
+            },
+            {
+              "sourceScenario": "should return undefined if query is null, undefined or malformed",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 343
+            },
+            {
+              "sourceScenario": "should return undefined if last child has no messageType",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 349
+            },
+            {
+              "sourceScenario": "should set currentJurisdictionId and isMultipleFollowUpEnabled correctly from notifier",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts loads the case query collection for the matching launcher and enables configured multi-followups"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 361
+            },
+            {
+              "sourceScenario": "should set isQueryClosed to true if any child query is closed",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 368
+            },
+            {
+              "sourceScenario": "should set isQueryClosed to false if no children are closed",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 383
+            },
+            {
+              "sourceScenario": "should set isQueryClosed to false if query has no children",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+                }
+              ],
+              "status": "mapped",
+              "sourceLine": 398
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts renders a query table when the case collection arrives after the field mounts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts loads the case query collection for the matching launcher and enables configured multi-followups"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers"
+        },
         {
           "lane": "browser",
           "id": {
@@ -67127,20 +67534,26 @@
           }
         },
         {
-          "lane": "editorUnit",
-          "id": "Query Management external follow-up route transition opens the follow-up route with the case, sequence and selected query identifiers"
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management withholds follow-up while a hearing query awaits its first response",
+            "feature": "query-details",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/query-read"
       ],
       "disposition": "redesign",
-      "rationale": "The Core rendered contract checks the external and legacy button IDs; a separate public-wrapper router harness activates the external follow-up and verifies the destination params and URL preserve case ID, sequence and query ID.",
+      "rationale": "Core uses the public-wrapper router harness for both typed external and untyped sequential buttons. The registered read-field and browser scenarios cover the remaining directly observable source assertions. The sequential source roles remain ambiguous because its suite mutates a shared fixture.",
       "evidence": [
         "apps/test-host/query-details.ts",
         "tests/browser/query-details/query-details.spec.mjs",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts#L257-L275",
-        "tests/editor/query-management-followup-route-transition.spec.ts"
+        "tests/editor/query-management-followup-route-transition.spec.ts",
+        "tests/editor/read-query-management-field.spec.ts"
       ],
       "owner": {
         "role": "Toolkit query-management capability maintainer and SDET",
@@ -67149,7 +67562,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Live identity, consumer application routing and owner acceptance remain separate from this local public-wrapper route proof."
+        "The source sequential test shares a mutable role array; Core covers the sequential route using explicit eligible professional roles.",
+        "Live identity, consumer application routing and owner acceptance remain separate from the local route and state proof."
       ]
     },
     {

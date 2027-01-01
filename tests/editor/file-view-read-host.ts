@@ -1,4 +1,4 @@
-import { Component, ComponentRef, OnInit, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
+import { Component, ComponentRef, NgZone, OnInit, provideZoneChangeDetection, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
@@ -8,7 +8,7 @@ import { enableDebugTools } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { of, throwError } from 'rxjs';
+import { defer, of, Subject, throwError } from 'rxjs';
 import {
   AbstractAppConfig,
   CaseField,
@@ -157,6 +157,12 @@ function applyDocumentMove(attributePath: string, newCategory: string): void {
 }
 
 export async function createFileViewReadHost(): Promise<void> {
+  const state = new URLSearchParams(location.search).get('case-file');
+  const delayedFailure = state === 'delayed-unavailable';
+  // Match Manage Cases' Zone-backed HTTP completion only for this delayed request.
+  if (delayedFailure) {
+    await import('zone.js');
+  }
   TestBed.resetTestingModule();
   const rendersPalette = new URLSearchParams(location.search).has('case-file-palette');
 
@@ -171,11 +177,21 @@ export async function createFileViewReadHost(): Promise<void> {
   }
   sessionStorage.setItem('userDetails', JSON.stringify({ roles: ['caseworker'] }));
 
-  const state = new URLSearchParams(location.search).get('case-file');
+  const pendingCategories = new Subject<CategoriesAndDocuments>();
+  let categoryRequests = 0;
   const caseFileViewService = {
-    getCategoriesAndDocuments: () => state === 'unavailable'
-      ? throwError(() => new Error('categories unavailable'))
-      : of(state === 'empty' ? new CategoriesAndDocuments() : readDocuments()),
+    getCategoriesAndDocuments: () => {
+      if (delayedFailure) {
+        // Like HttpClient.get, each subscription starts a request.
+        return defer(() => {
+          categoryRequests++;
+          return pendingCategories;
+        });
+      }
+      return state === 'unavailable'
+        ? throwError(() => new Error('categories unavailable'))
+        : of(state === 'empty' ? new CategoriesAndDocuments() : readDocuments());
+    },
     updateDocumentCategory: (caseId: string, caseVersion: number, attributePath: string, newCategory: string) => {
       if (state === 'move-untyped-failure') {
         return throwError(() => ({ status: 503 }));
@@ -227,6 +243,7 @@ export async function createFileViewReadHost(): Promise<void> {
     ],
     declarations: [FileViewReadBrowserHost, MediaViewerStylesHost, ...(rendersPalette ? [CaseFilePaletteBrowserHost] : [])],
     providers: [
+      ...(delayedFailure ? [provideZoneChangeDetection()] : []),
       provideRouter([]),
       provideNoopAnimations(),
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'case-1' } } } },
@@ -257,6 +274,20 @@ export async function createFileViewReadHost(): Promise<void> {
     ? TestBed.createComponent(CaseFilePaletteBrowserHost)
     : TestBed.createComponent(FileViewReadBrowserHost);
   document.body.appendChild(fixture.nativeElement);
+  if (delayedFailure) {
+    const zone = TestBed.inject(NgZone);
+    Object.assign(window, {
+      __coreFailCategoryRequest: () => zone.run(() => {
+        if (!NgZone.isInAngularZone()) {
+          throw new Error('Expected a Zone-backed case-file request');
+        }
+        pendingCategories.error(new HttpErrorResponse({ status: 503 }));
+        return categoryRequests;
+      })
+    });
+    fixture.autoDetectChanges();
+    return;
+  }
   fixture.detectChanges();
   await Promise.resolve();
   fixture.detectChanges();

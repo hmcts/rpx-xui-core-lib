@@ -57,10 +57,10 @@
       </span>
       <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
-          <select [value]="selectedUserToRemove" (change)="onSelectedUserToRemoveChanged($any($event.target).value)" class="govuk-select" [id]="elementId('remove-user-input')" [attr.aria-describedby]="elementId('remove-user-hint')">
-            <option [ngValue]="null" selected>Select a person</option>
-            @for (user of assignedUsers; track user) {
-              <option [ngValue]="user">{{user.firstName}} {{user.lastName}} - {{user.email}}</option>
+          <select (change)="selectUserToRemoveById($any($event.target).value)" class="govuk-select" [id]="elementId('remove-user-input')" [attr.aria-describedby]="elementId('remove-user-hint')">
+            <option value="" [selected]="!selectedUserToRemove">Select a person</option>
+            @for (user of assignedUsers; track user.idamId) {
+              <option [value]="user.idamId" [disabled]="!user.idamId" [selected]="user === selectedUserToRemove">{{user.firstName}} {{user.lastName}} - {{user.email}}</option>
             }
           </select>
         </div>

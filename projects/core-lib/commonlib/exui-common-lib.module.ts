@@ -106,7 +106,33 @@ import {
  * Legacy component-list export for CommonLib compatibility. Use ExuiCommonLibModule or leaf modules for app setup;
  * do not redeclare classes already owned by those modules. This list is not the complete module surface.
  */
-export const COMMON_COMPONENTS = [
+export const COMMON_COMPONENTS: (
+  typeof TermsAndConditionsComponent
+  | typeof TcDisplayHtmlComponent
+  | typeof FeatureToggleDirective
+  | typeof LetDirective
+  | typeof SafeHtmlDirective
+  | typeof ShareCaseComponent
+  | typeof ShareCaseConfirmComponent
+  | typeof SelectedCaseListComponent
+  | typeof SelectedCaseComponent
+  | typeof SelectedCaseConfirmComponent
+  | typeof DueDateComponent
+  | typeof CheckboxListComponent
+  | typeof ServiceMessageComponent
+  | typeof ServiceMessagesComponent
+  | typeof LoadingSpinnerComponent
+  | typeof GenericFilterComponent
+  | typeof CookieBannerComponent
+  | typeof FindPersonComponent
+  | typeof SearchJudicialsComponent
+  | typeof FindTaskNameComponent
+  | typeof SearchLocationComponent
+  | typeof SearchServiceComponent
+  | typeof SearchWorkTypeComponent
+  | typeof SearchVenueComponent
+  | typeof WriteAddressFieldComponent
+)[] = [
   ExuiPageWrapperComponent,
   TermsAndConditionsComponent,
   TcDisplayHtmlComponent,
@@ -155,7 +181,24 @@ export const COMMON_COMPONENTS = [
  * Legacy component-list export for CommonLib compatibility. Use ExuiCommonLibModule or leaf modules for app setup;
  * do not redeclare classes already owned by those modules. This list is not the complete module surface.
  */
-export const GOV_UI_COMPONENTS = [
+export const GOV_UI_COMPONENTS: (
+  typeof HmctsIdentityBarComponent
+  | typeof HmctsPaginationComponent
+  | typeof HmctsSubNavigationComponent
+  | typeof HmctsPrimaryNavigationComponent
+  | typeof HmctsErrorSummaryComponent
+  | typeof HmctsMainWrapperComponent
+  | typeof HmctsBannerComponent
+  | typeof GovukTableComponent
+  | typeof GovUkCheckboxComponent
+  | typeof GovUkFormGroupWrapperComponent
+  | typeof GovUkLabelComponent
+  | typeof GovUkErrorMessageComponent
+  | typeof GovUkCheckboxesComponent
+  | typeof GovUkRadioComponent
+  | typeof GovUkRadiosComponent
+  | typeof RemoveHostDirective
+)[] = [
   HmctsIdentityBarComponent,
   HmctsPaginationComponent,
   HmctsSubNavigationComponent,

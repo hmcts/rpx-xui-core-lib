@@ -434,12 +434,23 @@ describe('Search result pagination summary', () => {
   });
 
   it('uses the sliced local page window and does not count an included draft twice', async () => {
-    const fullResults = viewWith(rows(26, 1));
+    const items = rows(26, 1);
+    items[0].case_id = 'DRAFT190';
+    items[0].case_fields = { reference: 'Populated draft field' };
+    items[1].case_id = '0000000000000002';
+    const fullResults = viewWith(items);
     const [firstPage, lastPage] = await createTables({ count: 2, pages: [
       { page: 1, delegated: false, metadata: { totalResultsCount: 26, totalPagesCount: 2 }, view: fullResults },
       { page: 2, delegated: false, metadata: { totalResultsCount: 26, totalPagesCount: 2 }, view: fullResults }
     ] });
     expect((firstPage.nativeElement as HTMLElement).querySelectorAll('tbody > tr')).toHaveLength(25);
+    const firstPageRoot = firstPage.nativeElement as HTMLElement;
+    await expect.poll(() => Array.from(firstPageRoot.querySelectorAll('tbody > tr > td.search-result-column-cell > a'))
+      .slice(0, 2)
+      .map(link => ({ text: link.textContent.trim(), href: link.getAttribute('href') }))).toEqual([
+      { text: 'DRAFT', href: '/cases/DRAFT190' },
+      { text: '0000-0000-0000-0002', href: '/cases/0000000000000002' }
+    ]);
     expect(summary(firstPage)).toBe('Showing 1 to 25 of 26 results');
     expect((lastPage.nativeElement as HTMLElement).querySelectorAll('tbody > tr')).toHaveLength(1);
     expect(summary(lastPage)).toBe('Showing 26 to 26 of 26 results');

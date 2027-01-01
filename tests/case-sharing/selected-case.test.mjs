@@ -45,12 +45,14 @@ test('selected case actions use the same state and forward emitted changes', asy
   assert.equal(await firstValueFrom(component.canRemove('case-one', user)), false);
   component.removeUserFromCaseToggleOn = true;
   assert.equal(await firstValueFrom(component.canRemove('case-one', user)), true);
+  assert.equal(component.userIdSetter(false, 4), '4');
   /** @type {import('@hmcts/rpx-xui-core-lib/case/sharing').SharedCase[]} */
   let emitted = [];
   component.synchronizeStore.subscribe(value => { emitted = value; });
   component.onRemove(user, selectedCase);
   assert.equal(emitted, list.shareCases);
   assert.deepEqual(emitted[0].pendingUnshares, [user]);
+  assert.equal(component.userIdSetter(true, 4), 'pendingShares-4');
   assert.equal(await firstValueFrom(component.canRemove('case-one', user)), false);
   state.setCases(emitted);
   component.onCancel(user, selectedCase);
@@ -62,20 +64,26 @@ test('selected case actions use the same state and forward emitted changes', asy
 test('selected case canCancel allows cancelling a pending share', async () => {
   const state = new CaseSharingStateService();
   const user = { idamId: 'one', email: 'one@example.invalid', firstName: 'One', lastName: 'User' };
-  state.setCases([{ caseId: 'case-one', caseTitle: 'Case', pendingShares: [user] }]);
+  const assigned = { ...user, idamId: 'assigned', email: 'assigned@example.invalid' };
+  const other = { ...user, idamId: 'other', email: 'other@example.invalid' };
+  state.setCases([{ caseId: 'case-one', caseTitle: 'Case', sharedWith: [assigned], pendingShares: [user], pendingUnshares: [other] }]);
   const component = new SelectedCaseComponent(state);
   component.ngOnInit();
   assert.equal(await firstValueFrom(component.canCancel('case-one', user)), true);
+  assert.equal(await firstValueFrom(component.canCancel('case-one', assigned)), false);
   component.ngOnDestroy();
 });
 
 test('selected case canCancel allows cancelling a pending unshare', async () => {
   const state = new CaseSharingStateService();
   const user = { idamId: 'one', email: 'one@example.invalid', firstName: 'One', lastName: 'User' };
-  state.setCases([{ caseId: 'case-one', caseTitle: 'Case', pendingUnshares: [user] }]);
+  const assigned = { ...user, idamId: 'assigned', email: 'assigned@example.invalid' };
+  const other = { ...user, idamId: 'other', email: 'other@example.invalid' };
+  state.setCases([{ caseId: 'case-one', caseTitle: 'Case', sharedWith: [assigned], pendingUnshares: [user], pendingShares: [other] }]);
   const component = new SelectedCaseComponent(state);
   component.ngOnInit();
   assert.equal(await firstValueFrom(component.canCancel('case-one', user)), true);
+  assert.equal(await firstValueFrom(component.canCancel('case-one', assigned)), false);
   component.ngOnDestroy();
 });
 

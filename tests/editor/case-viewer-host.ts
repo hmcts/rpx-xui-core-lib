@@ -1,5 +1,5 @@
 import { CommonModule, Location } from '@angular/common';
-import { Component, Input, NO_ERRORS_SCHEMA, NgZone, Pipe, PipeTransform } from '@angular/core';
+import { Component, Input, NO_ERRORS_SCHEMA, NgZone, Pipe, PipeTransform, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -64,7 +64,7 @@ export async function createCaseViewerHost(accessProcess: string, accessGranted:
   return createHost({ case: routeCase });
 }
 
-export async function createCaseViewerFullAccessHost() {
+export async function createCaseViewerFullAccessHost(mode?: 'delayed-trigger-failure') {
   const tabLabels = [
     'Overview',
     'Case history and previous events',
@@ -87,7 +87,7 @@ export async function createCaseViewerFullAccessHost() {
     })),
     metadataFields: []
   } as unknown as CaseView;
-  return createHost({ case: routeCase });
+  return createHost({ case: routeCase }, mode === 'delayed-trigger-failure');
 }
 
 export async function createCaseFlagsBannerHost() {
@@ -205,7 +205,11 @@ export async function createCaseAccessOutcomeHost(outcome: 'success' | 'rejected
   return true;
 }
 
-async function createHost(routeData: Record<string, unknown>) {
+async function createHost(routeData: Record<string, unknown>, delayedTriggerFailure = false) {
+  // Match Manage Cases only on the dedicated event resolver failure page.
+  if (delayedTriggerFailure) {
+    await import('zone.js');
+  }
   TestBed.resetTestingModule();
   caseView = new Subject<CaseView>();
 
@@ -214,6 +218,7 @@ async function createHost(routeData: Record<string, unknown>) {
     declarations: [CaseViewerComponent, CaseBasicAccessViewComponent, CaseFullAccessViewComponent, CallbackErrorsComponent, EventTriggerComponent, AlertStub, LoadingSpinnerStub, RouteTargetStub, CcdTabFieldsPipe],
     schemas: [NO_ERRORS_SCHEMA],
     providers: [
+      ...(delayedTriggerFailure ? [provideZoneChangeDetection()] : []),
       { provide: ActivatedRoute, useValue: { snapshot: { data: routeData } } },
       { provide: CaseNotifier, useValue: { caseView } },
       { provide: AbstractAppConfig, useValue: { getEventsToHide: (): string[] => [] } },
@@ -247,6 +252,25 @@ async function createHost(routeData: Record<string, unknown>) {
 
   fixture = TestBed.createComponent(CaseViewerComponent);
   document.body.appendChild(fixture.nativeElement);
+  if (delayedTriggerFailure) {
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const zone = TestBed.inject(NgZone);
+    const notifier = TestBed.inject(ErrorNotifierService);
+    const view = fixture.debugElement.query(By.directive(CaseFullAccessViewComponent))
+      .componentInstance as CaseFullAccessViewComponent;
+    Object.assign(window, {
+      __coreRejectViewerTrigger: () => zone.run(() => {
+        if (!NgZone.isInAngularZone()) {
+          throw new Error('Expected Zone-backed event resolution');
+        }
+        const rejected = { status: 500, message: 'Unable to start Edit case', details: { eventId: 'edit' } };
+        notifier.announceError(rejected);
+        return view.error === rejected;
+      })
+    });
+    return true;
+  }
   fixture.detectChanges();
   return true;
 }

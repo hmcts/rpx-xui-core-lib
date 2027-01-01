@@ -151,21 +151,36 @@ describe('Case flag table rendered contracts', () => {
   });
 
   it('shows update reasons to internal users for Inactive and Not approved flags but hides them externally', async () => {
+    const welshOnly = [
+      flag({ id: 'absent', status: CaseFlagStatus.NOT_APPROVED, flagUpdateComment_cy: 'Heb ei gymeradwyo' }),
+      flag({ id: 'empty', status: CaseFlagStatus.INACTIVE, flagUpdateComment: '', flagUpdateComment_cy: 'Wedi dod i ben' }),
+      flag({ id: 'null', status: CaseFlagStatus.INACTIVE, flagUpdateComment: null, flagUpdateComment_cy: 'Wedi cau' })
+    ];
     const details = [
       flag({ id: 'inactive', status: CaseFlagStatus.INACTIVE,
         flagUpdateComment: 'Inactive reason', flagUpdateComment_cy: 'Rheswm Cymraeg' }),
-      flag({ id: 'not-approved', status: CaseFlagStatus.NOT_APPROVED, flagUpdateComment: 'Approval reason' })
+      flag({ id: 'not-approved', status: CaseFlagStatus.NOT_APPROVED, flagUpdateComment: 'Approval reason' }),
+      ...welshOnly,
+      flag({ id: 'active', status: CaseFlagStatus.ACTIVE, flagUpdateComment_cy: 'Rheswm cudd' })
     ];
     await render(details);
     const root = fixture!.nativeElement as HTMLElement;
 
     expect(root.textContent).toContain('Update Reason: Inactive reason');
     expect(root.textContent).toContain('Update Reason: Approval reason');
+    for (const detail of welshOnly) {
+      expect(root.textContent).toContain(`Update Reason: ${detail.flagUpdateComment_cy}`);
+    }
+    expect(root.textContent).not.toContain('Rheswm cudd');
 
     language$.next('cy');
     fixture!.detectChanges();
     expect(root.textContent).toContain('Rheswm dros ddiweddaru: Rheswm Cymraeg');
     expect(root.textContent).toContain('Rheswm dros ddiweddaru: Approval reason');
+    for (const detail of welshOnly) {
+      expect(root.textContent).toContain(`Rheswm dros ddiweddaru: ${detail.flagUpdateComment_cy}`);
+    }
+    expect(root.textContent).not.toContain('Rheswm cudd');
     expect(root.textContent).not.toContain('Inactive reason');
 
     fixture!.destroy();
@@ -175,6 +190,15 @@ describe('Case flag table rendered contracts', () => {
     expect(externalText).not.toContain('Rheswm Cymraeg');
     expect(externalText).not.toContain('Inactive reason');
     expect(externalText).not.toContain('Approval reason');
+    for (const detail of welshOnly) {
+      expect(externalText).not.toContain(detail.flagUpdateComment_cy);
+    }
+    language$.next('en');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Update Reason:');
+    for (const detail of welshOnly) {
+      expect(fixture.nativeElement.textContent).not.toContain(detail.flagUpdateComment_cy);
+    }
   });
 
   it('omits empty update reasons for Inactive and Not approved flags', async () => {

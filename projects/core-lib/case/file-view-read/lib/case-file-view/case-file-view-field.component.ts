@@ -11,8 +11,8 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { fromEvent, Observable, of, Subject, Subscription } from 'rxjs';
-import { catchError, finalize, map, switchMap, takeUntil } from 'rxjs/operators';
+import { EMPTY, fromEvent, Observable, of, Subject, Subscription } from 'rxjs';
+import { catchError, finalize, map, shareReplay, switchMap, takeUntil } from 'rxjs/operators';
 import {
   CaseField,
   UserInfo,
@@ -42,6 +42,7 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
   public static readonly PARAM_CASE_ID = 'cid';
   public allowMoving = true;
   public categoriesAndDocuments$: Observable<CategoriesAndDocuments>;
+  protected folderCategoriesAndDocuments$: Observable<CategoriesAndDocuments>;
   public categoriesAndDocumentsSubscription: Subscription;
   public getCategoriesAndDocumentsError = false;
   public currentDocument: CaseFileViewDocument | undefined;
@@ -72,12 +73,18 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
 
   public ngOnInit(): void {
     this.caseId = this.route.snapshot.paramMap.get(CaseFileViewFieldComponent.PARAM_CASE_ID);
-    this.categoriesAndDocuments$ = this.caseFileViewService.getCategoriesAndDocuments(this.caseId);
+    this.categoriesAndDocuments$ = this.caseFileViewService.getCategoriesAndDocuments(this.caseId).pipe(
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
+    this.folderCategoriesAndDocuments$ = this.categoriesAndDocuments$.pipe(catchError(() => EMPTY));
     this.categoriesAndDocumentsSubscription = this.categoriesAndDocuments$.subscribe({
       next: data => {
         this.caseVersion = data.case_version;
       },
-      error: () => this.getCategoriesAndDocumentsError = true
+      error: () => {
+        this.getCategoriesAndDocumentsError = true;
+        this.changeDetectorRef.markForCheck();
+      }
     });
 
     // EXUI-8000

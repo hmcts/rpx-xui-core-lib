@@ -256,6 +256,13 @@ export class ReadFieldsFilterPipe implements PipeTransform {
     return field.value;
   }
 
+  private static removeParentPrefix(condition: string, fieldId: string): string {
+    const prefix = `${fieldId}.`;
+    // Leave quoted values and metadata intact. Only a comparison's leading field path can be relative.
+    return condition.replace(/"(?:\\.|[^"\\])*"|\[[\w.-]+\]|((?:^|AND|OR|\()\s*)([\w.-]+)/g,
+      (token, start: string, field: string) => field?.startsWith(prefix) ? start + field.slice(prefix.length) : token);
+  }
+
   private static evaluateConditionalShow(field: CaseField, formValue: object, path?: string,
     formGroupAvailable?: boolean, fieldId?: string): CaseField {
     if (field.display_context === 'HIDDEN') {
@@ -263,7 +270,7 @@ export class ReadFieldsFilterPipe implements PipeTransform {
     } else if (field.show_condition) {
       let cond: ShowCondition;
       if (fieldId && field.show_condition.indexOf(`${fieldId}.`) > -1 && !formGroupAvailable && !!Object.keys(formValue).length) {
-        cond = ShowCondition.getInstance(field.show_condition.split(`${fieldId}.`).join(''));
+        cond = ShowCondition.getInstance(ReadFieldsFilterPipe.removeParentPrefix(field.show_condition, fieldId));
       } else {
         cond = ShowCondition.getInstance(field.show_condition);
       }

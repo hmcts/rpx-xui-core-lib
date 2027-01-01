@@ -55,8 +55,13 @@ test('switches English and Welsh with the keyboard after replacing the language 
 });
 
 test('has no Axe violations in English and translated Welsh states', async ({ page }) => {
-  await page.route('**/translations/cy', route => route.fulfill({ json: { translations: { 'Hello world': 'Helo byd' } } }));
+  const api = await holdWelshTranslation(page);
+  api.release();
   await page.goto('/translation');
+  const root = page.locator('html');
+  const language = page.getByTestId('language');
+  await expect(language).toHaveText('en');
+  await expect(root).toHaveAttribute('lang', 'en');
   await expect(page.getByTestId('translation')).toHaveText('Hello world');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
 
@@ -69,11 +74,14 @@ test('has no Axe violations in English and translated Welsh states', async ({ pa
   expect(englishEvidence, `English Axe evidence: ${JSON.stringify(englishEvidence)}`).toEqual({ violations: [], incomplete: [] });
 
   await page.getByRole('button', { name: 'Cymraeg' }).click();
+  await expect(language).toHaveText('cy');
   await expect(page.getByTestId('translation')).toHaveText('Helo byd');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'cy');
+  await expect(root).toHaveAttribute('lang', 'en');
   const welsh = await new AxeBuilder({ page }).analyze();
   const welshEvidence = evidence(welsh);
   expect(welshEvidence, `Welsh Axe evidence: ${JSON.stringify(welshEvidence)}`).toEqual({ violations: [], incomplete: [] });
+  expect(api.requests).toEqual([{ phrases: ['Hello world'] }]);
 });
 
 test('uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback', async ({ page, context }) => {

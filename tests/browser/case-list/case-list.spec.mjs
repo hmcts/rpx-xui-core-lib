@@ -90,6 +90,41 @@ test('case list renders the pinned eight-column Toolkit fixture with first-colum
   await expect(selectCase).toBeChecked();
   await expect(page.getByTestId('toolkit-selected-count')).toHaveText('1');
 
+  const selectAll = selectable.getByRole('checkbox', { name: 'Select all cases', exact: true });
+  const selectAllLabel = selectable.locator('thead label').filter({ hasText: 'Select all cases' });
+  await expect(selectAll).toBeEnabled();
+  expect(await selectAll.evaluate(input => input instanceof HTMLInputElement &&
+    Array.from(input.labels ?? [], label => label.textContent?.trim()))).toEqual(['Select all cases']);
+  const events = page.getByTestId('toolkit-selection-events');
+  const firstRef = 'd2e373c6-4e6a-4a01-88b1-983b4a6bdbd7';
+  const secondRef = '5f5f0779-a71f-49c7-991b-fb2bedd41a94';
+  const selectionHistory = async () => JSON.parse(await events.innerText())
+    .map(selection => selection.map(row => row.caseRef));
+  await expect.poll(selectionHistory).toEqual([[], [firstRef]]);
+
+  const firstRowLabel = firstSelectableRow.locator('.govuk-checkboxes__label');
+  await firstRowLabel.click();
+  await expect(selectCase).not.toBeChecked();
+  await expect(unselectedCase).not.toBeChecked();
+  await expect.poll(selectionHistory).toEqual([[], [firstRef], []]);
+  await firstRowLabel.click();
+  await expect(selectCase).toBeChecked();
+  await expect(unselectedCase).not.toBeChecked();
+  await expect.poll(selectionHistory).toEqual([[], [firstRef], [], [firstRef]]);
+
+  await selectAllLabel.click();
+  await expect(selectAll).toBeChecked();
+  await expect(selectCase).toBeChecked();
+  await expect(unselectedCase).toBeChecked();
+  await expect(page.getByTestId('toolkit-selected-count')).toHaveText('2');
+  await expect.poll(selectionHistory).toEqual([[], [firstRef], [], [firstRef], [firstRef, secondRef]]);
+
+  await selectAllLabel.click();
+  await expect(selectAll).not.toBeChecked();
+  await expect(selectCase).not.toBeChecked();
+  await expect(unselectedCase).not.toBeChecked();
+  await expect.poll(selectionHistory).toEqual([[], [firstRef], [], [firstRef], [firstRef, secondRef], []]);
+
   await expect(readonly.getByRole('row')).toHaveCount(3);
   await expect(readonly.getByRole('columnheader')).toHaveText(expectedHeaders);
   await expect(readonly.getByRole('checkbox')).toHaveCount(0);

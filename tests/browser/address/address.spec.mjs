@@ -1,4 +1,27 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const commonLibPostcodeResponse = JSON.parse(readFileSync(new URL('./fixtures/commonlib-postcode-response.json', import.meta.url), 'utf8'));
+
+test('CommonLib postcode service exposes the ready state and formats the successful response', async ({ page, baseURL }) => {
+  const endpoint = new URL('/external/addresses', baseURL);
+  await page.route(url => url.origin === endpoint.origin && url.pathname === endpoint.pathname,
+    route => route.fulfill({ json: commonLibPostcodeResponse }));
+  await page.goto('/address?service=1');
+  const state = page.getByTestId('postcode-service-state');
+  await expect(state).toHaveText('idle');
+
+  const pendingResponse = page.waitForResponse(response => new URL(response.url()).pathname === endpoint.pathname);
+  await page.getByRole('button', { name: 'Lookup address', exact: true }).click();
+  const response = await pendingResponse;
+  expect(response.request().method()).toBe('GET');
+  expect(new URL(response.url()).searchParams.get('postcode')).toBe('AB12CD');
+  expect(response.status()).toBe(200);
+  await expect(state).toHaveText('ready');
+  await expect(page.getByTestId('postcode-service-value')).toContainText('10 Demo Street');
+  await expect(page.getByTestId('postcode-service-value')).toContainText('Testville');
+  await expect(page.getByTestId('postcode-service-value')).toContainText('12 Demo Street');
+});
 
 test('address lookup uses the external endpoint and writes the selected public model', async ({ page, baseURL }) => {
   const requests = [];

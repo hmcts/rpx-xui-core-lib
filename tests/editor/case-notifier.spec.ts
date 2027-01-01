@@ -51,17 +51,32 @@ describe('Case notifier migration contract', () => {
     expect(loader.getCaseViewV2).toHaveBeenCalledExactlyOnceWith('123');
   });
   it('refreshes the cached case and emits its basic fields', async () => {
-    const response = { case_id: '123', tabs: [{ fields: [{ id: 'caseNameHmctsInternal', field_type: { id: 'Text', type: 'Text' }, value: 'Example' }, { id: 'caseManagementLocation', field_type: { id: 'Complex', type: 'Complex' }, value: { baseLocation: 42 } }] }] };
-    const loader = { getCaseViewV2: vi.fn().mockReturnValue(of(response)) };
+    const name = { id: 'caseNameHmctsInternal', field_type: { id: 'Text', type: 'Text' }, value: 'Example' };
+    const location = { id: 'caseManagementLocation', field_type: { id: 'Complex', type: 'Complex' }, value: { baseLocation: 42 } };
+    const both = { fields: [name, location] };
+    const nameTab = { fields: [name] };
+    const locationTab = { fields: [location] };
+    const loader = { getCaseViewV2: vi.fn() };
     const notifier = new CaseNotifier(loader as unknown as ConstructorParameters<typeof CaseNotifier>[0]);
     const seen: CaseView[] = [];
     notifier.caseView.subscribe(value => seen.push(value));
-    const result = await firstValueFrom(notifier.fetchAndRefresh('123'));
-    expect(loader.getCaseViewV2).toHaveBeenCalledExactlyOnceWith('123');
-    expect(result instanceof CaseView).toBe(true);
-    expect(result.basicFields).toEqual({ caseNameHmctsInternal: 'Example', caseManagementLocation: { baseLocation: 42 } });
-    expect(notifier.cachedCaseView).toBe(result);
-    expect(seen[seen.length - 1]).toBe(result);
+    for (const [tabs, expectedName, expectedLocation] of [
+      [[both], 'Example', location.value],
+      [[nameTab, locationTab], 'Example', location.value],
+      [[locationTab, nameTab], 'Example', location.value],
+      [[both, { fields: [{ ...name, value: 'Later' }, name] }], 'Later', location.value],
+      [[both, { fields: [{ ...name, value: null as string | null }] }], null, location.value],
+      [[both, { fields: [{ ...location, value: null as typeof location.value | null }] }], 'Example', null]
+    ] as const) {
+      loader.getCaseViewV2.mockReturnValueOnce(of({ case_id: '123', tabs }));
+      const result = await firstValueFrom(notifier.fetchAndRefresh('123'));
+      expect(loader.getCaseViewV2).toHaveBeenCalledExactlyOnceWith('123');
+      loader.getCaseViewV2.mockClear();
+      expect(result instanceof CaseView).toBe(true);
+      expect(result.basicFields).toEqual({ caseNameHmctsInternal: expectedName, caseManagementLocation: expectedLocation });
+      expect(notifier.cachedCaseView).toBe(result);
+      expect(seen[seen.length - 1]).toBe(result);
+    }
     notifier.removeCachedCase();
     expect(notifier.cachedCaseView).toBeNull();
   });

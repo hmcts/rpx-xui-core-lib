@@ -32,7 +32,8 @@ export class FlagFieldDisplayPipe extends AsyncPipe implements PipeTransform {
       (asyncSource == null || typeof asyncSource.then === 'function' || typeof asyncSource.subscribe === 'function')) {
       return super.transform(asyncSource);
     }
-    if (value !== null && typeof value === 'object' && Object.hasOwn(value, fieldName)) {
+    if (value !== null && typeof value === 'object' &&
+      (Object.hasOwn(value, fieldName) || (fieldName === 'flagUpdateComment' && Object.hasOwn(value, 'flagUpdateComment_cy')))) {
       const fields = value as Record<string, string>;
       // Use a map from FlagType code + fieldName + fieldName_cy to an Observable returned by RpxTranslationService,
       // to keep track of which Observables exist already. This is to avoid problems with the async pipe, caused by a

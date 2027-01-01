@@ -527,6 +527,7 @@ const addedBrowserJourneys = [
   "query qualification back navigation restores the saved selection",
   "sharing can remove one assignee when another remains assigned",
   "sharing cancellation returns to the case list without losing a pending addition",
+  "CommonLib cookie, loading and case sharing preserve transitions on one page",
   "cookie service writes a strict cookie with the current default path and expiry",
   "cookie deletion requires the matching real browser path and domain",
   "cookie reads and prefix deletion preserve the legacy boundaries in a browser",
@@ -562,6 +563,7 @@ const locationTransportJourneys = [
 ];
 addedBrowserJourneys.push(...locationTransportJourneys);
 const browserFixtureFiles = Object.fromEntries([
+  ['CommonLib validator edge states render calendar radio and checkbox transitions', 'tests/browser/validation/validation.spec.mjs'],
   ...[
     'empty search preserves typed text and shows parent validation without selecting a person',
     'FindPerson empty results recover to a new selection',
@@ -624,6 +626,7 @@ const cacheJourneys = [
 ];
 const journey = 'keyboard checkbox toggles update real FormGroup validity and submitted errors';
 const validationJourneys = [
+  'CommonLib validator edge states render calendar radio and checkbox transitions',
   'validation keyboard traversal toggles roles and submits with Enter and Space',
   'validation initial exposes accessible roles and passes axe',
   'validation invalid-submit exposes accessible roles and passes axe',
@@ -908,6 +911,7 @@ addedBrowserJourneys.push('user list pages through users and emits the chosen us
 addedBrowserJourneys.push('CCD pagination shows the Toolkit labels and moves pages with the keyboard', 'CCD pagination corrects the current page when the result set shrinks', 'CCD pagination only hides one-page controls when autoHide is enabled', 'CCD pagination has no automated accessibility violations', 'CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes', 'CCD pagination tracks growing results and externally changed current pages', 'CCD pagination works before PaginatePipe and keeps multiple instances independent', 'CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state', 'CCD pagination places custom labels and screen-reader names in Toolkit locations');
 addedBrowserJourneys.push('generic pagination preserves null events and exposes keyboard-operable page actions', 'HMCTS paginator is independently usable and keeps separate list state', 'pagination entries have no automated accessibility violations');
 addedBrowserJourneys.push(
+  'CommonLib postcode service exposes the ready state and formats the successful response',
   'address lookup uses the external endpoint and writes the selected public model',
   'address lookup presents the empty state after an unsuccessful request',
   'blank postcode shows an error without issuing a lookup',

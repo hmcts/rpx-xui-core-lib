@@ -8,7 +8,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { SharedCase, UserDetails } from '@hmcts/rpx-xui-core-lib/case/sharing';
@@ -160,8 +160,14 @@ describe('case sharing rendered components', () => {
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     expect(fixture.nativeElement.querySelector('#share-case-title-case-1')?.textContent).toContain('Case case-1');
+    expect(fixture.nativeElement.querySelector('#share-case-id-case-1')?.textContent?.trim()).toBe('case-1');
     expect(fixture.nativeElement.querySelector('#share-user-full-name-0-case-1')?.textContent).toContain('Alex User');
-    expect(fixture.nativeElement.querySelector('#share-access-info-has-users-case-1')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#share-access-info-has-users-case-1')?.textContent?.trim())
+      .toBe('Users from your organisation with access to this case.');
+    expect(fixture.nativeElement.querySelector('#share-name-heading-case-1')?.textContent?.trim()).toBe('Name');
+    expect(fixture.nativeElement.querySelector('#share-email-heading-case-1')?.textContent?.trim()).toBe('Email address');
+    expect(fixture.nativeElement.querySelector('#share-action-heading-case-1')?.textContent?.trim()).toBe('Actions');
+    expect(fixture.nativeElement.querySelector('#share-user-email-0-case-1')?.textContent?.trim()).toBe('existing@example.test');
 
     const existingRow = fixture.nativeElement.querySelector('#share-user-full-name-0-case-1')?.closest('tr') as HTMLTableRowElement;
     expect(existingRow.textContent).toContain('existing@example.test');
@@ -172,6 +178,9 @@ describe('case sharing rendered components', () => {
     await userEvent.click(remove);
     await settle();
     expect(existingRow.querySelector('.hmcts-badge--red')?.textContent).toContain('To be removed');
+    expect(existingRow.cells[3].textContent?.trim()).toBe('To be removed');
+    expect(existingRow.querySelectorAll('a')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('#share-access-info-has-users-case-1')).toBeNull();
     expect(existingRow.textContent).toContain('existing@example.test');
     expect(Array.from(existingRow.querySelectorAll('a')).some(anchor => anchor.textContent?.includes('Remove'))).toBe(false);
     expect(fixture.nativeElement.querySelector('#share-access-info-no-user-case-1')).not.toBeNull();
@@ -213,8 +222,14 @@ describe('case sharing rendered components', () => {
     expect(host.synchronizations[2][0].pendingUnshares).toEqual([existing]);
     expect(host.synchronizations[3][0].pendingShares).toEqual([replacement]);
     expect(fixture.nativeElement.textContent).toContain('Bobby User');
-    const replacementRow = Array.from(fixture.nativeElement.querySelectorAll('tbody tr') as NodeListOf<HTMLTableRowElement>)
-      .find(row => row.textContent?.includes('Bobby User'));
+    const rows = Array.from(fixture.nativeElement.querySelectorAll('tbody tr') as NodeListOf<HTMLTableRowElement>);
+    const replacementRow = rows.find(row => row.textContent?.includes('Bobby User'));
+    expect(rows.find(row => row.textContent?.includes('Alex User'))?.querySelector('a')?.textContent).toContain('Cancel');
+    expect(replacementRow?.querySelector('a')?.textContent).toContain('Cancel');
+    const selectedCase = fixture.debugElement.query(By.directive(SelectedCaseComponent)).componentInstance as SelectedCaseComponent;
+    expect(await firstValueFrom(selectedCase.canCancel('case-1', existing))).toBe(true);
+    expect(await firstValueFrom(selectedCase.canCancel('case-1', replacement))).toBe(true);
+    expect(replacementRow?.cells[3].textContent?.trim()).toBe('To be added');
     expect(replacementRow?.querySelector('.hmcts-badge')?.textContent).toContain('To be added');
     await userEvent.click(fixture.nativeElement.querySelector('#share-btn-continue') as HTMLButtonElement);
     await settle();
@@ -223,7 +238,8 @@ describe('case sharing rendered components', () => {
 
   it('respects the removal toggle for an assigned user while preserving access details', async () => {
     const existing = user('existing', 'Alex');
-    await mount([sharedCase('case-toggle-off', [existing])], [], false, false);
+    const assigned = sharedCase('case-toggle-off', [existing]);
+    const host = await mount([assigned], [], false, false);
 
     const row = fixture.nativeElement.querySelector('#share-user-full-name-0-case-toggle-off')?.closest('tr') as HTMLTableRowElement;
     expect(row.textContent).toContain('Alex User');
@@ -231,6 +247,24 @@ describe('case sharing rendered components', () => {
     expect(row.querySelectorAll('a')).toHaveLength(0);
     expect(fixture.nativeElement.querySelector('#share-access-info-has-users-case-toggle-off')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#share-access-info-no-user-case-toggle-off')).toBeNull();
+
+    const other = user('other', 'Robin');
+    host.cases$.next([{ ...assigned, pendingUnshares: [other] }]);
+    await settle();
+    const selected = fixture.debugElement.query(By.directive(SelectedCaseComponent)).componentInstance as SelectedCaseComponent;
+    expect(await firstValueFrom(selected.isToBeRemoved(assigned.caseId, other))).toBe(true);
+    expect(await firstValueFrom(selected.canRemove(assigned.caseId, other))).toBe(false);
+    const section = fixture.nativeElement.querySelector('#share-govuk-accordion__section-case-toggle-off') as HTMLElement;
+    expect(section.querySelectorAll('tbody a')).toHaveLength(0);
+
+    fixture.destroy();
+    await mount([{ ...assigned, pendingUnshares: [other] }], [], false, true);
+    const enabledCase = fixture.debugElement.query(By.directive(SelectedCaseComponent)).componentInstance as SelectedCaseComponent;
+    expect(await firstValueFrom(enabledCase.canRemove(assigned.caseId, existing))).toBe(true);
+    const enabledSection = fixture.nativeElement.querySelector('#share-govuk-accordion__section-case-toggle-off') as HTMLElement;
+    const links = enabledSection.querySelectorAll('tbody a');
+    expect(links).toHaveLength(1);
+    expect(links[0].textContent?.replace(/\s+/g, ' ').trim()).toBe('Remove Alex User from case');
   });
 
   it('cancels a pending share from its rendered case row', async () => {
@@ -276,6 +310,7 @@ describe('case sharing rendered components', () => {
     expect(fixture.nativeElement.querySelector('#share-access-info-has-users-case-3')).toBeNull();
     expect(fixture.nativeElement.querySelector('#share-name-heading-case-3')).toBeNull();
     const deselect = fixture.nativeElement.querySelector('#share-btn-deselect-case-case-1') as HTMLButtonElement;
+    expect(deselect.textContent?.trim()).toBe('Deselect case');
     await userEvent.click(deselect);
     await settle();
 
@@ -329,21 +364,22 @@ describe('case sharing rendered components', () => {
   });
 
   it('sorts shared and pending case users by first name and gives pending rows distinct ids', async () => {
-    const pendingAlice = user('pending-alice', 'Alice');
-    const pendingBob = user('pending-bob', 'Bob');
-    const sharedCharlie = user('shared-charlie', 'Charlie');
     await mount([{
-      ...sharedCase('case-sorted-users', [sharedCharlie]),
-      pendingShares: [pendingAlice, pendingBob]
+      ...sharedCase('case-sorted-users', [user('shared-charlie', 'Charlie'), user('shared-alice', 'alice')]),
+      pendingShares: [user('pending-bob', 'bob'), user('pending-eve', 'eve')]
     }]);
 
     const rows = Array.from(fixture.nativeElement.querySelectorAll('tbody tr') as NodeListOf<HTMLTableRowElement>);
-    expect(rows.map(row => row.cells[0].textContent?.trim())).toEqual(['Alice User', 'Bob User', 'Charlie User']);
+    expect(rows.map(row => row.cells[0].textContent?.trim())).toEqual(['alice User', 'bob User', 'Charlie User', 'eve User']);
     expect(rows.map(row => row.cells[0].id)).toEqual([
-      'share-user-full-name-pendingShares-0-case-sorted-users',
+      'share-user-full-name-0-case-sorted-users',
       'share-user-full-name-pendingShares-1-case-sorted-users',
-      'share-user-full-name-2-case-sorted-users'
+      'share-user-full-name-2-case-sorted-users',
+      'share-user-full-name-pendingShares-3-case-sorted-users'
     ]);
+    const selectedCase = fixture.debugElement.query(By.directive(SelectedCaseComponent)).componentInstance as SelectedCaseComponent;
+    expect(selectedCase.userIdSetter(true, 4)).toBe('pendingShares-4');
+    expect(selectedCase.userIdSetter(false, 4)).toBe('4');
   });
 
   it('renders confirmation rows for pending shares and removals and hides the block without changes', async () => {

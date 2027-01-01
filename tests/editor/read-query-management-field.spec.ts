@@ -173,12 +173,31 @@ describe('ReadQueryManagementFieldComponent migrated contracts', () => {
     expect(component.query).toBe(query);
     expect(component.messageType).toBe(QueryCreateContext.FOLLOWUP);
     expect(component.isQueryClosed).toBe(true);
+    expect(component.getMessageType({ messageType: 'legacy', children: [] })).toBe('legacy');
     expect(component.getMessageType({ messageType: 'legacy' })).toBe('legacy');
     expect(component.getMessageType(null)).toBeUndefined();
+    expect(component.getMessageType(undefined)).toBeUndefined();
+    expect(component.getMessageType({})).toBeUndefined();
+    expect(component.getMessageType({ messageType: 'QUERY', children: [{ messageType: 'RESPOND' }, {}] })).toBeUndefined();
 
     component.backToQueryListPage();
     expect(component.showQueryList).toBe(true);
     expect(component.query).toBeNull();
+
+    const allOpen = new QueryListItem();
+    allOpen.children = [
+      Object.assign(new QueryListItem(), { isClosed: 'No' }),
+      Object.assign(new QueryListItem(), { isClosed: 'No' })
+    ];
+    component.setQuery(allOpen);
+    expect(component.isQueryClosed).toBe(false);
+
+    component.setQuery(query);
+    expect(component.isQueryClosed).toBe(true);
+    const childless = new QueryListItem();
+    childless.children = [];
+    component.setQuery(childless);
+    expect(component.isQueryClosed).toBe(false);
   });
 
   it('classifies internal and judiciary roles from current session storage values', () => {

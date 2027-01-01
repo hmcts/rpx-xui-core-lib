@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { forkJoin, Observable, of, Subscription } from 'rxjs';
-import { catchError, debounceTime, filter, map, switchMap, take, tap } from 'rxjs/operators';
+import { catchError, debounceTime, filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { Constants } from '../../../commons/constants';
 import { StaffUser, parseStaffUserSearchConfiguration } from '../../../domain/work-allocation';
 import { HmctsServiceDetail } from '../../../domain/case-flag';
@@ -30,6 +30,7 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
   public staffUserSelected = false;
   public jurisdictionSubscription: Subscription;
   private readonly notifierSubscription: Subscription;
+  private hydrationSubscription?: Subscription;
 
   constructor(
     private readonly jurisdictionService: JurisdictionService,
@@ -92,7 +93,11 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
 
   public loadStaffUser(idamId: string): void {
     if (idamId) {
-      this.caseworkerService.getUserByIdamId(idamId).pipe(
+      this.hydrationSubscription?.unsubscribe();
+      const control = this.staffUserControl;
+      const initialValue = control.value;
+      const edit = control.valueChanges.pipe(filter(value => value !== initialValue));
+      this.hydrationSubscription = this.caseworkerService.getUserByIdamId(idamId).pipe(
         take(1),
         catchError(() => of(null)),
         switchMap(caseworker => {
@@ -102,12 +107,13 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
               displayName: `${caseworker.firstName} ${caseworker.lastName}`.trim(),
               ...(caseworker.email ? { emailId: caseworker.email } : {})
             };
-            this.staffUserControl.setValue(staffUser, { emitEvent: false });
+            control.setValue(staffUser, { emitEvent: false });
             this.staffUserSelected = true;
             return of(null);
           }
           return this.jurisdictionService.getJudicialUserByIdamId(idamId);
-        })
+        }),
+        takeUntil(edit)
       ).subscribe(judicialUser => {
         if (judicialUser) {
           const staffUser: StaffUser = {
@@ -115,7 +121,7 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
             displayName: judicialUser.fullName || judicialUser.knownAs || '',
             ...(judicialUser.emailId ? { emailId: judicialUser.emailId } : {})
           };
-          this.staffUserControl.setValue(staffUser, { emitEvent: false });
+          control.setValue(staffUser, { emitEvent: false });
           this.staffUserSelected = true;
         }
       });
@@ -188,6 +194,7 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
     if (event.source.selected === false) {
       return;
     }
+    this.hydrationSubscription?.unsubscribe();
     this.caseField.value = {
       idamId: event.source.value.idamId
     };
@@ -209,6 +216,7 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
   }
 
   public ngOnDestroy(): void {
+    this.hydrationSubscription?.unsubscribe();
     this.jurisdictionSubscription?.unsubscribe();
     this.notifierSubscription?.unsubscribe();
   }
