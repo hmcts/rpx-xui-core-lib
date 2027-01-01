@@ -20,12 +20,77 @@ describe('DatePickerRangeComponent Toolkit source parity', () => {
     return component;
   }
 
+  function localDate(value: string): { day: string; year: number } {
+    const date = new Date(value);
+    const pad = (part: number) => String(part).padStart(2, '0');
+    return {
+      day: `${String(date.getFullYear()).padStart(4, '0')}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
+      year: date.getFullYear()
+    };
+  }
+
   it('should set the range to the start and end of the selected days', () => {
     setup().normaliseDateRange();
 
     expect(component.formGroup.getRawValue()).toEqual({
       dateFrom: '2026-11-01T00:00:00.000',
       dateTo: '2026-11-16T23:59:59.999'
+    });
+  });
+
+  it('should use the local calendar day of offset-bearing ISO values for range boundaries', () => {
+    const dateFrom = '2026-01-01T00:30:00+14:00';
+    const dateTo = '2026-01-01T23:30:00-12:00';
+    const fromDay = localDate(dateFrom).day;
+    const toDay = localDate(dateTo).day;
+
+    expect([fromDay, toDay].some(day => day !== '2026-01-01')).toBe(true);
+
+    setup(dateFrom, dateTo).normaliseDateRange();
+
+    expect(component.formGroup.getRawValue()).toEqual({
+      dateFrom: `${fromDay}T00:00:00.000`,
+      dateTo: `${toDay}T23:59:59.999`
+    });
+  });
+
+  it('should zero-pad years below 1000 after offset normalization', () => {
+    const date = '0099-07-01T12:00:00Z';
+    const day = localDate(date).day;
+
+    setup(date, date).normaliseDateRange();
+
+    expect(component.formGroup.getRawValue()).toEqual({
+      dateFrom: `${day}T00:00:00.000`,
+      dateTo: `${day}T23:59:59.999`
+    });
+    expect(day).toMatch(/^0099-/);
+  });
+
+  it('should leave offset values unchanged when local conversion leaves the four-digit year range', () => {
+    const dateFrom = '0000-01-01T00:30:00+14:00';
+    const dateTo = '9999-12-31T23:30:00-12:00';
+    const fromDate = localDate(dateFrom);
+    const toDate = localDate(dateTo);
+    const fromIsOutOfRange = fromDate.year < 0 || fromDate.year > 9999;
+    const toIsOutOfRange = toDate.year < 0 || toDate.year > 9999;
+
+    expect(fromIsOutOfRange || toIsOutOfRange).toBe(true);
+
+    setup(dateFrom, dateTo).normaliseDateRange();
+
+    expect(component.formGroup.getRawValue()).toEqual({
+      dateFrom: fromIsOutOfRange ? dateFrom : `${fromDate.day}T00:00:00.000`,
+      dateTo: toIsOutOfRange ? dateTo : `${toDate.day}T23:59:59.999`
+    });
+  });
+
+  it('should preserve lexical-day normalization for offset-free timestamps', () => {
+    setup('2026-01-01T23:30:00', '2026-01-01T00:30:00').normaliseDateRange();
+
+    expect(component.formGroup.getRawValue()).toEqual({
+      dateFrom: '2026-01-01T00:00:00.000',
+      dateTo: '2026-01-01T23:59:59.999'
     });
   });
 
