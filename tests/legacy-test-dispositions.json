@@ -4602,13 +4602,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
-          "disposition": "unassessed",
-          "sourceSpecSha256": "c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb",
+          "disposition": "mapped",
+          "sourceSpecSha256": "617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699",
           "caseInventory": {
             "active": 140,
             "skipped": 0
           },
-          "rationale": "The current behavior mapping is pinned to different source bytes. See the b7d0904 overlay for the reviewed cases."
+          "rationale": "All 140 active source cases are individually mapped across seven RichText writer groups, with no skipped cases. The exact current Toolkit master source bytes match the reviewed SHA-256; Core's assertion-level mappings were reviewed against the current source and registered contracts. This records test-contract parity only; AO/MO/MC consumer acceptance, assistive-technology behavior and generated-document acceptance remain separate."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/read-staff-user-field.component.spec.ts",
@@ -13494,7 +13494,7 @@
       "disposition": "reuse",
       "rationale": "Core exercises the real editable control with browser clipboard events and asserts the serialized form value, preserved formatting and removal of Word-specific layout markup. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/editor/rich-text-browser.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -13710,7 +13710,7 @@
       "disposition": "redesign",
       "rationale": "Core canonicalizes initial strong/em case-field input to the b/i tags supported by Docmosis and renders their emphasis, preserves intentional blank paragraphs as non-breaking spaces, and keeps an entirely empty value empty. The existing Core Editor spec also preserves adjacent bracketed legal placeholders. The tests retain the current Toolkit unsafe-URL and plain-text paste guarantees. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/editor/rich-text-browser.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json",
@@ -13931,7 +13931,7 @@
       "disposition": "reuse",
       "rationale": "Six exact active Toolkit cases map to mounted Core component form-control validation. The supported-strong case checks acceptance of a supplied control value, not markup generation through editor interaction. The other source cases are mapped under their behavior-specific groups; public package import and consumer behavior remain separate evidence. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/editor/rich-text-visible-safety-parity.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -60631,7 +60631,7 @@
       "disposition": "redesign",
       "rationale": "Core directly tests selected Word list, marker, formatting and layout behaviors. Its legacy semantic-formatting case verifies computed rendered bold and italic styles. The pinned adjacent lowercase reference example has mounted-editor form-value proof, and the same standalone form is normalized through HTML and plain-text paste while neighboring legal placeholder cases remain unchanged. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/b7d0904dcfc9761abc7efef4af8ad98dc8cabfbc/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -60795,7 +60795,7 @@
       "disposition": "redesign",
       "rationale": "Core uses the real Toolkit-derived editor normalization and form contracts while preserving the pinned source scenarios as the behavior authority. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -60911,7 +60911,7 @@
       "disposition": "redesign",
       "rationale": "Core uses the real Toolkit-derived editor normalization and form contracts while preserving the pinned source scenarios as the behavior authority. The source cases are assigned once across the seven RichText writer groups; this group maps only its behavior-specific subset.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
