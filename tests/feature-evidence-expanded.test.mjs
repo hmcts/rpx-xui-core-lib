@@ -3002,7 +3002,7 @@ test('pinned source digests are complete SHA-256 values', () => {
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit.spec.ts', '8f66318f97827a8236c060a0110b0f8b5ab404be61d185702dc91bd41169f930', 0, 0],
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts', 'e1f7da6d11a2678d08d6bb948c1ca2197c1b89b2314d1a190294da768e2ec966', 40, 0],
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts', '07fce3efc82306e5e303c173423ba946330b6a76048a202110218405053504e3', 66, 1],
-    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts', 'c2f734040035394ce2f5d591c30be3cf9ce0a94d5caeefaeba9bf5769a3b6fcb', 140, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts', '617f0ef96e8b97893efd92b64e97ab33c5893fc36d7d2beaba8902f76949b699', 140, 0],
     ['projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts', 'da826a7ce2c9101ef509a2f02e79c162640c52712466b99d16657bcfbb49cb05', 1, 0]
   ];
   for (const [path, hash, active, skipped] of historical) {
