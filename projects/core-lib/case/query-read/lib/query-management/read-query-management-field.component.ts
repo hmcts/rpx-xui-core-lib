@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
-  CaseTab,
   SessionStorageService,
   isInternalUser,
   isJudiciaryUser,
@@ -38,6 +37,7 @@ export class ReadQueryManagementFieldComponent extends AbstractFieldReadComponen
   public enableServiceSpecificMultiFollowups: string[] = [];
 
   private caseSubscription: Subscription;
+  private refreshSubscription?: Subscription;
 
   constructor(private readonly route: ActivatedRoute,
     private sessionStorageService: SessionStorageService,
@@ -66,21 +66,20 @@ export class ReadQueryManagementFieldComponent extends AbstractFieldReadComponen
       // TODO: Actual implementation once the CCD API and data contract is available
       // Each parties will have a separate collection of party messages
       // Find whether queries tab is available in the case data
-      this.caseNotifier.fetchAndRefresh(this.caseId)
+      this.refreshSubscription = this.caseNotifier.fetchAndRefresh(this.caseId)
         .subscribe({
           next: (caseDetails) => {
             if (this.route.snapshot.data.case?.tabs) {
-              this.caseQueriesCollections = (caseDetails.tabs as CaseTab[])
-                .filter((tab) => tab.fields?.some(
-                  (caseField) => caseField.field_type.type === 'ComponentLauncher' && caseField.id === this.caseField.id))
-                [0].fields?.reduce((acc, caseField) => {
-                  const extractedCaseQueriesFromCaseField = QueryManagementUtils.extractCaseQueriesFromCaseField(caseField);
+              const queryTab = caseDetails.tabs?.find(tab => tab.fields?.some(
+                caseField => caseField.field_type.type === 'ComponentLauncher' && caseField.id === this.caseField.id));
+              this.caseQueriesCollections = (queryTab?.fields ?? []).reduce((acc, caseField) => {
+                const extractedCaseQueriesFromCaseField = QueryManagementUtils.extractCaseQueriesFromCaseField(caseField);
 
-                  if (extractedCaseQueriesFromCaseField && typeof extractedCaseQueriesFromCaseField === 'object') {
-                    acc.push(extractedCaseQueriesFromCaseField);
-                  }
-                  return acc;
-                }, []);
+                if (extractedCaseQueriesFromCaseField && typeof extractedCaseQueriesFromCaseField === 'object') {
+                  acc.push(extractedCaseQueriesFromCaseField);
+                }
+                return acc;
+              }, []);
               this.changeDetectorRef?.markForCheck();
             }
           }
@@ -92,6 +91,7 @@ export class ReadQueryManagementFieldComponent extends AbstractFieldReadComponen
   }
 
   ngOnDestroy(): void {
+    this.refreshSubscription?.unsubscribe();
     this.caseSubscription?.unsubscribe();
   }
 
