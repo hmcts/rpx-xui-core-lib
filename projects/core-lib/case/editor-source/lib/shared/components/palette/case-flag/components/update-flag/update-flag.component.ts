@@ -313,6 +313,9 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
       const translationReasonControl = this.formGroup.get(translationReasonField) as FlagStatusReasonControl | null;
       const ordinaryReason = translationReasonControl?.ordinaryReason;
       if (ordinaryReason === null) {
+        if (translationReasonField === CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH) {
+          this.flagDetail.flagUpdateComment_cy = null;
+        }
         this.formGroup.removeControl(translationReasonField);
       } else if (ordinaryReason) {
         const restoredControl = new FormControl(ordinaryReason.value);

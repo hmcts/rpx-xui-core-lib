@@ -8357,7 +8357,27 @@
       "Address lookup migration contract Address lookup additive contract returns an empty list for a valid zero-result response",
       "Address lookup migration contract reports a subscriber error for a malformed array lookup response",
       "Rich text Word heading parity converts an empty bordered Word paragraph into a section divider",
-      "DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error"
+      "DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error",
+      "UpdateFlag rendered parity shows V2.1 controls and hides V1 controls for internal users",
+      "UpdateFlag rendered parity shows V1 controls and hides V2.1 controls for internal users",
+      "UpdateFlag rendered parity shows only the status reason field for external Manage Support",
+      "UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error",
+      "UpdateFlag rendered parity renders every supported status radio for a Requested flag",
+      "UpdateFlag rendered parity renders only Active and Inactive status radios for an Active flag",
+      "UpdateFlag rendered parity renders no status radios for terminal status Inactive",
+      "UpdateFlag rendered parity renders no status radios for terminal status Not approved",
+      "UpdateFlag rendered parity uses the persisted original status when rendering available progressions",
+      "UpdateFlag rendered parity shows the V2.1 warning for an externally visible flag and hides it for an internal flag",
+      "UpdateFlag rendered parity hides the V2.1 warning for the legacy Update context",
+      "UpdateFlag rendered parity hides the V2.1 warning for the external UpdateExternal context",
+      "UpdateFlag rendered parity populates comments from English when English is the default language",
+      "UpdateFlag rendered parity populates comments from Welsh when only Welsh comments are available",
+      "UpdateFlag rendered parity populates comments from Welsh when Welsh is selected",
+      "UpdateFlag rendered parity falls back to English comments when Welsh is selected without Welsh comments",
+      "UpdateFlag rendered parity shows the required comment error after a saved English comment is deleted",
+      "UpdateFlag rendered parity shows the required comment error after the sole saved Welsh comment is deleted",
+      "UpdateFlag rendered parity records external required-reason validation and emits the invalid flag update",
+      "UpdateFlag rendered parity accepts a 200-character external reason and sets the flag Inactive with the full reason"
     ]
   },
   "cookieBannerUnit": {
