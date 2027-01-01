@@ -6489,7 +6489,7 @@
             {
               "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
               "disposition": "partial",
-              "rationale": "Toolkit revision b7d0904 keeps this source spec unchanged from the recorded aa05ad3 overlay. The selected Welsh status-reason deselection case is owner-gated against Core's current preservation behavior; the remaining source cases are not individually enumerated here.",
+              "rationale": "Toolkit source revision b7d0904 has this 41-active-case spec unchanged from the aa05ad3 overlay. The Welsh status-reason deselection behavior has since been selected as the parity contract and is individually mapped. The other source cases remain not fully reconciled; this file stays partial.",
               "sourceSpecSha256": "188dd8339c93751435fefffe56623f41758d2f26b3eaa28172c08f63b4cbd8f3",
               "caseInventory": {
                 "active": 41,
@@ -12569,13 +12569,256 @@
           },
           "caseMappings": [
             {
+              "sourceScenario": "should populate the flag comments textarea from English comments field when selected language is English (default)",
+              "sourceLine": 181,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity populates comments from English when English is the default language"
+              ],
+              "note": "The rendered Core textarea contains the saved English comment while both language values exist and English is selected by default."
+            },
+            {
+              "sourceScenario": "should populate the flag comments textarea from Welsh comments field when only Welsh comments are available",
+              "sourceLine": 189,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity populates comments from Welsh when only Welsh comments are available"
+              ],
+              "note": "The rendered Core textarea falls back to the only saved Welsh comment when no English comment exists."
+            },
+            {
+              "sourceScenario": "should populate the flag comments textarea from Welsh comments field when selected language is Welsh",
+              "sourceLine": 198,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity populates comments from Welsh when Welsh is selected"
+              ],
+              "note": "The rendered Core textarea displays the saved Welsh value when Welsh is the selected language."
+            },
+            {
+              "sourceScenario": "should populate from English comments field when the selected language is Welsh but there are no Welsh comments",
+              "sourceLine": 208,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity falls back to English comments when Welsh is selected without Welsh comments"
+              ],
+              "note": "The rendered Core textarea falls back to the saved English comment when Welsh is selected and no Welsh value exists."
+            },
+            {
+              "sourceScenario": "should show an error message on clicking \"Next\" if existing comments have been deleted",
+              "sourceLine": 236,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows the required comment error after a saved English comment is deleted"
+              ],
+              "note": "The rendered Core form reports the required-comment error, COMMENTS field ID, visible message, and emitted Update state after deleting the sole saved English comment."
+            },
+            {
+              "sourceScenario": "should show an error message on clicking \"Next\" if existing comments in Welsh have been deleted",
+              "sourceLine": 264,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows the required comment error after the sole saved Welsh comment is deleted"
+              ],
+              "note": "The rendered Core form reports the same required-comment contract after deleting the sole saved Welsh comment."
+            },
+            {
+              "sourceScenario": "should render flag status radio buttons correctly when current flag status is \"Requested\"",
+              "sourceLine": 336,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity renders every supported status radio for a Requested flag"
+              ],
+              "note": "Core rendered UpdateFlag exposes the same four status choices for a Requested flag."
+            },
+            {
+              "sourceScenario": "should render flag status radio buttons correctly when current flag status is \"Active\"",
+              "sourceLine": 352,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity renders only Active and Inactive status radios for an Active flag"
+              ],
+              "note": "Core rendered UpdateFlag exposes only Active and Inactive choices for an Active flag."
+            },
+            {
+              "sourceScenario": "should not render any flag status radio buttons when current flag status is \"Inactive\"",
+              "sourceLine": 366,
+              "status": "partial",
+              "coreIds": [
+                "UpdateFlag rendered parity renders no status radios for terminal status Inactive"
+              ],
+              "note": "Core now asserts no rendered radios for an Inactive flag. The pinned Toolkit source test has no expectation, so this is additive coverage rather than source assertion parity."
+            },
+            {
+              "sourceScenario": "should not render any flag status radio buttons when current flag status is \"Not approved\"",
+              "sourceLine": 375,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity renders no status radios for terminal status Not approved"
+              ],
+              "note": "Both source and Core assert no status radio choices for a Not approved flag."
+            },
+            {
+              "sourceScenario": "should display only the status reason textarea for Manage Support",
+              "sourceLine": 555,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows only the status reason field for external Manage Support"
+              ],
+              "note": "Core renders the external Manage Support context with a status-reason textarea and without comments, V1/V2.1 status sections, radios or the translation checkbox."
+            },
+            {
               "sourceScenario": "should remove the Welsh status reason when translation is deselected",
               "sourceLine": 568,
-              "status": "owner-gated-divergence",
+              "status": "mapped",
               "coreIds": [
                 "Case flag update contracts removes stale Welsh translation fields when translation is no longer requested"
               ],
-              "note": "Toolkit clears the selected flag's persisted flagUpdateComment_cy and removes the Welsh control after deselection. Core's return-from-translation journey preserves the Welsh reason; the related clearing contract does not assert this status-reason behavior. Product-owner decision is required before changing the existing Core preservation behavior."
+              "note": "The product owner selected Toolkit behavior on 2027-01-04. Core clears the selected flag's persisted flagUpdateComment_cy and removes the Welsh status-reason control only when the Core translation flow marks it as a translated companion (ordinaryReason=null). Ordinary Welsh drafts are preserved. The same registered Core method-level contract asserts the translated-field cleanup and English-reason preservation; it does not claim rendered checkbox-toggle wiring coverage."
+            },
+            {
+              "sourceScenario": "should not display the warning text for case workers and internal staff users if Case Flags v2.1 is enabled and the selected flag is internally visible only",
+              "sourceLine": 584,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows the V2.1 warning for an externally visible flag and hides it for an internal flag"
+              ],
+              "note": "Core rendered UpdateFlag asserts the warning is hidden for an internally visible flag under V2.1."
+            },
+            {
+              "sourceScenario": "should display the warning text for case workers and internal staff users if Case Flags v2.1 is enabled and the selected flag is externally visible",
+              "sourceLine": 595,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows the V2.1 warning for an externally visible flag and hides it for an internal flag"
+              ],
+              "note": "Core rendered UpdateFlag asserts the warning is visible for an externally visible flag and hidden for an internal flag under V2.1."
+            },
+            {
+              "sourceScenario": "should not display the warning text for case workers and internal staff users if Case Flags v2.1 is not enabled",
+              "sourceLine": 606,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity hides the V2.1 warning for the legacy Update context"
+              ],
+              "note": "Core rendered Update context hides the V2.1 warning."
+            },
+            {
+              "sourceScenario": "should not display the warning text for solicitors and external users",
+              "sourceLine": 613,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity hides the V2.1 warning for the external UpdateExternal context"
+              ],
+              "note": "Core rendered UpdateExternal context hides the V2.1 warning."
+            },
+            {
+              "sourceScenario": "should show correct error message for support request on clicking \"Next\" if no status reason has been entered",
+              "sourceLine": 636,
+              "status": "partial",
+              "coreIds": [
+                "UpdateFlag rendered parity records external required-reason validation and emits the invalid flag update"
+              ],
+              "note": "Core component state and emitted validation are asserted directly. The pinned Toolkit assertion uses UPDATE_COMMENT (flagUpdateComment), while Core uses STATUS_CHANGE_REASON (flagStatusReasonChange), so source field-ID and consumer error-routing parity remains partial. The existing Chromium host journey is supporting evidence outside this direct mapping: it asserts the inline message after a real Next click and the corrected Inactive payload."
+            },
+            {
+              "sourceScenario": "should set the flag status to \"Inactive\" and update the status reason on clicking \"Next\" for an external user",
+              "sourceLine": 661,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity accepts a 200-character external reason and sets the flag Inactive with the full reason"
+              ],
+              "note": "The rendered Core external form accepts a 200-character reason, emits no errors, and sets the selected status to Inactive while retaining the full reason."
+            },
+            {
+              "sourceScenario": "should show the v2.1 flag status section and translation checkbox if user is internal and Case Flags v2.1 is enabled",
+              "sourceLine": 687,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows V2.1 controls and hides V1 controls for internal users"
+              ],
+              "note": "The rendered Core V2.1 UpdateFlag contract asserts the status section and translation checkbox are present for the internal V2.1 context."
+            },
+            {
+              "sourceScenario": "should not show the v2.1 flag status section and translation checkbox if user is internal and Case Flags v2.1 is not enabled",
+              "sourceLine": 696,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows V1 controls and hides V2.1 controls for internal users"
+              ],
+              "note": "The rendered Core V1 UpdateFlag contract asserts the V2.1 section and translation checkbox are absent in the internal V1 context."
+            },
+            {
+              "sourceScenario": "should not show the v2.1 flag status section and translation checkbox if user is external",
+              "sourceLine": 705,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows only the status reason field for external Manage Support"
+              ],
+              "note": "The rendered Core external Manage Support contract asserts both V2.1 controls are absent for the external context."
+            },
+            {
+              "sourceScenario": "should not show the v1 flag status section if user is internal and Case Flags v2.1 is enabled",
+              "sourceLine": 714,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows V2.1 controls and hides V1 controls for internal users"
+              ],
+              "note": "The rendered Core V2.1 UpdateFlag contract asserts the V1 status section is absent in the internal V2.1 context."
+            },
+            {
+              "sourceScenario": "should show the v1 flag status section if user is internal and Case Flags v2.1 is not enabled",
+              "sourceLine": 721,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows V1 controls and hides V2.1 controls for internal users"
+              ],
+              "note": "The rendered Core V1 UpdateFlag contract asserts the V1 status section is present in the internal V1 context."
+            },
+            {
+              "sourceScenario": "should not show the v1 flag status section if user is external",
+              "sourceLine": 728,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows only the status reason field for external Manage Support"
+              ],
+              "note": "The rendered Core external Manage Support contract asserts the V1 status section is absent for the external context."
+            },
+            {
+              "sourceScenario": "should use the original persisted flag status instead of the UI value, to determine the actual flag status",
+              "sourceLine": 764,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity uses the persisted original status when rendering available progressions"
+              ],
+              "note": "Core rendered choices use the original persisted Requested status even when the current UI status is Inactive; source asserts the corresponding progression set."
+            },
+            {
+              "sourceScenario": "should call onNext method when next is called",
+              "sourceLine": 783,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error"
+              ],
+              "note": "The rendered Core contract calls UpdateFlag.next() and observes its validation and child-navigation behavior."
+            },
+            {
+              "sourceScenario": "should call super next method when errorMessages length is 0",
+              "sourceLine": 789,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error"
+              ],
+              "note": "A real rendered Core UpdateFlag with a valid external reason forwards to its child journey exactly once."
+            },
+            {
+              "sourceScenario": "should not call super next method when errorMessages length is not 0",
+              "sourceLine": 798,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error"
+              ],
+              "note": "A real rendered Core UpdateFlag with a missing required external reason records validation errors and does not forward to its child journey."
             }
           ]
         }
@@ -12636,15 +12879,63 @@
         {
           "lane": "editorUnit",
           "id": "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity shows V2.1 controls and hides V1 controls for internal users"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity shows V1 controls and hides V2.1 controls for internal users"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity shows only the status reason field for external Manage Support"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity renders every supported status radio for a Requested flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity renders only Active and Inactive status radios for an Active flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity renders no status radios for terminal status Inactive"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity renders no status radios for terminal status Not approved"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity uses the persisted original status when rendering available progressions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity shows the V2.1 warning for an externally visible flag and hides it for an internal flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity hides the V2.1 warning for the legacy Update context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "UpdateFlag rendered parity hides the V2.1 warning for the external UpdateExternal context"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core exercises update validation and parent persistence with real native forms. It intentionally corrects formatted/raw aliasing and English-description loss. The Toolkit behavior that clears a saved Welsh status reason on deselection differs from Core's preservation behavior and remains owner-gated.",
+      "rationale": "Core exercises update validation, renders English/Welsh comments with selected-language fallback, validates saved-comment deletion and external reason flows, and covers rendered internal V1/V2.1 and external Manage Support modes, status radio progressions, context-dependent warning text, child-journey gating, and parent persistence with native forms. It intentionally corrects formatted/raw aliasing and English-description loss. The product owner selected Toolkit behavior for clearing a saved Welsh status reason on translation deselection; that case is individually mapped. The source suite has 41 active declarations: 26 have direct Core mappings, two remain partial (the Inactive-radio source has no expectation, and the required-reason source expects UPDATE_COMMENT while Core uses STATUS_CHANGE_REASON), and 13 active cases remain unmapped. Related contracts do not count as direct proof where the UpdateFlag rendered path is absent.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
         "tests/editor/flag-update-contract.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json",
@@ -12658,9 +12949,10 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Current Welsh checkbox clearing behavior is retained; whether pre-existing Welsh translations should be deleted remains a product-policy question.",
-        "Toolkit clears a persisted Welsh status reason when translation is deselected; Core preserves it in a return-from-translation journey pending product-owner decision.",
-        "Native production-sequence tests do not establish real consumer integration or recover historical baselines already overwritten."
+        "The Inactive-status declaration has no source assertion; Core adds a rendered assertion, recorded as partial rather than source parity.",
+        "The external required-reason source asserts field ID UPDATE_COMMENT while Core exposes STATUS_CHANGE_REASON; exact source field-ID and consumer error-routing parity are not proven.",
+        "Thirteen of the 41 active UpdateFlag source declarations remain without individual case mappings. Related contracts do not establish exact source assertion or UpdateFlag rendered-path parity.",
+        "Native synthetic TestBed contracts do not establish real consumer integration or historical baselines already overwritten."
       ]
     },
     {
@@ -27633,21 +27925,27 @@
               "sourceScenario": "should submit the case and assign and complete task for an event submission",
               "sourceLine": 1412,
               "status": "mapped",
-              "coreIds": ["Case edit task completion delivery contract assigns and completes a matching task when submitting Case Flags"],
+              "coreIds": [
+                "Case edit task completion delivery contract assigns and completes a matching task when submitting Case Flags"
+              ],
               "note": "Both cases enable the Case Flags path and require assignment with the exact task ID and event name. Core checks the assignment diagnostic and that direct completion does not run."
             },
             {
               "sourceScenario": "should submit the case and complete task for an event submission",
               "sourceLine": 1450,
               "status": "mapped",
-              "coreIds": ["Case edit task completion delivery contract completes a matching task directly when submitting Case Flags"],
+              "coreIds": [
+                "Case edit task completion delivery contract completes a matching task directly when submitting Case Flags"
+              ],
               "note": "Both cases enable the Case Flags path and require direct task completion with the task ID and event name. Core confirms that assignment does not run."
             },
             {
               "sourceScenario": "should submit the case and not complete task for an event submission when service makes this clear",
               "sourceLine": 1530,
               "status": "mapped",
-              "coreIds": ["Case edit task completion delivery contract leaves an opted-out task untouched when submitting Case Flags"],
+              "coreIds": [
+                "Case edit task completion delivery contract leaves an opted-out task untouched when submitting Case Flags"
+              ],
               "note": "Toolkit asserts that direct completion does not run. Core supplies a matching task so that the explicit opt-out, rather than a mismatched-case guard, prevents both completion methods."
             }
           ]
@@ -27667,7 +27965,9 @@
           "id": "Case edit task completion delivery contract leaves an opted-out task untouched when submitting Case Flags"
         }
       ],
-      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
       "disposition": "reuse",
       "rationale": "The existing non-flag task tests exercise the same methods. The Case Flags cases additionally check that the flag snapshot is reset and the confirmation callback runs after a successful submission.",
       "evidence": [
