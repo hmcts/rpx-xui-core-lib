@@ -12674,7 +12674,7 @@
               "coreIds": [
                 "Case flag update contracts removes stale Welsh translation fields when translation is no longer requested"
               ],
-              "note": "The product owner selected Toolkit behavior on 2027-01-04. Core clears the selected flag's persisted flagUpdateComment_cy and removes the Welsh status-reason control only when the Core translation flow marks it as a translated companion (ordinaryReason=null). Ordinary Welsh drafts are preserved. The same registered Core method-level contract asserts the translated-field cleanup and English-reason preservation; it does not claim rendered checkbox-toggle wiring coverage."
+              "note": "The product owner selected Toolkit behavior on 2027-01-04. When translation is deselected, Core clears the saved Welsh status reason and removes its control, including an ordinary saved Welsh reason. This method-level source mapping is complemented by the registered Case flag data preservation contract, which checks deselection in English and Welsh UI locales and verifies that the saved English reason survives writer baseline restoration. Rendered checkbox wiring is not claimed."
             },
             {
               "sourceScenario": "should not display the warning text for case workers and internal staff users if Case Flags v2.1 is enabled and the selected flag is internally visible only",
@@ -12878,7 +12878,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked"
+          "id": "Case flag data preservation clears a saved Welsh reason only after explicit translation deselection"
         },
         {
           "lane": "editorUnit",
@@ -27044,7 +27044,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked"
+          "id": "Case flag data preservation clears a saved Welsh reason only after explicit translation deselection"
         },
         {
           "lane": "editorUnit",

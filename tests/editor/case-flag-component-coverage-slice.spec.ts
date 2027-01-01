@@ -138,6 +138,7 @@ describe('Case flag writer collection contracts', () => {
       expect(component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)).toBeNull();
       const reason = component.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH);
       expect(reason?.value).toBe('Rheswm gwreiddiol');
+      component.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.setValue(true);
       reason?.setValue('Rheswm Cymraeg');
       component.formGroup.get(CaseFlagFormFields.STATUS)?.setValue('INACTIVE');
 
@@ -357,7 +358,7 @@ describe('Case flag writer collection contracts', () => {
     }
   });
 
-  it('discards only the English translation draft after returning to a Welsh update and deselecting translation', () => {
+  it('clears the Welsh status reason on explicit deselection while preserving English', () => {
     const { writer, target } = setupStatusReasonWriter('cy');
     const multipage = new MultipageComponentStateService();
     multipage.addTojourneyCollection(writer);
@@ -382,14 +383,17 @@ describe('Case flag writer collection contracts', () => {
 
     const returned = createUpdate();
     try {
-      returned.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.setValue(false);
+      const translationNeeded = returned.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED);
+      translationNeeded?.setValue(true);
+      translationNeeded?.markAsDirty();
+      translationNeeded?.setValue(false);
       returned.validateTranslationNeeded();
       expect(returned.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)).toBeNull();
-      expect(returned.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)?.value).toBe('Rheswm newydd');
+      expect(returned.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)).toBeNull();
 
       writer.updateFlagInCollection();
       expect(target.value.flagUpdateComment).toBe('Saved English reason');
-      expect(target.value.flagUpdateComment_cy).toBe('Rheswm newydd');
+      expect(target.value.flagUpdateComment_cy).toBeNull();
     } finally {
       returned.ngOnDestroy();
     }
@@ -427,7 +431,6 @@ describe('Case flag writer collection contracts', () => {
       welshUpdate.ngOnDestroy();
 
       const beforeReview = openUpdate('en');
-      beforeReview.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.setValue(false);
       beforeReview.next();
       expect(beforeReview.errorMessages).toEqual([{
         title: '',

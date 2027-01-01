@@ -3498,7 +3498,7 @@ test('Toolkit current case-flag writer maps the collection update and internal W
     writer + 'never populates the external Welsh status reason with saved internal text',
     writer + 'keeps the default status reason control for legacy internal updates in Welsh',
     writer + 'leaves an absent Welsh status reason absent when the empty input is untouched',
-    writer + 'discards only the English translation draft after returning to a Welsh update and deselecting translation',
+    writer + 'clears the Welsh status reason on explicit deselection while preserving English',
     writer + 'keeps the English reason accepted after correcting Welsh on Next and reopening the shared review form',
     writer + 'restores saved status reasons on selecting another collection and keeps drafts only for the same flag',
     'Case flag translation form renders and validates both status reason translation inputs',

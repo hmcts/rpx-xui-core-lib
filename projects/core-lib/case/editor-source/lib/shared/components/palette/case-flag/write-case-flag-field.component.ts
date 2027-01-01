@@ -615,7 +615,12 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
         }
         const statusReasonControl = this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON);
         const welshStatusReasonControl = this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH);
-        if (statusReasonControl || !welshStatusReasonControl) {
+        const translationNeededControl = this.caseFlagParentFormGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED);
+        if (translationNeededControl?.dirty && !translationNeededControl.value) {
+          // The editor restores persisted values before applying edits; retain an explicit translation deselection.
+          flagDetailToUpdate.value.flagUpdateComment_cy = null;
+        }
+        if (statusReasonControl) {
           flagDetailToUpdate.value.flagUpdateComment = statusReasonControl?.value;
         }
         if (welshStatusReasonControl &&
