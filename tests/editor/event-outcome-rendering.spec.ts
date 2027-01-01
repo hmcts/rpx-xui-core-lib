@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CaseworkerService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JudicialworkerService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/judicial-worker.service';
 import { TaskAssignedComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/event-start/components/task-assigned/task-assigned.component';
@@ -108,5 +108,37 @@ describe('Event-start outcome rendering', () => {
       .toBe('/cases/case-details/IA/Civil/case-1/tasks');
     expect(caseworkerService.getUserByIdamId).toHaveBeenCalledExactlyOnceWith('judge-1');
     expect(judicialworkerService.getJudicialworkers).toHaveBeenCalledExactlyOnceWith(['judge-1'], 'IA');
+
+    for (const { caseworker, judicialId, expected } of [
+      { caseworker: { firstName: 'Case', lastName: 'Worker' }, judicialId: null, expected: 'Case Worker' },
+      { caseworker: null, judicialId: 'judge-1', expected: 'Judge One' },
+      { caseworker: null, judicialId: 'other', expected: 'another user' }
+    ]) {
+      const caseworkers = new Subject<{ firstName: string; lastName: string } | null>();
+      const judges = new Subject<Array<{ sidam_id: string; full_name: string }>>();
+      await configure([TaskAssignedComponent], [
+        { provide: ActivatedRoute, useValue: route },
+        { provide: CaseworkerService, useValue: { getUserByIdamId: () => caseworkers } },
+        { provide: JudicialworkerService, useValue: { getJudicialworkers: () => judges } }
+      ]);
+      const delayed = TestBed.createComponent(TaskAssignedComponent);
+      delayed.autoDetectChanges();
+      await delayed.whenStable();
+      expect(heading(delayed)).toBe('');
+
+      caseworkers.next(caseworker);
+      caseworkers.complete();
+      expect(judges.observed).toBe(!caseworker);
+      if (judicialId) {
+        await delayed.whenStable();
+        expect(heading(delayed)).toBe('');
+        judges.next([{ sidam_id: judicialId, full_name: 'Judge One' }]);
+        judges.complete();
+      }
+      await delayed.whenStable();
+      expect(delayed.componentInstance.assignedUserName).toBe(expected);
+      expect.soft(delayed.nativeElement.textContent).toContain(
+        `This task is assigned to ${expected}. You must assign it to yourself to continue.`);
+    }
   });
 });
