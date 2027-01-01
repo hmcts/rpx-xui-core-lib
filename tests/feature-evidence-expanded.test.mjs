@@ -3543,6 +3543,7 @@ test('Toolkit current UpdateFlag source cases map to rendered Core contracts', (
   const coreId = 'Case flag update contracts removes stale Welsh translation fields when translation is no longer requested';
   const v21Id = 'UpdateFlag rendered parity shows V2.1 controls and hides V1 controls for internal users';
   const v1Id = 'UpdateFlag rendered parity shows V1 controls and hides V2.1 controls for internal users';
+  const makeInactiveId = 'UpdateFlag rendered parity updates the V1 flag comment and status through Make inactive';
   const externalId = 'UpdateFlag rendered parity shows only the status reason field for external Manage Support';
   const navigationId = 'UpdateFlag rendered parity calls the child journey after valid update and blocks it when validation reports an error';
   const requestedRadiosId = 'UpdateFlag rendered parity renders every supported status radio for a Requested flag';
@@ -3592,6 +3593,7 @@ test('Toolkit current UpdateFlag source cases map to rendered Core contracts', (
     ['should not show the v1 flag status section if user is internal and Case Flags v2.1 is enabled', 714, 'mapped', v21Id],
     ['should show the v1 flag status section if user is internal and Case Flags v2.1 is not enabled', 721, 'mapped', v1Id],
     ['should not show the v1 flag status section if user is external', 728, 'mapped', externalId],
+    ['should update the flag comments and status, for Case Flags v1', 735, 'mapped', makeInactiveId],
     ['should use the original persisted flag status instead of the UI value, to determine the actual flag status', 764, 'mapped', originalStatusId],
     ['should call onNext method when next is called', 783, 'mapped', navigationId],
     ['should call super next method when errorMessages length is 0', 789, 'mapped', navigationId],
@@ -3601,9 +3603,9 @@ test('Toolkit current UpdateFlag source cases map to rendered Core contracts', (
     source.caseMappings.filter(item => item.status === 'mapped').length,
     source.caseMappings.filter(item => item.status === 'partial').length,
     source.caseInventory.active - source.caseMappings.length
-  ], [26, 2, 13]);
+  ], [27, 2, 12]);
   for (const id of [
-    coreId, v21Id, v1Id, externalId, navigationId, requestedRadiosId, activeRadiosId, inactiveRadiosId,
+    coreId, v21Id, v1Id, makeInactiveId, externalId, navigationId, requestedRadiosId, activeRadiosId, inactiveRadiosId,
     notApprovedRadiosId, originalStatusId, warningVisibilityId, updateWarningId, externalWarningId,
     englishCommentsId, welshOnlyCommentsId, welshCommentsId, englishFallbackCommentsId,
     englishCommentRequiredId, welshCommentRequiredId, externalReasonRequiredId, externalReasonAcceptedId

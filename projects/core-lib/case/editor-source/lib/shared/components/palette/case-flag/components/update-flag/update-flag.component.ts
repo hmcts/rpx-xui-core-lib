@@ -310,19 +310,14 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
         return;
       }
       const translationReasonField = this.alternateStatusReasonField;
-      const translationNeededControl = this.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED);
-      if (translationNeededControl?.dirty && !translationNeededControl.value) {
-        // Toolkit discards the saved Welsh reason when the user turns translation off, regardless of UI language.
+      // Toolkit clears a saved Welsh reason whenever translation is not requested, including
+      // the initially-unchecked state where the checkbox has not become dirty.
+      if (this.flagDetail.flagUpdateComment_cy) {
         this.flagDetail.flagUpdateComment_cy = null;
-        this.formGroup.removeControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH);
-        if (translationReasonField !== CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH) {
-          this.restoreOrdinaryStatusReason(translationReasonField);
-        }
-      } else {
-        const clearedTranslationReason = this.restoreOrdinaryStatusReason(translationReasonField);
-        if (clearedTranslationReason && translationReasonField === CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH) {
-          this.flagDetail.flagUpdateComment_cy = null;
-        }
+      }
+      this.formGroup.removeControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH);
+      if (translationReasonField !== CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH) {
+        this.restoreOrdinaryStatusReason(translationReasonField);
       }
     }
   }
