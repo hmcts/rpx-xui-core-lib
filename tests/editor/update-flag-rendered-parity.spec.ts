@@ -8,10 +8,14 @@ import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services';
 import { UpdateFlagComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component';
-import { CaseFlagDisplayContextParameter, CaseFlagFormFields, CaseFlagStatus, UpdateFlagStep } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
+import { CaseFlagDisplayContextParameter, CaseFlagFieldState, CaseFlagFormFields, CaseFlagStatus, UpdateFlagErrorMessage, UpdateFlagStep } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
 import { FlagDetailDisplayWithFormGroupPath } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/domain';
 
 export const registered = true;
+
+let translationLanguage: 'en' | 'cy';
+let translationLanguageChanges: BehaviorSubject<'en' | 'cy'>;
+const maxLengthStatusReason = 'R'.repeat(200);
 
 @Pipe({ name: 'rpxTranslate', standalone: false })
 class TranslateStub implements PipeTransform {
@@ -25,12 +29,21 @@ class UpdateFlagTitleDisplayStub implements PipeTransform {
 
 async function renderUpdateFlag(
   displayContextParameter: string,
-  flagOptions: { status?: CaseFlagStatus; originalStatus?: CaseFlagStatus; visibility?: string } = {}
+  flagOptions: {
+    status?: CaseFlagStatus;
+    originalStatus?: CaseFlagStatus;
+    visibility?: string;
+    flagComment?: string | null;
+    flagComment_cy?: string | null;
+    language?: 'en' | 'cy';
+  } = {}
 ): Promise<{
   fixture: ComponentFixture<UpdateFlagComponent>;
   component: UpdateFlagComponent;
   formGroup: FormGroup;
 }> {
+  translationLanguage = flagOptions.language ?? 'en';
+  translationLanguageChanges.next(translationLanguage);
   const visibility = flagOptions.visibility ?? (displayContextParameter === CaseFlagDisplayContextParameter.UPDATE_EXTERNAL ? 'External' : 'Internal');
   const selectedFlag: FlagDetailDisplayWithFormGroupPath = {
     flagDetailDisplay: {
@@ -42,8 +55,8 @@ async function renderUpdateFlag(
         name: 'Support',
         flagCode: 'SUPPORT',
         status: flagOptions.status ?? CaseFlagStatus.ACTIVE,
-        flagComment: 'Existing comment',
-        flagComment_cy: null,
+        flagComment: flagOptions.flagComment === undefined ? 'Existing comment' : flagOptions.flagComment,
+        flagComment_cy: flagOptions.flagComment_cy === undefined ? null : flagOptions.flagComment_cy,
         flagUpdateComment: 'Existing status reason',
         flagUpdateComment_cy: null,
         dateTimeCreated: '2026-01-01',
@@ -65,11 +78,19 @@ async function renderUpdateFlag(
 
 describe('UpdateFlag rendered parity', () => {
   beforeEach(async () => {
+    translationLanguage = 'en';
+    translationLanguageChanges = new BehaviorSubject<'en' | 'cy'>('en');
     await TestBed.configureTestingModule({
       imports: [CommonModule, ReactiveFormsModule],
       declarations: [UpdateFlagComponent, TranslateStub, UpdateFlagTitleDisplayStub],
       providers: [
-        { provide: RpxTranslationService, useValue: { language: 'en', language$: new BehaviorSubject<'en' | 'cy'>('en').asObservable() } },
+        {
+          provide: RpxTranslationService,
+          useValue: {
+            get language(): 'en' | 'cy' { return translationLanguage; },
+            language$: translationLanguageChanges.asObservable()
+          }
+        },
         { provide: MultipageComponentStateService, useValue: { addTojourneyCollection: vi.fn(), setJourneyState: vi.fn() } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
@@ -128,6 +149,186 @@ describe('UpdateFlag rendered parity', () => {
       expect(values).toEqual(Object.values(CaseFlagStatus));
     } finally {
       fixture.destroy();
+    }
+  });
+
+  it('populates comments from English when English is the default language', async () => {
+    const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE, {
+      flagComment: 'English flag comment',
+      flagComment_cy: 'Sylw Cymraeg'
+    });
+    try {
+      const textarea = (fixture.nativeElement as HTMLElement).querySelector<HTMLTextAreaElement>(`#${CaseFlagFormFields.COMMENTS}`);
+      expect(textarea?.value).toBe('English flag comment');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('populates comments from Welsh when only Welsh comments are available', async () => {
+    const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE, {
+      flagComment: null,
+      flagComment_cy: 'Sylw Cymraeg'
+    });
+    try {
+      const textarea = (fixture.nativeElement as HTMLElement).querySelector<HTMLTextAreaElement>(`#${CaseFlagFormFields.COMMENTS}`);
+      expect(textarea?.value).toBe('Sylw Cymraeg');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('populates comments from Welsh when Welsh is selected', async () => {
+    const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE, {
+      flagComment: 'English flag comment',
+      flagComment_cy: 'Sylw Cymraeg',
+      language: 'cy'
+    });
+    try {
+      const textarea = (fixture.nativeElement as HTMLElement).querySelector<HTMLTextAreaElement>(`#${CaseFlagFormFields.COMMENTS}`);
+      expect(textarea?.value).toBe('Sylw Cymraeg');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('falls back to English comments when Welsh is selected without Welsh comments', async () => {
+    const { fixture } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE, {
+      flagComment: 'English fallback comment',
+      flagComment_cy: null,
+      language: 'cy'
+    });
+    try {
+      const textarea = (fixture.nativeElement as HTMLElement).querySelector<HTMLTextAreaElement>(`#${CaseFlagFormFields.COMMENTS}`);
+      expect(textarea?.value).toBe('English fallback comment');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('shows the required comment error after a saved English comment is deleted', async () => {
+    const { fixture, component } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE, {
+      flagComment: 'Saved English comment',
+      flagComment_cy: null
+    });
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const emit = vi.spyOn(component.caseFlagStateEmitter, 'emit');
+    const root = fixture.nativeElement as HTMLElement;
+    const textarea = root.querySelector<HTMLTextAreaElement>(`#${CaseFlagFormFields.COMMENTS}`);
+
+    try {
+      expect(textarea).not.toBeNull();
+      textarea!.value = '';
+      textarea!.dispatchEvent(new Event('input'));
+      component.onNext();
+      fixture.detectChanges();
+
+      expect(component.errorMessages).toEqual([{
+        title: '',
+        description: UpdateFlagErrorMessage.FLAG_COMMENTS_NOT_ENTERED,
+        fieldId: CaseFlagFormFields.COMMENTS
+      }]);
+      expect(root.querySelector('#update-flag-comments-not-entered-error-message')?.textContent)
+        .toContain(UpdateFlagErrorMessage.FLAG_COMMENTS_NOT_ENTERED);
+      expect(emit).toHaveBeenCalledWith({
+        currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE,
+        errorMessages: component.errorMessages,
+        selectedFlag: component.selectedFlag
+      });
+    } finally {
+      fixture.destroy();
+      scrollTo.mockRestore();
+    }
+  });
+
+  it('shows the required comment error after the sole saved Welsh comment is deleted', async () => {
+    const { fixture, component } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE, {
+      flagComment: null,
+      flagComment_cy: 'Sylw Cymraeg'
+    });
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const emit = vi.spyOn(component.caseFlagStateEmitter, 'emit');
+    const root = fixture.nativeElement as HTMLElement;
+    const textarea = root.querySelector<HTMLTextAreaElement>(`#${CaseFlagFormFields.COMMENTS}`);
+
+    try {
+      expect(textarea).not.toBeNull();
+      textarea!.value = '';
+      textarea!.dispatchEvent(new Event('input'));
+      component.onNext();
+      fixture.detectChanges();
+
+      expect(component.errorMessages).toEqual([{
+        title: '',
+        description: UpdateFlagErrorMessage.FLAG_COMMENTS_NOT_ENTERED,
+        fieldId: CaseFlagFormFields.COMMENTS
+      }]);
+      expect(root.querySelector('#update-flag-comments-not-entered-error-message')?.textContent)
+        .toContain(UpdateFlagErrorMessage.FLAG_COMMENTS_NOT_ENTERED);
+      expect(emit).toHaveBeenCalledWith({
+        currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE,
+        errorMessages: component.errorMessages,
+        selectedFlag: component.selectedFlag
+      });
+    } finally {
+      fixture.destroy();
+      scrollTo.mockRestore();
+    }
+  });
+
+  it('records external required-reason validation and emits the invalid flag update', async () => {
+    const { fixture, component } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE_EXTERNAL);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const emit = vi.spyOn(component.caseFlagStateEmitter, 'emit');
+
+    try {
+      component.onNext();
+      fixture.detectChanges();
+
+      expect(component.errorMessages).toEqual([{
+        title: '',
+        description: UpdateFlagErrorMessage.STATUS_REASON_NOT_ENTERED_EXTERNAL,
+        fieldId: CaseFlagFormFields.STATUS_CHANGE_REASON
+      }]);
+      expect(component.statusReasonNotEnteredErrorMessage).toBe(UpdateFlagErrorMessage.STATUS_REASON_NOT_ENTERED_EXTERNAL);
+      expect(emit).toHaveBeenCalledWith({
+        currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE,
+        errorMessages: component.errorMessages,
+        selectedFlag: component.selectedFlag
+      });
+    } finally {
+      fixture.destroy();
+      scrollTo.mockRestore();
+    }
+  });
+
+  it('accepts a 200-character external reason and sets the flag Inactive with the full reason', async () => {
+    const { fixture, component, formGroup } = await renderUpdateFlag(CaseFlagDisplayContextParameter.UPDATE_EXTERNAL);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const emit = vi.spyOn(component.caseFlagStateEmitter, 'emit');
+    const root = fixture.nativeElement as HTMLElement;
+    const textarea = root.querySelector<HTMLTextAreaElement>(`#${CaseFlagFormFields.STATUS_CHANGE_REASON}`);
+
+    try {
+      expect(textarea).not.toBeNull();
+      textarea!.value = maxLengthStatusReason;
+      textarea!.dispatchEvent(new Event('input'));
+      component.onNext();
+      fixture.detectChanges();
+
+      const statusKey = formGroup.get(CaseFlagFormFields.STATUS)?.value as keyof typeof CaseFlagStatus;
+      expect(CaseFlagStatus[statusKey]).toBe(CaseFlagStatus.INACTIVE);
+      expect(formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value).toBe(maxLengthStatusReason);
+      expect(component.errorMessages).toEqual([]);
+      expect(root.querySelector('#update-flag-status-reason-not-entered-error-message')).toBeNull();
+      expect(emit).toHaveBeenCalledWith({
+        currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE,
+        errorMessages: component.errorMessages,
+        selectedFlag: component.selectedFlag
+      });
+    } finally {
+      fixture.destroy();
+      scrollTo.mockRestore();
     }
   });
 

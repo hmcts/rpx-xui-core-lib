@@ -3553,6 +3553,14 @@ test('Toolkit current UpdateFlag source cases map to rendered Core contracts', (
   const warningVisibilityId = 'UpdateFlag rendered parity shows the V2.1 warning for an externally visible flag and hides it for an internal flag';
   const updateWarningId = 'UpdateFlag rendered parity hides the V2.1 warning for the legacy Update context';
   const externalWarningId = 'UpdateFlag rendered parity hides the V2.1 warning for the external UpdateExternal context';
+  const englishCommentsId = 'UpdateFlag rendered parity populates comments from English when English is the default language';
+  const welshOnlyCommentsId = 'UpdateFlag rendered parity populates comments from Welsh when only Welsh comments are available';
+  const welshCommentsId = 'UpdateFlag rendered parity populates comments from Welsh when Welsh is selected';
+  const englishFallbackCommentsId = 'UpdateFlag rendered parity falls back to English comments when Welsh is selected without Welsh comments';
+  const englishCommentRequiredId = 'UpdateFlag rendered parity shows the required comment error after a saved English comment is deleted';
+  const welshCommentRequiredId = 'UpdateFlag rendered parity shows the required comment error after the sole saved Welsh comment is deleted';
+  const externalReasonRequiredId = 'UpdateFlag rendered parity records external required-reason validation and emits the invalid flag update';
+  const externalReasonAcceptedId = 'UpdateFlag rendered parity accepts a 200-character external reason and sets the flag Inactive with the full reason';
 
   assert.equal(ledger.sources.toolkit.upstreamSnapshot.currentMaster, 'befe384f55ac08123c3f81fe30cbdabc784fe0f0');
   assert.deepEqual([currentRecord?.disposition, currentRecord?.sourceSpecSha256, currentRecord?.caseInventory],
@@ -3560,6 +3568,12 @@ test('Toolkit current UpdateFlag source cases map to rendered Core contracts', (
   assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
     ['partial', hash, { active: 41, skipped: 0 }]);
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, ...item.coreIds]), [
+    ['should populate the flag comments textarea from English comments field when selected language is English (default)', 181, 'mapped', englishCommentsId],
+    ['should populate the flag comments textarea from Welsh comments field when only Welsh comments are available', 189, 'mapped', welshOnlyCommentsId],
+    ['should populate the flag comments textarea from Welsh comments field when selected language is Welsh', 198, 'mapped', welshCommentsId],
+    ['should populate from English comments field when the selected language is Welsh but there are no Welsh comments', 208, 'mapped', englishFallbackCommentsId],
+    ['should show an error message on clicking "Next" if existing comments have been deleted', 236, 'mapped', englishCommentRequiredId],
+    ['should show an error message on clicking "Next" if existing comments in Welsh have been deleted', 264, 'mapped', welshCommentRequiredId],
     ['should render flag status radio buttons correctly when current flag status is "Requested"', 336, 'mapped', requestedRadiosId],
     ['should render flag status radio buttons correctly when current flag status is "Active"', 352, 'mapped', activeRadiosId],
     ['should not render any flag status radio buttons when current flag status is "Inactive"', 366, 'partial', inactiveRadiosId],
@@ -3570,6 +3584,8 @@ test('Toolkit current UpdateFlag source cases map to rendered Core contracts', (
     ['should display the warning text for case workers and internal staff users if Case Flags v2.1 is enabled and the selected flag is externally visible', 595, 'mapped', warningVisibilityId],
     ['should not display the warning text for case workers and internal staff users if Case Flags v2.1 is not enabled', 606, 'mapped', updateWarningId],
     ['should not display the warning text for solicitors and external users', 613, 'mapped', externalWarningId],
+    ['should show correct error message for support request on clicking "Next" if no status reason has been entered', 636, 'partial', externalReasonRequiredId],
+    ['should set the flag status to "Inactive" and update the status reason on clicking "Next" for an external user', 661, 'mapped', externalReasonAcceptedId],
     ['should show the v2.1 flag status section and translation checkbox if user is internal and Case Flags v2.1 is enabled', 687, 'mapped', v21Id],
     ['should not show the v2.1 flag status section and translation checkbox if user is internal and Case Flags v2.1 is not enabled', 696, 'mapped', v1Id],
     ['should not show the v2.1 flag status section and translation checkbox if user is external', 705, 'mapped', externalId],
@@ -3581,7 +3597,17 @@ test('Toolkit current UpdateFlag source cases map to rendered Core contracts', (
     ['should call super next method when errorMessages length is 0', 789, 'mapped', navigationId],
     ['should not call super next method when errorMessages length is not 0', 798, 'mapped', navigationId]
   ]);
-  for (const id of [coreId, v21Id, v1Id, externalId, navigationId, requestedRadiosId, activeRadiosId, inactiveRadiosId, notApprovedRadiosId, originalStatusId, warningVisibilityId, updateWarningId, externalWarningId]) {
+  assert.deepEqual([
+    source.caseMappings.filter(item => item.status === 'mapped').length,
+    source.caseMappings.filter(item => item.status === 'partial').length,
+    source.caseInventory.active - source.caseMappings.length
+  ], [26, 2, 13]);
+  for (const id of [
+    coreId, v21Id, v1Id, externalId, navigationId, requestedRadiosId, activeRadiosId, inactiveRadiosId,
+    notApprovedRadiosId, originalStatusId, warningVisibilityId, updateWarningId, externalWarningId,
+    englishCommentsId, welshOnlyCommentsId, welshCommentsId, englishFallbackCommentsId,
+    englishCommentRequiredId, welshCommentRequiredId, externalReasonRequiredId, externalReasonAcceptedId
+  ]) {
     assert.ok(inventory.editorUnit.required.includes(id), id);
   }
 });

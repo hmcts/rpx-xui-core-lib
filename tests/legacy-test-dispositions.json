@@ -12569,6 +12569,60 @@
           },
           "caseMappings": [
             {
+              "sourceScenario": "should populate the flag comments textarea from English comments field when selected language is English (default)",
+              "sourceLine": 181,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity populates comments from English when English is the default language"
+              ],
+              "note": "The rendered Core textarea contains the saved English comment while both language values exist and English is selected by default."
+            },
+            {
+              "sourceScenario": "should populate the flag comments textarea from Welsh comments field when only Welsh comments are available",
+              "sourceLine": 189,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity populates comments from Welsh when only Welsh comments are available"
+              ],
+              "note": "The rendered Core textarea falls back to the only saved Welsh comment when no English comment exists."
+            },
+            {
+              "sourceScenario": "should populate the flag comments textarea from Welsh comments field when selected language is Welsh",
+              "sourceLine": 198,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity populates comments from Welsh when Welsh is selected"
+              ],
+              "note": "The rendered Core textarea displays the saved Welsh value when Welsh is the selected language."
+            },
+            {
+              "sourceScenario": "should populate from English comments field when the selected language is Welsh but there are no Welsh comments",
+              "sourceLine": 208,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity falls back to English comments when Welsh is selected without Welsh comments"
+              ],
+              "note": "The rendered Core textarea falls back to the saved English comment when Welsh is selected and no Welsh value exists."
+            },
+            {
+              "sourceScenario": "should show an error message on clicking \"Next\" if existing comments have been deleted",
+              "sourceLine": 236,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows the required comment error after a saved English comment is deleted"
+              ],
+              "note": "The rendered Core form reports the required-comment error, COMMENTS field ID, visible message, and emitted Update state after deleting the sole saved English comment."
+            },
+            {
+              "sourceScenario": "should show an error message on clicking \"Next\" if existing comments in Welsh have been deleted",
+              "sourceLine": 264,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity shows the required comment error after the sole saved Welsh comment is deleted"
+              ],
+              "note": "The rendered Core form reports the same required-comment contract after deleting the sole saved Welsh comment."
+            },
+            {
               "sourceScenario": "should render flag status radio buttons correctly when current flag status is \"Requested\"",
               "sourceLine": 336,
               "status": "mapped",
@@ -12657,6 +12711,24 @@
                 "UpdateFlag rendered parity hides the V2.1 warning for the external UpdateExternal context"
               ],
               "note": "Core rendered UpdateExternal context hides the V2.1 warning."
+            },
+            {
+              "sourceScenario": "should show correct error message for support request on clicking \"Next\" if no status reason has been entered",
+              "sourceLine": 636,
+              "status": "partial",
+              "coreIds": [
+                "UpdateFlag rendered parity records external required-reason validation and emits the invalid flag update"
+              ],
+              "note": "Core component state and emitted validation are asserted directly. The pinned Toolkit assertion uses UPDATE_COMMENT (flagUpdateComment), while Core uses STATUS_CHANGE_REASON (flagStatusReasonChange), so source field-ID and consumer error-routing parity remains partial. The existing Chromium host journey is supporting evidence outside this direct mapping: it asserts the inline message after a real Next click and the corrected Inactive payload."
+            },
+            {
+              "sourceScenario": "should set the flag status to \"Inactive\" and update the status reason on clicking \"Next\" for an external user",
+              "sourceLine": 661,
+              "status": "mapped",
+              "coreIds": [
+                "UpdateFlag rendered parity accepts a 200-character external reason and sets the flag Inactive with the full reason"
+              ],
+              "note": "The rendered Core external form accepts a 200-character reason, emits no errors, and sets the selected status to Inactive while retaining the full reason."
             },
             {
               "sourceScenario": "should show the v2.1 flag status section and translation checkbox if user is internal and Case Flags v2.1 is enabled",
@@ -12861,9 +12933,9 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core exercises update validation, rendered internal V1/V2.1 and external Manage Support modes, status radio progressions, context-dependent warning text, child-journey gating, and parent persistence with native forms. It intentionally corrects formatted/raw aliasing and English-description loss. The product owner selected Toolkit behavior for clearing a saved Welsh status reason on translation deselection; that case is individually mapped. The source suite has 41 active declarations: 19 have direct Core mappings, one Inactive-radio declaration remains partial because its source test has no expectation, and 21 active cases remain unmapped. Related contracts do not count as direct proof where the UpdateFlag rendered path is absent.",
+      "rationale": "Core exercises update validation, renders English/Welsh comments with selected-language fallback, validates saved-comment deletion and external reason flows, and covers rendered internal V1/V2.1 and external Manage Support modes, status radio progressions, context-dependent warning text, child-journey gating, and parent persistence with native forms. It intentionally corrects formatted/raw aliasing and English-description loss. The product owner selected Toolkit behavior for clearing a saved Welsh status reason on translation deselection; that case is individually mapped. The source suite has 41 active declarations: 26 have direct Core mappings, two remain partial (the Inactive-radio source has no expectation, and the required-reason source expects UPDATE_COMMENT while Core uses STATUS_CHANGE_REASON), and 13 active cases remain unmapped. Related contracts do not count as direct proof where the UpdateFlag rendered path is absent.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/befe384f55ac08123c3f81fe30cbdabc784fe0f0/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
         "tests/editor/flag-update-contract.spec.ts",
         "tests/contracts.json",
         "tests/feature-evidence-map.json",
@@ -12877,8 +12949,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "One active source declaration for Inactive status has no source assertion; Core adds a rendered assertion, recorded as partial rather than source parity.",
-        "Twenty-one of the 41 active UpdateFlag source declarations remain without individual case mappings. Related contracts do not establish exact source assertion or UpdateFlag rendered-path parity.",
+        "The Inactive-status declaration has no source assertion; Core adds a rendered assertion, recorded as partial rather than source parity.",
+        "The external required-reason source asserts field ID UPDATE_COMMENT while Core exposes STATUS_CHANGE_REASON; exact source field-ID and consumer error-routing parity are not proven.",
+        "Thirteen of the 41 active UpdateFlag source declarations remain without individual case mappings. Related contracts do not establish exact source assertion or UpdateFlag rendered-path parity.",
         "Native synthetic TestBed contracts do not establish real consumer integration or historical baselines already overwritten."
       ]
     },
