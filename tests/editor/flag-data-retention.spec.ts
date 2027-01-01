@@ -367,45 +367,64 @@ describe('Case flag data preservation', () => {
     reenteredTranslation.ngOnDestroy();
   });
 
-  it('discards translation drafts for an untranslated flag when translation is unchecked', () => {
-    const detail: { id: string; value: Record<string, unknown> } = {
-      id: 'untranslated', value: {
-        flagCode: 'RA001', status: CaseFlagStatus.ACTIVE, flagComment: 'Saved English comment',
-        flagComment_cy: null, otherDescription: null, otherDescription_cy: null
+  it('clears a saved Welsh reason only after explicit translation deselection', () => {
+    for (const language of ['en', 'cy'] as const) {
+      for (const translationToggleDirty of [true, false]) {
+        const detail: { id: string; value: Record<string, unknown> } = {
+          id: 'untranslated', value: {
+            flagCode: 'RA001', status: CaseFlagStatus.ACTIVE, flagComment: 'Saved English comment',
+            flagComment_cy: null, otherDescription: null, otherDescription_cy: null,
+            flagUpdateComment: 'Saved English reason', flagUpdateComment_cy: 'Saved Welsh reason'
+          }
+        };
+        const field = { id: 'flags', value: { details: [detail] }, formatted_value: { details: [structuredClone(detail)] } };
+        const selected = {
+          flagDetailDisplay: { flagDetail: { ...detail.value, id: detail.id } },
+          caseField: field, pathToFlagsFormGroup: 'flags'
+        };
+        const form = new UntypedFormGroup({
+          selectedManageCaseLocation: new FormControl(selected),
+          [CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED]: new FormControl(false),
+          [CaseFlagFormFields.OTHER_FLAG_DESCRIPTION]: new FormControl(null),
+          [CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH]: new FormControl(null),
+          [CaseFlagFormFields.COMMENTS]: new FormControl('Saved English comment'),
+          [CaseFlagFormFields.COMMENTS_WELSH]: new FormControl('Abandoned Welsh draft'),
+          [CaseFlagFormFields.STATUS_CHANGE_REASON]: new FormControl('Saved English reason'),
+          [CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH]: new FormControl('Saved Welsh reason'),
+          [CaseFlagFormFields.STATUS]: new FormControl('ACTIVE')
+        });
+        if (translationToggleDirty) {
+          const translationToggle = form.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)!;
+          translationToggle.setValue(true);
+          translationToggle.markAsDirty();
+          translationToggle.setValue(false);
+        }
+        const writer = Object.assign(Object.create(WriteCaseFlagFieldComponent.prototype), {
+          flagsData: [{ pathToFlagsFormGroup: 'flags', caseField: field }],
+          formGroup: form, caseFlagParentFormGroup: form, selectedFlag: selected,
+          otherFlagTypeCode: 'OT0001', rpxTranslationService: { language }
+        }) as WriteCaseFlagFieldComponent;
+        const update = Object.assign(Object.create(UpdateFlagComponent.prototype), {
+          formGroup: form, selectedFlag: selected, internalUser2Point1EnabledUpdate: true,
+          rpxTranslationService: { language }, flagDetail: selected.flagDetailDisplay.flagDetail
+        }) as UpdateFlagComponent;
+
+        writer.validateCaseFields([field]);
+        update.validateTranslationNeeded();
+        writer.updateFlagInCollection();
+
+        expect(field.value.details[0].value.flagComment_cy).toBeNull();
+        expect(field.value.details[0].value.flagUpdateComment_cy).toBe(
+          translationToggleDirty ? null : 'Saved Welsh reason'
+        );
+        expect(field.value.details[0].value.flagUpdateComment).toBe('Saved English reason');
+        expect(field.value.details[0].value.flagComment).toBe('Saved English comment');
+        expect(form.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH) === null).toBe(translationToggleDirty);
+        expect(form.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION)).toBeNull();
+        expect(form.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH)).toBeNull();
+        expect(form.get(CaseFlagFormFields.COMMENTS_WELSH)).toBeNull();
       }
-    };
-    const field = { id: 'flags', value: { details: [detail] }, formatted_value: { details: [structuredClone(detail)] } };
-    const selected = {
-      flagDetailDisplay: { flagDetail: { ...detail.value, id: detail.id } },
-      caseField: field, pathToFlagsFormGroup: 'flags'
-    };
-    const form = new UntypedFormGroup({
-      selectedManageCaseLocation: new FormControl(selected),
-      [CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED]: new FormControl(false),
-      [CaseFlagFormFields.OTHER_FLAG_DESCRIPTION]: new FormControl(null),
-      [CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH]: new FormControl(null),
-      [CaseFlagFormFields.COMMENTS]: new FormControl('Saved English comment'),
-      [CaseFlagFormFields.COMMENTS_WELSH]: new FormControl('Abandoned Welsh draft'),
-      [CaseFlagFormFields.STATUS]: new FormControl('ACTIVE')
-    });
-    const writer = Object.assign(Object.create(WriteCaseFlagFieldComponent.prototype), {
-      flagsData: [{ pathToFlagsFormGroup: 'flags', caseField: field }],
-      formGroup: form, caseFlagParentFormGroup: form, selectedFlag: selected,
-      otherFlagTypeCode: 'OT0001', rpxTranslationService: { language: 'en' }
-    }) as WriteCaseFlagFieldComponent;
-    const update = Object.assign(Object.create(UpdateFlagComponent.prototype), {
-      formGroup: form, selectedFlag: selected
-    }) as UpdateFlagComponent;
-
-    writer.validateCaseFields([field]);
-    update.validateTranslationNeeded();
-    writer.updateFlagInCollection();
-
-    expect(field.value.details[0].value.flagComment_cy).toBeNull();
-    expect(field.value.details[0].value.flagComment).toBe('Saved English comment');
-    expect(form.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION)).toBeNull();
-    expect(form.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH)).toBeNull();
-    expect(form.get(CaseFlagFormFields.COMMENTS_WELSH)).toBeNull();
+    }
   });
 
   it('restores an abandoned nested flag edit after hydration and selection of another flag', () => {

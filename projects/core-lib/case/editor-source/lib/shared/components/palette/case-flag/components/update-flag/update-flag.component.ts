@@ -310,21 +310,37 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnD
         return;
       }
       const translationReasonField = this.alternateStatusReasonField;
-      const translationReasonControl = this.formGroup.get(translationReasonField) as FlagStatusReasonControl | null;
-      const ordinaryReason = translationReasonControl?.ordinaryReason;
-      if (ordinaryReason === null) {
-        if (translationReasonField === CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH) {
+      const translationNeededControl = this.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED);
+      if (translationNeededControl?.dirty && !translationNeededControl.value) {
+        // Toolkit discards the saved Welsh reason when the user turns translation off, regardless of UI language.
+        this.flagDetail.flagUpdateComment_cy = null;
+        this.formGroup.removeControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH);
+        if (translationReasonField !== CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH) {
+          this.restoreOrdinaryStatusReason(translationReasonField);
+        }
+      } else {
+        const clearedTranslationReason = this.restoreOrdinaryStatusReason(translationReasonField);
+        if (clearedTranslationReason && translationReasonField === CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH) {
           this.flagDetail.flagUpdateComment_cy = null;
         }
-        this.formGroup.removeControl(translationReasonField);
-      } else if (ordinaryReason) {
-        const restoredControl = new FormControl(ordinaryReason.value);
-        if (ordinaryReason.dirty) {
-          restoredControl.markAsDirty();
-        }
-        this.formGroup.setControl(translationReasonField, restoredControl);
       }
     }
+  }
+
+  private restoreOrdinaryStatusReason(field: CaseFlagFormFields): boolean {
+    const translationReasonControl = this.formGroup.get(field) as FlagStatusReasonControl | null;
+    const ordinaryReason = translationReasonControl?.ordinaryReason;
+    if (ordinaryReason === null) {
+      this.formGroup.removeControl(field);
+      return true;
+    } else if (ordinaryReason) {
+      const restoredControl = new FormControl(ordinaryReason.value);
+      if (ordinaryReason.dirty) {
+        restoredControl.markAsDirty();
+      }
+      this.formGroup.setControl(field, restoredControl);
+    }
+    return false;
   }
 
   public onMakeInactive(): void {
