@@ -3533,7 +3533,7 @@ test('Toolkit current case-flag writer maps the collection update and internal W
   }
 });
 
-test('Toolkit current update-flag source records the Welsh status-reason deselection divergence', () => {
+test('Toolkit current update-flag source maps Welsh status-reason cleanup when translation is deselected', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts';
   const hash = '188dd8339c93751435fefffe56623f41758d2f26b3eaa28172c08f63b4cbd8f3';
@@ -3548,7 +3548,7 @@ test('Toolkit current update-flag source records the Welsh status-reason deselec
   assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory],
     ['partial', hash, { active: 41, skipped: 0 }]);
   assert.deepEqual(source?.caseMappings.map(item => [item.sourceScenario, item.sourceLine, item.status, ...item.coreIds]), [
-    ['should remove the Welsh status reason when translation is deselected', 568, 'owner-gated-divergence', coreId]
+    ['should remove the Welsh status reason when translation is deselected', 568, 'mapped', coreId]
   ]);
   assert.ok(inventory.editorUnit.required.includes(coreId));
 });

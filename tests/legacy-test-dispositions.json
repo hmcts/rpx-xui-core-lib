@@ -12571,11 +12571,11 @@
             {
               "sourceScenario": "should remove the Welsh status reason when translation is deselected",
               "sourceLine": 568,
-              "status": "owner-gated-divergence",
+              "status": "mapped",
               "coreIds": [
                 "Case flag update contracts removes stale Welsh translation fields when translation is no longer requested"
               ],
-              "note": "Toolkit clears the selected flag's persisted flagUpdateComment_cy and removes the Welsh control after deselection. Core's return-from-translation journey preserves the Welsh reason; the related clearing contract does not assert this status-reason behavior. Product-owner decision is required before changing the existing Core preservation behavior."
+              "note": "The product owner selected Toolkit behavior on 2027-01-04. Core clears the selected flag's persisted flagUpdateComment_cy and removes the Welsh status-reason control only when the Core translation flow marks it as a translated companion (ordinaryReason=null). Ordinary Welsh drafts are preserved. The same registered Core method-level contract asserts the translated-field cleanup and English-reason preservation; it does not claim rendered checkbox-toggle wiring coverage."
             }
           ]
         }

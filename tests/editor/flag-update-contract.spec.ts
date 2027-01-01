@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { FormControl, UntypedFormGroup } from '@angular/forms';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { UpdateFlagComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component';
+import { FlagStatusReasonControl, UpdateFlagComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component';
 import { WriteCaseFlagFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/write-case-flag-field.component';
 import { FlagDetailDisplayWithFormGroupPath } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/domain';
 import { CaseFlagDisplayContextParameter, CaseFlagFieldState, CaseFlagFormFields, CaseFlagStatus, UpdateFlagErrorMessage } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
@@ -126,20 +126,38 @@ describe('Case flag update contracts', () => {
 
   it('removes stale Welsh translation fields when translation is no longer requested', () => {
     const { component, selected, formGroup } = createUpdate(CaseFlagStatus.ACTIVE, CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, {
-      flagComment_cy: 'Hen sylw', otherDescription: 'Old description', otherDescription_cy: 'Hen ddisgrifiad'
+      flagComment_cy: 'Hen sylw', otherDescription: 'Old description', otherDescription_cy: 'Hen ddisgrifiad',
+      flagUpdateComment: 'Original English reason', flagUpdateComment_cy: 'Hen reswm'
     });
     formGroup.addControl(CaseFlagFormFields.COMMENTS_WELSH, new FormControl('Hen sylw'));
     formGroup.addControl(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION, new FormControl('Old description'));
     formGroup.addControl(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH, new FormControl('Hen ddisgrifiad'));
+    const translatedReason = new FormControl('Hen reswm') as FlagStatusReasonControl;
+    translatedReason.ordinaryReason = null;
+    formGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH, translatedReason);
+    // Method-level contract for the same translation-deselection cleanup used by onNext().
     component.validateTranslationNeeded();
     expect(selected.flagDetailDisplay.flagDetail).toMatchObject({
       flagComment_cy: null,
       otherDescription: 'Old description',
-      otherDescription_cy: null
+      otherDescription_cy: null,
+      flagUpdateComment: 'Original English reason',
+      flagUpdateComment_cy: null
     });
     expect(formGroup.get(CaseFlagFormFields.COMMENTS_WELSH)).toBeNull();
     expect(formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION)).toBeNull();
     expect(formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH)).toBeNull();
+    expect(formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)).toBeNull();
+    expect(formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value).toBe('Original English reason');
+
+    const ordinaryDraft = createUpdate(CaseFlagStatus.ACTIVE, CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, {
+      flagUpdateComment: 'Original English reason', flagUpdateComment_cy: 'Saved ordinary Welsh reason'
+    });
+    const ordinaryWelshReason = new FormControl('Saved ordinary Welsh reason') as FlagStatusReasonControl;
+    ordinaryDraft.formGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH, ordinaryWelshReason);
+    ordinaryDraft.component.validateTranslationNeeded();
+    expect(ordinaryDraft.selected.flagDetailDisplay.flagDetail.flagUpdateComment_cy).toBe('Saved ordinary Welsh reason');
+    expect(ordinaryDraft.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)).toBe(ordinaryWelshReason);
   });
 
   it('persists the edited status, comments and reason to the selected flag while retaining its sibling', () => {
