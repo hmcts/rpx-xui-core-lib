@@ -6338,7 +6338,11 @@
           "Workbasket Filters component contracts normalizes selected date bounds before applying Workbasket filters",
           "Workbasket Filters component contracts emits invalid range errors and applies without persisting the filters",
           "Workbasket Filters component contracts preserves date controls while clearing case-type-specific filters",
-          "DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error"
+          "DatePickerRange rendered parity v22 forwards a child parse error and exposes it accessibly without an inverse-range error",
+          "DatePickerRangeComponent Toolkit source parity should use the local calendar day of offset-bearing ISO values for range boundaries",
+          "DatePickerRangeComponent Toolkit source parity should preserve lexical-day normalization for offset-free timestamps",
+          "DatePickerRangeComponent Toolkit source parity should zero-pad years below 1000 after offset normalization",
+          "DatePickerRangeComponent Toolkit source parity should leave offset values unchanged when local conversion leaves the four-digit year range"
         ],
         "browser": [
           {

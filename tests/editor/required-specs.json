@@ -3263,5 +3263,9 @@
   "UpdateFlag rendered parity shows the required comment error after a saved English comment is deleted",
   "UpdateFlag rendered parity shows the required comment error after the sole saved Welsh comment is deleted",
   "UpdateFlag rendered parity records external required-reason validation and emits the invalid flag update",
-  "UpdateFlag rendered parity accepts a 200-character external reason and sets the flag Inactive with the full reason"
+  "UpdateFlag rendered parity accepts a 200-character external reason and sets the flag Inactive with the full reason",
+  "DatePickerRangeComponent Toolkit source parity should use the local calendar day of offset-bearing ISO values for range boundaries",
+  "DatePickerRangeComponent Toolkit source parity should preserve lexical-day normalization for offset-free timestamps",
+  "DatePickerRangeComponent Toolkit source parity should zero-pad years below 1000 after offset normalization",
+  "DatePickerRangeComponent Toolkit source parity should leave offset values unchanged when local conversion leaves the four-digit year range"
 ]

@@ -87,7 +87,17 @@ export class DatePickerRangeComponent {
     const parsed = control ? DatePickerRangeComponent.parseDate(control.value) : null;
     if (!control || !parsed) return;
 
-    const date = parsed.toISOString().slice(0, 10);
+    const hasExplicitOffset = typeof control.value === 'string'
+      && /T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(control.value);
+    const offsetDate = hasExplicitOffset && typeof control.value === 'string'
+      ? new Date(control.value.replace(/([+-]\d{2})(\d{2})$/, '$1:$2'))
+      : null;
+    const localYear = offsetDate?.getFullYear();
+    if (offsetDate && (!Number.isFinite(offsetDate.getTime()) || localYear === undefined || localYear < 0 || localYear > 9999)) return;
+
+    const date = offsetDate
+      ? `${String(offsetDate.getFullYear()).padStart(4, '0')}-${String(offsetDate.getMonth() + 1).padStart(2, '0')}-${String(offsetDate.getDate()).padStart(2, '0')}`
+      : parsed.toISOString().slice(0, 10);
     const value = boundary === 'start' ? `${date}T00:00:00.000` : `${date}T23:59:59.999`;
     control.setValue(value);
   }
