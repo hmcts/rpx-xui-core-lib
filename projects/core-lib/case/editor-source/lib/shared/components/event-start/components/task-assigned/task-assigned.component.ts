@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Task } from '../../../../domain/work-allocation/Task';
@@ -22,7 +22,8 @@ export class TaskAssignedComponent implements OnInit, OnDestroy {
 
   constructor(private readonly route: ActivatedRoute,
     private readonly judicialworkerService: JudicialworkerService,
-    private readonly caseworkerService: CaseworkerService) {
+    private readonly caseworkerService: CaseworkerService,
+    private readonly changeDetectorRef?: ChangeDetectorRef) {
     this.caseId = this.route.snapshot.data.case.case_id;
     this.task = this.route.snapshot.queryParams as Task;
   }
@@ -34,6 +35,7 @@ export class TaskAssignedComponent implements OnInit, OnDestroy {
     this.caseworkerSubscription = this.caseworkerService.getUserByIdamId(this.task.assignee as string).subscribe(caseworker => {
       if (caseworker) {
         this.assignedUserName = `${caseworker.firstName} ${caseworker.lastName}`;
+        this.changeDetectorRef?.markForCheck();
       }
 
       if (!this.assignedUserName) {
@@ -51,6 +53,7 @@ export class TaskAssignedComponent implements OnInit, OnDestroy {
               if (!this.assignedUserName) {
                 this.assignedUserName = 'another user';
               }
+              this.changeDetectorRef?.markForCheck();
             });
       }
     });
