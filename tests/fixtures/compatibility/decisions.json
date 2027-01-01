@@ -36,8 +36,8 @@
   },
   {
     "id": "fsm-version",
-    "selection": "Prospective Core dependency 5.0.0; current Core and Toolkit source select 3.0.2",
-    "conflict": "The prospective FSM version differs from the currently tested Core package. Matching ledger metadata does not prove constructor identity, state transitions or consumer runtime compatibility.",
+    "selection": "Core dependency 5.0.0; Toolkit source remains on 3.0.2",
+    "conflict": "The Core FSM version now differs from Toolkit's source selection. Matching ledger metadata and Core unit coverage do not prove packed Toolkit constructor identity, state transitions or consumer runtime compatibility.",
     "required_proof": "Build and pack the exact Core candidate, then run constructor identity and state-machine transition/action contracts from an actual Toolkit consumer using that exact artifact. Bind evidence to the candidate source and artifact digests.",
     "status": "blocked"
   },
