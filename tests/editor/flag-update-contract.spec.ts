@@ -133,11 +133,9 @@ describe('Case flag update contracts', () => {
     formGroup.addControl(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION, new FormControl('Old description'));
     formGroup.addControl(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH, new FormControl('Hen ddisgrifiad'));
     const translationToggle = formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)!;
-    translationToggle.setValue(true);
-    translationToggle.markAsDirty();
-    translationToggle.setValue(false);
+    expect(translationToggle.value).toBe(false);
+    expect(translationToggle.pristine).toBe(true);
     const translatedReason = new FormControl('Hen reswm') as FlagStatusReasonControl;
-    translatedReason.ordinaryReason = null;
     formGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH, translatedReason);
     // Method-level contract for the same translation-deselection cleanup used by onNext().
     component.validateTranslationNeeded();
@@ -166,6 +164,27 @@ describe('Case flag update contracts', () => {
     ordinaryDraft.component.validateTranslationNeeded();
     expect(ordinaryDraft.selected.flagDetailDisplay.flagDetail.flagUpdateComment_cy).toBeNull();
     expect(ordinaryDraft.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)).toBeNull();
+
+    const ordinaryReasonDraft = createUpdate(CaseFlagStatus.ACTIVE, CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, {
+      flagUpdateComment: 'Original English reason', flagUpdateComment_cy: 'Saved Welsh reason'
+    });
+    const ordinaryWelshControl = new FormControl('Edited Welsh draft') as FlagStatusReasonControl;
+    ordinaryWelshControl.ordinaryReason = { value: 'Ordinary Welsh draft', dirty: true };
+    ordinaryReasonDraft.formGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH, ordinaryWelshControl);
+    ordinaryReasonDraft.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.setValue('Edited English reason');
+    ordinaryReasonDraft.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.markAsDirty();
+    ordinaryReasonDraft.component.validateTranslationNeeded();
+    expect(ordinaryReasonDraft.selected.flagDetailDisplay.flagDetail.flagUpdateComment_cy).toBeNull();
+    expect(ordinaryReasonDraft.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)).toBeNull();
+    expect(ordinaryReasonDraft.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value).toBe('Edited English reason');
+
+    const absentWelshReason = createUpdate(CaseFlagStatus.ACTIVE, CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, {
+      flagUpdateComment: 'Original English reason'
+    });
+    expect(Object.hasOwn(absentWelshReason.selected.flagDetailDisplay.flagDetail, 'flagUpdateComment_cy')).toBe(false);
+    absentWelshReason.component.onNext();
+    expect(Object.hasOwn(absentWelshReason.selected.flagDetailDisplay.flagDetail, 'flagUpdateComment_cy')).toBe(false);
+    expect(absentWelshReason.formGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)).toBeNull();
   });
 
   it('persists the edited status, comments and reason to the selected flag while retaining its sibling', () => {

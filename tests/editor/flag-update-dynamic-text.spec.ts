@@ -97,6 +97,9 @@ describe('Flag update dynamic display text', () => {
     };
     try {
       expect(reason().value).toBe('Saved English reason');
+      const translationNeeded = component.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)!;
+      translationNeeded.setValue(true);
+      translationNeeded.markAsDirty();
       switchLanguage('cy');
       expect(reason().value).toBe(savedWelshReason);
       switchLanguage('en');

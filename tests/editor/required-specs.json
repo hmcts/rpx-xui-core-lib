@@ -2165,7 +2165,7 @@
   "Case flag data preservation detaches nested aliased baselines before subsequent edits",
   "Case flag data preservation detaches root aliased baselines before subsequent edits",
   "Case flag data preservation preserves the English Other description through unchecked translation and re-entry",
-  "Case flag data preservation clears a saved Welsh reason only after explicit translation deselection",
+  "Case flag data preservation clears a saved Welsh reason whenever translation is not requested",
   "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus",
   "Judicial writer real control lifecycle clears the raw field and both identity controls when a hydrated judicial user is manually deleted",
   "LaunchDarklyService retains ready flag values without identify or default flicker for an equivalent full context",

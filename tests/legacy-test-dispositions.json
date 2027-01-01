@@ -12878,7 +12878,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Case flag data preservation clears a saved Welsh reason only after explicit translation deselection"
+          "id": "Case flag data preservation clears a saved Welsh reason whenever translation is not requested"
         },
         {
           "lane": "editorUnit",
@@ -27044,7 +27044,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Case flag data preservation clears a saved Welsh reason only after explicit translation deselection"
+          "id": "Case flag data preservation clears a saved Welsh reason whenever translation is not requested"
         },
         {
           "lane": "editorUnit",

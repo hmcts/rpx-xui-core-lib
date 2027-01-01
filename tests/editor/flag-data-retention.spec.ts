@@ -367,7 +367,7 @@ describe('Case flag data preservation', () => {
     reenteredTranslation.ngOnDestroy();
   });
 
-  it('clears a saved Welsh reason only after explicit translation deselection', () => {
+  it('clears a saved Welsh reason whenever translation is not requested', () => {
     for (const language of ['en', 'cy'] as const) {
       for (const translationToggleDirty of [true, false]) {
         const detail: { id: string; value: Record<string, unknown> } = {
@@ -402,7 +402,8 @@ describe('Case flag data preservation', () => {
         const writer = Object.assign(Object.create(WriteCaseFlagFieldComponent.prototype), {
           flagsData: [{ pathToFlagsFormGroup: 'flags', caseField: field }],
           formGroup: form, caseFlagParentFormGroup: form, selectedFlag: selected,
-          otherFlagTypeCode: 'OT0001', rpxTranslationService: { language }
+          otherFlagTypeCode: 'OT0001', isDisplayContextParameter2Point1Enabled: true,
+          rpxTranslationService: { language }
         }) as WriteCaseFlagFieldComponent;
         const update = Object.assign(Object.create(UpdateFlagComponent.prototype), {
           formGroup: form, selectedFlag: selected, internalUser2Point1EnabledUpdate: true,
@@ -414,12 +415,10 @@ describe('Case flag data preservation', () => {
         writer.updateFlagInCollection();
 
         expect(field.value.details[0].value.flagComment_cy).toBeNull();
-        expect(field.value.details[0].value.flagUpdateComment_cy).toBe(
-          translationToggleDirty ? null : 'Saved Welsh reason'
-        );
+        expect(field.value.details[0].value.flagUpdateComment_cy).toBeNull();
         expect(field.value.details[0].value.flagUpdateComment).toBe('Saved English reason');
         expect(field.value.details[0].value.flagComment).toBe('Saved English comment');
-        expect(form.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH) === null).toBe(translationToggleDirty);
+        expect(form.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH)).toBeNull();
         expect(form.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION)).toBeNull();
         expect(form.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH)).toBeNull();
         expect(form.get(CaseFlagFormFields.COMMENTS_WELSH)).toBeNull();

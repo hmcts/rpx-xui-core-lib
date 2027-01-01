@@ -616,8 +616,10 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
         const statusReasonControl = this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON);
         const welshStatusReasonControl = this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON_WELSH);
         const translationNeededControl = this.caseFlagParentFormGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED);
-        if (translationNeededControl?.dirty && !translationNeededControl.value) {
-          // The editor restores persisted values before applying edits; retain an explicit translation deselection.
+        if (this.isDisplayContextParameter2Point1Enabled && !this.isDisplayContextParameterExternal &&
+            !translationNeededControl?.value &&
+            (translationNeededControl?.dirty || flagDetailToUpdate.value.flagUpdateComment_cy)) {
+          // The editor restores persisted values before applying edits; keep an unchecked V2.1 translation state clear.
           flagDetailToUpdate.value.flagUpdateComment_cy = null;
         }
         if (statusReasonControl) {
