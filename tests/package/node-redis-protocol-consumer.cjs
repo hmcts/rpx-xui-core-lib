@@ -3,23 +3,7 @@ const { createServer } = require('node:http')
 const express = require('express')
 const { redisStore, SESSION } = require('@hmcts/rpx-xui-core-lib/node/server/session')
 const { startRedisProtocolFixture } = require('./redis-protocol-fixture.cjs')
-
-async function listen(server) {
-  await new Promise((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(0, '127.0.0.1', () => {
-      server.off('error', reject)
-      resolve()
-    })
-  })
-  return `http://127.0.0.1:${server.address().port}`
-}
-
-async function close(server) {
-  if (!server?.listening) return
-  server.closeAllConnections()
-  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
-}
+const { listenLoopback: listen, closeLoopback: close } = require('./loopback-servers.cjs')
 
 async function main() {
   const fixture = await startRedisProtocolFixture()

@@ -6,22 +6,9 @@ const { join } = require('node:path')
 const express = require('express')
 const { XuiNode } = require('@hmcts/rpx-xui-core-lib/node/server')
 const { AUTH } = require('@hmcts/rpx-xui-core-lib/node/server/auth')
+const { listenLoopback: listen, closeLoopback: close } = require('./loopback-servers.cjs')
 
 const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
-
-async function listen(server) {
-  await new Promise((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(0, '127.0.0.1', resolve)
-  })
-  return `http://127.0.0.1:${server.address().port}`
-}
-
-async function close(server) {
-  if (!server.listening) return
-  server.closeAllConnections()
-  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
-}
 
 async function main() {
   let discoveryRequests = 0

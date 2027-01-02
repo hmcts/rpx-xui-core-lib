@@ -3,20 +3,7 @@ const { createServer } = require('node:http')
 const express = require('express')
 const { XuiNode } = require('@hmcts/rpx-xui-core-lib/node/server')
 const { s2s } = require('@hmcts/rpx-xui-core-lib/node/server/auth')
-
-async function listen(server) {
-  await new Promise((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(0, '127.0.0.1', resolve)
-  })
-  return `http://127.0.0.1:${server.address().port}`
-}
-
-async function close(server) {
-  if (!server?.listening) return
-  server.closeAllConnections()
-  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
-}
+const { listenLoopback: listen, closeLoopback: close } = require('./loopback-servers.cjs')
 
 async function main() {
   const token = `eyJhbGciOiJub25lIn0.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url')}.signature`
@@ -47,8 +34,8 @@ async function main() {
       protectedCalls += 1
       response.json({ serviceAuthorization: request.headers.ServiceAuthorization })
     })
-    app.use((error, _request, response, _next) => {
-      void _next
+    app.use((error, _request, response, next) => {
+      if (response.headersSent) return next(error)
       response.status(503).json({ error: error ? 'S2S unavailable' : 'Unknown error' })
     })
     appServer = createServer(app)

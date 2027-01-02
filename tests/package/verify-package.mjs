@@ -333,6 +333,7 @@ try {
     const nodeConsumer = join(scratch, 'node-only-consumer');
     nodeOnlyConsumer = nodeConsumer;
     await mkdir(nodeConsumer, { recursive: true });
+    await cp(join(root, 'tests/package/loopback-servers.cjs'), join(nodeConsumer, 'loopback-servers.cjs'));
     await cp(candidate, join(nodeConsumer, 'candidate.tgz'));
     await cp(join(root, 'tests/fixtures/package/node-only-runtime.mjs'), join(nodeConsumer, 'node-only-runtime.mjs'));
     await writeFile(join(nodeConsumer, '.yarnrc.yml'), [
