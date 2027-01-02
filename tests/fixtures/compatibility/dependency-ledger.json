@@ -948,7 +948,8 @@
       ],
       "classification": "dependency",
       "selection": "1.21.1",
-      "decision": "Node-lib PR #370 security floor; Core declares ^1.21.1 to exclude the affected follow-redirects range"
+      "corePackageSelection": "1.22.0",
+      "decision": "The source snapshot remains pinned to Node-lib's 1.21.1 selection; Core's prospective package uses the patched 1.22.0 security floor resolved to 1.23.0 in the lockfile"
     },
     {
       "name": "class-transformer",
