@@ -427,6 +427,7 @@ try {
 
   await checkNodeConsumerSmoke('package.node-public-consumer-auth-session-smoke', 'node-public-consumer-smoke.cjs', 'node-public-consumer-auth-session-smoke');
   await checkNodeConsumerSmoke('package.node-oidc-callback-refresh-smoke', 'node-oidc-callback-refresh-consumer.cjs', 'node-oidc-callback-refresh-smoke');
+  await checkNodeConsumerSmoke('package.node-oauth2-callback-smoke', 'node-oauth2-consumer.cjs', 'node-oauth2-callback-smoke');
   await checkNodeConsumerSmoke('package.node-s2s-consumer-smoke', 'node-s2s-consumer.cjs', 'node-s2s-consumer-smoke');
 
   await check('package.node-redis-protocol-session-smoke', async () => {
