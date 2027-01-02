@@ -657,6 +657,7 @@ const packageIds = [
   'package.physical-node', 'package.installed-node-runtime', 'package.installed-node-http', 'package.node-loading-fault', 'package.browser-denied',
   'package.node-redis-protocol-session-smoke',
   'package.node-oidc-callback-refresh-smoke',
+  'package.node-s2s-consumer-smoke',
   'package.missing-marker-fault', 'package.restored-node-runtime',
   'package.physical-i18n',
   "package.root-runtime-empty",
