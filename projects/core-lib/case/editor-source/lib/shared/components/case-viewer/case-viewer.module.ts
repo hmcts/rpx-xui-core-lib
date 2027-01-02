@@ -21,6 +21,7 @@ import { ErrorsModule } from '../error/errors.module';
 import { EventStartModule } from '../event-start/event-start.module';
 import { EventTriggerModule } from '../event-trigger';
 import { LoadingSpinnerModule } from '../loading-spinner/loading-spinner.module';
+import { CoreAlertServiceModule } from '../../services/alert/alert-service.module';
 import { PaletteModule } from '../palette';
 import { CaseBasicAccessViewComponent } from './case-basic-access-view';
 import { CaseChallengedAccessRequestComponent } from './case-challenged-access-request/case-challenged-access-request.component';
@@ -39,6 +40,7 @@ import { CaseResolver, EventTriggerResolver } from './services';
 @NgModule({
   imports: [
     CommonModule,
+    CoreAlertServiceModule,
     RouterModule,
     ErrorsModule,
     ActivityModule,

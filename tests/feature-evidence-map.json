@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "features": [
     {
+      "feature": "Core editor AlertService provider availability",
+      "contracts": {
+        "editorUnit": [
+          "Core editor AlertService provider resolves the Core AlertService used by CaseEditWizardGuard through CaseEditorModule"
+        ]
+      }
+    },
+    {
       "feature": "Toolkit safe JSON parsing",
       "contracts": {
         "unit": [
