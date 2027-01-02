@@ -104,6 +104,37 @@ test('case selection uses the configured row ID when case_id is absent', () => {
   assert.deepEqual(component.selectedCases, [second]);
 });
 
+test('case selection uses Toolkit case_id identity when a configured row ID differs', () => {
+  const selected = { case_id: 'ccd-case-1', '[CASE_REFERENCE]': 'REF-1' };
+  const refreshed = { case_id: 'ccd-case-1', '[CASE_REFERENCE]': 'REF-2' };
+  const distinct = { case_id: 'ccd-case-2', '[CASE_REFERENCE]': 'REF-1' };
+  const missingCaseId = { '[CASE_REFERENCE]': 'ccd-case-1' };
+  const component = new CaseListComponent(legacyBrowser);
+  component.tableConfig = { idField: '[CASE_REFERENCE]', columnConfigs: [] };
+  component.cases = [refreshed, distinct, missingCaseId];
+  component.selectedCases = [selected];
+
+  assert.equal(component.isSelected(refreshed), true);
+  assert.equal(component.isSelected(distinct), false);
+  assert.equal(component.isSelected(missingCaseId), false);
+
+  component.changeSelection(refreshed);
+  assert.deepEqual(component.selectedCases, []);
+});
+
+test('case selection keeps object identity when neither case_id nor row ID exists', () => {
+  const first = { title: 'first' };
+  const second = { title: 'second' };
+  const component = new CaseListComponent(legacyBrowser);
+  component.cases = [first, second];
+
+  component.changeSelection(first);
+  assert.equal(component.isSelected(first), true);
+  assert.equal(component.isSelected(second), false);
+  component.changeSelection(second);
+  assert.deepEqual(component.selectedCases, [first, second]);
+});
+
 test('case selection emits the exact row arrays once per change', () => {
   const component = new CaseListComponent(legacyBrowser);
   const first = { case_id: 'case-1' };
