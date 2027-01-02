@@ -9,6 +9,7 @@ import {
   WorkbasketFiltersModule as CoreWorkbasketFiltersModule
 } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { AlertService } from '../../services/alert/alert.service';
+import { CoreAlertServiceModule } from '../../services/alert/alert-service.module';
 import { JurisdictionService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { WindowService } from '@hmcts/rpx-xui-core-lib/browser/window';
 import { WorkbasketInputFilterService } from '../../services/workbasket/workbasket-input-filter.service';
@@ -25,14 +26,14 @@ import { WorkbasketFiltersComponent } from './workbasket-filters.component';
     CoreWorkbasketFiltersModule,
     ConditionalShowModule,
     DatetimePickerRangeModuleV20,
-    PaletteModule
+    PaletteModule,
+    CoreAlertServiceModule
   ],
   declarations: [WorkbasketFiltersComponent],
   exports: [WorkbasketFiltersComponent],
   providers: [
     WorkbasketInputFilterService,
     JurisdictionService,
-    AlertService,
     WindowService,
     { provide: WORKBASKET_INPUT_SOURCE, useExisting: WorkbasketInputFilterService },
     { provide: WORKBASKET_JURISDICTION, useExisting: JurisdictionService },

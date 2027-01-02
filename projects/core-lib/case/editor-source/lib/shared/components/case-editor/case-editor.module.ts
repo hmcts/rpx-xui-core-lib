@@ -56,6 +56,7 @@ import { CaseworkerService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { ValidPageListCaseFieldsService } from './services/valid-page-list-caseFields.service';
 import { MultipageComponentStateService } from '../../services';
 import { FocusService } from '../../services/window/focus.service';
+import { CoreAlertServiceModule } from '../../services/alert/alert-service.module';
 
 export const headerProfileProviders: Provider[] = [
   { provide: HEADER_PROFILE_CACHE, useExisting: ProfileService },
@@ -65,6 +66,7 @@ export const headerProfileProviders: Provider[] = [
 @NgModule({
   imports: [
     CommonModule,
+    CoreAlertServiceModule,
     A11yModule,
     RouterModule,
     FormsModule,

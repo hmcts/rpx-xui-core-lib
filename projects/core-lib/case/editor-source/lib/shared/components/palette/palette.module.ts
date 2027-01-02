@@ -81,7 +81,6 @@ import {
   UnLinkCasesComponent,
   WriteLinkedCasesFieldComponent
 } from './linked-cases';
-import { LinkedCasesService } from '@hmcts/rpx-xui-core-lib/case/linked-cases-read';
 import { MarkdownComponentModule } from './markdown';
 import { MoneyGbpInputComponent, WriteMoneyGbpFieldComponent } from './money-gbp';
 import { WriteMultiSelectListFieldComponent } from './multi-select-list';
@@ -277,7 +276,6 @@ const PALETTE_COMPONENTS = [
     FormValidatorsService,
     FileUploadStateService,
     FileUploadProgressGuard,
-    LinkedCasesService,
     QueryManagementUtils,
     QueryManagementService,
     {provide: MAT_DATE_LOCALE, useValue: 'en-GB'}
