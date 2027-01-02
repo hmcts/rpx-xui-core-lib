@@ -338,14 +338,14 @@ test('publish environment verification fails closed on API authorization or look
 test('Core Node metadata and the packed consumer use the current Express minimum', () => {
   const core = require('../projects/core-lib/package.json');
   const nodeWorkspace = require('../projects/core-lib/node/package.json');
-  assert.equal(core.dependencies.axios, '^1.21.1');
+  assert.equal(core.dependencies.axios, '^1.22.0');
   assert.equal(core.dependencies.joi, '^18.3.2');
   assert.equal(nodeWorkspace.devDependencies.axios, core.dependencies.axios);
   assert.equal(nodeWorkspace.devDependencies.joi, core.dependencies.joi);
   assert.equal(core.peerDependencies.express, `^${expressMinimum}`);
   assert.equal(core.peerDependenciesMeta.express.optional, true);
   assert.equal(nodeWorkspace.devDependencies.express, core.peerDependencies.express);
-  assert.equal(manifest.dependencies.axios, '1.21.1');
+  assert.equal(manifest.dependencies.axios, '1.22.0');
   assert.equal(manifest.dependencies.joi, '18.3.2');
 });
 
