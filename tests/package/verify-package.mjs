@@ -78,6 +78,13 @@ async function check(id, action) {
   return result;
 }
 
+async function checkNodeConsumerSmoke(id, script, name) {
+  return check(id, async () => {
+    await cp(join(root, 'tests/package', script), join(nodeOnlyConsumer, script));
+    await run(name, [script], nodeOnlyConsumer, 0, 30_000);
+  });
+}
+
 async function nodeOnlyPackages() {
   if (!nodeOnlyPackagesCache) {
     const nodeWorkspace = JSON.parse(await readFile(join(root, 'projects/core-lib/node/package.json'), 'utf8'));
@@ -418,20 +425,9 @@ try {
 
   await check('package.express-5_3_0-peer', () => checkPackedExpress('node-server', nodeOnlyConsumer, ''));
 
-  await check('package.node-public-consumer-auth-session-smoke', async () => {
-    await cp(join(root, 'tests/package/node-public-consumer-smoke.cjs'), join(nodeOnlyConsumer, 'node-public-consumer-smoke.cjs'));
-    await run('node-public-consumer-auth-session-smoke', ['node-public-consumer-smoke.cjs'], nodeOnlyConsumer, 0, 30_000);
-  });
-
-  await check('package.node-oidc-callback-refresh-smoke', async () => {
-    await cp(join(root, 'tests/package/node-oidc-callback-refresh-consumer.cjs'), join(nodeOnlyConsumer, 'node-oidc-callback-refresh-consumer.cjs'));
-    await run('node-oidc-callback-refresh-smoke', ['node-oidc-callback-refresh-consumer.cjs'], nodeOnlyConsumer, 0, 30_000);
-  });
-
-  await check('package.node-s2s-consumer-smoke', async () => {
-    await cp(join(root, 'tests/package/node-s2s-consumer.cjs'), join(nodeOnlyConsumer, 'node-s2s-consumer.cjs'));
-    await run('node-s2s-consumer-smoke', ['node-s2s-consumer.cjs'], nodeOnlyConsumer, 0, 30_000);
-  });
+  await checkNodeConsumerSmoke('package.node-public-consumer-auth-session-smoke', 'node-public-consumer-smoke.cjs', 'node-public-consumer-auth-session-smoke');
+  await checkNodeConsumerSmoke('package.node-oidc-callback-refresh-smoke', 'node-oidc-callback-refresh-consumer.cjs', 'node-oidc-callback-refresh-smoke');
+  await checkNodeConsumerSmoke('package.node-s2s-consumer-smoke', 'node-s2s-consumer.cjs', 'node-s2s-consumer-smoke');
 
   await check('package.node-redis-protocol-session-smoke', async () => {
     await cp(join(root, 'tests/package/redis-protocol-fixture.cjs'), join(nodeOnlyConsumer, 'redis-protocol-fixture.cjs'));
