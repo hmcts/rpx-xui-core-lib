@@ -183,8 +183,14 @@ export class CaseListComponent {
 
   private isSameCase(first: Record<string, unknown>, second: Record<string, unknown>): boolean {
     const idField = this.tableConfig?.idField;
-    const firstId = (idField && first?.[idField]) ?? first?.case_id;
-    const secondId = (idField && second?.[idField]) ?? second?.case_id;
+    const firstCaseId = first?.case_id;
+    const secondCaseId = second?.case_id;
+    if (firstCaseId !== undefined || secondCaseId !== undefined) {
+      return firstCaseId === secondCaseId;
+    }
+
+    const firstId = idField ? first?.[idField] : undefined;
+    const secondId = idField ? second?.[idField] : undefined;
     return firstId !== undefined && firstId !== null ? firstId === secondId : first === second;
   }
 

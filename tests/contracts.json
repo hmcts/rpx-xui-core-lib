@@ -231,6 +231,8 @@
       "an empty case list is not reported as fully selected",
       "an undefined cases input is normalized before selection and rendering",
       "case list emits the requested current page",
+      "case selection uses Toolkit case_id identity when a configured row ID differs",
+      "case selection keeps object identity when neither case_id nor row ID exists",
       "browser service classifies legacy browser user-agent strings",
       "local persistence replaces stale ownership and strips the raw ID from a copy",
       "a fresh service restores matching local ownership across tabs",
