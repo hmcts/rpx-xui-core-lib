@@ -1927,6 +1927,7 @@
           "package.express-5_3_0-peer",
           "package.node-public-consumer-auth-session-smoke",
           "package.node-oidc-callback-refresh-smoke",
+          "package.node-oauth2-callback-smoke",
           "package.node-s2s-consumer-smoke",
           "package.node-redis-protocol-session-smoke",
           "package.strict-node-node-types",
